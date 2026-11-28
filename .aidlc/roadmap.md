@@ -67,6 +67,25 @@ Setas indicam dependência. M1 e M2 são marcos em que o app já é útil no dia
 
 M1 ("estudar no tablet com sync") é o primeiro ponto em que o objetivo vira uso real, por isso R3 e R4 vêm antes do leitor e da geração.
 
+## Plano enquanto o tablet não chega (revisto em 2026-11-29)
+
+O tablet real só chega em alguns dias. Ele é necessário para pouca coisa; o resto avança no desktop e no emulador `tablet`.
+
+| Depende do tablet real | O que fica esperando |
+|---|---|
+| T-8.6 (R2) | Comparar a latência da caneta com um app de anotação nativo (SM-5) |
+| R3, passo final | Sincronizar de verdade pela rede local com o Android (o emulador fica atrás de NAT) |
+| R5, ajuste fino | Calibrar pressão, previsão e rejeição de palma da caneta |
+
+Ordem sugerida até o tablet chegar, do que mais destrava para o que menos:
+
+1. **BL-23, trava de escritor único no Electron.** Mudança pequena e aditiva; fecha o período de dois apps que a R2 só soube avisar.
+2. **R4, estudo no núcleo e na interface.** É o maior bloco e não precisa do tablet: o núcleo roda no desktop, e a tela no emulador cobre o Android. Entrega o M1 junto com a R3.
+3. **R3, protocolo neutro e entre dois desktops.** Especificação do protocolo e do snapshot com vetores de teste, vetor de versões, pareamento por QR e TLS fixado, testados entre dois processos no PC. O teste com o tablet real é o último passo.
+4. **R5, parte do leitor sem caneta.** PDF e EPUB no desktop, destaques e âncoras para cards. A tinta fina espera o tablet.
+
+Do lado do autor, antes da R4: `git push` para a primeira execução da CI (`.github/workflows/kmp-ci.yml`).
+
 ## Riscos que atravessam as intents
 
 - **Período com dois apps.** Até a R6, gerar e importar continuam no Electron. É preciso definir como o app novo abre os dados do atual sem dois escritores ao mesmo tempo (decisão do R2).
