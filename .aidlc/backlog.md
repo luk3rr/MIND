@@ -28,7 +28,7 @@ Prioridade em MoSCoW. Situação: `Aberto`, `Em intent` (com o nome da pasta) ou
 | BL-20 | R6 Ingestão e geração no app novo (`kmp-ingestion-generation`): importar materiais, OCR, busca, geração e verificação, provas (BL-7), imagens (BL-12), planilhas | roadmap.md, 2026-11-27 | Should | Aberto | Depende da R4; até lá gerar e importar continuam no Electron |
 | BL-21 | R7 Assistente (`kmp-assistant`): chat e recuperação sobre os materiais | roadmap.md, 2026-11-27 | Should | Aberto | Depende da R6 |
 | BL-22 | R8 Paridade e cutover (`kmp-parity-cutover`): matriz de paridade fechada, migração dos dados, aposentar o Electron, documentação e releases | roadmap.md, 2026-11-27 | Must | Aberto | Depende da R5 e da R7 |
-| BL-23 | Trava de escritor único no Electron (`.mind-writer.lock`) para o convívio com o app KMP | 261127-kmp-foundation, ADR-2 | Should | Aberto | Mudança aditiva no Electron: criar e respeitar o arquivo de trava na pasta de dados; necessária antes de o app novo gravar revisões (R4) |
+| BL-23 | Trava de escritor único no Electron (`.mind-writer.lock`) para o convívio com o app KMP | 261127-kmp-foundation, ADR-2 | Should | Adiado | Mudança aditiva no Electron: criar e respeitar o arquivo de trava na pasta de dados. Adiado em 2026-11-29: o app novo só entra em uso depois da migração (R8) e, até lá, grava só numa pasta própria (cópia), nunca na do Electron; volta se o autor passar a usar o app novo no dia a dia antes do corte |
 
 ## Como usar
 

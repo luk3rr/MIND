@@ -79,10 +79,11 @@ O tablet real só chega em alguns dias. Ele é necessário para pouca coisa; o r
 
 Ordem sugerida até o tablet chegar, do que mais destrava para o que menos:
 
-1. **BL-23, trava de escritor único no Electron.** Mudança pequena e aditiva; fecha o período de dois apps que a R2 só soube avisar.
-2. **R4, estudo no núcleo e na interface.** É o maior bloco e não precisa do tablet: o núcleo roda no desktop, e a tela no emulador cobre o Android. Entrega o M1 junto com a R3.
-3. **R3, protocolo neutro e entre dois desktops.** Especificação do protocolo e do snapshot com vetores de teste, vetor de versões, pareamento por QR e TLS fixado, testados entre dois processos no PC. O teste com o tablet real é o último passo.
-4. **R5, parte do leitor sem caneta.** PDF e EPUB no desktop, destaques e âncoras para cards. A tinta fina espera o tablet.
+1. **R4, estudo no núcleo e na interface.** É o maior bloco e não precisa do tablet: o núcleo roda no desktop, e a tela no emulador cobre o Android. Entrega o M1 junto com a R3. O app novo grava só numa pasta própria (cópia dos dados), nunca na do Electron.
+2. **R3, protocolo neutro e entre dois desktops.** Especificação do protocolo e do snapshot com vetores de teste, vetor de versões, pareamento por QR e TLS fixado, testados entre dois processos no PC. O teste com o tablet real é o último passo.
+3. **R5, parte do leitor sem caneta.** PDF e EPUB no desktop, destaques e âncoras para cards. A tinta fina espera o tablet.
+
+**BL-23 (trava de escritor único no Electron) está adiado:** o app novo só entra em uso depois da migração, então os dois apps não disputam a mesma pasta; volta se o autor decidir usar o app novo no dia a dia antes do R8. A migração dos dados é uma importação única no R8.
 
 Do lado do autor, antes da R4: `git push` para a primeira execução da CI (`.github/workflows/kmp-ci.yml`).
 
