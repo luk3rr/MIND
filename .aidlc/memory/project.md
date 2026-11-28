@@ -2,7 +2,7 @@
 
 - M-1: Todo flashcard ou questão gerado cita um trecho fonte verificável; item sem fonte é descartado. [gate 1.7] (emendada por M-13 em 2026-11-16: vale só para itens gerados pelo modelo)
 - M-2: O MIND nunca lê, copia ou referencia dados pessoais do autor nem de outros projetos dele. [gate 1.7]
-- M-3: Arquivos de `.aidlc/` e o repositório são públicos: não citar o nome do autor nem sua finalidade pessoal de uso; manter exemplos e textos genéricos. [gate 1.7, pedido do autor]
+- M-3: Arquivos de `.aidlc/` e o repositório são públicos: não citar o nome do autor nem sua finalidade pessoal de uso; manter exemplos e textos genéricos. Exceção decidida em 2026-11-28: o ID do app multiplataforma é `com.luk3rr.mind` (o domínio `luk3rr.com`, do autor, ao contrário). [gate 1.7, pedido do autor; exceção pedida pelo autor]
 - M-4: TypeScript `strict` com pnpm; Electron + React + Vite; ESLint e Prettier; dados, IPC e saídas do LLM validados com zod. (Substitui a regra de Python, que não vale mais.) [gate 2.2, retrospectiva da Construction]
 - M-5: Testes com Vitest (unidade) e Playwright dirigindo o Electron (ponta a ponta); o LLM é sempre mockado nos testes. Commits convencionais direto na `main`; CI no GitHub Actions. [gate 2.2, retrospectiva da Construction]
 - M-6: O MIND é licenciado em AGPL-3.0 e usa PyMuPDF para PDF; novas dependências devem ter licença compatível com AGPL. [gate 2.9]

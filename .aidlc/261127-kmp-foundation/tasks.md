@@ -139,16 +139,24 @@ Cada tarefa tem no máximo cerca de uma hora e um estado observável. Formato: `
 - **Desvios:** SQLite empacotado no lugar do JDBC e do driver Android (decisão do autor); `kmp/.editorconfig` e o Spotless em 120 colunas em vez de 100; a medição de 10 mil itens usa um banco montado no próprio teste (o gerador `--items` serve para medições manuais no tablet).
 - **T-3.7, sobre `-shm` e `-wal`:** abrir um banco em modo WAL, mesmo somente leitura, cria os arquivos `-shm` e `-wal` (vazio) ao lado dele; o `.db` não muda. Os testes afirmam o hash do `.db` e o WAL vazio. A cópia temporária fica como alternativa se um dia o diretório do banco for somente leitura.
 
-### UNIT-4 Agendamento FSRS   Status: not started
+### UNIT-4 Agendamento FSRS   Status: verified (2026-11-28, exit 0)
 
-- [ ] T-4.1 Confirmar no código-fonte instalado do `ts-fsrs` que a versão 6 implementa o FSRS-6 (A-10) e registrar a versão — A-10 — teste: nota na ADR-6
-- [ ] T-4.2 Interface `Scheduler`, `CardSchedule`, `Rating` e as regras de `reps` e `lapses` em `core` — FR-5 — teste: commonTest das regras com casos de `vectors.json`
-- [ ] T-4.3 Codec do `fsrs_json` (ler e escrever o formato do `ts-fsrs`, datas ISO-8601) — FR-5, A-14 — teste: ida e volta idêntica para todos os `before` e `after` das fixtures
-- [ ] T-4.4 Verificar a licença da `FsrsKt` e a compatibilidade com AGPL (X-5) — NFR-4 — teste: licença registrada; sem compatibilidade, vá para T-4.7
-- [ ] T-4.5 Adaptador `Scheduler` sobre a `FsrsKt` com os parâmetros do app (retenção, intervalo máximo, passos) — FR-5 — teste: compila e responde para um cartão novo
-- [ ] T-4.6 Teste de paridade: todos os casos de `vectors.json` batem exatamente (`due`, `stability`, `difficulty`, `state`, `reps`, `lapses`, `fsrs_json` e `previews`) — FR-5, US-4 — teste: commonTest verde
-- [ ] T-4.7 Só se T-4.4 ou T-4.6 falhar: portar o `ts-fsrs` (FSRS-6) para Kotlin com os mesmos testes — FR-5, ADR-6 — teste: o mesmo conjunto de T-4.6
-- [ ] T-4.8 Atualizar a ADR-6 com a decisão, a versão da biblioteca e a licença — FR-5 — teste: ADR revisada
+- [x] T-4.1 Confirmar no código-fonte instalado do `ts-fsrs` que a versão 6 implementa o FSRS-6 (A-10) e registrar a versão — A-10 — teste: nota na ADR-6
+- [x] T-4.2 Interface `Scheduler`, `CardSchedule`, `Rating` e as regras de `reps` e `lapses` em `core` — FR-5 — teste: commonTest das regras com casos de `vectors.json`
+- [x] T-4.3 Codec do `fsrs_json` (ler e escrever o formato do `ts-fsrs`, datas ISO-8601) — FR-5, A-14 — teste: ida e volta idêntica para todos os `before` e `after` das fixtures
+- [x] T-4.4 Verificar a licença da `FsrsKt` e a compatibilidade com AGPL (X-5) — NFR-4 — teste: licença registrada; sem compatibilidade, vá para T-4.7
+- [x] T-4.5 (dispensada) Adaptador sobre a `FsrsKt`: não se fez, porque a leitura do código dela (T-4.4) mostrou que não tem etapas de aprendizado nem estados — FR-5
+- [x] T-4.6 Teste de paridade: todos os casos de `vectors.json` batem exatamente (`due`, `stability`, `difficulty`, `state`, `reps`, `lapses`, `fsrs_json` e `previews`) — FR-5, US-4 — teste: commonTest verde
+- [x] T-4.7 Portar o `ts-fsrs` (FSRS-6) para Kotlin com os mesmos testes (feito: a `FsrsKt` não serve) — FR-5, ADR-6 — teste: o mesmo conjunto de T-4.6
+- [x] T-4.8 Atualizar a ADR-6 com a decisão, a versão da biblioteca e a licença — FR-5 — teste: ADR revisada
+
+**Resumo do UNIT-4 (2026-11-28).** Comando aprovado completo, saída 0.
+
+- **Código novo em `core`:** `study/Scheduler.kt` (`Rating`, `CardState`, `CardSchedule`, `Scheduler`), `fsrs/Fsrs6.kt` (modelo FSRS-6), `fsrs/FsrsEngine.kt` (agendador básico com etapas de aprendizado e intervalos), `fsrs/FsrsCardJson.kt` (leitura e escrita do `fsrs_json` e das datas ISO), `fsrs/FsrsScheduler.kt`; testes `FsrsParityTest` (os 31 vetores, no desktop e no host do Android) e `FsrsUnitTest` (12 testes). `kmp/THIRD-PARTY-NOTICES.md` e `LICENSES.md` com o aviso MIT.
+- **Resultado:** o port reproduz **todos os 31 vetores exatamente** (JSON, vencimento, estado, `reps`, `lapses` e as quatro prévias), com os três conjuntos de parâmetros, datas com milissegundos e revisões atrasadas.
+- **Decisão (ADR-6):** a `FsrsKt` (GPL-3.0) foi avaliada pelo código e descartada (sem etapas de aprendizado); portou-se o `ts-fsrs` 6.0.0 (MIT). A-10 confirmada (21 pesos, FSRS-6).
+- **Achados:** o fuzz do `ts-fsrs` é determinístico (semente `tempo_reps_dificuldade×estabilidade`), então a paridade exata com fuzz é possível e fica para a R4 (fecha A-7); o `Math.round` do JavaScript difere do `round` do Kotlin e foi imitado com `floor(x + 0.5)`; o detekt dispensa `MagicNumber` só no pacote `fsrs` (fórmulas e algoritmo de calendário) e passou a aceitar cláusulas de guarda no limite de retornos.
+- **Desvios:** nenhum nos requisitos; o plano previa testar a `FsrsKt` rodando os vetores, e a decisão saiu da leitura do código dela (cinco arquivos, sem etapas).
 
 ### UNIT-5 Card com Markdown e LaTeX   Status: not started
 

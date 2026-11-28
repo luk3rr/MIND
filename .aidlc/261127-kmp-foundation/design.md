@@ -178,6 +178,8 @@ Setas cheias são dependências de código; a tracejada é dependência de teste
 
 **ADR-6 FSRS: testar a FsrsKt (FSRS-6) e, se a licença ou a paridade falharem, portar o `ts-fsrs`.** *Contexto:* o núcleo atual usa `ts-fsrs` ^6.0.0, com parâmetros do app e fuzz ligado por padrão. Há bibliotecas FSRS em Kotlin Multiplatform (`FsrsKt` para FSRS-6, `fsrs-kotlin` para FSRS-5); a versão do algoritmo do `ts-fsrs` 6 como FSRS-6 é [inferred] e precisa ser confirmada. *Decisão:* o skeleton roda os vetores congelados (fuzz desligado, A-7) na `FsrsKt`; adota-se se a licença for compatível com AGPL e a paridade bater exatamente; senão porta-se o `ts-fsrs` (pequeno e puro). JNI para `fsrs-rs` está descartado: exigiria binários nativos por plataforma. O núcleo conhece só uma interface de agendador, então a troca não vaza. Atende FR-5, NFR-4.
 
+*Resultado do UNIT-4 (2026-11-28).* A **`FsrsKt` não foi adotada**: é GPL-3.0 (combinável com a AGPL-3.0 pelo § 13 da GPLv3) e implementa só a fórmula do FSRS-6 (cinco arquivos, sem etapas de aprendizado nem estados Novo, Aprendendo, Revisão e Reaprendendo), então não reproduz o agendamento do `ts-fsrs` nem o `fsrs_json` do app. **Portou-se o `ts-fsrs` 6.0.0** (MIT, aviso em `kmp/THIRD-PARTY-NOTICES.md`) para `core/.../fsrs/`: o modelo FSRS-6 (21 pesos padrão, confirmado no código; A-10), o agendador básico com etapas de aprendizado e o leitor e escritor do `fsrs_json`. O port reproduz **os 31 vetores exatamente** (JSON do cartão, vencimento, estado, `reps`, `lapses` e as quatro prévias). Pontos que importaram: o `Math.round` do JavaScript arredonda a metade para cima (o do Kotlin é bancário), o dia decorrido é a diferença de dias UTC, números inteiros saem sem fração e as datas saem com milissegundos. O **fuzz** do `ts-fsrs` é determinístico (PRNG `fnv1a` com `mulberry32`, semente `tempo_reps_dificuldade×estabilidade`), então pode ser portado com paridade exata na R4; fica fora desta intent (A-7).
+
 **ADR-7 Contrato: DTOs `@Serializable`, mesmos códigos de erro e fixtures geradas dos esquemas zod.** O app novo mantém `Result<T>` (`ok` com `data`, ou `ok: false` com `error{code,message,fields?}`) e `CONTRACT_VERSION` (hoje 2) como no núcleo atual, de modo que a sincronização (R3) e as intents seguintes falem o mesmo vocabulário. O contrato do app novo é uma interface Kotlin (`CoreApi`) em processo, não um canal IPC; o que é compartilhado é o formato dos dados e dos erros. O subconjunto do skeleton (workspace, itens, estudo, revisão) é validado por fixtures válidas e inválidas geradas dos zod; um catálogo (`channel-catalog.md`, gerado por script a partir de `channel-names.ts`) mapeia todos os canais para a intent R-n que os assume. Atende FR-7, FR-12, NFR-6 (sem porta de rede, M-9).
 
 **ADR-8 PDF e caneta no skeleton (só Android): `PdfRenderer` com camada `androidx.ink`.** *Contexto:* a biblioteca Jetpack PDF (com anotação por ink) ainda está em alfa e exige um plugin do Android recente; a Ink API 1.0.0 é estável e foi feita para baixa latência. [src: pesquisa em 2026-11-28] *Decisão:* o skeleton renderiza páginas com `PdfRenderer` (plataforma) e desenha os traços numa camada `androidx.ink` sobre elas, para controlar a latência (SM-5). Persistência de anotações, seleção de texto e suporte a livros são avaliados na R5 (Jetpack PDF e MuPDF). Atende FR-6, NFR-8.
@@ -300,9 +302,9 @@ interface CoreApi {
 
 interface Scheduler {
     /** Applies a rating and returns the new state; never modifies the input. */
-    fun review(state: CardSchedule?, rating: Rating, now: Instant): CardSchedule
+    fun review(state: CardSchedule?, rating: Rating, nowMs: Long): CardSchedule
     /** Milliseconds until the card is due again, per rating, without saving anything. */
-    fun preview(state: CardSchedule?, now: Instant): Map<Rating, Long>
+    fun preview(state: CardSchedule?, nowMs: Long): Map<Rating, Long>
 }
 ```
 
@@ -389,7 +391,7 @@ Total: 115 canais. Eventos (5): `window:focus-requested` e `time:changed` vão p
 - A-14 (2.8): a paridade do FSRS (FR-5) inclui ler e escrever o `fsrs_json` do `ts-fsrs` e as regras de `reps` e `lapses`, não só o cálculo do próximo intervalo; os vetores do UNIT-2 cobrem isso — confirmed: yes (gate 2.8)
 - A-15 (2.8): `warnings` fica só no Kotlin por enquanto; a R3 decide se vira parte do contrato compartilhado — confirmed: yes (gate 2.8)
 - A-16 (2.8): nesta intent, banco antigo (com migrações a menos do que as conhecidas) também é recusado, sem migrar; migrar o banco é decisão da R4, quando o app passar a gravar — confirmed: yes (gate 2.8)
-- Aberta: o formato de data do `fsrs_json` (milissegundos e fusos) precisa ser conferido nas fixtures do UNIT-2.
+- O formato de data do `fsrs_json` foi conferido nas fixtures do UNIT-2 e no port do UNIT-4: sempre `toISOString()` (UTC, milissegundos). O tempo do `Scheduler` é em milissegundos desde a época (`Long`), sem tipo de data experimental.
 
 ## 3.x Per-Unit design
 
@@ -429,7 +431,7 @@ Setas cheias são dependências de código; as tracejadas são plugins de conven
 | `kmp/data` | módulo vazio com um teste trivial (o SQLDelight entra no UNIT-3) |
 | `kmp/ui` | `App()` Compose: nome do app e a versão do contrato; teste de composição |
 | `kmp/desktopApp` | `main()` com `application { Window { App() } }`; empacotamento Windows e Linux só configurado |
-| `kmp/androidApp` | `MainActivity`, manifesto, `applicationId = io.github.mind` (o mesmo `appId` do Electron) |
+| `kmp/androidApp` | `MainActivity`, manifesto, `applicationId = com.luk3rr.mind` (domínio `luk3rr.com` ao contrário; o Electron mantém o `appId` `com.luk3rr.mind`) |
 | `kmp/README.md` | comandos de build, execução e verificação (pt-BR) |
 
 **Versões candidatas** (verificadas nos repositórios em 2026-11-28; a ADR-5 recebe as versões que realmente compilarem): Kotlin 2.4.21, Compose Multiplatform 1.12.2, AGP 9.5.x, Gradle 9.x, JDK 21 por toolchain, `compileSdk` e `targetSdk` 35, `minSdk` 30. O Kotlin 2.4 declara compatibilidade com Gradle até a série 9.5; se o AGP 9.5 exigir mais, usa-se a menor versão do Gradle que satisfaça os dois. Spotless, detekt, Kover e o relatório de licenças entram nas versões compatíveis com o Kotlin 2.4 que o build aceitar, e cada escolha é registrada na ADR-5.
@@ -530,3 +532,20 @@ sequenceDiagram
 ### Assumptions & open questions
 
 - A-19 (3.1): a leitura só leitura vale nos dois alvos pelo flag `SQLITE_OPEN_READONLY`; o hash e o WAL vazio foram conferidos no desktop e no emulador — confirmed: yes (resolvida no UNIT-3, com a troca do driver aprovada pelo autor)
+
+### UNIT-4 — Functional design, NFR e infraestrutura (nota única)
+
+**Objetivo.** O agendamento FSRS do app novo, com o resultado exato do núcleo atual (SM-4). A ADR-6 mandava testar a `FsrsKt` e, se falhasse, portar o `ts-fsrs`; a leitura do código da `FsrsKt` bastou para decidir (ver ADR-6).
+
+| Decisão | Escolha |
+|---|---|
+| Origem | porte do `ts-fsrs` 6.0.0 (MIT) para Kotlin comum, com aviso de copyright em `THIRD-PARTY-NOTICES.md` |
+| Escopo do porte | o que o app usa: modelo FSRS-6 com os 21 pesos padrão, agendador básico (etapas de aprendizado ligadas), retenção, intervalo máximo e etapas configuráveis. Fora: fuzz (R4), pesos personalizados, agendador de longo prazo, retrocesso (`rollback`) |
+| Tempo | milissegundos desde a época (`Long`); sem `Instant` experimental; datas ISO-8601 escritas e lidas por funções próprias |
+| Fidelidade | `Math.round` de JavaScript (metade para cima), diferença de dias UTC, números inteiros sem fração, chaves do JSON na ordem do original |
+| Interface | `Scheduler` e `CardSchedule` em `core.study`; `FsrsScheduler` implementa com a contabilidade do TypeScript (`reps` mais um por revisão, `lapses` só ao esquecer um cartão em revisão) |
+| Verificação | teste comum que roda os 31 vetores (nos dois alvos), testes unitários dos ramos que os vetores não cobrem e o detekt com `MagicNumber` dispensado só no pacote do port |
+
+### Assumptions & open questions
+
+- A-20 (3.1): o JSON de cartões gravados por versões antigas do `ts-fsrs` (com `elapsed_days`) é lido, mas o campo extra é descartado ao reescrever; o JSON deixa de ser idêntico byte a byte nesse caso, e o agendamento não muda — confirmed: no (tratar na R4, que passa a gravar)
