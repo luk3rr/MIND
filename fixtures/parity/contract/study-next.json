@@ -1,0 +1,223 @@
+{
+  "channel": "study:next",
+  "contractVersion": 2,
+  "input": {
+    "invalid": [
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "early-as-text",
+        "note": "early is a boolean",
+        "payload": {
+          "early": "yes",
+          "workspaceId": 1
+        }
+      },
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "negative-extra",
+        "note": "extraNew is not negative",
+        "payload": {
+          "extraNew": -1,
+          "workspaceId": 1
+        }
+      }
+    ],
+    "valid": [
+      {
+        "id": "one-card",
+        "payload": {
+          "itemId": 3,
+          "workspaceId": 1
+        }
+      },
+      {
+        "id": "queue",
+        "payload": {
+          "workspaceId": 1
+        }
+      }
+    ]
+  },
+  "output": {
+    "invalid": [
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "missing-preview",
+        "note": "four previews are needed",
+        "payload": {
+          "card": {
+            "back": [
+              {
+                "hit": false,
+                "text": "The process that turns light into chemical energy: $6CO_2 + 6H_2O \\to C_6H_{12}O_6 + 6O_2$."
+              }
+            ],
+            "front": [
+              {
+                "hit": false,
+                "text": "What is **photosynthesis**?"
+              }
+            ],
+            "images": {},
+            "isNew": false,
+            "itemId": 1,
+            "pdfSource": null,
+            "previews": {
+              "1": "1 min",
+              "2": "6 min",
+              "3": "2 d"
+            },
+            "sourcePage": 1,
+            "sourceTitle": "Sample notes",
+            "subtype": "qa",
+            "topic": "Biology"
+          },
+          "counts": {
+            "learning": 0,
+            "newAvailable": 1,
+            "newStudiedToday": 0,
+            "newWaiting": 0,
+            "review": 0,
+            "reviewedToday": 0,
+            "toStudy": 1
+          },
+          "mixKey": null,
+          "waiting": null
+        }
+      },
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "front-as-text",
+        "note": "front is a list of pieces",
+        "payload": {
+          "card": {
+            "back": [
+              {
+                "hit": false,
+                "text": "The process that turns light into chemical energy: $6CO_2 + 6H_2O \\to C_6H_{12}O_6 + 6O_2$."
+              }
+            ],
+            "front": "text",
+            "images": {},
+            "isNew": false,
+            "itemId": 1,
+            "pdfSource": null,
+            "previews": {
+              "1": "1 min",
+              "2": "6 min",
+              "3": "2 d",
+              "4": "5 d"
+            },
+            "sourcePage": 1,
+            "sourceTitle": "Sample notes",
+            "subtype": "qa",
+            "topic": "Biology"
+          },
+          "counts": {
+            "learning": 0,
+            "newAvailable": 1,
+            "newStudiedToday": 0,
+            "newWaiting": 0,
+            "review": 0,
+            "reviewedToday": 0,
+            "toStudy": 1
+          },
+          "mixKey": null,
+          "waiting": null
+        }
+      }
+    ],
+    "valid": [
+      {
+        "id": "golden-reviewed-card",
+        "note": "a card with a schedule",
+        "payload": {
+          "card": {
+            "back": [
+              {
+                "hit": false,
+                "text": "The process that turns light into chemical energy: $6CO_2 + 6H_2O \\to C_6H_{12}O_6 + 6O_2$."
+              }
+            ],
+            "front": [
+              {
+                "hit": false,
+                "text": "What is **photosynthesis**?"
+              }
+            ],
+            "images": {},
+            "isNew": false,
+            "itemId": 1,
+            "pdfSource": null,
+            "previews": {
+              "1": "1 min",
+              "2": "6 min",
+              "3": "2 d",
+              "4": "5 d"
+            },
+            "sourcePage": 1,
+            "sourceTitle": "Sample notes",
+            "subtype": "qa",
+            "topic": "Biology"
+          },
+          "counts": {
+            "learning": 0,
+            "newAvailable": 1,
+            "newStudiedToday": 0,
+            "newWaiting": 0,
+            "review": 0,
+            "reviewedToday": 0,
+            "toStudy": 1
+          },
+          "mixKey": null,
+          "waiting": null
+        }
+      },
+      {
+        "id": "golden-new-card",
+        "note": "a card never studied",
+        "payload": {
+          "card": {
+            "back": [
+              {
+                "hit": false,
+                "text": "$$E = mc^2$$ where $c$ is the speed of light."
+              }
+            ],
+            "front": [
+              {
+                "hit": false,
+                "text": "State the mass-energy relation."
+              }
+            ],
+            "images": {},
+            "isNew": true,
+            "itemId": 3,
+            "pdfSource": null,
+            "previews": {
+              "1": "1 min",
+              "2": "6 min",
+              "3": "10 min",
+              "4": "6 d"
+            },
+            "sourcePage": 3,
+            "sourceTitle": "Sample notes",
+            "subtype": "qa",
+            "topic": "Physics"
+          },
+          "counts": {
+            "learning": 0,
+            "newAvailable": 1,
+            "newStudiedToday": 0,
+            "newWaiting": 0,
+            "review": 0,
+            "reviewedToday": 0,
+            "toStudy": 1
+          },
+          "mixKey": null,
+          "waiting": null
+        }
+      }
+    ]
+  }
+}

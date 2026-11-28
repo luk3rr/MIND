@@ -1,0 +1,798 @@
+{
+  "cases": [
+    {
+      "after": {
+        "due": "2026-01-10T09:10:00.000Z",
+        "fsrsJson": "{\"due\":\"2026-01-10T09:10:00.000Z\",\"stability\":2.3065,\"difficulty\":2.11810397,\"scheduled_days\":0,\"reps\":1,\"lapses\":0,\"learning_steps\":1,\"state\":1,\"last_review\":\"2026-01-10T09:00:00.000Z\"}",
+        "lapses": 0,
+        "reps": 1,
+        "state": 1
+      },
+      "before": null,
+      "id": "steady-good-1",
+      "now": "2026-01-10T09:00:00.000Z",
+      "params": "default",
+      "previews": {
+        "1": 60000,
+        "2": 330000,
+        "3": 600000,
+        "4": 691200000
+      },
+      "rating": 3
+    },
+    {
+      "after": {
+        "due": "2026-01-12T09:10:00.000Z",
+        "fsrsJson": "{\"due\":\"2026-01-12T09:10:00.000Z\",\"stability\":2.3065,\"difficulty\":2.11121424,\"scheduled_days\":2,\"reps\":2,\"lapses\":0,\"learning_steps\":0,\"state\":2,\"last_review\":\"2026-01-10T09:10:00.000Z\"}",
+        "lapses": 0,
+        "reps": 2,
+        "state": 2
+      },
+      "before": {
+        "due": "2026-01-10T09:10:00.000Z",
+        "fsrsJson": "{\"due\":\"2026-01-10T09:10:00.000Z\",\"stability\":2.3065,\"difficulty\":2.11810397,\"scheduled_days\":0,\"reps\":1,\"lapses\":0,\"learning_steps\":1,\"state\":1,\"last_review\":\"2026-01-10T09:00:00.000Z\"}",
+        "lapses": 0,
+        "reps": 1,
+        "state": 1
+      },
+      "id": "steady-good-2",
+      "now": "2026-01-10T09:10:00.000Z",
+      "params": "default",
+      "previews": {
+        "1": 60000,
+        "2": 330000,
+        "3": 172800000,
+        "4": 345600000
+      },
+      "rating": 3
+    },
+    {
+      "after": {
+        "due": "2026-01-23T09:10:00.000Z",
+        "fsrsJson": "{\"due\":\"2026-01-23T09:10:00.000Z\",\"stability\":10.97104786,\"difficulty\":2.1043314,\"scheduled_days\":11,\"reps\":3,\"lapses\":0,\"learning_steps\":0,\"state\":2,\"last_review\":\"2026-01-12T09:10:00.000Z\"}",
+        "lapses": 0,
+        "reps": 3,
+        "state": 2
+      },
+      "before": {
+        "due": "2026-01-12T09:10:00.000Z",
+        "fsrsJson": "{\"due\":\"2026-01-12T09:10:00.000Z\",\"stability\":2.3065,\"difficulty\":2.11121424,\"scheduled_days\":2,\"reps\":2,\"lapses\":0,\"learning_steps\":0,\"state\":2,\"last_review\":\"2026-01-10T09:10:00.000Z\"}",
+        "lapses": 0,
+        "reps": 2,
+        "state": 2
+      },
+      "id": "steady-good-3",
+      "now": "2026-01-12T09:10:00.000Z",
+      "params": "default",
+      "previews": {
+        "1": 600000,
+        "2": 691200000,
+        "3": 950400000,
+        "4": 1641600000
+      },
+      "rating": 3
+    },
+    {
+      "after": {
+        "due": "2026-03-10T09:10:00.000Z",
+        "fsrsJson": "{\"due\":\"2026-03-10T09:10:00.000Z\",\"stability\":46.31685657,\"difficulty\":2.09745544,\"scheduled_days\":46,\"reps\":4,\"lapses\":0,\"learning_steps\":0,\"state\":2,\"last_review\":\"2026-01-23T09:10:00.000Z\"}",
+        "lapses": 0,
+        "reps": 4,
+        "state": 2
+      },
+      "before": {
+        "due": "2026-01-23T09:10:00.000Z",
+        "fsrsJson": "{\"due\":\"2026-01-23T09:10:00.000Z\",\"stability\":10.97104786,\"difficulty\":2.1043314,\"scheduled_days\":11,\"reps\":3,\"lapses\":0,\"learning_steps\":0,\"state\":2,\"last_review\":\"2026-01-12T09:10:00.000Z\"}",
+        "lapses": 0,
+        "reps": 3,
+        "state": 2
+      },
+      "id": "steady-good-4",
+      "now": "2026-01-23T09:10:00.000Z",
+      "params": "default",
+      "previews": {
+        "1": 600000,
+        "2": 2764800000,
+        "3": 3974400000,
+        "4": 6652800000
+      },
+      "rating": 3
+    },
+    {
+      "after": {
+        "due": "2026-08-20T09:10:00.000Z",
+        "fsrsJson": "{\"due\":\"2026-08-20T09:10:00.000Z\",\"stability\":162.99981459,\"difficulty\":2.09058635,\"scheduled_days\":163,\"reps\":5,\"lapses\":0,\"learning_steps\":0,\"state\":2,\"last_review\":\"2026-03-10T09:10:00.000Z\"}",
+        "lapses": 0,
+        "reps": 5,
+        "state": 2
+      },
+      "before": {
+        "due": "2026-03-10T09:10:00.000Z",
+        "fsrsJson": "{\"due\":\"2026-03-10T09:10:00.000Z\",\"stability\":46.31685657,\"difficulty\":2.09745544,\"scheduled_days\":46,\"reps\":4,\"lapses\":0,\"learning_steps\":0,\"state\":2,\"last_review\":\"2026-01-23T09:10:00.000Z\"}",
+        "lapses": 0,
+        "reps": 4,
+        "state": 2
+      },
+      "id": "steady-good-5",
+      "now": "2026-03-10T09:10:00.000Z",
+      "params": "default",
+      "previews": {
+        "1": 600000,
+        "2": 10022400000,
+        "3": 14083200000,
+        "4": 22896000000
+      },
+      "rating": 3
+    },
+    {
+      "after": {
+        "due": "2026-01-10T09:10:00.000Z",
+        "fsrsJson": "{\"due\":\"2026-01-10T09:10:00.000Z\",\"stability\":2.3065,\"difficulty\":2.11810397,\"scheduled_days\":0,\"reps\":1,\"lapses\":0,\"learning_steps\":1,\"state\":1,\"last_review\":\"2026-01-10T09:00:00.000Z\"}",
+        "lapses": 0,
+        "reps": 1,
+        "state": 1
+      },
+      "before": null,
+      "id": "forget-and-recover-1",
+      "now": "2026-01-10T09:00:00.000Z",
+      "params": "default",
+      "previews": {
+        "1": 60000,
+        "2": 330000,
+        "3": 600000,
+        "4": 691200000
+      },
+      "rating": 3
+    },
+    {
+      "after": {
+        "due": "2026-01-12T09:10:00.000Z",
+        "fsrsJson": "{\"due\":\"2026-01-12T09:10:00.000Z\",\"stability\":2.3065,\"difficulty\":2.11121424,\"scheduled_days\":2,\"reps\":2,\"lapses\":0,\"learning_steps\":0,\"state\":2,\"last_review\":\"2026-01-10T09:10:00.000Z\"}",
+        "lapses": 0,
+        "reps": 2,
+        "state": 2
+      },
+      "before": {
+        "due": "2026-01-10T09:10:00.000Z",
+        "fsrsJson": "{\"due\":\"2026-01-10T09:10:00.000Z\",\"stability\":2.3065,\"difficulty\":2.11810397,\"scheduled_days\":0,\"reps\":1,\"lapses\":0,\"learning_steps\":1,\"state\":1,\"last_review\":\"2026-01-10T09:00:00.000Z\"}",
+        "lapses": 0,
+        "reps": 1,
+        "state": 1
+      },
+      "id": "forget-and-recover-2",
+      "now": "2026-01-10T09:10:00.000Z",
+      "params": "default",
+      "previews": {
+        "1": 60000,
+        "2": 330000,
+        "3": 172800000,
+        "4": 345600000
+      },
+      "rating": 3
+    },
+    {
+      "after": {
+        "due": "2026-01-12T09:20:00.000Z",
+        "fsrsJson": "{\"due\":\"2026-01-12T09:20:00.000Z\",\"stability\":0.60770166,\"difficulty\":7.39223814,\"scheduled_days\":0,\"reps\":3,\"lapses\":1,\"learning_steps\":0,\"state\":3,\"last_review\":\"2026-01-12T09:10:00.000Z\"}",
+        "lapses": 1,
+        "reps": 3,
+        "state": 3
+      },
+      "before": {
+        "due": "2026-01-12T09:10:00.000Z",
+        "fsrsJson": "{\"due\":\"2026-01-12T09:10:00.000Z\",\"stability\":2.3065,\"difficulty\":2.11121424,\"scheduled_days\":2,\"reps\":2,\"lapses\":0,\"learning_steps\":0,\"state\":2,\"last_review\":\"2026-01-10T09:10:00.000Z\"}",
+        "lapses": 0,
+        "reps": 2,
+        "state": 2
+      },
+      "id": "forget-and-recover-3",
+      "now": "2026-01-12T09:10:00.000Z",
+      "params": "default",
+      "previews": {
+        "1": 600000,
+        "2": 691200000,
+        "3": 950400000,
+        "4": 1641600000
+      },
+      "rating": 1
+    },
+    {
+      "after": {
+        "due": "2026-01-13T09:20:00.000Z",
+        "fsrsJson": "{\"due\":\"2026-01-13T09:20:00.000Z\",\"stability\":0.65979762,\"difficulty\":7.38007427,\"scheduled_days\":1,\"reps\":4,\"lapses\":1,\"learning_steps\":0,\"state\":2,\"last_review\":\"2026-01-12T09:20:00.000Z\"}",
+        "lapses": 1,
+        "reps": 4,
+        "state": 2
+      },
+      "before": {
+        "due": "2026-01-12T09:20:00.000Z",
+        "fsrsJson": "{\"due\":\"2026-01-12T09:20:00.000Z\",\"stability\":0.60770166,\"difficulty\":7.39223814,\"scheduled_days\":0,\"reps\":3,\"lapses\":1,\"learning_steps\":0,\"state\":3,\"last_review\":\"2026-01-12T09:10:00.000Z\"}",
+        "lapses": 1,
+        "reps": 3,
+        "state": 3
+      },
+      "id": "forget-and-recover-4",
+      "now": "2026-01-12T09:20:00.000Z",
+      "params": "default",
+      "previews": {
+        "1": 600000,
+        "2": 900000,
+        "3": 86400000,
+        "4": 86400000
+      },
+      "rating": 3
+    },
+    {
+      "after": {
+        "due": "2026-01-16T09:20:00.000Z",
+        "fsrsJson": "{\"due\":\"2026-01-16T09:20:00.000Z\",\"stability\":2.48923331,\"difficulty\":7.36792257,\"scheduled_days\":3,\"reps\":5,\"lapses\":1,\"learning_steps\":0,\"state\":2,\"last_review\":\"2026-01-13T09:20:00.000Z\"}",
+        "lapses": 1,
+        "reps": 5,
+        "state": 2
+      },
+      "before": {
+        "due": "2026-01-13T09:20:00.000Z",
+        "fsrsJson": "{\"due\":\"2026-01-13T09:20:00.000Z\",\"stability\":0.65979762,\"difficulty\":7.38007427,\"scheduled_days\":1,\"reps\":4,\"lapses\":1,\"learning_steps\":0,\"state\":2,\"last_review\":\"2026-01-12T09:20:00.000Z\"}",
+        "lapses": 1,
+        "reps": 4,
+        "state": 2
+      },
+      "id": "forget-and-recover-5",
+      "now": "2026-01-13T09:20:00.000Z",
+      "params": "default",
+      "previews": {
+        "1": 600000,
+        "2": 172800000,
+        "3": 259200000,
+        "4": 345600000
+      },
+      "rating": 3
+    },
+    {
+      "after": {
+        "due": "2026-01-16T09:30:00.000Z",
+        "fsrsJson": "{\"due\":\"2026-01-16T09:30:00.000Z\",\"stability\":0.61523408,\"difficulty\":9.12008241,\"scheduled_days\":0,\"reps\":6,\"lapses\":2,\"learning_steps\":0,\"state\":3,\"last_review\":\"2026-01-16T09:20:00.000Z\"}",
+        "lapses": 2,
+        "reps": 6,
+        "state": 3
+      },
+      "before": {
+        "due": "2026-01-16T09:20:00.000Z",
+        "fsrsJson": "{\"due\":\"2026-01-16T09:20:00.000Z\",\"stability\":2.48923331,\"difficulty\":7.36792257,\"scheduled_days\":3,\"reps\":5,\"lapses\":1,\"learning_steps\":0,\"state\":2,\"last_review\":\"2026-01-13T09:20:00.000Z\"}",
+        "lapses": 1,
+        "reps": 5,
+        "state": 2
+      },
+      "id": "forget-and-recover-6",
+      "now": "2026-01-16T09:20:00.000Z",
+      "params": "default",
+      "previews": {
+        "1": 600000,
+        "2": 432000000,
+        "3": 604800000,
+        "4": 950400000
+      },
+      "rating": 1
+    },
+    {
+      "after": {
+        "due": "2026-01-16T09:45:00.000Z",
+        "fsrsJson": "{\"due\":\"2026-01-16T09:45:00.000Z\",\"stability\":0.61523408,\"difficulty\":9.40109806,\"scheduled_days\":0,\"reps\":7,\"lapses\":2,\"learning_steps\":0,\"state\":3,\"last_review\":\"2026-01-16T09:30:00.000Z\"}",
+        "lapses": 2,
+        "reps": 7,
+        "state": 3
+      },
+      "before": {
+        "due": "2026-01-16T09:30:00.000Z",
+        "fsrsJson": "{\"due\":\"2026-01-16T09:30:00.000Z\",\"stability\":0.61523408,\"difficulty\":9.12008241,\"scheduled_days\":0,\"reps\":6,\"lapses\":2,\"learning_steps\":0,\"state\":3,\"last_review\":\"2026-01-16T09:20:00.000Z\"}",
+        "lapses": 2,
+        "reps": 6,
+        "state": 3
+      },
+      "id": "forget-and-recover-7",
+      "now": "2026-01-16T09:30:00.000Z",
+      "params": "default",
+      "previews": {
+        "1": 600000,
+        "2": 900000,
+        "3": 86400000,
+        "4": 86400000
+      },
+      "rating": 2
+    },
+    {
+      "after": {
+        "due": "2026-01-10T09:05:30.000Z",
+        "fsrsJson": "{\"due\":\"2026-01-10T09:05:30.000Z\",\"stability\":1.2931,\"difficulty\":5.11217071,\"scheduled_days\":0,\"reps\":1,\"lapses\":0,\"learning_steps\":0,\"state\":1,\"last_review\":\"2026-01-10T09:00:00.000Z\"}",
+        "lapses": 0,
+        "reps": 1,
+        "state": 1
+      },
+      "before": null,
+      "id": "hard-then-easy-1",
+      "now": "2026-01-10T09:00:00.000Z",
+      "params": "default",
+      "previews": {
+        "1": 60000,
+        "2": 330000,
+        "3": 600000,
+        "4": 691200000
+      },
+      "rating": 2
+    },
+    {
+      "after": {
+        "due": "2026-01-10T09:11:00.000Z",
+        "fsrsJson": "{\"due\":\"2026-01-10T09:11:00.000Z\",\"stability\":1.2931,\"difficulty\":6.74045952,\"scheduled_days\":0,\"reps\":2,\"lapses\":0,\"learning_steps\":0,\"state\":1,\"last_review\":\"2026-01-10T09:05:30.000Z\"}",
+        "lapses": 0,
+        "reps": 2,
+        "state": 1
+      },
+      "before": {
+        "due": "2026-01-10T09:05:30.000Z",
+        "fsrsJson": "{\"due\":\"2026-01-10T09:05:30.000Z\",\"stability\":1.2931,\"difficulty\":5.11217071,\"scheduled_days\":0,\"reps\":1,\"lapses\":0,\"learning_steps\":0,\"state\":1,\"last_review\":\"2026-01-10T09:00:00.000Z\"}",
+        "lapses": 0,
+        "reps": 1,
+        "state": 1
+      },
+      "id": "hard-then-easy-2",
+      "now": "2026-01-10T09:05:30.000Z",
+      "params": "default",
+      "previews": {
+        "1": 60000,
+        "2": 330000,
+        "3": 600000,
+        "4": 172800000
+      },
+      "rating": 2
+    },
+    {
+      "after": {
+        "due": "2026-01-10T09:21:00.000Z",
+        "fsrsJson": "{\"due\":\"2026-01-10T09:21:00.000Z\",\"stability\":1.33589976,\"difficulty\":6.72894743,\"scheduled_days\":0,\"reps\":3,\"lapses\":0,\"learning_steps\":1,\"state\":1,\"last_review\":\"2026-01-10T09:11:00.000Z\"}",
+        "lapses": 0,
+        "reps": 3,
+        "state": 1
+      },
+      "before": {
+        "due": "2026-01-10T09:11:00.000Z",
+        "fsrsJson": "{\"due\":\"2026-01-10T09:11:00.000Z\",\"stability\":1.2931,\"difficulty\":6.74045952,\"scheduled_days\":0,\"reps\":2,\"lapses\":0,\"learning_steps\":0,\"state\":1,\"last_review\":\"2026-01-10T09:05:30.000Z\"}",
+        "lapses": 0,
+        "reps": 2,
+        "state": 1
+      },
+      "id": "hard-then-easy-3",
+      "now": "2026-01-10T09:11:00.000Z",
+      "params": "default",
+      "previews": {
+        "1": 60000,
+        "2": 330000,
+        "3": 600000,
+        "4": 172800000
+      },
+      "rating": 3
+    },
+    {
+      "after": {
+        "due": "2026-01-12T09:21:00.000Z",
+        "fsrsJson": "{\"due\":\"2026-01-12T09:21:00.000Z\",\"stability\":2.36913529,\"difficulty\":5.62114246,\"scheduled_days\":2,\"reps\":4,\"lapses\":0,\"learning_steps\":0,\"state\":2,\"last_review\":\"2026-01-10T09:21:00.000Z\"}",
+        "lapses": 0,
+        "reps": 4,
+        "state": 2
+      },
+      "before": {
+        "due": "2026-01-10T09:21:00.000Z",
+        "fsrsJson": "{\"due\":\"2026-01-10T09:21:00.000Z\",\"stability\":1.33589976,\"difficulty\":6.72894743,\"scheduled_days\":0,\"reps\":3,\"lapses\":0,\"learning_steps\":1,\"state\":1,\"last_review\":\"2026-01-10T09:11:00.000Z\"}",
+        "lapses": 0,
+        "reps": 3,
+        "state": 1
+      },
+      "id": "hard-then-easy-4",
+      "now": "2026-01-10T09:21:00.000Z",
+      "params": "default",
+      "previews": {
+        "1": 60000,
+        "2": 330000,
+        "3": 86400000,
+        "4": 172800000
+      },
+      "rating": 4
+    },
+    {
+      "after": {
+        "due": "2026-01-24T09:21:00.000Z",
+        "fsrsJson": "{\"due\":\"2026-01-24T09:21:00.000Z\",\"stability\":12.21364436,\"difficulty\":4.14316069,\"scheduled_days\":12,\"reps\":5,\"lapses\":0,\"learning_steps\":0,\"state\":2,\"last_review\":\"2026-01-12T09:21:00.000Z\"}",
+        "lapses": 0,
+        "reps": 5,
+        "state": 2
+      },
+      "before": {
+        "due": "2026-01-12T09:21:00.000Z",
+        "fsrsJson": "{\"due\":\"2026-01-12T09:21:00.000Z\",\"stability\":2.36913529,\"difficulty\":5.62114246,\"scheduled_days\":2,\"reps\":4,\"lapses\":0,\"learning_steps\":0,\"state\":2,\"last_review\":\"2026-01-10T09:21:00.000Z\"}",
+        "lapses": 0,
+        "reps": 4,
+        "state": 2
+      },
+      "id": "hard-then-easy-5",
+      "now": "2026-01-12T09:21:00.000Z",
+      "params": "default",
+      "previews": {
+        "1": 600000,
+        "2": 518400000,
+        "3": 691200000,
+        "4": 1036800000
+      },
+      "rating": 4
+    },
+    {
+      "after": {
+        "due": "2026-01-26T09:00:00.000Z",
+        "fsrsJson": "{\"due\":\"2026-01-26T09:00:00.000Z\",\"stability\":8.2956,\"difficulty\":1,\"scheduled_days\":16,\"reps\":1,\"lapses\":0,\"learning_steps\":0,\"state\":2,\"last_review\":\"2026-01-10T09:00:00.000Z\"}",
+        "lapses": 0,
+        "reps": 1,
+        "state": 2
+      },
+      "before": null,
+      "id": "all-easy-1",
+      "now": "2026-01-10T09:00:00.000Z",
+      "params": "retention-85",
+      "previews": {
+        "1": 60000,
+        "2": 330000,
+        "3": 600000,
+        "4": 1382400000
+      },
+      "rating": 4
+    },
+    {
+      "after": {
+        "due": "2026-08-03T09:00:00.000Z",
+        "fsrsJson": "{\"due\":\"2026-08-03T09:00:00.000Z\",\"stability\":98.99491403,\"difficulty\":1,\"scheduled_days\":189,\"reps\":2,\"lapses\":0,\"learning_steps\":0,\"state\":2,\"last_review\":\"2026-01-26T09:00:00.000Z\"}",
+        "lapses": 0,
+        "reps": 2,
+        "state": 2
+      },
+      "before": {
+        "due": "2026-01-26T09:00:00.000Z",
+        "fsrsJson": "{\"due\":\"2026-01-26T09:00:00.000Z\",\"stability\":8.2956,\"difficulty\":1,\"scheduled_days\":16,\"reps\":1,\"lapses\":0,\"learning_steps\":0,\"state\":2,\"last_review\":\"2026-01-10T09:00:00.000Z\"}",
+        "lapses": 0,
+        "reps": 1,
+        "state": 2
+      },
+      "id": "all-easy-2",
+      "now": "2026-01-26T09:00:00.000Z",
+      "params": "retention-85",
+      "previews": {
+        "1": 600000,
+        "2": 6134400000,
+        "3": 9331200000,
+        "4": 16329600000
+      },
+      "rating": 4
+    },
+    {
+      "after": {
+        "due": "2027-08-03T09:00:00.000Z",
+        "fsrsJson": "{\"due\":\"2027-08-03T09:00:00.000Z\",\"stability\":810.72260792,\"difficulty\":1,\"scheduled_days\":365,\"reps\":3,\"lapses\":0,\"learning_steps\":0,\"state\":2,\"last_review\":\"2026-08-03T09:00:00.000Z\"}",
+        "lapses": 0,
+        "reps": 3,
+        "state": 2
+      },
+      "before": {
+        "due": "2026-08-03T09:00:00.000Z",
+        "fsrsJson": "{\"due\":\"2026-08-03T09:00:00.000Z\",\"stability\":98.99491403,\"difficulty\":1,\"scheduled_days\":189,\"reps\":2,\"lapses\":0,\"learning_steps\":0,\"state\":2,\"last_review\":\"2026-01-26T09:00:00.000Z\"}",
+        "lapses": 0,
+        "reps": 2,
+        "state": 2
+      },
+      "id": "all-easy-3",
+      "now": "2026-08-03T09:00:00.000Z",
+      "params": "retention-85",
+      "previews": {
+        "1": 600000,
+        "2": 31536000000,
+        "3": 31536000000,
+        "4": 31536000000
+      },
+      "rating": 4
+    },
+    {
+      "after": {
+        "due": "2026-01-10T09:05:00.000Z",
+        "fsrsJson": "{\"due\":\"2026-01-10T09:05:00.000Z\",\"stability\":0.212,\"difficulty\":6.4133,\"scheduled_days\":0,\"reps\":1,\"lapses\":0,\"learning_steps\":0,\"state\":1,\"last_review\":\"2026-01-10T09:00:00.000Z\"}",
+        "lapses": 0,
+        "reps": 1,
+        "state": 1
+      },
+      "before": null,
+      "id": "custom-steps-path-1",
+      "now": "2026-01-10T09:00:00.000Z",
+      "params": "custom-steps",
+      "previews": {
+        "1": 300000,
+        "2": 1050000,
+        "3": 1800000,
+        "4": 259200000
+      },
+      "rating": 1
+    },
+    {
+      "after": {
+        "due": "2026-01-10T09:22:30.000Z",
+        "fsrsJson": "{\"due\":\"2026-01-10T09:22:30.000Z\",\"stability\":0.212,\"difficulty\":7.60420977,\"scheduled_days\":0,\"reps\":2,\"lapses\":0,\"learning_steps\":0,\"state\":1,\"last_review\":\"2026-01-10T09:05:00.000Z\"}",
+        "lapses": 0,
+        "reps": 2,
+        "state": 1
+      },
+      "before": {
+        "due": "2026-01-10T09:05:00.000Z",
+        "fsrsJson": "{\"due\":\"2026-01-10T09:05:00.000Z\",\"stability\":0.212,\"difficulty\":6.4133,\"scheduled_days\":0,\"reps\":1,\"lapses\":0,\"learning_steps\":0,\"state\":1,\"last_review\":\"2026-01-10T09:00:00.000Z\"}",
+        "lapses": 0,
+        "reps": 1,
+        "state": 1
+      },
+      "id": "custom-steps-path-2",
+      "now": "2026-01-10T09:05:00.000Z",
+      "params": "custom-steps",
+      "previews": {
+        "1": 300000,
+        "2": 1050000,
+        "3": 1800000,
+        "4": 86400000
+      },
+      "rating": 2
+    },
+    {
+      "after": {
+        "due": "2026-01-10T09:52:30.000Z",
+        "fsrsJson": "{\"due\":\"2026-01-10T09:52:30.000Z\",\"stability\":0.24668919,\"difficulty\":7.59183393,\"scheduled_days\":0,\"reps\":3,\"lapses\":0,\"learning_steps\":1,\"state\":1,\"last_review\":\"2026-01-10T09:22:30.000Z\"}",
+        "lapses": 0,
+        "reps": 3,
+        "state": 1
+      },
+      "before": {
+        "due": "2026-01-10T09:22:30.000Z",
+        "fsrsJson": "{\"due\":\"2026-01-10T09:22:30.000Z\",\"stability\":0.212,\"difficulty\":7.60420977,\"scheduled_days\":0,\"reps\":2,\"lapses\":0,\"learning_steps\":0,\"state\":1,\"last_review\":\"2026-01-10T09:05:00.000Z\"}",
+        "lapses": 0,
+        "reps": 2,
+        "state": 1
+      },
+      "id": "custom-steps-path-3",
+      "now": "2026-01-10T09:22:30.000Z",
+      "params": "custom-steps",
+      "previews": {
+        "1": 300000,
+        "2": 1050000,
+        "3": 1800000,
+        "4": 86400000
+      },
+      "rating": 3
+    },
+    {
+      "after": {
+        "due": "2026-01-10T10:52:30.000Z",
+        "fsrsJson": "{\"due\":\"2026-01-10T10:52:30.000Z\",\"stability\":0.28420636,\"difficulty\":7.57947047,\"scheduled_days\":0,\"reps\":4,\"lapses\":0,\"learning_steps\":2,\"state\":1,\"last_review\":\"2026-01-10T09:52:30.000Z\"}",
+        "lapses": 0,
+        "reps": 4,
+        "state": 1
+      },
+      "before": {
+        "due": "2026-01-10T09:52:30.000Z",
+        "fsrsJson": "{\"due\":\"2026-01-10T09:52:30.000Z\",\"stability\":0.24668919,\"difficulty\":7.59183393,\"scheduled_days\":0,\"reps\":3,\"lapses\":0,\"learning_steps\":1,\"state\":1,\"last_review\":\"2026-01-10T09:22:30.000Z\"}",
+        "lapses": 0,
+        "reps": 3,
+        "state": 1
+      },
+      "id": "custom-steps-path-4",
+      "now": "2026-01-10T09:52:30.000Z",
+      "params": "custom-steps",
+      "previews": {
+        "1": 300000,
+        "2": 1050000,
+        "3": 3600000,
+        "4": 86400000
+      },
+      "rating": 3
+    },
+    {
+      "after": {
+        "due": "2026-01-11T10:52:30.000Z",
+        "fsrsJson": "{\"due\":\"2026-01-11T10:52:30.000Z\",\"stability\":0.32439328,\"difficulty\":7.56711937,\"scheduled_days\":1,\"reps\":5,\"lapses\":0,\"learning_steps\":0,\"state\":2,\"last_review\":\"2026-01-10T10:52:30.000Z\"}",
+        "lapses": 0,
+        "reps": 5,
+        "state": 2
+      },
+      "before": {
+        "due": "2026-01-10T10:52:30.000Z",
+        "fsrsJson": "{\"due\":\"2026-01-10T10:52:30.000Z\",\"stability\":0.28420636,\"difficulty\":7.57947047,\"scheduled_days\":0,\"reps\":4,\"lapses\":0,\"learning_steps\":2,\"state\":1,\"last_review\":\"2026-01-10T09:52:30.000Z\"}",
+        "lapses": 0,
+        "reps": 4,
+        "state": 1
+      },
+      "id": "custom-steps-path-5",
+      "now": "2026-01-10T10:52:30.000Z",
+      "params": "custom-steps",
+      "previews": {
+        "1": 300000,
+        "2": 1050000,
+        "3": 86400000,
+        "4": 86400000
+      },
+      "rating": 3
+    },
+    {
+      "after": {
+        "due": "2026-01-10T09:10:00.000Z",
+        "fsrsJson": "{\"due\":\"2026-01-10T09:10:00.000Z\",\"stability\":2.3065,\"difficulty\":2.11810397,\"scheduled_days\":0,\"reps\":1,\"lapses\":0,\"learning_steps\":1,\"state\":1,\"last_review\":\"2026-01-10T09:00:00.000Z\"}",
+        "lapses": 0,
+        "reps": 1,
+        "state": 1
+      },
+      "before": null,
+      "id": "late-reviews-1",
+      "now": "2026-01-10T09:00:00.000Z",
+      "params": "default",
+      "previews": {
+        "1": 60000,
+        "2": 330000,
+        "3": 600000,
+        "4": 691200000
+      },
+      "rating": 3
+    },
+    {
+      "after": {
+        "due": "2026-01-27T09:10:00.000Z",
+        "fsrsJson": "{\"due\":\"2026-01-27T09:10:00.000Z\",\"stability\":13.82690327,\"difficulty\":2.11121424,\"scheduled_days\":14,\"reps\":2,\"lapses\":0,\"learning_steps\":0,\"state\":2,\"last_review\":\"2026-01-13T09:10:00.000Z\"}",
+        "lapses": 0,
+        "reps": 2,
+        "state": 2
+      },
+      "before": {
+        "due": "2026-01-10T09:10:00.000Z",
+        "fsrsJson": "{\"due\":\"2026-01-10T09:10:00.000Z\",\"stability\":2.3065,\"difficulty\":2.11810397,\"scheduled_days\":0,\"reps\":1,\"lapses\":0,\"learning_steps\":1,\"state\":1,\"last_review\":\"2026-01-10T09:00:00.000Z\"}",
+        "lapses": 0,
+        "reps": 1,
+        "state": 1
+      },
+      "id": "late-reviews-2",
+      "now": "2026-01-13T09:10:00.000Z",
+      "params": "default",
+      "previews": {
+        "1": 60000,
+        "2": 330000,
+        "3": 1209600000,
+        "4": 2073600000
+      },
+      "rating": 3
+    },
+    {
+      "after": {
+        "due": "2026-04-03T09:10:00.000Z",
+        "fsrsJson": "{\"due\":\"2026-04-03T09:10:00.000Z\",\"stability\":63.20073702,\"difficulty\":2.1043314,\"scheduled_days\":63,\"reps\":3,\"lapses\":0,\"learning_steps\":0,\"state\":2,\"last_review\":\"2026-01-30T09:10:00.000Z\"}",
+        "lapses": 0,
+        "reps": 3,
+        "state": 2
+      },
+      "before": {
+        "due": "2026-01-27T09:10:00.000Z",
+        "fsrsJson": "{\"due\":\"2026-01-27T09:10:00.000Z\",\"stability\":13.82690327,\"difficulty\":2.11121424,\"scheduled_days\":14,\"reps\":2,\"lapses\":0,\"learning_steps\":0,\"state\":2,\"last_review\":\"2026-01-13T09:10:00.000Z\"}",
+        "lapses": 0,
+        "reps": 2,
+        "state": 2
+      },
+      "id": "late-reviews-3",
+      "now": "2026-01-30T09:10:00.000Z",
+      "params": "default",
+      "previews": {
+        "1": 600000,
+        "2": 3801600000,
+        "3": 5443200000,
+        "4": 9158400000
+      },
+      "rating": 3
+    },
+    {
+      "after": {
+        "due": "2026-01-10T09:10:00.500Z",
+        "fsrsJson": "{\"due\":\"2026-01-10T09:10:00.500Z\",\"stability\":2.3065,\"difficulty\":2.11810397,\"scheduled_days\":0,\"reps\":1,\"lapses\":0,\"learning_steps\":1,\"state\":1,\"last_review\":\"2026-01-10T09:00:00.500Z\"}",
+        "lapses": 0,
+        "reps": 1,
+        "state": 1
+      },
+      "before": null,
+      "id": "millisecond-dates-1",
+      "now": "2026-01-10T09:00:00.500Z",
+      "params": "default",
+      "previews": {
+        "1": 60000,
+        "2": 330000,
+        "3": 600000,
+        "4": 691200000
+      },
+      "rating": 3
+    },
+    {
+      "after": {
+        "due": "2026-01-10T09:15:30.500Z",
+        "fsrsJson": "{\"due\":\"2026-01-10T09:15:30.500Z\",\"stability\":2.3065,\"difficulty\":4.75285849,\"scheduled_days\":0,\"reps\":2,\"lapses\":0,\"learning_steps\":1,\"state\":1,\"last_review\":\"2026-01-10T09:10:00.500Z\"}",
+        "lapses": 0,
+        "reps": 2,
+        "state": 1
+      },
+      "before": {
+        "due": "2026-01-10T09:10:00.500Z",
+        "fsrsJson": "{\"due\":\"2026-01-10T09:10:00.500Z\",\"stability\":2.3065,\"difficulty\":2.11810397,\"scheduled_days\":0,\"reps\":1,\"lapses\":0,\"learning_steps\":1,\"state\":1,\"last_review\":\"2026-01-10T09:00:00.500Z\"}",
+        "lapses": 0,
+        "reps": 1,
+        "state": 1
+      },
+      "id": "millisecond-dates-2",
+      "now": "2026-01-10T09:10:00.500Z",
+      "params": "default",
+      "previews": {
+        "1": 60000,
+        "2": 330000,
+        "3": 172800000,
+        "4": 345600000
+      },
+      "rating": 2
+    },
+    {
+      "after": {
+        "due": "2026-01-12T09:15:30.500Z",
+        "fsrsJson": "{\"due\":\"2026-01-12T09:15:30.500Z\",\"stability\":2.3065,\"difficulty\":4.743334,\"scheduled_days\":2,\"reps\":3,\"lapses\":0,\"learning_steps\":0,\"state\":2,\"last_review\":\"2026-01-10T09:15:30.500Z\"}",
+        "lapses": 0,
+        "reps": 3,
+        "state": 2
+      },
+      "before": {
+        "due": "2026-01-10T09:15:30.500Z",
+        "fsrsJson": "{\"due\":\"2026-01-10T09:15:30.500Z\",\"stability\":2.3065,\"difficulty\":4.75285849,\"scheduled_days\":0,\"reps\":2,\"lapses\":0,\"learning_steps\":1,\"state\":1,\"last_review\":\"2026-01-10T09:10:00.500Z\"}",
+        "lapses": 0,
+        "reps": 2,
+        "state": 1
+      },
+      "id": "millisecond-dates-3",
+      "now": "2026-01-10T09:15:30.500Z",
+      "params": "default",
+      "previews": {
+        "1": 60000,
+        "2": 330000,
+        "3": 172800000,
+        "4": 345600000
+      },
+      "rating": 3
+    }
+  ],
+  "params": {
+    "custom-steps": {
+      "desiredRetention": 0.95,
+      "enableFuzz": false,
+      "options": {
+        "learningSteps": [
+          "5m",
+          "30m",
+          "1h"
+        ],
+        "relearningSteps": [
+          "15m"
+        ]
+      }
+    },
+    "default": {
+      "desiredRetention": 0.9,
+      "enableFuzz": false,
+      "options": {}
+    },
+    "retention-85": {
+      "desiredRetention": 0.85,
+      "enableFuzz": false,
+      "options": {
+        "maximumInterval": 365
+      }
+    }
+  },
+  "scheduler": "src/core/study/scheduler.ts",
+  "tsFsrsVersion": "6.0.0"
+}

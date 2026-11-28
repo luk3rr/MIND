@@ -1,0 +1,42 @@
+{
+  "destinations": {
+    "R4": "Study core and UI",
+    "R5": "Reader with pen",
+    "R6": "Ingestion and generation",
+    "R7": "Assistant",
+    "R8": "Parity and cutover"
+  },
+  "prefixes": {
+    "workspace": "R4",
+    "today": "R4",
+    "study": "R4",
+    "practice": "R4",
+    "pretest": "R4",
+    "errors": "R4",
+    "topics": "R4",
+    "stats": "R4",
+    "time": "R4",
+    "window": "R4",
+    "reader": "R5",
+    "material": "R6",
+    "generation": "R6",
+    "review": "R6",
+    "import": "R6",
+    "items": "R6",
+    "selection": "R6",
+    "source": "R6",
+    "assist": "R6",
+    "image": "R6",
+    "embeddings": "R6",
+    "settings": "R6",
+    "chat": "R7",
+    "update": "R8"
+  },
+  "events": {
+    "window:focus-requested": "R4",
+    "job:progress": "R6",
+    "job:finished": "R6",
+    "time:changed": "R4",
+    "update:available": "R8"
+  }
+}

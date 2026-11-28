@@ -1,0 +1,16 @@
+{
+  "app": [
+    "0000_init.sql"
+  ],
+  "workspace": [
+    "0000_init.sql",
+    "0001_chunk_index.sql",
+    "0002_chunk_fts.sql",
+    "0003_study_session.sql",
+    "0004_study_practices.sql",
+    "0005_item_runs_by_material.sql",
+    "0006_run_out_of_scope.sql",
+    "0007_material_analysis.sql",
+    "0008_item_images.sql"
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "counts": {
+    "approved": 6,
+    "cardStates": 3,
+    "cards": 6,
+    "chunks": 3,
+    "items": 8,
+    "questions": 2,
+    "topics": 2
+  },
+  "files": {
+    "app.db": "0aa121872d86079667573e3fa4f2c16683f5f9f7a8b82bf8d48f128351a11138",
+    "workspaces/sample/workspace.db": "7266ba83b95677401a73fcc00d3f11d299ccb89b1c23fd763c3154a2b7bf03a5"
+  },
+  "migrations": {
+    "app": [
+      "0000_init.sql"
+    ],
+    "workspace": [
+      "0000_init.sql",
+      "0001_chunk_index.sql",
+      "0002_chunk_fts.sql",
+      "0003_study_session.sql",
+      "0004_study_practices.sql",
+      "0005_item_runs_by_material.sql",
+      "0006_run_out_of_scope.sql",
+      "0007_material_analysis.sql",
+      "0008_item_images.sql"
+    ]
+  },
+  "workspace": {
+    "folder": "sample",
+    "id": 1,
+    "name": "Sample workspace"
+  }
+}

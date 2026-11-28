@@ -1,0 +1,80 @@
+/*
+ * Filename: make-parity-fixtures.ts
+ * Created on: November 28, 2026
+ * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+ */
+
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+import { workspaceMigrations, appMigrations } from "../src/core/db/migrations.js";
+import { catalogMarkdown, channelCatalog, eventCatalog, readCatalogMap } from "./parity/catalog.js";
+import { contractFixtures, errorFixture } from "./parity/contract.js";
+import { fsrsVectors } from "./parity/fsrs.js";
+import { writeJson } from "./parity/json.js";
+import { buildSample } from "./parity/sample.js";
+
+/**
+ * Writes the parity fixtures the multiplatform app tests against: FSRS vectors, contract payloads,
+ * the known migrations, a sample workspace and the channel catalog. Everything is produced by the
+ * current TypeScript core and is deterministic. Run `pnpm fixtures:parity` to regenerate; the
+ * files are frozen references and are never edited by hand.
+ */
+export async function generateParityFixtures(outDir: string, root: string): Promise<void> {
+  for (const folder of ["fsrs", "contract", "migrations", "db", "catalog"]) {
+    rmSync(join(outDir, folder), { recursive: true, force: true });
+  }
+  mkdirSync(outDir, { recursive: true });
+
+  writeJson(join(outDir, "fsrs", "vectors.json"), fsrsVectors(root));
+
+  const sample = await buildSample(outDir);
+  writeJson(join(outDir, "db", "sample", "manifest.json"), sample.manifest);
+
+  for (const fixture of contractFixtures(sample)) {
+    writeJson(join(outDir, "contract", `${fixture.channel.replace(":", "-")}.json`), fixture);
+  }
+  writeJson(join(outDir, "contract", "errors.json"), errorFixture());
+
+  writeJson(join(outDir, "migrations", "known.json"), {
+    app: appMigrations.map((migration) => migration.id),
+    workspace: workspaceMigrations.map((migration) => migration.id),
+  });
+
+  const map = readCatalogMap(root);
+  const catalog = channelCatalog(map);
+  const events = eventCatalog(map);
+  writeJson(join(outDir, "catalog", "channels.json"), { channels: catalog, events });
+  mkdirSync(join(outDir, "catalog"), { recursive: true });
+  writeFileSync(
+    join(outDir, "catalog", "channel-catalog.md"),
+    catalogMarkdown(catalog, events, map),
+  );
+}
+
+/** `--items N --out DIR` writes only a large sample workspace (for performance tests), not the fixtures. */
+function argument(name: string): string | undefined {
+  const index = process.argv.indexOf(name);
+  return index >= 0 ? process.argv[index + 1] : undefined;
+}
+
+async function main(): Promise<void> {
+  const root = join(import.meta.dirname, "..");
+  const items = Number(argument("--items") ?? 0);
+  if (items > 0) {
+    const out = argument("--out");
+    if (!out) throw new Error("--items needs --out <folder>");
+    await buildSample(out, { extraItems: items });
+    console.log(`Sample workspace with ${items} extra items written to ${out}/db/sample/`);
+    return;
+  }
+  await generateParityFixtures(join(root, "fixtures", "parity"), root);
+  console.log("Parity fixtures written to fixtures/parity/");
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+  main().catch((error: unknown) => {
+    console.error(error);
+    process.exit(1);
+  });
+}

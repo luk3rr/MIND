@@ -1,0 +1,1642 @@
+{
+  "channels": [
+    {
+      "destination": "R4",
+      "inputKeys": [],
+      "name": "window:getState",
+      "outputKeys": [
+        "contractVersion",
+        "route"
+      ]
+    },
+    {
+      "destination": "R4",
+      "inputKeys": [
+        "route"
+      ],
+      "name": "window:setLastRoute",
+      "outputKeys": []
+    },
+    {
+      "destination": "R4",
+      "inputKeys": [],
+      "name": "workspace:list",
+      "outputKeys": [
+        "workspaces"
+      ]
+    },
+    {
+      "destination": "R4",
+      "inputKeys": [
+        "name"
+      ],
+      "name": "workspace:create",
+      "outputKeys": [
+        "createdAt",
+        "id",
+        "name"
+      ]
+    },
+    {
+      "destination": "R4",
+      "inputKeys": [
+        "id",
+        "name"
+      ],
+      "name": "workspace:rename",
+      "outputKeys": [
+        "createdAt",
+        "id",
+        "name"
+      ]
+    },
+    {
+      "destination": "R4",
+      "inputKeys": [
+        "id"
+      ],
+      "name": "workspace:delete",
+      "outputKeys": []
+    },
+    {
+      "destination": "R4",
+      "inputKeys": [
+        "workspaceId"
+      ],
+      "name": "today:summary",
+      "outputKeys": [
+        "cards",
+        "materials",
+        "pendingFeedback",
+        "questions"
+      ]
+    },
+    {
+      "destination": "R6",
+      "inputKeys": [
+        "workspaceId"
+      ],
+      "name": "material:list",
+      "outputKeys": [
+        "materials"
+      ]
+    },
+    {
+      "destination": "R6",
+      "inputKeys": [
+        "workspaceId"
+      ],
+      "name": "material:import",
+      "outputKeys": [
+        "errors",
+        "materials"
+      ]
+    },
+    {
+      "destination": "R6",
+      "inputKeys": [
+        "url",
+        "workspaceId"
+      ],
+      "name": "material:importUrl",
+      "outputKeys": [
+        "analysis",
+        "charCount",
+        "chunkCount",
+        "createdAt",
+        "errorCode",
+        "errorDetail",
+        "filename",
+        "id",
+        "jobId",
+        "kind",
+        "ocrConfidence",
+        "pageCount",
+        "progress",
+        "sourceUrl",
+        "status",
+        "subject",
+        "title"
+      ]
+    },
+    {
+      "destination": "R6",
+      "inputKeys": [
+        "id",
+        "title",
+        "workspaceId"
+      ],
+      "name": "material:rename",
+      "outputKeys": [
+        "analysis",
+        "charCount",
+        "chunkCount",
+        "createdAt",
+        "errorCode",
+        "errorDetail",
+        "filename",
+        "id",
+        "jobId",
+        "kind",
+        "ocrConfidence",
+        "pageCount",
+        "progress",
+        "sourceUrl",
+        "status",
+        "subject",
+        "title"
+      ]
+    },
+    {
+      "destination": "R6",
+      "inputKeys": [
+        "id",
+        "workspaceId"
+      ],
+      "name": "material:analyze",
+      "outputKeys": [
+        "analysis",
+        "started"
+      ]
+    },
+    {
+      "destination": "R6",
+      "inputKeys": [
+        "chunkId",
+        "role",
+        "startsUnit",
+        "workspaceId"
+      ],
+      "name": "material:setChunkLabel",
+      "outputKeys": [
+        "id",
+        "materialId",
+        "ordinal",
+        "page",
+        "role",
+        "section",
+        "startsUnit",
+        "text",
+        "unit"
+      ]
+    },
+    {
+      "destination": "R6",
+      "inputKeys": [
+        "id",
+        "subject",
+        "workspaceId"
+      ],
+      "name": "material:setSubject",
+      "outputKeys": [
+        "analysis",
+        "charCount",
+        "chunkCount",
+        "createdAt",
+        "errorCode",
+        "errorDetail",
+        "filename",
+        "id",
+        "jobId",
+        "kind",
+        "ocrConfidence",
+        "pageCount",
+        "progress",
+        "sourceUrl",
+        "status",
+        "subject",
+        "title"
+      ]
+    },
+    {
+      "destination": "R6",
+      "inputKeys": [
+        "id",
+        "workspaceId"
+      ],
+      "name": "material:delete",
+      "outputKeys": []
+    },
+    {
+      "destination": "R6",
+      "inputKeys": [
+        "chunkId",
+        "limit",
+        "materialId",
+        "offset",
+        "role",
+        "workspaceId"
+      ],
+      "name": "material:chunks",
+      "outputKeys": [
+        "chunks",
+        "material",
+        "nextOffset",
+        "offset",
+        "previousOffset",
+        "total"
+      ]
+    },
+    {
+      "destination": "R6",
+      "inputKeys": [
+        "limit",
+        "query",
+        "workspaceId"
+      ],
+      "name": "material:search",
+      "outputKeys": [
+        "hits"
+      ]
+    },
+    {
+      "destination": "R6",
+      "inputKeys": [
+        "instructions",
+        "kind",
+        "materialId",
+        "pageFrom",
+        "pageTo",
+        "quantity",
+        "subtype",
+        "topicId",
+        "topicName",
+        "variations",
+        "workspaceId"
+      ],
+      "name": "generation:estimate",
+      "outputKeys": [
+        "batches",
+        "chunks",
+        "estimatedUsd",
+        "onlyQuestions",
+        "promptChars"
+      ]
+    },
+    {
+      "destination": "R6",
+      "inputKeys": [
+        "instructions",
+        "kind",
+        "materialId",
+        "pageFrom",
+        "pageTo",
+        "quantity",
+        "subtype",
+        "topicId",
+        "topicName",
+        "variations",
+        "workspaceId"
+      ],
+      "name": "generation:start",
+      "outputKeys": [
+        "approved",
+        "approvedUnedited",
+        "costUsd",
+        "createdAt",
+        "discardLog",
+        "discardedDuplicate",
+        "discardedInvalid",
+        "discardedNoSource",
+        "discardedOutOfScope",
+        "discardedReview",
+        "discardedUnsupported",
+        "errorCode",
+        "errorDetail",
+        "finishedAt",
+        "generated",
+        "id",
+        "jobId",
+        "kind",
+        "materialId",
+        "model",
+        "pageFrom",
+        "pageTo",
+        "pending",
+        "progress",
+        "requested",
+        "rounds",
+        "status",
+        "subtype",
+        "topicId",
+        "withAnalysis"
+      ]
+    },
+    {
+      "destination": "R6",
+      "inputKeys": [
+        "runId",
+        "workspaceId"
+      ],
+      "name": "generation:cancel",
+      "outputKeys": [
+        "cancelled"
+      ]
+    },
+    {
+      "destination": "R6",
+      "inputKeys": [
+        "workspaceId"
+      ],
+      "name": "generation:list",
+      "outputKeys": [
+        "runs"
+      ]
+    },
+    {
+      "destination": "R6",
+      "inputKeys": [
+        "runId",
+        "workspaceId"
+      ],
+      "name": "generation:get",
+      "outputKeys": [
+        "approved",
+        "approvedUnedited",
+        "costUsd",
+        "createdAt",
+        "discardLog",
+        "discardedDuplicate",
+        "discardedInvalid",
+        "discardedNoSource",
+        "discardedOutOfScope",
+        "discardedReview",
+        "discardedUnsupported",
+        "errorCode",
+        "errorDetail",
+        "finishedAt",
+        "generated",
+        "id",
+        "jobId",
+        "kind",
+        "materialId",
+        "model",
+        "pageFrom",
+        "pageTo",
+        "pending",
+        "progress",
+        "requested",
+        "rounds",
+        "status",
+        "subtype",
+        "topicId",
+        "withAnalysis"
+      ]
+    },
+    {
+      "destination": "R6",
+      "inputKeys": [
+        "runId",
+        "status",
+        "workspaceId"
+      ],
+      "name": "review:list",
+      "outputKeys": [
+        "counts",
+        "items",
+        "run"
+      ]
+    },
+    {
+      "destination": "R6",
+      "inputKeys": [
+        "itemId",
+        "workspaceId"
+      ],
+      "name": "review:get",
+      "outputKeys": [
+        "item",
+        "sourceText"
+      ]
+    },
+    {
+      "destination": "R6",
+      "inputKeys": [
+        "ids",
+        "workspaceId"
+      ],
+      "name": "review:approve",
+      "outputKeys": [
+        "approved",
+        "discarded",
+        "skipped"
+      ]
+    },
+    {
+      "destination": "R6",
+      "inputKeys": [
+        "ids",
+        "workspaceId"
+      ],
+      "name": "review:discard",
+      "outputKeys": [
+        "approved",
+        "discarded",
+        "skipped"
+      ]
+    },
+    {
+      "destination": "R6",
+      "inputKeys": [
+        "runId",
+        "workspaceId"
+      ],
+      "name": "review:approveAll",
+      "outputKeys": [
+        "approved",
+        "discarded",
+        "skipped"
+      ]
+    },
+    {
+      "destination": "R6",
+      "inputKeys": [
+        "answer",
+        "back",
+        "front",
+        "images",
+        "itemId",
+        "options",
+        "topic",
+        "workspaceId"
+      ],
+      "name": "review:edit",
+      "outputKeys": [
+        "answer",
+        "approvedAt",
+        "back",
+        "chunkId",
+        "createdAt",
+        "edited",
+        "front",
+        "id",
+        "images",
+        "kind",
+        "options",
+        "origin",
+        "pdfSource",
+        "quote",
+        "runId",
+        "sourcePage",
+        "sourceTitle",
+        "status",
+        "subtype",
+        "topic"
+      ]
+    },
+    {
+      "destination": "R6",
+      "inputKeys": [
+        "itemId",
+        "workspaceId"
+      ],
+      "name": "review:discardApproved",
+      "outputKeys": [
+        "discarded"
+      ]
+    },
+    {
+      "destination": "R6",
+      "inputKeys": [
+        "itemId",
+        "workspaceId"
+      ],
+      "name": "review:restore",
+      "outputKeys": [
+        "status"
+      ]
+    },
+    {
+      "destination": "R6",
+      "inputKeys": [
+        "workspaceId"
+      ],
+      "name": "items:list",
+      "outputKeys": [
+        "items"
+      ]
+    },
+    {
+      "destination": "R6",
+      "inputKeys": [
+        "action",
+        "ids",
+        "topic",
+        "workspaceId"
+      ],
+      "name": "items:bulk",
+      "outputKeys": [
+        "changed",
+        "skipped"
+      ]
+    },
+    {
+      "destination": "R6",
+      "inputKeys": [
+        "draft",
+        "origin",
+        "source",
+        "topic",
+        "workspaceId"
+      ],
+      "name": "items:create",
+      "outputKeys": [
+        "itemId",
+        "sourceLinked",
+        "topicCreated"
+      ]
+    },
+    {
+      "destination": "R6",
+      "inputKeys": [
+        "materialId",
+        "page",
+        "text",
+        "workspaceId"
+      ],
+      "name": "source:resolve",
+      "outputKeys": [
+        "chunkId",
+        "match",
+        "materialTitle",
+        "quote"
+      ]
+    },
+    {
+      "destination": "R6",
+      "inputKeys": [
+        "action",
+        "draft",
+        "instruction",
+        "quote",
+        "topic",
+        "workspaceId"
+      ],
+      "name": "assist:improve",
+      "outputKeys": [
+        "costUsd",
+        "proposal"
+      ]
+    },
+    {
+      "destination": "R6",
+      "inputKeys": [
+        "format",
+        "kind",
+        "workspaceId"
+      ],
+      "name": "import:template",
+      "outputKeys": [
+        "saved"
+      ]
+    },
+    {
+      "destination": "R6",
+      "inputKeys": [
+        "kind",
+        "workspaceId"
+      ],
+      "name": "import:preview",
+      "outputKeys": null
+    },
+    {
+      "destination": "R6",
+      "inputKeys": [
+        "limit",
+        "offset",
+        "status",
+        "token",
+        "workspaceId"
+      ],
+      "name": "import:previewRows",
+      "outputKeys": [
+        "rows",
+        "total"
+      ]
+    },
+    {
+      "destination": "R6",
+      "inputKeys": [
+        "includeDuplicates",
+        "token",
+        "workspaceId"
+      ],
+      "name": "import:commit",
+      "outputKeys": [
+        "images",
+        "imported",
+        "skippedDuplicates",
+        "skippedErrors",
+        "topicsCreated"
+      ]
+    },
+    {
+      "destination": "R6",
+      "inputKeys": [
+        "token",
+        "workspaceId"
+      ],
+      "name": "import:discard",
+      "outputKeys": []
+    },
+    {
+      "destination": "R6",
+      "inputKeys": [
+        "instructions",
+        "kind",
+        "materialId",
+        "page",
+        "quantity",
+        "subject",
+        "subtype",
+        "text",
+        "workspaceId"
+      ],
+      "name": "selection:estimate",
+      "outputKeys": [
+        "chars",
+        "estimatedUsd"
+      ]
+    },
+    {
+      "destination": "R6",
+      "inputKeys": [
+        "instructions",
+        "kind",
+        "materialId",
+        "page",
+        "quantity",
+        "subject",
+        "subtype",
+        "text",
+        "workspaceId"
+      ],
+      "name": "selection:generate",
+      "outputKeys": [
+        "costUsd",
+        "discarded",
+        "drafts"
+      ]
+    },
+    {
+      "destination": "R4",
+      "inputKeys": [
+        "filter",
+        "workspaceId"
+      ],
+      "name": "study:today",
+      "outputKeys": [
+        "counts",
+        "defaults",
+        "facets",
+        "settings"
+      ]
+    },
+    {
+      "destination": "R4",
+      "inputKeys": [
+        "early",
+        "extraNew",
+        "filter",
+        "itemId",
+        "mix",
+        "workspaceId"
+      ],
+      "name": "study:next",
+      "outputKeys": [
+        "card",
+        "counts",
+        "mixKey",
+        "waiting"
+      ]
+    },
+    {
+      "destination": "R4",
+      "inputKeys": [
+        "durationMs",
+        "itemId",
+        "rating",
+        "workspaceId"
+      ],
+      "name": "study:rate",
+      "outputKeys": []
+    },
+    {
+      "destination": "R4",
+      "inputKeys": [
+        "workspaceId"
+      ],
+      "name": "study:undo",
+      "outputKeys": [
+        "itemId"
+      ]
+    },
+    {
+      "destination": "R4",
+      "inputKeys": [
+        "dailyGoal",
+        "desiredRetention",
+        "enableFuzz",
+        "learningSteps",
+        "maximumInterval",
+        "newPerDay",
+        "relearningSteps",
+        "workspaceId"
+      ],
+      "name": "study:saveSettings",
+      "outputKeys": [
+        "dailyGoal",
+        "desiredRetention",
+        "enableFuzz",
+        "learningSteps",
+        "maximumInterval",
+        "newPerDay",
+        "relearningSteps"
+      ]
+    },
+    {
+      "destination": "R4",
+      "inputKeys": [
+        "exclude",
+        "filter",
+        "mix",
+        "redo",
+        "workspaceId"
+      ],
+      "name": "practice:next",
+      "outputKeys": [
+        "counts",
+        "mixKey",
+        "question"
+      ]
+    },
+    {
+      "destination": "R4",
+      "inputKeys": [
+        "answer",
+        "confidence",
+        "itemId",
+        "seconds",
+        "workspaceId"
+      ],
+      "name": "practice:answer",
+      "outputKeys": [
+        "attemptId",
+        "feedback",
+        "releaseAt"
+      ]
+    },
+    {
+      "destination": "R4",
+      "inputKeys": [
+        "attemptIds",
+        "workspaceId"
+      ],
+      "name": "practice:releaseBlock",
+      "outputKeys": [
+        "entries"
+      ]
+    },
+    {
+      "destination": "R4",
+      "inputKeys": [
+        "count",
+        "materialId",
+        "workspaceId"
+      ],
+      "name": "pretest:start",
+      "outputKeys": [
+        "available",
+        "questions",
+        "roundId"
+      ]
+    },
+    {
+      "destination": "R4",
+      "inputKeys": [
+        "answer",
+        "confidence",
+        "itemId",
+        "roundId",
+        "seconds",
+        "workspaceId"
+      ],
+      "name": "pretest:answer",
+      "outputKeys": []
+    },
+    {
+      "destination": "R4",
+      "inputKeys": [
+        "roundId",
+        "workspaceId"
+      ],
+      "name": "pretest:summary",
+      "outputKeys": [
+        "correct",
+        "entries",
+        "total"
+      ]
+    },
+    {
+      "destination": "R4",
+      "inputKeys": [
+        "materialId",
+        "workspaceId"
+      ],
+      "name": "pretest:history",
+      "outputKeys": [
+        "rounds"
+      ]
+    },
+    {
+      "destination": "R4",
+      "inputKeys": [
+        "workspaceId"
+      ],
+      "name": "practice:releaseAbandoned",
+      "outputKeys": [
+        "released"
+      ]
+    },
+    {
+      "destination": "R4",
+      "inputKeys": [
+        "workspaceId"
+      ],
+      "name": "practice:pendingCount",
+      "outputKeys": [
+        "count"
+      ]
+    },
+    {
+      "destination": "R4",
+      "inputKeys": [
+        "limit",
+        "workspaceId"
+      ],
+      "name": "practice:openFeedback",
+      "outputKeys": [
+        "entries",
+        "remaining"
+      ]
+    },
+    {
+      "destination": "R4",
+      "inputKeys": [
+        "filter",
+        "workspaceId"
+      ],
+      "name": "practice:counts",
+      "outputKeys": [
+        "answeredToday",
+        "correctToday",
+        "retry",
+        "toPractice",
+        "unseen"
+      ]
+    },
+    {
+      "destination": "R4",
+      "inputKeys": [
+        "workspaceId"
+      ],
+      "name": "practice:facets",
+      "outputKeys": [
+        "cards",
+        "materials",
+        "questions",
+        "subtypes",
+        "topics"
+      ]
+    },
+    {
+      "destination": "R4",
+      "inputKeys": [
+        "workspaceId"
+      ],
+      "name": "practice:settings",
+      "outputKeys": [
+        "defaults",
+        "settings"
+      ]
+    },
+    {
+      "destination": "R4",
+      "inputKeys": [
+        "confidence",
+        "feedback",
+        "interleave",
+        "workspaceId"
+      ],
+      "name": "practice:saveSettings",
+      "outputKeys": [
+        "confidence",
+        "feedback",
+        "interleave"
+      ]
+    },
+    {
+      "destination": "R4",
+      "inputKeys": [
+        "topicId",
+        "workspaceId"
+      ],
+      "name": "errors:list",
+      "outputKeys": [
+        "counts",
+        "entries",
+        "topics"
+      ]
+    },
+    {
+      "destination": "R4",
+      "inputKeys": [
+        "questionId",
+        "workspaceId"
+      ],
+      "name": "errors:makeCard",
+      "outputKeys": [
+        "created",
+        "itemId"
+      ]
+    },
+    {
+      "destination": "R4",
+      "inputKeys": [
+        "workspaceId"
+      ],
+      "name": "topics:list",
+      "outputKeys": [
+        "topics"
+      ]
+    },
+    {
+      "destination": "R4",
+      "inputKeys": [
+        "name",
+        "topicId",
+        "workspaceId"
+      ],
+      "name": "topics:rename",
+      "outputKeys": [
+        "cards",
+        "id",
+        "name",
+        "questions"
+      ]
+    },
+    {
+      "destination": "R4",
+      "inputKeys": [
+        "sourceId",
+        "targetId",
+        "workspaceId"
+      ],
+      "name": "topics:merge",
+      "outputKeys": [
+        "cards",
+        "id",
+        "name",
+        "questions"
+      ]
+    },
+    {
+      "destination": "R4",
+      "inputKeys": [
+        "topicId",
+        "workspaceId"
+      ],
+      "name": "topics:delete",
+      "outputKeys": []
+    },
+    {
+      "destination": "R4",
+      "inputKeys": [
+        "workspaceId"
+      ],
+      "name": "stats:overview",
+      "outputKeys": [
+        "activity",
+        "retention",
+        "summary",
+        "topics",
+        "weakest"
+      ]
+    },
+    {
+      "destination": "R4",
+      "inputKeys": [
+        "days",
+        "workspaceId"
+      ],
+      "name": "stats:calibration",
+      "outputKeys": [
+        "hasData",
+        "levels",
+        "topics"
+      ]
+    },
+    {
+      "destination": "R4",
+      "inputKeys": [
+        "workspaceId"
+      ],
+      "name": "stats:materials",
+      "outputKeys": [
+        "materials"
+      ]
+    },
+    {
+      "destination": "R4",
+      "inputKeys": [
+        "id"
+      ],
+      "name": "workspace:export",
+      "outputKeys": [
+        "cancelled",
+        "path"
+      ]
+    },
+    {
+      "destination": "R4",
+      "inputKeys": [],
+      "name": "workspace:import",
+      "outputKeys": [
+        "cancelled",
+        "workspace"
+      ]
+    },
+    {
+      "destination": "R7",
+      "inputKeys": [
+        "workspaceId"
+      ],
+      "name": "chat:history",
+      "outputKeys": [
+        "messages"
+      ]
+    },
+    {
+      "destination": "R7",
+      "inputKeys": [
+        "question",
+        "workspaceId"
+      ],
+      "name": "chat:ask",
+      "outputKeys": [
+        "answer",
+        "citations",
+        "costUsd",
+        "createdAt",
+        "id",
+        "question",
+        "supported"
+      ]
+    },
+    {
+      "destination": "R7",
+      "inputKeys": [
+        "workspaceId"
+      ],
+      "name": "chat:clear",
+      "outputKeys": [
+        "cleared"
+      ]
+    },
+    {
+      "destination": "R6",
+      "inputKeys": [
+        "workspaceId"
+      ],
+      "name": "embeddings:status",
+      "outputKeys": [
+        "enabled",
+        "indexed",
+        "job",
+        "model",
+        "modelReady",
+        "total"
+      ]
+    },
+    {
+      "destination": "R6",
+      "inputKeys": [
+        "workspaceId"
+      ],
+      "name": "embeddings:enable",
+      "outputKeys": [
+        "jobId"
+      ]
+    },
+    {
+      "destination": "R6",
+      "inputKeys": [
+        "workspaceId"
+      ],
+      "name": "embeddings:disable",
+      "outputKeys": []
+    },
+    {
+      "destination": "R6",
+      "inputKeys": [],
+      "name": "settings:get",
+      "outputKeys": [
+        "analysisModel",
+        "consentAcceptedAt",
+        "consentGiven",
+        "generationModel",
+        "judgeModel",
+        "keyConfigured",
+        "keySource",
+        "knownModels",
+        "month",
+        "monthlyLimitUsd",
+        "provider",
+        "spentThisMonth"
+      ]
+    },
+    {
+      "destination": "R6",
+      "inputKeys": [
+        "analysisModel",
+        "apiKey",
+        "generationModel",
+        "judgeModel",
+        "monthlyLimitUsd"
+      ],
+      "name": "settings:save",
+      "outputKeys": []
+    },
+    {
+      "destination": "R6",
+      "inputKeys": [],
+      "name": "settings:clearKey",
+      "outputKeys": []
+    },
+    {
+      "destination": "R6",
+      "inputKeys": [
+        "given"
+      ],
+      "name": "settings:setConsent",
+      "outputKeys": []
+    },
+    {
+      "destination": "R6",
+      "inputKeys": [],
+      "name": "settings:refreshModels",
+      "outputKeys": [
+        "refreshed"
+      ]
+    },
+    {
+      "destination": "R6",
+      "inputKeys": [],
+      "name": "settings:testConnection",
+      "outputKeys": [
+        "message",
+        "ok"
+      ]
+    },
+    {
+      "destination": "R6",
+      "inputKeys": [
+        "month",
+        "year"
+      ],
+      "name": "settings:getCost",
+      "outputKeys": [
+        "lines",
+        "total"
+      ]
+    },
+    {
+      "destination": "R4",
+      "inputKeys": [
+        "workspaceId"
+      ],
+      "name": "time:state",
+      "outputKeys": [
+        "activeSeconds",
+        "bySource",
+        "goalMinutes",
+        "materialId",
+        "mode",
+        "pausedReason",
+        "source",
+        "startedAt",
+        "status",
+        "todaySeconds",
+        "topicId"
+      ]
+    },
+    {
+      "destination": "R4",
+      "inputKeys": [
+        "topicId",
+        "workspaceId"
+      ],
+      "name": "time:start",
+      "outputKeys": [
+        "activeSeconds",
+        "bySource",
+        "goalMinutes",
+        "materialId",
+        "mode",
+        "pausedReason",
+        "source",
+        "startedAt",
+        "status",
+        "todaySeconds",
+        "topicId"
+      ]
+    },
+    {
+      "destination": "R4",
+      "inputKeys": [
+        "workspaceId"
+      ],
+      "name": "time:pause",
+      "outputKeys": [
+        "activeSeconds",
+        "bySource",
+        "goalMinutes",
+        "materialId",
+        "mode",
+        "pausedReason",
+        "source",
+        "startedAt",
+        "status",
+        "todaySeconds",
+        "topicId"
+      ]
+    },
+    {
+      "destination": "R4",
+      "inputKeys": [
+        "workspaceId"
+      ],
+      "name": "time:resume",
+      "outputKeys": [
+        "activeSeconds",
+        "bySource",
+        "goalMinutes",
+        "materialId",
+        "mode",
+        "pausedReason",
+        "source",
+        "startedAt",
+        "status",
+        "todaySeconds",
+        "topicId"
+      ]
+    },
+    {
+      "destination": "R4",
+      "inputKeys": [
+        "workspaceId"
+      ],
+      "name": "time:stop",
+      "outputKeys": [
+        "activeSeconds",
+        "bySource",
+        "goalMinutes",
+        "materialId",
+        "mode",
+        "pausedReason",
+        "source",
+        "startedAt",
+        "status",
+        "todaySeconds",
+        "topicId"
+      ]
+    },
+    {
+      "destination": "R4",
+      "inputKeys": [
+        "itemId",
+        "materialId",
+        "source",
+        "workspaceId"
+      ],
+      "name": "time:activity",
+      "outputKeys": []
+    },
+    {
+      "destination": "R4",
+      "inputKeys": [
+        "workspaceId"
+      ],
+      "name": "time:blur",
+      "outputKeys": []
+    },
+    {
+      "destination": "R4",
+      "inputKeys": [
+        "workspaceId"
+      ],
+      "name": "time:getSettings",
+      "outputKeys": [
+        "autoEnabled",
+        "dailyGoalMin",
+        "idleSeconds"
+      ]
+    },
+    {
+      "destination": "R4",
+      "inputKeys": [
+        "autoEnabled",
+        "dailyGoalMin",
+        "idleSeconds",
+        "workspaceId"
+      ],
+      "name": "time:saveSettings",
+      "outputKeys": [
+        "autoEnabled",
+        "dailyGoalMin",
+        "idleSeconds"
+      ]
+    },
+    {
+      "destination": "R4",
+      "inputKeys": [
+        "days",
+        "workspaceId"
+      ],
+      "name": "time:stats",
+      "outputKeys": [
+        "avgPerDaySeconds",
+        "bestDay",
+        "byDay",
+        "byMaterial",
+        "byTopic",
+        "totalSeconds"
+      ]
+    },
+    {
+      "destination": "R4",
+      "inputKeys": [
+        "limit",
+        "workspaceId"
+      ],
+      "name": "time:sessions",
+      "outputKeys": [
+        "sessions"
+      ]
+    },
+    {
+      "destination": "R4",
+      "inputKeys": [
+        "id",
+        "workspaceId"
+      ],
+      "name": "time:deleteSession",
+      "outputKeys": []
+    },
+    {
+      "destination": "R6",
+      "inputKeys": [
+        "confirmLarge",
+        "source",
+        "workspaceId"
+      ],
+      "name": "image:put",
+      "outputKeys": [
+        "cancelled",
+        "info",
+        "ref",
+        "stored",
+        "token",
+        "warning"
+      ]
+    },
+    {
+      "destination": "R6",
+      "inputKeys": [
+        "hash",
+        "workspaceId"
+      ],
+      "name": "image:get",
+      "outputKeys": [
+        "bytes",
+        "dataUrl",
+        "height",
+        "mime",
+        "width"
+      ]
+    },
+    {
+      "destination": "R6",
+      "inputKeys": [
+        "workspaceId"
+      ],
+      "name": "image:stats",
+      "outputKeys": [
+        "bytes",
+        "count",
+        "unusedBytes",
+        "unusedCount"
+      ]
+    },
+    {
+      "destination": "R6",
+      "inputKeys": [
+        "now",
+        "workspaceId"
+      ],
+      "name": "image:sweep",
+      "outputKeys": [
+        "freedBytes",
+        "removed"
+      ]
+    },
+    {
+      "destination": "R5",
+      "inputKeys": [
+        "materialId",
+        "workspaceId"
+      ],
+      "name": "reader:info",
+      "outputKeys": [
+        "lastPage",
+        "pageCount",
+        "pages",
+        "title"
+      ]
+    },
+    {
+      "destination": "R5",
+      "inputKeys": [
+        "materialId",
+        "page",
+        "rect",
+        "workspaceId"
+      ],
+      "name": "reader:cropRegion",
+      "outputKeys": [
+        "info",
+        "ref"
+      ]
+    },
+    {
+      "destination": "R5",
+      "inputKeys": [
+        "materialId",
+        "page",
+        "scale",
+        "workspaceId"
+      ],
+      "name": "reader:page",
+      "outputKeys": [
+        "dataUrl",
+        "height",
+        "width"
+      ]
+    },
+    {
+      "destination": "R5",
+      "inputKeys": [
+        "materialId",
+        "page",
+        "workspaceId"
+      ],
+      "name": "reader:text",
+      "outputKeys": [
+        "height",
+        "lines",
+        "width"
+      ]
+    },
+    {
+      "destination": "R5",
+      "inputKeys": [
+        "materialId",
+        "query",
+        "workspaceId"
+      ],
+      "name": "reader:search",
+      "outputKeys": [
+        "hits",
+        "truncated"
+      ]
+    },
+    {
+      "destination": "R5",
+      "inputKeys": [
+        "materialId",
+        "page",
+        "quote",
+        "workspaceId"
+      ],
+      "name": "reader:locate",
+      "outputKeys": [
+        "rects"
+      ]
+    },
+    {
+      "destination": "R5",
+      "inputKeys": [
+        "materialId",
+        "page",
+        "workspaceId"
+      ],
+      "name": "reader:savePosition",
+      "outputKeys": []
+    },
+    {
+      "destination": "R8",
+      "inputKeys": [],
+      "name": "update:state",
+      "outputKeys": [
+        "available",
+        "checkedAt",
+        "current",
+        "enabled"
+      ]
+    },
+    {
+      "destination": "R8",
+      "inputKeys": [],
+      "name": "update:check",
+      "outputKeys": [
+        "outcome",
+        "release",
+        "state"
+      ]
+    },
+    {
+      "destination": "R8",
+      "inputKeys": [
+        "enabled"
+      ],
+      "name": "update:setEnabled",
+      "outputKeys": [
+        "available",
+        "checkedAt",
+        "current",
+        "enabled"
+      ]
+    },
+    {
+      "destination": "R8",
+      "inputKeys": [
+        "version"
+      ],
+      "name": "update:dismiss",
+      "outputKeys": [
+        "available",
+        "checkedAt",
+        "current",
+        "enabled"
+      ]
+    },
+    {
+      "destination": "R8",
+      "inputKeys": [],
+      "name": "update:openRelease",
+      "outputKeys": []
+    },
+    {
+      "destination": "R5",
+      "inputKeys": [
+        "materialId",
+        "page",
+        "quote",
+        "workspaceId"
+      ],
+      "name": "reader:openWindow",
+      "outputKeys": []
+    },
+    {
+      "destination": "R6",
+      "inputKeys": [
+        "materialId",
+        "workspaceId"
+      ],
+      "name": "material:openOriginal",
+      "outputKeys": []
+    }
+  ],
+  "events": [
+    {
+      "destination": "R4",
+      "name": "window:focus-requested"
+    },
+    {
+      "destination": "R6",
+      "name": "job:progress"
+    },
+    {
+      "destination": "R6",
+      "name": "job:finished"
+    },
+    {
+      "destination": "R4",
+      "name": "time:changed"
+    },
+    {
+      "destination": "R8",
+      "name": "update:available"
+    }
+  ]
+}

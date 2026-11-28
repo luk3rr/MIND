@@ -1,0 +1,68 @@
+{
+  "channel": "workspace:list",
+  "contractVersion": 2,
+  "input": {
+    "invalid": [
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "extra-field",
+        "note": "unknown fields are rejected",
+        "payload": {
+          "extra": 1
+        }
+      }
+    ],
+    "valid": [
+      {
+        "id": "empty",
+        "payload": {}
+      }
+    ]
+  },
+  "output": {
+    "invalid": [
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "id-as-text",
+        "note": "id must be a number",
+        "payload": {
+          "workspaces": [
+            {
+              "createdAt": "2026-03-10T15:00:00.000Z",
+              "id": "1",
+              "name": "Sample workspace"
+            }
+          ]
+        }
+      },
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "missing-name",
+        "note": "name is required",
+        "payload": {
+          "workspaces": [
+            {
+              "createdAt": "2026-03-10T15:00:00.000Z",
+              "id": 1
+            }
+          ]
+        }
+      }
+    ],
+    "valid": [
+      {
+        "id": "golden-sample",
+        "note": "answered by the real handler",
+        "payload": {
+          "workspaces": [
+            {
+              "createdAt": "2026-03-10T15:00:00.000Z",
+              "id": 1,
+              "name": "Sample workspace"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
