@@ -51,7 +51,7 @@ function hashes(dir: string): Record<string, string> {
     for (const entry of readdirSync(current)) {
       const path = join(current, entry);
       if (statSync(path).isDirectory()) walk(path);
-      else if (relative(dir, path).includes("/")) {
+      else if (relative(dir, path).includes("/") && !/-(shm|wal)$/.test(path)) {
         result[relative(dir, path)] = createHash("sha256").update(readFileSync(path)).digest("hex");
       }
     }
