@@ -55,6 +55,18 @@ jobs:
         run: ./gradlew spotlessCheck detekt allTests koverVerify --console=plain
       - name: Desktop build
         run: ./gradlew :desktopApp:build --console=plain
+      # The databases the multiplatform app wrote in the tests must still open with the Electron core.
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Install the Electron app dependencies
+        working-directory: .
+        run: pnpm install --frozen-lockfile
+      - name: Reopen the written copies with the Electron core
+        working-directory: .
+        run: pnpm exec tsx scripts/parity/reopen.ts kmp/build/reopen
 
   windows:
     name: Windows (desktop tests and build)
@@ -102,7 +114,9 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0"
       - name: Host tests and debug APK
-        run: ./gradlew :core:testAndroidHostTest :data:testAndroidHostTest :androidApp:assembleDebug --console=plain
+        run: >-
+          ./gradlew :core:testAndroidHostTest :data:testAndroidHostTest :androidApp:assembleDebug
+          :data:compileAndroidDeviceTest --console=plain
       - uses: actions/upload-artifact@v4
         with:
           name: mind-debug-apk

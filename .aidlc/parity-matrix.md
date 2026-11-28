@@ -19,11 +19,11 @@ Fontes: as áreas vêm do codekb (`.aidlc/codekb/MIND/`); os canais vêm de `fix
 | 4 | Busca (BM25 e embeddings) | `src/core/retrieval/` | 4 | R6 (FTS5 já provado) | Só a base: FTS5 e WAL provados no SQLite empacotado |
 | 5 | Geração e verificação de fonte | `src/core/generation/`, `src/core/verification/` | 7 | R6 | Não iniciado |
 | 6 | Revisão e aprovação | `src/core/review/` | 14 | R6 (tópicos na R4) | Parcial: `items:list` (R2); aprovar, descartar e tópicos, não |
-| 7 | Estudo (FSRS) | `src/core/study/`, `src/core/today/` | 6 | R4 | Parcial: agendador FSRS-6 portado com fuzz, card com Markdown e LaTeX e prévias das notas (R2); sem gravar, fila diária nem metas |
+| 7 | Estudo (FSRS) | `src/core/study/`, `src/core/today/` | 6 | R4 | Pronto (R4, 1ª metade): fila diária, notas e desfazer gravando na cópia dos dados, ajustes e tela Hoje, reproduzidos contra as respostas do TypeScript; falta só a medição no tablet real |
 | 8 | Prática, pré-teste e feedback postergado | `src/core/practice/` | 14 | R4 | Não iniciado |
 | 9 | Caderno de erros | `src/core/notebook/` | 2 | R4 | Não iniciado |
-| 10 | Estatísticas e calibração | `src/core/stats/` | 3 | R4 | Não iniciado |
-| 11 | Tempo de estudo e metas | `src/core/time/` | 12 | R4 | Não iniciado |
+| 10 | Estatísticas e calibração | `src/core/stats/` | 3 | R4 | Pronto (R4, 1ª metade): visão geral, calibração e materiais iguais ao TypeScript, tela Estatísticas |
+| 11 | Tempo de estudo e metas | `src/core/time/` | 12 | R4 | Pronto (R4, 1ª metade): cronômetro, pausa por inatividade e por perda de foco, metas, sessões, tela Tempo; o evento `time:changed` virou um fluxo na API |
 | 12 | Leitor de PDF e recorte | `src/core/reader/` | 9 | R5 | Prova de conceito no UNIT-8 (PDF e caneta no tablet) |
 | 13 | Criação manual, ajuda do modelo e importação | `src/core/authoring/`, `src/core/importing/`, `src/core/assist/` | 8 | R6 | Não iniciado |
 | 14 | Imagens | `src/core/images/` | 4 | R6 (renderização na R4) | Não iniciado |
@@ -37,7 +37,7 @@ Total de canais: 115.
 
 | Evento | Destino |
 |---|---|
-| `window:focus-requested`, `time:changed` | R4 |
+| `window:focus-requested`, `time:changed` | R4: `time:changed` virou `TimeApi.changes`; o foco da janela vira `AppFocus` |
 | `job:progress`, `job:finished` | R6 |
 | `update:available` | R8 |
 

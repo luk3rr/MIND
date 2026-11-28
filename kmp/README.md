@@ -8,7 +8,7 @@ Convive com o app em Electron da raiz do repositório até a paridade (ver `.aid
 | Módulo       | Papel                                                                       |
 | ------------ | --------------------------------------------------------------------------- |
 | `core`       | Código comum: contrato, regras e portas. Sem SQLite, Compose nem plataforma |
-| `data`       | Adaptadores de banco (SQLDelight, a partir do UNIT-3)                       |
+| `data`       | Adaptadores de banco (SQLDelight e SQLite empacotado)                       |
 | `ui`         | Telas Compose compartilhadas                                                |
 | `desktopApp` | Janela desktop (Linux e Windows)                                            |
 | `androidApp` | App Android                                                                 |
@@ -35,6 +35,31 @@ Da raiz do repositório, pelo `Makefile` (`make help` lista todos):
 
 Os alvos chamam o `./gradlew` dentro de `kmp/`; dá para rodar o Gradle direto de lá se preferir.
 `make kmp-android` usa o `adb` do PATH (ou `make kmp-android ADB=~/Android/Sdk/platform-tools/adb`).
+
+## Pasta de dados e segurança
+
+O app novo **só grava numa pasta marcada como cópia** (arquivo `.mind-kmp-data`). Uma pasta sem a marca abre
+somente leitura, e a marca só é criada depois que você confirma na tela. No desktop o padrão é
+`~/.config/mind-kmp` (a pasta do app em Electron, `~/.config/mind`, é tratada como protegida); no Android é
+`files/mind`. Copie a pasta de dados do Electron para lá antes de abrir. O app não tem permissão de rede.
+
+## Telas (R4, 1ª metade)
+
+Hoje, Estudar (teclado no desktop: espaço mostra a resposta, 1 a 4 avaliam), Tempo e Estatísticas, com menu
+lateral a partir de 840 dp e barra inferior abaixo disso. Prática, caderno e criação de workspaces vêm na 2ª
+metade (BL-24).
+
+## Paridade com o app em Electron
+
+As fixtures de `fixtures/parity/` são gravadas pelo código TypeScript e repetidas pelo Kotlin nos testes
+(`StudyScenarioTest`, `TimeScenarioTest`). Os bancos que o Kotlin grava nos testes (`kmp/build/reopen`) precisam
+abrir no núcleo do Electron:
+
+```sh
+make kmp-check && pnpm exec tsx scripts/parity/reopen.ts kmp/build/reopen
+```
+
+A CI (`.github/workflows/kmp-ci.yml`) faz os dois passos no job do Linux.
 
 ## Regras
 

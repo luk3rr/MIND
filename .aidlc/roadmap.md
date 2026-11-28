@@ -108,3 +108,10 @@ Do lado do autor, antes da R4: `git push` para a primeira execução da CI (`.gi
 - **Pendências humanas:** comparar a latência da caneta no tablet real (SM-5) e dar `git push` para a primeira execução da CI.
 - **Estimativa:** a matriz de paridade tem 17 áreas e 115 canais; só workspaces, lista de itens e estudo estão parciais. A estimativa de 6 a 12 meses parciais segue de pé.
 - **Próxima:** R3 (sincronização por LAN) e R4 (estudo no núcleo e na interface) podem começar em paralelo; M1 exige as duas.
+
+## Retrospectiva da R4, primeira metade (2026-11-30)
+
+- **Entregue:** o laço de estudo (Hoje, Estudar, Tempo e Estatísticas) no desktop e no emulador, gravando só numa cópia dos dados, com o núcleo Kotlin repetindo as respostas e as linhas gravadas pelo TypeScript e o Electron reabrindo as cópias. 21 canais, 125 testes no `core`, cobertura 97,6%.
+- **Aprendido:** gravar só em pasta marcada (`.mind-kmp-data`) resolveu o risco de tocar nos dados reais; a pasta somente leitura precisa de textos próprios em cada tela; dicas de teclado não cabem no tablet; o consumo de CPU nas verificações pede `nice` e limite de workers.
+- **Pendente do autor:** `git push` para a primeira CI; tablet real (NFR-1, NFR-8, latência da caneta).
+- **Próximo:** R4b (`kmp-practice-notebook`, BL-24) e R3 (sincronização), que não dependem do tablet; R5 (leitor) depois do tablet.
