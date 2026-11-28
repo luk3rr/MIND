@@ -6,8 +6,10 @@
 PNPM := corepack pnpm
 
 LOG := $(HOME)/.config/mind/logs/mind.log
+GRADLE := cd kmp && ./gradlew
+ADB ?= adb
 
-.PHONY: help install install-hooks pre-commit dev dev-debug logs check fmt test e2e package verify-deb install-deb clean
+.PHONY: help install install-hooks pre-commit dev dev-debug logs check fmt test e2e package verify-deb install-deb clean kmp-run kmp-android kmp-fmt kmp-check kmp-licenses kmp-clean check-all
 
 help: ## Show the available commands
 	@grep -E '^[a-zA-Z_-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  \033[35m%-12s\033[0m %s\n", $$1, $$2}'
@@ -54,3 +56,24 @@ install-deb: package ## Build and install the .deb on this machine
 
 clean: ## Remove build output
 	rm -rf out dist coverage test-results
+
+kmp-run: ## Run the multiplatform desktop app (kmp/)
+	$(GRADLE) :desktopApp:run
+
+kmp-android: ## Install the Android app on the connected device or emulator and open it
+	$(GRADLE) :androidApp:installDebug
+	$(ADB) shell am start -n io.github.mind/io.github.mind.android.MainActivity
+
+kmp-fmt: ## Format the Kotlin files of kmp/ with Spotless
+	$(GRADLE) spotlessApply
+
+kmp-check: ## Spotless, detekt, tests, coverage and the Android debug build of kmp/
+	$(GRADLE) spotlessCheck detekt allTests koverVerify :androidApp:assembleDebug
+
+kmp-licenses: ## Write the dependency license report of the desktop app
+	$(GRADLE) :desktopApp:generateLicenseReport
+
+kmp-clean: ## Remove the Gradle build output of kmp/
+	$(GRADLE) clean
+
+check-all: check kmp-check ## The whole verification: Electron (make check) and kmp/ (make kmp-check)

@@ -10,3 +10,6 @@ test-results
 playwright-report
 src/core/db/migrations
 dist
+kmp/**/build
+kmp/.gradle
+kmp/.kotlin

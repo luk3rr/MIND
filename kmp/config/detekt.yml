@@ -1,0 +1,13 @@
+# Filename: detekt.yml
+# Created on: November 28, 2026
+# Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+
+naming:
+  FunctionNaming:
+    ignoreAnnotated:
+      - "Composable"
+style:
+  MagicNumber:
+    ignorePropertyDeclaration: true
+    ignoreAnnotated:
+      - "Composable"

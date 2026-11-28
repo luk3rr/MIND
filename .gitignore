@@ -30,3 +30,11 @@ uploads/
 coverage/
 test-results/
 playwright-report/
+
+# Multiplatform app (Gradle)
+kmp/.gradle/
+kmp/.kotlin/
+kmp/**/build/
+kmp/local.properties
+# The data/ rule above is for user data; this is the source module of the multiplatform app
+!kmp/**/data/

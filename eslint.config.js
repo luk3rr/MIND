@@ -13,6 +13,7 @@ export default tseslint.config(
   {
     ignores: [
       ".aidlc/**",
+      "kmp/**",
       "node_modules/**",
       "dist/**",
       "coverage/**",
