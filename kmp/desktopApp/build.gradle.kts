@@ -24,6 +24,7 @@ dependencies {
 
 compose.desktop {
     application {
+        jvmArgs += listOfNotNull(providers.gradleProperty("mind.tab").orNull?.let { "-Dmind.tab=$it" })
         mainClass = "com.luk3rr.mind.desktop.MainKt"
         nativeDistributions {
             targetFormats(TargetFormat.Deb, TargetFormat.Msi)

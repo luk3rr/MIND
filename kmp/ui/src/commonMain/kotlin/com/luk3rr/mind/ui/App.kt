@@ -12,8 +12,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -22,19 +28,41 @@ import com.luk3rr.mind.core.contract.Contract
 /** Test tag of the app title, used by the composition tests. */
 const val TITLE_TAG: String = "title"
 
-/** Walking-skeleton screen: the app name and the contract version it was built against. */
+/** The screens of the diagnostic app: the skeleton page and the rendering gallery. */
+enum class AppTab(val label: String) {
+    SKELETON("Skeleton"),
+    CARDS("Cards"),
+}
+
+/** Diagnostic app: the app name and contract version, and the gallery of reference cards. */
 @Composable
-fun App() {
+fun App(initialTab: AppTab = AppTab.SKELETON) {
+    var tab by rememberSaveable { mutableStateOf(initialTab) }
     MaterialTheme {
         Surface(modifier = Modifier.fillMaxSize()) {
-            Column(
-                modifier = Modifier.padding(24.dp),
-                verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Text("MIND", style = MaterialTheme.typography.headlineLarge)
-                Text(Contract.describe())
+            Column {
+                TabRow(selectedTabIndex = tab.ordinal) {
+                    AppTab.entries.forEach { entry ->
+                        Tab(selected = entry == tab, onClick = { tab = entry }, text = { Text(entry.label) })
+                    }
+                }
+                when (tab) {
+                    AppTab.SKELETON -> Skeleton()
+                    AppTab.CARDS -> CardGallery()
+                }
             }
         }
+    }
+}
+
+@Composable
+private fun Skeleton() {
+    Column(
+        modifier = Modifier.padding(24.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text("MIND", style = MaterialTheme.typography.headlineLarge)
+        Text(Contract.describe())
     }
 }
