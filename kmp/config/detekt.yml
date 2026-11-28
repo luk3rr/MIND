@@ -19,6 +19,7 @@ style:
       - "**/commonTest/**"
       - "**/desktopTest/**"
       - "**/androidHostTest/**"
+      - "**/androidTest/**"
       - "**/androidDeviceTest/**"
     ignoreAnnotated:
       - "Composable"

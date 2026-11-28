@@ -18,5 +18,8 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity
+            android:name="com.luk3rr.mind.android.ReaderActivity"
+            android:exported="true" />
     </application>
 </manifest>

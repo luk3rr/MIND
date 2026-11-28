@@ -64,8 +64,8 @@ kmp-android: ## Install the Android app on the connected device or emulator and 
 	$(GRADLE) :androidApp:installDebug
 	$(ADB) shell am start -n com.luk3rr.mind/com.luk3rr.mind.android.MainActivity
 
-kmp-device-test: ## Run the instrumented tests on the connected device or emulator (real Android SQLite)
-	$(GRADLE) :data:connectedAndroidDeviceTest
+kmp-device-test: ## Run the instrumented tests on the connected device or emulator (Android SQLite and the PDF reader ink)
+	$(GRADLE) :data:connectedAndroidDeviceTest :androidApp:connectedDebugAndroidTest
 
 kmp-fmt: ## Format the Kotlin files of kmp/ with Spotless
 	$(GRADLE) spotlessApply

@@ -221,11 +221,11 @@ Cada tarefa tem no máximo cerca de uma hora e um estado observável. Formato: `
 - **Achado:** são **17 áreas**, não 16: a prática, o pré-teste e o feedback postergado formam uma área e o caderno de erros é outra. A soma dos canais é 115, igual ao catálogo.
 - **Estado hoje:** parcial em workspaces (lista e abre), revisão (`items:list`) e estudo (agendador, card e prévias); a busca só tem a base (FTS5); o leitor terá a prova de conceito no UNIT-8; o resto não foi iniciado.
 
-### UNIT-8 PDF com caneta no tablet   Status: not started
+### UNIT-8 PDF com caneta no tablet   Status: implementado no emulador; falta o passo humano no tablet real (T-8.6, A-3)
 
-- [ ] T-8.1 PDF de teste fictício (algumas páginas com texto e figura) como recurso do app — FR-6, M-2 — teste: arquivo versionado
-- [ ] T-8.2 Renderizar páginas com `PdfRenderer` em Compose, com rolagem e zoom simples — FR-6 — teste: a página aparece no emulador (captura)
-- [ ] T-8.3 Camada de tinta com `androidx.ink` sobre a página, capturando eventos de caneta — FR-6, ADR-8 — teste: traços aparecem com entrada simulada no emulador
-- [ ] T-8.4 Apagar e desfazer, só em memória — FR-6, US-5 — teste: teste instrumentado conta os traços depois de desfazer
-- [ ] T-8.5 Sinalizar entrada de dedo versus caneta (a palma não desenha) — NFR-8 — teste: eventos de dedo ignorados no teste instrumentado
+- [x] T-8.1 PDF de teste fictício (algumas páginas com texto e figura) como recurso do app — FR-6, M-2 — teste: arquivo versionado
+- [x] T-8.2 Renderizar páginas com `PdfRenderer` em Compose, com rolagem e troca de página (o zoom ficou para a R5: os traços precisam de coordenadas da página, parte do formato persistente) — FR-6 — teste: a página aparece no emulador (captura)
+- [x] T-8.3 Camada de tinta com `androidx.ink` sobre a página, capturando eventos de caneta — FR-6, ADR-8 — teste: traços aparecem com entrada simulada no emulador
+- [x] T-8.4 Apagar e desfazer, só em memória — FR-6, US-5 — teste: teste instrumentado conta os traços depois de desfazer
+- [x] T-8.5 Sinalizar entrada de dedo versus caneta (a palma não desenha) — NFR-8 — teste: eventos de dedo ignorados no teste instrumentado
 - [ ] T-8.6 **Passo humano no tablet (X-3):** comparação lado a lado de latência com um app de anotação nativo; registrar na ADR-8 — SM-5, NFR-8 — teste: veredito do autor; se o tablet não estiver disponível, a pendência fica registrada (A-3)

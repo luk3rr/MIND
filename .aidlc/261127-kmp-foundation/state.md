@@ -7,7 +7,7 @@
 - Switches: collaborators=off reviewers=off plan_approval=off walking_skeleton=on autonomy=autonomous (Units comuns sem checkpoint; falhas, mudanças de design, o gate humano do LaTeX no UNIT-5, a caneta no UNIT-8 e todo commit seguem pedindo autorização; escolhido em 2026-11-28) iteration=unit-major
 - Verification command: `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test --coverage && (cd kmp && ./gradlew spotlessCheck detekt allTests koverVerify :androidApp:assembleDebug)` (approved 2026-11-28; a parte do `kmp/` só vale depois do UNIT-1; Windows pela CI; pnpm em ~/.local/share/pnpm/bin)
 - Language: chat=pt-BR files=pt-BR
-- Current: phase=construction stage=3.5 UNIT-10 verificado; próximo e último: UNIT-8 (PDF e caneta no tablet)   Updated: 2026-11-29T12:00:00-03:00
+- Current: phase=construction stage=3.5 todos os Units verificados; resta o passo humano T-8.6 (tablet) e 3.6/3.7   Updated: 2026-11-29T15:00:00-03:00
 
 ## Route
 Legend: [x] done · [>] current · [ ] pending · [S] skipped (reason) · [!] needs redo
@@ -48,7 +48,7 @@ Legend: [x] done · [>] current · [ ] pending · [S] skipped (reason) · [!] ne
 | UNIT-7 | UNIT-3 | verified | 2026-11-28, exit 0 |
 | UNIT-6 | UNIT-3, UNIT-4, UNIT-5 | verified | 2026-11-28, exit 0 |
 | UNIT-10 | UNIT-2 | verified, matriz aprovada | 2026-11-29, exit 0 |
-| UNIT-8 | UNIT-1 | not started | |
+| UNIT-8 | UNIT-1 | verified no emulador; T-8.6 (latência no tablet real) pendente humano (A-3) | 2026-11-29, exit 0 |
 
 ## Open assumptions
 

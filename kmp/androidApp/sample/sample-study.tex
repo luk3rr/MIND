@@ -1,0 +1,38 @@
+% Filename: sample-study.tex
+% Created on: November 29, 2026
+% Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+%
+% Source of src/main/assets/sample-study.pdf, a PDF with invented content used by the reader
+% proof of concept. Rebuild with: pdflatex sample-study.tex && mv sample-study.pdf ../src/main/assets/
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{tikz}
+\usepackage{lipsum}
+\pagestyle{empty}
+\begin{document}
+
+\section*{Sample study notes}
+
+This page is made up for testing the MIND reader. The text below is invented.
+
+\lipsum[1-2]
+
+\begin{center}
+\begin{tikzpicture}
+  \draw[->] (0,0) -- (6,0) node[right] {time};
+  \draw[->] (0,0) -- (0,3.4) node[above] {recall};
+  \draw[thick,blue] (0,3) .. controls (1,0.6) and (3,0.4) .. (5.8,0.3);
+\end{tikzpicture}
+\end{center}
+
+\newpage
+\section*{Second page}
+
+\lipsum[3-5]
+
+\newpage
+\section*{Third page}
+
+\lipsum[6-7]
+
+\end{document}
