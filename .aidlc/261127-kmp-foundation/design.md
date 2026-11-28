@@ -1,0 +1,458 @@
+# Design — kmp-foundation
+
+## 2.1 Codebase analysis
+
+Resumo do MIND atual (Electron), que é a **especificação viva** do que o app novo precisa reproduzir. Detalhes e proveniência em `.aidlc/codekb/MIND/` (analisado em ca35bd4, v0.10.0, revisado com o autor em 2026-11-27). Este estágio descreve o código **existente**; o desenho do app novo é do 2.6.
+
+```mermaid
+flowchart TB
+  subgraph Renderer["Renderer: React 19, Vite, KaTeX (19 páginas, 52 componentes)"]
+    UI["Páginas e componentes"] --> Hook["useInvoke / window.mind.invoke"]
+  end
+  Hook -->|"IPC: um canal mind:invoke, esquemas zod"| Router["main/ipc: router e handlers"]
+  Router --> Core["core/core.ts"]
+  Core --> Dom["Serviços: study, practice, review, stats, time, generation, importing, images, reader, chat"]
+  Core --> LLM["llm: OpenRouter, consentimento, custos"]
+  Dom --> DB[("SQLite: app.db e workspace.db por workspace")]
+  Dom --> FS[("Arquivos: workspaces/uuid/files, imagens por hash")]
+  Dom --> Wk["Workers: extração, leitor de PDF, embeddings"]
+```
+
+O renderer só enxerga o núcleo pelo contrato IPC; o núcleo é testável sem Electron (diálogos entram por `UiBridge`). [src: codekb architecture.md; src/main/ipc/handlers.ts:46-55]
+
+### Tamanho e módulos (linhas de código sem testes, em `src/core`)
+
+| Módulo | Linhas | Observação |
+|---|---|---|
+| `generation` | 3.011 | geração com LLM, juiz de relevância, lotes |
+| `contracts` | 1.868 | esquemas zod por canal; base do contrato do app novo |
+| `ingestion` | 1.287 | PDF (mupdf), DOCX, texto, web, OCR, chunker |
+| `importing` | 1.163 | planilhas CSV e XLSX, zip com imagens |
+| `llm` | 1.000 | provedor, consentimento, custos |
+| `study` e `practice` | 934 e 839 | FSRS para cards; questões fora do FSRS |
+| `retrieval` | 750 | BM25 e embeddings |
+| `reader` | 713 | leitor de PDF, posição, busca, recorte |
+| `stats` e `time` | 661 e 611 | estatísticas e tempo de estudo |
+| `images` | 630 | imagens em cards e questões, varredura |
+| demais (`db`, `workspaces`, `analysis`, `review`, `authoring`, `jobs`, `notebook`, `assist`, `update`, `chat`, `settings`, `verification`, `today`) | cerca de 3.700 | |
+
+Núcleo cerca de 17,9 mil linhas, renderer cerca de 14,7 mil, processo principal cerca de 1,3 mil; os testes somam aproximadamente o mesmo tamanho do código. [src: contagem em 2026-11-27]
+
+### O que decide a portabilidade para Kotlin
+
+| Peça atual | Papel | Para o app novo (a decidir em 2.6) |
+|---|---|---|
+| `better-sqlite3` + Drizzle (acesso síncrono) | banco por workspace, WAL, FTS5 em `chunk` | SQLDelight ou Room KMP; o `workspace.db` precisa abrir sem mudança (SM-2) |
+| `ts-fsrs` | agendamento dos cards | portar ou JNI para `fsrs-rs`; paridade por vetores (SM-4) |
+| `mupdf` (WASM, AGPL) | texto e páginas de PDF | binding Java do MuPDF ou o renderizador do Android; fora desta intent além do skeleton |
+| `tesseract.js`, `onnxruntime-node` | OCR e embeddings | só na R6 |
+| `zod` (IPC, LLM, dados) | contrato validado | esquemas Kotlin serializáveis, com vetores de teste compartilhados (SM-6) |
+| React, KaTeX, CSS | interface | Compose; LaTeX e Markdown são o risco SM-3 |
+| `worker_threads`, `UiBridge`, diálogos Electron | trabalho em segundo plano e arquivos | corrotinas e `expect/actual` por plataforma |
+
+### Dados que o app novo precisa abrir
+
+`app.db` (workspaces, configurações, consentimento, custos) e, por workspace, `workspace.db` com `job`, `material`, `chunk` (mais FTS), `topic`, `generation_run`, `item`, `card_state`, `review_log`, `attempt`, `pretest_attempt`, `study_session`, `chat_message`, `chunk_embedding`, `image` e `meta`, em migrações Drizzle 0000 a 0008 (workspace). As chaves são inteiros autoincrementais; só `image` usa hash. Arquivos ficam em `workspaces/<uuid>/files/`, e o backup é um `.zip` com manifesto. [src: codekb data-model.md; src/core/db/workspace-schema.ts]
+
+### Áreas que alimentam a matriz de paridade (S-7)
+
+Workspaces e backup · ingestão (PDF, Word, Markdown, texto, web) e OCR · análise e rótulos de trechos · busca (BM25 e embeddings) · geração e verificação de fonte · revisão e aprovação · estudo (FSRS) · prática de questões, pré-teste e feedback postergado · caderno de erros · estatísticas e calibração · tempo de estudo e metas · leitor de PDF e recorte · criação manual, ajuda do modelo e importação de planilhas · imagens · chat com citações · configurações, consentimento e custos · atualização automática.
+
+### Baseline
+
+Último baseline registrado: 1504 testes passando, 96,23% de linhas (commit fe5170d). Não foi reexecutado nesta intent, porque ela não altera o Electron. Código novo vai em `kmp/`, fora do que o `pnpm` lê. [src: codekb quality-and-risks.md]
+
+### Assumptions & open questions
+
+- O codekb registra o app atual como era em ca35bd4; mudanças no Electron durante a migração (por exemplo, `import-exam-questions`) precisam ser refletidas na matriz de paridade (S-7).
+- `app.db` tem migrações próprias (diretório `migrations/app`); como o app novo trata a versão dessas migrações é decisão de 2.6.
+
+## 2.2 Team practices
+
+Práticas do projeto, com evidência no repositório, e o que muda para o app novo (`kmp/`). Só o que o autor afirma vai para a memória do projeto.
+
+### Práticas atuais (Electron)
+
+| Tema | Prática | Evidência |
+|---|---|---|
+| Atalhos | `make check` (lint, formatação, tipos e testes com cobertura), `make fmt`, `make test`, `make e2e`, `make package` | [src: Makefile] |
+| Hook de pre-commit | formatação, lint e cabeçalhos dos arquivos em stage | [src: .githooks/pre-commit; scripts/pre-commit.ts] |
+| Cabeçalho | `Filename`, `Created on`, `Author` em todo arquivo de código, verificado por script | [src: scripts/check-headers.mjs] |
+| Testes | Vitest com cobertura mínima de 80% de linhas; e2e com Playwright no Electron real; LLM sempre mockado | [src: vitest.config.ts; mem: M-5] |
+| CI | job `verify` (lint, formato, tipos, testes, e2e com xvfb) e job `package` (.deb, lintian, instalação, atualização sem perder dados) | [src: .github/workflows/ci.yml] |
+| Commits | Conventional Commits, atômicos, direto na `main`, sem `git push` até o fim da Construction | [mem: M-5, M-7, M-8] |
+| Idioma | código em inglês; textos ao usuário em pt-BR | [mem: M-8] |
+| Licença | AGPL-3.0; dependências compatíveis | [mem: M-6] |
+
+### Práticas propostas para o app novo (`kmp/`)
+
+| Tema | Prática | Origem |
+|---|---|---|
+| Build | Gradle com wrapper fixo e catálogo de versões (`libs.versions.toml`); toolchain JDK 21 LTS baixado pelo Gradle | [src: Q4 de 2.2] |
+| Formatação e lint | Spotless com ktlint e detekt, rodando no pre-commit e na CI | [src: Q1 de 2.2] |
+| Testes | `kotlin.test` em `commonTest`, JUnit nos alvos JVM e testes Android no emulador; LLM sempre mockado | [mem: M-5] |
+| Cobertura | mínimo de 80% de linhas no código comum e na lógica, medido com Kover (a UI Compose fica de fora) | [src: Q2 de 2.2] |
+| Paridade | fixtures congeladas geradas pelo núcleo TypeScript atual (FSRS, contrato, schema), consumidas pelo Kotlin; não se editam à mão | [src: Q3 de 2.2; mem: M-11] |
+| Cabeçalho | `Filename`, `Created on`, `Author` em todo arquivo Kotlin novo, em bloco KDoc; o script atual passa a cobrir `kmp/` | [mem: M-8] |
+| CI | jobs próprios para `kmp/`, separados dos do Electron: Linux (lint, testes, desktop), Windows (testes e desktop) e Android (testes e `assembleDebug`); sem gerar instaladores | [src: 1.4, S-5, A-5] |
+| Commits e idioma | mesmas regras do Electron | [mem: M-7, M-8] |
+
+### Memória proposta (aprovação neste gate; nada é gravado antes)
+
+- **C2, emenda de M-4 e M-5.** "M-4 e M-5 (TypeScript, Electron, Vitest e Playwright) valem para o app em Electron, na raiz do repositório. O app multiplataforma em `kmp/` segue a M-20."
+- **C3, nova M-20.** "O app multiplataforma vive em `kmp/` (Kotlin Multiplatform, Compose, Gradle com wrapper e catálogo de versões, JDK 21 por toolchain). Formatação e estilo com Spotless (ktlint) e detekt; testes com `kotlin.test` e cobertura mínima de 80% de linhas no código comum (Kover); paridade com o núcleo TypeScript por fixtures congeladas geradas por ele; cabeçalho `Filename`/`Created on`/`Author` em todo arquivo Kotlin novo; CI em jobs próprios."
+
+### Assumptions & open questions
+
+- A-6 (2.2): o JDK 21 por toolchain é a escolha padrão; o ADR de 2.6 confirma a combinação Kotlin, Gradle, AGP e JDK depois de testar a compilação — confirmed: yes (gate 2.2)
+- Aberta: onde ficam as fixtures de paridade (reaproveitar `fixtures/` ou uma pasta nova); decidir em 2.6.
+
+## 2.6 Domain & components
+
+O app novo vive em `kmp/`, no mesmo repositório do Electron (A-4). Esta seção desenha a fundação: módulos, responsabilidades e as decisões (ADR) que as próximas intents herdam.
+
+### Componentes
+
+```mermaid
+flowchart TB
+  subgraph Apps["Aplicativos (casca fina por plataforma)"]
+    D["desktopApp: Linux e Windows"]
+    A["androidApp: tablet, PDF e caneta"]
+  end
+  UI["ui: telas Compose compartilhadas"]
+  Core["core: domínio, contrato, portas"]
+  Data["data: SQLDelight, drivers JDBC e Android"]
+  Fx["fixtures/parity: JSON congelado do núcleo TypeScript"]
+  TS["scripts/make-parity-fixtures.ts"]
+  D --> UI
+  A --> UI
+  UI --> Core
+  Core -->|"porta WorkspaceStore"| Data
+  Data --> DB[("workspace.db atual, migrações 0000 a 0008")]
+  TS -->|"gera"| Fx
+  Fx -.->|"testes de paridade"| Core
+```
+
+Setas cheias são dependências de código; a tracejada é dependência de teste. `core` não conhece SQLite, Compose nem plataforma.
+
+| Componente | Responsabilidade | Interfaces | Dados que possui |
+|---|---|---|---|
+| `kmp/core` (commonMain) | modelos de item e card, agendamento FSRS (adaptador sobre a biblioteca escolhida), regras de abertura de workspace (versão e trava), contrato (DTOs `@Serializable`, `Result`, erros, versão), portas | `WorkspaceStore` (porta de banco), `Clock`, `CoreApi` (funções `suspend` por caso de uso) | nenhum dado persistente; só regras |
+| `kmp/data` | SQL tipado (SQLDelight), aplicação das migrações compartilhadas, drivers (JDBC no desktop, Android no tablet), teste de paridade de schema | implementa `WorkspaceStore` | o arquivo `workspace.db` (formato definido pelo Electron durante o convívio) |
+| `kmp/ui` | telas de diagnóstico do skeleton (abrir workspace, listar itens, card com Markdown e LaTeX, revisão FSRS) | usa `CoreApi` | nenhum |
+| `kmp/desktopApp` | janela desktop (Linux e Windows), diálogo de arquivo | usa `ui` | preferências do app |
+| `kmp/androidApp` | app Android, leitor de PDF com camada de caneta (PdfRenderer e `androidx.ink`) | usa `ui` | nenhum (traços só em memória, FR-6) |
+| `fixtures/parity` + gerador | vetores congelados gerados pelo núcleo TypeScript (FSRS, contrato, versões de migração) | arquivos JSON | referência congelada (M-11) |
+
+### Decisões (ADR)
+
+**ADR-1 Banco: SQLDelight, com o SQL das migrações atuais como fonte da verdade.** *Contexto:* o `workspace.db` tem migrações `.sql` (0000 a 0008), controle próprio em `_migrations(id, applied_at)`, WAL, chaves estrangeiras ligadas e FTS5 em `chunk`; o Electron recusa banco com migração que não conhece (`ARCHIVE_INCOMPATIBLE`). [src: src/core/db/migrate.ts; src/core/db/connection.ts] *Decisão:* SQLDelight no `kmp/data`; os arquivos `.sq` são derivados do mesmo SQL, e um teste de paridade aplica as migrações compartilhadas num banco vazio e compara o schema com o dos `.sq`. O app novo aplica as migrações com a mesma tabela `_migrations`, recusa banco com id desconhecido (mesmo código de erro) e **não cria migrações próprias enquanto o Electron existir**: mudança de schema nasce em `src/core/db/migrations` e as duas pontas a recebem. *Alternativas:* Room KMP (gera o schema a partir de entidades Kotlin e inverte a fonte da verdade). *Consequências:* FTS5 e WAL são provados no skeleton (R-3); se falhar, plano B é Room KMP. Atende FR-2, FR-8, NFR-2.
+
+**ADR-2 Convívio com o Electron: dados compartilhados, um escritor por vez, com trava.** *Contexto:* os dois apps coexistem até a R8 e o autor quer estudar em qualquer um. *Decisão:* o app novo e o Electron usam a mesma pasta de dados e o mesmo schema (ADR-1); um escritor por vez, coordenado por um arquivo de trava na pasta de dados (`.mind-writer.lock`, com app, pid e hora). Nesta intent o app novo **só lê**: abre o banco em modo somente leitura e, se a trava existir ou o Electron estiver ativo, mostra um aviso. A escrita (R4) passa a respeitar a trava. O Electron hoje não cria essa trava; a mudança aditiva do lado dele fica como item de backlog (BL-23). *Alternativas:* cópia importada com pasta própria (as cópias divergem e o estudo no app novo não volta ao Electron); somente leitura até a R8 (atrasa o marco M1). *Consequências:* uma única fonte da verdade, sem reconciliação, mas depende do BL-23 para a proteção valer nos dois sentidos. Atende FR-3, FR-9, US-7.
+
+**ADR-3 Estrutura do repositório e das fixtures.** `kmp/` com os módulos `core`, `data`, `ui`, `desktopApp` e `androidApp`, um build Gradle com wrapper, catálogo de versões e convenções compartilhadas. As fixtures de paridade ficam em `fixtures/parity/` (a pasta `fixtures/` já guarda referências congeladas, M-11) e são geradas por `scripts/make-parity-fixtures.ts`, executado com o `pnpm` existente; o Kotlin as lê como recurso de teste. A CI do `kmp/` roda em jobs próprios (A-4). Atende FR-1, FR-10, FR-12, NFR-5.
+
+**ADR-4 Interface e LaTeX: Compose Multiplatform, com biblioteca Compose-native primeiro e KaTeX em WebView/JCEF como plano B.** *Contexto:* o risco SM-3. Existem bibliotecas KMP que renderizam Markdown com LaTeX (por exemplo, `zly2006/Markdown` com `zly2006/latex`, `huarangmeng/Markdown`, ou o renderizador de Markdown `mikepenz/multiplatform-markdown-renderer` mais uma biblioteca de LaTeX); a qualidade em desktop e Android precisa ser medida. [src: pesquisa em 2026-11-28] *Decisão:* o skeleton avalia as candidatas contra um conjunto de cards de referência (texto, listas, código, fórmulas em linha e em bloco), com critérios: funciona em desktop e Android, cobre o que o KaTeX atual cobre no conjunto, licença compatível com AGPL e manutenção ativa. A escolhida é registrada como atualização desta ADR ao fim do Unit. Se nenhuma passar, plano B: KaTeX embutido (WebView no Android, JCEF no desktop) só para o conteúdo do card. Atende FR-4, NFR-4, NFR-7.
+
+**ADR-5 Versões e toolchain.** Kotlin 2.4.x, Compose Multiplatform 1.12.x, Gradle 9.x pelo wrapper, plugin do Android compatível com o Compose e JDK 21 LTS por toolchain (A-6). As versões exatas são fixadas no catálogo no primeiro Unit, depois de provar que o build limpo funciona nos três alvos, e esta ADR é atualizada com elas. Atende FR-1, NFR-5.
+
+*Versões fixadas no UNIT-1 (2026-11-28, build verificado no Linux e no emulador):*
+
+| Peça | Versão | Observação |
+|---|---|---|
+| Gradle (wrapper) | 9.6.1 | o AGP 9.5.x exige Gradle 9.6.0 ou superior; o Kotlin 2.4 declara validação até a série 9.5 e o build não mostrou erro |
+| Kotlin | 2.4.21 | |
+| Compose Multiplatform | 1.12.2 (`material3` 1.9.0) | dependências declaradas por coordenada, sem os atalhos `compose.*` (descontinuados) |
+| Android Gradle Plugin | 9.5.3 | módulos KMP usam `com.android.kotlin.multiplatform.library` com o bloco `android {}` |
+| `compileSdk` | 37 | as dependências do Compose 1.12 exigem 37; instalada a plataforma `android-37.0` |
+| `minSdk` / `targetSdk` | 30 / 35 | |
+| JDK | 21 por toolchain (resolver foojay 1.0.0) | o JDK 25 do sistema só roda o Gradle |
+| Spotless / ktlint | 8.9.0 / 1.8.0 | |
+| detekt | 2.0.0-alpha.6 (`dev.detekt`) | única linha do plugin nova publicada para Kotlin recente; a 1.x não foi tentada; é só ferramenta de build |
+| Kover | 0.9.9 | |
+| Relatório de licenças | `com.github.jk1.dependency-license-report` 3.1.5 | cobre o `desktopApp`; as 98 dependências são Apache-2.0 |
+
+*Desvio do desenho de 3.x:* a configuração ficou nos scripts de cada módulo e no `build.gradle.kts` da raiz, sem o módulo `build-logic` com plugins de convenção. Há pouca duplicação hoje; os plugins de convenção entram quando os módulos crescerem.
+
+**ADR-6 FSRS: testar a FsrsKt (FSRS-6) e, se a licença ou a paridade falharem, portar o `ts-fsrs`.** *Contexto:* o núcleo atual usa `ts-fsrs` ^6.0.0, com parâmetros do app e fuzz ligado por padrão. Há bibliotecas FSRS em Kotlin Multiplatform (`FsrsKt` para FSRS-6, `fsrs-kotlin` para FSRS-5); a versão do algoritmo do `ts-fsrs` 6 como FSRS-6 é [inferred] e precisa ser confirmada. *Decisão:* o skeleton roda os vetores congelados (fuzz desligado, A-7) na `FsrsKt`; adota-se se a licença for compatível com AGPL e a paridade bater exatamente; senão porta-se o `ts-fsrs` (pequeno e puro). JNI para `fsrs-rs` está descartado: exigiria binários nativos por plataforma. O núcleo conhece só uma interface de agendador, então a troca não vaza. Atende FR-5, NFR-4.
+
+**ADR-7 Contrato: DTOs `@Serializable`, mesmos códigos de erro e fixtures geradas dos esquemas zod.** O app novo mantém `Result<T>` (`ok` com `data`, ou `ok: false` com `error{code,message,fields?}`) e `CONTRACT_VERSION` (hoje 2) como no núcleo atual, de modo que a sincronização (R3) e as intents seguintes falem o mesmo vocabulário. O contrato do app novo é uma interface Kotlin (`CoreApi`) em processo, não um canal IPC; o que é compartilhado é o formato dos dados e dos erros. O subconjunto do skeleton (workspace, itens, estudo, revisão) é validado por fixtures válidas e inválidas geradas dos zod; um catálogo (`channel-catalog.md`, gerado por script a partir de `channel-names.ts`) mapeia todos os canais para a intent R-n que os assume. Atende FR-7, FR-12, NFR-6 (sem porta de rede, M-9).
+
+**ADR-8 PDF e caneta no skeleton (só Android): `PdfRenderer` com camada `androidx.ink`.** *Contexto:* a biblioteca Jetpack PDF (com anotação por ink) ainda está em alfa e exige um plugin do Android recente; a Ink API 1.0.0 é estável e foi feita para baixa latência. [src: pesquisa em 2026-11-28] *Decisão:* o skeleton renderiza páginas com `PdfRenderer` (plataforma) e desenha os traços numa camada `androidx.ink` sobre elas, para controlar a latência (SM-5). Persistência de anotações, seleção de texto e suporte a livros são avaliados na R5 (Jetpack PDF e MuPDF). Atende FR-6, NFR-8.
+
+### Matriz de requisitos para componentes
+
+| Requisito | Componentes e ADR |
+|---|---|
+| FR-1, FR-10, FR-13 | todos os módulos, build e CI (ADR-3, ADR-5) |
+| FR-2, FR-3, FR-8 | `core`, `data` (ADR-1, ADR-2) |
+| FR-4 | `ui` (ADR-4) |
+| FR-5 | `core` (ADR-6), fixtures (ADR-3) |
+| FR-6 | `androidApp` (ADR-8) |
+| FR-7, FR-12 | `core`, fixtures (ADR-7, ADR-3) |
+| FR-9 | `core`, `data` (ADR-2) |
+| FR-11 | documento de paridade (sem componente de código) |
+
+### Assumptions & open questions
+
+- A-9 (2.6): o SQLDelight consegue abrir o `workspace.db` real com FTS5 e WAL nos dois drivers; se falhar, troca-se por Room KMP (ADR-1) — confirmed: yes (gate 2.6)
+- A-10 (2.6): a versão do algoritmo do `ts-fsrs` 6 é FSRS-6; confirmar no Unit de FSRS — confirmed: yes (gate 2.6)
+- A-11 (2.6): o arquivo de trava `.mind-writer.lock` ainda não existe no Electron; entra no backlog como BL-23 e nesta intent o app novo só lê — confirmed: yes (gate 2.6)
+- Aberta: se o formato dos `.sq` pode ser gerado a partir das migrações em vez de escrito à mão (decidir no Unit de banco).
+
+## 2.7 Units of work
+
+Dez Units, em ordem de dependência e de risco. O UNIT-1 é o **walking skeleton**: a menor fatia que compila e abre nos três alvos, e que o autor aprova antes de seguirmos. Os riscos que podem reprovar a intent (banco, FSRS, LaTeX) vêm cedo; a caneta, que depende do tablet, vem por último (A-3).
+
+### Units
+
+| Unit | Propósito | Cobre (FR, NFR) | Escopo | Definition of Done |
+|---|---|---|---|---|
+| UNIT-1 | Walking skeleton de build | FR-1, FR-13; NFR-3, NFR-4, NFR-5, NFR-9 | Projeto Gradle `kmp/` com wrapper, catálogo de versões e módulos `core`, `data`, `ui`, `desktopApp`, `androidApp`; janela desktop e app Android com uma tela mínima; Spotless, detekt, Kover e verificação de cabeçalho ligados; ADR-5 atualizada com as versões fixadas; relatório de licenças das dependências | Build limpo nos três alvos; o app abre no Linux, no Windows e no emulador; `check` falha com arquivo sem cabeçalho; o autor aprova o esqueleto |
+| UNIT-2 | Fixtures de paridade e contrato do skeleton | FR-7, FR-12 | `scripts/make-parity-fixtures.ts` (vetores FSRS com fuzz desligado, fixtures de contrato válidas e inválidas, banco de teste com dados fictícios nas migrações 0000 a 0008); DTOs `@Serializable`, `Result`, erros e versão em `core`; gerador do `channel-catalog.md` | Geração determinística (rodar duas vezes dá o mesmo resultado); testes de contrato verdes aceitando as válidas e rejeitando as inválidas com o mesmo código; catálogo cobre todos os canais |
+| UNIT-9 | CI nos três alvos | FR-10 | Jobs de Linux, Windows e Android para `kmp/` (lint, testes, build de debug), separados dos do Electron | Um push roda os três jobs e falha se um passo falhar |
+| UNIT-3 | Banco e abertura de workspace | FR-2, FR-3, FR-8; NFR-1, NFR-2, NFR-7 | SQLDelight no `data`; migrações compartilhadas aplicadas com `_migrations`; teste de paridade de schema; porta `WorkspaceStore`; abrir em somente leitura, listar itens, recusar versão desconhecida; FTS5 e WAL provados nos dois drivers | Teste de hash idêntico antes e depois (incluindo `-wal` e `-shm`); 10 mil itens listados em até 2 s; `core` não importa o driver; a ADR-1 registra o resultado |
+| UNIT-4 | Agendamento FSRS | FR-5 | Interface de agendador em `core`; teste da `FsrsKt` (licença e paridade) com os vetores congelados e, se falhar, port do `ts-fsrs` | Os vetores batem exatamente; a ADR-6 registra a decisão e a licença |
+| UNIT-5 | Card com Markdown e LaTeX | FR-4 | Avaliação das bibliotecas candidatas contra o conjunto de cards de referência, no desktop e no Android; tela de card; plano B (KaTeX em WebView ou JCEF) só se nenhuma passar | O conjunto de referência renderiza nos dois alvos; o autor aprova a qualidade; a ADR-4 registra a escolha |
+| UNIT-7 | Convívio com o Electron | FR-9 | Regra de trava `.mind-writer.lock`, modo somente leitura e aviso na interface; teste com trava simulada | Com a trava presente o app abre só leitura e avisa; nada é gravado; a ADR-2 atualizada |
+| UNIT-6 | Fatia ponta a ponta | (integra FR-2, FR-4, FR-5; NFR-6) | Escolher um workspace, listar itens, abrir um card, avaliar com o FSRS (resultado só exibido) em desktop e Android; revisão de que não há porta de rede aberta nem dados pessoais nos testes | SM-1 a SM-4 demonstrados de ponta a ponta; revisão de NFR-6 registrada |
+| UNIT-10 | Matriz de paridade | FR-11 | Documento com as 16 áreas do app atual, a intent R-n de destino e a situação de cada uma | Todas as áreas têm destino; o autor revisa |
+| UNIT-8 | PDF com caneta no tablet | FR-6; NFR-8 | `PdfRenderer` com camada `androidx.ink`, desenhar, apagar e desfazer, só em memória; comparação lado a lado com um app de anotação nativo | Funciona no emulador; SM-5 fecha com o tablet real (pendência humana possível, A-3); a ADR-8 registra o resultado |
+
+### Ordem de dependência
+
+```mermaid
+flowchart LR
+  U1["UNIT-1 skeleton de build"] --> U2["UNIT-2 fixtures e contrato"]
+  U1 --> U9["UNIT-9 CI"]
+  U1 --> U5["UNIT-5 LaTeX e Markdown"]
+  U1 --> U8["UNIT-8 PDF e caneta"]
+  U2 --> U3["UNIT-3 banco"]
+  U2 --> U4["UNIT-4 FSRS"]
+  U2 --> U10["UNIT-10 matriz de paridade"]
+  U3 --> U7["UNIT-7 convívio"]
+  U3 --> U6["UNIT-6 ponta a ponta"]
+  U4 --> U6
+  U5 --> U6
+```
+
+Ordem topológica sugerida: UNIT-1, UNIT-2, UNIT-9, UNIT-3, UNIT-4, UNIT-5, UNIT-7, UNIT-6, UNIT-10, UNIT-8. O grafo é acíclico; UNIT-8 é o último de propósito, porque só fecha com o tablet.
+
+### Mapa história para Unit
+
+| História | Unit dona | Verificações em outros Units |
+|---|---|---|
+| US-1 | UNIT-1 | |
+| US-2 | UNIT-3 | UNIT-6 (de ponta a ponta) |
+| US-3 | UNIT-5 | UNIT-6 |
+| US-4 | UNIT-4 | UNIT-6 |
+| US-5 | UNIT-8 | |
+| US-6 | UNIT-2 | AC2 (interface de banco) verificado também no UNIT-3 |
+| US-7 | UNIT-7 | |
+| US-8 | UNIT-9 | |
+| US-9 | UNIT-10 | |
+
+### Mapa requisito para Unit dono
+
+| Requisito | Unit |
+|---|---|
+| FR-1, FR-13 | UNIT-1 |
+| FR-7, FR-12 | UNIT-2 |
+| FR-2, FR-3, FR-8 | UNIT-3 |
+| FR-5 | UNIT-4 |
+| FR-4 | UNIT-5 |
+| FR-9 | UNIT-7 |
+| FR-6 | UNIT-8 |
+| FR-10 | UNIT-9 |
+| FR-11 | UNIT-10 |
+
+NFR-1, NFR-2 e NFR-7 no UNIT-3; NFR-3, NFR-4, NFR-5 e NFR-9 no UNIT-1 (e mantidos pela CI do UNIT-9); NFR-6 no UNIT-6; NFR-8 no UNIT-8.
+
+### Assumptions & open questions
+
+- A-12 (2.7): o conjunto de cards de referência (UNIT-5) e o banco de teste (UNIT-2) usam só texto fictício (M-2) — confirmed: yes (gate 2.7)
+- A-13 (2.7): a CI (UNIT-9) vem logo depois do UNIT-2, antes dos Units de risco, para pegar quebras cedo; os jobs do Android só compilam e rodam testes de unidade, sem emulador — confirmed: yes (gate 2.7)
+
+## 2.8 Contracts
+
+Contratos entre componentes e entre Units desta intent, e o que fica fixado para as intents seguintes. Eles seguem o vocabulário do núcleo atual (`Result`, códigos de erro, versão) para a sincronização (R3) e o resto da migração não precisarem traduzir. [src: src/core/contracts/result.ts, errors.ts, channels.ts]
+
+### 1. API do núcleo (`core`, em processo)
+
+Não há IPC no app novo (M-9): `CoreApi` é uma interface Kotlin com funções `suspend`. O subconjunto do skeleton espelha canais existentes e acrescenta uma abertura de workspace que o Electron não tem.
+
+```kotlin
+interface CoreApi {
+    /** Mirrors `workspace:list`. Reads the `workspace` table of `app.db`. */
+    suspend fun listWorkspaces(): Result<WorkspaceList>
+
+    /** New. Opens `workspaces/<folder>/workspace.db` read-only after checking its migrations. */
+    suspend fun openWorkspace(workspaceId: Int): Result<WorkspaceSession>
+
+    /** Mirrors `items:list`. */
+    suspend fun listItems(workspaceId: Int): Result<ItemList>
+
+    /** Like `study:next` with `itemId` set: one card with its pieces and the four previews. */
+    suspend fun cardView(workspaceId: Int, itemId: Int): Result<CardView>
+}
+
+interface Scheduler {
+    /** Applies a rating and returns the new state; never modifies the input. */
+    fun review(state: CardSchedule?, rating: Rating, now: Instant): CardSchedule
+    /** Milliseconds until the card is due again, per rating, without saving anything. */
+    fun preview(state: CardSchedule?, now: Instant): Map<Rating, Long>
+}
+```
+
+| Tipo | Campos (nomes iguais aos do TypeScript) | Observação |
+|---|---|---|
+| `WorkspaceInfo` | `id: Int`, `name`, `createdAt` | `id` é inteiro e o `app.db` guarda também `folder` e `nameKey` |
+| `ItemInfo` | `id`, `kind`, `subtype`, `front`, `back`, `status`, `topicId?`, `topic?`, `materialId?`, `material?`, `edited`, `createdAt`, `origin`, `sourceTitle`, `sourcePage?`, `hasPdf` | igual a `items:list`; `front` e `back` vêm de `item.payload_json` |
+| `CardView` | `itemId`, `subtype`, `topic?`, `sourceTitle`, `sourcePage?`, `isNew`, `front: List<Piece>`, `back: List<Piece>`, `previews: Map<1..4, String>` | `Piece(text, hit)`; imagens ficam para a R4 |
+| `CardSchedule` | `fsrsJson`, `due`, `state`, `reps`, `lapses` | `fsrsJson` é o cartão do `ts-fsrs` em JSON com datas ISO-8601 (`due`, `last_review`) |
+| `Rating` | `AGAIN=1`, `HARD=2`, `GOOD=3`, `EASY=4` | |
+
+O contrato fixa estas regras de agendamento, observadas no código atual [src: src/core/study/scheduler.ts]: a coluna `reps` é `reps anterior + 1`; `lapses` sobe só quando a nota é `AGAIN` e o cartão estava em revisão (`state = 2`); o dia de estudo vira às 04:00 locais. O Kotlin precisa **ler e escrever o mesmo `fsrs_json`** (campos, formato de data) para que os dois apps possam alternar sobre o mesmo cartão.
+
+### 2. Portas (`core` exige, `data` implementa)
+
+```kotlin
+interface AppStore {
+    suspend fun workspaces(): List<WorkspaceRow>          // table `workspace` of app.db
+    suspend fun appliedMigrations(): List<String>         // ids in `_migrations`
+}
+
+interface WorkspaceStore : AutoCloseable {
+    suspend fun appliedMigrations(): List<String>
+    suspend fun items(): List<ItemRow>                    // `item` joined with topic and source
+    suspend fun cardState(itemId: Int): CardScheduleRow?  // table `card_state`
+}
+```
+
+O modo de abertura é sempre somente leitura nesta intent (`PRAGMA query_only`). Gravar (R4) acrescenta métodos sem mudar os existentes. `core` nunca importa SQLDelight, JDBC ou Android.
+
+### 3. Regras de abertura e trava (ADR-1 e ADR-2)
+
+1. A pasta de dados é `MIND_DATA_DIR`, ou `~/.config/mind` no Linux e `%APPDATA%\mind` no Windows (como no Electron). No Android a pasta é a do próprio app; o banco chega por cópia de teste agora e por sincronização na R3.
+2. `appliedMigrations()` precisa estar contido nos ids que o app conhece (`0000_init.sql` a `0008_item_images.sql` no workspace; `0000_init.sql` no `app.db`). Qualquer id desconhecido devolve `ARCHIVE_INCOMPATIBLE`, sem abrir para uso nem alterar o arquivo. Ids que o app conhece e o banco ainda não aplicou são tratados como banco antigo: nesta intent recusa-se também (sem migrar), com a mesma mensagem.
+3. Arquivo de trava `<dados>/.mind-writer.lock`, JSON `{"app":"electron|kmp","pid":123,"startedAt":"<ISO-8601>","version":"0.10.0"}`. Se existir e o `pid` estiver vivo, `openWorkspace` devolve sucesso em somente leitura com `warnings: ["WRITER_ACTIVE"]`; se o `pid` não existir mais, a trava é tratada como velha e ignorada. Como o Electron ainda não cria a trava (BL-23), a ausência do arquivo não prova que ninguém está escrevendo; por isso a leitura é sempre somente leitura nesta intent.
+
+### 4. Resultado, erros e versão
+
+| Item | Regra |
+|---|---|
+| `Result<T>` | `Ok(data)` ou `Fail(error)`, serializado como `{ "ok": true, "data": … }` ou `{ "ok": false, "error": { "code", "message", "fields"? } }`, igual ao atual |
+| Códigos de erro | os 31 atuais de `ERROR_CODES`, com os mesmos nomes; um teste compara o enum Kotlin com a lista do TypeScript e falha se faltar algum. Códigos novos só entram nos dois lados ao mesmo tempo |
+| Avisos | campo opcional `warnings: List<String>` ao lado de `data`, só no Kotlin por enquanto (`WRITER_ACTIVE`); não existe no TypeScript e não é serializado para o Electron |
+| Mensagens | pt-BR, seguras para mostrar ao usuário (`message`), como hoje |
+| Versão | `CONTRACT_VERSION` continua em 2 e mudanças são **aditivas** enquanto o Electron existir (campos opcionais novos, canais novos); mudança incompatível exige nova versão e atualização das fixtures |
+| JSON | nomes em camelCase como no TypeScript; datas ISO-8601 em UTC; ids inteiros; campos desconhecidos na entrada são rejeitados (`strict`) |
+
+### 5. Formato das fixtures de paridade (`fixtures/parity/`)
+
+Geradas por `scripts/make-parity-fixtures.ts` a partir do núcleo TypeScript; não se editam à mão (M-11); a geração é **determinística** (relógio fixo, sem sorteio, chaves ordenadas, sem data de geração no conteúdo).
+
+| Arquivo | Conteúdo |
+|---|---|
+| `fsrs/vectors.json` | `tsFsrsVersion`, parâmetros usados (`desiredRetention`, `enableFuzz = false`, `maximumInterval`, `learningSteps`, `relearningSteps`) e `cases[]` com `id`, `now`, `before` (`CardSchedule` ou `null`), `rating`, `after` e `previews`; cobre cartão novo, aprendizado, revisão, esquecimento e as quatro notas |
+| `contract/<canal>.json` | `valid[]` e `invalid[]`; cada caso traz `id`, `payload` e, nos inválidos, o `code` esperado (`VALIDATION_ERROR`) |
+| `migrations/known.json` | ids das migrações de `workspace` e de `app` conhecidas |
+| `db/sample/` | `app.db` e `workspaces/1/workspace.db` gerados aplicando as migrações reais com **dados fictícios** (M-2), e `manifest.json` (ids aplicados, contagem de itens, hash do arquivo) |
+| `catalog/channels.json` | os 119 nomes de `channel-names.ts` com entrada e saída resumidas |
+
+### 6. Catálogo de canais para as próximas intents
+
+O gerador produz `channel-catalog.md` a partir de `channels.json` e do mapa abaixo (arquivo `fixtures/parity/catalog-map.json`, mantido à mão). A contagem por prefixo vem de `channel-names.ts` em ca35bd4 e é conferida no UNIT-2.
+
+| Destino | Prefixos | Canais |
+|---|---|---|
+| R4 estudo | `workspace` (6), `today` (1), `study` (5), `practice` (10), `pretest` (4), `errors` (2), `topics` (4), `stats` (3), `time` (13), `window` (2) | 50 |
+| R5 leitor | `reader` (8) | 8 |
+| R6 ingestão e geração | `material` (11), `generation` (5), `review` (8), `import` (5), `items` (3), `selection` (2), `source` (1), `assist` (1), `image` (4), `embeddings` (3), `job` (2), `settings` (7) | 52 |
+| R7 assistente | `chat` (3) | 3 |
+| R8 paridade e corte | `update` (6) | 6 |
+
+Total: 119. Itens de `workspace` ligados a backup (`export`, `import`) e `settings` (chave do provedor, consentimento) têm destino fixado aqui, mas as regras de sincronização da R3 os excluem do que viaja entre dispositivos.
+
+### Assumptions & open questions
+
+- A-14 (2.8): a paridade do FSRS (FR-5) inclui ler e escrever o `fsrs_json` do `ts-fsrs` e as regras de `reps` e `lapses`, não só o cálculo do próximo intervalo; os vetores do UNIT-2 cobrem isso — confirmed: yes (gate 2.8)
+- A-15 (2.8): `warnings` fica só no Kotlin por enquanto; a R3 decide se vira parte do contrato compartilhado — confirmed: yes (gate 2.8)
+- A-16 (2.8): nesta intent, banco antigo (com migrações a menos do que as conhecidas) também é recusado, sem migrar; migrar o banco é decisão da R4, quando o app passar a gravar — confirmed: yes (gate 2.8)
+- Aberta: o formato de data do `fsrs_json` (milissegundos e fusos) precisa ser conferido nas fixtures do UNIT-2.
+
+## 3.x Per-Unit design
+
+### UNIT-1 — Functional design, NFR e infraestrutura (nota única)
+
+**Objetivo.** O menor corte ponta a ponta: `kmp/` compila e abre uma tela mínima no Linux, no emulador Android e (só compilação) no Windows, com lint, cobertura e cabeçalhos ligados. Nenhuma lógica de negócio.
+
+**Estrutura de `kmp/`.**
+
+```mermaid
+flowchart LR
+  subgraph kmp["kmp/ (build Gradle único)"]
+    BL["build-logic: plugins de convenção"]
+    CORE["core: KMP, desktop + android"]
+    DATA["data: KMP, desktop + android"]
+    UI["ui: KMP + Compose"]
+    DESK["desktopApp: JVM, Compose Desktop"]
+    AND["androidApp: com.android.application"]
+  end
+  BL -.-> CORE
+  BL -.-> DATA
+  BL -.-> UI
+  UI --> CORE
+  DATA --> CORE
+  DESK --> UI
+  AND --> UI
+```
+
+Setas cheias são dependências de código; as tracejadas são plugins de convenção. Neste Unit `data` fica vazio (só o módulo e um teste trivial) e `ui` só depende de `core` para mostrar `CONTRACT_VERSION`.
+
+| Arquivo ou módulo | Conteúdo no UNIT-1 |
+|---|---|
+| `kmp/settings.gradle.kts`, `build.gradle.kts`, `gradle.properties` | módulos, repositórios, toolchain JDK 21 com resolver, cache do Gradle |
+| `kmp/gradle/libs.versions.toml`, `gradle/wrapper/` | catálogo de versões e wrapper fixos |
+| `kmp/build-logic/` | plugins de convenção: biblioteca KMP (alvos `desktop` JVM e `android`), Compose, qualidade (Spotless, detekt, Kover) |
+| `kmp/core` | `CONTRACT_VERSION = 2` e um teste em `commonTest` |
+| `kmp/data` | módulo vazio com um teste trivial (o SQLDelight entra no UNIT-3) |
+| `kmp/ui` | `App()` Compose: nome do app e a versão do contrato; teste de composição |
+| `kmp/desktopApp` | `main()` com `application { Window { App() } }`; empacotamento Windows e Linux só configurado |
+| `kmp/androidApp` | `MainActivity`, manifesto, `applicationId = io.github.mind` (o mesmo `appId` do Electron) |
+| `kmp/README.md` | comandos de build, execução e verificação (pt-BR) |
+
+**Versões candidatas** (verificadas nos repositórios em 2026-11-28; a ADR-5 recebe as versões que realmente compilarem): Kotlin 2.4.21, Compose Multiplatform 1.12.2, AGP 9.5.x, Gradle 9.x, JDK 21 por toolchain, `compileSdk` e `targetSdk` 35, `minSdk` 30. O Kotlin 2.4 declara compatibilidade com Gradle até a série 9.5; se o AGP 9.5 exigir mais, usa-se a menor versão do Gradle que satisfaça os dois. Spotless, detekt, Kover e o relatório de licenças entram nas versões compatíveis com o Kotlin 2.4 que o build aceitar, e cada escolha é registrada na ADR-5.
+
+**Pontos do AGP 9 que moldam o build.** O AGP 9 traz o suporte ao Kotlin embutido (sem o plugin `org.jetbrains.kotlin.android`), e módulos KMP com alvo Android usam o plugin de biblioteca multiplataforma do Android (`com.android.kotlin.multiplatform.library`, bloco `android { … }` dentro de `kotlin {}`), não o `com.android.library` clássico. O `androidApp` é um módulo de aplicação separado que depende de `ui`. A forma exata é confirmada contra a documentação ao montar o build; se divergir, a nota é corrigida e a ADR-5 registra o motivo.
+
+**Verificações de qualidade (NFR).**
+
+| NFR | Como entra no UNIT-1 |
+|---|---|
+| NFR-3 cobertura | Kover com mínimo de 80% de linhas no `core`; `koverVerify` falha abaixo disso (teste negativo na T-1.9) |
+| NFR-4 licença | relatório das dependências resolvidas e revisão manual contra a AGPL; se não houver plugin compatível com o Gradle 9, um script próprio lê as POMs; resultado em `kmp/LICENSES.md` |
+| NFR-5 reprodutibilidade | wrapper e catálogo fixos; `./gradlew clean build` num checkout limpo |
+| NFR-9 manutenibilidade | `spotlessCheck` e `detekt` sem violações; cabeçalho em todo `.kt` e `.kts` |
+
+**Cabeçalhos.** O script `scripts/check-headers.mjs` passa a incluir `kmp/` e as extensões `.kt` e `.kts`, ignorando `build/`, `.gradle/` e `.kotlin/`; o cabeçalho é o mesmo bloco `/* … */` com `Filename`, `Created on` (por exemplo, `November 28, 2026`) e `Author`. A verificação entra no `pnpm lint`, que já chama o script, e no pre-commit. Tem teste Vitest com arquivo sem e com cabeçalho (T-1.10).
+
+**Infraestrutura local (3.4).**
+
+| Item | Estado |
+|---|---|
+| Android SDK | já instalado pelo autor em `~/Android/Sdk` (plataforma 35, build-tools 35.0.0, imagem `google_apis` x86_64) [src: X-1] |
+| Emulador `tablet` | Pixel Tablet, Android 15, `emulator-5554` online |
+| `ANDROID_HOME` | não está definido em shells não interativos; o build lê `sdk.dir` de `kmp/local.properties` (ignorado pelo git) |
+| JDK | o Gradle baixa o JDK 21 por toolchain; o JDK 25 do sistema só roda o Gradle |
+| `.gitignore` | acrescentar `kmp/.gradle/`, `kmp/**/build/`, `kmp/.kotlin/`, `kmp/local.properties` |
+| Efeito sobre o Electron | nenhum: `pnpm` não lê `kmp/`; o único arquivo compartilhado alterado é `scripts/check-headers.mjs` |
+
+**Achado para o UNIT-2.** O `.gitignore` atual ignora `*.db`, `*.db-*` e `data/`; o banco de exemplo de `fixtures/parity/db/sample/` seria ignorado. O UNIT-2 precisa de uma exceção (`!fixtures/parity/**/*.db`) ou de gerar o banco só na hora do teste. A decisão fica para o design do UNIT-2.
+
+**Como o UNIT-1 será verificado.** A parte do Electron do comando aprovado (`pnpm lint && pnpm format:check && pnpm typecheck && pnpm test --coverage`) e, assim que o wrapper existir, `cd kmp && ./gradlew spotlessCheck detekt allTests koverVerify :androidApp:assembleDebug`. Além disso: `./gradlew :desktopApp:run` abre a janela, e `./gradlew :androidApp:installDebug` mais `adb shell am start` abre o app no emulador, com capturas de tela para o seu aprovo do esqueleto.
+
+### Assumptions & open questions
+
+- A-17 (3.1): `minSdk = 30`; o UNIT-3 revisa se o FTS5 do SQLite do Android exigir. `compileSdk` passou a 37 e `targetSdk` ficou em 35, pelas exigências do Compose 1.12 — confirmed: yes (gate 3.1 do UNIT-1; compileSdk corrigido no build)
+- A-18 (3.1): as versões candidatas acima podem mudar na hora do build; o que compilar é o que vale e vai para a ADR-5 — confirmed: yes (gate 3.1 do UNIT-1; versões registradas na ADR-5)

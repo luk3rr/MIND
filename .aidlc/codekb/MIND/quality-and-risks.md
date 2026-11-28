@@ -32,3 +32,5 @@ Status: human-reviewed (2026-11-16) · Confiança: alta
 ## Open questions
 
 - (nenhuma pendente de convenções; a escolha da run sintética para itens manuais e importados fica para o ADR em 2.6)
+
+**Baseline de 2026-11-20 (commit fe5170d, v0.9.0).** `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test --coverage`: exit 0; 139 arquivos e 1504 testes passam; cobertura de linhas 96,23%, instruções 94,88%, ramos 87,36%, funções 94,68%. Sem falha anterior. O e2e (`xvfb-run -a pnpm e2e`) não foi rodado nesta passagem. [src: execução local em 2026-11-20]

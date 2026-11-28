@@ -55,3 +55,17 @@ Status: draft · Confiança: alta
 | `src/renderer/src/components/` | `SidePanel`, `ItemEditor` (cartão e questão), `SourcePicker`, `ImproveProposal`, `SelectionBar`, `GenerateFromSelection`, `ImportPanel`; `wordDiff.ts` |
 
 **Adições de 2026-11-17 (commit 4e7cc4e).** `.githooks/pre-commit` e `scripts/pre-commit.ts` (hook de pre-commit), `tests/pre-commit.test.ts` (seus testes), `Makefile` (atalhos de desenvolvimento) e `docs/{img,guides}/` (imagens e guias). [src: listagem do repositório]
+
+**Adições do intent images-in-cards (verificado em 2026-11-27, commit ca35bd4).**
+
+| Caminho | Conteúdo |
+|---|---|
+| `src/core/images/` | `ImageService` (gravar, ler, estatísticas e varredura de imagens), `probe.ts` (tipo pela assinatura: PNG, JPEG, GIF, WebP; SVG recusado), `refs.ts` (referências em `payload_json.images`) |
+| `src/core/importing/bundle.ts` | leitura de planilha dentro de zip com imagens |
+| `src/core/reader/pdf-reader.ts` | recorte de região de página do PDF (`reader:cropRegion`) |
+| `src/renderer/src/images/` | `canvas.ts` e `transform.ts` (cortar e girar no renderer) |
+| `src/renderer/src/components/` | `ImageField`, `ImageEditorDialog`, `CropOverlay`, `CropPanel`, `AttachToItem`, `ItemImageList`, `Lightbox`, `ImageStorage` |
+| `tests/e2e/images.spec.ts` | fluxo ponta a ponta de imagens no Electron real |
+
+[src: git diff fe5170d..ca35bd4 --stat]
+
