@@ -35,6 +35,7 @@ data class FsrsParameters(
     val maximumInterval: Int = DEFAULT_MAXIMUM_INTERVAL,
     val learningSteps: List<String> = listOf("1m", "10m"),
     val relearningSteps: List<String> = listOf("10m"),
+    val enableFuzz: Boolean = false,
 ) {
     companion object {
         const val DEFAULT_RETENTION = 0.9
@@ -44,7 +45,7 @@ data class FsrsParameters(
 
 /**
  * The basic scheduler of `ts-fsrs` 6.0.0 (MIT, see `THIRD-PARTY-NOTICES.md`) with learning steps on and
- * the fuzz off, ported for one rating.
+ * the fuzz as an option, ported for one rating.
  * The fuzz uses a seeded generator in the original and is left for the study intent.
  */
 class FsrsEngine(private val parameters: FsrsParameters = FsrsParameters()) {
@@ -76,6 +77,7 @@ class FsrsEngine(private val parameters: FsrsParameters = FsrsParameters()) {
         private val elapsedDays: Int,
     ) {
         private val steps = learningSteps(parameters, current.state, current.learningSteps)
+        private val seed = "${nowMs}_${current.reps}_${Fuzz.jsNumber(last.difficulty * last.stability)}"
 
         fun newState(rating: Int): FsrsCard =
             applyLearningSteps(nextMemory(elapsedDays, rating), rating, CardState.LEARNING)
@@ -113,7 +115,10 @@ class FsrsEngine(private val parameters: FsrsParameters = FsrsParameters()) {
             learningSteps = 0,
         )
 
-        private fun interval(card: FsrsCard): Int = model.nextInterval(card.stability, parameters.requestRetention)
+        private fun interval(card: FsrsCard): Int {
+            val base = model.nextInterval(card.stability, parameters.requestRetention)
+            return Fuzz.interval(base.toDouble(), elapsedDays, parameters.maximumInterval, parameters.enableFuzz, seed)
+        }
 
         /** The current card with the memory state of the review (`next_ds`). */
         private fun nextMemory(t: Int, rating: Int, retrievability: Double? = null): FsrsCard {

@@ -23,6 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.luk3rr.mind.core.CoreApi
 import com.luk3rr.mind.core.contract.Contract
 
 /** Test tag of the app title, used by the composition tests. */
@@ -32,23 +33,25 @@ const val TITLE_TAG: String = "title"
 enum class AppTab(val label: String) {
     SKELETON("Skeleton"),
     CARDS("Cards"),
+    STUDY("Estudo"),
 }
 
 /** Diagnostic app: the app name and contract version, and the gallery of reference cards. */
 @Composable
-fun App(initialTab: AppTab = AppTab.SKELETON) {
+fun App(initialTab: AppTab = AppTab.SKELETON, openCore: ((String) -> CoreApi)? = null, defaultDataDir: String = "") {
     var tab by rememberSaveable { mutableStateOf(initialTab) }
     MaterialTheme {
         Surface(modifier = Modifier.fillMaxSize()) {
             Column {
                 TabRow(selectedTabIndex = tab.ordinal) {
-                    AppTab.entries.forEach { entry ->
+                    AppTab.entries.filter { it != AppTab.STUDY || openCore != null }.forEach { entry ->
                         Tab(selected = entry == tab, onClick = { tab = entry }, text = { Text(entry.label) })
                     }
                 }
                 when (tab) {
                     AppTab.SKELETON -> Skeleton()
                     AppTab.CARDS -> CardGallery()
+                    AppTab.STUDY -> openCore?.let { StudyTab(it, defaultDataDir) }
                 }
             }
         }

@@ -51,3 +51,33 @@ LEFT JOIN topic ON topic.id = item.topic_id
 LEFT JOIN chunk ON chunk.id = item.chunk_id
 LEFT JOIN material AS chunk_material ON chunk_material.id = chunk.material_id
 ORDER BY item.id ASC;
+
+catalogById:
+SELECT
+  item.id,
+  item.kind,
+  item.subtype,
+  item.payload_json,
+  item.status,
+  item.topic_id,
+  topic.name AS topic_name,
+  generation_run.material_id AS material_id,
+  run_material.title AS material_title,
+  item.edited,
+  item.created_at,
+  item.origin,
+  item.source_title,
+  item.source_page,
+  CASE
+    WHEN item.chunk_id IS NOT NULL
+      AND item.source_page IS NOT NULL
+      AND chunk_material.kind = 'pdf'
+    THEN 1 ELSE 0
+  END AS has_pdf
+FROM item
+INNER JOIN generation_run ON generation_run.id = item.run_id
+LEFT JOIN material AS run_material ON run_material.id = generation_run.material_id
+LEFT JOIN topic ON topic.id = item.topic_id
+LEFT JOIN chunk ON chunk.id = item.chunk_id
+LEFT JOIN material AS chunk_material ON chunk_material.id = chunk.material_id
+WHERE item.id = ?;

@@ -26,6 +26,7 @@ import kotlin.test.assertTrue
 
 private val KNOWN = KnownMigrations(app = listOf("a0"), workspace = listOf("w0", "w1"))
 private const val LONG_TEXT = 500
+private const val NOW = 1_773_154_800_000L
 
 private fun item(id: Int, kind: String, payload: String, hasPdf: Boolean = false) = ItemRow(
     id = id,
@@ -63,6 +64,8 @@ private class FakeApp(
 private class FakeWorkspace(
     private val applied: List<String> = KNOWN.workspace,
     private val rows: List<ItemRow> = emptyList(),
+    private val states: Map<Int, CardScheduleRow> = emptyMap(),
+    private val settings: Map<String, String> = emptyMap(),
 ) : WorkspaceStore {
     var closed = false
 
@@ -70,7 +73,11 @@ private class FakeWorkspace(
 
     override suspend fun items() = rows
 
-    override suspend fun cardState(itemId: Int): CardScheduleRow? = null
+    override suspend fun cardState(itemId: Int): CardScheduleRow? = states[itemId]
+
+    override suspend fun item(id: Int): ItemRow? = rows.firstOrNull { it.id == id }
+
+    override suspend fun meta(): Map<String, String> = settings
 
     override fun close() {
         closed = true
@@ -99,7 +106,7 @@ private class FakeFactory(
     override fun processAlive(pid: Int): Boolean = alive
 }
 
-private fun api(factory: StoreFactory) = DefaultCoreApi(factory, "/data", KNOWN)
+private fun api(factory: StoreFactory) = DefaultCoreApi(factory, "/data", KNOWN) { NOW }
 
 class DefaultCoreApiTest {
     @Test

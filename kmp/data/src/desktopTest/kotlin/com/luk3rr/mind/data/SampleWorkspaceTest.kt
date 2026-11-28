@@ -11,10 +11,12 @@ import app.cash.sqldelight.TransacterImpl
 import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlDriver
 import com.luk3rr.mind.core.DefaultCoreApi
+import com.luk3rr.mind.core.contract.CardView
 import com.luk3rr.mind.core.contract.Contract
 import com.luk3rr.mind.core.contract.ErrorCode
 import com.luk3rr.mind.core.contract.ItemList
 import com.luk3rr.mind.core.contract.Result
+import com.luk3rr.mind.core.contract.StudyNextOutput
 import com.luk3rr.mind.core.contract.WorkspaceList
 import com.luk3rr.mind.core.store.KnownMigrations
 import com.luk3rr.mind.core.store.WRITER_ACTIVE
@@ -34,13 +36,16 @@ import kotlin.test.assertTrue
 /** The SQLite flag `SQLITE_OPEN_READONLY`. */
 private const val SQLITE_OPEN_READONLY = 1
 
+/** 2026-03-10T15:00:00.000Z, the clock the sample was built with. */
+private const val SAMPLE_NOW = 1_773_154_800_000L
+
 private val KNOWN =
     KnownMigrations(
         app = GeneratedMigrations.app.map { it.id },
         workspace = GeneratedMigrations.workspace.map { it.id },
     )
 
-private fun api(dir: File) = DefaultCoreApi(BundledStoreFactory(), dir.absolutePath, KNOWN)
+private fun api(dir: File) = DefaultCoreApi(BundledStoreFactory(), dir.absolutePath, KNOWN) { SAMPLE_NOW }
 
 private fun goldenPayload(file: String): String = Json.parseToJsonElement(fixtureText("contract/$file.json"))
     .jsonObject.getValue("output").jsonObject.getValue("valid").jsonArray.first()
@@ -60,6 +65,26 @@ private fun rows(driver: SqlDriver, sql: String, columns: Int): List<List<String
     },
     0,
 ).value
+
+class CardViewParityTest {
+    @Test
+    fun everyGoldenCardOfTheTypeScriptHandlerIsReproduced() = runBlocking {
+        val core = api(copySampleDataDir())
+        core.openWorkspace(1)
+        val outputs = Json.parseToJsonElement(fixtureText("contract/study-next.json")).jsonObject
+            .getValue("output").jsonObject.getValue("valid").jsonArray
+        assertTrue(outputs.size >= 4)
+        for (entry in outputs) {
+            val golden = assertIs<Result.Ok<StudyNextOutput>>(
+                Contract.decode(StudyNextOutput.serializer(), entry.jsonObject.getValue("payload").toString()),
+            ).data.card
+            val expected = checkNotNull(golden)
+            val actual = assertIs<Result.Ok<CardView>>(core.cardView(1, expected.itemId)).data
+            assertEquals(expected, actual, "card ${expected.itemId}")
+        }
+        core.close()
+    }
+}
 
 class SampleWorkspaceTest {
     @Test

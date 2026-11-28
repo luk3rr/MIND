@@ -1,0 +1,11 @@
+-- Filename: Meta.sq
+-- Created on: November 28, 2026
+-- Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+
+CREATE TABLE meta (
+  key TEXT PRIMARY KEY NOT NULL,
+  value TEXT NOT NULL
+);
+
+selectAll:
+SELECT key, value FROM meta ORDER BY key;

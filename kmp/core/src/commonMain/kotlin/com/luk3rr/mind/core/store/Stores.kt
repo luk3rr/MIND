@@ -54,6 +54,12 @@ interface WorkspaceStore : AutoCloseable {
     suspend fun items(): List<ItemRow>
 
     suspend fun cardState(itemId: Int): CardScheduleRow?
+
+    /** One item, or `null`; the text is not shortened. */
+    suspend fun item(id: Int): ItemRow?
+
+    /** The `meta` table: the settings of the workspace. */
+    suspend fun meta(): Map<String, String>
 }
 
 /** Opens the stores of a data folder; the platform modules implement it. */

@@ -13,6 +13,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.double
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
@@ -33,6 +34,7 @@ class FsrsParityTest {
         return FsrsScheduler(
             FsrsParameters(
                 requestRetention = set.getValue("desiredRetention").jsonPrimitive.double,
+                enableFuzz = set.getValue("enableFuzz").jsonPrimitive.boolean,
                 maximumInterval = options["maximumInterval"]?.jsonPrimitive?.int ?: defaults.maximumInterval,
                 learningSteps = options["learningSteps"]?.jsonArray?.map { it.jsonPrimitive.content }
                     ?: defaults.learningSteps,
@@ -58,7 +60,8 @@ class FsrsParityTest {
     @Test
     fun everyVectorMatchesTheTypeScriptScheduler() {
         val cases = vectors.getValue("cases").jsonArray.map { it.jsonObject }
-        assertTrue(cases.size >= 25)
+        assertTrue(cases.size >= 45)
+        assertTrue(cases.any { it.getValue("params").jsonPrimitive.content == "fuzz-default" })
         for (case in cases) {
             val id = case.getValue("id").jsonPrimitive.content
             val scheduler = scheduler(case.getValue("params").jsonPrimitive.content)

@@ -19,6 +19,8 @@ kotlin {
 
 dependencies {
     implementation(project(":ui"))
+    implementation(project(":core"))
+    implementation(project(":data"))
     implementation(compose.desktop.currentOs)
 }
 

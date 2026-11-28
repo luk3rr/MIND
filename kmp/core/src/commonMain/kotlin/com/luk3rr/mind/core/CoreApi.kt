@@ -6,6 +6,7 @@
 
 package com.luk3rr.mind.core
 
+import com.luk3rr.mind.core.contract.CardView
 import com.luk3rr.mind.core.contract.ErrorCode
 import com.luk3rr.mind.core.contract.ItemList
 import com.luk3rr.mind.core.contract.Result
@@ -19,6 +20,9 @@ import com.luk3rr.mind.core.store.WRITER_ACTIVE
 import com.luk3rr.mind.core.store.WorkspaceRow
 import com.luk3rr.mind.core.store.WorkspaceStore
 import com.luk3rr.mind.core.store.WriterLock
+import com.luk3rr.mind.core.study.Rating
+import com.luk3rr.mind.core.study.ReviewOutcome
+import com.luk3rr.mind.core.study.StudyService
 
 /** What the person gets after opening a workspace. */
 data class WorkspaceSession(val workspaceId: Int, val name: String, val readOnly: Boolean)
@@ -33,8 +37,15 @@ interface CoreApi {
 
     /** Mirrors `items:list`; the workspace must be open. */
     suspend fun listItems(workspaceId: Int): Result<ItemList>
+
+    /** Like `study:next` with `itemId`: one card with the preview of each rating; the workspace must be open. */
+    suspend fun cardView(workspaceId: Int, itemId: Int): Result<CardView>
+
+    /** What a rating would do to the card, computed but not saved; the workspace must be open. */
+    suspend fun previewReview(workspaceId: Int, itemId: Int, rating: Rating): Result<ReviewOutcome>
 }
 
+private const val NOT_OPEN = "Abra o workspace antes de usar os itens."
 private const val NEWER_DATABASE = "Este banco de dados foi criado por uma versão mais nova do MIND."
 private const val OLDER_DATABASE =
     "Este banco de dados é de uma versão mais antiga do MIND; abra-o no MIND atual para atualizá-lo."
@@ -47,8 +58,11 @@ class DefaultCoreApi(
     private val factory: StoreFactory,
     private val dataDir: String,
     private val known: KnownMigrations,
+    nowMs: () -> Long,
 ) : CoreApi,
     AutoCloseable {
+    private val study = StudyService(nowMs)
+    private val writer = WriterGuard(factory, dataDir)
     private var app: AppStore? = null
     private val open = mutableMapOf<Int, Pair<String, WorkspaceStore>>()
 
@@ -73,7 +87,7 @@ class DefaultCoreApi(
             ?: Result.Ok(WorkspaceList(store.workspaces().map { WorkspaceInfo(it.id, it.name, it.createdAt) }))
     }
 
-    override suspend fun openWorkspace(workspaceId: Int): Result<WorkspaceSession> = withWarnings(
+    override suspend fun openWorkspace(workspaceId: Int): Result<WorkspaceSession> = writer.withWarnings(
         open[workspaceId]?.let { (name, _) -> Result.Ok(WorkspaceSession(workspaceId, name, true)) }
             ?: withApp { store ->
                 val row = store.workspaces().firstOrNull { it.id == workspaceId }
@@ -87,18 +101,6 @@ class DefaultCoreApi(
                 }
             },
     )
-
-    /** Adds `WRITER_ACTIVE` to a success when another app may be writing the data folder. */
-    private suspend fun withWarnings(result: Result<WorkspaceSession>): Result<WorkspaceSession> {
-        if (result !is Result.Ok || !writerActive()) return result
-        return result.copy(warnings = result.warnings + WRITER_ACTIVE)
-    }
-
-    /** A valid lock whose process is still running. A stale lock, or none, is ignored. */
-    private suspend fun writerActive(): Boolean {
-        val lock = factory.writerLockText(dataDir)?.let(WriterLock::parse) ?: return false
-        return factory.processAlive(lock.pid)
-    }
 
     /** Opens the workspace database and keeps it only when its migrations are the known ones. */
     private suspend fun openChecked(row: WorkspaceRow): Result<WorkspaceSession> {
@@ -119,10 +121,35 @@ class DefaultCoreApi(
         return Result.Ok(ItemList(store.items().map(ItemCatalog::toInfo)))
     }
 
+    override suspend fun cardView(workspaceId: Int, itemId: Int): Result<CardView> =
+        withOpen(workspaceId) { study.cardView(it, itemId) }
+
+    override suspend fun previewReview(workspaceId: Int, itemId: Int, rating: Rating): Result<ReviewOutcome> =
+        withOpen(workspaceId) { study.previewReview(it, itemId, rating) }
+
+    private suspend fun <T> withOpen(workspaceId: Int, block: suspend (WorkspaceStore) -> Result<T>): Result<T> {
+        val (_, store) = open[workspaceId] ?: return fail(ErrorCode.WORKSPACE_NOT_FOUND, NOT_OPEN)
+        return block(store)
+    }
+
     override fun close() {
         open.values.forEach { (_, store) -> store.close() }
         open.clear()
         app?.close()
         app = null
+    }
+}
+
+/** Decides whether another app may be writing the data folder, from the lock file it leaves there. */
+private class WriterGuard(private val factory: StoreFactory, private val dataDir: String) {
+    /** Adds `WRITER_ACTIVE` to a success when a valid lock names a process that is still running. */
+    suspend fun withWarnings(result: Result<WorkspaceSession>): Result<WorkspaceSession> {
+        if (result !is Result.Ok || !active()) return result
+        return result.copy(warnings = result.warnings + WRITER_ACTIVE)
+    }
+
+    private suspend fun active(): Boolean {
+        val lock = factory.writerLockText(dataDir)?.let(WriterLock::parse) ?: return false
+        return factory.processAlive(lock.pid)
     }
 }

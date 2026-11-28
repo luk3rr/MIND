@@ -10,10 +10,12 @@ import android.database.sqlite.SQLiteDatabase
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.test.platform.app.InstrumentationRegistry
 import com.luk3rr.mind.core.DefaultCoreApi
+import com.luk3rr.mind.core.contract.CardView
 import com.luk3rr.mind.core.contract.Contract
 import com.luk3rr.mind.core.contract.ErrorCode
 import com.luk3rr.mind.core.contract.ItemList
 import com.luk3rr.mind.core.contract.Result
+import com.luk3rr.mind.core.contract.StudyNextOutput
 import com.luk3rr.mind.core.store.KnownMigrations
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
@@ -30,6 +32,9 @@ import kotlin.test.assertTrue
 private const val SQLITE_OPEN_READONLY = 1
 
 private object Anchor
+
+/** 2026-03-10T15:00:00.000Z, the clock the sample was built with. */
+private const val SAMPLE_NOW = 1_773_154_800_000L
 
 private val KNOWN =
     KnownMigrations(
@@ -66,7 +71,7 @@ class AndroidSampleTest {
         val dir = copySample()
         val files = listOf(File(dir, "app.db"), File(dir, "workspaces/sample/workspace.db"))
         val before = files.map(::sha256)
-        val core = DefaultCoreApi(BundledStoreFactory(), dir.absolutePath, KNOWN)
+        val core = DefaultCoreApi(BundledStoreFactory(), dir.absolutePath, KNOWN) { SAMPLE_NOW }
         assertIs<Result.Ok<*>>(core.listWorkspaces())
         assertIs<Result.Ok<*>>(core.openWorkspace(1))
         assertEquals(goldenItems(), assertIs<Result.Ok<ItemList>>(core.listItems(1)).data)
@@ -121,7 +126,7 @@ class AndroidSampleTest {
                 "INSERT INTO _migrations (id, applied_at) VALUES ('9999_future.sql', 'x')",
             ).use { it.step() }
         }
-        val core = DefaultCoreApi(BundledStoreFactory(), dir.absolutePath, KNOWN)
+        val core = DefaultCoreApi(BundledStoreFactory(), dir.absolutePath, KNOWN) { SAMPLE_NOW }
         val failure = assertIs<Result.Fail>(core.openWorkspace(1))
         assertEquals(ErrorCode.ARCHIVE_INCOMPATIBLE, failure.error.code)
         core.close()
@@ -144,7 +149,7 @@ class AndroidSampleTest {
             db.setTransactionSuccessful()
             db.endTransaction()
         }
-        val core = DefaultCoreApi(BundledStoreFactory(), dir.absolutePath, KNOWN)
+        val core = DefaultCoreApi(BundledStoreFactory(), dir.absolutePath, KNOWN) { SAMPLE_NOW }
         core.openWorkspace(1)
         val start = System.nanoTime()
         val items = assertIs<Result.Ok<ItemList>>(core.listItems(1)).data.items
@@ -152,6 +157,25 @@ class AndroidSampleTest {
         println("MIND_PERF listed ${items.size} items in $milliseconds ms")
         assertTrue(items.size >= 10_000)
         assertTrue(milliseconds < 2_000, "listing took $milliseconds ms")
+        core.close()
+    }
+
+    @Test
+    fun everyGoldenCardOfTheTypeScriptHandlerIsReproducedOnAndroid() = runBlocking {
+        val dir = copySample()
+        val core = DefaultCoreApi(BundledStoreFactory(), dir.absolutePath, KNOWN) { SAMPLE_NOW }
+        core.openWorkspace(1)
+        val text = checkNotNull(Anchor::class.java.getResource("/parity/contract/study-next.json")).readText()
+        val outputs = Json.parseToJsonElement(text).jsonObject.getValue("output").jsonObject
+            .getValue("valid").jsonArray
+        assertTrue(outputs.size >= 4)
+        for (entry in outputs) {
+            val payload = entry.jsonObject.getValue("payload").toString()
+            val expected = checkNotNull(
+                assertIs<Result.Ok<StudyNextOutput>>(Contract.decode(StudyNextOutput.serializer(), payload)).data.card,
+            )
+            assertEquals(expected, assertIs<Result.Ok<CardView>>(core.cardView(1, expected.itemId)).data)
+        }
         core.close()
     }
 }

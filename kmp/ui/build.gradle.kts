@@ -38,6 +38,7 @@ kotlin {
                 implementation(compose.desktop.currentOs)
                 implementation(libs.compose.ui.test)
                 implementation(libs.compose.ui.test.junit4)
+                implementation(libs.kotlinx.serialization.json)
             }
         }
     }
