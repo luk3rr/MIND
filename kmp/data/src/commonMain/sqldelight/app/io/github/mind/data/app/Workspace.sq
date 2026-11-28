@@ -1,0 +1,14 @@
+-- Filename: Workspace.sq
+-- Created on: November 28, 2026
+-- Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+
+CREATE TABLE workspace (
+  id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+  name TEXT NOT NULL,
+  name_key TEXT NOT NULL,
+  folder TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+
+selectAll:
+SELECT id, name, name_key, folder, created_at FROM workspace ORDER BY id;

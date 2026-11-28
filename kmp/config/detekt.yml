@@ -9,5 +9,10 @@ naming:
 style:
   MagicNumber:
     ignorePropertyDeclaration: true
+    excludes:
+      - "**/commonTest/**"
+      - "**/desktopTest/**"
+      - "**/androidHostTest/**"
+      - "**/androidDeviceTest/**"
     ignoreAnnotated:
       - "Composable"

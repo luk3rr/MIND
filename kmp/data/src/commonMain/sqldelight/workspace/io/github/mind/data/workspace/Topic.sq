@@ -1,0 +1,8 @@
+-- Filename: Topic.sq
+-- Created on: November 28, 2026
+-- Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+
+CREATE TABLE topic (
+  id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+  name TEXT NOT NULL
+);

@@ -1,0 +1,16 @@
+-- Filename: CardState.sq
+-- Created on: November 28, 2026
+-- Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+
+CREATE TABLE card_state (
+  item_id INTEGER PRIMARY KEY NOT NULL,
+  fsrs_json TEXT NOT NULL,
+  due TEXT NOT NULL,
+  state INTEGER NOT NULL DEFAULT 0,
+  reps INTEGER NOT NULL DEFAULT 0,
+  lapses INTEGER NOT NULL DEFAULT 0,
+  updated_at TEXT NOT NULL
+);
+
+selectByItem:
+SELECT item_id, fsrs_json, due, state, reps, lapses, updated_at FROM card_state WHERE item_id = ?;

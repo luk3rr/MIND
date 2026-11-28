@@ -34,8 +34,5 @@ object StrictIntSerializer : KSerializer<Int> {
         return element.int
     }
 
-    override fun serialize(
-        encoder: Encoder,
-        value: Int,
-    ) = encoder.encodeInt(value)
+    override fun serialize(encoder: Encoder, value: Int) = encoder.encodeInt(value)
 }

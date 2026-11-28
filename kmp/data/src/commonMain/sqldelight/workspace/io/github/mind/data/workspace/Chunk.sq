@@ -1,0 +1,15 @@
+-- Filename: Chunk.sq
+-- Created on: November 28, 2026
+-- Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+
+CREATE TABLE chunk (
+  id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+  material_id INTEGER NOT NULL,
+  ordinal INTEGER NOT NULL,
+  page INTEGER,
+  section TEXT,
+  text TEXT NOT NULL,
+  role TEXT,
+  starts_unit INTEGER,
+  unit INTEGER
+);

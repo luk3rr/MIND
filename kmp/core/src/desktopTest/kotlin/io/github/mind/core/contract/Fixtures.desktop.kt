@@ -8,7 +8,6 @@ package io.github.mind.core.contract
 
 private object FixtureAnchor
 
-actual fun readFixture(path: String): String =
-    checkNotNull(FixtureAnchor::class.java.getResource("/parity/$path")) {
-        "missing fixture $path"
-    }.readText()
+actual fun readFixture(path: String): String = checkNotNull(FixtureAnchor::class.java.getResource("/parity/$path")) {
+    "missing fixture $path"
+}.readText()

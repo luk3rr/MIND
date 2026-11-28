@@ -14,10 +14,9 @@ import kotlin.test.Test
 class AppTest {
     @OptIn(ExperimentalTestApi::class)
     @Test
-    fun showsTheNameAndTheContractVersion() =
-        runComposeUiTest {
-            setContent { App() }
-            onNodeWithText("MIND").assertExists()
-            onNodeWithText("contract v2").assertExists()
-        }
+    fun showsTheNameAndTheContractVersion() = runComposeUiTest {
+        setContent { App() }
+        onNodeWithText("MIND").assertExists()
+        onNodeWithText("contract v2").assertExists()
+    }
 }

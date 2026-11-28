@@ -20,26 +20,18 @@ class WorkspaceListInput
 
 /** A workspace as `workspace:list` answers it. */
 @Serializable
-data class WorkspaceInfo(
-    val id: Int,
-    val name: String,
-    val createdAt: String,
-) {
+data class WorkspaceInfo(val id: Int, val name: String, val createdAt: String) {
     init {
         require(id >= 1) { "workspace id starts at 1" }
     }
 }
 
 @Serializable
-data class WorkspaceList(
-    val workspaces: List<WorkspaceInfo>,
-)
+data class WorkspaceList(val workspaces: List<WorkspaceInfo>)
 
 /** `items:list` input. */
 @Serializable
-data class ItemsListInput(
-    val workspaceId: Int,
-) {
+data class ItemsListInput(val workspaceId: Int) {
     init {
         require(workspaceId >= 1) { "workspaceId starts at 1" }
     }
@@ -68,9 +60,7 @@ data class ItemInfo(
 )
 
 @Serializable
-data class ItemList(
-    val items: List<ItemInfo>,
-)
+data class ItemList(val items: List<ItemInfo>)
 
 private const val MAX_EXTRA_NEW = 500
 
@@ -94,10 +84,7 @@ data class StudyNextInput(
 
 /** A piece of card text; `hit` marks the part that matches the search or the cited quote. */
 @Serializable
-data class Piece(
-    val text: String,
-    val hit: Boolean,
-)
+data class Piece(val text: String, val hit: Boolean)
 
 /** The time until the card comes back, per rating, as text ("10 min", "2 d"). */
 @Serializable
@@ -136,15 +123,7 @@ data class StudyCounts(
 )
 
 @Serializable
-data class Waiting(
-    val count: Int,
-    val due: String,
-)
+data class Waiting(val count: Int, val due: String)
 
 @Serializable
-data class StudyNextOutput(
-    val card: CardView?,
-    val counts: StudyCounts,
-    val waiting: Waiting?,
-    val mixKey: String?,
-)
+data class StudyNextOutput(val card: CardView?, val counts: StudyCounts, val waiting: Waiting?, val mixKey: String?)

@@ -34,6 +34,7 @@ kotlin {
         }
         commonTest.dependencies {
             implementation(kotlin("test"))
+            implementation(libs.kotlinx.coroutines.test)
         }
         named("desktopTest") {
             resources.srcDir(syncParityFixtures.map { parityResources })

@@ -26,17 +26,13 @@ object Contract {
     fun describe(): String = "contract v$VERSION"
 
     /** Decodes a payload; anything that breaks the schema or a rule becomes `VALIDATION_ERROR`. */
-    fun <T> decode(
-        strategy: DeserializationStrategy<T>,
-        text: String,
-    ): Result<T> =
-        try {
-            Result.Ok(strictJson.decodeFromString(strategy, text))
-        } catch (
-            @Suppress("SwallowedException") error: IllegalArgumentException,
-        ) {
-            fail(ErrorCode.VALIDATION_ERROR, INVALID_PAYLOAD)
-        }
+    fun <T> decode(strategy: DeserializationStrategy<T>, text: String): Result<T> = try {
+        Result.Ok(strictJson.decodeFromString(strategy, text))
+    } catch (
+        @Suppress("SwallowedException") error: IllegalArgumentException,
+    ) {
+        fail(ErrorCode.VALIDATION_ERROR, INVALID_PAYLOAD)
+    }
 
     private const val INVALID_PAYLOAD = "Dados inválidos."
 }

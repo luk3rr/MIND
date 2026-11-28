@@ -9,7 +9,7 @@ LOG := $(HOME)/.config/mind/logs/mind.log
 GRADLE := cd kmp && ./gradlew
 ADB ?= adb
 
-.PHONY: help install install-hooks pre-commit dev dev-debug logs check fmt test e2e package verify-deb install-deb clean kmp-run kmp-android kmp-fmt kmp-check kmp-licenses kmp-clean check-all
+.PHONY: help install install-hooks pre-commit dev dev-debug logs check fmt test e2e package verify-deb install-deb clean kmp-run kmp-android kmp-device-test kmp-fmt kmp-check kmp-licenses kmp-clean check-all
 
 help: ## Show the available commands
 	@grep -E '^[a-zA-Z_-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  \033[35m%-12s\033[0m %s\n", $$1, $$2}'
@@ -63,6 +63,9 @@ kmp-run: ## Run the multiplatform desktop app (kmp/)
 kmp-android: ## Install the Android app on the connected device or emulator and open it
 	$(GRADLE) :androidApp:installDebug
 	$(ADB) shell am start -n io.github.mind/io.github.mind.android.MainActivity
+
+kmp-device-test: ## Run the instrumented tests on the connected device or emulator (real Android SQLite)
+	$(GRADLE) :data:connectedAndroidDeviceTest
 
 kmp-fmt: ## Format the Kotlin files of kmp/ with Spotless
 	$(GRADLE) spotlessApply
