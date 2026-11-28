@@ -1,0 +1,110 @@
+# Filename: kmp-ci.yml
+# Created on: November 28, 2026
+# Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+
+# CI of the multiplatform app in kmp/. It is separate from ci.yml (the Electron app) and runs only
+# when the app, its parity fixtures or the generator of the fixtures change.
+
+name: CI (kmp)
+
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - "kmp/**"
+      - "fixtures/parity/**"
+      - "scripts/make-parity-fixtures.ts"
+      - "scripts/parity/**"
+      - ".github/workflows/kmp-ci.yml"
+  pull_request:
+    paths: *paths
+
+concurrency:
+  group: kmp-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # The Gradle wrapper pins Gradle; the project asks for the JDK 21 toolchain by itself.
+  GRADLE_OPTS: -Dorg.gradle.daemon=false
+
+jobs:
+  linux:
+    name: Linux (lint, tests, coverage)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: kmp
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Install the Android platform the build needs
+        working-directory: .
+        shell: bash
+        run: |
+          set +o pipefail
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0"
+      - name: Spotless, detekt, tests and coverage
+        run: ./gradlew spotlessCheck detekt allTests koverVerify --console=plain
+      - name: Desktop build
+        run: ./gradlew :desktopApp:build --console=plain
+
+  windows:
+    name: Windows (desktop tests and build)
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+        working-directory: kmp
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Install the Android platform the build needs
+        working-directory: .
+        run: |
+          set +o pipefail
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager.bat" --licenses > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager.bat" "platforms;android-37.0"
+      - name: Desktop tests
+        run: ./gradlew :core:desktopTest :data:desktopTest :ui:desktopTest --console=plain
+      - name: Desktop build (no installer)
+        run: ./gradlew :desktopApp:build --console=plain
+
+  android:
+    name: Android (debug build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: kmp
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Install the Android platform the build needs
+        working-directory: .
+        shell: bash
+        run: |
+          set +o pipefail
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0"
+      - name: Host tests and debug APK
+        run: ./gradlew :core:testAndroidHostTest :data:testAndroidHostTest :androidApp:assembleDebug --console=plain
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mind-debug-apk
+          path: kmp/androidApp/build/outputs/apk/debug/*.apk
+          retention-days: 7
