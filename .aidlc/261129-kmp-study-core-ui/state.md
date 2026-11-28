@@ -7,7 +7,7 @@
 - Switches: collaborators=off reviewers=off plan_approval=off walking_skeleton=off (a fundação da R2 já existe) autonomy=autonomous (Units comuns sem checkpoint; falhas, mudanças de design, aprovação visual nos UNIT-7 e UNIT-8 e todo commit seguem pedindo autorização; escolhido em 2026-11-29) iteration=unit-major
 - Verification command: `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test --coverage && (cd kmp && ./gradlew spotlessCheck detekt allTests koverVerify :androidApp:assembleDebug) && pnpm exec tsx scripts/parity/reopen.ts kmp/build/reopen` (approved 2026-11-29; o passo final `reopen.ts` só vale depois do UNIT-1; Windows pela CI; pnpm em ~/.local/share/pnpm/bin)
 - Language: chat=pt-BR files=pt-BR
-- Current: phase=construction UNIT-2 verificado; próximo: UNIT-3 (avaliar, desfazer e ajustes)   Updated: 2026-11-30T05:00:00-03:00
+- Current: phase=construction UNIT-3 verificado; próximo: UNIT-4 (fila e hoje)   Updated: 2026-11-30T07:00:00-03:00
 
 ## Route
 Legend: [x] done · [>] current · [ ] pending · [S] skipped (reason) · [!] needs redo
@@ -41,7 +41,7 @@ Legend: [x] done · [>] current · [ ] pending · [S] skipped (reason) · [!] ne
 |---|---|---|---|
 | UNIT-1 | nenhuma | verified | 2026-11-30, exit 0 |
 | UNIT-2 | nenhuma | verified | 2026-11-30, exit 0 |
-| UNIT-3 | UNIT-1, UNIT-2 | not started | |
+| UNIT-3 | UNIT-1, UNIT-2 | verified | 2026-11-30, exit 0 |
 | UNIT-4 | UNIT-3 | not started | |
 | UNIT-5 | UNIT-1, UNIT-2, UNIT-3 | not started | |
 | UNIT-6 | UNIT-2, UNIT-3 | not started | |

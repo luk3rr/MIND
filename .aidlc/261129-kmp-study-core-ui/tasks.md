@@ -92,16 +92,25 @@ Testes do Unit verdes; Spotless e detekt sem violações e cabeçalho em todo ar
 - **Desvios:** (1) quatro interfaces em vez de três: o `TimeApi` teria 12 funções e o detekt limita a 11, então os relatórios saíram para o `TimeReportApi`; (2) `WorkspaceOnlyInput` e `EmptyOutput` genéricos para os canais que só levam o `workspaceId` ou não devolvem nada; (3) `core` expõe `kotlinx-coroutines` com `api` por causa do `Flow` de `time:changed`; (4) `finalize` do gerador da amostra passou a ser exportado; (5) o dia do workspace de estudo é montado com SQL em `card_state.due` para garantir cards vencidos e por vir no instante dos cenários.
 - **Achados:** o workspace de exemplo da R2 só tinha 3 estados de card, fraco para fila e tempo, por isso o novo; `time:activity` é o registro de atividade, não o mapa das estatísticas; o `TimeService` tem um temporizador real de 5 s que só dispara se um cenário durar mais que isso (os cenários levam milissegundos); o `calibration.test.tsx` e outros testes de interface do Electron ficam instáveis quando o emulador está ligado (carga alta), por isso o comando aprovado é rodado com o emulador desligado.
 
-### UNIT-3 Estudar: avaliar, desfazer e ajustes   Status: not started
+### UNIT-3 Estudar: avaliar, desfazer e ajustes   Status: verified (2026-11-30, exit 0)
 
-- [ ] T-3.1 `Clock` e `TzOffset` no `core`, com adaptadores de desktop e Android — NFR-7, ADR-3 — teste: relógio fixo nos testes; adaptador devolve o fuso do aparelho
-- [ ] T-3.2 `StudyDay` (`studyDay` e `dayEnd` com rollover às 4 h) — FR-5, FR-8, ADR-3 — teste: vetores com datas, fusos e viradas
-- [ ] T-3.3 Leituras e escritas do armazenamento para `card_state` e `review_log` (consultas SQLDelight, tabela `review_log` nos `.sq`) — FR-3, FR-4 — teste: conferido com o esquema real
-- [ ] T-3.4 `ReviewService.rate`: validações do TypeScript, agendador FSRS da R2, `recordReview` em transação — FR-3 — teste: vetores `rate-undo.json`; item inexistente; item que não é card aprovado; falha no meio não grava
-- [ ] T-3.5 `ReviewService.undo`: restaura o estado anterior ou remove o estado do card novo, apaga a linha do registro; sem avaliações devolve nulo — FR-4 — teste: vetores do TypeScript
-- [ ] T-3.6 `StudySettings`: leitura da `meta` com padrões e validação dos limites; gravação — FR-6 — teste: casos dentro e fora dos limites; `ParityFixtures` de `settings.json`
-- [ ] T-3.7 `StudyApi.rate`, `undo` e `saveSettings` ligados ao `CoreApi`, com `Result` e mapeamento de erros — FR-3, FR-4, FR-6, FR-13 — teste: `DefaultCoreApiTest` estendido
-- [ ] T-3.8 Reabertura no Electron das cópias depois de `rate` e `undo` — FR-2 — teste: `reopen.ts` com as novas cópias
+- [x] T-3.1 `Clock` e `TzOffset` no `core`, com adaptadores de desktop e Android — NFR-7, ADR-3 — teste: relógio fixo nos testes; adaptador devolve o fuso do aparelho
+- [x] T-3.2 `StudyDay` (`studyDay` e `dayEnd` com rollover às 4 h) — FR-5, FR-8, ADR-3 — teste: vetores com datas, fusos e viradas
+- [x] T-3.3 Leituras e escritas do armazenamento para `card_state` e `review_log` (consultas SQLDelight, tabela `review_log` nos `.sq`) — FR-3, FR-4 — teste: conferido com o esquema real
+- [x] T-3.4 `ReviewService.rate`: validações do TypeScript, agendador FSRS da R2, `recordReview` em transação — FR-3 — teste: vetores `rate-undo.json`; item inexistente; item que não é card aprovado; falha no meio não grava
+- [x] T-3.5 `ReviewService.undo`: restaura o estado anterior ou remove o estado do card novo, apaga a linha do registro; sem avaliações devolve nulo — FR-4 — teste: vetores do TypeScript
+- [x] T-3.6 `StudySettings`: leitura da `meta` com padrões e validação dos limites; gravação — FR-6 — teste: casos dentro e fora dos limites; `ParityFixtures` de `settings.json`
+- [x] T-3.7 `StudyApi.rate`, `undo` e `saveSettings` ligados ao `CoreApi`, com `Result` e mapeamento de erros — FR-3, FR-4, FR-6, FR-13 — teste: `DefaultCoreApiTest` estendido
+- [x] T-3.8 Reabertura no Electron das cópias depois de `rate` e `undo` — FR-2 — teste: `reopen.ts` com as novas cópias
+
+**Resumo do UNIT-3 (2026-11-30).** Comando aprovado completo, saída 0 (Electron: 156 arquivos e 1715 testes; `kmp/`: Spotless, detekt, todos os testes, Kover em 97,1% no agregado e 84,1% no `core`, APK; `reopen.ts` com "ok" nas duas cópias). Os testes instrumentais só foram compilados (o emulador está desligado para a verificação).
+
+- **Prova principal: o Kotlin dá a mesma resposta e grava as mesmas linhas que o núcleo TypeScript.** O `StudyScenarioTest` reexecuta, sobre uma cópia do banco de estudo, os passos gravados em `rate-undo.json` (11 de histórico, 3 de virada do dia em UTC−3 e 1 de desfazer vazio) e os de `settings.study`: compara cada resposta, cada código e mensagem de erro e cada linha de `card_state` e `review_log` (inclusive o texto do `fsrs_json`, o `previous_state_json` e o `day`). Uma mutação (virada às 5 h em vez de 4 h) reprova o teste certo.
+- **Código novo em `core`:** `Clock` e `TzOffset` (portas), `StudyDay` (`of` e `end`, virada às 4 h), `ReviewService` (`rate` e `undo` com as validações e as mensagens do TypeScript, uma transação cada), `StudySettingsRules` (padrões, leitura e gravação com os limites e os campos nomeados nos erros), `StudyApiImpl` (`rate`, `undo`, `saveSettings`; `today`, `next` e `summary` respondem "Ainda não disponível" até o UNIT-4), `CoreApi.study`, `DefaultCoreApi` com `tzOffset`.
+- **Código novo em `data`:** consultas `selectLast`, `deleteById`, `restore`, `deleteByItem` e `upsert` de `meta`; o escritor ganhou `lastReview`, `restoreCardState`, `deleteCardState`, `deleteReview` e `saveMeta`; `systemTzOffset` por plataforma e `MindCore.open` com o fuso do aparelho.
+- **Testes novos:** 5 em `StudyDayTest`, 11 em `ReviewServiceTest` (com um armazenamento em memória que desfaz a escrita em falha), 4 no `StudyScenarioTest`, 2 em `SystemTzTest`. A cópia do cenário da virada do dia fica em `kmp/build/reopen/rate-undo-boundary` e o núcleo TypeScript a abre (T-3.8).
+- **Desvios:** (1) `ReviewLogRow` ganhou o `id` opcional; (2) `lastReview` está no escritor (a leitura e a remoção ficam na mesma transação); (3) `writing` foi movido para `OpenWorkspaces` e a `DefaultCoreApi` o repassa; (4) `CoreApi.study` é uma propriedade em vez de a `DefaultCoreApi` implementar `StudyApi` (a delegação por `by` não alcança o `OpenWorkspaces` criado no corpo); (5) o campo `itemIds` foi acrescentado às linhas gravadas nas fixtures para o teste saber quais itens consultar.
+- **Achados:** `/*` dentro de um comentário KDoc (`study/*.json`) abre outro comentário em Kotlin e quebrou o ktlint; o Kover do `core` está em 84%, perto do mínimo de 80%, então cada Unit seguinte traz seus testes no `core`.
 
 ### UNIT-4 Fila e hoje   Status: not started
 
