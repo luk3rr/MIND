@@ -62,7 +62,7 @@ kmp-run: ## Run the multiplatform desktop app (kmp/)
 
 kmp-android: ## Install the Android app on the connected device or emulator and open it
 	$(GRADLE) :androidApp:installDebug
-	$(ADB) shell am start -n io.github.mind/io.github.mind.android.MainActivity
+	$(ADB) shell am start -n com.luk3rr.mind/com.luk3rr.mind.android.MainActivity
 
 kmp-device-test: ## Run the instrumented tests on the connected device or emulator (real Android SQLite)
 	$(GRADLE) :data:connectedAndroidDeviceTest

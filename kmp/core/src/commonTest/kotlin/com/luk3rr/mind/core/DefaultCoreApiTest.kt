@@ -1,0 +1,181 @@
+/*
+ * Filename: DefaultCoreApiTest.kt
+ * Created on: November 28, 2026
+ * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+ */
+
+package com.luk3rr.mind.core
+
+import com.luk3rr.mind.core.contract.ErrorCode
+import com.luk3rr.mind.core.contract.ItemList
+import com.luk3rr.mind.core.contract.Result
+import com.luk3rr.mind.core.contract.WorkspaceList
+import com.luk3rr.mind.core.store.AppStore
+import com.luk3rr.mind.core.store.CardScheduleRow
+import com.luk3rr.mind.core.store.ItemRow
+import com.luk3rr.mind.core.store.KnownMigrations
+import com.luk3rr.mind.core.store.StoreFactory
+import com.luk3rr.mind.core.store.WorkspaceRow
+import com.luk3rr.mind.core.store.WorkspaceStore
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.test.assertTrue
+
+private val KNOWN = KnownMigrations(app = listOf("a0"), workspace = listOf("w0", "w1"))
+private const val LONG_TEXT = 500
+
+private fun item(id: Int, kind: String, payload: String, hasPdf: Boolean = false) = ItemRow(
+    id = id,
+    kind = kind,
+    subtype = if (kind == "card") "qa" else "multiple_choice",
+    payloadJson = payload,
+    status = "approved",
+    topicId = null,
+    topic = null,
+    materialId = null,
+    material = null,
+    edited = false,
+    createdAt = "2026-01-01T00:00:00.000Z",
+    origin = "generated",
+    sourceTitle = "Notes",
+    sourcePage = 1,
+    hasPdf = hasPdf,
+)
+
+private class FakeApp(
+    private val applied: List<String> = KNOWN.app,
+    private val rows: List<WorkspaceRow> = listOf(WorkspaceRow(1, "One", "one", "2026-01-01T00:00:00.000Z")),
+) : AppStore {
+    var closed = false
+
+    override suspend fun workspaces() = rows
+
+    override suspend fun appliedMigrations() = applied
+
+    override fun close() {
+        closed = true
+    }
+}
+
+private class FakeWorkspace(
+    private val applied: List<String> = KNOWN.workspace,
+    private val rows: List<ItemRow> = emptyList(),
+) : WorkspaceStore {
+    var closed = false
+
+    override suspend fun appliedMigrations() = applied
+
+    override suspend fun items() = rows
+
+    override suspend fun cardState(itemId: Int): CardScheduleRow? = null
+
+    override fun close() {
+        closed = true
+    }
+}
+
+private class FakeFactory(
+    val app: FakeApp = FakeApp(),
+    val workspace: FakeWorkspace = FakeWorkspace(),
+    private val exists: Boolean = true,
+    private val failOpen: Boolean = false,
+) : StoreFactory {
+    override suspend fun openApp(dataDir: String): AppStore {
+        if (failOpen) throw IllegalStateException("no app.db")
+        return app
+    }
+
+    override suspend fun openWorkspace(dataDir: String, folder: String): WorkspaceStore = workspace
+
+    override suspend fun workspaceExists(dataDir: String, folder: String) = exists
+}
+
+private fun api(factory: StoreFactory) = DefaultCoreApi(factory, "/data", KNOWN)
+
+class DefaultCoreApiTest {
+    @Test
+    fun listsTheWorkspacesOfAnAppDatabaseWithTheKnownMigrations() = runTest {
+        val result = api(FakeFactory()).listWorkspaces()
+        val list = assertIs<Result.Ok<WorkspaceList>>(result).data
+        assertEquals(listOf("One"), list.workspaces.map { it.name })
+    }
+
+    @Test
+    fun refusesAnAppDatabaseFromAnotherVersion() = runTest {
+        val newer = FakeFactory(app = FakeApp(applied = listOf("a0", "a1")))
+        assertEquals(ErrorCode.ARCHIVE_INCOMPATIBLE, assertIs<Result.Fail>(api(newer).listWorkspaces()).error.code)
+    }
+
+    @Test
+    fun answersOpenFailedWhenTheAppDatabaseCannotBeOpened() = runTest {
+        val failure = assertIs<Result.Fail>(api(FakeFactory(failOpen = true)).listWorkspaces())
+        assertEquals(ErrorCode.OPEN_FAILED, failure.error.code)
+        assertTrue(failure.error.message.contains("no app.db"))
+    }
+
+    @Test
+    fun opensAWorkspaceAndKeepsItOpen() = runTest {
+        val core = api(FakeFactory())
+        val first = assertIs<Result.Ok<WorkspaceSession>>(core.openWorkspace(1)).data
+        assertEquals(WorkspaceSession(1, "One", readOnly = true), first)
+        assertEquals(first, assertIs<Result.Ok<WorkspaceSession>>(core.openWorkspace(1)).data)
+    }
+
+    @Test
+    fun refusesAWorkspaceWithAnUnknownOrMissingMigrationAndClosesIt() = runTest {
+        for (applied in listOf(listOf("w0", "w1", "w2"), listOf("w0"))) {
+            val workspace = FakeWorkspace(applied = applied)
+            val core = api(FakeFactory(workspace = workspace))
+            val failure = assertIs<Result.Fail>(core.openWorkspace(1))
+            assertEquals(ErrorCode.ARCHIVE_INCOMPATIBLE, failure.error.code)
+            assertTrue(workspace.closed)
+        }
+    }
+
+    @Test
+    fun answersNotFoundForAnUnknownIdAMissingFolderOrAWorkspaceThatIsNotOpen() = runTest {
+        val core = api(FakeFactory())
+        assertEquals(ErrorCode.WORKSPACE_NOT_FOUND, assertIs<Result.Fail>(core.openWorkspace(9)).error.code)
+        assertEquals(ErrorCode.WORKSPACE_NOT_FOUND, assertIs<Result.Fail>(core.listItems(1)).error.code)
+        val missing = api(FakeFactory(exists = false))
+        assertEquals(ErrorCode.WORKSPACE_NOT_FOUND, assertIs<Result.Fail>(missing.openWorkspace(1)).error.code)
+    }
+
+    @Test
+    fun mapsItemsLikeTheTypeScriptCatalog() = runTest {
+        val rows =
+            listOf(
+                item(1, "card", """{"front":"F","back":"B"}"""),
+                item(
+                    2,
+                    "question",
+                    """{"statement":"S","explanation":"E","options":[],"answer":"C"}""",
+                    hasPdf = true,
+                ),
+                item(3, "card", """{"front":"${"x".repeat(LONG_TEXT)}","back":7}"""),
+                item(4, "card", "not json"),
+                item(5, "card", """{"front":{"a":1}}"""),
+            )
+        val core = api(FakeFactory(workspace = FakeWorkspace(rows = rows)))
+        core.openWorkspace(1)
+        val items = assertIs<Result.Ok<ItemList>>(core.listItems(1)).data.items
+        assertEquals(listOf("F" to "B", "S" to "E"), items.take(2).map { it.front to it.back })
+        assertTrue(items[1].hasPdf)
+        assertEquals(400, items[2].front.length)
+        assertEquals("7", items[2].back)
+        assertEquals("" to "", items[3].front to items[3].back)
+        assertEquals("""{"a":1}""", items[4].front)
+    }
+
+    @Test
+    fun closesEveryStore() = runTest {
+        val factory = FakeFactory()
+        val core = api(factory)
+        core.openWorkspace(1)
+        core.close()
+        assertTrue(factory.workspace.closed)
+        assertTrue(factory.app.closed)
+    }
+}

@@ -15,7 +15,7 @@ kotlin {
     jvmToolchain(21)
     jvm("desktop")
     android {
-        namespace = "io.github.mind.ui"
+        namespace = "com.luk3rr.mind.ui"
         compileSdk = 37
         minSdk = 30
         withHostTest {}

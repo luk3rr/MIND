@@ -11,7 +11,7 @@
         android:label="MIND"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
         <activity
-            android:name="io.github.mind.android.MainActivity"
+            android:name="com.luk3rr.mind.android.MainActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

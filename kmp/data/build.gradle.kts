@@ -26,10 +26,11 @@ val generateMigrations by tasks.registering {
                     val sql = file.readText().replace("$", "\${'$'}{'$'}")
                     "        Migration(\"${file.name}\", \"\"\"$sql\"\"\")"
                 }
-        val out = generatedMigrations.get().asFile.resolve("io/github/mind/data")
+        generatedMigrations.get().asFile.deleteRecursively()
+        val out = generatedMigrations.get().asFile.resolve("com/luk3rr/mind/data")
         out.mkdirs()
         out.resolve("GeneratedMigrations.kt").writeText(
-            """package io.github.mind.data
+            """package com.luk3rr.mind.data
 
 /** The migrations of the TypeScript core, copied at build time. Do not edit. */
 object GeneratedMigrations {
@@ -57,7 +58,7 @@ kotlin {
     jvmToolchain(21)
     jvm("desktop")
     android {
-        namespace = "io.github.mind.data"
+        namespace = "com.luk3rr.mind.data"
         compileSdk = 37
         minSdk = 30
         withHostTest {}
@@ -103,11 +104,11 @@ kotlin {
 sqldelight {
     databases {
         create("AppDatabase") {
-            packageName.set("io.github.mind.data.app")
+            packageName.set("com.luk3rr.mind.data.app")
             srcDirs("src/commonMain/sqldelight/app")
         }
         create("WorkspaceDatabase") {
-            packageName.set("io.github.mind.data.workspace")
+            packageName.set("com.luk3rr.mind.data.workspace")
             srcDirs("src/commonMain/sqldelight/workspace")
         }
     }

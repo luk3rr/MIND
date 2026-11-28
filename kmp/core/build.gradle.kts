@@ -22,7 +22,7 @@ kotlin {
     jvmToolchain(21)
     jvm("desktop")
     android {
-        namespace = "io.github.mind.core"
+        namespace = "com.luk3rr.mind.core"
         compileSdk = 37
         minSdk = 30
         withHostTest {}

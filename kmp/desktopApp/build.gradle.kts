@@ -24,7 +24,7 @@ dependencies {
 
 compose.desktop {
     application {
-        mainClass = "io.github.mind.desktop.MainKt"
+        mainClass = "com.luk3rr.mind.desktop.MainKt"
         nativeDistributions {
             targetFormats(TargetFormat.Deb, TargetFormat.Msi)
             packageName = "mind"

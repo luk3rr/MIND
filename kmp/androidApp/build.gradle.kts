@@ -10,11 +10,11 @@ plugins {
 }
 
 android {
-    namespace = "io.github.mind.android"
+    namespace = "com.luk3rr.mind.android"
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "io.github.mind"
+        applicationId = "com.luk3rr.mind"
         minSdk = 30
         targetSdk = 35
         versionCode = 1
