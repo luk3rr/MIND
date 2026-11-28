@@ -57,7 +57,7 @@ Setas indicam dependência. M1 e M2 são marcos em que o app já é útil no dia
 | ID | Label sugerido | O que entrega | Depende de | Marco |
 |---|---|---|---|---|
 | R1 | `kmp-feasibility-spike` | **Descartada em 2026-11-27** por decisão do autor (GO já tomado). Os três riscos que ela validaria passam a ser os primeiros Units do walking skeleton da R2: LaTeX e Markdown no Compose (desktop e Android), PDF mais tinta com a caneta, abrir um `workspace.db` real com SQLDelight e rodar uma revisão FSRS (portar `ts-fsrs` ou JNI para `fsrs-rs`) | nada | |
-| R2 | `kmp-foundation` | **Primeira intent.** Repositório e módulos Gradle, walking skeleton que valida os três riscos acima (com ADRs das escolhas de biblioteca), `commonMain` com o contrato do núcleo (esquemas exportáveis), schema e migrações compatíveis com o atual, decisão do período com dois apps, CI e empacotamento (.deb, instalador Windows, APK), memórias M-4/M-5 emendadas para o app novo. Se um risco reprovar, a intent para e o roadmap é revisto | nada | |
+| R2 | `kmp-foundation` | **Primeira intent, em Construction (UNITs 1 a 7 verificados).** Repositório e módulos Gradle, walking skeleton que valida os três riscos acima (com ADRs das escolhas de biblioteca), `commonMain` com o contrato do núcleo (esquemas exportáveis), schema e migrações compatíveis com o atual, decisão do período com dois apps, CI e empacotamento (.deb, instalador Windows, APK), memórias M-4/M-5 emendadas para o app novo. Se um risco reprovar, a intent para e o roadmap é revisto | nada | |
 | R3 | `kmp-lan-sync` | Especificação neutra do protocolo e do snapshot com vetores de teste, vetor de versões, pareamento por QR, TLS fixado, mDNS com IP manual, tela de conflito, emenda da M-9. Primeiro entre dois desktops, depois com o Android | R2 | M1 |
 | R4 | `kmp-study-core-ui` | Cards (FSRS), prática, revisão, estatísticas, tempo e "hoje" no desktop e no Android, offline, em Compose | R2 | M1 |
 | R5 | `kmp-reader-ink` | Leitor de PDF e de livros (EPUB), destaques, anotação a caneta, âncoras para cards, anotações no snapshot sincronizado | R4 | M2 |
@@ -78,5 +78,5 @@ M1 ("estudar no tablet com sync") é o primeiro ponto em que o objetivo vira uso
 ## Como o objetivo não se perde
 
 1. Este roadmap é revisado no fim de cada intent (retrospectiva), com a situação de cada R-n.
-2. A R8 mantém uma **matriz de paridade** (área do codekb do MIND atual contra o app novo); ela começa a ser preenchida na R2 a partir de `.aidlc/codekb/MIND/`.
+2. A **matriz de paridade** (área do app atual contra o app novo, com destino e situação) está em `.aidlc/parity-matrix.md`, criada na R2; cada intent a atualiza e a R8 só fecha com todas as linhas prontas.
 3. Cada intent cita o ID R-n de origem em `requirements.md` (`## Original request`).

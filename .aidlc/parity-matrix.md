@@ -1,0 +1,54 @@
+# Matriz de paridade: MIND em Electron contra o app multiplataforma
+
+Status: draft · Criada em 2026-11-28 (UNIT-10 da intent `261127-kmp-foundation`) · Revisar a cada intent concluída
+
+Responde, para cada área do app atual, **onde ela será reescrita** e **em que estado está** no app novo. A R8 só
+aposenta o Electron quando todas as linhas estiverem fechadas. O mapa geral das intents está em `roadmap.md`.
+
+Fontes: as áreas vêm do codekb (`.aidlc/codekb/MIND/`); os canais vêm de `fixtures/parity/catalog/channels.json`
+(115 canais e 5 eventos de `src/core/contracts/channel-names.ts`, em ca35bd4). A soma da coluna "Canais" é 115.
+
+> O plano da intent falava em 16 áreas. A contagem real do codekb é **17**: a prática, o pré-teste e o feedback
+> postergado formam uma área, e o caderno de erros é outra. A FR-11 vale com 17.
+
+| # | Área | Código atual | Canais | Destino | Situação no app novo |
+|---|---|---|---|---|---|
+| 1 | Workspaces e backup | `src/core/workspaces/` | 8 | R4 (backup e exportação na R8) | Parcial: lista e abre em somente leitura (R2); criar, renomear, apagar e backup, não |
+| 2 | Ingestão de materiais e OCR | `src/core/ingestion/` | 5 | R6 | Não iniciado |
+| 3 | Análise e rótulos de trechos | `src/core/analysis/` | 4 | R6 | Não iniciado |
+| 4 | Busca (BM25 e embeddings) | `src/core/retrieval/` | 4 | R6 (FTS5 já provado) | Só a base: FTS5 e WAL provados no SQLite empacotado |
+| 5 | Geração e verificação de fonte | `src/core/generation/`, `src/core/verification/` | 7 | R6 | Não iniciado |
+| 6 | Revisão e aprovação | `src/core/review/` | 14 | R6 (tópicos na R4) | Parcial: `items:list` (R2); aprovar, descartar e tópicos, não |
+| 7 | Estudo (FSRS) | `src/core/study/`, `src/core/today/` | 6 | R4 | Parcial: agendador FSRS-6 portado com fuzz, card com Markdown e LaTeX e prévias das notas (R2); sem gravar, fila diária nem metas |
+| 8 | Prática, pré-teste e feedback postergado | `src/core/practice/` | 14 | R4 | Não iniciado |
+| 9 | Caderno de erros | `src/core/notebook/` | 2 | R4 | Não iniciado |
+| 10 | Estatísticas e calibração | `src/core/stats/` | 3 | R4 | Não iniciado |
+| 11 | Tempo de estudo e metas | `src/core/time/` | 12 | R4 | Não iniciado |
+| 12 | Leitor de PDF e recorte | `src/core/reader/` | 9 | R5 | Prova de conceito no UNIT-8 (PDF e caneta no tablet) |
+| 13 | Criação manual, ajuda do modelo e importação | `src/core/authoring/`, `src/core/importing/`, `src/core/assist/` | 8 | R6 | Não iniciado |
+| 14 | Imagens | `src/core/images/` | 4 | R6 (renderização na R4) | Não iniciado |
+| 15 | Chat com citações | `src/core/chat/` | 3 | R7 | Não iniciado |
+| 16 | Configurações, consentimento e custos | `src/core/settings/`, `src/core/llm/` | 7 | R6 (chave e consentimento nunca sincronizam, R3) | Não iniciado (as configurações do agendador já são lidas da tabela `meta`) |
+| 17 | Atualização automática | `src/core/update/` | 5 | R8 | Não iniciado; a R8 decide como o app novo é distribuído e atualizado |
+
+Total de canais: 115.
+
+## Eventos (5)
+
+| Evento | Destino |
+|---|---|
+| `window:focus-requested`, `time:changed` | R4 |
+| `job:progress`, `job:finished` | R6 |
+| `update:available` | R8 |
+
+## Como ler e manter
+
+- **Destino** é a intent do `roadmap.md` que assume a área. Quando uma área se divide, o texto diz qual parte vai
+  para qual intent (por exemplo, tópicos na R4 e o resto da revisão na R6).
+- **Situação** diz só o que existe hoje no `kmp/`. "Parcial" nunca significa pronto: o critério de fechar a linha é
+  o mesmo comportamento do Electron, provado por fixtures de paridade (como as do FSRS e do `cardView`).
+- Cada intent, ao terminar, atualiza as linhas que tocou e confere se a soma dos canais ainda é 115 (ou a nova
+  contagem, se o Electron ganhar canais antes do corte; o `channel-catalog.md` é regenerado por
+  `pnpm fixtures:parity`).
+- Mudanças que entram no Electron durante a migração (por exemplo, a importação de provas) devem ganhar uma linha
+  nova ou um canal novo aqui, para a R8 não perdê-las.

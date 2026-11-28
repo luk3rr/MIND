@@ -209,11 +209,17 @@ Cada tarefa tem no máximo cerca de uma hora e um estado observável. Formato: `
 - **Tabela SM-1 a SM-6:** SM-1 build e execução no Linux, no Windows (só pela CI) e no emulador; SM-2 abre o `workspace.db` sem alterá-lo (hash conferido); SM-3 Markdown e LaTeX aprovados pelo autor; SM-4 FSRS exato em 50 vetores e nos 4 cards; SM-5 caneta, no UNIT-8; SM-6 contrato, interface de banco e fixtures prontos (UNIT-2 e UNIT-3).
 - **Desvios:** o fuzz, que a A-7 deixava para a R4, foi portado aqui porque a prévia depende dele; a aba usa `ReviewOutcome` e não grava nada.
 
-### UNIT-10 Matriz de paridade   Status: not started
+### UNIT-10 Matriz de paridade   Status: verified (2026-11-29, exit 0); matriz aprovada pelo autor
 
-- [ ] T-10.1 Documento `.aidlc/parity-matrix.md` com as 16 áreas do codekb, o módulo atual, a intent R-n de destino e a situação — FR-11, US-9 — teste: toda área tem destino
-- [ ] T-10.2 Ligar cada área ao catálogo de canais (contagem por área) — FR-11 — teste: soma igual a 115 canais (e os 5 eventos listados)
-- [ ] T-10.3 Revisão do autor e atualização do `roadmap.md` — US-9 — teste: aprovação registrada
+- [x] T-10.1 Documento `.aidlc/parity-matrix.md` com as 16 áreas do codekb, o módulo atual, a intent R-n de destino e a situação — FR-11, US-9 — teste: toda área tem destino
+- [x] T-10.2 Ligar cada área ao catálogo de canais (contagem por área) — FR-11 — teste: soma igual a 115 canais (e os 5 eventos listados)
+- [x] T-10.3 Revisão do autor e atualização do `roadmap.md` — US-9 — teste: aprovação registrada
+
+**Resumo do UNIT-10 (2026-11-29).** Comando aprovado completo, saída 0; matriz aprovada pelo autor.
+
+- **Arquivo novo:** `.aidlc/parity-matrix.md` (17 áreas, código atual, canais por área, destino e situação, mais os 5 eventos); `.aidlc/roadmap.md` aponta para ela.
+- **Achado:** são **17 áreas**, não 16: a prática, o pré-teste e o feedback postergado formam uma área e o caderno de erros é outra. A soma dos canais é 115, igual ao catálogo.
+- **Estado hoje:** parcial em workspaces (lista e abre), revisão (`items:list`) e estudo (agendador, card e prévias); a busca só tem a base (FTS5); o leitor terá a prova de conceito no UNIT-8; o resto não foi iniciado.
 
 ### UNIT-8 PDF com caneta no tablet   Status: not started
 
