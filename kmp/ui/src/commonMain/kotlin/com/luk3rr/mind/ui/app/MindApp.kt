@@ -1,0 +1,106 @@
+/*
+ * Filename: MindApp.kt
+ * Created on: November 30, 2026
+ * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+ */
+
+package com.luk3rr.mind.ui.app
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
+import com.luk3rr.mind.core.CoreApi
+import com.luk3rr.mind.ui.theme.MindTheme
+import kotlinx.coroutines.launch
+
+/** Test tag of the title of the screen that is showing. */
+const val SCREEN_TITLE_TAG: String = "screen-title"
+
+/**
+ * The app: choose the data folder, choose a workspace, then study. [protectedFolders] are folders the app must
+ * never write to (the data of the Electron app); [nowMs] and [tzOffset] are the clock and the time zone of the device.
+ */
+@Composable
+fun MindApp(
+    openCore: (String) -> CoreApi,
+    defaultDataDir: String,
+    nowMs: () -> Long,
+    tzOffset: (Long) -> Int,
+    protectedFolders: Set<String> = emptySet(),
+) {
+    val model = remember { AppModel(openCore, defaultDataDir, protectedFolders) }
+    val scope = rememberCoroutineScope()
+    MindTheme {
+        Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            when (val stage = model.stage) {
+                Stage.Folder -> FolderScreen(model) { scope.launch { model.openFolder() } }
+
+                is Stage.Workspaces ->
+                    WorkspacesScreen(model, stage) { workspace -> scope.launch { model.open(workspace) } }
+
+                is Stage.Inside -> MindShell(model, stage.workspace, nowMs, tzOffset)
+            }
+        }
+    }
+}
+
+@Composable
+private fun FolderScreen(model: AppModel, onOpen: () -> Unit) {
+    Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text("MIND", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.testTag(SCREEN_TITLE_TAG))
+        Text("Pasta de dados", style = MaterialTheme.typography.titleMedium)
+        Text(
+            "Use uma cópia da pasta de dados do MIND. O app novo só grava numa pasta que você marcar como cópia.",
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        OutlinedTextField(
+            value = model.dataDir,
+            onValueChange = { model.dataDir = it },
+            label = { Text("Pasta") },
+            modifier = Modifier.fillMaxWidth(),
+        )
+        model.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        Button(onClick = onOpen) { Text("Abrir") }
+    }
+}
+
+@Composable
+private fun WorkspacesScreen(
+    model: AppModel,
+    stage: Stage.Workspaces,
+    onPick: (com.luk3rr.mind.core.contract.WorkspaceInfo) -> Unit,
+) {
+    Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(
+            "Workspaces",
+            style = MaterialTheme.typography.headlineMedium,
+            modifier = Modifier.testTag(SCREEN_TITLE_TAG),
+        )
+        model.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(stage.list) { workspace ->
+                Card(Modifier.fillMaxWidth().clickable { onPick(workspace) }) {
+                    Text(workspace.name, Modifier.padding(16.dp), style = MaterialTheme.typography.titleMedium)
+                }
+            }
+        }
+        Button(onClick = { model.leave() }) { Text("Trocar de pasta") }
+    }
+}

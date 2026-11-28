@@ -24,4 +24,7 @@ object MindCore {
      */
     fun open(dataDir: String, nowMs: () -> Long, tzOffset: (Long) -> Int = ::systemTzOffset): CoreApi =
         DefaultCoreApi(BundledStoreFactory(), dataDir, known, tzOffset, nowMs)
+
+    /** Minutes the time zone of the device is behind UTC at an instant, like `Date.getTimezoneOffset`. */
+    fun deviceTzOffset(epochMs: Long): Int = systemTzOffset(epochMs)
 }

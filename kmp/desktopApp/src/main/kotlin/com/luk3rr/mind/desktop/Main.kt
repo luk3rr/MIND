@@ -13,25 +13,26 @@ import androidx.compose.ui.window.rememberWindowState
 import com.luk3rr.mind.data.MindCore
 import com.luk3rr.mind.ui.App
 import com.luk3rr.mind.ui.AppTab
+import com.luk3rr.mind.ui.app.MindApp
 
-/** `-Dmind.tab=cards` opens the gallery directly, for screenshots. */
-private fun initialTab(): AppTab =
+/** `-Dmind.tab=cards` opens the diagnostic app (skeleton, gallery of cards) instead of the app, for screenshots. */
+private fun diagnosticTab(): AppTab? =
     AppTab.entries.firstOrNull { it.name.equals(System.getProperty("mind.tab"), ignoreCase = true) }
-        ?: AppTab.SKELETON
 
-/** `MIND_DATA_DIR`, or the folder where the Electron app keeps its data on this system. */
-private fun defaultDataDir(): String {
-    System.getenv("MIND_DATA_DIR")?.let { return it }
+private fun configBase(): String {
     val windows = System.getProperty("os.name").startsWith("Windows")
-    val base = if (windows) {
-        System.getenv(
-            "APPDATA",
-        ) ?: System.getProperty("user.home")
+    return if (windows) {
+        System.getenv("APPDATA") ?: System.getProperty("user.home")
     } else {
         "${System.getProperty("user.home")}/.config"
     }
-    return "$base/mind"
 }
+
+/** The folder where the Electron app keeps its data: the new app must never write there. */
+private fun electronDataDir(): String = "${configBase()}/mind"
+
+/** `MIND_DATA_DIR`, or a folder of the new app, to hold a copy of the data of the Electron app. */
+private fun defaultDataDir(): String = System.getenv("MIND_DATA_DIR") ?: "${configBase()}/mind-kmp"
 
 fun main() = application {
     Window(
@@ -39,6 +40,18 @@ fun main() = application {
         title = "MIND",
         state = rememberWindowState(width = 900.dp, height = 1000.dp),
     ) {
-        App(initialTab(), { MindCore.open(it, System::currentTimeMillis) }, defaultDataDir())
+        val open = { dir: String -> MindCore.open(dir, System::currentTimeMillis) }
+        val diagnostic = diagnosticTab()
+        if (diagnostic != null) {
+            App(diagnostic, open, defaultDataDir())
+        } else {
+            MindApp(
+                open,
+                defaultDataDir(),
+                System::currentTimeMillis,
+                MindCore::deviceTzOffset,
+                setOf(electronDataDir()),
+            )
+        }
     }
 }

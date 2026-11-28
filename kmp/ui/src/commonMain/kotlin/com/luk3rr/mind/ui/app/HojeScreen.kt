@@ -1,0 +1,111 @@
+/*
+ * Filename: HojeScreen.kt
+ * Created on: November 30, 2026
+ * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+ */
+
+package com.luk3rr.mind.ui.app
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
+
+private const val SECONDS_PER_MINUTE = 60
+
+/** The Today screen: what is due, what is new, what was done, the goals and a way to start studying. */
+@Composable
+fun HojeScreen(model: TodayModel, onStudy: () -> Unit) {
+    LaunchedEffect(model) { model.load() }
+    Column(
+        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Text("Hoje", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.testTag(SCREEN_TITLE_TAG))
+        when (val state = model.state) {
+            TodayState.Loading -> Text("Carregando…", color = MaterialTheme.colorScheme.onSurfaceVariant)
+
+            TodayState.Empty ->
+                Card(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("Nenhum card para estudar hoje. Volte amanhã.")
+                        Text(
+                            "Os cards novos vêm do app atual; copie a pasta de dados para este app.",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+
+            is TodayState.Failed -> Text(state.message, color = MaterialTheme.colorScheme.error)
+
+            is TodayState.Ready -> Ready(state.data, onStudy)
+        }
+    }
+}
+
+@Composable
+private fun Ready(data: TodayData, onStudy: () -> Unit) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Figure("Vencidos", data.counts.review, Modifier.weight(1f))
+        Figure("Aprendendo", data.counts.learning, Modifier.weight(1f))
+        Figure("Novos", data.counts.newAvailable, Modifier.weight(1f))
+        Figure("Feitos hoje", data.counts.reviewedToday, Modifier.weight(1f))
+    }
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            val goal = data.settings.dailyGoal
+            Text(
+                "Meta diária: ${data.counts.reviewedToday} de $goal cards",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            LinearProgressIndicator(progress = {
+                (data.counts.reviewedToday.toFloat() / goal).coerceIn(0f, 1f)
+            }, Modifier.fillMaxWidth())
+            if (data.timeSeconds != null && data.goalMinutes != null) {
+                val minutes = data.timeSeconds / SECONDS_PER_MINUTE
+                Text(
+                    "Tempo hoje: $minutes min de ${data.goalMinutes} min",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                if (data.goalMinutes > 0) {
+                    LinearProgressIndicator(
+                        progress = { (minutes.toFloat() / data.goalMinutes).coerceIn(0f, 1f) },
+                        Modifier.fillMaxWidth(),
+                    )
+                }
+            }
+        }
+    }
+    Card(Modifier.fillMaxWidth()) {
+        val library = data.library
+        Text(
+            "Biblioteca: ${library.materials} materiais · ${library.cards} cards · ${library.questions} questões",
+            Modifier.padding(16.dp),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    Button(onClick = onStudy, modifier = Modifier.testTag("study-now")) { Text("Estudar agora") }
+}
+
+@Composable
+private fun Figure(label: String, value: Int, modifier: Modifier) {
+    Card(modifier) {
+        Column(Modifier.padding(16.dp)) {
+            Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(value.toString(), style = MaterialTheme.typography.headlineLarge)
+        }
+    }
+}

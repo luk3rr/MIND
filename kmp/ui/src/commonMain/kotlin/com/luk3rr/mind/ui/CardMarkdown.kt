@@ -6,24 +6,61 @@
 
 package com.luk3rr.mind.ui
 
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.sp
 import com.hrm.latex.renderer.model.LatexConfig
 import com.hrm.latex.renderer.model.LatexTheme
 import com.hrm.markdown.renderer.Markdown
+import com.hrm.markdown.renderer.MarkdownComponents
 import com.hrm.markdown.renderer.MarkdownDefaults
 
 private const val MATH_SIZE = 18
 
-/** The text of a card (Markdown with LaTeX) in the colors of the Material theme, without its own scroll. */
+/** The text a card shows in place of an image: the app is offline, so an image is never fetched. */
+fun imagePlaceholder(alt: String): String = "[imagem: ${alt.trim().ifBlank { "sem descrição" }}]"
+
+private val INLINE_IMAGE = Regex("""!\[([^\]]*)]\([^)]*\)""")
+private val REFERENCE_IMAGE = Regex("""!\[([^\]]*)]\[[^\]]*]""")
+private val HTML_IMAGE = Regex("""<img\b[^>]*>""", RegexOption.IGNORE_CASE)
+private val ALT_ATTRIBUTE = Regex("""\balt\s*=\s*["']([^"']*)["']""", RegexOption.IGNORE_CASE)
+
+/**
+ * The Markdown with every image (inline, by reference or as HTML) replaced by the text that stands for it. The library
+ * would fetch an image that is in the middle of a paragraph by itself, so nothing is left for it to fetch.
+ */
+fun withoutImages(markdown: String): String = markdown
+    .replace(INLINE_IMAGE) { imagePlaceholder(it.groupValues[1]) }
+    .replace(REFERENCE_IMAGE) { imagePlaceholder(it.groupValues[1]) }
+    .replace(HTML_IMAGE) { imagePlaceholder(ALT_ATTRIBUTE.find(it.value)?.groupValues?.get(1).orEmpty()) }
+
+/**
+ * The text of a card (Markdown with LaTeX) in the colors of the Material theme, without its own scroll. Images are not
+ * loaded: the library would fetch a remote one from the network, so each image is shown as a short text instead.
+ */
 @Composable
 fun CardMarkdown(markdown: String, modifier: Modifier = Modifier) {
     Markdown(
-        markdown = markdown,
+        markdown = withoutImages(markdown),
         modifier = modifier,
         colors = MarkdownDefaults.material3Colors(),
         latexConfig = LatexConfig(fontSize = MATH_SIZE.sp, theme = LatexTheme.material3()),
         enableScroll = false,
+        components =
+        MarkdownComponents(
+            image = { data, imageModifier ->
+                Text(
+                    imagePlaceholder(data.altText),
+                    imageModifier.testTag(IMAGE_PLACEHOLDER_TAG),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            },
+        ),
     )
 }
+
+/** Test tag of the text that stands for an image. */
+const val IMAGE_PLACEHOLDER_TAG: String = "image-placeholder"

@@ -1,0 +1,153 @@
+/*
+ * Filename: MindShell.kt
+ * Created on: November 30, 2026
+ * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+ */
+
+package com.luk3rr.mind.ui.app
+
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.luk3rr.mind.core.contract.WorkspaceInfo
+import com.luk3rr.mind.core.time.runTicker
+import kotlinx.coroutines.launch
+
+/** From this width on the menu is a rail at the side (a desktop window); below it, a bar at the bottom (a tablet). */
+val WIDE_LAYOUT: Dp = 840.dp
+
+const val NAV_RAIL_TAG: String = "nav-rail"
+const val NAV_BAR_TAG: String = "nav-bar"
+
+/** The menu and the screen that is showing, in the layout that fits the width. */
+@Composable
+fun MindShell(model: AppModel, workspace: WorkspaceInfo, nowMs: () -> Long, tzOffset: (Long) -> Int) {
+    val core = checkNotNull(model.core)
+    var section by rememberSaveable { mutableStateOf(Section.HOJE) }
+    // The models live outside the layout, so resizing the window (side menu or bottom menu) keeps the session.
+    val today = remember(workspace.id) { TodayModel(core, workspace.id) }
+    val study = remember(workspace.id) { StudyRunModel(core, workspace.id, nowMs) }
+    val scope = rememberCoroutineScope()
+    // While the app may write, the timer looks for idleness and saves the open interval every few seconds.
+    LaunchedEffect(model.readOnly, workspace.id) {
+        if (!model.readOnly) core.time.runTicker(workspace.id)
+    }
+    val content: @Composable (Modifier) -> Unit = { modifier ->
+        Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Banners(model)
+            when (section) {
+                Section.HOJE -> HojeScreen(today, onStudy = { section = Section.ESTUDAR })
+                Section.ESTUDAR -> EstudarScreen(study, tzOffset, onBack = { section = Section.HOJE })
+            }
+        }
+    }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        if (maxWidth >= WIDE_LAYOUT) {
+            Row(Modifier.fillMaxSize()) {
+                NavigationRail(Modifier.testTag(NAV_RAIL_TAG), header = { Text("MIND", Modifier.padding(12.dp)) }) {
+                    Section.entries.forEach { entry ->
+                        NavigationRailItem(entry == section, {
+                            section = entry
+                        }, icon = {}, label = { Text(entry.label) })
+                    }
+                }
+                content(Modifier.weight(1f).padding(24.dp))
+            }
+        } else {
+            Column(Modifier.fillMaxSize()) {
+                content(Modifier.weight(1f).padding(16.dp))
+                NavigationBar(Modifier.testTag(NAV_BAR_TAG)) {
+                    Section.entries.forEach { entry ->
+                        NavigationBarItem(entry == section, {
+                            section = entry
+                        }, icon = {}, label = { Text(entry.label) })
+                    }
+                }
+            }
+        }
+    }
+    if (model.askingToClaim) ClaimDialog(onConfirm = { scope.launch { model.claim() } }, onCancel = model::cancelClaim)
+}
+
+/** The notices that explain why the app cannot write, and how to fix it when the person can. */
+@Composable
+private fun Banners(model: AppModel) {
+    model.error?.let { Notice(it, MaterialTheme.colorScheme.error) }
+    if (model.writerActive) {
+        Notice(
+            "Outro app parece estar usando esta pasta. O MIND novo só lê para não estragar os dados.",
+            MaterialTheme.colorScheme.error,
+        )
+    } else if (model.readOnly) {
+        Row(
+            Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(model.readOnlyHint, Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            OutlinedButton(onClick = model::askToClaim, modifier = Modifier.testTag("claim-open")) {
+                Text("Usar esta pasta como minha cópia")
+            }
+        }
+    }
+}
+
+@Composable
+private fun Notice(text: String, color: Color) {
+    Text(
+        text,
+        Modifier.fillMaxWidth()
+            .border(1.dp, color, RoundedCornerShape(8.dp))
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        color = color,
+    )
+}
+
+/** Asks before the app starts writing in the folder: it must be a copy, never the data of the app in use. */
+@Composable
+fun ClaimDialog(onConfirm: () -> Unit, onCancel: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onCancel,
+        title = { Text("Usar esta pasta como minha cópia?") },
+        text = {
+            Text(
+                "O app passará a gravar nesta pasta: suas revisões e o tempo de estudo. " +
+                    "Use uma cópia dos seus dados, nunca a pasta do MIND que você usa hoje.",
+            )
+        },
+        confirmButton = {
+            Button(onClick = onConfirm, modifier = Modifier.testTag("claim-confirm")) { Text("Usar esta pasta") }
+        },
+        dismissButton = { TextButton(onClick = onCancel) { Text("Cancelar") } },
+    )
+}

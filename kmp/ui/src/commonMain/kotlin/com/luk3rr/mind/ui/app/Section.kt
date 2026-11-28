@@ -1,0 +1,13 @@
+/*
+ * Filename: Section.kt
+ * Created on: November 30, 2026
+ * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+ */
+
+package com.luk3rr.mind.ui.app
+
+/** The screens of the app that need a workspace. */
+enum class Section(val label: String) {
+    HOJE("Hoje"),
+    ESTUDAR("Estudar"),
+}

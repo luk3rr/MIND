@@ -1,0 +1,133 @@
+/*
+ * Filename: AppModel.kt
+ * Created on: November 30, 2026
+ * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+ */
+
+package com.luk3rr.mind.ui.app
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.luk3rr.mind.core.CoreApi
+import com.luk3rr.mind.core.contract.Result
+import com.luk3rr.mind.core.contract.WorkspaceInfo
+import com.luk3rr.mind.core.store.FOLDER_NOT_CLAIMED
+import com.luk3rr.mind.core.store.WRITER_ACTIVE
+
+/** Where the person is: choosing a data folder, choosing a workspace, or inside one. */
+sealed interface Stage {
+    data object Folder : Stage
+
+    data class Workspaces(val list: List<WorkspaceInfo>) : Stage
+
+    data class Inside(val workspace: WorkspaceInfo) : Stage
+}
+
+private const val PROTECTED = "Esta é a pasta do MIND em uso. Copie-a para outro lugar e abra a cópia."
+private const val NOT_CLAIMED_HINT = "Esta pasta ainda não é uma cópia do app novo: ele só lê, não grava."
+
+/**
+ * The state of the whole app: the data folder, the workspace that is open, and whether the app may write in the
+ * folder. Writing needs the folder to be marked as the app's own copy, which only happens after the person confirms.
+ */
+class AppModel(
+    private val openCore: (String) -> CoreApi,
+    defaultDataDir: String,
+    private val protectedFolders: Set<String> = emptySet(),
+) {
+    var dataDir by mutableStateOf(defaultDataDir)
+    var stage: Stage by mutableStateOf(Stage.Folder)
+        private set
+    var error: String? by mutableStateOf(null)
+        private set
+
+    /** True while the folder has no marker (or another app holds it): the app reads and does not write. */
+    var readOnly by mutableStateOf(true)
+        private set
+    var writerActive by mutableStateOf(false)
+        private set
+    var askingToClaim by mutableStateOf(false)
+        private set
+    var core: CoreApi? = null
+        private set
+
+    /** The hint shown on the banner while the folder is not the app's own copy. */
+    val readOnlyHint: String get() = NOT_CLAIMED_HINT
+
+    suspend fun openFolder() {
+        close()
+        error = null
+        val api = openCore(dataDir)
+        core = api
+        when (val result = api.listWorkspaces()) {
+            is Result.Ok -> stage = Stage.Workspaces(result.data.workspaces)
+            is Result.Fail -> error = result.error.message
+        }
+    }
+
+    suspend fun open(workspace: WorkspaceInfo) {
+        val api = core ?: return
+        when (val opened = api.openWorkspace(workspace.id)) {
+            is Result.Fail -> error = opened.error.message
+
+            is Result.Ok -> {
+                error = null
+                readOnly = opened.data.readOnly
+                writerActive = WRITER_ACTIVE in opened.warnings
+                stage = Stage.Inside(workspace)
+            }
+        }
+    }
+
+    /** The person asked to use the folder as the app's own copy; the app asks for confirmation first. */
+    fun askToClaim() {
+        if (isProtected()) {
+            error = PROTECTED
+        } else {
+            askingToClaim = true
+        }
+    }
+
+    fun cancelClaim() {
+        askingToClaim = false
+    }
+
+    /** The person confirmed: the folder is marked and the workspace reopens for writing. */
+    suspend fun claim() {
+        askingToClaim = false
+        val api = core
+        val inside = stage as? Stage.Inside
+        if (api == null || inside == null) return
+        when (val result = api.claimDataFolder(inside.workspace.id)) {
+            is Result.Ok -> {
+                readOnly = result.data.readOnly
+                writerActive = WRITER_ACTIVE in result.warnings
+                error = null
+            }
+
+            is Result.Fail -> error = result.error.message
+        }
+    }
+
+    /** Whether the folder the person typed is one the app must never write to. */
+    private fun isProtected(): Boolean {
+        val typed = dataDir.trim().trimEnd('/', '\\')
+        return protectedFolders.any { it.trim().trimEnd('/', '\\') == typed }
+    }
+
+    /** Back to the choice of the data folder. */
+    fun leave() {
+        close()
+        stage = Stage.Folder
+        error = null
+    }
+
+    fun close() {
+        (core as? AutoCloseable)?.close()
+        core = null
+    }
+
+    /** Warnings that mean the session cannot write; [FOLDER_NOT_CLAIMED] is the one the person can fix. */
+    val canClaim: Boolean get() = readOnly && !writerActive
+}

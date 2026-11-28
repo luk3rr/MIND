@@ -43,3 +43,12 @@ object StudyDay {
         return boundary + shift
     }
 }
+
+private const val CLOCK_START = 11
+private const val CLOCK_END = 16
+
+/** The local time of day (`HH:mm`) of an ISO instant in UTC, for the time zone of the device. */
+fun localClock(isoUtc: String, tz: TzOffset): String {
+    val instant = Iso.parse(isoUtc)
+    return Iso.format(instant - tz(instant) * MINUTE_MS).substring(CLOCK_START, CLOCK_END)
+}
