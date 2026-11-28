@@ -7,9 +7,15 @@ naming:
     ignoreAnnotated:
       - "Composable"
 style:
+  ReturnCount:
+    max: 2
+    excludeGuardClauses: true
   MagicNumber:
     ignorePropertyDeclaration: true
     excludes:
+      # The FSRS formulas and the calendar algorithm are published numbers; naming each of them
+      # would hide the formulas, so the port is checked by the parity tests instead.
+      - "**/core/fsrs/**"
       - "**/commonTest/**"
       - "**/desktopTest/**"
       - "**/androidHostTest/**"

@@ -24,3 +24,12 @@ em especial no UNIT-4 (FSRS) e no UNIT-5 (LaTeX), que têm licença a conferir.
 
 O relatório gerado do `desktopApp` ainda não inclui o módulo `data`; ele entra quando o app desktop passar a
 depender dele (UNIT-6).
+
+## Acrescentada no UNIT-4 (2026-11-28)
+
+| Origem                                                          | Licença                                      |
+| --------------------------------------------------------------- | -------------------------------------------- |
+| Porte do `ts-fsrs` 6.0.0 para Kotlin (código no próprio `core`) | MIT, com o aviso em `THIRD-PARTY-NOTICES.md` |
+
+A `FsrsKt` (GPL-3.0) foi avaliada e **não** foi adotada: a GPL-3.0 pode ser combinada com a AGPL-3.0 (§ 13 da
+GPLv3), mas o código dela não tem etapas de aprendizado e não reproduz o agendamento do `ts-fsrs`.
