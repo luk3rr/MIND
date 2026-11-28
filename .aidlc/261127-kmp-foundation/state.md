@@ -1,13 +1,13 @@
 # AI-DLC State — kmp-foundation
 
 - Intent: 261127-kmp-foundation
-- Status: IN_PROGRESS
+- Status: COMPLETE (2026-11-29; pendências humanas: T-8.6 latência da caneta no tablet e a primeira execução da CI, que precisa de git push)
 - Profile: mvp   Depth: Standard   Tests: Standard
 - Project type: brownfield   Repos: ~/Projects/MIND
 - Switches: collaborators=off reviewers=off plan_approval=off walking_skeleton=on autonomy=autonomous (Units comuns sem checkpoint; falhas, mudanças de design, o gate humano do LaTeX no UNIT-5, a caneta no UNIT-8 e todo commit seguem pedindo autorização; escolhido em 2026-11-28) iteration=unit-major
 - Verification command: `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test --coverage && (cd kmp && ./gradlew spotlessCheck detekt allTests koverVerify :androidApp:assembleDebug)` (approved 2026-11-28; a parte do `kmp/` só vale depois do UNIT-1; Windows pela CI; pnpm em ~/.local/share/pnpm/bin)
 - Language: chat=pt-BR files=pt-BR
-- Current: phase=construction (concluída; passo humano T-8.6 pendente) aguardando retrospectiva e saída   Updated: 2026-11-29T16:00:00-03:00
+- Current: phase=construction concluída; intent encerrada em 2026-11-29 (retrospectiva na seção R2 de .aidlc/roadmap.md)   Updated: 2026-11-29T17:30:00-03:00
 
 ## Route
 Legend: [x] done · [>] current · [ ] pending · [S] skipped (reason) · [!] needs redo

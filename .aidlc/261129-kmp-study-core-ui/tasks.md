@@ -1,0 +1,143 @@
+# Tasks — kmp-study-core-ui
+
+## 2.9 Delivery plan
+
+### Comando de verificação (aprovado pelo autor em 2026-11-29)
+
+```bash
+pnpm lint && pnpm format:check && pnpm typecheck && pnpm test --coverage \
+  && (cd kmp && ./gradlew spotlessCheck detekt allTests koverVerify :androidApp:assembleDebug) \
+  && pnpm exec tsx scripts/parity/reopen.ts kmp/build/reopen
+```
+
+- A primeira parte é a verificação do Electron e do gerador de fixtures (o teste `tests/parity-fixtures.test.ts` confere que as fixtures estão frescas e determinísticas).
+- A segunda parte é a do `kmp/`: Spotless, detekt, todos os testes (desktop e host Android), Kover (80% de linhas no `core`) e o APK de depuração.
+- A terceira (`scripts/parity/reopen.ts`) faz o núcleo TypeScript abrir as cópias que o Kotlin gravou durante os testes (`kmp/build/reopen`) e comparar o conteúdo. Ela só passa a valer depois do UNIT-1.
+- Testes instrumentados no emulador (`make kmp-device-test`) e o Windows (pela CI) ficam fora do comando; cada Unit que depende deles os roda à parte e registra o resultado.
+- `pnpm` vive em `~/.local/share/pnpm/bin`.
+
+### Condições da entrega
+
+- **Walking skeleton:** desligado; a fundação da R2 existe. [state: walking_skeleton=off]
+- **Ordem:** UNIT-1 a UNIT-9 em ordem numérica (design.md § 2.7). O risco que pode parar a intent (o banco gravado abrir no Electron, K-1) vem no UNIT-1.
+- **Se um risco reprovar** (A5): para o Unit, registra o motivo na ADR-1 e pergunta ao autor antes de seguir.
+- **Commits** atômicos, sem `git push` até o fim, salvo pedido [mem: M-7]; Conventional Commits em inglês [mem: M-8]; cada commit só com a autorização do autor.
+- **Dados de teste:** só conteúdo fictício (M-2); testes que gravam usam cópia temporária.
+- **Dados reais:** nenhum teste nem fixture usa dados reais do autor; eles ficam numa cópia fora do repositório, só em execução manual (A3).
+
+### Dependências externas
+
+| ID | Dependência | Quem | Necessária para |
+|---|---|---|---|
+| X-1 | Emulador `tablet` (AVD) com Android 15 | autor (já instalado) | capturas e testes instrumentados dos UNIT-7 e UNIT-8 |
+| X-2 | `git push` para a primeira execução da CI | autor | validar o UNIT-9 no GitHub |
+| X-3 | Tablet real | autor (chega em alguns dias) | medir NFR-1 e NFR-8 no aparelho; fica como pendência humana |
+
+### Bolts
+
+| Bolt | Units | Definition of Done | Risco |
+|---|---|---|---|
+| BOLT-1 | UNIT-1, UNIT-2 | O Kotlin grava numa cópia e o núcleo TypeScript a abre; o contrato e as fixtures de paridade existem e são determinísticas | Alto: decide a intent (K-1, K-2) |
+| BOLT-2 | UNIT-3, UNIT-4 | Estudar uma sessão por testes: avaliar, desfazer, fila e contagens iguais ao TypeScript; medição de 10 mil itens | Médio: paridade da fila e do fuso (K-3) |
+| BOLT-3 | UNIT-5, UNIT-6 | Tempo e estatísticas iguais ao TypeScript | Médio: máquina de estados e ponto flutuante (K-4, K-5) |
+| BOLT-4 | UNIT-7, UNIT-8 | As quatro telas no desktop e no emulador, offline, com aprovação visual do autor | Médio: layout adaptável e rede nas bibliotecas (K-6) |
+| BOLT-5 | UNIT-9 | CI validada, matriz de paridade atualizada, retrospectiva | Baixo |
+
+### Definition of Done de todo Unit
+
+Testes do Unit verdes; Spotless e detekt sem violações e cabeçalho em todo arquivo novo (NFR-9); Kover acima do mínimo (NFR-4); dependências novas com licença compatível com AGPL-3.0 (NFR-5); fixtures e testes só com conteúdo fictício e sem rede (NFR-6); comando de verificação aprovado com saída 0; resumo do Unit escrito neste arquivo.
+
+## Units e tarefas
+
+### UNIT-1 Escrita segura e proteção da pasta   Status: not started
+
+- [ ] T-1.1 Fábrica de armazenamento com abertura em leitura e escrita (`foreign_keys` ligado, WAL, `busy_timeout`), mantendo a leitura com `READONLY` por padrão — FR-2, ADR-1 — teste: abre uma cópia do banco de exemplo e confere os pragmas
+- [ ] T-1.2 Transação `BEGIN IMMEDIATE` por operação no driver, com desfazer em falha, e `Mutex` por workspace — FR-2, NFR-2, ADR-1, A17 — teste: duas escritas seguidas; uma falha no meio não deixa gravação parcial
+- [ ] T-1.3 `FolderGuard` no `core` (marcador `.mind-kmp-data`, estados "gravável" e "precisa de confirmação") e `claim`, com as funções de arquivo por plataforma — FR-1, US-5, ADR-2 — teste: pasta sem marcador, com marcador e depois de `claim`
+- [ ] T-1.4 Sessão do workspace com `readOnly` e o aviso `FOLDER_NOT_CLAIMED`; gravar numa sessão somente leitura falha com `VALIDATION_ERROR` e mensagem em pt-BR; `claimDataFolder` reabre com escrita — FR-1, US-5, A13 — teste: fluxo completo com lojas falsas
+- [ ] T-1.5 Teste de hash: nenhum byte do banco de exemplo original muda quando o app grava na cópia, incluindo `-wal` e `-shm` — NFR-2, US-5 — teste: hash antes e depois
+- [ ] T-1.6 Script `scripts/parity/reopen.ts`: abre cada cópia de `kmp/build/reopen` com o núcleo TypeScript e confere migrações, `PRAGMA integrity_check` e as linhas gravadas — FR-2, A5, A12 — teste: roda sobre uma cópia gravada pelo teste do T-1.1
+- [ ] T-1.7 Fixar nos testes do Kotlin a gravação das cópias em `kmp/build/reopen` (uma gravação de `card_state` e `review_log` de exemplo) — FR-2 — teste: o `reopen.ts` passa depois do Gradle
+- [ ] T-1.8 Registrar o resultado na ADR-1 (a reabertura funcionou ou não) e decidir seguir ou parar a intent — FR-2, A5, K-1 — teste: decisão registrada no resumo do Unit
+
+### UNIT-2 Contrato e fixtures de paridade   Status: not started
+
+- [ ] T-2.1 DTOs `@Serializable` dos 21 canais e as interfaces `StudyApi`, `TimeApi` e `StatsApi` no `core` — FR-13, ADR-5 — teste: decodificação de payloads válidos e `VALIDATION_ERROR` para inválidos
+- [ ] T-2.2 Cenários de fixtures em `scripts/parity` para avaliar e desfazer (`rate-undo.json`) com relógio e fuso fixos — FR-14, NFR-6, ADR-6 — teste: duas execuções do gerador dão arquivos idênticos, só com conteúdo fictício
+- [ ] T-2.3 Cenários de fila (`queue.json`): datas fixas, fusos, viradas às 4 h, `early`, `extraNew`, filtros e intercalação — FR-14 — teste: determinismo e frescor
+- [ ] T-2.4 Cenários de ajustes (`settings.json`) e de resumo — FR-14 — teste: idem
+- [ ] T-2.5 Cenários de tempo (`time.json`): sequências de eventos com o estado e as sessões depois de cada passo — FR-14 — teste: idem
+- [ ] T-2.6 Cenários de estatísticas (`stats.json`) com a tolerância declarada por campo — FR-14, NFR-3 — teste: idem
+- [ ] T-2.7 Payloads de entrada e saída por canal em `fixtures/parity/study/contract/` e o teste de decodificação de todos os campos no Kotlin — FR-13 — teste: `ParityFixturesTest` estendido
+- [ ] T-2.8 Teste de frescor das fixtures no Vitest estendido e o `fixtures/README.md` atualizado com como regenerar — FR-14, M-11 — teste: `tests/parity-fixtures.test.ts`
+
+### UNIT-3 Estudar: avaliar, desfazer e ajustes   Status: not started
+
+- [ ] T-3.1 `Clock` e `TzOffset` no `core`, com adaptadores de desktop e Android — NFR-7, ADR-3 — teste: relógio fixo nos testes; adaptador devolve o fuso do aparelho
+- [ ] T-3.2 `StudyDay` (`studyDay` e `dayEnd` com rollover às 4 h) — FR-5, FR-8, ADR-3 — teste: vetores com datas, fusos e viradas
+- [ ] T-3.3 Leituras e escritas do armazenamento para `card_state` e `review_log` (consultas SQLDelight, tabela `review_log` nos `.sq`) — FR-3, FR-4 — teste: conferido com o esquema real
+- [ ] T-3.4 `ReviewService.rate`: validações do TypeScript, agendador FSRS da R2, `recordReview` em transação — FR-3 — teste: vetores `rate-undo.json`; item inexistente; item que não é card aprovado; falha no meio não grava
+- [ ] T-3.5 `ReviewService.undo`: restaura o estado anterior ou remove o estado do card novo, apaga a linha do registro; sem avaliações devolve nulo — FR-4 — teste: vetores do TypeScript
+- [ ] T-3.6 `StudySettings`: leitura da `meta` com padrões e validação dos limites; gravação — FR-6 — teste: casos dentro e fora dos limites; `ParityFixtures` de `settings.json`
+- [ ] T-3.7 `StudyApi.rate`, `undo` e `saveSettings` ligados ao `CoreApi`, com `Result` e mapeamento de erros — FR-3, FR-4, FR-6, FR-13 — teste: `DefaultCoreApiTest` estendido
+- [ ] T-3.8 Reabertura no Electron das cópias depois de `rate` e `undo` — FR-2 — teste: `reopen.ts` com as novas cópias
+
+### UNIT-4 Fila e hoje   Status: not started
+
+- [ ] T-4.1 Consultas da fila (aprendendo, revisões até o fim do dia, novos não vistos, novos já estudados no dia) e facetas — FR-5 — teste: bancos de exemplo
+- [ ] T-4.2 `QueueBuilder` com os limites de novos por dia, `early`, `extraNew` e filtros — FR-5 — teste: `queue.json`
+- [ ] T-4.3 `Interleave` (intercalação por tópico ou material, `afterKey`) — FR-5 — teste: `queue.json`
+- [ ] T-4.4 `StudyApi.today` e `next` (cartão, contagens, `waiting`, `mixKey`) reaproveitando `CardView` da R2 — FR-5, FR-13 — teste: os quatro cards de referência e `queue.json`
+- [ ] T-4.5 `TodaySummary` (`today:summary`, com `pendingFeedback` lido de `attempt`) — FR-7, A20 — teste: contagens do banco de exemplo
+- [ ] T-4.6 Medição de desempenho com 10 mil itens no desktop (fila e próximo card em 300 ms, avaliar em 100 ms) — NFR-1 — teste: banco montado no teste; resultado no resumo
+- [ ] T-4.7 Índices ou ajustes de consulta só se a medição reprovar, sem mudar o esquema (A7) — NFR-1 — teste: nova medição
+
+### UNIT-5 Tempo de estudo   Status: not started
+
+- [ ] T-5.1 `TimeEngine`: estados idle, running e paused; modos manual e automático; fontes; ociosidade; `blur`; relógio injetado — FR-8, FR-10, ADR-4 — teste: `time.json`
+- [ ] T-5.2 Armazenamento de `study_session` (tabela nos `.sq`) e dos ajustes de tempo na `meta` — FR-8, FR-9 — teste: conferido com o esquema real
+- [ ] T-5.3 `TimeService`: `start`, `pause`, `resume`, `stop`, `state`, `activity`, `blur`, `flush` (a cada 30 s) e divisão na virada do dia — FR-8, NFR-10 — teste: `time.json`; interromper o cronômetro perde no máximo 30 s
+- [ ] T-5.4 `sessions`, `deleteSession` (`SESSION_NOT_FOUND`), `stats(7|30)` e ajustes com validação — FR-9 — teste: `time.json` e `settings.json`
+- [ ] T-5.5 Laço de `tick` a cada 5 s por coroutine do app e `AppFocus` como porta — FR-10, ADR-4 — teste: com relógio e foco simulados
+- [ ] T-5.6 `TimeApi` ligado ao `CoreApi`, com `changes: Flow<TimeState>` — FR-13, A21 — teste: o fluxo emite a cada mudança
+- [ ] T-5.7 Encerramento limpo (`shutdown`) que grava o intervalo aberto — NFR-10 — teste: fechar a sessão grava tudo
+- [ ] T-5.8 Reabertura no Electron das cópias depois de sessões — FR-2 — teste: `reopen.ts`
+
+### UNIT-6 Estatísticas   Status: not started
+
+- [ ] T-6.1 Consultas agregadas (revisões por dia, distribuição de notas, tentativas por confiança, contagens por material e tópico) — FR-11 — teste: bancos de exemplo
+- [ ] T-6.2 `StatsService`: sequências, retenção de 30 dias, atividade de 30 dias e resumo — FR-11 — teste: `stats.json`
+- [ ] T-6.3 Calibração por nível de confiança e tópicos com excesso de confiança — FR-11 — teste: `stats.json`
+- [ ] T-6.4 Estatísticas por material (progresso, foco sugerido, prioridade, amostra pequena) — FR-11 — teste: `stats.json`
+- [ ] T-6.5 `StatsApi` (`overview`, `calibration`, `materials`) ligado ao `CoreApi` — FR-13 — teste: `DefaultCoreApiTest` estendido
+- [ ] T-6.6 Comparação com tolerância declarada (inteiros exatos, reais até 1e-9) — NFR-3 — teste: ajudante de comparação com casos que falham
+
+### UNIT-7 Telas de Hoje e Estudar   Status: not started
+
+- [ ] T-7.1 `AppShell` adaptável: navegação lateral no desktop e inferior no tablet pela largura, alvos de 44 px — FR-12, US-6, NFR-8, ADR-7 — teste: `compose.ui.test` nas duas larguras
+- [ ] T-7.2 Modelo e tela de Hoje (contagens, metas, resumo, "Estudar agora", estados carregando, vazio e erro) — FR-12, US-2 — teste: `compose.ui.test` com o banco de exemplo
+- [ ] T-7.3 Aviso de pasta sem marcador e a confirmação "Usar esta pasta como minha cópia?" — FR-1, FR-12, ADR-2 — teste: fluxo de interface com lojas falsas
+- [ ] T-7.4 Modelo e tela de Estudar (pergunta, resposta, quatro notas com o intervalo, desfazer, atalhos, sessão concluída, "Estudar mais 10 novos") — FR-12, US-1 — teste: sessão simulada
+- [ ] T-7.5 Erro de escrita sem perder o card e "Tentar de novo" — FR-3, FR-12 — teste: loja que falha na primeira gravação
+- [ ] T-7.6 Diálogo de ajustes de estudo com validação — FR-6, FR-12 — teste: valor fora do limite é recusado com aviso
+- [ ] T-7.7 `time:activity` enviado a cada interação de estudo — FR-8 — teste: a tela registra atividade de `cards`
+- [ ] T-7.8 Markdown sem rede: imagens remotas viram marcador; manifesto do Android sem `INTERNET` — FR-15, US-7, NFR-6, ADR-8, A16 — teste: card com imagem remota não faz requisição
+- [ ] T-7.9 Evidência visual: desktop (Xvfb) e emulador, tema claro e escuro; aprovação do autor — NFR-8, SM-5 — teste: capturas em `screenshots/` e aprovação registrada
+
+### UNIT-8 Telas de Tempo e Estatísticas   Status: not started
+
+- [ ] T-8.1 Modelo e tela de Tempo (cronômetro, pausar, retomar, encerrar, tópico, meta, origem, sessões, últimos 7 dias) — FR-12, US-3 — teste: `compose.ui.test`
+- [ ] T-8.2 Diálogos de ajustes de tempo e de apagar sessão — FR-9, FR-12 — teste: validação e confirmação
+- [ ] T-8.3 Adaptador de foco do desktop (foco da janela) — FR-10 — teste: perder o foco pausa a contagem automática
+- [ ] T-8.4 Adaptador de foco do Android (ciclo de vida do app; decidir entre `ON_STOP` e `ON_PAUSE`) — FR-10 — teste: no emulador, ir para segundo plano pausa e interagir retoma
+- [ ] T-8.5 Modelo e tela de Estatísticas (sequências, retenção, atividade, calibração, progresso por material com sugestão) — FR-12, US-4, US-6 — teste: `compose.ui.test` com o banco de exemplo
+- [ ] T-8.6 Estados vazio, carregando e erro das duas telas — FR-12 — teste: cada estado
+- [ ] T-8.7 Evidência visual: desktop e emulador, tablet e desktop, temas claro e escuro; aprovação do autor — NFR-8 — teste: capturas e aprovação registrada
+
+### UNIT-9 CI e fechamento   Status: not started
+
+- [ ] T-9.1 `kmp-ci.yml` cobrindo as novas fixtures e os testes; Node e `pnpm` no job do Linux para o `reopen.ts` — FR-16 — teste: `actionlint` e os mesmos comandos rodando localmente
+- [ ] T-9.2 Job ou passo que roda o teste de reabertura no Electron na CI — FR-16, FR-2 — teste: o passo roda localmente do início ao fim
+- [ ] T-9.3 Atualizar `.aidlc/parity-matrix.md` (áreas 7, 10 e 11 como prontas) e o `kmp/README.md` — US-8 — teste: revisão do autor
+- [ ] T-9.4 Medições no tablet real quando o aparelho chegar (NFR-1 e NFR-8) ou pendência humana registrada — NFR-1, NFR-8, X-3 — teste: números do autor ou pendência registrada
+- [ ] T-9.5 Primeira execução real da CI depois do `git push` do autor — FR-16, X-2 — teste: execução verde ou ajustes registrados
