@@ -165,7 +165,11 @@ function sha256(path: string): string {
 }
 
 /** Copies a database without its history: fixed migration times, one compact WAL-mode file. */
-function finalize(source: string, target: string, fix: (db: Database.Database) => void): void {
+export function finalize(
+  source: string,
+  target: string,
+  fix: (db: Database.Database) => void,
+): void {
   const db = new Database(source);
   try {
     db.exec(`UPDATE _migrations SET applied_at = '${STAMP}'`);

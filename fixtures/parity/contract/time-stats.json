@@ -1,0 +1,470 @@
+{
+  "channel": "time:stats",
+  "contractVersion": 2,
+  "input": {
+    "invalid": [
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "missing-workspace",
+        "note": "workspaceId is needed",
+        "payload": {
+          "days": 7
+        }
+      },
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "workspace-zero",
+        "note": "workspace ids start at 1",
+        "payload": {
+          "days": 7,
+          "workspaceId": 0
+        }
+      },
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "workspace-as-text",
+        "note": "workspaceId is a number",
+        "payload": {
+          "days": 7,
+          "workspaceId": "1"
+        }
+      },
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "extra-field",
+        "note": "unknown fields are rejected",
+        "payload": {
+          "days": 7,
+          "extra": 1,
+          "workspaceId": 1
+        }
+      },
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "fourteen-days",
+        "note": "days is 7 or 30",
+        "payload": {
+          "days": 14,
+          "workspaceId": 1
+        }
+      },
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "missing-days",
+        "note": "days is needed",
+        "payload": {
+          "workspaceId": 1
+        }
+      }
+    ],
+    "valid": [
+      {
+        "id": "scenario-1",
+        "payload": {
+          "days": 7,
+          "workspaceId": 1
+        }
+      },
+      {
+        "id": "scenario-2",
+        "payload": {
+          "days": 30,
+          "workspaceId": 1
+        }
+      }
+    ]
+  },
+  "output": {
+    "invalid": [
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "missing-totalSeconds",
+        "note": "totalSeconds is needed",
+        "payload": {
+          "avgPerDaySeconds": 1140,
+          "bestDay": {
+            "day": "2026-03-05",
+            "seconds": 1860
+          },
+          "byDay": [
+            {
+              "cards": 0,
+              "day": "2026-03-05",
+              "manual": 1860,
+              "practice": 0,
+              "reading": 0
+            },
+            {
+              "cards": 0,
+              "day": "2026-03-06",
+              "manual": 0,
+              "practice": 0,
+              "reading": 0
+            },
+            {
+              "cards": 0,
+              "day": "2026-03-07",
+              "manual": 1800,
+              "practice": 0,
+              "reading": 0
+            },
+            {
+              "cards": 0,
+              "day": "2026-03-08",
+              "manual": 1620,
+              "practice": 0,
+              "reading": 0
+            },
+            {
+              "cards": 0,
+              "day": "2026-03-09",
+              "manual": 0,
+              "practice": 0,
+              "reading": 0
+            },
+            {
+              "cards": 0,
+              "day": "2026-03-10",
+              "manual": 1500,
+              "practice": 0,
+              "reading": 0
+            },
+            {
+              "cards": 0,
+              "day": "2026-03-11",
+              "manual": 1200,
+              "practice": 0,
+              "reading": 0
+            }
+          ],
+          "byMaterial": [],
+          "byTopic": [
+            {
+              "name": "Biology",
+              "seconds": 4860,
+              "topicId": 1
+            },
+            {
+              "name": "Physics",
+              "seconds": 3120,
+              "topicId": 2
+            }
+          ]
+        }
+      }
+    ],
+    "valid": [
+      {
+        "id": "scenario-1",
+        "payload": {
+          "avgPerDaySeconds": 1140,
+          "bestDay": {
+            "day": "2026-03-05",
+            "seconds": 1860
+          },
+          "byDay": [
+            {
+              "cards": 0,
+              "day": "2026-03-05",
+              "manual": 1860,
+              "practice": 0,
+              "reading": 0
+            },
+            {
+              "cards": 0,
+              "day": "2026-03-06",
+              "manual": 0,
+              "practice": 0,
+              "reading": 0
+            },
+            {
+              "cards": 0,
+              "day": "2026-03-07",
+              "manual": 1800,
+              "practice": 0,
+              "reading": 0
+            },
+            {
+              "cards": 0,
+              "day": "2026-03-08",
+              "manual": 1620,
+              "practice": 0,
+              "reading": 0
+            },
+            {
+              "cards": 0,
+              "day": "2026-03-09",
+              "manual": 0,
+              "practice": 0,
+              "reading": 0
+            },
+            {
+              "cards": 0,
+              "day": "2026-03-10",
+              "manual": 1500,
+              "practice": 0,
+              "reading": 0
+            },
+            {
+              "cards": 0,
+              "day": "2026-03-11",
+              "manual": 1200,
+              "practice": 0,
+              "reading": 0
+            }
+          ],
+          "byMaterial": [],
+          "byTopic": [
+            {
+              "name": "Biology",
+              "seconds": 4860,
+              "topicId": 1
+            },
+            {
+              "name": "Physics",
+              "seconds": 3120,
+              "topicId": 2
+            }
+          ],
+          "totalSeconds": 7980
+        }
+      },
+      {
+        "id": "scenario-2",
+        "payload": {
+          "avgPerDaySeconds": 1380,
+          "bestDay": {
+            "day": "2026-02-11",
+            "seconds": 2940
+          },
+          "byDay": [
+            {
+              "cards": 0,
+              "day": "2026-02-10",
+              "manual": 0,
+              "practice": 0,
+              "reading": 0
+            },
+            {
+              "cards": 0,
+              "day": "2026-02-11",
+              "manual": 2940,
+              "practice": 0,
+              "reading": 0
+            },
+            {
+              "cards": 0,
+              "day": "2026-02-12",
+              "manual": 2160,
+              "practice": 0,
+              "reading": 0
+            },
+            {
+              "cards": 0,
+              "day": "2026-02-13",
+              "manual": 0,
+              "practice": 0,
+              "reading": 0
+            },
+            {
+              "cards": 0,
+              "day": "2026-02-14",
+              "manual": 2160,
+              "practice": 0,
+              "reading": 0
+            },
+            {
+              "cards": 0,
+              "day": "2026-02-15",
+              "manual": 2400,
+              "practice": 0,
+              "reading": 0
+            },
+            {
+              "cards": 0,
+              "day": "2026-02-16",
+              "manual": 0,
+              "practice": 0,
+              "reading": 0
+            },
+            {
+              "cards": 0,
+              "day": "2026-02-17",
+              "manual": 2160,
+              "practice": 0,
+              "reading": 0
+            },
+            {
+              "cards": 0,
+              "day": "2026-02-18",
+              "manual": 2340,
+              "practice": 0,
+              "reading": 0
+            },
+            {
+              "cards": 0,
+              "day": "2026-02-19",
+              "manual": 0,
+              "practice": 0,
+              "reading": 0
+            },
+            {
+              "cards": 0,
+              "day": "2026-02-20",
+              "manual": 2460,
+              "practice": 0,
+              "reading": 0
+            },
+            {
+              "cards": 0,
+              "day": "2026-02-21",
+              "manual": 1740,
+              "practice": 0,
+              "reading": 0
+            },
+            {
+              "cards": 0,
+              "day": "2026-02-22",
+              "manual": 0,
+              "practice": 0,
+              "reading": 0
+            },
+            {
+              "cards": 0,
+              "day": "2026-02-23",
+              "manual": 2520,
+              "practice": 0,
+              "reading": 0
+            },
+            {
+              "cards": 0,
+              "day": "2026-02-24",
+              "manual": 2520,
+              "practice": 0,
+              "reading": 0
+            },
+            {
+              "cards": 0,
+              "day": "2026-02-25",
+              "manual": 0,
+              "practice": 0,
+              "reading": 0
+            },
+            {
+              "cards": 0,
+              "day": "2026-02-26",
+              "manual": 1800,
+              "practice": 0,
+              "reading": 0
+            },
+            {
+              "cards": 0,
+              "day": "2026-02-27",
+              "manual": 2760,
+              "practice": 0,
+              "reading": 0
+            },
+            {
+              "cards": 0,
+              "day": "2026-02-28",
+              "manual": 0,
+              "practice": 0,
+              "reading": 0
+            },
+            {
+              "cards": 0,
+              "day": "2026-03-01",
+              "manual": 1200,
+              "practice": 0,
+              "reading": 0
+            },
+            {
+              "cards": 0,
+              "day": "2026-03-02",
+              "manual": 2100,
+              "practice": 0,
+              "reading": 0
+            },
+            {
+              "cards": 0,
+              "day": "2026-03-03",
+              "manual": 0,
+              "practice": 0,
+              "reading": 0
+            },
+            {
+              "cards": 0,
+              "day": "2026-03-04",
+              "manual": 2160,
+              "practice": 0,
+              "reading": 0
+            },
+            {
+              "cards": 0,
+              "day": "2026-03-05",
+              "manual": 1860,
+              "practice": 0,
+              "reading": 0
+            },
+            {
+              "cards": 0,
+              "day": "2026-03-06",
+              "manual": 0,
+              "practice": 0,
+              "reading": 0
+            },
+            {
+              "cards": 0,
+              "day": "2026-03-07",
+              "manual": 1800,
+              "practice": 0,
+              "reading": 0
+            },
+            {
+              "cards": 0,
+              "day": "2026-03-08",
+              "manual": 1620,
+              "practice": 0,
+              "reading": 0
+            },
+            {
+              "cards": 0,
+              "day": "2026-03-09",
+              "manual": 0,
+              "practice": 0,
+              "reading": 0
+            },
+            {
+              "cards": 0,
+              "day": "2026-03-10",
+              "manual": 1500,
+              "practice": 0,
+              "reading": 0
+            },
+            {
+              "cards": 0,
+              "day": "2026-03-11",
+              "manual": 1200,
+              "practice": 0,
+              "reading": 0
+            }
+          ],
+          "byMaterial": [],
+          "byTopic": [
+            {
+              "name": "Physics",
+              "seconds": 20820,
+              "topicId": 2
+            },
+            {
+              "name": "Biology",
+              "seconds": 20580,
+              "topicId": 1
+            }
+          ],
+          "totalSeconds": 41400
+        }
+      }
+    ]
+  }
+}

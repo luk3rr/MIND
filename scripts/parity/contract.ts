@@ -7,19 +7,21 @@
 import { CONTRACT_VERSION, ERROR_CODES, channels } from "../../src/core/contracts/index.js";
 import type { ChannelName } from "../../src/core/contracts/index.js";
 import type { Sample } from "./sample.js";
+import { studyContractFixtures, studyNextInputs } from "./study-contract.js";
+import type { StudyScenarios } from "./study-contract.js";
 
-interface Case {
+export interface Case {
   id: string;
   payload: unknown;
   note?: string;
 }
 
-interface InvalidCase extends Case {
+export interface InvalidCase extends Case {
   /** The code the router answers for a payload that breaks the schema. */
   code: "VALIDATION_ERROR";
 }
 
-interface Side {
+export interface Side {
   valid: Case[];
   invalid: InvalidCase[];
 }
@@ -31,12 +33,12 @@ export interface ChannelFixture {
   output: Side;
 }
 
-function invalid(id: string, payload: unknown, note: string): InvalidCase {
+export function invalid(id: string, payload: unknown, note: string): InvalidCase {
   return { id, payload, note, code: "VALIDATION_ERROR" };
 }
 
 /** Throws when a case does not behave as the zod schema says, so a stale fixture never ships. */
-function verify(channel: ChannelName, side: "input" | "output", fixture: Side): void {
+export function verify(channel: ChannelName, side: "input" | "output", fixture: Side): void {
   const schema = channels[channel][side];
   for (const entry of fixture.valid) {
     if (!schema.safeParse(entry.payload).success) {
@@ -50,7 +52,7 @@ function verify(channel: ChannelName, side: "input" | "output", fixture: Side): 
   }
 }
 
-function without(value: unknown, path: (string | number)[]): unknown {
+export function without(value: unknown, path: (string | number)[]): unknown {
   const copy = structuredClone(value) as Record<string, unknown>;
   let cursor: Record<string, unknown> = copy;
   for (const key of path.slice(0, -1)) cursor = cursor[key] as Record<string, unknown>;
@@ -60,7 +62,7 @@ function without(value: unknown, path: (string | number)[]): unknown {
   return copy;
 }
 
-function changed(value: unknown, path: (string | number)[], next: unknown): unknown {
+export function changed(value: unknown, path: (string | number)[], next: unknown): unknown {
   const copy = structuredClone(value) as Record<string, unknown>;
   let cursor: Record<string, unknown> = copy;
   for (const key of path.slice(0, -1)) cursor = cursor[key] as Record<string, unknown>;
@@ -71,7 +73,7 @@ function changed(value: unknown, path: (string | number)[], next: unknown): unkn
 }
 
 /** Valid and invalid payloads of the channels the multiplatform skeleton uses. */
-export function contractFixtures(sample: Sample): ChannelFixture[] {
+export function contractFixtures(sample: Sample, scenarios: StudyScenarios): ChannelFixture[] {
   const workspaceList = sample.golden.workspaceList;
   const itemsList = sample.golden.itemsList;
   const studyNext = sample.golden.studyNext;
@@ -162,6 +164,9 @@ export function contractFixtures(sample: Sample): ChannelFixture[] {
       },
     },
   ];
+  const queue = fixtures.find((fixture) => fixture.channel === "study:next");
+  queue?.input.valid.push(...studyNextInputs(scenarios));
+  fixtures.push(...studyContractFixtures(scenarios));
   for (const fixture of fixtures) {
     verify(fixture.channel, "input", fixture.input);
     verify(fixture.channel, "output", fixture.output);

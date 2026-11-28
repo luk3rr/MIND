@@ -1,0 +1,56 @@
+{
+  "counts": {
+    "approvedCards": 66,
+    "attempts": 78,
+    "cardStates": 37,
+    "items": 72,
+    "reviews": 169,
+    "sessions": 57
+  },
+  "files": {
+    "app.db": "14ff76d943f0d92390bffa98006176dba9cae15169e2be04c993261b7d8d44dc",
+    "workspaces/study/workspace.db": "ba811bbbe0a5c67995ce5f411e2319ec0c9965f29594036fe718bc577cfbc8be"
+  },
+  "materials": [
+    {
+      "id": 1,
+      "title": "Biology notes"
+    },
+    {
+      "id": 2,
+      "title": "Physics notes"
+    }
+  ],
+  "migrations": {
+    "app": [
+      "0000_init.sql"
+    ],
+    "workspace": [
+      "0000_init.sql",
+      "0001_chunk_index.sql",
+      "0002_chunk_fts.sql",
+      "0003_study_session.sql",
+      "0004_study_practices.sql",
+      "0005_item_runs_by_material.sql",
+      "0006_run_out_of_scope.sql",
+      "0007_material_analysis.sql",
+      "0008_item_images.sql"
+    ]
+  },
+  "now": "2026-03-10T15:00:00.000Z",
+  "topics": [
+    {
+      "id": 1,
+      "name": "Biology"
+    },
+    {
+      "id": 2,
+      "name": "Physics"
+    }
+  ],
+  "workspace": {
+    "folder": "study",
+    "id": 1,
+    "name": "Study workspace"
+  }
+}

@@ -1,0 +1,3434 @@
+{
+  "clock": [
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "study:today",
+      "input": {
+        "workspaceId": 1
+      },
+      "note": "now: counts and facets",
+      "ok": true,
+      "output": {
+        "counts": {
+          "learning": 3,
+          "newAvailable": 19,
+          "newStudiedToday": 1,
+          "newWaiting": 10,
+          "review": 6,
+          "reviewedToday": 4,
+          "toStudy": 28
+        },
+        "defaults": {
+          "dailyGoal": 40,
+          "desiredRetention": 0.9,
+          "enableFuzz": true,
+          "learningSteps": "1m 10m",
+          "maximumInterval": 36500,
+          "newPerDay": 20,
+          "relearningSteps": "10m"
+        },
+        "facets": {
+          "cards": 66,
+          "materials": [
+            {
+              "count": 33,
+              "key": 1,
+              "label": "Biology notes"
+            },
+            {
+              "count": 33,
+              "key": 2,
+              "label": "Physics notes"
+            }
+          ],
+          "questions": 4,
+          "subtypes": [
+            {
+              "count": 66,
+              "key": "qa",
+              "label": "qa"
+            }
+          ],
+          "topics": [
+            {
+              "count": 33,
+              "key": 1,
+              "label": "Biology"
+            },
+            {
+              "count": 33,
+              "key": 2,
+              "label": "Physics"
+            }
+          ]
+        },
+        "settings": {
+          "dailyGoal": 40,
+          "desiredRetention": 0.9,
+          "enableFuzz": true,
+          "learningSteps": "1m 10m",
+          "maximumInterval": 36500,
+          "newPerDay": 20,
+          "relearningSteps": "10m"
+        }
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "study:next",
+      "input": {
+        "workspaceId": 1
+      },
+      "note": "now: the next card",
+      "ok": true,
+      "output": {
+        "card": {
+          "back": [
+            {
+              "hit": false,
+              "text": "Water moving through a membrane toward the higher solute concentration."
+            }
+          ],
+          "front": [
+            {
+              "hit": false,
+              "text": "Define osmosis. (1)"
+            }
+          ],
+          "images": {},
+          "isNew": false,
+          "itemId": 1,
+          "pdfSource": null,
+          "previews": {
+            "1": "10 min",
+            "2": "15 min",
+            "3": "2 d",
+            "4": "5 d"
+          },
+          "sourcePage": 1,
+          "sourceTitle": "Biology notes",
+          "subtype": "qa",
+          "topic": "Biology"
+        },
+        "counts": {
+          "learning": 3,
+          "newAvailable": 19,
+          "newStudiedToday": 1,
+          "newWaiting": 10,
+          "review": 6,
+          "reviewedToday": 4,
+          "toStudy": 28
+        },
+        "mixKey": null,
+        "waiting": null
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "study:next",
+      "input": {
+        "early": true,
+        "workspaceId": 1
+      },
+      "note": "now: studying early",
+      "ok": true,
+      "output": {
+        "card": {
+          "back": [
+            {
+              "hit": false,
+              "text": "Water moving through a membrane toward the higher solute concentration."
+            }
+          ],
+          "front": [
+            {
+              "hit": false,
+              "text": "Define osmosis. (1)"
+            }
+          ],
+          "images": {},
+          "isNew": false,
+          "itemId": 1,
+          "pdfSource": null,
+          "previews": {
+            "1": "10 min",
+            "2": "15 min",
+            "3": "2 d",
+            "4": "5 d"
+          },
+          "sourcePage": 1,
+          "sourceTitle": "Biology notes",
+          "subtype": "qa",
+          "topic": "Biology"
+        },
+        "counts": {
+          "learning": 3,
+          "newAvailable": 19,
+          "newStudiedToday": 1,
+          "newWaiting": 10,
+          "review": 6,
+          "reviewedToday": 4,
+          "toStudy": 28
+        },
+        "mixKey": null,
+        "waiting": null
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "study:next",
+      "input": {
+        "extraNew": 5,
+        "workspaceId": 1
+      },
+      "note": "now: five more new cards",
+      "ok": true,
+      "output": {
+        "card": {
+          "back": [
+            {
+              "hit": false,
+              "text": "Water moving through a membrane toward the higher solute concentration."
+            }
+          ],
+          "front": [
+            {
+              "hit": false,
+              "text": "Define osmosis. (1)"
+            }
+          ],
+          "images": {},
+          "isNew": false,
+          "itemId": 1,
+          "pdfSource": null,
+          "previews": {
+            "1": "10 min",
+            "2": "15 min",
+            "3": "2 d",
+            "4": "5 d"
+          },
+          "sourcePage": 1,
+          "sourceTitle": "Biology notes",
+          "subtype": "qa",
+          "topic": "Biology"
+        },
+        "counts": {
+          "learning": 3,
+          "newAvailable": 24,
+          "newStudiedToday": 1,
+          "newWaiting": 5,
+          "review": 6,
+          "reviewedToday": 4,
+          "toStudy": 33
+        },
+        "mixKey": null,
+        "waiting": null
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "study:next",
+      "input": {
+        "filter": {
+          "topicId": 1
+        },
+        "workspaceId": 1
+      },
+      "note": "now: only the first topic",
+      "ok": true,
+      "output": {
+        "card": {
+          "back": [
+            {
+              "hit": false,
+              "text": "Water moving through a membrane toward the higher solute concentration."
+            }
+          ],
+          "front": [
+            {
+              "hit": false,
+              "text": "Define osmosis. (1)"
+            }
+          ],
+          "images": {},
+          "isNew": false,
+          "itemId": 1,
+          "pdfSource": null,
+          "previews": {
+            "1": "10 min",
+            "2": "15 min",
+            "3": "2 d",
+            "4": "5 d"
+          },
+          "sourcePage": 1,
+          "sourceTitle": "Biology notes",
+          "subtype": "qa",
+          "topic": "Biology"
+        },
+        "counts": {
+          "learning": 3,
+          "newAvailable": 15,
+          "newStudiedToday": 1,
+          "newWaiting": 0,
+          "review": 6,
+          "reviewedToday": 4,
+          "toStudy": 24
+        },
+        "mixKey": null,
+        "waiting": null
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "study:next",
+      "input": {
+        "filter": {
+          "materialId": 2
+        },
+        "workspaceId": 1
+      },
+      "note": "now: only the second material",
+      "ok": true,
+      "output": {
+        "card": {
+          "back": [
+            {
+              "hit": false,
+              "text": "New."
+            }
+          ],
+          "front": [
+            {
+              "hit": false,
+              "text": "Fresh card 3"
+            }
+          ],
+          "images": {},
+          "isNew": true,
+          "itemId": 45,
+          "pdfSource": null,
+          "previews": {
+            "1": "1 min",
+            "2": "6 min",
+            "3": "10 min",
+            "4": "6 d"
+          },
+          "sourcePage": 1,
+          "sourceTitle": "Physics notes",
+          "subtype": "qa",
+          "topic": "Physics"
+        },
+        "counts": {
+          "learning": 0,
+          "newAvailable": 14,
+          "newStudiedToday": 1,
+          "newWaiting": 0,
+          "review": 0,
+          "reviewedToday": 4,
+          "toStudy": 14
+        },
+        "mixKey": null,
+        "waiting": null
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "study:next",
+      "input": {
+        "mix": {
+          "afterKey": null,
+          "by": "topic"
+        },
+        "workspaceId": 1
+      },
+      "note": "now: mixed by topic, first",
+      "ok": true,
+      "output": {
+        "card": {
+          "back": [
+            {
+              "hit": false,
+              "text": "Water moving through a membrane toward the higher solute concentration."
+            }
+          ],
+          "front": [
+            {
+              "hit": false,
+              "text": "Define osmosis. (1)"
+            }
+          ],
+          "images": {},
+          "isNew": false,
+          "itemId": 1,
+          "pdfSource": null,
+          "previews": {
+            "1": "10 min",
+            "2": "15 min",
+            "3": "2 d",
+            "4": "5 d"
+          },
+          "sourcePage": 1,
+          "sourceTitle": "Biology notes",
+          "subtype": "qa",
+          "topic": "Biology"
+        },
+        "counts": {
+          "learning": 3,
+          "newAvailable": 19,
+          "newStudiedToday": 1,
+          "newWaiting": 10,
+          "review": 6,
+          "reviewedToday": 4,
+          "toStudy": 28
+        },
+        "mixKey": "t:1",
+        "waiting": null
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "study:next",
+      "input": {
+        "mix": {
+          "afterKey": "1",
+          "by": "topic"
+        },
+        "workspaceId": 1
+      },
+      "note": "now: mixed by topic, after topic 1",
+      "ok": true,
+      "output": {
+        "card": {
+          "back": [
+            {
+              "hit": false,
+              "text": "Water moving through a membrane toward the higher solute concentration."
+            }
+          ],
+          "front": [
+            {
+              "hit": false,
+              "text": "Define osmosis. (1)"
+            }
+          ],
+          "images": {},
+          "isNew": false,
+          "itemId": 1,
+          "pdfSource": null,
+          "previews": {
+            "1": "10 min",
+            "2": "15 min",
+            "3": "2 d",
+            "4": "5 d"
+          },
+          "sourcePage": 1,
+          "sourceTitle": "Biology notes",
+          "subtype": "qa",
+          "topic": "Biology"
+        },
+        "counts": {
+          "learning": 3,
+          "newAvailable": 19,
+          "newStudiedToday": 1,
+          "newWaiting": 10,
+          "review": 6,
+          "reviewedToday": 4,
+          "toStudy": 28
+        },
+        "mixKey": "t:1",
+        "waiting": null
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "study:next",
+      "input": {
+        "mix": {
+          "afterKey": null,
+          "by": "material"
+        },
+        "workspaceId": 1
+      },
+      "note": "now: mixed by material",
+      "ok": true,
+      "output": {
+        "card": {
+          "back": [
+            {
+              "hit": false,
+              "text": "Water moving through a membrane toward the higher solute concentration."
+            }
+          ],
+          "front": [
+            {
+              "hit": false,
+              "text": "Define osmosis. (1)"
+            }
+          ],
+          "images": {},
+          "isNew": false,
+          "itemId": 1,
+          "pdfSource": null,
+          "previews": {
+            "1": "10 min",
+            "2": "15 min",
+            "3": "2 d",
+            "4": "5 d"
+          },
+          "sourcePage": 1,
+          "sourceTitle": "Biology notes",
+          "subtype": "qa",
+          "topic": "Biology"
+        },
+        "counts": {
+          "learning": 3,
+          "newAvailable": 19,
+          "newStudiedToday": 1,
+          "newWaiting": 10,
+          "review": 6,
+          "reviewedToday": 4,
+          "toStudy": 28
+        },
+        "mixKey": "m:1",
+        "waiting": null
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "study:next",
+      "input": {
+        "itemId": 2,
+        "workspaceId": 1
+      },
+      "note": "now: a given card",
+      "ok": true,
+      "output": {
+        "card": {
+          "back": [
+            {
+              "hit": false,
+              "text": "The reaction is spontaneous."
+            }
+          ],
+          "front": [
+            {
+              "hit": false,
+              "text": "What does $\\Delta G < 0$ mean? (2)"
+            }
+          ],
+          "images": {},
+          "isNew": false,
+          "itemId": 2,
+          "pdfSource": null,
+          "previews": {
+            "1": "10 min",
+            "2": "15 min",
+            "3": "4 d",
+            "4": "5 d"
+          },
+          "sourcePage": 1,
+          "sourceTitle": "Biology notes",
+          "subtype": "qa",
+          "topic": "Biology"
+        },
+        "counts": {
+          "learning": 3,
+          "newAvailable": 19,
+          "newStudiedToday": 1,
+          "newWaiting": 10,
+          "review": 6,
+          "reviewedToday": 4,
+          "toStudy": 28
+        },
+        "mixKey": null,
+        "waiting": null
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "study:today",
+      "input": {
+        "workspaceId": 1
+      },
+      "note": "three hours behind UTC: counts and facets",
+      "ok": true,
+      "output": {
+        "counts": {
+          "learning": 3,
+          "newAvailable": 19,
+          "newStudiedToday": 1,
+          "newWaiting": 10,
+          "review": 6,
+          "reviewedToday": 4,
+          "toStudy": 28
+        },
+        "defaults": {
+          "dailyGoal": 40,
+          "desiredRetention": 0.9,
+          "enableFuzz": true,
+          "learningSteps": "1m 10m",
+          "maximumInterval": 36500,
+          "newPerDay": 20,
+          "relearningSteps": "10m"
+        },
+        "facets": {
+          "cards": 66,
+          "materials": [
+            {
+              "count": 33,
+              "key": 1,
+              "label": "Biology notes"
+            },
+            {
+              "count": 33,
+              "key": 2,
+              "label": "Physics notes"
+            }
+          ],
+          "questions": 4,
+          "subtypes": [
+            {
+              "count": 66,
+              "key": "qa",
+              "label": "qa"
+            }
+          ],
+          "topics": [
+            {
+              "count": 33,
+              "key": 1,
+              "label": "Biology"
+            },
+            {
+              "count": 33,
+              "key": 2,
+              "label": "Physics"
+            }
+          ]
+        },
+        "settings": {
+          "dailyGoal": 40,
+          "desiredRetention": 0.9,
+          "enableFuzz": true,
+          "learningSteps": "1m 10m",
+          "maximumInterval": 36500,
+          "newPerDay": 20,
+          "relearningSteps": "10m"
+        }
+      },
+      "tzOffset": 180
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "study:next",
+      "input": {
+        "workspaceId": 1
+      },
+      "note": "three hours behind UTC: the next card",
+      "ok": true,
+      "output": {
+        "card": {
+          "back": [
+            {
+              "hit": false,
+              "text": "Water moving through a membrane toward the higher solute concentration."
+            }
+          ],
+          "front": [
+            {
+              "hit": false,
+              "text": "Define osmosis. (1)"
+            }
+          ],
+          "images": {},
+          "isNew": false,
+          "itemId": 1,
+          "pdfSource": null,
+          "previews": {
+            "1": "10 min",
+            "2": "15 min",
+            "3": "2 d",
+            "4": "5 d"
+          },
+          "sourcePage": 1,
+          "sourceTitle": "Biology notes",
+          "subtype": "qa",
+          "topic": "Biology"
+        },
+        "counts": {
+          "learning": 3,
+          "newAvailable": 19,
+          "newStudiedToday": 1,
+          "newWaiting": 10,
+          "review": 6,
+          "reviewedToday": 4,
+          "toStudy": 28
+        },
+        "mixKey": null,
+        "waiting": null
+      },
+      "tzOffset": 180
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "study:next",
+      "input": {
+        "early": true,
+        "workspaceId": 1
+      },
+      "note": "three hours behind UTC: studying early",
+      "ok": true,
+      "output": {
+        "card": {
+          "back": [
+            {
+              "hit": false,
+              "text": "Water moving through a membrane toward the higher solute concentration."
+            }
+          ],
+          "front": [
+            {
+              "hit": false,
+              "text": "Define osmosis. (1)"
+            }
+          ],
+          "images": {},
+          "isNew": false,
+          "itemId": 1,
+          "pdfSource": null,
+          "previews": {
+            "1": "10 min",
+            "2": "15 min",
+            "3": "2 d",
+            "4": "5 d"
+          },
+          "sourcePage": 1,
+          "sourceTitle": "Biology notes",
+          "subtype": "qa",
+          "topic": "Biology"
+        },
+        "counts": {
+          "learning": 3,
+          "newAvailable": 19,
+          "newStudiedToday": 1,
+          "newWaiting": 10,
+          "review": 6,
+          "reviewedToday": 4,
+          "toStudy": 28
+        },
+        "mixKey": null,
+        "waiting": null
+      },
+      "tzOffset": 180
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "study:next",
+      "input": {
+        "extraNew": 5,
+        "workspaceId": 1
+      },
+      "note": "three hours behind UTC: five more new cards",
+      "ok": true,
+      "output": {
+        "card": {
+          "back": [
+            {
+              "hit": false,
+              "text": "Water moving through a membrane toward the higher solute concentration."
+            }
+          ],
+          "front": [
+            {
+              "hit": false,
+              "text": "Define osmosis. (1)"
+            }
+          ],
+          "images": {},
+          "isNew": false,
+          "itemId": 1,
+          "pdfSource": null,
+          "previews": {
+            "1": "10 min",
+            "2": "15 min",
+            "3": "2 d",
+            "4": "5 d"
+          },
+          "sourcePage": 1,
+          "sourceTitle": "Biology notes",
+          "subtype": "qa",
+          "topic": "Biology"
+        },
+        "counts": {
+          "learning": 3,
+          "newAvailable": 24,
+          "newStudiedToday": 1,
+          "newWaiting": 5,
+          "review": 6,
+          "reviewedToday": 4,
+          "toStudy": 33
+        },
+        "mixKey": null,
+        "waiting": null
+      },
+      "tzOffset": 180
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "study:next",
+      "input": {
+        "filter": {
+          "topicId": 1
+        },
+        "workspaceId": 1
+      },
+      "note": "three hours behind UTC: only the first topic",
+      "ok": true,
+      "output": {
+        "card": {
+          "back": [
+            {
+              "hit": false,
+              "text": "Water moving through a membrane toward the higher solute concentration."
+            }
+          ],
+          "front": [
+            {
+              "hit": false,
+              "text": "Define osmosis. (1)"
+            }
+          ],
+          "images": {},
+          "isNew": false,
+          "itemId": 1,
+          "pdfSource": null,
+          "previews": {
+            "1": "10 min",
+            "2": "15 min",
+            "3": "2 d",
+            "4": "5 d"
+          },
+          "sourcePage": 1,
+          "sourceTitle": "Biology notes",
+          "subtype": "qa",
+          "topic": "Biology"
+        },
+        "counts": {
+          "learning": 3,
+          "newAvailable": 15,
+          "newStudiedToday": 1,
+          "newWaiting": 0,
+          "review": 6,
+          "reviewedToday": 4,
+          "toStudy": 24
+        },
+        "mixKey": null,
+        "waiting": null
+      },
+      "tzOffset": 180
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "study:next",
+      "input": {
+        "filter": {
+          "materialId": 2
+        },
+        "workspaceId": 1
+      },
+      "note": "three hours behind UTC: only the second material",
+      "ok": true,
+      "output": {
+        "card": {
+          "back": [
+            {
+              "hit": false,
+              "text": "New."
+            }
+          ],
+          "front": [
+            {
+              "hit": false,
+              "text": "Fresh card 3"
+            }
+          ],
+          "images": {},
+          "isNew": true,
+          "itemId": 45,
+          "pdfSource": null,
+          "previews": {
+            "1": "1 min",
+            "2": "6 min",
+            "3": "10 min",
+            "4": "6 d"
+          },
+          "sourcePage": 1,
+          "sourceTitle": "Physics notes",
+          "subtype": "qa",
+          "topic": "Physics"
+        },
+        "counts": {
+          "learning": 0,
+          "newAvailable": 14,
+          "newStudiedToday": 1,
+          "newWaiting": 0,
+          "review": 0,
+          "reviewedToday": 4,
+          "toStudy": 14
+        },
+        "mixKey": null,
+        "waiting": null
+      },
+      "tzOffset": 180
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "study:next",
+      "input": {
+        "mix": {
+          "afterKey": null,
+          "by": "topic"
+        },
+        "workspaceId": 1
+      },
+      "note": "three hours behind UTC: mixed by topic, first",
+      "ok": true,
+      "output": {
+        "card": {
+          "back": [
+            {
+              "hit": false,
+              "text": "Water moving through a membrane toward the higher solute concentration."
+            }
+          ],
+          "front": [
+            {
+              "hit": false,
+              "text": "Define osmosis. (1)"
+            }
+          ],
+          "images": {},
+          "isNew": false,
+          "itemId": 1,
+          "pdfSource": null,
+          "previews": {
+            "1": "10 min",
+            "2": "15 min",
+            "3": "2 d",
+            "4": "5 d"
+          },
+          "sourcePage": 1,
+          "sourceTitle": "Biology notes",
+          "subtype": "qa",
+          "topic": "Biology"
+        },
+        "counts": {
+          "learning": 3,
+          "newAvailable": 19,
+          "newStudiedToday": 1,
+          "newWaiting": 10,
+          "review": 6,
+          "reviewedToday": 4,
+          "toStudy": 28
+        },
+        "mixKey": "t:1",
+        "waiting": null
+      },
+      "tzOffset": 180
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "study:next",
+      "input": {
+        "mix": {
+          "afterKey": "1",
+          "by": "topic"
+        },
+        "workspaceId": 1
+      },
+      "note": "three hours behind UTC: mixed by topic, after topic 1",
+      "ok": true,
+      "output": {
+        "card": {
+          "back": [
+            {
+              "hit": false,
+              "text": "Water moving through a membrane toward the higher solute concentration."
+            }
+          ],
+          "front": [
+            {
+              "hit": false,
+              "text": "Define osmosis. (1)"
+            }
+          ],
+          "images": {},
+          "isNew": false,
+          "itemId": 1,
+          "pdfSource": null,
+          "previews": {
+            "1": "10 min",
+            "2": "15 min",
+            "3": "2 d",
+            "4": "5 d"
+          },
+          "sourcePage": 1,
+          "sourceTitle": "Biology notes",
+          "subtype": "qa",
+          "topic": "Biology"
+        },
+        "counts": {
+          "learning": 3,
+          "newAvailable": 19,
+          "newStudiedToday": 1,
+          "newWaiting": 10,
+          "review": 6,
+          "reviewedToday": 4,
+          "toStudy": 28
+        },
+        "mixKey": "t:1",
+        "waiting": null
+      },
+      "tzOffset": 180
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "study:next",
+      "input": {
+        "mix": {
+          "afterKey": null,
+          "by": "material"
+        },
+        "workspaceId": 1
+      },
+      "note": "three hours behind UTC: mixed by material",
+      "ok": true,
+      "output": {
+        "card": {
+          "back": [
+            {
+              "hit": false,
+              "text": "Water moving through a membrane toward the higher solute concentration."
+            }
+          ],
+          "front": [
+            {
+              "hit": false,
+              "text": "Define osmosis. (1)"
+            }
+          ],
+          "images": {},
+          "isNew": false,
+          "itemId": 1,
+          "pdfSource": null,
+          "previews": {
+            "1": "10 min",
+            "2": "15 min",
+            "3": "2 d",
+            "4": "5 d"
+          },
+          "sourcePage": 1,
+          "sourceTitle": "Biology notes",
+          "subtype": "qa",
+          "topic": "Biology"
+        },
+        "counts": {
+          "learning": 3,
+          "newAvailable": 19,
+          "newStudiedToday": 1,
+          "newWaiting": 10,
+          "review": 6,
+          "reviewedToday": 4,
+          "toStudy": 28
+        },
+        "mixKey": "m:1",
+        "waiting": null
+      },
+      "tzOffset": 180
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "study:next",
+      "input": {
+        "itemId": 2,
+        "workspaceId": 1
+      },
+      "note": "three hours behind UTC: a given card",
+      "ok": true,
+      "output": {
+        "card": {
+          "back": [
+            {
+              "hit": false,
+              "text": "The reaction is spontaneous."
+            }
+          ],
+          "front": [
+            {
+              "hit": false,
+              "text": "What does $\\Delta G < 0$ mean? (2)"
+            }
+          ],
+          "images": {},
+          "isNew": false,
+          "itemId": 2,
+          "pdfSource": null,
+          "previews": {
+            "1": "10 min",
+            "2": "15 min",
+            "3": "4 d",
+            "4": "5 d"
+          },
+          "sourcePage": 1,
+          "sourceTitle": "Biology notes",
+          "subtype": "qa",
+          "topic": "Biology"
+        },
+        "counts": {
+          "learning": 3,
+          "newAvailable": 19,
+          "newStudiedToday": 1,
+          "newWaiting": 10,
+          "review": 6,
+          "reviewedToday": 4,
+          "toStudy": 28
+        },
+        "mixKey": null,
+        "waiting": null
+      },
+      "tzOffset": 180
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "study:today",
+      "input": {
+        "workspaceId": 1
+      },
+      "note": "eight hours ahead of UTC: counts and facets",
+      "ok": true,
+      "output": {
+        "counts": {
+          "learning": 3,
+          "newAvailable": 19,
+          "newStudiedToday": 1,
+          "newWaiting": 10,
+          "review": 4,
+          "reviewedToday": 4,
+          "toStudy": 26
+        },
+        "defaults": {
+          "dailyGoal": 40,
+          "desiredRetention": 0.9,
+          "enableFuzz": true,
+          "learningSteps": "1m 10m",
+          "maximumInterval": 36500,
+          "newPerDay": 20,
+          "relearningSteps": "10m"
+        },
+        "facets": {
+          "cards": 66,
+          "materials": [
+            {
+              "count": 33,
+              "key": 1,
+              "label": "Biology notes"
+            },
+            {
+              "count": 33,
+              "key": 2,
+              "label": "Physics notes"
+            }
+          ],
+          "questions": 4,
+          "subtypes": [
+            {
+              "count": 66,
+              "key": "qa",
+              "label": "qa"
+            }
+          ],
+          "topics": [
+            {
+              "count": 33,
+              "key": 1,
+              "label": "Biology"
+            },
+            {
+              "count": 33,
+              "key": 2,
+              "label": "Physics"
+            }
+          ]
+        },
+        "settings": {
+          "dailyGoal": 40,
+          "desiredRetention": 0.9,
+          "enableFuzz": true,
+          "learningSteps": "1m 10m",
+          "maximumInterval": 36500,
+          "newPerDay": 20,
+          "relearningSteps": "10m"
+        }
+      },
+      "tzOffset": -480
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "study:next",
+      "input": {
+        "workspaceId": 1
+      },
+      "note": "eight hours ahead of UTC: the next card",
+      "ok": true,
+      "output": {
+        "card": {
+          "back": [
+            {
+              "hit": false,
+              "text": "Water moving through a membrane toward the higher solute concentration."
+            }
+          ],
+          "front": [
+            {
+              "hit": false,
+              "text": "Define osmosis. (1)"
+            }
+          ],
+          "images": {},
+          "isNew": false,
+          "itemId": 1,
+          "pdfSource": null,
+          "previews": {
+            "1": "10 min",
+            "2": "15 min",
+            "3": "2 d",
+            "4": "5 d"
+          },
+          "sourcePage": 1,
+          "sourceTitle": "Biology notes",
+          "subtype": "qa",
+          "topic": "Biology"
+        },
+        "counts": {
+          "learning": 3,
+          "newAvailable": 19,
+          "newStudiedToday": 1,
+          "newWaiting": 10,
+          "review": 4,
+          "reviewedToday": 4,
+          "toStudy": 26
+        },
+        "mixKey": null,
+        "waiting": null
+      },
+      "tzOffset": -480
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "study:next",
+      "input": {
+        "early": true,
+        "workspaceId": 1
+      },
+      "note": "eight hours ahead of UTC: studying early",
+      "ok": true,
+      "output": {
+        "card": {
+          "back": [
+            {
+              "hit": false,
+              "text": "Water moving through a membrane toward the higher solute concentration."
+            }
+          ],
+          "front": [
+            {
+              "hit": false,
+              "text": "Define osmosis. (1)"
+            }
+          ],
+          "images": {},
+          "isNew": false,
+          "itemId": 1,
+          "pdfSource": null,
+          "previews": {
+            "1": "10 min",
+            "2": "15 min",
+            "3": "2 d",
+            "4": "5 d"
+          },
+          "sourcePage": 1,
+          "sourceTitle": "Biology notes",
+          "subtype": "qa",
+          "topic": "Biology"
+        },
+        "counts": {
+          "learning": 3,
+          "newAvailable": 19,
+          "newStudiedToday": 1,
+          "newWaiting": 10,
+          "review": 4,
+          "reviewedToday": 4,
+          "toStudy": 26
+        },
+        "mixKey": null,
+        "waiting": null
+      },
+      "tzOffset": -480
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "study:next",
+      "input": {
+        "extraNew": 5,
+        "workspaceId": 1
+      },
+      "note": "eight hours ahead of UTC: five more new cards",
+      "ok": true,
+      "output": {
+        "card": {
+          "back": [
+            {
+              "hit": false,
+              "text": "Water moving through a membrane toward the higher solute concentration."
+            }
+          ],
+          "front": [
+            {
+              "hit": false,
+              "text": "Define osmosis. (1)"
+            }
+          ],
+          "images": {},
+          "isNew": false,
+          "itemId": 1,
+          "pdfSource": null,
+          "previews": {
+            "1": "10 min",
+            "2": "15 min",
+            "3": "2 d",
+            "4": "5 d"
+          },
+          "sourcePage": 1,
+          "sourceTitle": "Biology notes",
+          "subtype": "qa",
+          "topic": "Biology"
+        },
+        "counts": {
+          "learning": 3,
+          "newAvailable": 24,
+          "newStudiedToday": 1,
+          "newWaiting": 5,
+          "review": 4,
+          "reviewedToday": 4,
+          "toStudy": 31
+        },
+        "mixKey": null,
+        "waiting": null
+      },
+      "tzOffset": -480
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "study:next",
+      "input": {
+        "filter": {
+          "topicId": 1
+        },
+        "workspaceId": 1
+      },
+      "note": "eight hours ahead of UTC: only the first topic",
+      "ok": true,
+      "output": {
+        "card": {
+          "back": [
+            {
+              "hit": false,
+              "text": "Water moving through a membrane toward the higher solute concentration."
+            }
+          ],
+          "front": [
+            {
+              "hit": false,
+              "text": "Define osmosis. (1)"
+            }
+          ],
+          "images": {},
+          "isNew": false,
+          "itemId": 1,
+          "pdfSource": null,
+          "previews": {
+            "1": "10 min",
+            "2": "15 min",
+            "3": "2 d",
+            "4": "5 d"
+          },
+          "sourcePage": 1,
+          "sourceTitle": "Biology notes",
+          "subtype": "qa",
+          "topic": "Biology"
+        },
+        "counts": {
+          "learning": 3,
+          "newAvailable": 15,
+          "newStudiedToday": 1,
+          "newWaiting": 0,
+          "review": 4,
+          "reviewedToday": 4,
+          "toStudy": 22
+        },
+        "mixKey": null,
+        "waiting": null
+      },
+      "tzOffset": -480
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "study:next",
+      "input": {
+        "filter": {
+          "materialId": 2
+        },
+        "workspaceId": 1
+      },
+      "note": "eight hours ahead of UTC: only the second material",
+      "ok": true,
+      "output": {
+        "card": {
+          "back": [
+            {
+              "hit": false,
+              "text": "New."
+            }
+          ],
+          "front": [
+            {
+              "hit": false,
+              "text": "Fresh card 3"
+            }
+          ],
+          "images": {},
+          "isNew": true,
+          "itemId": 45,
+          "pdfSource": null,
+          "previews": {
+            "1": "1 min",
+            "2": "6 min",
+            "3": "10 min",
+            "4": "6 d"
+          },
+          "sourcePage": 1,
+          "sourceTitle": "Physics notes",
+          "subtype": "qa",
+          "topic": "Physics"
+        },
+        "counts": {
+          "learning": 0,
+          "newAvailable": 14,
+          "newStudiedToday": 1,
+          "newWaiting": 0,
+          "review": 0,
+          "reviewedToday": 4,
+          "toStudy": 14
+        },
+        "mixKey": null,
+        "waiting": null
+      },
+      "tzOffset": -480
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "study:next",
+      "input": {
+        "mix": {
+          "afterKey": null,
+          "by": "topic"
+        },
+        "workspaceId": 1
+      },
+      "note": "eight hours ahead of UTC: mixed by topic, first",
+      "ok": true,
+      "output": {
+        "card": {
+          "back": [
+            {
+              "hit": false,
+              "text": "Water moving through a membrane toward the higher solute concentration."
+            }
+          ],
+          "front": [
+            {
+              "hit": false,
+              "text": "Define osmosis. (1)"
+            }
+          ],
+          "images": {},
+          "isNew": false,
+          "itemId": 1,
+          "pdfSource": null,
+          "previews": {
+            "1": "10 min",
+            "2": "15 min",
+            "3": "2 d",
+            "4": "5 d"
+          },
+          "sourcePage": 1,
+          "sourceTitle": "Biology notes",
+          "subtype": "qa",
+          "topic": "Biology"
+        },
+        "counts": {
+          "learning": 3,
+          "newAvailable": 19,
+          "newStudiedToday": 1,
+          "newWaiting": 10,
+          "review": 4,
+          "reviewedToday": 4,
+          "toStudy": 26
+        },
+        "mixKey": "t:1",
+        "waiting": null
+      },
+      "tzOffset": -480
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "study:next",
+      "input": {
+        "mix": {
+          "afterKey": "1",
+          "by": "topic"
+        },
+        "workspaceId": 1
+      },
+      "note": "eight hours ahead of UTC: mixed by topic, after topic 1",
+      "ok": true,
+      "output": {
+        "card": {
+          "back": [
+            {
+              "hit": false,
+              "text": "Water moving through a membrane toward the higher solute concentration."
+            }
+          ],
+          "front": [
+            {
+              "hit": false,
+              "text": "Define osmosis. (1)"
+            }
+          ],
+          "images": {},
+          "isNew": false,
+          "itemId": 1,
+          "pdfSource": null,
+          "previews": {
+            "1": "10 min",
+            "2": "15 min",
+            "3": "2 d",
+            "4": "5 d"
+          },
+          "sourcePage": 1,
+          "sourceTitle": "Biology notes",
+          "subtype": "qa",
+          "topic": "Biology"
+        },
+        "counts": {
+          "learning": 3,
+          "newAvailable": 19,
+          "newStudiedToday": 1,
+          "newWaiting": 10,
+          "review": 4,
+          "reviewedToday": 4,
+          "toStudy": 26
+        },
+        "mixKey": "t:1",
+        "waiting": null
+      },
+      "tzOffset": -480
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "study:next",
+      "input": {
+        "mix": {
+          "afterKey": null,
+          "by": "material"
+        },
+        "workspaceId": 1
+      },
+      "note": "eight hours ahead of UTC: mixed by material",
+      "ok": true,
+      "output": {
+        "card": {
+          "back": [
+            {
+              "hit": false,
+              "text": "Water moving through a membrane toward the higher solute concentration."
+            }
+          ],
+          "front": [
+            {
+              "hit": false,
+              "text": "Define osmosis. (1)"
+            }
+          ],
+          "images": {},
+          "isNew": false,
+          "itemId": 1,
+          "pdfSource": null,
+          "previews": {
+            "1": "10 min",
+            "2": "15 min",
+            "3": "2 d",
+            "4": "5 d"
+          },
+          "sourcePage": 1,
+          "sourceTitle": "Biology notes",
+          "subtype": "qa",
+          "topic": "Biology"
+        },
+        "counts": {
+          "learning": 3,
+          "newAvailable": 19,
+          "newStudiedToday": 1,
+          "newWaiting": 10,
+          "review": 4,
+          "reviewedToday": 4,
+          "toStudy": 26
+        },
+        "mixKey": "m:1",
+        "waiting": null
+      },
+      "tzOffset": -480
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "study:next",
+      "input": {
+        "itemId": 2,
+        "workspaceId": 1
+      },
+      "note": "eight hours ahead of UTC: a given card",
+      "ok": true,
+      "output": {
+        "card": {
+          "back": [
+            {
+              "hit": false,
+              "text": "The reaction is spontaneous."
+            }
+          ],
+          "front": [
+            {
+              "hit": false,
+              "text": "What does $\\Delta G < 0$ mean? (2)"
+            }
+          ],
+          "images": {},
+          "isNew": false,
+          "itemId": 2,
+          "pdfSource": null,
+          "previews": {
+            "1": "10 min",
+            "2": "15 min",
+            "3": "4 d",
+            "4": "5 d"
+          },
+          "sourcePage": 1,
+          "sourceTitle": "Biology notes",
+          "subtype": "qa",
+          "topic": "Biology"
+        },
+        "counts": {
+          "learning": 3,
+          "newAvailable": 19,
+          "newStudiedToday": 1,
+          "newWaiting": 10,
+          "review": 4,
+          "reviewedToday": 4,
+          "toStudy": 26
+        },
+        "mixKey": null,
+        "waiting": null
+      },
+      "tzOffset": -480
+    },
+    {
+      "at": "2026-03-11T15:00:00.000Z",
+      "channel": "study:today",
+      "input": {
+        "workspaceId": 1
+      },
+      "note": "a day later: counts and facets",
+      "ok": true,
+      "output": {
+        "counts": {
+          "learning": 4,
+          "newAvailable": 20,
+          "newStudiedToday": 0,
+          "newWaiting": 9,
+          "review": 7,
+          "reviewedToday": 0,
+          "toStudy": 31
+        },
+        "defaults": {
+          "dailyGoal": 40,
+          "desiredRetention": 0.9,
+          "enableFuzz": true,
+          "learningSteps": "1m 10m",
+          "maximumInterval": 36500,
+          "newPerDay": 20,
+          "relearningSteps": "10m"
+        },
+        "facets": {
+          "cards": 66,
+          "materials": [
+            {
+              "count": 33,
+              "key": 1,
+              "label": "Biology notes"
+            },
+            {
+              "count": 33,
+              "key": 2,
+              "label": "Physics notes"
+            }
+          ],
+          "questions": 4,
+          "subtypes": [
+            {
+              "count": 66,
+              "key": "qa",
+              "label": "qa"
+            }
+          ],
+          "topics": [
+            {
+              "count": 33,
+              "key": 1,
+              "label": "Biology"
+            },
+            {
+              "count": 33,
+              "key": 2,
+              "label": "Physics"
+            }
+          ]
+        },
+        "settings": {
+          "dailyGoal": 40,
+          "desiredRetention": 0.9,
+          "enableFuzz": true,
+          "learningSteps": "1m 10m",
+          "maximumInterval": 36500,
+          "newPerDay": 20,
+          "relearningSteps": "10m"
+        }
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-11T15:00:00.000Z",
+      "channel": "study:next",
+      "input": {
+        "workspaceId": 1
+      },
+      "note": "a day later: the next card",
+      "ok": true,
+      "output": {
+        "card": {
+          "back": [
+            {
+              "hit": false,
+              "text": "Water moving through a membrane toward the higher solute concentration."
+            }
+          ],
+          "front": [
+            {
+              "hit": false,
+              "text": "Define osmosis. (1)"
+            }
+          ],
+          "images": {},
+          "isNew": false,
+          "itemId": 1,
+          "pdfSource": null,
+          "previews": {
+            "1": "10 min",
+            "2": "15 min",
+            "3": "3 d",
+            "4": "4 d"
+          },
+          "sourcePage": 1,
+          "sourceTitle": "Biology notes",
+          "subtype": "qa",
+          "topic": "Biology"
+        },
+        "counts": {
+          "learning": 4,
+          "newAvailable": 20,
+          "newStudiedToday": 0,
+          "newWaiting": 9,
+          "review": 7,
+          "reviewedToday": 0,
+          "toStudy": 31
+        },
+        "mixKey": null,
+        "waiting": null
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-11T15:00:00.000Z",
+      "channel": "study:next",
+      "input": {
+        "early": true,
+        "workspaceId": 1
+      },
+      "note": "a day later: studying early",
+      "ok": true,
+      "output": {
+        "card": {
+          "back": [
+            {
+              "hit": false,
+              "text": "Water moving through a membrane toward the higher solute concentration."
+            }
+          ],
+          "front": [
+            {
+              "hit": false,
+              "text": "Define osmosis. (1)"
+            }
+          ],
+          "images": {},
+          "isNew": false,
+          "itemId": 1,
+          "pdfSource": null,
+          "previews": {
+            "1": "10 min",
+            "2": "15 min",
+            "3": "3 d",
+            "4": "4 d"
+          },
+          "sourcePage": 1,
+          "sourceTitle": "Biology notes",
+          "subtype": "qa",
+          "topic": "Biology"
+        },
+        "counts": {
+          "learning": 4,
+          "newAvailable": 20,
+          "newStudiedToday": 0,
+          "newWaiting": 9,
+          "review": 7,
+          "reviewedToday": 0,
+          "toStudy": 31
+        },
+        "mixKey": null,
+        "waiting": null
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-11T15:00:00.000Z",
+      "channel": "study:next",
+      "input": {
+        "extraNew": 5,
+        "workspaceId": 1
+      },
+      "note": "a day later: five more new cards",
+      "ok": true,
+      "output": {
+        "card": {
+          "back": [
+            {
+              "hit": false,
+              "text": "Water moving through a membrane toward the higher solute concentration."
+            }
+          ],
+          "front": [
+            {
+              "hit": false,
+              "text": "Define osmosis. (1)"
+            }
+          ],
+          "images": {},
+          "isNew": false,
+          "itemId": 1,
+          "pdfSource": null,
+          "previews": {
+            "1": "10 min",
+            "2": "15 min",
+            "3": "3 d",
+            "4": "4 d"
+          },
+          "sourcePage": 1,
+          "sourceTitle": "Biology notes",
+          "subtype": "qa",
+          "topic": "Biology"
+        },
+        "counts": {
+          "learning": 4,
+          "newAvailable": 25,
+          "newStudiedToday": 0,
+          "newWaiting": 4,
+          "review": 7,
+          "reviewedToday": 0,
+          "toStudy": 36
+        },
+        "mixKey": null,
+        "waiting": null
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-11T15:00:00.000Z",
+      "channel": "study:next",
+      "input": {
+        "filter": {
+          "topicId": 1
+        },
+        "workspaceId": 1
+      },
+      "note": "a day later: only the first topic",
+      "ok": true,
+      "output": {
+        "card": {
+          "back": [
+            {
+              "hit": false,
+              "text": "Water moving through a membrane toward the higher solute concentration."
+            }
+          ],
+          "front": [
+            {
+              "hit": false,
+              "text": "Define osmosis. (1)"
+            }
+          ],
+          "images": {},
+          "isNew": false,
+          "itemId": 1,
+          "pdfSource": null,
+          "previews": {
+            "1": "10 min",
+            "2": "15 min",
+            "3": "3 d",
+            "4": "4 d"
+          },
+          "sourcePage": 1,
+          "sourceTitle": "Biology notes",
+          "subtype": "qa",
+          "topic": "Biology"
+        },
+        "counts": {
+          "learning": 3,
+          "newAvailable": 15,
+          "newStudiedToday": 0,
+          "newWaiting": 0,
+          "review": 6,
+          "reviewedToday": 0,
+          "toStudy": 24
+        },
+        "mixKey": null,
+        "waiting": null
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-11T15:00:00.000Z",
+      "channel": "study:next",
+      "input": {
+        "filter": {
+          "materialId": 2
+        },
+        "workspaceId": 1
+      },
+      "note": "a day later: only the second material",
+      "ok": true,
+      "output": {
+        "card": {
+          "back": [
+            {
+              "hit": false,
+              "text": "New."
+            }
+          ],
+          "front": [
+            {
+              "hit": false,
+              "text": "Fresh card 1"
+            }
+          ],
+          "images": {},
+          "isNew": false,
+          "itemId": 43,
+          "pdfSource": null,
+          "previews": {
+            "1": "1 min",
+            "2": "6 min",
+            "3": "6 d",
+            "4": "11 d"
+          },
+          "sourcePage": 1,
+          "sourceTitle": "Physics notes",
+          "subtype": "qa",
+          "topic": "Physics"
+        },
+        "counts": {
+          "learning": 1,
+          "newAvailable": 14,
+          "newStudiedToday": 0,
+          "newWaiting": 0,
+          "review": 1,
+          "reviewedToday": 0,
+          "toStudy": 16
+        },
+        "mixKey": null,
+        "waiting": null
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-11T15:00:00.000Z",
+      "channel": "study:next",
+      "input": {
+        "mix": {
+          "afterKey": null,
+          "by": "topic"
+        },
+        "workspaceId": 1
+      },
+      "note": "a day later: mixed by topic, first",
+      "ok": true,
+      "output": {
+        "card": {
+          "back": [
+            {
+              "hit": false,
+              "text": "Water moving through a membrane toward the higher solute concentration."
+            }
+          ],
+          "front": [
+            {
+              "hit": false,
+              "text": "Define osmosis. (1)"
+            }
+          ],
+          "images": {},
+          "isNew": false,
+          "itemId": 1,
+          "pdfSource": null,
+          "previews": {
+            "1": "10 min",
+            "2": "15 min",
+            "3": "3 d",
+            "4": "4 d"
+          },
+          "sourcePage": 1,
+          "sourceTitle": "Biology notes",
+          "subtype": "qa",
+          "topic": "Biology"
+        },
+        "counts": {
+          "learning": 4,
+          "newAvailable": 20,
+          "newStudiedToday": 0,
+          "newWaiting": 9,
+          "review": 7,
+          "reviewedToday": 0,
+          "toStudy": 31
+        },
+        "mixKey": "t:1",
+        "waiting": null
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-11T15:00:00.000Z",
+      "channel": "study:next",
+      "input": {
+        "mix": {
+          "afterKey": "1",
+          "by": "topic"
+        },
+        "workspaceId": 1
+      },
+      "note": "a day later: mixed by topic, after topic 1",
+      "ok": true,
+      "output": {
+        "card": {
+          "back": [
+            {
+              "hit": false,
+              "text": "Water moving through a membrane toward the higher solute concentration."
+            }
+          ],
+          "front": [
+            {
+              "hit": false,
+              "text": "Define osmosis. (1)"
+            }
+          ],
+          "images": {},
+          "isNew": false,
+          "itemId": 1,
+          "pdfSource": null,
+          "previews": {
+            "1": "10 min",
+            "2": "15 min",
+            "3": "3 d",
+            "4": "4 d"
+          },
+          "sourcePage": 1,
+          "sourceTitle": "Biology notes",
+          "subtype": "qa",
+          "topic": "Biology"
+        },
+        "counts": {
+          "learning": 4,
+          "newAvailable": 20,
+          "newStudiedToday": 0,
+          "newWaiting": 9,
+          "review": 7,
+          "reviewedToday": 0,
+          "toStudy": 31
+        },
+        "mixKey": "t:1",
+        "waiting": null
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-11T15:00:00.000Z",
+      "channel": "study:next",
+      "input": {
+        "mix": {
+          "afterKey": null,
+          "by": "material"
+        },
+        "workspaceId": 1
+      },
+      "note": "a day later: mixed by material",
+      "ok": true,
+      "output": {
+        "card": {
+          "back": [
+            {
+              "hit": false,
+              "text": "Water moving through a membrane toward the higher solute concentration."
+            }
+          ],
+          "front": [
+            {
+              "hit": false,
+              "text": "Define osmosis. (1)"
+            }
+          ],
+          "images": {},
+          "isNew": false,
+          "itemId": 1,
+          "pdfSource": null,
+          "previews": {
+            "1": "10 min",
+            "2": "15 min",
+            "3": "3 d",
+            "4": "4 d"
+          },
+          "sourcePage": 1,
+          "sourceTitle": "Biology notes",
+          "subtype": "qa",
+          "topic": "Biology"
+        },
+        "counts": {
+          "learning": 4,
+          "newAvailable": 20,
+          "newStudiedToday": 0,
+          "newWaiting": 9,
+          "review": 7,
+          "reviewedToday": 0,
+          "toStudy": 31
+        },
+        "mixKey": "m:1",
+        "waiting": null
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-11T15:00:00.000Z",
+      "channel": "study:next",
+      "input": {
+        "itemId": 2,
+        "workspaceId": 1
+      },
+      "note": "a day later: a given card",
+      "ok": true,
+      "output": {
+        "card": {
+          "back": [
+            {
+              "hit": false,
+              "text": "The reaction is spontaneous."
+            }
+          ],
+          "front": [
+            {
+              "hit": false,
+              "text": "What does $\\Delta G < 0$ mean? (2)"
+            }
+          ],
+          "images": {},
+          "isNew": false,
+          "itemId": 2,
+          "pdfSource": null,
+          "previews": {
+            "1": "10 min",
+            "2": "15 min",
+            "3": "4 d",
+            "4": "4 d"
+          },
+          "sourcePage": 1,
+          "sourceTitle": "Biology notes",
+          "subtype": "qa",
+          "topic": "Biology"
+        },
+        "counts": {
+          "learning": 4,
+          "newAvailable": 20,
+          "newStudiedToday": 0,
+          "newWaiting": 9,
+          "review": 7,
+          "reviewedToday": 0,
+          "toStudy": 31
+        },
+        "mixKey": null,
+        "waiting": null
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-17T15:00:00.000Z",
+      "channel": "study:today",
+      "input": {
+        "workspaceId": 1
+      },
+      "note": "a week later: counts and facets",
+      "ok": true,
+      "output": {
+        "counts": {
+          "learning": 4,
+          "newAvailable": 20,
+          "newStudiedToday": 0,
+          "newWaiting": 9,
+          "review": 10,
+          "reviewedToday": 0,
+          "toStudy": 34
+        },
+        "defaults": {
+          "dailyGoal": 40,
+          "desiredRetention": 0.9,
+          "enableFuzz": true,
+          "learningSteps": "1m 10m",
+          "maximumInterval": 36500,
+          "newPerDay": 20,
+          "relearningSteps": "10m"
+        },
+        "facets": {
+          "cards": 66,
+          "materials": [
+            {
+              "count": 33,
+              "key": 1,
+              "label": "Biology notes"
+            },
+            {
+              "count": 33,
+              "key": 2,
+              "label": "Physics notes"
+            }
+          ],
+          "questions": 4,
+          "subtypes": [
+            {
+              "count": 66,
+              "key": "qa",
+              "label": "qa"
+            }
+          ],
+          "topics": [
+            {
+              "count": 33,
+              "key": 1,
+              "label": "Biology"
+            },
+            {
+              "count": 33,
+              "key": 2,
+              "label": "Physics"
+            }
+          ]
+        },
+        "settings": {
+          "dailyGoal": 40,
+          "desiredRetention": 0.9,
+          "enableFuzz": true,
+          "learningSteps": "1m 10m",
+          "maximumInterval": 36500,
+          "newPerDay": 20,
+          "relearningSteps": "10m"
+        }
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-17T15:00:00.000Z",
+      "channel": "study:next",
+      "input": {
+        "workspaceId": 1
+      },
+      "note": "a week later: the next card",
+      "ok": true,
+      "output": {
+        "card": {
+          "back": [
+            {
+              "hit": false,
+              "text": "Water moving through a membrane toward the higher solute concentration."
+            }
+          ],
+          "front": [
+            {
+              "hit": false,
+              "text": "Define osmosis. (1)"
+            }
+          ],
+          "images": {},
+          "isNew": false,
+          "itemId": 1,
+          "pdfSource": null,
+          "previews": {
+            "1": "10 min",
+            "2": "15 min",
+            "3": "8 d",
+            "4": "14 d"
+          },
+          "sourcePage": 1,
+          "sourceTitle": "Biology notes",
+          "subtype": "qa",
+          "topic": "Biology"
+        },
+        "counts": {
+          "learning": 4,
+          "newAvailable": 20,
+          "newStudiedToday": 0,
+          "newWaiting": 9,
+          "review": 10,
+          "reviewedToday": 0,
+          "toStudy": 34
+        },
+        "mixKey": null,
+        "waiting": null
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-17T15:00:00.000Z",
+      "channel": "study:next",
+      "input": {
+        "early": true,
+        "workspaceId": 1
+      },
+      "note": "a week later: studying early",
+      "ok": true,
+      "output": {
+        "card": {
+          "back": [
+            {
+              "hit": false,
+              "text": "Water moving through a membrane toward the higher solute concentration."
+            }
+          ],
+          "front": [
+            {
+              "hit": false,
+              "text": "Define osmosis. (1)"
+            }
+          ],
+          "images": {},
+          "isNew": false,
+          "itemId": 1,
+          "pdfSource": null,
+          "previews": {
+            "1": "10 min",
+            "2": "15 min",
+            "3": "8 d",
+            "4": "14 d"
+          },
+          "sourcePage": 1,
+          "sourceTitle": "Biology notes",
+          "subtype": "qa",
+          "topic": "Biology"
+        },
+        "counts": {
+          "learning": 4,
+          "newAvailable": 20,
+          "newStudiedToday": 0,
+          "newWaiting": 9,
+          "review": 10,
+          "reviewedToday": 0,
+          "toStudy": 34
+        },
+        "mixKey": null,
+        "waiting": null
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-17T15:00:00.000Z",
+      "channel": "study:next",
+      "input": {
+        "extraNew": 5,
+        "workspaceId": 1
+      },
+      "note": "a week later: five more new cards",
+      "ok": true,
+      "output": {
+        "card": {
+          "back": [
+            {
+              "hit": false,
+              "text": "Water moving through a membrane toward the higher solute concentration."
+            }
+          ],
+          "front": [
+            {
+              "hit": false,
+              "text": "Define osmosis. (1)"
+            }
+          ],
+          "images": {},
+          "isNew": false,
+          "itemId": 1,
+          "pdfSource": null,
+          "previews": {
+            "1": "10 min",
+            "2": "15 min",
+            "3": "8 d",
+            "4": "14 d"
+          },
+          "sourcePage": 1,
+          "sourceTitle": "Biology notes",
+          "subtype": "qa",
+          "topic": "Biology"
+        },
+        "counts": {
+          "learning": 4,
+          "newAvailable": 25,
+          "newStudiedToday": 0,
+          "newWaiting": 4,
+          "review": 10,
+          "reviewedToday": 0,
+          "toStudy": 39
+        },
+        "mixKey": null,
+        "waiting": null
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-17T15:00:00.000Z",
+      "channel": "study:next",
+      "input": {
+        "filter": {
+          "topicId": 1
+        },
+        "workspaceId": 1
+      },
+      "note": "a week later: only the first topic",
+      "ok": true,
+      "output": {
+        "card": {
+          "back": [
+            {
+              "hit": false,
+              "text": "Water moving through a membrane toward the higher solute concentration."
+            }
+          ],
+          "front": [
+            {
+              "hit": false,
+              "text": "Define osmosis. (1)"
+            }
+          ],
+          "images": {},
+          "isNew": false,
+          "itemId": 1,
+          "pdfSource": null,
+          "previews": {
+            "1": "10 min",
+            "2": "15 min",
+            "3": "8 d",
+            "4": "14 d"
+          },
+          "sourcePage": 1,
+          "sourceTitle": "Biology notes",
+          "subtype": "qa",
+          "topic": "Biology"
+        },
+        "counts": {
+          "learning": 3,
+          "newAvailable": 15,
+          "newStudiedToday": 0,
+          "newWaiting": 0,
+          "review": 8,
+          "reviewedToday": 0,
+          "toStudy": 26
+        },
+        "mixKey": null,
+        "waiting": null
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-17T15:00:00.000Z",
+      "channel": "study:next",
+      "input": {
+        "filter": {
+          "materialId": 2
+        },
+        "workspaceId": 1
+      },
+      "note": "a week later: only the second material",
+      "ok": true,
+      "output": {
+        "card": {
+          "back": [
+            {
+              "hit": false,
+              "text": "New."
+            }
+          ],
+          "front": [
+            {
+              "hit": false,
+              "text": "Fresh card 1"
+            }
+          ],
+          "images": {},
+          "isNew": false,
+          "itemId": 43,
+          "pdfSource": null,
+          "previews": {
+            "1": "1 min",
+            "2": "6 min",
+            "3": "23 d",
+            "4": "1 mês"
+          },
+          "sourcePage": 1,
+          "sourceTitle": "Physics notes",
+          "subtype": "qa",
+          "topic": "Physics"
+        },
+        "counts": {
+          "learning": 1,
+          "newAvailable": 14,
+          "newStudiedToday": 0,
+          "newWaiting": 0,
+          "review": 2,
+          "reviewedToday": 0,
+          "toStudy": 17
+        },
+        "mixKey": null,
+        "waiting": null
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-17T15:00:00.000Z",
+      "channel": "study:next",
+      "input": {
+        "mix": {
+          "afterKey": null,
+          "by": "topic"
+        },
+        "workspaceId": 1
+      },
+      "note": "a week later: mixed by topic, first",
+      "ok": true,
+      "output": {
+        "card": {
+          "back": [
+            {
+              "hit": false,
+              "text": "Water moving through a membrane toward the higher solute concentration."
+            }
+          ],
+          "front": [
+            {
+              "hit": false,
+              "text": "Define osmosis. (1)"
+            }
+          ],
+          "images": {},
+          "isNew": false,
+          "itemId": 1,
+          "pdfSource": null,
+          "previews": {
+            "1": "10 min",
+            "2": "15 min",
+            "3": "8 d",
+            "4": "14 d"
+          },
+          "sourcePage": 1,
+          "sourceTitle": "Biology notes",
+          "subtype": "qa",
+          "topic": "Biology"
+        },
+        "counts": {
+          "learning": 4,
+          "newAvailable": 20,
+          "newStudiedToday": 0,
+          "newWaiting": 9,
+          "review": 10,
+          "reviewedToday": 0,
+          "toStudy": 34
+        },
+        "mixKey": "t:1",
+        "waiting": null
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-17T15:00:00.000Z",
+      "channel": "study:next",
+      "input": {
+        "mix": {
+          "afterKey": "1",
+          "by": "topic"
+        },
+        "workspaceId": 1
+      },
+      "note": "a week later: mixed by topic, after topic 1",
+      "ok": true,
+      "output": {
+        "card": {
+          "back": [
+            {
+              "hit": false,
+              "text": "Water moving through a membrane toward the higher solute concentration."
+            }
+          ],
+          "front": [
+            {
+              "hit": false,
+              "text": "Define osmosis. (1)"
+            }
+          ],
+          "images": {},
+          "isNew": false,
+          "itemId": 1,
+          "pdfSource": null,
+          "previews": {
+            "1": "10 min",
+            "2": "15 min",
+            "3": "8 d",
+            "4": "14 d"
+          },
+          "sourcePage": 1,
+          "sourceTitle": "Biology notes",
+          "subtype": "qa",
+          "topic": "Biology"
+        },
+        "counts": {
+          "learning": 4,
+          "newAvailable": 20,
+          "newStudiedToday": 0,
+          "newWaiting": 9,
+          "review": 10,
+          "reviewedToday": 0,
+          "toStudy": 34
+        },
+        "mixKey": "t:1",
+        "waiting": null
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-17T15:00:00.000Z",
+      "channel": "study:next",
+      "input": {
+        "mix": {
+          "afterKey": null,
+          "by": "material"
+        },
+        "workspaceId": 1
+      },
+      "note": "a week later: mixed by material",
+      "ok": true,
+      "output": {
+        "card": {
+          "back": [
+            {
+              "hit": false,
+              "text": "Water moving through a membrane toward the higher solute concentration."
+            }
+          ],
+          "front": [
+            {
+              "hit": false,
+              "text": "Define osmosis. (1)"
+            }
+          ],
+          "images": {},
+          "isNew": false,
+          "itemId": 1,
+          "pdfSource": null,
+          "previews": {
+            "1": "10 min",
+            "2": "15 min",
+            "3": "8 d",
+            "4": "14 d"
+          },
+          "sourcePage": 1,
+          "sourceTitle": "Biology notes",
+          "subtype": "qa",
+          "topic": "Biology"
+        },
+        "counts": {
+          "learning": 4,
+          "newAvailable": 20,
+          "newStudiedToday": 0,
+          "newWaiting": 9,
+          "review": 10,
+          "reviewedToday": 0,
+          "toStudy": 34
+        },
+        "mixKey": "m:1",
+        "waiting": null
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-17T15:00:00.000Z",
+      "channel": "study:next",
+      "input": {
+        "itemId": 2,
+        "workspaceId": 1
+      },
+      "note": "a week later: a given card",
+      "ok": true,
+      "output": {
+        "card": {
+          "back": [
+            {
+              "hit": false,
+              "text": "The reaction is spontaneous."
+            }
+          ],
+          "front": [
+            {
+              "hit": false,
+              "text": "What does $\\Delta G < 0$ mean? (2)"
+            }
+          ],
+          "images": {},
+          "isNew": false,
+          "itemId": 2,
+          "pdfSource": null,
+          "previews": {
+            "1": "10 min",
+            "2": "15 min",
+            "3": "10 d",
+            "4": "17 d"
+          },
+          "sourcePage": 1,
+          "sourceTitle": "Biology notes",
+          "subtype": "qa",
+          "topic": "Biology"
+        },
+        "counts": {
+          "learning": 4,
+          "newAvailable": 20,
+          "newStudiedToday": 0,
+          "newWaiting": 9,
+          "review": 10,
+          "reviewedToday": 0,
+          "toStudy": 34
+        },
+        "mixKey": null,
+        "waiting": null
+      },
+      "tzOffset": 0
+    }
+  ],
+  "limit": [
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "study:saveSettings",
+      "input": {
+        "newPerDay": 3,
+        "workspaceId": 1
+      },
+      "note": "a limit of three new cards a day",
+      "ok": true,
+      "output": {
+        "dailyGoal": 40,
+        "desiredRetention": 0.9,
+        "enableFuzz": true,
+        "learningSteps": "1m 10m",
+        "maximumInterval": 36500,
+        "newPerDay": 3,
+        "relearningSteps": "10m"
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "study:next",
+      "input": {
+        "workspaceId": 1
+      },
+      "note": "new card 1",
+      "ok": true,
+      "output": {
+        "card": {
+          "back": [
+            {
+              "hit": false,
+              "text": "Water moving through a membrane toward the higher solute concentration."
+            }
+          ],
+          "front": [
+            {
+              "hit": false,
+              "text": "Define osmosis. (1)"
+            }
+          ],
+          "images": {},
+          "isNew": false,
+          "itemId": 1,
+          "pdfSource": null,
+          "previews": {
+            "1": "10 min",
+            "2": "15 min",
+            "3": "2 d",
+            "4": "5 d"
+          },
+          "sourcePage": 1,
+          "sourceTitle": "Biology notes",
+          "subtype": "qa",
+          "topic": "Biology"
+        },
+        "counts": {
+          "learning": 3,
+          "newAvailable": 2,
+          "newStudiedToday": 1,
+          "newWaiting": 27,
+          "review": 6,
+          "reviewedToday": 4,
+          "toStudy": 11
+        },
+        "mixKey": null,
+        "waiting": null
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "study:rate",
+      "input": {
+        "itemId": 1,
+        "rating": 3,
+        "workspaceId": 1
+      },
+      "note": "rate it",
+      "ok": true,
+      "output": {},
+      "rows": {
+        "cardState": [
+          {
+            "due": "2026-03-12T15:00:00.000Z",
+            "fsrsJson": "{\"due\":\"2026-03-12T15:00:00.000Z\",\"stability\":2.44296623,\"difficulty\":7.81891268,\"scheduled_days\":2,\"reps\":6,\"lapses\":1,\"learning_steps\":0,\"state\":2,\"last_review\":\"2026-03-10T15:00:00.000Z\"}",
+            "itemId": 1,
+            "lapses": 1,
+            "reps": 6,
+            "state": 2,
+            "updatedAt": "2026-03-10T15:00:00.000Z"
+          }
+        ],
+        "reviewLog": [
+          {
+            "day": "2026-01-30",
+            "durationMs": 9110,
+            "id": 1,
+            "itemId": 1,
+            "previousStateJson": null,
+            "rating": 2,
+            "reviewedAt": "2026-01-30T10:00:00.000Z"
+          },
+          {
+            "day": "2026-01-30",
+            "durationMs": 3784,
+            "id": 4,
+            "itemId": 1,
+            "previousStateJson": "{\"fsrsJson\":\"{\\\"due\\\":\\\"2026-01-30T10:05:30.000Z\\\",\\\"stability\\\":1.2931,\\\"difficulty\\\":5.11217071,\\\"scheduled_days\\\":0,\\\"reps\\\":1,\\\"lapses\\\":0,\\\"learning_steps\\\":0,\\\"state\\\":1,\\\"last_review\\\":\\\"2026-01-30T10:00:00.000Z\\\"}\",\"due\":\"2026-01-30T10:05:30.000Z\",\"state\":1,\"reps\":1,\"lapses\":0}",
+            "rating": 4,
+            "reviewedAt": "2026-01-30T10:06:00.000Z"
+          },
+          {
+            "day": "2026-02-01",
+            "durationMs": 3094,
+            "id": 17,
+            "itemId": 1,
+            "previousStateJson": "{\"fsrsJson\":\"{\\\"due\\\":\\\"2026-02-01T10:06:00.000Z\\\",\\\"stability\\\":2.29815136,\\\"difficulty\\\":3.4641143,\\\"scheduled_days\\\":2,\\\"reps\\\":2,\\\"lapses\\\":0,\\\"learning_steps\\\":0,\\\"state\\\":2,\\\"last_review\\\":\\\"2026-01-30T10:06:00.000Z\\\"}\",\"due\":\"2026-02-01T10:06:00.000Z\",\"state\":2,\"reps\":2,\"lapses\":0}",
+            "rating": 3,
+            "reviewedAt": "2026-02-01T10:08:00.000Z"
+          },
+          {
+            "day": "2026-02-09",
+            "durationMs": 11615,
+            "id": 78,
+            "itemId": 1,
+            "previousStateJson": "{\"fsrsJson\":\"{\\\"due\\\":\\\"2026-02-09T10:08:00.000Z\\\",\\\"stability\\\":9.64137894,\\\"difficulty\\\":3.45587856,\\\"scheduled_days\\\":8,\\\"reps\\\":3,\\\"lapses\\\":0,\\\"learning_steps\\\":0,\\\"state\\\":2,\\\"last_review\\\":\\\"2026-02-01T10:08:00.000Z\\\"}\",\"due\":\"2026-02-09T10:08:00.000Z\",\"state\":2,\"reps\":3,\"lapses\":0}",
+            "rating": 3,
+            "reviewedAt": "2026-02-09T10:09:00.000Z"
+          },
+          {
+            "day": "2026-03-10",
+            "durationMs": null,
+            "id": 166,
+            "itemId": 1,
+            "previousStateJson": "{\"fsrsJson\":\"{\\\"due\\\":\\\"2026-03-18T10:09:00.000Z\\\",\\\"stability\\\":33.08515293,\\\"difficulty\\\":3.44765105,\\\"scheduled_days\\\":37,\\\"reps\\\":4,\\\"lapses\\\":0,\\\"learning_steps\\\":0,\\\"state\\\":2,\\\"last_review\\\":\\\"2026-02-09T10:09:00.000Z\\\"}\",\"due\":\"2026-03-18T10:09:00.000Z\",\"state\":2,\"reps\":4,\"lapses\":0}",
+            "rating": 1,
+            "reviewedAt": "2026-03-10T13:00:00.000Z"
+          },
+          {
+            "day": "2026-03-10",
+            "durationMs": null,
+            "id": 170,
+            "itemId": 1,
+            "previousStateJson": "{\"fsrsJson\":\"{\\\"due\\\":\\\"2026-03-10T13:10:00.000Z\\\",\\\"stability\\\":2.44296623,\\\"difficulty\\\":7.83151583,\\\"scheduled_days\\\":0,\\\"reps\\\":5,\\\"lapses\\\":1,\\\"learning_steps\\\":0,\\\"state\\\":3,\\\"last_review\\\":\\\"2026-03-10T13:00:00.000Z\\\"}\",\"due\":\"2026-03-10T13:10:00.000Z\",\"state\":3,\"reps\":5,\"lapses\":1}",
+            "rating": 3,
+            "reviewedAt": "2026-03-10T15:00:00.000Z"
+          }
+        ],
+        "reviewLogCount": 170
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:01:00.000Z",
+      "channel": "study:next",
+      "input": {
+        "workspaceId": 1
+      },
+      "note": "new card 2",
+      "ok": true,
+      "output": {
+        "card": {
+          "back": [
+            {
+              "hit": false,
+              "text": "The reaction is spontaneous."
+            }
+          ],
+          "front": [
+            {
+              "hit": false,
+              "text": "What does $\\Delta G < 0$ mean? (2)"
+            }
+          ],
+          "images": {},
+          "isNew": false,
+          "itemId": 2,
+          "pdfSource": null,
+          "previews": {
+            "1": "10 min",
+            "2": "15 min",
+            "3": "3 d",
+            "4": "4 d"
+          },
+          "sourcePage": 1,
+          "sourceTitle": "Biology notes",
+          "subtype": "qa",
+          "topic": "Biology"
+        },
+        "counts": {
+          "learning": 2,
+          "newAvailable": 2,
+          "newStudiedToday": 1,
+          "newWaiting": 27,
+          "review": 6,
+          "reviewedToday": 5,
+          "toStudy": 10
+        },
+        "mixKey": null,
+        "waiting": null
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:01:00.000Z",
+      "channel": "study:rate",
+      "input": {
+        "itemId": 2,
+        "rating": 3,
+        "workspaceId": 1
+      },
+      "note": "rate it",
+      "ok": true,
+      "output": {},
+      "rows": {
+        "cardState": [
+          {
+            "due": "2026-03-13T15:01:00.000Z",
+            "fsrsJson": "{\"due\":\"2026-03-13T15:01:00.000Z\",\"stability\":2.50226579,\"difficulty\":7.37781418,\"scheduled_days\":3,\"reps\":5,\"lapses\":1,\"learning_steps\":0,\"state\":2,\"last_review\":\"2026-03-10T15:01:00.000Z\"}",
+            "itemId": 2,
+            "lapses": 1,
+            "reps": 5,
+            "state": 2,
+            "updatedAt": "2026-03-10T15:01:00.000Z"
+          }
+        ],
+        "reviewLog": [
+          {
+            "day": "2026-01-30",
+            "durationMs": 6338,
+            "id": 2,
+            "itemId": 2,
+            "previousStateJson": null,
+            "rating": 3,
+            "reviewedAt": "2026-01-30T10:02:00.000Z"
+          },
+          {
+            "day": "2026-01-31",
+            "durationMs": 9813,
+            "id": 7,
+            "itemId": 2,
+            "previousStateJson": "{\"fsrsJson\":\"{\\\"due\\\":\\\"2026-01-30T10:12:00.000Z\\\",\\\"stability\\\":2.3065,\\\"difficulty\\\":2.11810397,\\\"scheduled_days\\\":0,\\\"reps\\\":1,\\\"lapses\\\":0,\\\"learning_steps\\\":1,\\\"state\\\":1,\\\"last_review\\\":\\\"2026-01-30T10:02:00.000Z\\\"}\",\"due\":\"2026-01-30T10:12:00.000Z\",\"state\":1,\"reps\":1,\"lapses\":0}",
+            "rating": 3,
+            "reviewedAt": "2026-01-31T10:02:00.000Z"
+          },
+          {
+            "day": "2026-02-07",
+            "durationMs": 10663,
+            "id": 61,
+            "itemId": 2,
+            "previousStateJson": "{\"fsrsJson\":\"{\\\"due\\\":\\\"2026-02-07T10:02:00.000Z\\\",\\\"stability\\\":7.31530068,\\\"difficulty\\\":2.11121424,\\\"scheduled_days\\\":7,\\\"reps\\\":2,\\\"lapses\\\":0,\\\"learning_steps\\\":0,\\\"state\\\":2,\\\"last_review\\\":\\\"2026-01-31T10:02:00.000Z\\\"}\",\"due\":\"2026-02-07T10:02:00.000Z\",\"state\":2,\"reps\":2,\"lapses\":0}",
+            "rating": 3,
+            "reviewedAt": "2026-02-07T10:07:00.000Z"
+          },
+          {
+            "day": "2026-03-10",
+            "durationMs": null,
+            "id": 167,
+            "itemId": 2,
+            "previousStateJson": "{\"fsrsJson\":\"{\\\"due\\\":\\\"2026-03-11T10:07:00.000Z\\\",\\\"stability\\\":31.67922703,\\\"difficulty\\\":2.1043314,\\\"scheduled_days\\\":32,\\\"reps\\\":3,\\\"lapses\\\":0,\\\"learning_steps\\\":0,\\\"state\\\":2,\\\"last_review\\\":\\\"2026-02-07T10:07:00.000Z\\\"}\",\"due\":\"2026-03-11T10:07:00.000Z\",\"state\":2,\"reps\":3,\"lapses\":0}",
+            "rating": 1,
+            "reviewedAt": "2026-03-10T13:01:00.000Z"
+          },
+          {
+            "day": "2026-03-10",
+            "durationMs": null,
+            "id": 171,
+            "itemId": 2,
+            "previousStateJson": "{\"fsrsJson\":\"{\\\"due\\\":\\\"2026-03-10T13:11:00.000Z\\\",\\\"stability\\\":2.50226579,\\\"difficulty\\\":7.38997579,\\\"scheduled_days\\\":0,\\\"reps\\\":4,\\\"lapses\\\":1,\\\"learning_steps\\\":0,\\\"state\\\":3,\\\"last_review\\\":\\\"2026-03-10T13:01:00.000Z\\\"}\",\"due\":\"2026-03-10T13:11:00.000Z\",\"state\":3,\"reps\":4,\"lapses\":1}",
+            "rating": 3,
+            "reviewedAt": "2026-03-10T15:01:00.000Z"
+          }
+        ],
+        "reviewLogCount": 171
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:02:00.000Z",
+      "channel": "study:next",
+      "input": {
+        "workspaceId": 1
+      },
+      "note": "new card 3",
+      "ok": true,
+      "output": {
+        "card": {
+          "back": [
+            {
+              "hit": false,
+              "text": "Energy is conserved: $\\Delta U = Q - W$."
+            }
+          ],
+          "front": [
+            {
+              "hit": false,
+              "text": "Name the first law of thermodynamics. (3)"
+            }
+          ],
+          "images": {},
+          "isNew": false,
+          "itemId": 3,
+          "pdfSource": null,
+          "previews": {
+            "1": "10 min",
+            "2": "15 min",
+            "3": "2 d",
+            "4": "3 d"
+          },
+          "sourcePage": 1,
+          "sourceTitle": "Biology notes",
+          "subtype": "qa",
+          "topic": "Biology"
+        },
+        "counts": {
+          "learning": 1,
+          "newAvailable": 2,
+          "newStudiedToday": 1,
+          "newWaiting": 27,
+          "review": 6,
+          "reviewedToday": 6,
+          "toStudy": 9
+        },
+        "mixKey": null,
+        "waiting": null
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:02:00.000Z",
+      "channel": "study:rate",
+      "input": {
+        "itemId": 3,
+        "rating": 3,
+        "workspaceId": 1
+      },
+      "note": "rate it",
+      "ok": true,
+      "output": {},
+      "rows": {
+        "cardState": [
+          {
+            "due": "2026-03-12T15:02:00.000Z",
+            "fsrsJson": "{\"due\":\"2026-03-12T15:02:00.000Z\",\"stability\":1.80608311,\"difficulty\":9.24224164,\"scheduled_days\":2,\"reps\":10,\"lapses\":2,\"learning_steps\":0,\"state\":2,\"last_review\":\"2026-03-10T15:02:00.000Z\"}",
+            "itemId": 3,
+            "lapses": 2,
+            "reps": 10,
+            "state": 2,
+            "updatedAt": "2026-03-10T15:02:00.000Z"
+          }
+        ],
+        "reviewLog": [
+          {
+            "day": "2026-01-30",
+            "durationMs": 8878,
+            "id": 3,
+            "itemId": 3,
+            "previousStateJson": null,
+            "rating": 2,
+            "reviewedAt": "2026-01-30T10:04:00.000Z"
+          },
+          {
+            "day": "2026-01-31",
+            "durationMs": 7517,
+            "id": 6,
+            "itemId": 3,
+            "previousStateJson": "{\"fsrsJson\":\"{\\\"due\\\":\\\"2026-01-30T10:09:30.000Z\\\",\\\"stability\\\":1.2931,\\\"difficulty\\\":5.11217071,\\\"scheduled_days\\\":0,\\\"reps\\\":1,\\\"lapses\\\":0,\\\"learning_steps\\\":0,\\\"state\\\":1,\\\"last_review\\\":\\\"2026-01-30T10:04:00.000Z\\\"}\",\"due\":\"2026-01-30T10:09:30.000Z\",\"state\":1,\"reps\":1,\"lapses\":0}",
+            "rating": 3,
+            "reviewedAt": "2026-01-31T10:00:00.000Z"
+          },
+          {
+            "day": "2026-02-01",
+            "durationMs": 10230,
+            "id": 12,
+            "itemId": 3,
+            "previousStateJson": "{\"fsrsJson\":\"{\\\"due\\\":\\\"2026-01-31T10:10:00.000Z\\\",\\\"stability\\\":4.54602939,\\\"difficulty\\\":5.10228691,\\\"scheduled_days\\\":0,\\\"reps\\\":2,\\\"lapses\\\":0,\\\"learning_steps\\\":1,\\\"state\\\":1,\\\"last_review\\\":\\\"2026-01-31T10:00:00.000Z\\\"}\",\"due\":\"2026-01-31T10:10:00.000Z\",\"state\":1,\"reps\":2,\"lapses\":0}",
+            "rating": 4,
+            "reviewedAt": "2026-02-01T10:00:00.000Z"
+          },
+          {
+            "day": "2026-02-14",
+            "durationMs": 4663,
+            "id": 110,
+            "itemId": 3,
+            "previousStateJson": "{\"fsrsJson\":\"{\\\"due\\\":\\\"2026-02-14T10:00:00.000Z\\\",\\\"stability\\\":10.60809966,\\\"difficulty\\\":3.4509278,\\\"scheduled_days\\\":13,\\\"reps\\\":3,\\\"lapses\\\":0,\\\"learning_steps\\\":0,\\\"state\\\":2,\\\"last_review\\\":\\\"2026-02-01T10:00:00.000Z\\\"}\",\"due\":\"2026-02-14T10:00:00.000Z\",\"state\":2,\"reps\":3,\"lapses\":0}",
+            "rating": 1,
+            "reviewedAt": "2026-02-14T10:02:00.000Z"
+          },
+          {
+            "day": "2026-02-14",
+            "durationMs": 9592,
+            "id": 116,
+            "itemId": 3,
+            "previousStateJson": "{\"fsrsJson\":\"{\\\"due\\\":\\\"2026-02-14T10:12:00.000Z\\\",\\\"stability\\\":1.50308517,\\\"difficulty\\\":7.83259287,\\\"scheduled_days\\\":0,\\\"reps\\\":4,\\\"lapses\\\":1,\\\"learning_steps\\\":0,\\\"state\\\":3,\\\"last_review\\\":\\\"2026-02-14T10:02:00.000Z\\\"}\",\"due\":\"2026-02-14T10:12:00.000Z\",\"state\":3,\"reps\":4,\"lapses\":1}",
+            "rating": 3,
+            "reviewedAt": "2026-02-14T10:12:00.000Z"
+          },
+          {
+            "day": "2026-02-16",
+            "durationMs": 7608,
+            "id": 128,
+            "itemId": 3,
+            "previousStateJson": "{\"fsrsJson\":\"{\\\"due\\\":\\\"2026-02-16T10:12:00.000Z\\\",\\\"stability\\\":1.53753575,\\\"difficulty\\\":7.81998865,\\\"scheduled_days\\\":2,\\\"reps\\\":5,\\\"lapses\\\":1,\\\"learning_steps\\\":0,\\\"state\\\":2,\\\"last_review\\\":\\\"2026-02-14T10:12:00.000Z\\\"}\",\"due\":\"2026-02-16T10:12:00.000Z\",\"state\":2,\"reps\":5,\"lapses\":1}",
+            "rating": 3,
+            "reviewedAt": "2026-02-16T10:11:00.000Z"
+          },
+          {
+            "day": "2026-02-20",
+            "durationMs": 6420,
+            "id": 138,
+            "itemId": 3,
+            "previousStateJson": "{\"fsrsJson\":\"{\\\"due\\\":\\\"2026-02-20T10:11:00.000Z\\\",\\\"stability\\\":4.47945134,\\\"difficulty\\\":7.80739703,\\\"scheduled_days\\\":4,\\\"reps\\\":6,\\\"lapses\\\":1,\\\"learning_steps\\\":0,\\\"state\\\":2,\\\"last_review\\\":\\\"2026-02-16T10:11:00.000Z\\\"}\",\"due\":\"2026-02-20T10:11:00.000Z\",\"state\":2,\"reps\":6,\"lapses\":1}",
+            "rating": 3,
+            "reviewedAt": "2026-02-20T10:02:00.000Z"
+          },
+          {
+            "day": "2026-03-01",
+            "durationMs": 10373,
+            "id": 154,
+            "itemId": 3,
+            "previousStateJson": "{\"fsrsJson\":\"{\\\"due\\\":\\\"2026-03-01T10:02:00.000Z\\\",\\\"stability\\\":10.00886067,\\\"difficulty\\\":7.794818,\\\"scheduled_days\\\":9,\\\"reps\\\":7,\\\"lapses\\\":1,\\\"learning_steps\\\":0,\\\"state\\\":2,\\\"last_review\\\":\\\"2026-02-20T10:02:00.000Z\\\"}\",\"due\":\"2026-03-01T10:02:00.000Z\",\"state\":2,\"reps\":7,\"lapses\":1}",
+            "rating": 3,
+            "reviewedAt": "2026-03-01T10:00:00.000Z"
+          },
+          {
+            "day": "2026-03-10",
+            "durationMs": null,
+            "id": 168,
+            "itemId": 3,
+            "previousStateJson": "{\"fsrsJson\":\"{\\\"due\\\":\\\"2026-03-21T10:00:00.000Z\\\",\\\"stability\\\":20.91298879,\\\"difficulty\\\":7.78225155,\\\"scheduled_days\\\":20,\\\"reps\\\":8,\\\"lapses\\\":1,\\\"learning_steps\\\":0,\\\"state\\\":2,\\\"last_review\\\":\\\"2026-03-01T10:00:00.000Z\\\"}\",\"due\":\"2026-03-21T10:00:00.000Z\",\"state\":2,\"reps\":8,\"lapses\":1}",
+            "rating": 1,
+            "reviewedAt": "2026-03-10T13:02:00.000Z"
+          },
+          {
+            "day": "2026-03-10",
+            "durationMs": null,
+            "id": 172,
+            "itemId": 3,
+            "previousStateJson": "{\"fsrsJson\":\"{\\\"due\\\":\\\"2026-03-10T13:12:00.000Z\\\",\\\"stability\\\":1.78574876,\\\"difficulty\\\":9.25626954,\\\"scheduled_days\\\":0,\\\"reps\\\":9,\\\"lapses\\\":2,\\\"learning_steps\\\":0,\\\"state\\\":3,\\\"last_review\\\":\\\"2026-03-10T13:02:00.000Z\\\"}\",\"due\":\"2026-03-10T13:12:00.000Z\",\"state\":3,\"reps\":9,\"lapses\":2}",
+            "rating": 3,
+            "reviewedAt": "2026-03-10T15:02:00.000Z"
+          }
+        ],
+        "reviewLogCount": 172
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:03:00.000Z",
+      "channel": "study:next",
+      "input": {
+        "workspaceId": 1
+      },
+      "note": "new card 4",
+      "ok": true,
+      "output": {
+        "card": {
+          "back": [
+            {
+              "hit": false,
+              "text": "The **mitochondrion**."
+            }
+          ],
+          "front": [
+            {
+              "hit": false,
+              "text": "What is the powerhouse of the cell? (4)"
+            }
+          ],
+          "images": {},
+          "isNew": false,
+          "itemId": 4,
+          "pdfSource": null,
+          "previews": {
+            "1": "10 min",
+            "2": "3 meses",
+            "3": "3 meses",
+            "4": "3 meses"
+          },
+          "sourcePage": 1,
+          "sourceTitle": "Biology notes",
+          "subtype": "qa",
+          "topic": "Biology"
+        },
+        "counts": {
+          "learning": 0,
+          "newAvailable": 2,
+          "newStudiedToday": 1,
+          "newWaiting": 27,
+          "review": 6,
+          "reviewedToday": 7,
+          "toStudy": 8
+        },
+        "mixKey": null,
+        "waiting": null
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:03:00.000Z",
+      "channel": "study:rate",
+      "input": {
+        "itemId": 4,
+        "rating": 3,
+        "workspaceId": 1
+      },
+      "note": "rate it",
+      "ok": true,
+      "output": {},
+      "rows": {
+        "cardState": [
+          {
+            "due": "2026-06-03T15:03:00.000Z",
+            "fsrsJson": "{\"due\":\"2026-06-03T15:03:00.000Z\",\"stability\":81.0005291,\"difficulty\":5.06285044,\"scheduled_days\":85,\"reps\":6,\"lapses\":0,\"learning_steps\":0,\"state\":2,\"last_review\":\"2026-03-10T15:03:00.000Z\"}",
+            "itemId": 4,
+            "lapses": 0,
+            "reps": 6,
+            "state": 2,
+            "updatedAt": "2026-03-10T15:03:00.000Z"
+          }
+        ],
+        "reviewLog": [
+          {
+            "day": "2026-01-30",
+            "durationMs": 11849,
+            "id": 5,
+            "itemId": 4,
+            "previousStateJson": null,
+            "rating": 2,
+            "reviewedAt": "2026-01-30T10:08:00.000Z"
+          },
+          {
+            "day": "2026-01-31",
+            "durationMs": 7056,
+            "id": 8,
+            "itemId": 4,
+            "previousStateJson": "{\"fsrsJson\":\"{\\\"due\\\":\\\"2026-01-30T10:13:30.000Z\\\",\\\"stability\\\":1.2931,\\\"difficulty\\\":5.11217071,\\\"scheduled_days\\\":0,\\\"reps\\\":1,\\\"lapses\\\":0,\\\"learning_steps\\\":0,\\\"state\\\":1,\\\"last_review\\\":\\\"2026-01-30T10:08:00.000Z\\\"}\",\"due\":\"2026-01-30T10:13:30.000Z\",\"state\":1,\"reps\":1,\"lapses\":0}",
+            "rating": 3,
+            "reviewedAt": "2026-01-31T10:03:00.000Z"
+          },
+          {
+            "day": "2026-02-01",
+            "durationMs": 10490,
+            "id": 13,
+            "itemId": 4,
+            "previousStateJson": "{\"fsrsJson\":\"{\\\"due\\\":\\\"2026-01-31T10:13:00.000Z\\\",\\\"stability\\\":4.54602939,\\\"difficulty\\\":5.10228691,\\\"scheduled_days\\\":0,\\\"reps\\\":2,\\\"lapses\\\":0,\\\"learning_steps\\\":1,\\\"state\\\":1,\\\"last_review\\\":\\\"2026-01-31T10:03:00.000Z\\\"}\",\"due\":\"2026-01-31T10:13:00.000Z\",\"state\":1,\"reps\":2,\"lapses\":0}",
+            "rating": 3,
+            "reviewedAt": "2026-02-01T10:02:00.000Z"
+          },
+          {
+            "day": "2026-02-10",
+            "durationMs": 9219,
+            "id": 84,
+            "itemId": 4,
+            "previousStateJson": "{\"fsrsJson\":\"{\\\"due\\\":\\\"2026-02-10T10:02:00.000Z\\\",\\\"stability\\\":7.78275867,\\\"difficulty\\\":5.09241299,\\\"scheduled_days\\\":9,\\\"reps\\\":3,\\\"lapses\\\":0,\\\"learning_steps\\\":0,\\\"state\\\":2,\\\"last_review\\\":\\\"2026-02-01T10:02:00.000Z\\\"}\",\"due\":\"2026-02-10T10:02:00.000Z\",\"state\":2,\"reps\":3,\"lapses\":0}",
+            "rating": 3,
+            "reviewedAt": "2026-02-10T10:04:00.000Z"
+          },
+          {
+            "day": "2026-03-07",
+            "durationMs": 10400,
+            "id": 161,
+            "itemId": 4,
+            "previousStateJson": "{\"fsrsJson\":\"{\\\"due\\\":\\\"2026-03-07T10:04:00.000Z\\\",\\\"stability\\\":27.27310609,\\\"difficulty\\\":5.08254895,\\\"scheduled_days\\\":25,\\\"reps\\\":4,\\\"lapses\\\":0,\\\"learning_steps\\\":0,\\\"state\\\":2,\\\"last_review\\\":\\\"2026-02-10T10:04:00.000Z\\\"}\",\"due\":\"2026-03-07T10:04:00.000Z\",\"state\":2,\"reps\":4,\"lapses\":0}",
+            "rating": 3,
+            "reviewedAt": "2026-03-07T10:00:00.000Z"
+          },
+          {
+            "day": "2026-03-10",
+            "durationMs": null,
+            "id": 173,
+            "itemId": 4,
+            "previousStateJson": "{\"fsrsJson\":\"{\\\"due\\\":\\\"2026-05-24T10:00:00.000Z\\\",\\\"stability\\\":74.34826437,\\\"difficulty\\\":5.07269477,\\\"scheduled_days\\\":78,\\\"reps\\\":5,\\\"lapses\\\":0,\\\"learning_steps\\\":0,\\\"state\\\":2,\\\"last_review\\\":\\\"2026-03-07T10:00:00.000Z\\\"}\",\"due\":\"2026-03-10T08:00:00.000Z\",\"state\":2,\"reps\":5,\"lapses\":0}",
+            "rating": 3,
+            "reviewedAt": "2026-03-10T15:03:00.000Z"
+          }
+        ],
+        "reviewLogCount": 173
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:10:00.000Z",
+      "channel": "study:today",
+      "input": {
+        "workspaceId": 1
+      },
+      "note": "the limit is reached: new cards wait",
+      "ok": true,
+      "output": {
+        "counts": {
+          "learning": 1,
+          "newAvailable": 2,
+          "newStudiedToday": 1,
+          "newWaiting": 27,
+          "review": 5,
+          "reviewedToday": 8,
+          "toStudy": 8
+        },
+        "defaults": {
+          "dailyGoal": 40,
+          "desiredRetention": 0.9,
+          "enableFuzz": true,
+          "learningSteps": "1m 10m",
+          "maximumInterval": 36500,
+          "newPerDay": 20,
+          "relearningSteps": "10m"
+        },
+        "facets": {
+          "cards": 66,
+          "materials": [
+            {
+              "count": 33,
+              "key": 1,
+              "label": "Biology notes"
+            },
+            {
+              "count": 33,
+              "key": 2,
+              "label": "Physics notes"
+            }
+          ],
+          "questions": 4,
+          "subtypes": [
+            {
+              "count": 66,
+              "key": "qa",
+              "label": "qa"
+            }
+          ],
+          "topics": [
+            {
+              "count": 33,
+              "key": 1,
+              "label": "Biology"
+            },
+            {
+              "count": 33,
+              "key": 2,
+              "label": "Physics"
+            }
+          ]
+        },
+        "settings": {
+          "dailyGoal": 40,
+          "desiredRetention": 0.9,
+          "enableFuzz": true,
+          "learningSteps": "1m 10m",
+          "maximumInterval": 36500,
+          "newPerDay": 3,
+          "relearningSteps": "10m"
+        }
+      },
+      "tzOffset": 0
+    }
+  ],
+  "workspace": "study"
+}

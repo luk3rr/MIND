@@ -13,6 +13,7 @@ import { contractFixtures, errorFixture } from "./parity/contract.js";
 import { fsrsVectors } from "./parity/fsrs.js";
 import { writeJson } from "./parity/json.js";
 import { buildSample } from "./parity/sample.js";
+import { buildStudy } from "./parity/study.js";
 
 /**
  * Writes the parity fixtures the multiplatform app tests against: FSRS vectors, contract payloads,
@@ -21,7 +22,7 @@ import { buildSample } from "./parity/sample.js";
  * files are frozen references and are never edited by hand.
  */
 export async function generateParityFixtures(outDir: string, root: string): Promise<void> {
-  for (const folder of ["fsrs", "contract", "migrations", "db", "catalog"]) {
+  for (const folder of ["fsrs", "contract", "migrations", "db", "catalog", "study"]) {
     rmSync(join(outDir, folder), { recursive: true, force: true });
   }
   mkdirSync(outDir, { recursive: true });
@@ -31,7 +32,20 @@ export async function generateParityFixtures(outDir: string, root: string): Prom
   const sample = await buildSample(outDir);
   writeJson(join(outDir, "db", "sample", "manifest.json"), sample.manifest);
 
-  for (const fixture of contractFixtures(sample)) {
+  const study = await buildStudy(outDir, join(outDir, "db", "sample"));
+  writeJson(join(outDir, "db", "study", "manifest.json"), study.manifest);
+  const files: Record<string, string> = {
+    rateUndo: "rate-undo.json",
+    queue: "queue.json",
+    settings: "settings.json",
+    time: "time.json",
+    stats: "stats.json",
+  };
+  for (const [key, file] of Object.entries(files)) {
+    writeJson(join(outDir, "study", file), study.scenarios[key]);
+  }
+
+  for (const fixture of contractFixtures(sample, study.scenarios)) {
     writeJson(join(outDir, "contract", `${fixture.channel.replace(":", "-")}.json`), fixture);
   }
   writeJson(join(outDir, "contract", "errors.json"), errorFixture());

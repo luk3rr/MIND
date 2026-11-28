@@ -1,0 +1,424 @@
+{
+  "study": [
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "study:today",
+      "input": {
+        "workspaceId": 1
+      },
+      "note": "defaults",
+      "ok": true,
+      "output": {
+        "counts": {
+          "learning": 3,
+          "newAvailable": 19,
+          "newStudiedToday": 1,
+          "newWaiting": 10,
+          "review": 6,
+          "reviewedToday": 4,
+          "toStudy": 28
+        },
+        "defaults": {
+          "dailyGoal": 40,
+          "desiredRetention": 0.9,
+          "enableFuzz": true,
+          "learningSteps": "1m 10m",
+          "maximumInterval": 36500,
+          "newPerDay": 20,
+          "relearningSteps": "10m"
+        },
+        "facets": {
+          "cards": 66,
+          "materials": [
+            {
+              "count": 33,
+              "key": 1,
+              "label": "Biology notes"
+            },
+            {
+              "count": 33,
+              "key": 2,
+              "label": "Physics notes"
+            }
+          ],
+          "questions": 4,
+          "subtypes": [
+            {
+              "count": 66,
+              "key": "qa",
+              "label": "qa"
+            }
+          ],
+          "topics": [
+            {
+              "count": 33,
+              "key": 1,
+              "label": "Biology"
+            },
+            {
+              "count": 33,
+              "key": 2,
+              "label": "Physics"
+            }
+          ]
+        },
+        "settings": {
+          "dailyGoal": 40,
+          "desiredRetention": 0.9,
+          "enableFuzz": true,
+          "learningSteps": "1m 10m",
+          "maximumInterval": 36500,
+          "newPerDay": 20,
+          "relearningSteps": "10m"
+        }
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "study:saveSettings",
+      "input": {
+        "dailyGoal": 30,
+        "desiredRetention": 0.85,
+        "enableFuzz": false,
+        "learningSteps": "2m 20m",
+        "maximumInterval": 365,
+        "newPerDay": 5,
+        "relearningSteps": "15m",
+        "workspaceId": 1
+      },
+      "note": "valid settings",
+      "ok": true,
+      "output": {
+        "dailyGoal": 30,
+        "desiredRetention": 0.85,
+        "enableFuzz": false,
+        "learningSteps": "2m 20m",
+        "maximumInterval": 365,
+        "newPerDay": 5,
+        "relearningSteps": "15m"
+      },
+      "rows": [
+        {
+          "key": "daily_goal",
+          "value": "30"
+        },
+        {
+          "key": "desired_retention",
+          "value": "0.85"
+        },
+        {
+          "key": "enable_fuzz",
+          "value": "false"
+        },
+        {
+          "key": "learning_steps",
+          "value": "2m 20m"
+        },
+        {
+          "key": "maximum_interval",
+          "value": "365"
+        },
+        {
+          "key": "new_per_day",
+          "value": "5"
+        },
+        {
+          "key": "relearning_steps",
+          "value": "15m"
+        }
+      ],
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "study:saveSettings",
+      "error": {
+        "code": "VALIDATION_ERROR",
+        "message": "Configurações de estudo inválidas."
+      },
+      "input": {
+        "newPerDay": 501,
+        "workspaceId": 1
+      },
+      "note": "above the limit of new cards",
+      "ok": false,
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "study:saveSettings",
+      "error": {
+        "code": "VALIDATION_ERROR",
+        "message": "Configurações de estudo inválidas."
+      },
+      "input": {
+        "dailyGoal": 0,
+        "workspaceId": 1
+      },
+      "note": "a goal below one",
+      "ok": false,
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "study:saveSettings",
+      "error": {
+        "code": "VALIDATION_ERROR",
+        "message": "Configurações de estudo inválidas."
+      },
+      "input": {
+        "desiredRetention": 1.2,
+        "workspaceId": 1
+      },
+      "note": "retention above one",
+      "ok": false,
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "study:saveSettings",
+      "error": {
+        "code": "VALIDATION_ERROR",
+        "message": "Configurações de estudo inválidas."
+      },
+      "input": {
+        "learningSteps": "1m 2m 3m 4m 5m 6m",
+        "workspaceId": 1
+      },
+      "note": "more steps than allowed",
+      "ok": false,
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "study:saveSettings",
+      "error": {
+        "code": "VALIDATION_ERROR",
+        "message": "Configurações de estudo inválidas."
+      },
+      "input": {
+        "learningSteps": "ten minutes",
+        "workspaceId": 1
+      },
+      "note": "steps that do not parse",
+      "ok": false,
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "study:saveSettings",
+      "error": {
+        "code": "VALIDATION_ERROR",
+        "message": "Dados inválidos."
+      },
+      "input": {
+        "unknown": 1,
+        "workspaceId": 1
+      },
+      "note": "an unknown field",
+      "ok": false,
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "study:today",
+      "input": {
+        "workspaceId": 1
+      },
+      "note": "unchanged by the refused ones",
+      "ok": true,
+      "output": {
+        "counts": {
+          "learning": 3,
+          "newAvailable": 4,
+          "newStudiedToday": 1,
+          "newWaiting": 25,
+          "review": 6,
+          "reviewedToday": 4,
+          "toStudy": 13
+        },
+        "defaults": {
+          "dailyGoal": 40,
+          "desiredRetention": 0.9,
+          "enableFuzz": true,
+          "learningSteps": "1m 10m",
+          "maximumInterval": 36500,
+          "newPerDay": 20,
+          "relearningSteps": "10m"
+        },
+        "facets": {
+          "cards": 66,
+          "materials": [
+            {
+              "count": 33,
+              "key": 1,
+              "label": "Biology notes"
+            },
+            {
+              "count": 33,
+              "key": 2,
+              "label": "Physics notes"
+            }
+          ],
+          "questions": 4,
+          "subtypes": [
+            {
+              "count": 66,
+              "key": "qa",
+              "label": "qa"
+            }
+          ],
+          "topics": [
+            {
+              "count": 33,
+              "key": 1,
+              "label": "Biology"
+            },
+            {
+              "count": 33,
+              "key": 2,
+              "label": "Physics"
+            }
+          ]
+        },
+        "settings": {
+          "dailyGoal": 30,
+          "desiredRetention": 0.85,
+          "enableFuzz": false,
+          "learningSteps": "2m 20m",
+          "maximumInterval": 365,
+          "newPerDay": 5,
+          "relearningSteps": "15m"
+        }
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "today:summary",
+      "input": {
+        "workspaceId": 1
+      },
+      "note": "library counts and the feedback not seen yet",
+      "ok": true,
+      "output": {
+        "cards": 66,
+        "materials": 2,
+        "pendingFeedback": 1,
+        "questions": 4
+      },
+      "tzOffset": 0
+    }
+  ],
+  "time": [
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "time:getSettings",
+      "input": {
+        "workspaceId": 1
+      },
+      "note": "defaults",
+      "ok": true,
+      "output": {
+        "autoEnabled": true,
+        "dailyGoalMin": 60,
+        "idleSeconds": 120
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "time:saveSettings",
+      "input": {
+        "autoEnabled": false,
+        "dailyGoalMin": 90,
+        "idleSeconds": 60,
+        "workspaceId": 1
+      },
+      "note": "valid settings",
+      "ok": true,
+      "output": {
+        "autoEnabled": false,
+        "dailyGoalMin": 90,
+        "idleSeconds": 60
+      },
+      "rows": [
+        {
+          "key": "time.autoEnabled",
+          "value": "0"
+        },
+        {
+          "key": "time.dailyGoalMin",
+          "value": "90"
+        },
+        {
+          "key": "time.idleSeconds",
+          "value": "60"
+        }
+      ],
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "time:saveSettings",
+      "error": {
+        "code": "VALIDATION_ERROR",
+        "message": "Configuração de tempo inválida."
+      },
+      "input": {
+        "dailyGoalMin": 601,
+        "workspaceId": 1
+      },
+      "note": "a goal above the limit",
+      "ok": false,
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "time:saveSettings",
+      "error": {
+        "code": "VALIDATION_ERROR",
+        "message": "Configuração de tempo inválida."
+      },
+      "input": {
+        "idleSeconds": 10,
+        "workspaceId": 1
+      },
+      "note": "idleness below the limit",
+      "ok": false,
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "time:saveSettings",
+      "error": {
+        "code": "VALIDATION_ERROR",
+        "message": "Configuração de tempo inválida."
+      },
+      "input": {
+        "idleSeconds": 601,
+        "workspaceId": 1
+      },
+      "note": "idleness above the limit",
+      "ok": false,
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "time:getSettings",
+      "input": {
+        "workspaceId": 1
+      },
+      "note": "unchanged by the refused ones",
+      "ok": true,
+      "output": {
+        "autoEnabled": false,
+        "dailyGoalMin": 90,
+        "idleSeconds": 60
+      },
+      "tzOffset": 0
+    }
+  ],
+  "workspace": "study"
+}

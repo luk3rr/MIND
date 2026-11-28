@@ -1,0 +1,1295 @@
+{
+  "channel": "stats:overview",
+  "contractVersion": 2,
+  "input": {
+    "invalid": [
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "missing-workspace",
+        "note": "workspaceId is needed",
+        "payload": {}
+      },
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "workspace-zero",
+        "note": "workspace ids start at 1",
+        "payload": {
+          "workspaceId": 0
+        }
+      },
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "workspace-as-text",
+        "note": "workspaceId is a number",
+        "payload": {
+          "workspaceId": "1"
+        }
+      },
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "extra-field",
+        "note": "unknown fields are rejected",
+        "payload": {
+          "extra": 1,
+          "workspaceId": 1
+        }
+      }
+    ],
+    "valid": [
+      {
+        "id": "scenario-1",
+        "payload": {
+          "workspaceId": 1
+        }
+      }
+    ]
+  },
+  "output": {
+    "invalid": [
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "missing-summary",
+        "note": "summary is needed",
+        "payload": {
+          "activity": [
+            {
+              "attempts": 4,
+              "day": "2026-02-09",
+              "reviews": 9,
+              "total": 13
+            },
+            {
+              "attempts": 1,
+              "day": "2026-02-10",
+              "reviews": 10,
+              "total": 11
+            },
+            {
+              "attempts": 2,
+              "day": "2026-02-11",
+              "reviews": 5,
+              "total": 7
+            },
+            {
+              "attempts": 1,
+              "day": "2026-02-12",
+              "reviews": 6,
+              "total": 7
+            },
+            {
+              "attempts": 2,
+              "day": "2026-02-13",
+              "reviews": 7,
+              "total": 9
+            },
+            {
+              "attempts": 2,
+              "day": "2026-02-14",
+              "reviews": 8,
+              "total": 10
+            },
+            {
+              "attempts": 1,
+              "day": "2026-02-15",
+              "reviews": 5,
+              "total": 6
+            },
+            {
+              "attempts": 3,
+              "day": "2026-02-16",
+              "reviews": 8,
+              "total": 11
+            },
+            {
+              "attempts": 3,
+              "day": "2026-02-17",
+              "reviews": 3,
+              "total": 6
+            },
+            {
+              "attempts": 3,
+              "day": "2026-02-18",
+              "reviews": 1,
+              "total": 4
+            },
+            {
+              "attempts": 2,
+              "day": "2026-02-19",
+              "reviews": 3,
+              "total": 5
+            },
+            {
+              "attempts": 1,
+              "day": "2026-02-20",
+              "reviews": 2,
+              "total": 3
+            },
+            {
+              "attempts": 1,
+              "day": "2026-02-21",
+              "reviews": 3,
+              "total": 4
+            },
+            {
+              "attempts": 0,
+              "day": "2026-02-22",
+              "reviews": 1,
+              "total": 1
+            },
+            {
+              "attempts": 1,
+              "day": "2026-02-23",
+              "reviews": 2,
+              "total": 3
+            },
+            {
+              "attempts": 2,
+              "day": "2026-02-24",
+              "reviews": 3,
+              "total": 5
+            },
+            {
+              "attempts": 1,
+              "day": "2026-02-25",
+              "reviews": 3,
+              "total": 4
+            },
+            {
+              "attempts": 1,
+              "day": "2026-02-26",
+              "reviews": 1,
+              "total": 2
+            },
+            {
+              "attempts": 1,
+              "day": "2026-02-27",
+              "reviews": 1,
+              "total": 2
+            },
+            {
+              "attempts": 1,
+              "day": "2026-02-28",
+              "reviews": 1,
+              "total": 2
+            },
+            {
+              "attempts": 3,
+              "day": "2026-03-01",
+              "reviews": 1,
+              "total": 4
+            },
+            {
+              "attempts": 3,
+              "day": "2026-03-02",
+              "reviews": 1,
+              "total": 4
+            },
+            {
+              "attempts": 2,
+              "day": "2026-03-03",
+              "reviews": 1,
+              "total": 3
+            },
+            {
+              "attempts": 3,
+              "day": "2026-03-04",
+              "reviews": 2,
+              "total": 5
+            },
+            {
+              "attempts": 3,
+              "day": "2026-03-05",
+              "reviews": 2,
+              "total": 5
+            },
+            {
+              "attempts": 2,
+              "day": "2026-03-06",
+              "reviews": 0,
+              "total": 2
+            },
+            {
+              "attempts": 3,
+              "day": "2026-03-07",
+              "reviews": 1,
+              "total": 4
+            },
+            {
+              "attempts": 3,
+              "day": "2026-03-08",
+              "reviews": 3,
+              "total": 6
+            },
+            {
+              "attempts": 0,
+              "day": "2026-03-09",
+              "reviews": 1,
+              "total": 1
+            },
+            {
+              "attempts": 3,
+              "day": "2026-03-10",
+              "reviews": 4,
+              "total": 7
+            }
+          ],
+          "retention": {
+            "days": [
+              {
+                "day": "2026-02-09",
+                "passes": 6,
+                "rate": 1,
+                "reviews": 6
+              },
+              {
+                "day": "2026-02-10",
+                "passes": 4,
+                "rate": 1,
+                "reviews": 4
+              },
+              {
+                "day": "2026-02-11",
+                "passes": 0,
+                "rate": null,
+                "reviews": 0
+              },
+              {
+                "day": "2026-02-12",
+                "passes": 3,
+                "rate": 1,
+                "reviews": 3
+              },
+              {
+                "day": "2026-02-13",
+                "passes": 6,
+                "rate": 1,
+                "reviews": 6
+              },
+              {
+                "day": "2026-02-14",
+                "passes": 3,
+                "rate": 0.6,
+                "reviews": 5
+              },
+              {
+                "day": "2026-02-15",
+                "passes": 3,
+                "rate": 1,
+                "reviews": 3
+              },
+              {
+                "day": "2026-02-16",
+                "passes": 4,
+                "rate": 1,
+                "reviews": 4
+              },
+              {
+                "day": "2026-02-17",
+                "passes": 3,
+                "rate": 1,
+                "reviews": 3
+              },
+              {
+                "day": "2026-02-18",
+                "passes": 1,
+                "rate": 1,
+                "reviews": 1
+              },
+              {
+                "day": "2026-02-19",
+                "passes": 3,
+                "rate": 1,
+                "reviews": 3
+              },
+              {
+                "day": "2026-02-20",
+                "passes": 2,
+                "rate": 1,
+                "reviews": 2
+              },
+              {
+                "day": "2026-02-21",
+                "passes": 2,
+                "rate": 0.6666666666666666,
+                "reviews": 3
+              },
+              {
+                "day": "2026-02-22",
+                "passes": 0,
+                "rate": null,
+                "reviews": 0
+              },
+              {
+                "day": "2026-02-23",
+                "passes": 2,
+                "rate": 1,
+                "reviews": 2
+              },
+              {
+                "day": "2026-02-24",
+                "passes": 3,
+                "rate": 1,
+                "reviews": 3
+              },
+              {
+                "day": "2026-02-25",
+                "passes": 3,
+                "rate": 1,
+                "reviews": 3
+              },
+              {
+                "day": "2026-02-26",
+                "passes": 1,
+                "rate": 1,
+                "reviews": 1
+              },
+              {
+                "day": "2026-02-27",
+                "passes": 1,
+                "rate": 1,
+                "reviews": 1
+              },
+              {
+                "day": "2026-02-28",
+                "passes": 1,
+                "rate": 1,
+                "reviews": 1
+              },
+              {
+                "day": "2026-03-01",
+                "passes": 1,
+                "rate": 1,
+                "reviews": 1
+              },
+              {
+                "day": "2026-03-02",
+                "passes": 1,
+                "rate": 1,
+                "reviews": 1
+              },
+              {
+                "day": "2026-03-03",
+                "passes": 1,
+                "rate": 1,
+                "reviews": 1
+              },
+              {
+                "day": "2026-03-04",
+                "passes": 2,
+                "rate": 1,
+                "reviews": 2
+              },
+              {
+                "day": "2026-03-05",
+                "passes": 2,
+                "rate": 1,
+                "reviews": 2
+              },
+              {
+                "day": "2026-03-06",
+                "passes": 0,
+                "rate": null,
+                "reviews": 0
+              },
+              {
+                "day": "2026-03-07",
+                "passes": 1,
+                "rate": 1,
+                "reviews": 1
+              },
+              {
+                "day": "2026-03-08",
+                "passes": 3,
+                "rate": 1,
+                "reviews": 3
+              },
+              {
+                "day": "2026-03-09",
+                "passes": 1,
+                "rate": 1,
+                "reviews": 1
+              },
+              {
+                "day": "2026-03-10",
+                "passes": 0,
+                "rate": 0,
+                "reviews": 3
+              }
+            ],
+            "rate": 0.9130434782608695,
+            "reviews": 69
+          },
+          "topics": [
+            {
+              "accuracy": 0.7952755905511811,
+              "cardAccuracy": 0.872093023255814,
+              "cardPasses": 75,
+              "cardReviews": 86,
+              "cards": 33,
+              "events": 127,
+              "name": "Biology",
+              "questionAccuracy": 0.6341463414634146,
+              "questionAttempts": 41,
+              "questionCorrect": 26,
+              "questions": 2,
+              "smallSample": false,
+              "topicId": 1
+            },
+            {
+              "accuracy": 0.8,
+              "cardAccuracy": 0.8795180722891566,
+              "cardPasses": 73,
+              "cardReviews": 83,
+              "cards": 33,
+              "events": 120,
+              "name": "Physics",
+              "questionAccuracy": 0.6216216216216216,
+              "questionAttempts": 37,
+              "questionCorrect": 23,
+              "questions": 2,
+              "smallSample": false,
+              "topicId": 2
+            }
+          ],
+          "weakest": []
+        }
+      }
+    ],
+    "valid": [
+      {
+        "id": "scenario-1",
+        "payload": {
+          "activity": [
+            {
+              "attempts": 4,
+              "day": "2026-02-09",
+              "reviews": 9,
+              "total": 13
+            },
+            {
+              "attempts": 1,
+              "day": "2026-02-10",
+              "reviews": 10,
+              "total": 11
+            },
+            {
+              "attempts": 2,
+              "day": "2026-02-11",
+              "reviews": 5,
+              "total": 7
+            },
+            {
+              "attempts": 1,
+              "day": "2026-02-12",
+              "reviews": 6,
+              "total": 7
+            },
+            {
+              "attempts": 2,
+              "day": "2026-02-13",
+              "reviews": 7,
+              "total": 9
+            },
+            {
+              "attempts": 2,
+              "day": "2026-02-14",
+              "reviews": 8,
+              "total": 10
+            },
+            {
+              "attempts": 1,
+              "day": "2026-02-15",
+              "reviews": 5,
+              "total": 6
+            },
+            {
+              "attempts": 3,
+              "day": "2026-02-16",
+              "reviews": 8,
+              "total": 11
+            },
+            {
+              "attempts": 3,
+              "day": "2026-02-17",
+              "reviews": 3,
+              "total": 6
+            },
+            {
+              "attempts": 3,
+              "day": "2026-02-18",
+              "reviews": 1,
+              "total": 4
+            },
+            {
+              "attempts": 2,
+              "day": "2026-02-19",
+              "reviews": 3,
+              "total": 5
+            },
+            {
+              "attempts": 1,
+              "day": "2026-02-20",
+              "reviews": 2,
+              "total": 3
+            },
+            {
+              "attempts": 1,
+              "day": "2026-02-21",
+              "reviews": 3,
+              "total": 4
+            },
+            {
+              "attempts": 0,
+              "day": "2026-02-22",
+              "reviews": 1,
+              "total": 1
+            },
+            {
+              "attempts": 1,
+              "day": "2026-02-23",
+              "reviews": 2,
+              "total": 3
+            },
+            {
+              "attempts": 2,
+              "day": "2026-02-24",
+              "reviews": 3,
+              "total": 5
+            },
+            {
+              "attempts": 1,
+              "day": "2026-02-25",
+              "reviews": 3,
+              "total": 4
+            },
+            {
+              "attempts": 1,
+              "day": "2026-02-26",
+              "reviews": 1,
+              "total": 2
+            },
+            {
+              "attempts": 1,
+              "day": "2026-02-27",
+              "reviews": 1,
+              "total": 2
+            },
+            {
+              "attempts": 1,
+              "day": "2026-02-28",
+              "reviews": 1,
+              "total": 2
+            },
+            {
+              "attempts": 3,
+              "day": "2026-03-01",
+              "reviews": 1,
+              "total": 4
+            },
+            {
+              "attempts": 3,
+              "day": "2026-03-02",
+              "reviews": 1,
+              "total": 4
+            },
+            {
+              "attempts": 2,
+              "day": "2026-03-03",
+              "reviews": 1,
+              "total": 3
+            },
+            {
+              "attempts": 3,
+              "day": "2026-03-04",
+              "reviews": 2,
+              "total": 5
+            },
+            {
+              "attempts": 3,
+              "day": "2026-03-05",
+              "reviews": 2,
+              "total": 5
+            },
+            {
+              "attempts": 2,
+              "day": "2026-03-06",
+              "reviews": 0,
+              "total": 2
+            },
+            {
+              "attempts": 3,
+              "day": "2026-03-07",
+              "reviews": 1,
+              "total": 4
+            },
+            {
+              "attempts": 3,
+              "day": "2026-03-08",
+              "reviews": 3,
+              "total": 6
+            },
+            {
+              "attempts": 0,
+              "day": "2026-03-09",
+              "reviews": 1,
+              "total": 1
+            },
+            {
+              "attempts": 3,
+              "day": "2026-03-10",
+              "reviews": 4,
+              "total": 7
+            }
+          ],
+          "retention": {
+            "days": [
+              {
+                "day": "2026-02-09",
+                "passes": 6,
+                "rate": 1,
+                "reviews": 6
+              },
+              {
+                "day": "2026-02-10",
+                "passes": 4,
+                "rate": 1,
+                "reviews": 4
+              },
+              {
+                "day": "2026-02-11",
+                "passes": 0,
+                "rate": null,
+                "reviews": 0
+              },
+              {
+                "day": "2026-02-12",
+                "passes": 3,
+                "rate": 1,
+                "reviews": 3
+              },
+              {
+                "day": "2026-02-13",
+                "passes": 6,
+                "rate": 1,
+                "reviews": 6
+              },
+              {
+                "day": "2026-02-14",
+                "passes": 3,
+                "rate": 0.6,
+                "reviews": 5
+              },
+              {
+                "day": "2026-02-15",
+                "passes": 3,
+                "rate": 1,
+                "reviews": 3
+              },
+              {
+                "day": "2026-02-16",
+                "passes": 4,
+                "rate": 1,
+                "reviews": 4
+              },
+              {
+                "day": "2026-02-17",
+                "passes": 3,
+                "rate": 1,
+                "reviews": 3
+              },
+              {
+                "day": "2026-02-18",
+                "passes": 1,
+                "rate": 1,
+                "reviews": 1
+              },
+              {
+                "day": "2026-02-19",
+                "passes": 3,
+                "rate": 1,
+                "reviews": 3
+              },
+              {
+                "day": "2026-02-20",
+                "passes": 2,
+                "rate": 1,
+                "reviews": 2
+              },
+              {
+                "day": "2026-02-21",
+                "passes": 2,
+                "rate": 0.6666666666666666,
+                "reviews": 3
+              },
+              {
+                "day": "2026-02-22",
+                "passes": 0,
+                "rate": null,
+                "reviews": 0
+              },
+              {
+                "day": "2026-02-23",
+                "passes": 2,
+                "rate": 1,
+                "reviews": 2
+              },
+              {
+                "day": "2026-02-24",
+                "passes": 3,
+                "rate": 1,
+                "reviews": 3
+              },
+              {
+                "day": "2026-02-25",
+                "passes": 3,
+                "rate": 1,
+                "reviews": 3
+              },
+              {
+                "day": "2026-02-26",
+                "passes": 1,
+                "rate": 1,
+                "reviews": 1
+              },
+              {
+                "day": "2026-02-27",
+                "passes": 1,
+                "rate": 1,
+                "reviews": 1
+              },
+              {
+                "day": "2026-02-28",
+                "passes": 1,
+                "rate": 1,
+                "reviews": 1
+              },
+              {
+                "day": "2026-03-01",
+                "passes": 1,
+                "rate": 1,
+                "reviews": 1
+              },
+              {
+                "day": "2026-03-02",
+                "passes": 1,
+                "rate": 1,
+                "reviews": 1
+              },
+              {
+                "day": "2026-03-03",
+                "passes": 1,
+                "rate": 1,
+                "reviews": 1
+              },
+              {
+                "day": "2026-03-04",
+                "passes": 2,
+                "rate": 1,
+                "reviews": 2
+              },
+              {
+                "day": "2026-03-05",
+                "passes": 2,
+                "rate": 1,
+                "reviews": 2
+              },
+              {
+                "day": "2026-03-06",
+                "passes": 0,
+                "rate": null,
+                "reviews": 0
+              },
+              {
+                "day": "2026-03-07",
+                "passes": 1,
+                "rate": 1,
+                "reviews": 1
+              },
+              {
+                "day": "2026-03-08",
+                "passes": 3,
+                "rate": 1,
+                "reviews": 3
+              },
+              {
+                "day": "2026-03-09",
+                "passes": 1,
+                "rate": 1,
+                "reviews": 1
+              },
+              {
+                "day": "2026-03-10",
+                "passes": 0,
+                "rate": 0,
+                "reviews": 3
+              }
+            ],
+            "rate": 0.9130434782608695,
+            "reviews": 69
+          },
+          "summary": {
+            "activityToday": 7,
+            "answeredToday": 3,
+            "currentStreak": 40,
+            "goal": 40,
+            "goalMet": false,
+            "longestStreak": 40,
+            "reviewedToday": 4,
+            "totalAttempts": 78,
+            "totalReviews": 169
+          },
+          "topics": [
+            {
+              "accuracy": 0.7952755905511811,
+              "cardAccuracy": 0.872093023255814,
+              "cardPasses": 75,
+              "cardReviews": 86,
+              "cards": 33,
+              "events": 127,
+              "name": "Biology",
+              "questionAccuracy": 0.6341463414634146,
+              "questionAttempts": 41,
+              "questionCorrect": 26,
+              "questions": 2,
+              "smallSample": false,
+              "topicId": 1
+            },
+            {
+              "accuracy": 0.8,
+              "cardAccuracy": 0.8795180722891566,
+              "cardPasses": 73,
+              "cardReviews": 83,
+              "cards": 33,
+              "events": 120,
+              "name": "Physics",
+              "questionAccuracy": 0.6216216216216216,
+              "questionAttempts": 37,
+              "questionCorrect": 23,
+              "questions": 2,
+              "smallSample": false,
+              "topicId": 2
+            }
+          ],
+          "weakest": []
+        }
+      },
+      {
+        "id": "scenario-2",
+        "payload": {
+          "activity": [
+            {
+              "attempts": 2,
+              "day": "2026-02-19",
+              "reviews": 3,
+              "total": 5
+            },
+            {
+              "attempts": 1,
+              "day": "2026-02-20",
+              "reviews": 2,
+              "total": 3
+            },
+            {
+              "attempts": 1,
+              "day": "2026-02-21",
+              "reviews": 3,
+              "total": 4
+            },
+            {
+              "attempts": 0,
+              "day": "2026-02-22",
+              "reviews": 1,
+              "total": 1
+            },
+            {
+              "attempts": 1,
+              "day": "2026-02-23",
+              "reviews": 2,
+              "total": 3
+            },
+            {
+              "attempts": 2,
+              "day": "2026-02-24",
+              "reviews": 3,
+              "total": 5
+            },
+            {
+              "attempts": 1,
+              "day": "2026-02-25",
+              "reviews": 3,
+              "total": 4
+            },
+            {
+              "attempts": 1,
+              "day": "2026-02-26",
+              "reviews": 1,
+              "total": 2
+            },
+            {
+              "attempts": 1,
+              "day": "2026-02-27",
+              "reviews": 1,
+              "total": 2
+            },
+            {
+              "attempts": 1,
+              "day": "2026-02-28",
+              "reviews": 1,
+              "total": 2
+            },
+            {
+              "attempts": 3,
+              "day": "2026-03-01",
+              "reviews": 1,
+              "total": 4
+            },
+            {
+              "attempts": 3,
+              "day": "2026-03-02",
+              "reviews": 1,
+              "total": 4
+            },
+            {
+              "attempts": 2,
+              "day": "2026-03-03",
+              "reviews": 1,
+              "total": 3
+            },
+            {
+              "attempts": 3,
+              "day": "2026-03-04",
+              "reviews": 2,
+              "total": 5
+            },
+            {
+              "attempts": 3,
+              "day": "2026-03-05",
+              "reviews": 2,
+              "total": 5
+            },
+            {
+              "attempts": 2,
+              "day": "2026-03-06",
+              "reviews": 0,
+              "total": 2
+            },
+            {
+              "attempts": 3,
+              "day": "2026-03-07",
+              "reviews": 1,
+              "total": 4
+            },
+            {
+              "attempts": 3,
+              "day": "2026-03-08",
+              "reviews": 3,
+              "total": 6
+            },
+            {
+              "attempts": 0,
+              "day": "2026-03-09",
+              "reviews": 1,
+              "total": 1
+            },
+            {
+              "attempts": 3,
+              "day": "2026-03-10",
+              "reviews": 4,
+              "total": 7
+            },
+            {
+              "attempts": 0,
+              "day": "2026-03-11",
+              "reviews": 0,
+              "total": 0
+            },
+            {
+              "attempts": 0,
+              "day": "2026-03-12",
+              "reviews": 0,
+              "total": 0
+            },
+            {
+              "attempts": 0,
+              "day": "2026-03-13",
+              "reviews": 0,
+              "total": 0
+            },
+            {
+              "attempts": 0,
+              "day": "2026-03-14",
+              "reviews": 0,
+              "total": 0
+            },
+            {
+              "attempts": 0,
+              "day": "2026-03-15",
+              "reviews": 0,
+              "total": 0
+            },
+            {
+              "attempts": 0,
+              "day": "2026-03-16",
+              "reviews": 0,
+              "total": 0
+            },
+            {
+              "attempts": 0,
+              "day": "2026-03-17",
+              "reviews": 0,
+              "total": 0
+            },
+            {
+              "attempts": 0,
+              "day": "2026-03-18",
+              "reviews": 0,
+              "total": 0
+            },
+            {
+              "attempts": 0,
+              "day": "2026-03-19",
+              "reviews": 0,
+              "total": 0
+            },
+            {
+              "attempts": 0,
+              "day": "2026-03-20",
+              "reviews": 0,
+              "total": 0
+            }
+          ],
+          "retention": {
+            "days": [
+              {
+                "day": "2026-02-19",
+                "passes": 3,
+                "rate": 1,
+                "reviews": 3
+              },
+              {
+                "day": "2026-02-20",
+                "passes": 2,
+                "rate": 1,
+                "reviews": 2
+              },
+              {
+                "day": "2026-02-21",
+                "passes": 2,
+                "rate": 0.6666666666666666,
+                "reviews": 3
+              },
+              {
+                "day": "2026-02-22",
+                "passes": 0,
+                "rate": null,
+                "reviews": 0
+              },
+              {
+                "day": "2026-02-23",
+                "passes": 2,
+                "rate": 1,
+                "reviews": 2
+              },
+              {
+                "day": "2026-02-24",
+                "passes": 3,
+                "rate": 1,
+                "reviews": 3
+              },
+              {
+                "day": "2026-02-25",
+                "passes": 3,
+                "rate": 1,
+                "reviews": 3
+              },
+              {
+                "day": "2026-02-26",
+                "passes": 1,
+                "rate": 1,
+                "reviews": 1
+              },
+              {
+                "day": "2026-02-27",
+                "passes": 1,
+                "rate": 1,
+                "reviews": 1
+              },
+              {
+                "day": "2026-02-28",
+                "passes": 1,
+                "rate": 1,
+                "reviews": 1
+              },
+              {
+                "day": "2026-03-01",
+                "passes": 1,
+                "rate": 1,
+                "reviews": 1
+              },
+              {
+                "day": "2026-03-02",
+                "passes": 1,
+                "rate": 1,
+                "reviews": 1
+              },
+              {
+                "day": "2026-03-03",
+                "passes": 1,
+                "rate": 1,
+                "reviews": 1
+              },
+              {
+                "day": "2026-03-04",
+                "passes": 2,
+                "rate": 1,
+                "reviews": 2
+              },
+              {
+                "day": "2026-03-05",
+                "passes": 2,
+                "rate": 1,
+                "reviews": 2
+              },
+              {
+                "day": "2026-03-06",
+                "passes": 0,
+                "rate": null,
+                "reviews": 0
+              },
+              {
+                "day": "2026-03-07",
+                "passes": 1,
+                "rate": 1,
+                "reviews": 1
+              },
+              {
+                "day": "2026-03-08",
+                "passes": 3,
+                "rate": 1,
+                "reviews": 3
+              },
+              {
+                "day": "2026-03-09",
+                "passes": 1,
+                "rate": 1,
+                "reviews": 1
+              },
+              {
+                "day": "2026-03-10",
+                "passes": 0,
+                "rate": 0,
+                "reviews": 3
+              },
+              {
+                "day": "2026-03-11",
+                "passes": 0,
+                "rate": null,
+                "reviews": 0
+              },
+              {
+                "day": "2026-03-12",
+                "passes": 0,
+                "rate": null,
+                "reviews": 0
+              },
+              {
+                "day": "2026-03-13",
+                "passes": 0,
+                "rate": null,
+                "reviews": 0
+              },
+              {
+                "day": "2026-03-14",
+                "passes": 0,
+                "rate": null,
+                "reviews": 0
+              },
+              {
+                "day": "2026-03-15",
+                "passes": 0,
+                "rate": null,
+                "reviews": 0
+              },
+              {
+                "day": "2026-03-16",
+                "passes": 0,
+                "rate": null,
+                "reviews": 0
+              },
+              {
+                "day": "2026-03-17",
+                "passes": 0,
+                "rate": null,
+                "reviews": 0
+              },
+              {
+                "day": "2026-03-18",
+                "passes": 0,
+                "rate": null,
+                "reviews": 0
+              },
+              {
+                "day": "2026-03-19",
+                "passes": 0,
+                "rate": null,
+                "reviews": 0
+              },
+              {
+                "day": "2026-03-20",
+                "passes": 0,
+                "rate": null,
+                "reviews": 0
+              }
+            ],
+            "rate": 0.8823529411764706,
+            "reviews": 34
+          },
+          "summary": {
+            "activityToday": 0,
+            "answeredToday": 0,
+            "currentStreak": 0,
+            "goal": 40,
+            "goalMet": false,
+            "longestStreak": 40,
+            "reviewedToday": 0,
+            "totalAttempts": 78,
+            "totalReviews": 169
+          },
+          "topics": [
+            {
+              "accuracy": 0.7952755905511811,
+              "cardAccuracy": 0.872093023255814,
+              "cardPasses": 75,
+              "cardReviews": 86,
+              "cards": 33,
+              "events": 127,
+              "name": "Biology",
+              "questionAccuracy": 0.6341463414634146,
+              "questionAttempts": 41,
+              "questionCorrect": 26,
+              "questions": 2,
+              "smallSample": false,
+              "topicId": 1
+            },
+            {
+              "accuracy": 0.8,
+              "cardAccuracy": 0.8795180722891566,
+              "cardPasses": 73,
+              "cardReviews": 83,
+              "cards": 33,
+              "events": 120,
+              "name": "Physics",
+              "questionAccuracy": 0.6216216216216216,
+              "questionAttempts": 37,
+              "questionCorrect": 23,
+              "questions": 2,
+              "smallSample": false,
+              "topicId": 2
+            }
+          ],
+          "weakest": []
+        }
+      }
+    ]
+  }
+}

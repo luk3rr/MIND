@@ -35,6 +35,72 @@
         "payload": {
           "workspaceId": 1
         }
+      },
+      {
+        "id": "scenario-1",
+        "payload": {
+          "workspaceId": 1
+        }
+      },
+      {
+        "id": "scenario-2",
+        "payload": {
+          "early": true,
+          "workspaceId": 1
+        }
+      },
+      {
+        "id": "scenario-3",
+        "payload": {
+          "extraNew": 5,
+          "workspaceId": 1
+        }
+      },
+      {
+        "id": "scenario-4",
+        "payload": {
+          "filter": {
+            "topicId": 1
+          },
+          "workspaceId": 1
+        }
+      },
+      {
+        "id": "scenario-5",
+        "payload": {
+          "mix": {
+            "afterKey": null,
+            "by": "topic"
+          },
+          "workspaceId": 1
+        }
+      },
+      {
+        "id": "scenario-6",
+        "payload": {
+          "mix": {
+            "afterKey": "1",
+            "by": "topic"
+          },
+          "workspaceId": 1
+        }
+      },
+      {
+        "id": "scenario-7",
+        "payload": {
+          "mix": {
+            "afterKey": null,
+            "by": "material"
+          },
+          "workspaceId": 1
+        }
+      },
+      {
+        "id": "scenario-8",
+        "payload": {
+          "itemId": 2,
+          "workspaceId": 1
+        }
       }
     ]
   },

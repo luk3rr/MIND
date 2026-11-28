@@ -1,0 +1,1190 @@
+{
+  "auto": [
+    {
+      "at": "2026-03-11T14:00:00.000Z",
+      "channel": "time:activity",
+      "input": {
+        "source": "cards",
+        "workspaceId": 1
+      },
+      "note": "the first interaction starts counting",
+      "ok": true,
+      "output": {},
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-11T14:01:00.000Z",
+      "channel": "time:activity",
+      "input": {
+        "source": "cards",
+        "workspaceId": 1
+      },
+      "note": "it keeps counting",
+      "ok": true,
+      "output": {},
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-11T14:02:00.000Z",
+      "channel": "time:state",
+      "input": {
+        "workspaceId": 1
+      },
+      "note": "running, automatic",
+      "ok": true,
+      "output": {
+        "activeSeconds": 120,
+        "bySource": {
+          "cards": 120,
+          "manual": 0,
+          "practice": 0,
+          "reading": 0
+        },
+        "goalMinutes": 60,
+        "materialId": null,
+        "mode": "auto",
+        "pausedReason": null,
+        "source": "cards",
+        "startedAt": "2026-03-11T14:00:00.000Z",
+        "status": "running",
+        "todaySeconds": 120,
+        "topicId": null
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-11T14:02:00.000Z",
+      "channel": "time:blur",
+      "input": {
+        "workspaceId": 1
+      },
+      "note": "the app lost focus",
+      "ok": true,
+      "output": {},
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-11T14:03:00.000Z",
+      "channel": "time:state",
+      "input": {
+        "workspaceId": 1
+      },
+      "note": "paused by blur",
+      "ok": true,
+      "output": {
+        "activeSeconds": 120,
+        "bySource": {
+          "cards": 120,
+          "manual": 0,
+          "practice": 0,
+          "reading": 0
+        },
+        "goalMinutes": 60,
+        "materialId": null,
+        "mode": "auto",
+        "pausedReason": "blur",
+        "source": "cards",
+        "startedAt": null,
+        "status": "paused",
+        "todaySeconds": 120,
+        "topicId": null
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-11T14:04:00.000Z",
+      "channel": "time:activity",
+      "input": {
+        "source": "cards",
+        "workspaceId": 1
+      },
+      "note": "the next interaction resumes",
+      "ok": true,
+      "output": {},
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-11T14:05:00.000Z",
+      "channel": "time:activity",
+      "input": {
+        "source": "practice",
+        "workspaceId": 1
+      },
+      "note": "another source starts another interval",
+      "ok": true,
+      "output": {},
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-11T14:09:00.000Z",
+      "channel": "time:state",
+      "input": {
+        "workspaceId": 1
+      },
+      "note": "more than the idle limit later: paused by idleness",
+      "ok": true,
+      "output": {
+        "activeSeconds": 180,
+        "bySource": {
+          "cards": 180,
+          "manual": 0,
+          "practice": 0,
+          "reading": 0
+        },
+        "goalMinutes": 60,
+        "materialId": null,
+        "mode": "auto",
+        "pausedReason": "idle",
+        "source": "practice",
+        "startedAt": null,
+        "status": "paused",
+        "todaySeconds": 180,
+        "topicId": null
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-11T15:00:00.000Z",
+      "channel": "time:state",
+      "input": {
+        "workspaceId": 1
+      },
+      "note": "a long pause ends the session",
+      "ok": true,
+      "output": {
+        "activeSeconds": 0,
+        "bySource": {
+          "cards": 180,
+          "manual": 0,
+          "practice": 0,
+          "reading": 0
+        },
+        "goalMinutes": 60,
+        "materialId": null,
+        "mode": null,
+        "pausedReason": null,
+        "source": null,
+        "startedAt": null,
+        "status": "idle",
+        "todaySeconds": 180,
+        "topicId": null
+      },
+      "rows": {
+        "studySession": [
+          {
+            "day": "2026-03-11",
+            "endedAt": "2026-03-11T14:05:00.000Z",
+            "id": 60,
+            "materialId": null,
+            "seconds": 0,
+            "source": "practice",
+            "startedAt": "2026-03-11T14:05:00.000Z",
+            "topicId": null
+          },
+          {
+            "day": "2026-03-11",
+            "endedAt": "2026-03-11T14:05:00.000Z",
+            "id": 59,
+            "materialId": null,
+            "seconds": 60,
+            "source": "cards",
+            "startedAt": "2026-03-11T14:04:00.000Z",
+            "topicId": null
+          },
+          {
+            "day": "2026-03-11",
+            "endedAt": "2026-03-11T14:02:00.000Z",
+            "id": 58,
+            "materialId": null,
+            "seconds": 120,
+            "source": "cards",
+            "startedAt": "2026-03-11T14:00:00.000Z",
+            "topicId": null
+          },
+          {
+            "day": "2026-03-10",
+            "endedAt": "2026-03-10T12:25:00.000Z",
+            "id": 57,
+            "materialId": null,
+            "seconds": 1500,
+            "source": "manual",
+            "startedAt": "2026-03-10T12:00:00.000Z",
+            "topicId": 2
+          },
+          {
+            "day": "2026-03-08",
+            "endedAt": "2026-03-08T15:06:00.000Z",
+            "id": 56,
+            "materialId": null,
+            "seconds": 0,
+            "source": "cards",
+            "startedAt": "2026-03-08T15:06:00.000Z",
+            "topicId": null
+          }
+        ]
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-11T15:01:00.000Z",
+      "channel": "time:sessions",
+      "input": {
+        "limit": 5,
+        "workspaceId": 1
+      },
+      "note": "the sessions",
+      "ok": true,
+      "output": {
+        "sessions": [
+          {
+            "day": "2026-03-11",
+            "endedAt": "2026-03-11T14:05:00.000Z",
+            "id": 60,
+            "materialTitle": null,
+            "seconds": 0,
+            "source": "practice",
+            "startedAt": "2026-03-11T14:05:00.000Z",
+            "topicName": null
+          },
+          {
+            "day": "2026-03-11",
+            "endedAt": "2026-03-11T14:05:00.000Z",
+            "id": 59,
+            "materialTitle": null,
+            "seconds": 60,
+            "source": "cards",
+            "startedAt": "2026-03-11T14:04:00.000Z",
+            "topicName": null
+          },
+          {
+            "day": "2026-03-11",
+            "endedAt": "2026-03-11T14:02:00.000Z",
+            "id": 58,
+            "materialTitle": null,
+            "seconds": 120,
+            "source": "cards",
+            "startedAt": "2026-03-11T14:00:00.000Z",
+            "topicName": null
+          },
+          {
+            "day": "2026-03-10",
+            "endedAt": "2026-03-10T12:25:00.000Z",
+            "id": 57,
+            "materialTitle": null,
+            "seconds": 1500,
+            "source": "manual",
+            "startedAt": "2026-03-10T12:00:00.000Z",
+            "topicName": "Physics"
+          },
+          {
+            "day": "2026-03-08",
+            "endedAt": "2026-03-08T15:06:00.000Z",
+            "id": 56,
+            "materialTitle": null,
+            "seconds": 0,
+            "source": "cards",
+            "startedAt": "2026-03-08T15:06:00.000Z",
+            "topicName": null
+          }
+        ]
+      },
+      "tzOffset": 0
+    }
+  ],
+  "manual": [
+    {
+      "at": "2026-03-11T13:00:00.000Z",
+      "channel": "time:state",
+      "input": {
+        "workspaceId": 1
+      },
+      "note": "idle",
+      "ok": true,
+      "output": {
+        "activeSeconds": 0,
+        "bySource": {
+          "cards": 0,
+          "manual": 0,
+          "practice": 0,
+          "reading": 0
+        },
+        "goalMinutes": 60,
+        "materialId": null,
+        "mode": null,
+        "pausedReason": null,
+        "source": null,
+        "startedAt": null,
+        "status": "idle",
+        "todaySeconds": 0,
+        "topicId": null
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-11T13:00:00.000Z",
+      "channel": "time:start",
+      "input": {
+        "topicId": 1,
+        "workspaceId": 1
+      },
+      "note": "start the manual timer on a topic",
+      "ok": true,
+      "output": {
+        "activeSeconds": 0,
+        "bySource": {
+          "cards": 0,
+          "manual": 0,
+          "practice": 0,
+          "reading": 0
+        },
+        "goalMinutes": 60,
+        "materialId": null,
+        "mode": "manual",
+        "pausedReason": null,
+        "source": "manual",
+        "startedAt": "2026-03-11T13:00:00.000Z",
+        "status": "running",
+        "todaySeconds": 0,
+        "topicId": 1
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-11T13:10:00.000Z",
+      "channel": "time:state",
+      "input": {
+        "workspaceId": 1
+      },
+      "note": "running",
+      "ok": true,
+      "output": {
+        "activeSeconds": 600,
+        "bySource": {
+          "cards": 0,
+          "manual": 600,
+          "practice": 0,
+          "reading": 0
+        },
+        "goalMinutes": 60,
+        "materialId": null,
+        "mode": "manual",
+        "pausedReason": null,
+        "source": "manual",
+        "startedAt": "2026-03-11T13:00:00.000Z",
+        "status": "running",
+        "todaySeconds": 600,
+        "topicId": 1
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-11T13:10:00.000Z",
+      "channel": "time:pause",
+      "input": {
+        "workspaceId": 1
+      },
+      "note": "pause",
+      "ok": true,
+      "output": {
+        "activeSeconds": 600,
+        "bySource": {
+          "cards": 0,
+          "manual": 600,
+          "practice": 0,
+          "reading": 0
+        },
+        "goalMinutes": 60,
+        "materialId": null,
+        "mode": "manual",
+        "pausedReason": "manual",
+        "source": "manual",
+        "startedAt": null,
+        "status": "paused",
+        "todaySeconds": 600,
+        "topicId": 1
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-11T13:15:00.000Z",
+      "channel": "time:state",
+      "input": {
+        "workspaceId": 1
+      },
+      "note": "paused by hand: nothing is counted",
+      "ok": true,
+      "output": {
+        "activeSeconds": 600,
+        "bySource": {
+          "cards": 0,
+          "manual": 600,
+          "practice": 0,
+          "reading": 0
+        },
+        "goalMinutes": 60,
+        "materialId": null,
+        "mode": "manual",
+        "pausedReason": "manual",
+        "source": "manual",
+        "startedAt": null,
+        "status": "paused",
+        "todaySeconds": 600,
+        "topicId": 1
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-11T13:15:00.000Z",
+      "channel": "time:resume",
+      "input": {
+        "workspaceId": 1
+      },
+      "note": "resume",
+      "ok": true,
+      "output": {
+        "activeSeconds": 600,
+        "bySource": {
+          "cards": 0,
+          "manual": 600,
+          "practice": 0,
+          "reading": 0
+        },
+        "goalMinutes": 60,
+        "materialId": null,
+        "mode": "manual",
+        "pausedReason": null,
+        "source": "manual",
+        "startedAt": "2026-03-11T13:15:00.000Z",
+        "status": "running",
+        "todaySeconds": 600,
+        "topicId": 1
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-11T13:25:00.000Z",
+      "channel": "time:stop",
+      "input": {
+        "workspaceId": 1
+      },
+      "note": "stop",
+      "ok": true,
+      "output": {
+        "activeSeconds": 0,
+        "bySource": {
+          "cards": 0,
+          "manual": 1200,
+          "practice": 0,
+          "reading": 0
+        },
+        "goalMinutes": 60,
+        "materialId": null,
+        "mode": null,
+        "pausedReason": null,
+        "source": null,
+        "startedAt": null,
+        "status": "idle",
+        "todaySeconds": 1200,
+        "topicId": null
+      },
+      "rows": {
+        "studySession": [
+          {
+            "day": "2026-03-11",
+            "endedAt": "2026-03-11T13:25:00.000Z",
+            "id": 59,
+            "materialId": null,
+            "seconds": 600,
+            "source": "manual",
+            "startedAt": "2026-03-11T13:15:00.000Z",
+            "topicId": 1
+          },
+          {
+            "day": "2026-03-11",
+            "endedAt": "2026-03-11T13:10:00.000Z",
+            "id": 58,
+            "materialId": null,
+            "seconds": 600,
+            "source": "manual",
+            "startedAt": "2026-03-11T13:00:00.000Z",
+            "topicId": 1
+          },
+          {
+            "day": "2026-03-10",
+            "endedAt": "2026-03-10T12:25:00.000Z",
+            "id": 57,
+            "materialId": null,
+            "seconds": 1500,
+            "source": "manual",
+            "startedAt": "2026-03-10T12:00:00.000Z",
+            "topicId": 2
+          },
+          {
+            "day": "2026-03-08",
+            "endedAt": "2026-03-08T15:06:00.000Z",
+            "id": 56,
+            "materialId": null,
+            "seconds": 0,
+            "source": "cards",
+            "startedAt": "2026-03-08T15:06:00.000Z",
+            "topicId": null
+          },
+          {
+            "day": "2026-03-08",
+            "endedAt": "2026-03-08T15:03:00.000Z",
+            "id": 55,
+            "materialId": null,
+            "seconds": 0,
+            "source": "cards",
+            "startedAt": "2026-03-08T15:03:00.000Z",
+            "topicId": null
+          }
+        ]
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-11T13:26:00.000Z",
+      "channel": "time:sessions",
+      "input": {
+        "limit": 3,
+        "workspaceId": 1
+      },
+      "note": "the last sessions",
+      "ok": true,
+      "output": {
+        "sessions": [
+          {
+            "day": "2026-03-11",
+            "endedAt": "2026-03-11T13:25:00.000Z",
+            "id": 59,
+            "materialTitle": null,
+            "seconds": 600,
+            "source": "manual",
+            "startedAt": "2026-03-11T13:15:00.000Z",
+            "topicName": "Biology"
+          },
+          {
+            "day": "2026-03-11",
+            "endedAt": "2026-03-11T13:10:00.000Z",
+            "id": 58,
+            "materialTitle": null,
+            "seconds": 600,
+            "source": "manual",
+            "startedAt": "2026-03-11T13:00:00.000Z",
+            "topicName": "Biology"
+          },
+          {
+            "day": "2026-03-10",
+            "endedAt": "2026-03-10T12:25:00.000Z",
+            "id": 57,
+            "materialTitle": null,
+            "seconds": 1500,
+            "source": "manual",
+            "startedAt": "2026-03-10T12:00:00.000Z",
+            "topicName": "Physics"
+          }
+        ]
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-11T13:26:00.000Z",
+      "channel": "time:stats",
+      "input": {
+        "days": 7,
+        "workspaceId": 1
+      },
+      "note": "a week",
+      "ok": true,
+      "output": {
+        "avgPerDaySeconds": 1140,
+        "bestDay": {
+          "day": "2026-03-05",
+          "seconds": 1860
+        },
+        "byDay": [
+          {
+            "cards": 0,
+            "day": "2026-03-05",
+            "manual": 1860,
+            "practice": 0,
+            "reading": 0
+          },
+          {
+            "cards": 0,
+            "day": "2026-03-06",
+            "manual": 0,
+            "practice": 0,
+            "reading": 0
+          },
+          {
+            "cards": 0,
+            "day": "2026-03-07",
+            "manual": 1800,
+            "practice": 0,
+            "reading": 0
+          },
+          {
+            "cards": 0,
+            "day": "2026-03-08",
+            "manual": 1620,
+            "practice": 0,
+            "reading": 0
+          },
+          {
+            "cards": 0,
+            "day": "2026-03-09",
+            "manual": 0,
+            "practice": 0,
+            "reading": 0
+          },
+          {
+            "cards": 0,
+            "day": "2026-03-10",
+            "manual": 1500,
+            "practice": 0,
+            "reading": 0
+          },
+          {
+            "cards": 0,
+            "day": "2026-03-11",
+            "manual": 1200,
+            "practice": 0,
+            "reading": 0
+          }
+        ],
+        "byMaterial": [],
+        "byTopic": [
+          {
+            "name": "Biology",
+            "seconds": 4860,
+            "topicId": 1
+          },
+          {
+            "name": "Physics",
+            "seconds": 3120,
+            "topicId": 2
+          }
+        ],
+        "totalSeconds": 7980
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-11T13:26:00.000Z",
+      "channel": "time:stats",
+      "input": {
+        "days": 30,
+        "workspaceId": 1
+      },
+      "note": "a month",
+      "ok": true,
+      "output": {
+        "avgPerDaySeconds": 1380,
+        "bestDay": {
+          "day": "2026-02-11",
+          "seconds": 2940
+        },
+        "byDay": [
+          {
+            "cards": 0,
+            "day": "2026-02-10",
+            "manual": 0,
+            "practice": 0,
+            "reading": 0
+          },
+          {
+            "cards": 0,
+            "day": "2026-02-11",
+            "manual": 2940,
+            "practice": 0,
+            "reading": 0
+          },
+          {
+            "cards": 0,
+            "day": "2026-02-12",
+            "manual": 2160,
+            "practice": 0,
+            "reading": 0
+          },
+          {
+            "cards": 0,
+            "day": "2026-02-13",
+            "manual": 0,
+            "practice": 0,
+            "reading": 0
+          },
+          {
+            "cards": 0,
+            "day": "2026-02-14",
+            "manual": 2160,
+            "practice": 0,
+            "reading": 0
+          },
+          {
+            "cards": 0,
+            "day": "2026-02-15",
+            "manual": 2400,
+            "practice": 0,
+            "reading": 0
+          },
+          {
+            "cards": 0,
+            "day": "2026-02-16",
+            "manual": 0,
+            "practice": 0,
+            "reading": 0
+          },
+          {
+            "cards": 0,
+            "day": "2026-02-17",
+            "manual": 2160,
+            "practice": 0,
+            "reading": 0
+          },
+          {
+            "cards": 0,
+            "day": "2026-02-18",
+            "manual": 2340,
+            "practice": 0,
+            "reading": 0
+          },
+          {
+            "cards": 0,
+            "day": "2026-02-19",
+            "manual": 0,
+            "practice": 0,
+            "reading": 0
+          },
+          {
+            "cards": 0,
+            "day": "2026-02-20",
+            "manual": 2460,
+            "practice": 0,
+            "reading": 0
+          },
+          {
+            "cards": 0,
+            "day": "2026-02-21",
+            "manual": 1740,
+            "practice": 0,
+            "reading": 0
+          },
+          {
+            "cards": 0,
+            "day": "2026-02-22",
+            "manual": 0,
+            "practice": 0,
+            "reading": 0
+          },
+          {
+            "cards": 0,
+            "day": "2026-02-23",
+            "manual": 2520,
+            "practice": 0,
+            "reading": 0
+          },
+          {
+            "cards": 0,
+            "day": "2026-02-24",
+            "manual": 2520,
+            "practice": 0,
+            "reading": 0
+          },
+          {
+            "cards": 0,
+            "day": "2026-02-25",
+            "manual": 0,
+            "practice": 0,
+            "reading": 0
+          },
+          {
+            "cards": 0,
+            "day": "2026-02-26",
+            "manual": 1800,
+            "practice": 0,
+            "reading": 0
+          },
+          {
+            "cards": 0,
+            "day": "2026-02-27",
+            "manual": 2760,
+            "practice": 0,
+            "reading": 0
+          },
+          {
+            "cards": 0,
+            "day": "2026-02-28",
+            "manual": 0,
+            "practice": 0,
+            "reading": 0
+          },
+          {
+            "cards": 0,
+            "day": "2026-03-01",
+            "manual": 1200,
+            "practice": 0,
+            "reading": 0
+          },
+          {
+            "cards": 0,
+            "day": "2026-03-02",
+            "manual": 2100,
+            "practice": 0,
+            "reading": 0
+          },
+          {
+            "cards": 0,
+            "day": "2026-03-03",
+            "manual": 0,
+            "practice": 0,
+            "reading": 0
+          },
+          {
+            "cards": 0,
+            "day": "2026-03-04",
+            "manual": 2160,
+            "practice": 0,
+            "reading": 0
+          },
+          {
+            "cards": 0,
+            "day": "2026-03-05",
+            "manual": 1860,
+            "practice": 0,
+            "reading": 0
+          },
+          {
+            "cards": 0,
+            "day": "2026-03-06",
+            "manual": 0,
+            "practice": 0,
+            "reading": 0
+          },
+          {
+            "cards": 0,
+            "day": "2026-03-07",
+            "manual": 1800,
+            "practice": 0,
+            "reading": 0
+          },
+          {
+            "cards": 0,
+            "day": "2026-03-08",
+            "manual": 1620,
+            "practice": 0,
+            "reading": 0
+          },
+          {
+            "cards": 0,
+            "day": "2026-03-09",
+            "manual": 0,
+            "practice": 0,
+            "reading": 0
+          },
+          {
+            "cards": 0,
+            "day": "2026-03-10",
+            "manual": 1500,
+            "practice": 0,
+            "reading": 0
+          },
+          {
+            "cards": 0,
+            "day": "2026-03-11",
+            "manual": 1200,
+            "practice": 0,
+            "reading": 0
+          }
+        ],
+        "byMaterial": [],
+        "byTopic": [
+          {
+            "name": "Physics",
+            "seconds": 20820,
+            "topicId": 2
+          },
+          {
+            "name": "Biology",
+            "seconds": 20580,
+            "topicId": 1
+          }
+        ],
+        "totalSeconds": 41400
+      },
+      "tzOffset": 0
+    }
+  ],
+  "refused": [
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "time:deleteSession",
+      "error": {
+        "code": "SESSION_NOT_FOUND",
+        "message": "Sessão não encontrada."
+      },
+      "input": {
+        "id": 99999,
+        "workspaceId": 1
+      },
+      "note": "no such session",
+      "ok": false,
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "time:stats",
+      "error": {
+        "code": "VALIDATION_ERROR",
+        "message": "Dados inválidos."
+      },
+      "input": {
+        "days": 14,
+        "workspaceId": 1
+      },
+      "note": "days must be 7 or 30",
+      "ok": false,
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "time:sessions",
+      "error": {
+        "code": "VALIDATION_ERROR",
+        "message": "Dados inválidos."
+      },
+      "input": {
+        "limit": 0,
+        "workspaceId": 1
+      },
+      "note": "a limit below one",
+      "ok": false,
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "time:deleteSession",
+      "input": {
+        "id": 1,
+        "workspaceId": 1
+      },
+      "note": "delete a session of the history",
+      "ok": true,
+      "output": {},
+      "rows": {
+        "studySession": [
+          {
+            "day": "2026-03-10",
+            "endedAt": "2026-03-10T12:25:00.000Z",
+            "id": 57,
+            "materialId": null,
+            "seconds": 1500,
+            "source": "manual",
+            "startedAt": "2026-03-10T12:00:00.000Z",
+            "topicId": 2
+          },
+          {
+            "day": "2026-03-08",
+            "endedAt": "2026-03-08T15:06:00.000Z",
+            "id": 56,
+            "materialId": null,
+            "seconds": 0,
+            "source": "cards",
+            "startedAt": "2026-03-08T15:06:00.000Z",
+            "topicId": null
+          },
+          {
+            "day": "2026-03-08",
+            "endedAt": "2026-03-08T15:03:00.000Z",
+            "id": 55,
+            "materialId": null,
+            "seconds": 0,
+            "source": "cards",
+            "startedAt": "2026-03-08T15:03:00.000Z",
+            "topicId": null
+          },
+          {
+            "day": "2026-03-08",
+            "endedAt": "2026-03-08T15:00:00.000Z",
+            "id": 54,
+            "materialId": null,
+            "seconds": 0,
+            "source": "cards",
+            "startedAt": "2026-03-08T15:00:00.000Z",
+            "topicId": null
+          },
+          {
+            "day": "2026-03-08",
+            "endedAt": "2026-03-08T12:27:00.000Z",
+            "id": 53,
+            "materialId": null,
+            "seconds": 1620,
+            "source": "manual",
+            "startedAt": "2026-03-08T12:00:00.000Z",
+            "topicId": 2
+          }
+        ]
+      },
+      "tzOffset": 0
+    }
+  ],
+  "rollover": [
+    {
+      "at": "2026-03-11T03:30:00.000Z",
+      "channel": "time:start",
+      "input": {
+        "workspaceId": 1
+      },
+      "note": "30 minutes before the turnover",
+      "ok": true,
+      "output": {
+        "activeSeconds": 0,
+        "bySource": {
+          "cards": 0,
+          "manual": 1500,
+          "practice": 0,
+          "reading": 0
+        },
+        "goalMinutes": 60,
+        "materialId": null,
+        "mode": "manual",
+        "pausedReason": null,
+        "source": "manual",
+        "startedAt": "2026-03-11T03:30:00.000Z",
+        "status": "running",
+        "todaySeconds": 1500,
+        "topicId": null
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-11T04:30:00.000Z",
+      "channel": "time:stop",
+      "input": {
+        "workspaceId": 1
+      },
+      "note": "stopped after the turnover",
+      "ok": true,
+      "output": {
+        "activeSeconds": 0,
+        "bySource": {
+          "cards": 0,
+          "manual": 0,
+          "practice": 0,
+          "reading": 0
+        },
+        "goalMinutes": 60,
+        "materialId": null,
+        "mode": null,
+        "pausedReason": null,
+        "source": null,
+        "startedAt": null,
+        "status": "idle",
+        "todaySeconds": 0,
+        "topicId": null
+      },
+      "rows": {
+        "studySession": [
+          {
+            "day": "2026-03-10",
+            "endedAt": "2026-03-11T04:30:00.000Z",
+            "id": 58,
+            "materialId": null,
+            "seconds": 3600,
+            "source": "manual",
+            "startedAt": "2026-03-11T03:30:00.000Z",
+            "topicId": null
+          },
+          {
+            "day": "2026-03-10",
+            "endedAt": "2026-03-10T12:25:00.000Z",
+            "id": 57,
+            "materialId": null,
+            "seconds": 1500,
+            "source": "manual",
+            "startedAt": "2026-03-10T12:00:00.000Z",
+            "topicId": 2
+          },
+          {
+            "day": "2026-03-08",
+            "endedAt": "2026-03-08T15:06:00.000Z",
+            "id": 56,
+            "materialId": null,
+            "seconds": 0,
+            "source": "cards",
+            "startedAt": "2026-03-08T15:06:00.000Z",
+            "topicId": null
+          },
+          {
+            "day": "2026-03-08",
+            "endedAt": "2026-03-08T15:03:00.000Z",
+            "id": 55,
+            "materialId": null,
+            "seconds": 0,
+            "source": "cards",
+            "startedAt": "2026-03-08T15:03:00.000Z",
+            "topicId": null
+          },
+          {
+            "day": "2026-03-08",
+            "endedAt": "2026-03-08T15:00:00.000Z",
+            "id": 54,
+            "materialId": null,
+            "seconds": 0,
+            "source": "cards",
+            "startedAt": "2026-03-08T15:00:00.000Z",
+            "topicId": null
+          }
+        ]
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-11T04:31:00.000Z",
+      "channel": "time:sessions",
+      "input": {
+        "limit": 3,
+        "workspaceId": 1
+      },
+      "note": "which study day it belongs to",
+      "ok": true,
+      "output": {
+        "sessions": [
+          {
+            "day": "2026-03-10",
+            "endedAt": "2026-03-11T04:30:00.000Z",
+            "id": 58,
+            "materialTitle": null,
+            "seconds": 3600,
+            "source": "manual",
+            "startedAt": "2026-03-11T03:30:00.000Z",
+            "topicName": null
+          },
+          {
+            "day": "2026-03-10",
+            "endedAt": "2026-03-10T12:25:00.000Z",
+            "id": 57,
+            "materialTitle": null,
+            "seconds": 1500,
+            "source": "manual",
+            "startedAt": "2026-03-10T12:00:00.000Z",
+            "topicName": "Physics"
+          },
+          {
+            "day": "2026-03-08",
+            "endedAt": "2026-03-08T15:06:00.000Z",
+            "id": 56,
+            "materialTitle": null,
+            "seconds": 0,
+            "source": "cards",
+            "startedAt": "2026-03-08T15:06:00.000Z",
+            "topicName": null
+          }
+        ]
+      },
+      "tzOffset": 0
+    }
+  ],
+  "workspace": "study"
+}

@@ -1,0 +1,392 @@
+{
+  "channel": "study:today",
+  "contractVersion": 2,
+  "input": {
+    "invalid": [
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "missing-workspace",
+        "note": "workspaceId is needed",
+        "payload": {}
+      },
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "workspace-zero",
+        "note": "workspace ids start at 1",
+        "payload": {
+          "workspaceId": 0
+        }
+      },
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "workspace-as-text",
+        "note": "workspaceId is a number",
+        "payload": {
+          "workspaceId": "1"
+        }
+      },
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "extra-field",
+        "note": "unknown fields are rejected",
+        "payload": {
+          "extra": 1,
+          "workspaceId": 1
+        }
+      },
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "topic-zero",
+        "note": "ids start at 1",
+        "payload": {
+          "filter": {
+            "topicId": 0
+          },
+          "workspaceId": 1
+        }
+      }
+    ],
+    "valid": [
+      {
+        "id": "scenario-1",
+        "payload": {
+          "workspaceId": 1
+        }
+      }
+    ]
+  },
+  "output": {
+    "invalid": [
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "missing-counts",
+        "note": "counts is needed",
+        "payload": {
+          "defaults": {
+            "dailyGoal": 40,
+            "desiredRetention": 0.9,
+            "enableFuzz": true,
+            "learningSteps": "1m 10m",
+            "maximumInterval": 36500,
+            "newPerDay": 20,
+            "relearningSteps": "10m"
+          },
+          "facets": {
+            "cards": 66,
+            "materials": [
+              {
+                "count": 33,
+                "key": 1,
+                "label": "Biology notes"
+              },
+              {
+                "count": 33,
+                "key": 2,
+                "label": "Physics notes"
+              }
+            ],
+            "questions": 4,
+            "subtypes": [
+              {
+                "count": 66,
+                "key": "qa",
+                "label": "qa"
+              }
+            ],
+            "topics": [
+              {
+                "count": 33,
+                "key": 1,
+                "label": "Biology"
+              },
+              {
+                "count": 33,
+                "key": 2,
+                "label": "Physics"
+              }
+            ]
+          },
+          "settings": {
+            "dailyGoal": 40,
+            "desiredRetention": 0.9,
+            "enableFuzz": true,
+            "learningSteps": "1m 10m",
+            "maximumInterval": 36500,
+            "newPerDay": 20,
+            "relearningSteps": "10m"
+          }
+        }
+      }
+    ],
+    "valid": [
+      {
+        "id": "scenario-1",
+        "payload": {
+          "counts": {
+            "learning": 3,
+            "newAvailable": 19,
+            "newStudiedToday": 1,
+            "newWaiting": 10,
+            "review": 6,
+            "reviewedToday": 4,
+            "toStudy": 28
+          },
+          "defaults": {
+            "dailyGoal": 40,
+            "desiredRetention": 0.9,
+            "enableFuzz": true,
+            "learningSteps": "1m 10m",
+            "maximumInterval": 36500,
+            "newPerDay": 20,
+            "relearningSteps": "10m"
+          },
+          "facets": {
+            "cards": 66,
+            "materials": [
+              {
+                "count": 33,
+                "key": 1,
+                "label": "Biology notes"
+              },
+              {
+                "count": 33,
+                "key": 2,
+                "label": "Physics notes"
+              }
+            ],
+            "questions": 4,
+            "subtypes": [
+              {
+                "count": 66,
+                "key": "qa",
+                "label": "qa"
+              }
+            ],
+            "topics": [
+              {
+                "count": 33,
+                "key": 1,
+                "label": "Biology"
+              },
+              {
+                "count": 33,
+                "key": 2,
+                "label": "Physics"
+              }
+            ]
+          },
+          "settings": {
+            "dailyGoal": 40,
+            "desiredRetention": 0.9,
+            "enableFuzz": true,
+            "learningSteps": "1m 10m",
+            "maximumInterval": 36500,
+            "newPerDay": 20,
+            "relearningSteps": "10m"
+          }
+        }
+      },
+      {
+        "id": "scenario-2",
+        "payload": {
+          "counts": {
+            "learning": 4,
+            "newAvailable": 20,
+            "newStudiedToday": 0,
+            "newWaiting": 9,
+            "review": 7,
+            "reviewedToday": 0,
+            "toStudy": 31
+          },
+          "defaults": {
+            "dailyGoal": 40,
+            "desiredRetention": 0.9,
+            "enableFuzz": true,
+            "learningSteps": "1m 10m",
+            "maximumInterval": 36500,
+            "newPerDay": 20,
+            "relearningSteps": "10m"
+          },
+          "facets": {
+            "cards": 66,
+            "materials": [
+              {
+                "count": 33,
+                "key": 1,
+                "label": "Biology notes"
+              },
+              {
+                "count": 33,
+                "key": 2,
+                "label": "Physics notes"
+              }
+            ],
+            "questions": 4,
+            "subtypes": [
+              {
+                "count": 66,
+                "key": "qa",
+                "label": "qa"
+              }
+            ],
+            "topics": [
+              {
+                "count": 33,
+                "key": 1,
+                "label": "Biology"
+              },
+              {
+                "count": 33,
+                "key": 2,
+                "label": "Physics"
+              }
+            ]
+          },
+          "settings": {
+            "dailyGoal": 40,
+            "desiredRetention": 0.9,
+            "enableFuzz": true,
+            "learningSteps": "1m 10m",
+            "maximumInterval": 36500,
+            "newPerDay": 20,
+            "relearningSteps": "10m"
+          }
+        }
+      },
+      {
+        "id": "scenario-3",
+        "payload": {
+          "counts": {
+            "learning": 4,
+            "newAvailable": 20,
+            "newStudiedToday": 0,
+            "newWaiting": 9,
+            "review": 10,
+            "reviewedToday": 0,
+            "toStudy": 34
+          },
+          "defaults": {
+            "dailyGoal": 40,
+            "desiredRetention": 0.9,
+            "enableFuzz": true,
+            "learningSteps": "1m 10m",
+            "maximumInterval": 36500,
+            "newPerDay": 20,
+            "relearningSteps": "10m"
+          },
+          "facets": {
+            "cards": 66,
+            "materials": [
+              {
+                "count": 33,
+                "key": 1,
+                "label": "Biology notes"
+              },
+              {
+                "count": 33,
+                "key": 2,
+                "label": "Physics notes"
+              }
+            ],
+            "questions": 4,
+            "subtypes": [
+              {
+                "count": 66,
+                "key": "qa",
+                "label": "qa"
+              }
+            ],
+            "topics": [
+              {
+                "count": 33,
+                "key": 1,
+                "label": "Biology"
+              },
+              {
+                "count": 33,
+                "key": 2,
+                "label": "Physics"
+              }
+            ]
+          },
+          "settings": {
+            "dailyGoal": 40,
+            "desiredRetention": 0.9,
+            "enableFuzz": true,
+            "learningSteps": "1m 10m",
+            "maximumInterval": 36500,
+            "newPerDay": 20,
+            "relearningSteps": "10m"
+          }
+        }
+      },
+      {
+        "id": "scenario-4",
+        "payload": {
+          "counts": {
+            "learning": 3,
+            "newAvailable": 4,
+            "newStudiedToday": 1,
+            "newWaiting": 25,
+            "review": 6,
+            "reviewedToday": 4,
+            "toStudy": 13
+          },
+          "defaults": {
+            "dailyGoal": 40,
+            "desiredRetention": 0.9,
+            "enableFuzz": true,
+            "learningSteps": "1m 10m",
+            "maximumInterval": 36500,
+            "newPerDay": 20,
+            "relearningSteps": "10m"
+          },
+          "facets": {
+            "cards": 66,
+            "materials": [
+              {
+                "count": 33,
+                "key": 1,
+                "label": "Biology notes"
+              },
+              {
+                "count": 33,
+                "key": 2,
+                "label": "Physics notes"
+              }
+            ],
+            "questions": 4,
+            "subtypes": [
+              {
+                "count": 66,
+                "key": "qa",
+                "label": "qa"
+              }
+            ],
+            "topics": [
+              {
+                "count": 33,
+                "key": 1,
+                "label": "Biology"
+              },
+              {
+                "count": 33,
+                "key": 2,
+                "label": "Physics"
+              }
+            ]
+          },
+          "settings": {
+            "dailyGoal": 30,
+            "desiredRetention": 0.85,
+            "enableFuzz": false,
+            "learningSteps": "2m 20m",
+            "maximumInterval": 365,
+            "newPerDay": 5,
+            "relearningSteps": "15m"
+          }
+        }
+      }
+    ]
+  }
+}

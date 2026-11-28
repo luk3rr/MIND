@@ -1,0 +1,569 @@
+{
+  "boundary": [
+    {
+      "at": "2026-03-10T02:30:00.000Z",
+      "channel": "study:rate",
+      "input": {
+        "itemId": 44,
+        "rating": 3,
+        "workspaceId": 1
+      },
+      "note": "23:30 local: still the day before the turnover",
+      "ok": true,
+      "output": {},
+      "rows": {
+        "cardState": [
+          {
+            "due": "2026-03-10T02:40:00.000Z",
+            "fsrsJson": "{\"due\":\"2026-03-10T02:40:00.000Z\",\"stability\":2.3065,\"difficulty\":2.11810397,\"scheduled_days\":0,\"reps\":1,\"lapses\":0,\"learning_steps\":1,\"state\":1,\"last_review\":\"2026-03-10T02:30:00.000Z\"}",
+            "itemId": 44,
+            "lapses": 0,
+            "reps": 1,
+            "state": 1,
+            "updatedAt": "2026-03-10T02:30:00.000Z"
+          }
+        ],
+        "reviewLog": [
+          {
+            "day": "2026-03-09",
+            "durationMs": null,
+            "id": 170,
+            "itemId": 44,
+            "previousStateJson": null,
+            "rating": 3,
+            "reviewedAt": "2026-03-10T02:30:00.000Z"
+          }
+        ],
+        "reviewLogCount": 170
+      },
+      "tzOffset": 180
+    },
+    {
+      "at": "2026-03-10T06:30:00.000Z",
+      "channel": "study:rate",
+      "input": {
+        "itemId": 44,
+        "rating": 3,
+        "workspaceId": 1
+      },
+      "note": "03:30 local: before the 4 h turnover",
+      "ok": true,
+      "output": {},
+      "rows": {
+        "cardState": [
+          {
+            "due": "2026-03-12T06:30:00.000Z",
+            "fsrsJson": "{\"due\":\"2026-03-12T06:30:00.000Z\",\"stability\":2.3065,\"difficulty\":2.11121424,\"scheduled_days\":2,\"reps\":2,\"lapses\":0,\"learning_steps\":0,\"state\":2,\"last_review\":\"2026-03-10T06:30:00.000Z\"}",
+            "itemId": 44,
+            "lapses": 0,
+            "reps": 2,
+            "state": 2,
+            "updatedAt": "2026-03-10T06:30:00.000Z"
+          }
+        ],
+        "reviewLog": [
+          {
+            "day": "2026-03-09",
+            "durationMs": null,
+            "id": 170,
+            "itemId": 44,
+            "previousStateJson": null,
+            "rating": 3,
+            "reviewedAt": "2026-03-10T02:30:00.000Z"
+          },
+          {
+            "day": "2026-03-09",
+            "durationMs": null,
+            "id": 171,
+            "itemId": 44,
+            "previousStateJson": "{\"fsrsJson\":\"{\\\"due\\\":\\\"2026-03-10T02:40:00.000Z\\\",\\\"stability\\\":2.3065,\\\"difficulty\\\":2.11810397,\\\"scheduled_days\\\":0,\\\"reps\\\":1,\\\"lapses\\\":0,\\\"learning_steps\\\":1,\\\"state\\\":1,\\\"last_review\\\":\\\"2026-03-10T02:30:00.000Z\\\"}\",\"due\":\"2026-03-10T02:40:00.000Z\",\"state\":1,\"reps\":1,\"lapses\":0}",
+            "rating": 3,
+            "reviewedAt": "2026-03-10T06:30:00.000Z"
+          }
+        ],
+        "reviewLogCount": 171
+      },
+      "tzOffset": 180
+    },
+    {
+      "at": "2026-03-10T07:30:00.000Z",
+      "channel": "study:rate",
+      "input": {
+        "itemId": 44,
+        "rating": 4,
+        "workspaceId": 1
+      },
+      "note": "04:30 local: after the turnover",
+      "ok": true,
+      "output": {},
+      "rows": {
+        "cardState": [
+          {
+            "due": "2026-03-14T07:30:00.000Z",
+            "fsrsJson": "{\"due\":\"2026-03-14T07:30:00.000Z\",\"stability\":3.94605407,\"difficulty\":1,\"scheduled_days\":4,\"reps\":3,\"lapses\":0,\"learning_steps\":0,\"state\":2,\"last_review\":\"2026-03-10T07:30:00.000Z\"}",
+            "itemId": 44,
+            "lapses": 0,
+            "reps": 3,
+            "state": 2,
+            "updatedAt": "2026-03-10T07:30:00.000Z"
+          }
+        ],
+        "reviewLog": [
+          {
+            "day": "2026-03-09",
+            "durationMs": null,
+            "id": 170,
+            "itemId": 44,
+            "previousStateJson": null,
+            "rating": 3,
+            "reviewedAt": "2026-03-10T02:30:00.000Z"
+          },
+          {
+            "day": "2026-03-09",
+            "durationMs": null,
+            "id": 171,
+            "itemId": 44,
+            "previousStateJson": "{\"fsrsJson\":\"{\\\"due\\\":\\\"2026-03-10T02:40:00.000Z\\\",\\\"stability\\\":2.3065,\\\"difficulty\\\":2.11810397,\\\"scheduled_days\\\":0,\\\"reps\\\":1,\\\"lapses\\\":0,\\\"learning_steps\\\":1,\\\"state\\\":1,\\\"last_review\\\":\\\"2026-03-10T02:30:00.000Z\\\"}\",\"due\":\"2026-03-10T02:40:00.000Z\",\"state\":1,\"reps\":1,\"lapses\":0}",
+            "rating": 3,
+            "reviewedAt": "2026-03-10T06:30:00.000Z"
+          },
+          {
+            "day": "2026-03-10",
+            "durationMs": null,
+            "id": 172,
+            "itemId": 44,
+            "previousStateJson": "{\"fsrsJson\":\"{\\\"due\\\":\\\"2026-03-12T06:30:00.000Z\\\",\\\"stability\\\":2.3065,\\\"difficulty\\\":2.11121424,\\\"scheduled_days\\\":2,\\\"reps\\\":2,\\\"lapses\\\":0,\\\"learning_steps\\\":0,\\\"state\\\":2,\\\"last_review\\\":\\\"2026-03-10T06:30:00.000Z\\\"}\",\"due\":\"2026-03-12T06:30:00.000Z\",\"state\":2,\"reps\":2,\"lapses\":0}",
+            "rating": 4,
+            "reviewedAt": "2026-03-10T07:30:00.000Z"
+          }
+        ],
+        "reviewLogCount": 172
+      },
+      "tzOffset": 180
+    }
+  ],
+  "empty": {
+    "steps": [
+      {
+        "at": "2026-03-10T15:00:00.000Z",
+        "channel": "study:undo",
+        "input": {
+          "workspaceId": 1
+        },
+        "note": "nothing to undo in a workspace without reviews",
+        "ok": true,
+        "output": {
+          "itemId": null
+        },
+        "tzOffset": 0
+      }
+    ],
+    "workspace": "sample"
+  },
+  "history": [
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "study:rate",
+      "error": {
+        "code": "ITEM_NOT_FOUND",
+        "message": "Não existe item com id 99999."
+      },
+      "input": {
+        "itemId": 99999,
+        "rating": 3,
+        "workspaceId": 1
+      },
+      "note": "no such item",
+      "ok": false,
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "study:rate",
+      "error": {
+        "code": "VALIDATION_ERROR",
+        "message": "Só cards aprovados podem ser estudados."
+      },
+      "input": {
+        "itemId": 41,
+        "rating": 3,
+        "workspaceId": 1
+      },
+      "note": "a draft is not studied",
+      "ok": false,
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "study:rate",
+      "error": {
+        "code": "VALIDATION_ERROR",
+        "message": "Só cards aprovados podem ser estudados."
+      },
+      "input": {
+        "itemId": 37,
+        "rating": 3,
+        "workspaceId": 1
+      },
+      "note": "a question is not studied",
+      "ok": false,
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "study:rate",
+      "input": {
+        "durationMs": 4200,
+        "itemId": 44,
+        "rating": 3,
+        "workspaceId": 1
+      },
+      "note": "first review of a new card",
+      "ok": true,
+      "output": {},
+      "rows": {
+        "cardState": [
+          {
+            "due": "2026-03-10T15:10:00.000Z",
+            "fsrsJson": "{\"due\":\"2026-03-10T15:10:00.000Z\",\"stability\":2.3065,\"difficulty\":2.11810397,\"scheduled_days\":0,\"reps\":1,\"lapses\":0,\"learning_steps\":1,\"state\":1,\"last_review\":\"2026-03-10T15:00:00.000Z\"}",
+            "itemId": 44,
+            "lapses": 0,
+            "reps": 1,
+            "state": 1,
+            "updatedAt": "2026-03-10T15:00:00.000Z"
+          }
+        ],
+        "reviewLog": [
+          {
+            "day": "2026-03-10",
+            "durationMs": 4200,
+            "id": 170,
+            "itemId": 44,
+            "previousStateJson": null,
+            "rating": 3,
+            "reviewedAt": "2026-03-10T15:00:00.000Z"
+          }
+        ],
+        "reviewLogCount": 170
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:10:00.000Z",
+      "channel": "study:rate",
+      "input": {
+        "itemId": 44,
+        "rating": 3,
+        "workspaceId": 1
+      },
+      "note": "second review, after the learning step",
+      "ok": true,
+      "output": {},
+      "rows": {
+        "cardState": [
+          {
+            "due": "2026-03-12T15:10:00.000Z",
+            "fsrsJson": "{\"due\":\"2026-03-12T15:10:00.000Z\",\"stability\":2.3065,\"difficulty\":2.11121424,\"scheduled_days\":2,\"reps\":2,\"lapses\":0,\"learning_steps\":0,\"state\":2,\"last_review\":\"2026-03-10T15:10:00.000Z\"}",
+            "itemId": 44,
+            "lapses": 0,
+            "reps": 2,
+            "state": 2,
+            "updatedAt": "2026-03-10T15:10:00.000Z"
+          }
+        ],
+        "reviewLog": [
+          {
+            "day": "2026-03-10",
+            "durationMs": 4200,
+            "id": 170,
+            "itemId": 44,
+            "previousStateJson": null,
+            "rating": 3,
+            "reviewedAt": "2026-03-10T15:00:00.000Z"
+          },
+          {
+            "day": "2026-03-10",
+            "durationMs": null,
+            "id": 171,
+            "itemId": 44,
+            "previousStateJson": "{\"fsrsJson\":\"{\\\"due\\\":\\\"2026-03-10T15:10:00.000Z\\\",\\\"stability\\\":2.3065,\\\"difficulty\\\":2.11810397,\\\"scheduled_days\\\":0,\\\"reps\\\":1,\\\"lapses\\\":0,\\\"learning_steps\\\":1,\\\"state\\\":1,\\\"last_review\\\":\\\"2026-03-10T15:00:00.000Z\\\"}\",\"due\":\"2026-03-10T15:10:00.000Z\",\"state\":1,\"reps\":1,\"lapses\":0}",
+            "rating": 3,
+            "reviewedAt": "2026-03-10T15:10:00.000Z"
+          }
+        ],
+        "reviewLogCount": 171
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:11:00.000Z",
+      "channel": "study:rate",
+      "input": {
+        "itemId": 45,
+        "rating": 1,
+        "workspaceId": 1
+      },
+      "note": "forgotten at once",
+      "ok": true,
+      "output": {},
+      "rows": {
+        "cardState": [
+          {
+            "due": "2026-03-10T15:12:00.000Z",
+            "fsrsJson": "{\"due\":\"2026-03-10T15:12:00.000Z\",\"stability\":0.212,\"difficulty\":6.4133,\"scheduled_days\":0,\"reps\":1,\"lapses\":0,\"learning_steps\":0,\"state\":1,\"last_review\":\"2026-03-10T15:11:00.000Z\"}",
+            "itemId": 45,
+            "lapses": 0,
+            "reps": 1,
+            "state": 1,
+            "updatedAt": "2026-03-10T15:11:00.000Z"
+          }
+        ],
+        "reviewLog": [
+          {
+            "day": "2026-03-10",
+            "durationMs": null,
+            "id": 172,
+            "itemId": 45,
+            "previousStateJson": null,
+            "rating": 1,
+            "reviewedAt": "2026-03-10T15:11:00.000Z"
+          }
+        ],
+        "reviewLogCount": 172
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:12:00.000Z",
+      "channel": "study:rate",
+      "input": {
+        "itemId": 4,
+        "rating": 1,
+        "workspaceId": 1
+      },
+      "note": "a review card forgotten: a lapse",
+      "ok": true,
+      "output": {},
+      "rows": {
+        "cardState": [
+          {
+            "due": "2026-03-10T15:22:00.000Z",
+            "fsrsJson": "{\"due\":\"2026-03-10T15:22:00.000Z\",\"stability\":2.86815051,\"difficulty\":8.36565664,\"scheduled_days\":0,\"reps\":6,\"lapses\":1,\"learning_steps\":0,\"state\":3,\"last_review\":\"2026-03-10T15:12:00.000Z\"}",
+            "itemId": 4,
+            "lapses": 1,
+            "reps": 6,
+            "state": 3,
+            "updatedAt": "2026-03-10T15:12:00.000Z"
+          }
+        ],
+        "reviewLog": [
+          {
+            "day": "2026-01-30",
+            "durationMs": 11849,
+            "id": 5,
+            "itemId": 4,
+            "previousStateJson": null,
+            "rating": 2,
+            "reviewedAt": "2026-01-30T10:08:00.000Z"
+          },
+          {
+            "day": "2026-01-31",
+            "durationMs": 7056,
+            "id": 8,
+            "itemId": 4,
+            "previousStateJson": "{\"fsrsJson\":\"{\\\"due\\\":\\\"2026-01-30T10:13:30.000Z\\\",\\\"stability\\\":1.2931,\\\"difficulty\\\":5.11217071,\\\"scheduled_days\\\":0,\\\"reps\\\":1,\\\"lapses\\\":0,\\\"learning_steps\\\":0,\\\"state\\\":1,\\\"last_review\\\":\\\"2026-01-30T10:08:00.000Z\\\"}\",\"due\":\"2026-01-30T10:13:30.000Z\",\"state\":1,\"reps\":1,\"lapses\":0}",
+            "rating": 3,
+            "reviewedAt": "2026-01-31T10:03:00.000Z"
+          },
+          {
+            "day": "2026-02-01",
+            "durationMs": 10490,
+            "id": 13,
+            "itemId": 4,
+            "previousStateJson": "{\"fsrsJson\":\"{\\\"due\\\":\\\"2026-01-31T10:13:00.000Z\\\",\\\"stability\\\":4.54602939,\\\"difficulty\\\":5.10228691,\\\"scheduled_days\\\":0,\\\"reps\\\":2,\\\"lapses\\\":0,\\\"learning_steps\\\":1,\\\"state\\\":1,\\\"last_review\\\":\\\"2026-01-31T10:03:00.000Z\\\"}\",\"due\":\"2026-01-31T10:13:00.000Z\",\"state\":1,\"reps\":2,\"lapses\":0}",
+            "rating": 3,
+            "reviewedAt": "2026-02-01T10:02:00.000Z"
+          },
+          {
+            "day": "2026-02-10",
+            "durationMs": 9219,
+            "id": 84,
+            "itemId": 4,
+            "previousStateJson": "{\"fsrsJson\":\"{\\\"due\\\":\\\"2026-02-10T10:02:00.000Z\\\",\\\"stability\\\":7.78275867,\\\"difficulty\\\":5.09241299,\\\"scheduled_days\\\":9,\\\"reps\\\":3,\\\"lapses\\\":0,\\\"learning_steps\\\":0,\\\"state\\\":2,\\\"last_review\\\":\\\"2026-02-01T10:02:00.000Z\\\"}\",\"due\":\"2026-02-10T10:02:00.000Z\",\"state\":2,\"reps\":3,\"lapses\":0}",
+            "rating": 3,
+            "reviewedAt": "2026-02-10T10:04:00.000Z"
+          },
+          {
+            "day": "2026-03-07",
+            "durationMs": 10400,
+            "id": 161,
+            "itemId": 4,
+            "previousStateJson": "{\"fsrsJson\":\"{\\\"due\\\":\\\"2026-03-07T10:04:00.000Z\\\",\\\"stability\\\":27.27310609,\\\"difficulty\\\":5.08254895,\\\"scheduled_days\\\":25,\\\"reps\\\":4,\\\"lapses\\\":0,\\\"learning_steps\\\":0,\\\"state\\\":2,\\\"last_review\\\":\\\"2026-02-10T10:04:00.000Z\\\"}\",\"due\":\"2026-03-07T10:04:00.000Z\",\"state\":2,\"reps\":4,\"lapses\":0}",
+            "rating": 3,
+            "reviewedAt": "2026-03-07T10:00:00.000Z"
+          },
+          {
+            "day": "2026-03-10",
+            "durationMs": null,
+            "id": 173,
+            "itemId": 4,
+            "previousStateJson": "{\"fsrsJson\":\"{\\\"due\\\":\\\"2026-05-24T10:00:00.000Z\\\",\\\"stability\\\":74.34826437,\\\"difficulty\\\":5.07269477,\\\"scheduled_days\\\":78,\\\"reps\\\":5,\\\"lapses\\\":0,\\\"learning_steps\\\":0,\\\"state\\\":2,\\\"last_review\\\":\\\"2026-03-07T10:00:00.000Z\\\"}\",\"due\":\"2026-03-10T08:00:00.000Z\",\"state\":2,\"reps\":5,\"lapses\":0}",
+            "rating": 1,
+            "reviewedAt": "2026-03-10T15:12:00.000Z"
+          }
+        ],
+        "reviewLogCount": 173
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:13:00.000Z",
+      "channel": "study:undo",
+      "input": {
+        "workspaceId": 1
+      },
+      "note": "undo the lapse",
+      "ok": true,
+      "output": {
+        "itemId": 4
+      },
+      "rows": {
+        "cardState": [
+          {
+            "due": "2026-03-10T08:00:00.000Z",
+            "fsrsJson": "{\"due\":\"2026-05-24T10:00:00.000Z\",\"stability\":74.34826437,\"difficulty\":5.07269477,\"scheduled_days\":78,\"reps\":5,\"lapses\":0,\"learning_steps\":0,\"state\":2,\"last_review\":\"2026-03-07T10:00:00.000Z\"}",
+            "itemId": 4,
+            "lapses": 0,
+            "reps": 5,
+            "state": 2,
+            "updatedAt": "2026-03-10T15:12:00.000Z"
+          }
+        ],
+        "reviewLog": [
+          {
+            "day": "2026-01-30",
+            "durationMs": 11849,
+            "id": 5,
+            "itemId": 4,
+            "previousStateJson": null,
+            "rating": 2,
+            "reviewedAt": "2026-01-30T10:08:00.000Z"
+          },
+          {
+            "day": "2026-01-31",
+            "durationMs": 7056,
+            "id": 8,
+            "itemId": 4,
+            "previousStateJson": "{\"fsrsJson\":\"{\\\"due\\\":\\\"2026-01-30T10:13:30.000Z\\\",\\\"stability\\\":1.2931,\\\"difficulty\\\":5.11217071,\\\"scheduled_days\\\":0,\\\"reps\\\":1,\\\"lapses\\\":0,\\\"learning_steps\\\":0,\\\"state\\\":1,\\\"last_review\\\":\\\"2026-01-30T10:08:00.000Z\\\"}\",\"due\":\"2026-01-30T10:13:30.000Z\",\"state\":1,\"reps\":1,\"lapses\":0}",
+            "rating": 3,
+            "reviewedAt": "2026-01-31T10:03:00.000Z"
+          },
+          {
+            "day": "2026-02-01",
+            "durationMs": 10490,
+            "id": 13,
+            "itemId": 4,
+            "previousStateJson": "{\"fsrsJson\":\"{\\\"due\\\":\\\"2026-01-31T10:13:00.000Z\\\",\\\"stability\\\":4.54602939,\\\"difficulty\\\":5.10228691,\\\"scheduled_days\\\":0,\\\"reps\\\":2,\\\"lapses\\\":0,\\\"learning_steps\\\":1,\\\"state\\\":1,\\\"last_review\\\":\\\"2026-01-31T10:03:00.000Z\\\"}\",\"due\":\"2026-01-31T10:13:00.000Z\",\"state\":1,\"reps\":2,\"lapses\":0}",
+            "rating": 3,
+            "reviewedAt": "2026-02-01T10:02:00.000Z"
+          },
+          {
+            "day": "2026-02-10",
+            "durationMs": 9219,
+            "id": 84,
+            "itemId": 4,
+            "previousStateJson": "{\"fsrsJson\":\"{\\\"due\\\":\\\"2026-02-10T10:02:00.000Z\\\",\\\"stability\\\":7.78275867,\\\"difficulty\\\":5.09241299,\\\"scheduled_days\\\":9,\\\"reps\\\":3,\\\"lapses\\\":0,\\\"learning_steps\\\":0,\\\"state\\\":2,\\\"last_review\\\":\\\"2026-02-01T10:02:00.000Z\\\"}\",\"due\":\"2026-02-10T10:02:00.000Z\",\"state\":2,\"reps\":3,\"lapses\":0}",
+            "rating": 3,
+            "reviewedAt": "2026-02-10T10:04:00.000Z"
+          },
+          {
+            "day": "2026-03-07",
+            "durationMs": 10400,
+            "id": 161,
+            "itemId": 4,
+            "previousStateJson": "{\"fsrsJson\":\"{\\\"due\\\":\\\"2026-03-07T10:04:00.000Z\\\",\\\"stability\\\":27.27310609,\\\"difficulty\\\":5.08254895,\\\"scheduled_days\\\":25,\\\"reps\\\":4,\\\"lapses\\\":0,\\\"learning_steps\\\":0,\\\"state\\\":2,\\\"last_review\\\":\\\"2026-02-10T10:04:00.000Z\\\"}\",\"due\":\"2026-03-07T10:04:00.000Z\",\"state\":2,\"reps\":4,\"lapses\":0}",
+            "rating": 3,
+            "reviewedAt": "2026-03-07T10:00:00.000Z"
+          }
+        ],
+        "reviewLogCount": 172
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:14:00.000Z",
+      "channel": "study:undo",
+      "input": {
+        "workspaceId": 1
+      },
+      "note": "undo the new card that was forgotten",
+      "ok": true,
+      "output": {
+        "itemId": 45
+      },
+      "rows": {
+        "cardState": [],
+        "reviewLog": [],
+        "reviewLogCount": 171
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:15:00.000Z",
+      "channel": "study:undo",
+      "input": {
+        "workspaceId": 1
+      },
+      "note": "undo the second review",
+      "ok": true,
+      "output": {
+        "itemId": 44
+      },
+      "rows": {
+        "cardState": [
+          {
+            "due": "2026-03-10T15:10:00.000Z",
+            "fsrsJson": "{\"due\":\"2026-03-10T15:10:00.000Z\",\"stability\":2.3065,\"difficulty\":2.11810397,\"scheduled_days\":0,\"reps\":1,\"lapses\":0,\"learning_steps\":1,\"state\":1,\"last_review\":\"2026-03-10T15:00:00.000Z\"}",
+            "itemId": 44,
+            "lapses": 0,
+            "reps": 1,
+            "state": 1,
+            "updatedAt": "2026-03-10T15:10:00.000Z"
+          }
+        ],
+        "reviewLog": [
+          {
+            "day": "2026-03-10",
+            "durationMs": 4200,
+            "id": 170,
+            "itemId": 44,
+            "previousStateJson": null,
+            "rating": 3,
+            "reviewedAt": "2026-03-10T15:00:00.000Z"
+          }
+        ],
+        "reviewLogCount": 170
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:16:00.000Z",
+      "channel": "study:undo",
+      "input": {
+        "workspaceId": 1
+      },
+      "note": "undo the first review: the card has no state again",
+      "ok": true,
+      "output": {
+        "itemId": 44
+      },
+      "rows": {
+        "cardState": [],
+        "reviewLog": [],
+        "reviewLogCount": 169
+      },
+      "tzOffset": 0
+    }
+  ],
+  "workspace": "study"
+}

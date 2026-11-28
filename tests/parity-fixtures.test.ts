@@ -202,8 +202,34 @@ interface Side {
 describe("contract fixtures", () => {
   const files = readdirSync(join(COMMITTED, "contract")).filter((name) => name !== "errors.json");
 
-  it("covers the channels of the skeleton", () => {
-    expect(files.sort()).toEqual(["items-list.json", "study-next.json", "workspace-list.json"]);
+  it("covers the channels of the skeleton and of the study loop", () => {
+    expect(files.sort()).toEqual(
+      [
+        "items-list",
+        "stats-calibration",
+        "stats-materials",
+        "stats-overview",
+        "study-next",
+        "study-rate",
+        "study-saveSettings",
+        "study-today",
+        "study-undo",
+        "time-activity",
+        "time-blur",
+        "time-deleteSession",
+        "time-getSettings",
+        "time-pause",
+        "time-resume",
+        "time-saveSettings",
+        "time-sessions",
+        "time-start",
+        "time-state",
+        "time-stats",
+        "time-stop",
+        "today-summary",
+        "workspace-list",
+      ].map((name) => `${name}.json`),
+    );
   });
 
   it.each(files)("%s: valid payloads pass and invalid ones are refused", (file) => {
@@ -241,5 +267,133 @@ describe("channel catalog", () => {
       byDestination[entry.destination] = (byDestination[entry.destination] ?? 0) + 1;
     }
     expect(byDestination).toEqual({ R4: 49, R5: 8, R6: 50, R7: 3, R8: 5 });
+  });
+});
+
+interface Recorded {
+  channel: ChannelName;
+  ok: boolean;
+  output?: unknown;
+  error?: { code: string };
+  rows?: unknown;
+}
+
+/** Every call recorded in a scenario file, wherever it is nested. */
+function calls(value: unknown, found: Recorded[] = []): Recorded[] {
+  if (Array.isArray(value)) {
+    for (const entry of value) calls(entry, found);
+  } else if (value !== null && typeof value === "object") {
+    const record = value as Record<string, unknown>;
+    if (typeof record["channel"] === "string" && "ok" in record)
+      found.push(record as unknown as Recorded);
+    else for (const entry of Object.values(record)) calls(entry, found);
+  }
+  return found;
+}
+
+describe("study scenarios", () => {
+  const names = ["rate-undo", "queue", "settings", "time", "stats"];
+  const studyManifest = read<{
+    workspace: { folder: string };
+    now: string;
+    counts: Record<string, number>;
+    migrations: { workspace: string[] };
+  }>("db", "study", "manifest.json");
+
+  it("answers with what the output schema of the channel accepts, and with known error codes", () => {
+    for (const name of names) {
+      for (const call of calls(read<unknown>("study", `${name}.json`))) {
+        if (call.ok) {
+          expect(
+            channels[call.channel].output.safeParse(call.output).success,
+            `${name} ${call.channel}`,
+          ).toBe(true);
+        } else {
+          expect(ERROR_CODES as readonly string[]).toContain(call.error?.code);
+        }
+      }
+    }
+  });
+
+  it("exercises every channel of the study loop", () => {
+    const used = new Set(
+      names.flatMap((name) =>
+        calls(read<unknown>("study", `${name}.json`)).map((call) => call.channel),
+      ),
+    );
+    for (const channel of [
+      "study:today",
+      "study:next",
+      "study:rate",
+      "study:undo",
+      "study:saveSettings",
+      "today:summary",
+      "time:state",
+      "time:start",
+      "time:pause",
+      "time:resume",
+      "time:stop",
+      "time:activity",
+      "time:blur",
+      "time:getSettings",
+      "time:saveSettings",
+      "time:stats",
+      "time:sessions",
+      "time:deleteSession",
+      "stats:overview",
+      "stats:calibration",
+      "stats:materials",
+    ] as ChannelName[]) {
+      expect(used.has(channel), channel).toBe(true);
+    }
+  });
+
+  it("refuses what the TypeScript core refuses: unknown items, drafts, questions, limits", () => {
+    const codes = (name: string): string[] =>
+      calls(read<unknown>("study", `${name}.json`))
+        .filter((call) => !call.ok)
+        .map((call) => call.error?.code ?? "");
+    expect(codes("rate-undo")).toEqual(["ITEM_NOT_FOUND", "VALIDATION_ERROR", "VALIDATION_ERROR"]);
+    expect(codes("settings").every((code) => code === "VALIDATION_ERROR")).toBe(true);
+    expect(codes("time")).toContain("SESSION_NOT_FOUND");
+  });
+
+  it("gives the queue a card in every state and a different count by time zone", () => {
+    const today = calls(read<unknown>("study", "queue.json")).filter(
+      (call) => call.channel === "study:today",
+    );
+    const counts = today.map((call) => (call.output as { counts: Record<string, number> }).counts);
+    expect(counts.some((entry) => (entry["learning"] ?? 0) > 0)).toBe(true);
+    expect(counts.some((entry) => (entry["review"] ?? 0) > 0)).toBe(true);
+    expect(new Set(counts.map((entry) => entry["review"])).size).toBeGreaterThan(1);
+  });
+
+  it("keeps the hashes and the schema of the study database", () => {
+    const manifest = read<{ files: Record<string, string> }>("db", "study", "manifest.json");
+    for (const [file, hash] of Object.entries(manifest.files)) {
+      const bytes = readFileSync(join(COMMITTED, "db", "study", file));
+      expect(createHash("sha256").update(bytes).digest("hex")).toBe(hash);
+    }
+    const dir = temp();
+    const copy = join(dir, "workspace.db");
+    copyFileSync(
+      join(COMMITTED, "db", "study", "workspaces", studyManifest.workspace.folder, "workspace.db"),
+      copy,
+    );
+    const db = new Database(copy, { readonly: true });
+    try {
+      const count = (sql: string): number => (db.prepare(sql).get() as { n: number }).n;
+      expect(count("SELECT COUNT(*) AS n FROM review_log")).toBe(studyManifest.counts["reviews"]);
+      expect(count("SELECT COUNT(*) AS n FROM study_session")).toBe(
+        studyManifest.counts["sessions"],
+      );
+      expect(count("SELECT COUNT(*) AS n FROM attempt")).toBe(studyManifest.counts["attempts"]);
+      const applied = db.prepare("SELECT id FROM _migrations ORDER BY id").all() as {
+        id: string;
+      }[];
+      expect(applied.map((row) => row.id)).toEqual(studyManifest.migrations.workspace);
+    } finally {
+      db.close();
+    }
   });
 });
