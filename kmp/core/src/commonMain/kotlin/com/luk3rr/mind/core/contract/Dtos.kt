@@ -64,15 +64,44 @@ data class ItemList(val items: List<ItemInfo>)
 
 private const val MAX_EXTRA_NEW = 500
 
-/**
- * `study:next` input, limited to the fields the skeleton uses (`filter` and `mix` are not modeled
- * yet, so a payload with them is refused).
- */
+/** The group of cards a queue is limited to; every field is optional. */
+@Serializable
+data class StudyFilter(val topicId: Int? = null, val materialId: Int? = null, val subtype: String? = null) {
+    init {
+        require(topicId == null || topicId >= 1) { "topicId starts at 1" }
+        require(materialId == null || materialId >= 1) { "materialId starts at 1" }
+        require(subtype == null || subtype.length <= MAX_SUBTYPE) { "subtype is at most 40 characters" }
+    }
+}
+
+/** Alternates the topics or the materials of the queue; `afterKey` is the group of the card shown before. */
+@Serializable
+data class MixRequest(val by: MixBy, val afterKey: String?) {
+    init {
+        require(afterKey == null || afterKey.length <= MAX_MIX_KEY) { "afterKey is at most 40 characters" }
+    }
+}
+
+@Serializable
+enum class MixBy {
+    @SerialName("topic")
+    TOPIC,
+
+    @SerialName("material")
+    MATERIAL,
+}
+
+private const val MAX_SUBTYPE = 40
+private const val MAX_MIX_KEY = 40
+
+/** `study:next` input. */
 @Serializable
 data class StudyNextInput(
     val workspaceId: Int,
+    val filter: StudyFilter? = null,
     val extraNew: Int? = null,
     val early: Boolean? = null,
+    val mix: MixRequest? = null,
     val itemId: Int? = null,
 ) {
     init {

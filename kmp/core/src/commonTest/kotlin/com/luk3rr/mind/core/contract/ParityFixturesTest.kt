@@ -29,6 +29,26 @@ class ParityFixturesTest {
             Channel("workspace-list", WorkspaceListInput.serializer(), WorkspaceList.serializer()),
             Channel("items-list", ItemsListInput.serializer(), ItemList.serializer()),
             Channel("study-next", StudyNextInput.serializer(), StudyNextOutput.serializer()),
+            Channel("study-today", StudyTodayInput.serializer(), TodayStudy.serializer()),
+            Channel("study-rate", StudyRateInput.serializer(), EmptyOutput.serializer()),
+            Channel("study-undo", WorkspaceOnlyInput.serializer(), StudyUndoOutput.serializer()),
+            Channel("study-saveSettings", StudySaveSettingsInput.serializer(), StudySettingsInfo.serializer()),
+            Channel("today-summary", WorkspaceOnlyInput.serializer(), TodaySummary.serializer()),
+            Channel("time-state", WorkspaceOnlyInput.serializer(), TimeState.serializer()),
+            Channel("time-start", TimeStartInput.serializer(), TimeState.serializer()),
+            Channel("time-pause", WorkspaceOnlyInput.serializer(), TimeState.serializer()),
+            Channel("time-resume", WorkspaceOnlyInput.serializer(), TimeState.serializer()),
+            Channel("time-stop", WorkspaceOnlyInput.serializer(), TimeState.serializer()),
+            Channel("time-activity", TimeActivityInput.serializer(), EmptyOutput.serializer()),
+            Channel("time-blur", WorkspaceOnlyInput.serializer(), EmptyOutput.serializer()),
+            Channel("time-getSettings", WorkspaceOnlyInput.serializer(), TimeSettings.serializer()),
+            Channel("time-saveSettings", TimeSaveSettingsInput.serializer(), TimeSettings.serializer()),
+            Channel("time-stats", TimeStatsInput.serializer(), TimeStats.serializer()),
+            Channel("time-sessions", TimeSessionsInput.serializer(), SessionList.serializer()),
+            Channel("time-deleteSession", TimeDeleteSessionInput.serializer(), EmptyOutput.serializer()),
+            Channel("stats-overview", WorkspaceOnlyInput.serializer(), StatsOverview.serializer()),
+            Channel("stats-calibration", StatsCalibrationInput.serializer(), Calibration.serializer()),
+            Channel("stats-materials", WorkspaceOnlyInput.serializer(), MaterialStats.serializer()),
         )
 
     private fun resource(path: String): String = readFixture(path)
@@ -102,5 +122,28 @@ class ParityFixturesTest {
         val output = assertIs<Result.Ok<StudyNextOutput>>(result).data
         val card = checkNotNull(output.card)
         assertEquals("1 min", card.previews.again)
+    }
+
+    @Test
+    fun everyCaseOfEveryChannelOfTheStudyLoopIsChecked() {
+        val files = channels.map { it.file }.toSet()
+        val expected =
+            listOf(
+                "study-next", "study-today", "study-rate", "study-undo", "study-saveSettings", "today-summary",
+                "time-state", "time-start", "time-pause", "time-resume", "time-stop", "time-activity", "time-blur",
+                "time-getSettings", "time-saveSettings", "time-stats", "time-sessions", "time-deleteSession",
+                "stats-overview", "stats-calibration", "stats-materials",
+            )
+        assertEquals(expected.toSet(), files.intersect(expected.toSet()))
+    }
+
+    @Test
+    fun aDecodedTodayKeepsTheCountsAndTheDefaults() {
+        val side = json("contract/study-today.json").getValue("output").jsonObject
+        val output = assertIs<Result.Ok<TodayStudy>>(
+            Contract.decode(TodayStudy.serializer(), payload(cases(side, "valid").first())),
+        ).data
+        assertEquals(output.counts.toStudy, output.counts.learning + output.counts.review + output.counts.newAvailable)
+        assertEquals(20, output.defaults.newPerDay)
     }
 }
