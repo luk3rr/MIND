@@ -100,27 +100,44 @@ Cada tarefa tem no máximo cerca de uma hora e um estado observável. Formato: `
 - **Desvios:** os testes de paridade ficaram em `commonTest` com `expect/actual` (o plano dizia só commonTest) e o plano falava em 119 canais.
 - **Pendência herdada:** o teste de hash em arquivos `-wal` e `-shm` fica para o UNIT-3, que abre o banco.
 
-### UNIT-9 CI nos três alvos   Status: not started
+### UNIT-9 CI nos três alvos   Status: verified localmente (2026-11-28, exit 0); a primeira execução real depende do push (T-9.5)
 
-- [ ] T-9.1 Workflow `.github/workflows/kmp-ci.yml`, job Linux: Spotless, detekt, testes, Kover e build do desktop — FR-10 — teste: `actionlint` sem erros
-- [ ] T-9.2 Job Windows: testes e compilação do desktop, sem instalador — FR-10 — teste: `actionlint`; revisão do passo a passo
-- [ ] T-9.3 Job Android: testes de unidade e `assembleDebug` com JDK 21 e SDK instalado pela action — FR-10 — teste: `actionlint`
-- [ ] T-9.4 Cache do Gradle e filtros de caminho (`kmp/**`, `fixtures/parity/**`, `scripts/make-parity-fixtures.ts`), sem alterar o job do Electron — FR-10, K-7 — teste: o `ci.yml` existente fica idêntico (`git diff`)
+- [x] T-9.1 Workflow `.github/workflows/kmp-ci.yml`, job Linux: Spotless, detekt, testes, Kover e build do desktop — FR-10 — teste: `actionlint` sem erros
+- [x] T-9.2 Job Windows: testes e compilação do desktop, sem instalador — FR-10 — teste: `actionlint`; revisão do passo a passo
+- [x] T-9.3 Job Android: testes de unidade e `assembleDebug` com JDK 21 e SDK instalado pela action — FR-10 — teste: `actionlint`
+- [x] T-9.4 Cache do Gradle (`gradle/actions/setup-gradle`) e filtros de caminho (`kmp/**`, `fixtures/parity/**`, `scripts/make-parity-fixtures.ts`), sem alterar o job do Electron — FR-10, K-7 — teste: o `ci.yml` existente fica idêntico (`git diff`)
 - [ ] T-9.5 **Passo humano:** primeira execução real depois do push (X-4) — US-8 — teste: os três jobs verdes; pendência registrada se o push ainda não ocorreu
 
-### UNIT-3 Banco e abertura de workspace   Status: not started
+**Resumo do UNIT-9 (2026-11-28).** Comando aprovado completo, saída 0 (as mesmas 1667 testes do Electron e o Gradle do `kmp/`). O `.github/workflows/ci.yml` do Electron ficou idêntico.
 
-- [ ] T-3.1 SQLDelight no `data`, com `.sq` das tabelas usadas pelo skeleton (`workspace`, `item`, `topic`, `card_state`, `_migrations`) — FR-2, FR-8 — teste: o código gerado compila
-- [ ] T-3.2 Tarefa Gradle que copia os `.sql` de `src/core/db/migrations/{app,workspace}` e executor de migrações no `data` com `_migrations` e `--> statement-breakpoint` — FR-2, ADR-1 — teste: aplica todas num banco vazio e o schema (`sqlite_master`) bate com o do `db/sample`
-- [ ] T-3.3 Teste de paridade entre os `.sq` e as colunas reais (`PRAGMA table_info`) das tabelas declaradas — ADR-1 — teste: falha se um nome ou tipo divergir
-- [ ] T-3.4 Interfaces `AppStore` e `WorkspaceStore` em `core` e implementações em somente leitura nos drivers JDBC e Android — FR-8 — teste: leitura do `db/sample` nos dois; `core` sem dependência do driver (verificação por Gradle)
-- [ ] T-3.5 Regras de abertura em `core`: id de migração desconhecido ou ausente devolve `ARCHIVE_INCOMPATIBLE` sem alterar o arquivo — FR-2 — teste: bancos de teste com id a mais e id a menos
-- [ ] T-3.6 `listWorkspaces` e `listItems` (leitura de `payload_json` para `front` e `back`) — FR-2, US-2 — teste: resultado igual ao `manifest.json` do exemplo
-- [ ] T-3.7 Teste de integridade: hash do arquivo `.db` (e de `-wal` e `-shm` quando existirem) idêntico antes e depois de abrir e listar; se abrir em modo WAL criar `-shm`, registrar como achado e usar abertura de uma cópia temporária (alternativa na ADR-1) — FR-3, NFR-2 — teste: comparação de hashes
-- [ ] T-3.8 Provar FTS5 e WAL: consulta `MATCH` em `chunk_fts` no exemplo, no desktop e no Android — R-3, A-9 — teste: resultado esperado no JDBC (automático) e no emulador (manual, evidência registrada)
-- [ ] T-3.9 Desempenho: 10 mil itens listados em até 2 s — NFR-1 — teste: teste JVM com orçamento de tempo; medição manual no emulador e no tablet
-- [ ] T-3.10 Atualizar a ADR-1 com os resultados (SQLDelight confirmado ou plano B Room KMP) — A-9 — teste: ADR revisada
-- [ ] T-3.11 Revisão de portabilidade: listar no `core` e no `data` as dependências só de JVM e confirmar que ficam em adaptadores (`expect/actual` ou módulos de plataforma) — NFR-7 — teste: lista registrada na ADR-1 e verificação de imports do `commonMain`
+- **Arquivo novo:** `.github/workflows/kmp-ci.yml` com três jobs. `linux` roda Spotless, detekt, todos os testes e o Kover, e a build do desktop; `windows` roda os testes do desktop e a build sem instalador; `android` roda os testes de host e gera o APK de debug, guardado como artefato por 7 dias. Disparo só em mudanças de `kmp/`, `fixtures/parity/`, do gerador e do próprio workflow.
+- **Validação local:** `actionlint` 1.7.12 sem erros (binário baixado e conferido pelo checksum); os mesmos comandos Gradle dos jobs rodam verdes aqui (`:core:testAndroidHostTest`, `:data:testAndroidHostTest`, `desktopTest` dos três módulos, `:desktopApp:build`); os testes Compose do desktop passam sem display, então os jobs não usam Xvfb.
+- **Não verificado:** a execução no GitHub (só depois do push, T-9.5) e o job do Windows, que depende de a imagem ter o `sdkmanager.bat` em `ANDROID_HOME`. O passo de instalar a plataforma Android 37.0 é o ponto mais provável de ajuste na primeira execução.
+- **Desvio:** o plano citava `:desktopApp:build` no Linux e o job Android só com testes de unidade; ficou com testes de host e APK, e o Linux roda `allTests` completo.
+
+### UNIT-3 Banco e abertura de workspace   Status: verified (2026-11-28, exit 0)
+
+- [x] T-3.1 SQLDelight no `data`, com `.sq` das tabelas usadas pelo skeleton (`workspace`, `item`, `topic`, `card_state`, `_migrations`) — FR-2, FR-8 — teste: o código gerado compila
+- [x] T-3.2 Tarefa Gradle que copia os `.sql` de `src/core/db/migrations/{app,workspace}` e executor de migrações no `data` com `_migrations` e `--> statement-breakpoint` — FR-2, ADR-1 — teste: aplica todas num banco vazio e o schema (`sqlite_master`) bate com o do `db/sample`
+- [x] T-3.3 Teste de paridade entre os `.sq` e as colunas reais (`PRAGMA table_info`) das tabelas declaradas — ADR-1 — teste: falha se um nome ou tipo divergir
+- [x] T-3.4 Interfaces `AppStore` e `WorkspaceStore` em `core` e implementações em somente leitura sobre o SQLite empacotado (`BundledSqlDriver`) — FR-8 — teste: leitura do `db/sample` nos dois; `core` sem dependência do driver (verificação por Gradle)
+- [x] T-3.5 Regras de abertura em `core`: id de migração desconhecido ou ausente devolve `ARCHIVE_INCOMPATIBLE` sem alterar o arquivo — FR-2 — teste: bancos de teste com id a mais e id a menos
+- [x] T-3.6 `listWorkspaces` e `listItems` (leitura de `payload_json` para `front` e `back`) — FR-2, US-2 — teste: resultado igual ao `manifest.json` do exemplo
+- [x] T-3.7 Teste de integridade: hash do arquivo `.db` (e de `-wal` e `-shm` quando existirem) idêntico antes e depois de abrir e listar; se abrir em modo WAL criar `-shm`, registrar como achado e usar abertura de uma cópia temporária (alternativa na ADR-1) — FR-3, NFR-2 — teste: comparação de hashes
+- [x] T-3.8 Provar FTS5 e WAL: consulta `MATCH` em `chunk_fts` no exemplo, no desktop e no Android — R-3, A-9 — teste: resultado esperado no JDBC (automático) e no emulador (manual, evidência registrada)
+- [x] T-3.9 Desempenho: 10 mil itens listados em até 2 s — NFR-1 — teste: teste JVM com orçamento de tempo; medição manual no emulador e no tablet
+- [x] T-3.10 Atualizar a ADR-1 com os resultados (SQLDelight confirmado ou plano B Room KMP) — A-9 — teste: ADR revisada
+- [x] T-3.11 Revisão de portabilidade: listar no `core` e no `data` as dependências só de JVM e confirmar que ficam em adaptadores (`expect/actual` ou módulos de plataforma) — NFR-7 — teste: lista registrada na ADR-1 e verificação de imports do `commonMain`
+
+**Resumo do UNIT-3 (2026-11-28).** Comando aprovado completo, saída 0.
+
+- **Código novo em `core`:** portas (`AppStore`, `WorkspaceStore`, `StoreFactory`, linhas e `KnownMigrations`), `DefaultCoreApi` (`listWorkspaces`, `openWorkspace`, `listItems`) com as regras de abertura e `DefaultCoreApiTest` (8 testes com lojas falsas, no desktop e no host do Android).
+- **Código novo em `data`:** SQLDelight 2.4.1 com os `.sq` das tabelas usadas e a consulta `catalog`; `GeneratedMigrations` (tarefa Gradle que copia as migrações `.sql` do Electron); `MigrationRunner`; `BundledSqlDriver` e `BundledStoreFactory` (SQLite empacotado, somente leitura); testes de desktop (10) e instrumentados no emulador (5).
+- **Prova no emulador (`make kmp-device-test`):** itens idênticos ao `items:list` do TypeScript, arquivos intactos (hash e WAL vazio), FTS5 e WAL no SQLite empacotado, recusa de migração desconhecida e 10.008 itens listados em 234 ms; o teste `theSystemSqliteStillLacksFts5` documenta que o SQLite do sistema não tem FTS5. No desktop, a mesma listagem leva 79 ms (limite do NFR-1: 2 s). A medição no tablet real continua manual (X-3).
+- **Achado principal (R-3):** o SQLite do Android não tem FTS5. Decisão do autor: driver único sobre o SQLite empacotado em todos os alvos (ADR-1 atualizada; Room KMP deixou de ser necessário).
+- **Outros achados:** o SQLDelight não aceita `DEFAULT false` (o Drizzle gera na coluna `edited`; o `.sq` usa `0` e o teste normaliza); o driver padrão do SQLDelight no Android estampa a versão do schema no arquivo, por isso não serve para ler um banco alheio; o `ktlint` precisou do limite de linha de 120 por `editorConfigOverride` (o `.editorconfig` sozinho não valeu); `kmp/config/detekt.yml` dispensa `MagicNumber` nos testes.
+- **Desvios:** SQLite empacotado no lugar do JDBC e do driver Android (decisão do autor); `kmp/.editorconfig` e o Spotless em 120 colunas em vez de 100; a medição de 10 mil itens usa um banco montado no próprio teste (o gerador `--items` serve para medições manuais no tablet).
+- **T-3.7, sobre `-shm` e `-wal`:** abrir um banco em modo WAL, mesmo somente leitura, cria os arquivos `-shm` e `-wal` (vazio) ao lado dele; o `.db` não muda. Os testes afirmam o hash do `.db` e o WAL vazio. A cópia temporária fica como alternativa se um dia o diretório do banco for somente leitura.
 
 ### UNIT-4 Agendamento FSRS   Status: not started
 

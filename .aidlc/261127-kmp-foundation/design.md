@@ -148,6 +148,8 @@ Setas cheias são dependências de código; a tracejada é dependência de teste
 
 **ADR-1 Banco: SQLDelight, com o SQL das migrações atuais como fonte da verdade.** *Contexto:* o `workspace.db` tem migrações `.sql` (0000 a 0008), controle próprio em `_migrations(id, applied_at)`, WAL, chaves estrangeiras ligadas e FTS5 em `chunk`; o Electron recusa banco com migração que não conhece (`ARCHIVE_INCOMPATIBLE`). [src: src/core/db/migrate.ts; src/core/db/connection.ts] *Decisão:* SQLDelight no `kmp/data`; os arquivos `.sq` são derivados do mesmo SQL, e um teste de paridade aplica as migrações compartilhadas num banco vazio e compara o schema com o dos `.sq`. O app novo aplica as migrações com a mesma tabela `_migrations`, recusa banco com id desconhecido (mesmo código de erro) e **não cria migrações próprias enquanto o Electron existir**: mudança de schema nasce em `src/core/db/migrations` e as duas pontas a recebem. *Alternativas:* Room KMP (gera o schema a partir de entidades Kotlin e inverte a fonte da verdade). *Consequências:* FTS5 e WAL são provados no skeleton (R-3); se falhar, plano B é Room KMP. Atende FR-2, FR-8, NFR-2.
 
+*Resultado do UNIT-3 (2026-11-28).* SQLDelight 2.4.1 funciona com o AGP 9.5.3 e o Kotlin 2.4.21; o SQL das migrações do Electron vira o `GeneratedMigrations` e os `.sq` declaram só as tabelas usadas, com um teste de colunas contra o banco real. **FTS5:** o SQLite do sistema do Android não tem o módulo (`no such module: fts5`, emulador API 35), então a ADR passou a usar o **SQLite empacotado** (`androidx.sqlite` bundled) em todos os alvos, por um driver do SQLDelight em código comum (`BundledSqlDriver`); desktop e Android rodam o mesmo motor, com FTS5 e WAL, e o banco é aberto com `SQLITE_OPEN_READONLY`. Descartados: o driver JDBC do desktop e o driver padrão do SQLDelight no Android (ele grava a versão do schema no arquivo). O Room KMP deixou de ser necessário como plano B. A revisão de portabilidade (NFR-7): o código comum do `data` usa só `androidx.sqlite`, o SQLDelight e uma função `expect` de existência de arquivo; não há dependência só de JVM fora de `desktopMain` e `androidMain`, que só têm a implementação de `fileExists`.
+
 **ADR-2 Convívio com o Electron: dados compartilhados, um escritor por vez, com trava.** *Contexto:* os dois apps coexistem até a R8 e o autor quer estudar em qualquer um. *Decisão:* o app novo e o Electron usam a mesma pasta de dados e o mesmo schema (ADR-1); um escritor por vez, coordenado por um arquivo de trava na pasta de dados (`.mind-writer.lock`, com app, pid e hora). Nesta intent o app novo **só lê**: abre o banco em modo somente leitura e, se a trava existir ou o Electron estiver ativo, mostra um aviso. A escrita (R4) passa a respeitar a trava. O Electron hoje não cria essa trava; a mudança aditiva do lado dele fica como item de backlog (BL-23). *Alternativas:* cópia importada com pasta própria (as cópias divergem e o estudo no app novo não volta ao Electron); somente leitura até a R8 (atrasa o marco M1). *Consequências:* uma única fonte da verdade, sem reconciliação, mas depende do BL-23 para a proteção valer nos dois sentidos. Atende FR-3, FR-9, US-7.
 
 **ADR-3 Estrutura do repositório e das fixtures.** `kmp/` com os módulos `core`, `data`, `ui`, `desktopApp` e `androidApp`, um build Gradle com wrapper, catálogo de versões e convenções compartilhadas. As fixtures de paridade ficam em `fixtures/parity/` (a pasta `fixtures/` já guarda referências congeladas, M-11) e são geradas por `scripts/make-parity-fixtures.ts`, executado com o `pnpm` existente; o Kotlin as lê como recurso de teste. A CI do `kmp/` roda em jobs próprios (A-4). Atende FR-1, FR-10, FR-12, NFR-5.
@@ -481,3 +483,50 @@ Setas cheias são dependências de código; as tracejadas são plugins de conven
 | Verificação extra | o teste Vitest compara a pasta versionada com o que o gerador produz agora (falha se ficar defasada) |
 
 NFR do Unit: reprodutibilidade (determinismo provado por teste), privacidade (dados inventados) e portabilidade (testes de paridade em `commonTest`). Não há infraestrutura nova.
+
+### UNIT-3 — Functional design, NFR e infraestrutura (nota única)
+
+**Objetivo.** Abrir um `workspace.db` do MIND atual em somente leitura, recusar versões de migração que o app não conhece e listar os itens com o mesmo resultado do `items:list` do TypeScript. É o Unit que prova o risco R-3 (SQLDelight, FTS5 e WAL nos dois drivers).
+
+```mermaid
+sequenceDiagram
+  participant UI as ui (UNIT-6)
+  participant API as core: DefaultCoreApi
+  participant F as StoreFactory (data)
+  participant A as AppStore
+  participant W as WorkspaceStore
+  UI->>API: openWorkspace(id)
+  API->>F: openApp(dataDir)
+  F-->>API: AppStore (app.db, somente leitura)
+  API->>A: workspaces(), appliedMigrations()
+  API->>F: openWorkspace(dataDir, folder)
+  F-->>API: WorkspaceStore (workspace.db, somente leitura)
+  API->>W: appliedMigrations()
+  alt id desconhecido ou migração faltando
+    API->>W: close()
+    API-->>UI: Fail(ARCHIVE_INCOMPATIBLE)
+  else igual ao conhecido
+    API-->>UI: Ok(WorkspaceSession, readOnly)
+  end
+  UI->>API: listItems(id)
+  API->>W: items()
+  API-->>UI: Ok(ItemList)
+```
+
+| Decisão | Escolha |
+|---|---|
+| Biblioteca | SQLDelight 2.4.1; o plugin funcionou com o AGP 9.5.3, o Kotlin 2.4.21 e o plugin KMP do Android (build dos dois alvos) |
+| Bancos | dois: `AppDatabase` (`workspace`) e `WorkspaceDatabase` (`material`, `chunk`, `topic`, `generation_run`, `item`, `card_state`); `_migrations` é lida com SQL direto no driver |
+| Fonte do SQL | as migrações `.sql` do Electron são copiadas para código Kotlin gerado (`GeneratedMigrations`) por uma tarefa Gradle, e os ids conhecidos saem delas; os `.sq` declaram só as tabelas usadas, com as colunas na ordem do `PRAGMA table_info`, e um teste compara cada tabela com a do banco real |
+| FTS5 | fora dos `.sq` (a tabela virtual vem das migrações); consultada por SQL direto nos testes, no desktop e no emulador |
+| Motor SQLite | o SQLite **empacotado** (`androidx.sqlite:sqlite-bundled`) nos dois alvos, por um driver do SQLDelight em código comum (`BundledSqlDriver`); o SQLite do Android não tem FTS5 (achado do emulador) |
+| Somente leitura | a conexão é aberta com `SQLITE_OPEN_READONLY`, nos dois alvos: o arquivo nunca é escrito; o driver padrão do Android foi descartado porque grava a versão do schema no arquivo |
+| Regras de abertura | em `core`, não em `data`: id de migração desconhecido ou faltando devolve `ARCHIVE_INCOMPATIBLE` (A-16) e fecha o banco; pasta ausente devolve `WORKSPACE_NOT_FOUND` |
+| `hasPdf` | `chunk_id` e `source_page` presentes e o material do trecho com `kind = 'pdf'`, como `pdfSourceOf` |
+| Texto do catálogo | `front` e `back` vêm do `payload_json` (`statement` e `explanation` nas questões) e são cortados em 400 caracteres, como o `catalog()` |
+
+**Verificações (NFR).** NFR-2: hash do arquivo `.db` igual antes e depois, e o que acontece com `-wal` e `-shm` registrado. NFR-1: 10 mil itens em até 2 s (banco gerado por `pnpm fixtures:parity --items 10000`). NFR-7: dependências só de JVM ficam em `desktopMain` e `androidMain`; `core` e o código comum do `data` não importam driver. A prova no Android roda como teste instrumentado no emulador (`make kmp-device-test`).
+
+### Assumptions & open questions
+
+- A-19 (3.1): a leitura só leitura vale nos dois alvos pelo flag `SQLITE_OPEN_READONLY`; o hash e o WAL vazio foram conferidos no desktop e no emulador — confirmed: yes (resolvida no UNIT-3, com a troca do driver aprovada pelo autor)
