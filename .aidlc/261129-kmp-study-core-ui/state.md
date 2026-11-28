@@ -4,10 +4,10 @@
 - Status: IN_PROGRESS
 - Profile: mvp   Depth: Standard   Tests: Standard
 - Project type: brownfield   Repos: ~/Projects/MIND
-- Switches: collaborators=off reviewers=off plan_approval=off walking_skeleton=off (a fundação da R2 já existe) autonomy=ask iteration=unit-major
+- Switches: collaborators=off reviewers=off plan_approval=off walking_skeleton=off (a fundação da R2 já existe) autonomy=autonomous (Units comuns sem checkpoint; falhas, mudanças de design, aprovação visual nos UNIT-7 e UNIT-8 e todo commit seguem pedindo autorização; escolhido em 2026-11-29) iteration=unit-major
 - Verification command: `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test --coverage && (cd kmp && ./gradlew spotlessCheck detekt allTests koverVerify :androidApp:assembleDebug) && pnpm exec tsx scripts/parity/reopen.ts kmp/build/reopen` (approved 2026-11-29; o passo final `reopen.ts` só vale depois do UNIT-1; Windows pela CI; pnpm em ~/.local/share/pnpm/bin)
 - Language: chat=pt-BR files=pt-BR
-- Current: phase=inception concluída (verificação de fase PASS); próximo: construction, UNIT-1   Updated: 2026-11-29T23:30:00-03:00
+- Current: phase=construction UNIT-1 verificado; próximo: UNIT-2 (contrato e fixtures)   Updated: 2026-11-30T03:00:00-03:00
 
 ## Route
 Legend: [x] done · [>] current · [ ] pending · [S] skipped (reason) · [!] needs redo
@@ -39,7 +39,7 @@ Legend: [x] done · [>] current · [ ] pending · [S] skipped (reason) · [!] ne
 
 | Unit | Depends on | Status | Verified |
 |---|---|---|---|
-| UNIT-1 | nenhuma | not started | |
+| UNIT-1 | nenhuma | verified | 2026-11-30, exit 0 |
 | UNIT-2 | nenhuma | not started | |
 | UNIT-3 | UNIT-1, UNIT-2 | not started | |
 | UNIT-4 | UNIT-3 | not started | |
@@ -56,7 +56,7 @@ Legend: [x] done · [>] current · [ ] pending · [S] skipped (reason) · [!] ne
 - A2 (1.1): a R4 se divide em duas intents; esta cobre estudo e fila de hoje, tempo e metas, estatísticas e calibração — confirmed: yes (gate 1.1, 2026-11-29)
 - A3 (1.1): o app grava só numa cópia da pasta de dados, feita fora do repositório; quem copia e quando fica para o teste com dados reais — confirmed: yes (gate 1.1, 2026-11-29)
 
-- A5 (1.3): o SQLite empacotado, em leitura e escrita com os pragmas do Electron, gera um banco que o Electron abre — confirmed: no (provar no primeiro Unit)
+- A5 (1.3): o SQLite empacotado, em leitura e escrita com os pragmas do Electron, gera um banco que o Electron abre — confirmed: yes (provado no UNIT-1, 2026-11-30)
 - A6 (1.3, corrigida em 2.1): o fuso do dia de estudo vem do relógio do aparelho (injetável) com rollover fixo, não do banco — confirmed: yes (gate 2.1, 2026-11-29)
 
 - A7 (1.4): estudar grava no formato exato do Electron, sem colunas novas — confirmed: yes (gate 1.4, 2026-11-29)

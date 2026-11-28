@@ -84,7 +84,7 @@ Origem: BL-18 / R4 do roadmap. Depende da R2 (concluída).
 
 ### Assumptions & open questions
 
-- A5 (1.3): o SQLite empacotado, aberto em leitura e escrita com os mesmos pragmas do Electron, produz um banco que o Electron abre sem erro — confirmed: no (provar no primeiro Unit; falha para a intent)
+- A5 (1.3): o SQLite empacotado, aberto em leitura e escrita com os mesmos pragmas do Electron, produz um banco que o Electron abre sem erro — confirmed: yes (provado no UNIT-1, 2026-11-30)
 - A6 (1.3, corrigida em 2.1): o fuso do dia de estudo vem do relógio do aparelho (injetável), com hora de rollover fixa; não vem do banco. A premissa original estava errada — confirmed: yes (gate 2.1, 2026-11-29)
 
 ## 1.4 Scope Definition

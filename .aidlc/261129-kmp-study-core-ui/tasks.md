@@ -49,16 +49,26 @@ Testes do Unit verdes; Spotless e detekt sem violações e cabeçalho em todo ar
 
 ## Units e tarefas
 
-### UNIT-1 Escrita segura e proteção da pasta   Status: not started
+### UNIT-1 Escrita segura e proteção da pasta   Status: verified (2026-11-30, exit 0)
 
-- [ ] T-1.1 Fábrica de armazenamento com abertura em leitura e escrita (`foreign_keys` ligado, WAL, `busy_timeout`), mantendo a leitura com `READONLY` por padrão — FR-2, ADR-1 — teste: abre uma cópia do banco de exemplo e confere os pragmas
-- [ ] T-1.2 Transação `BEGIN IMMEDIATE` por operação no driver, com desfazer em falha, e `Mutex` por workspace — FR-2, NFR-2, ADR-1, A17 — teste: duas escritas seguidas; uma falha no meio não deixa gravação parcial
-- [ ] T-1.3 `FolderGuard` no `core` (marcador `.mind-kmp-data`, estados "gravável" e "precisa de confirmação") e `claim`, com as funções de arquivo por plataforma — FR-1, US-5, ADR-2 — teste: pasta sem marcador, com marcador e depois de `claim`
-- [ ] T-1.4 Sessão do workspace com `readOnly` e o aviso `FOLDER_NOT_CLAIMED`; gravar numa sessão somente leitura falha com `VALIDATION_ERROR` e mensagem em pt-BR; `claimDataFolder` reabre com escrita — FR-1, US-5, A13 — teste: fluxo completo com lojas falsas
-- [ ] T-1.5 Teste de hash: nenhum byte do banco de exemplo original muda quando o app grava na cópia, incluindo `-wal` e `-shm` — NFR-2, US-5 — teste: hash antes e depois
-- [ ] T-1.6 Script `scripts/parity/reopen.ts`: abre cada cópia de `kmp/build/reopen` com o núcleo TypeScript e confere migrações, `PRAGMA integrity_check` e as linhas gravadas — FR-2, A5, A12 — teste: roda sobre uma cópia gravada pelo teste do T-1.1
-- [ ] T-1.7 Fixar nos testes do Kotlin a gravação das cópias em `kmp/build/reopen` (uma gravação de `card_state` e `review_log` de exemplo) — FR-2 — teste: o `reopen.ts` passa depois do Gradle
-- [ ] T-1.8 Registrar o resultado na ADR-1 (a reabertura funcionou ou não) e decidir seguir ou parar a intent — FR-2, A5, K-1 — teste: decisão registrada no resumo do Unit
+- [x] T-1.1 Fábrica de armazenamento com abertura em leitura e escrita (`foreign_keys` ligado, WAL, `busy_timeout`), mantendo a leitura com `READONLY` por padrão — FR-2, ADR-1 — teste: abre uma cópia do banco de exemplo e confere os pragmas
+- [x] T-1.2 Transação `BEGIN IMMEDIATE` por operação no driver, com desfazer em falha, e `Mutex` por workspace — FR-2, NFR-2, ADR-1, A17 — teste: duas escritas seguidas; uma falha no meio não deixa gravação parcial
+- [x] T-1.3 `FolderGuard` no `core` (marcador `.mind-kmp-data`, estados "gravável" e "precisa de confirmação") e `claim`, com as funções de arquivo por plataforma — FR-1, US-5, ADR-2 — teste: pasta sem marcador, com marcador e depois de `claim`
+- [x] T-1.4 Sessão do workspace com `readOnly` e o aviso `FOLDER_NOT_CLAIMED`; gravar numa sessão somente leitura falha com `VALIDATION_ERROR` e mensagem em pt-BR; `claimDataFolder` reabre com escrita — FR-1, US-5, A13 — teste: fluxo completo com lojas falsas
+- [x] T-1.5 Teste de hash: nenhum byte do banco de exemplo original muda quando o app grava na cópia, incluindo `-wal` e `-shm` — NFR-2, US-5 — teste: hash antes e depois
+- [x] T-1.6 Script `scripts/parity/reopen.ts`: abre cada cópia de `kmp/build/reopen` com o núcleo TypeScript e confere migrações, `PRAGMA integrity_check` e as linhas gravadas — FR-2, A5, A12 — teste: roda sobre uma cópia gravada pelo teste do T-1.1
+- [x] T-1.7 Fixar nos testes do Kotlin a gravação das cópias em `kmp/build/reopen` (uma gravação de `card_state` e `review_log` de exemplo) — FR-2 — teste: o `reopen.ts` passa depois do Gradle
+- [x] T-1.8 Registrar o resultado na ADR-1 (a reabertura funcionou ou não) e decidir seguir ou parar a intent — FR-2, A5, K-1 — teste: decisão registrada no resumo do Unit
+
+**Resumo do UNIT-1 (2026-11-30).** Comando aprovado completo, saída 0: Electron (lint com cabeçalhos em 488 arquivos, formato, tipos, 156 arquivos de teste e 1690 testes) e `kmp/` (`spotlessCheck detekt allTests koverVerify :androidApp:assembleDebug`), mais `reopen.ts` com "ok" na cópia gravada. Testes instrumentados no emulador: 7 de 7 verdes, incluindo o novo de escrita.
+
+- **Prova principal (A5, K-1): o núcleo TypeScript abre o banco gravado pelo Kotlin.** O Kotlin grava `card_state` e `review_log` numa cópia do banco de exemplo; `scripts/parity/reopen.ts` a abre com `openAppDatabase` e `openWorkspaceDatabase` (as funções do Electron, que reaplicam as migrações), confere `integrity_check`, `foreign_key_check` e que as linhas são as gravadas. A cópia ficou com WAL não consolidado e o Electron a leu sem erro.
+- **Código novo em `core`:** `WritableWorkspaceStore` (`write` em transação), `WorkspaceWriter` (`saveCardState`, `addReview`), `ReviewLogRow`; `StoreFactory` ganha `openWritableWorkspace`, `folderMarkerText` e `writeFolderMarker`; `FolderGuard` com o marcador `.mind-kmp-data`; `OpenWorkspaces` (sessões abertas, extraído para o detekt); `CoreApi.claimDataFolder`; `DefaultCoreApi.writing`; o aviso `FOLDER_NOT_CLAIMED`.
+- **Código novo em `data`:** `writableDriver` (`SQLITE_OPEN_READWRITE`, `busy_timeout`, `foreign_keys = ON`, `journal_mode = WAL`, `BEGIN IMMEDIATE`), `SqlWritableWorkspaceStore`, `Mutex` em todas as chamadas da loja, `ReviewLog.sq` e o `upsert` de `card_state`, `writeTextAtomically` por plataforma, dependência de `kotlinx-coroutines`.
+- **Regra de segurança decidida:** gravável = pasta marcada **e** sem trava ativa de outro app. Uma pasta marcada com trava viva fica somente leitura com `WRITER_ACTIVE`.
+- **Testes novos:** 9 em `DefaultCoreApiTest`, 7 em `WritableStoreTest` (sem marcador nada muda e não há `-wal` com conteúdo; transação desfeita em falha; chaves estrangeiras ligadas; WAL; quatro corrotinas gravando 100 linhas sem interferir; o original nunca é o gravado) e 1 no emulador; 4 testes do `reopen.ts` no Vitest (passa, falta estado, valor diferente, chave estrangeira quebrada).
+- **Desvios:** (1) `ReviewLog.sq` e o `upsert` entraram aqui (para o T-1.7), não no T-3.3; (2) `OpenWorkspaces` foi extraída para o detekt (o 2.6 já a previa como componente); (3) `writing` é pública (os serviços dos próximos Units e os testes do `data` a usam); (4) a regra da trava viva acima não estava no plano.
+- **Achados para os próximos Units:** abrir um banco WAL em leitura cria `-wal` e `-shm` vazios (já sabido); o `INSERT OR REPLACE` serve para `card_state` sem o `ON CONFLICT`; `reopen.ts` só olha as cópias de `kmp/build/reopen`, então cada Unit que grava ganha um caso lá.
 
 ### UNIT-2 Contrato e fixtures de paridade   Status: not started
 
