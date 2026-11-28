@@ -66,6 +66,12 @@ interface StoreFactory {
 
     /** Whether the file of that workspace exists. */
     suspend fun workspaceExists(dataDir: String, folder: String): Boolean
+
+    /** The text of `<dataDir>/.mind-writer.lock`, or `null` when there is none. */
+    suspend fun writerLockText(dataDir: String): String?
+
+    /** Whether a process with that id is running; platforms that cannot tell answer `false`. */
+    fun processAlive(pid: Int): Boolean
 }
 
 /** The migration ids the app understands, from the shared SQL files of the TypeScript core. */

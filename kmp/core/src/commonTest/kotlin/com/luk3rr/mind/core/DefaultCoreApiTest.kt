@@ -15,6 +15,7 @@ import com.luk3rr.mind.core.store.CardScheduleRow
 import com.luk3rr.mind.core.store.ItemRow
 import com.luk3rr.mind.core.store.KnownMigrations
 import com.luk3rr.mind.core.store.StoreFactory
+import com.luk3rr.mind.core.store.WRITER_ACTIVE
 import com.luk3rr.mind.core.store.WorkspaceRow
 import com.luk3rr.mind.core.store.WorkspaceStore
 import kotlinx.coroutines.test.runTest
@@ -81,6 +82,8 @@ private class FakeFactory(
     val workspace: FakeWorkspace = FakeWorkspace(),
     private val exists: Boolean = true,
     private val failOpen: Boolean = false,
+    private val lock: String? = null,
+    private val alive: Boolean = true,
 ) : StoreFactory {
     override suspend fun openApp(dataDir: String): AppStore {
         if (failOpen) throw IllegalStateException("no app.db")
@@ -90,6 +93,10 @@ private class FakeFactory(
     override suspend fun openWorkspace(dataDir: String, folder: String): WorkspaceStore = workspace
 
     override suspend fun workspaceExists(dataDir: String, folder: String) = exists
+
+    override suspend fun writerLockText(dataDir: String): String? = lock
+
+    override fun processAlive(pid: Int): Boolean = alive
 }
 
 private fun api(factory: StoreFactory) = DefaultCoreApi(factory, "/data", KNOWN)
@@ -177,5 +184,39 @@ class DefaultCoreApiTest {
         core.close()
         assertTrue(factory.workspace.closed)
         assertTrue(factory.app.closed)
+    }
+
+    private val activeLock =
+        """{"app":"electron","pid":4242,"startedAt":"2026-01-01T00:00:00.000Z","version":"0.10.0"}"""
+
+    @Test
+    fun warnsWhenAnotherAppHoldsALiveLock() = runTest {
+        val core = api(FakeFactory(lock = activeLock, alive = true))
+        val first = assertIs<Result.Ok<WorkspaceSession>>(core.openWorkspace(1))
+        assertEquals(listOf(WRITER_ACTIVE), first.warnings)
+        assertTrue(first.data.readOnly)
+        val again = assertIs<Result.Ok<WorkspaceSession>>(core.openWorkspace(1))
+        assertEquals(listOf(WRITER_ACTIVE), again.warnings)
+    }
+
+    @Test
+    fun ignoresAStaleAMissingOrAnInvalidLock() = runTest {
+        val cases =
+            listOf(
+                FakeFactory(lock = activeLock, alive = false),
+                FakeFactory(lock = null),
+                FakeFactory(lock = "not json", alive = true),
+                FakeFactory(lock = """{"app":"electron"}""", alive = true),
+            )
+        for (factory in cases) {
+            val result = assertIs<Result.Ok<WorkspaceSession>>(api(factory).openWorkspace(1))
+            assertTrue(result.warnings.isEmpty())
+        }
+    }
+
+    @Test
+    fun aFailureCarriesNoWarning() = runTest {
+        val failure = api(FakeFactory(lock = activeLock)).openWorkspace(9)
+        assertIs<Result.Fail>(failure)
     }
 }

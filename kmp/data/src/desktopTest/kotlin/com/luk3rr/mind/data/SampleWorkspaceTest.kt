@@ -17,6 +17,8 @@ import com.luk3rr.mind.core.contract.ItemList
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.WorkspaceList
 import com.luk3rr.mind.core.store.KnownMigrations
+import com.luk3rr.mind.core.store.WRITER_ACTIVE
+import com.luk3rr.mind.core.store.WRITER_LOCK_FILE
 import com.luk3rr.mind.data.app.AppDatabase
 import com.luk3rr.mind.data.workspace.WorkspaceDatabase
 import kotlinx.coroutines.runBlocking
@@ -205,5 +207,48 @@ class EngineTest {
         assertTrue(items.size >= 10_000, "listed ${items.size}")
         assertTrue(milliseconds < 2_000, "listing took $milliseconds ms")
         core.close()
+    }
+}
+
+class WriterLockFileTest {
+    private fun lockText(pid: Long) =
+        """{"app":"electron","pid":$pid,"startedAt":"2026-01-01T00:00:00.000Z","version":"0.10.0"}"""
+
+    private fun allHashes(dir: File): Map<String, String> =
+        dir.walkTopDown().filter { it.isFile }.associate { it.relativeTo(dir).path to sha256(it) }
+
+    private fun deadPid(): Long = (4_000_000L downTo 1L).first { ProcessHandle.of(it).isEmpty }
+
+    @Test
+    fun aLockOfARunningProcessWarnsAndNothingIsWritten() = runBlocking {
+        val dir = copySampleDataDir()
+        File(dir, WRITER_LOCK_FILE).writeText(lockText(ProcessHandle.current().pid()))
+        val before = allHashes(dir)
+        val core = api(dir)
+        val result = assertIs<Result.Ok<*>>(core.openWorkspace(1))
+        assertEquals(listOf(WRITER_ACTIVE), result.warnings)
+        core.listItems(1)
+        core.close()
+        assertEquals(
+            before.filterKeys { !it.endsWith("-shm") && !it.endsWith("-wal") },
+            allHashes(dir).filterKeys {
+                !it.endsWith("-shm") &&
+                    !it.endsWith("-wal")
+            },
+        )
+    }
+
+    @Test
+    fun aLockOfAProcessThatIsGoneIsIgnored() = runBlocking {
+        val dir = copySampleDataDir()
+        File(dir, WRITER_LOCK_FILE).writeText(lockText(deadPid()))
+        val result = assertIs<Result.Ok<*>>(api(dir).openWorkspace(1))
+        assertTrue(result.warnings.isEmpty())
+    }
+
+    @Test
+    fun withoutALockThereIsNoWarning() = runBlocking {
+        val result = assertIs<Result.Ok<*>>(api(copySampleDataDir()).openWorkspace(1))
+        assertTrue(result.warnings.isEmpty())
     }
 }
