@@ -7,7 +7,7 @@
 - Switches: collaborators=off reviewers=off plan_approval=off walking_skeleton=on autonomy=autonomous (Units comuns sem checkpoint; falhas, mudanças de design, o gate humano do LaTeX no UNIT-5, a caneta no UNIT-8 e todo commit seguem pedindo autorização; escolhido em 2026-11-28) iteration=unit-major
 - Verification command: `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test --coverage && (cd kmp && ./gradlew spotlessCheck detekt allTests koverVerify :androidApp:assembleDebug)` (approved 2026-11-28; a parte do `kmp/` só vale depois do UNIT-1; Windows pela CI; pnpm em ~/.local/share/pnpm/bin)
 - Language: chat=pt-BR files=pt-BR
-- Current: phase=construction stage=3.5 todos os Units verificados; resta o passo humano T-8.6 (tablet) e 3.6/3.7   Updated: 2026-11-29T15:00:00-03:00
+- Current: phase=construction (concluída; passo humano T-8.6 pendente) aguardando retrospectiva e saída   Updated: 2026-11-29T16:00:00-03:00
 
 ## Route
 Legend: [x] done · [>] current · [ ] pending · [S] skipped (reason) · [!] needs redo
@@ -27,13 +27,13 @@ Legend: [x] done · [>] current · [ ] pending · [S] skipped (reason) · [!] ne
 - [x] 2.8 Contract Design
 - [x] 2.9 Delivery Planning (75 tarefas, 5 bolts)
 ### Construction
-- [>] 3.1 Functional Design (nota por Unit; UNIT-1 feito)
-- [ ] 3.2 NFR Requirements (na nota da Unit)
-- [ ] 3.3 NFR Design (na nota da Unit)
-- [ ] 3.4 Infrastructure Design (na nota da Unit)
-- [ ] 3.5 Code Generation
-- [ ] 3.6 Build & Test
-- [ ] 3.7 CI Pipeline
+- [x] 3.1 Functional Design (nota por Unit)
+- [x] 3.2 NFR Requirements (na nota da Unit)
+- [x] 3.3 NFR Design (na nota da Unit)
+- [x] 3.4 Infrastructure Design (na nota da Unit)
+- [x] 3.5 Code Generation
+- [x] 3.6 Build & Test
+- [x] 3.7 CI Pipeline
 
 ## Units (filled by 2.7)
 

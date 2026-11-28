@@ -57,7 +57,7 @@ Setas indicam dependência. M1 e M2 são marcos em que o app já é útil no dia
 | ID | Label sugerido | O que entrega | Depende de | Marco |
 |---|---|---|---|---|
 | R1 | `kmp-feasibility-spike` | **Descartada em 2026-11-27** por decisão do autor (GO já tomado). Os três riscos que ela validaria passam a ser os primeiros Units do walking skeleton da R2: LaTeX e Markdown no Compose (desktop e Android), PDF mais tinta com a caneta, abrir um `workspace.db` real com SQLDelight e rodar uma revisão FSRS (portar `ts-fsrs` ou JNI para `fsrs-rs`) | nada | |
-| R2 | `kmp-foundation` | **Primeira intent, em Construction (UNITs 1 a 7 verificados).** Repositório e módulos Gradle, walking skeleton que valida os três riscos acima (com ADRs das escolhas de biblioteca), `commonMain` com o contrato do núcleo (esquemas exportáveis), schema e migrações compatíveis com o atual, decisão do período com dois apps, CI e empacotamento (.deb, instalador Windows, APK), memórias M-4/M-5 emendadas para o app novo. Se um risco reprovar, a intent para e o roadmap é revisto | nada | |
+| R2 | `kmp-foundation` | **Primeira intent, Construction concluída em 2026-11-29 (todos os Units verificados; pendências: latência da caneta no tablet e primeira execução da CI).** Repositório e módulos Gradle, walking skeleton que valida os três riscos acima (com ADRs das escolhas de biblioteca), `commonMain` com o contrato do núcleo (esquemas exportáveis), schema e migrações compatíveis com o atual, decisão do período com dois apps, CI e empacotamento (.deb, instalador Windows, APK), memórias M-4/M-5 emendadas para o app novo. Se um risco reprovar, a intent para e o roadmap é revisto | nada | |
 | R3 | `kmp-lan-sync` | Especificação neutra do protocolo e do snapshot com vetores de teste, vetor de versões, pareamento por QR, TLS fixado, mDNS com IP manual, tela de conflito, emenda da M-9. Primeiro entre dois desktops, depois com o Android | R2 | M1 |
 | R4 | `kmp-study-core-ui` | Cards (FSRS), prática, revisão, estatísticas, tempo e "hoje" no desktop e no Android, offline, em Compose | R2 | M1 |
 | R5 | `kmp-reader-ink` | Leitor de PDF e de livros (EPUB), destaques, anotação a caneta, âncoras para cards, anotações no snapshot sincronizado | R4 | M2 |
@@ -80,3 +80,11 @@ M1 ("estudar no tablet com sync") é o primeiro ponto em que o objetivo vira uso
 1. Este roadmap é revisado no fim de cada intent (retrospectiva), com a situação de cada R-n.
 2. A **matriz de paridade** (área do app atual contra o app novo, com destino e situação) está em `.aidlc/parity-matrix.md`, criada na R2; cada intent a atualiza e a R8 só fecha com todas as linhas prontas.
 3. Cada intent cita o ID R-n de origem em `requirements.md` (`## Original request`).
+
+## Retrospectiva da R2 (2026-11-29)
+
+- **Resultado:** os três riscos da R1 passaram. SQLDelight abre o `workspace.db` sem alterá-lo (SQLite empacotado em todos os alvos, porque o do Android não tem FTS5); o FSRS foi portado do `ts-fsrs` e reproduz 50 vetores e os 4 cards do TypeScript; Markdown e LaTeX renderizam no desktop e no Android (aprovado pelo autor); o leitor de PDF com caneta funciona no emulador.
+- **Decisões que mudam as próximas intents:** driver único sobre o SQLite empacotado (ADR-1); `FsrsKt` (GPL-3.0) descartada e `ts-fsrs` portado (ADR-6); biblioteca de Markdown única com bibliotecas de rede a bloquear na R4; id `com.luk3rr.mind`; zoom e persistência da tinta ficam para a R5.
+- **Pendências humanas:** comparar a latência da caneta no tablet real (SM-5) e dar `git push` para a primeira execução da CI.
+- **Estimativa:** a matriz de paridade tem 17 áreas e 115 canais; só workspaces, lista de itens e estudo estão parciais. A estimativa de 6 a 12 meses parciais segue de pé.
+- **Próxima:** R3 (sincronização por LAN) e R4 (estudo no núcleo e na interface) podem começar em paralelo; M1 exige as duas.
