@@ -10,4 +10,4 @@ Arquivo: `.github/workflows/kmp-ci.yml` (separado do `ci.yml` do Electron). Roda
 
 Novidades desta intent: o passo de reabertura no Electron (FR-16) e a compilação dos testes instrumentais de `data`. Cache do Gradle por `gradle/actions/setup-gradle` e do pnpm por `actions/setup-node`.
 
-Validação: `actionlint` sem erros e os mesmos comandos rodados localmente. A primeira execução real depende do `git push` do autor (X-2).
+Validação: `actionlint` sem erros e os mesmos comandos rodados localmente. Primeira execução real (2026-11-28, push `0b9f8a9`): `CI (kmp)` verde nos jobs Linux, Android e Windows, e `CI` do Electron verde, sem ajustes.

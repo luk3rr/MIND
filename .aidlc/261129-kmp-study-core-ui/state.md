@@ -7,7 +7,7 @@
 - Switches: collaborators=off reviewers=off plan_approval=off walking_skeleton=off (a fundação da R2 já existe) autonomy=autonomous (Units comuns sem checkpoint; falhas, mudanças de design, aprovação visual nos UNIT-7 e UNIT-8 e todo commit seguem pedindo autorização; escolhido em 2026-11-29) iteration=unit-major
 - Verification command: `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test --coverage && (cd kmp && ./gradlew spotlessCheck detekt allTests koverVerify :androidApp:assembleDebug) && pnpm exec tsx scripts/parity/reopen.ts kmp/build/reopen` (approved 2026-11-29; o passo final `reopen.ts` só vale depois do UNIT-1; Windows pela CI; pnpm em ~/.local/share/pnpm/bin)
 - Language: chat=pt-BR files=pt-BR
-- Current: phase=construction UNIT-9 feito exceto T-9.4 e T-9.5 (pendências do autor); Construction fechada, falta a retrospectiva   Updated: 2026-11-30T20:00:00-03:00
+- Current: phase=construction Construction fechada; CI verde nos três jobs; só a medição no tablet real (T-9.4) segue pendente   Updated: 2026-11-30T20:00:00-03:00
 
 ## Route
 Legend: [x] done · [>] current · [ ] pending · [S] skipped (reason) · [!] needs redo

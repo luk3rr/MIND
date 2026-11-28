@@ -203,10 +203,10 @@ Testes do Unit verdes; Spotless e detekt sem violações e cabeçalho em todo ar
 - [x] T-8.6 Estados vazio, carregando e erro das duas telas — FR-12 — teste: cada estado
 - [x] T-8.7 Evidência visual: desktop e emulador, tablet e desktop, temas claro e escuro; aprovação do autor — NFR-8 — teste: capturas e aprovação registrada
 
-### UNIT-9 CI e fechamento   Status: partial, T-9.4 e T-9.5 pendentes do autor (tablet e `git push`)
+### UNIT-9 CI e fechamento   Status: verified; só T-9.4 (tablet real) segue pendente do autor
 
 - [x] T-9.1 `kmp-ci.yml` cobrindo as novas fixtures e os testes; Node e `pnpm` no job do Linux para o `reopen.ts` — FR-16 — teste: `actionlint` e os mesmos comandos rodando localmente
 - [x] T-9.2 Job ou passo que roda o teste de reabertura no Electron na CI — FR-16, FR-2 — teste: o passo roda localmente do início ao fim
 - [x] T-9.3 Atualizar `.aidlc/parity-matrix.md` (áreas 7, 10 e 11 como prontas) e o `kmp/README.md` — US-8 — teste: revisão do autor
 - [ ] T-9.4 Medições no tablet real quando o aparelho chegar (NFR-1 e NFR-8) ou pendência humana registrada — NFR-1, NFR-8, X-3 — teste: números do autor ou pendência registrada
-- [ ] T-9.5 Primeira execução real da CI depois do `git push` do autor — FR-16, X-2 — teste: execução verde ou ajustes registrados
+- [x] T-9.5 Primeira execução real da CI depois do `git push` do autor — FR-16, X-2 — teste: execução verde ou ajustes registrados

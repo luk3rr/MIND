@@ -58,4 +58,4 @@ Também rodados por mim: `spotlessApply` e `:data:compileAndroidDeviceTest`.
 
 - Medição no tablet real (NFR-1 e NFR-8) e latência da caneta (T-8.6 da R2): pendência humana, o aparelho ainda não chegou.
 - Pausa por perda de foco no Android sem teste automatizado no emulador; verificar à mão no tablet.
-- A primeira execução da CI depende do `git push` do autor; o passo do Windows (`sdkmanager.bat`) pode precisar de ajuste.
+- A primeira execução da CI rodou verde nos três jobs (Linux, Android, Windows).
