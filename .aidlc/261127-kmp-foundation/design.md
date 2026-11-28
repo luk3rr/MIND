@@ -152,6 +152,8 @@ Setas cheias são dependências de código; a tracejada é dependência de teste
 
 **ADR-2 Convívio com o Electron: dados compartilhados, um escritor por vez, com trava.** *Contexto:* os dois apps coexistem até a R8 e o autor quer estudar em qualquer um. *Decisão:* o app novo e o Electron usam a mesma pasta de dados e o mesmo schema (ADR-1); um escritor por vez, coordenado por um arquivo de trava na pasta de dados (`.mind-writer.lock`, com app, pid e hora). Nesta intent o app novo **só lê**: abre o banco em modo somente leitura e, se a trava existir ou o Electron estiver ativo, mostra um aviso. A escrita (R4) passa a respeitar a trava. O Electron hoje não cria essa trava; a mudança aditiva do lado dele fica como item de backlog (BL-23). *Alternativas:* cópia importada com pasta própria (as cópias divergem e o estudo no app novo não volta ao Electron); somente leitura até a R8 (atrasa o marco M1). *Consequências:* uma única fonte da verdade, sem reconciliação, mas depende do BL-23 para a proteção valer nos dois sentidos. Atende FR-3, FR-9, US-7.
 
+*Resultado do UNIT-7 (2026-11-28).* Implementada a regra de leitura com aviso: `DefaultCoreApi.openWorkspace` lê `<dados>/.mind-writer.lock` (`WriterLock`, JSON com `app`, `pid`, `startedAt` e `version`) e, se for válida e o processo estiver vivo, devolve o sucesso em somente leitura com `warnings = ["WRITER_ACTIVE"]`; trava velha (processo morto), ausente ou inválida é ignorada. A checagem do processo é da plataforma: no desktop `ProcessHandle`, no Android sempre `false` (o Android não enxerga processos de outros apps, e a trava lá é irrelevante). O aviso aparece na interface por `WriterActiveBanner` (a ligação à tela é do UNIT-6). Nada é gravado em nenhum caso: o teste confere o hash de todos os arquivos da pasta de dados. O Electron ainda não cria a trava (BL-23).
+
 **ADR-3 Estrutura do repositório e das fixtures.** `kmp/` com os módulos `core`, `data`, `ui`, `desktopApp` e `androidApp`, um build Gradle com wrapper, catálogo de versões e convenções compartilhadas. As fixtures de paridade ficam em `fixtures/parity/` (a pasta `fixtures/` já guarda referências congeladas, M-11) e são geradas por `scripts/make-parity-fixtures.ts`, executado com o `pnpm` existente; o Kotlin as lê como recurso de teste. A CI do `kmp/` roda em jobs próprios (A-4). Atende FR-1, FR-10, FR-12, NFR-5.
 
 **ADR-4 Interface e LaTeX: Compose Multiplatform, com biblioteca Compose-native primeiro e KaTeX em WebView/JCEF como plano B.** *Contexto:* o risco SM-3. Existem bibliotecas KMP que renderizam Markdown com LaTeX (por exemplo, `zly2006/Markdown` com `zly2006/latex`, `huarangmeng/Markdown`, ou o renderizador de Markdown `mikepenz/multiplatform-markdown-renderer` mais uma biblioteca de LaTeX); a qualidade em desktop e Android precisa ser medida. [src: pesquisa em 2026-11-28] *Decisão:* o skeleton avalia as candidatas contra um conjunto de cards de referência (texto, listas, código, fórmulas em linha e em bloco), com critérios: funciona em desktop e Android, cobre o que o KaTeX atual cobre no conjunto, licença compatível com AGPL e manutenção ativa. A escolhida é registrada como atualização desta ADR ao fim do Unit. Se nenhuma passar, plano B: KaTeX embutido (WebView no Android, JCEF no desktop) só para o conteúdo do card. Atende FR-4, NFR-4, NFR-7.
@@ -567,3 +569,20 @@ sequenceDiagram
 ### Assumptions & open questions
 
 - A-21 (3.1): a qualidade visual é julgada pelo autor nas capturas em `screenshots/unit5-*.png` (gate humano T-5.8); o retângulo de fundo das fórmulas é aceito como defeito cosmético — confirmed: yes (gate T-5.8, 2026-11-28)
+
+### UNIT-7 — Functional design, NFR e infraestrutura (nota única)
+
+**Objetivo.** Aplicar a ADR-2 nesta intent: o app novo só lê, e avisa quando outro app pode estar escrevendo os mesmos dados.
+
+| Decisão | Escolha |
+|---|---|
+| Onde fica a regra | em `core` (`DefaultCoreApi`), com a leitura do arquivo e o teste de processo vivo atrás de `StoreFactory` (`writerLockText` e `processAlive`) |
+| Formato da trava | o do § 2.8: `{"app","pid","startedAt","version"}`; `version` é opcional e campos desconhecidos são ignorados |
+| Avisos | `Result.Ok.warnings` com `WRITER_ACTIVE`; só no Kotlin (A-15); o aviso repete a cada abertura |
+| Processo vivo | desktop: `ProcessHandle.of(pid)`; Android: `false` |
+| Interface | `WriterActiveBanner` com o texto em pt-BR; a tela que o usa vem no UNIT-6 |
+| Refatoração | o mapeamento de itens saiu do `DefaultCoreApi` para `ItemCatalog` (limite de funções por classe do detekt) |
+
+### Assumptions & open questions
+
+- A-22 (3.1): sem a trava no Electron (BL-23), a ausência do arquivo não prova que ninguém escreve; por isso o app novo nunca grava nesta intent — confirmed: yes (decisão da ADR-2 e da A-11)

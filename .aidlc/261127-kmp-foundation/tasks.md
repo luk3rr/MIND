@@ -177,14 +177,20 @@ Cada tarefa tem no máximo cerca de uma hora e um estado observável. Formato: `
 - **Achados:** dependência única com Coil3, Ktor3 e renderizadores de diagrama (capazes de rede; a R4 deve bloqueá-los); o fundo das fórmulas fica um pouco mais claro que o card (cosmético, aceito); as 174 dependências do desktop são Apache-2.0 ou MIT.
 - **Desvios:** a tela de card com `Piece(text, hit)` foi para o UNIT-6; as outras candidatas e o plano B (KaTeX em WebView) não foram necessários.
 
-### UNIT-7 Convívio com o Electron   Status: not started
+### UNIT-7 Convívio com o Electron   Status: verified (2026-11-28, exit 0)
 
-- [ ] T-7.1 Modelo e leitor do arquivo `.mind-writer.lock` (JSON com `app`, `pid`, `startedAt`, `version`) — FR-9 — teste: commonTest de leitura, JSON inválido e ausente
-- [ ] T-7.2 Verificação de `pid` vivo no desktop (JVM) e ignorar a trava no Android — FR-9 — teste: teste JVM com pid vivo e pid inexistente
-- [ ] T-7.3 `openWorkspace` devolve `warnings: ["WRITER_ACTIVE"]` em somente leitura quando a trava é válida — FR-9, A-15 — teste: casos com trava ativa, trava velha e sem trava
-- [ ] T-7.4 Aviso na interface quando houver `WRITER_ACTIVE` — FR-9, US-7 — teste: teste de composição que mostra o aviso
-- [ ] T-7.5 Teste de que nada é gravado em nenhum caso — FR-3, FR-9 — teste: hash do banco e da pasta de dados idêntico
-- [ ] T-7.6 Atualizar a ADR-2 com a regra implementada e a referência ao BL-23 — FR-9 — teste: ADR revisada
+- [x] T-7.1 Modelo e leitor do arquivo `.mind-writer.lock` (JSON com `app`, `pid`, `startedAt`, `version`) — FR-9 — teste: commonTest de leitura, JSON inválido e ausente
+- [x] T-7.2 Verificação de `pid` vivo no desktop (JVM) e ignorar a trava no Android — FR-9 — teste: teste JVM com pid vivo e pid inexistente
+- [x] T-7.3 `openWorkspace` devolve `warnings: ["WRITER_ACTIVE"]` em somente leitura quando a trava é válida — FR-9, A-15 — teste: casos com trava ativa, trava velha e sem trava
+- [x] T-7.4 Aviso na interface quando houver `WRITER_ACTIVE` — FR-9, US-7 — teste: teste de composição que mostra o aviso
+- [x] T-7.5 Teste de que nada é gravado em nenhum caso — FR-3, FR-9 — teste: hash do banco e da pasta de dados idêntico
+- [x] T-7.6 Atualizar a ADR-2 com a regra implementada e a referência ao BL-23 — FR-9 — teste: ADR revisada
+
+**Resumo do UNIT-7 (2026-11-28).** Comando aprovado completo, saída 0; testes instrumentados no emulador verdes.
+
+- **Código novo em `core`:** `store/WriterLock.kt` (`WriterLock`, `WRITER_LOCK_FILE`, `WRITER_ACTIVE`), `writerLockText` e `processAlive` em `StoreFactory`, `withWarnings` no `openWorkspace`, `ItemCatalog` (mapeamento extraído). **Em `data`:** `readTextOrNull` e `isProcessAlive` por plataforma (`FileExists.kt`) e a implementação no `BundledStoreFactory`. **Em `ui`:** `WriterActiveBanner`. Testes: `WriterLockTest`, três casos novos no `DefaultCoreApiTest`, `WriterLockFileTest` (trava real de um processo vivo, de um processo que não existe mais e sem trava, com o hash de todos os arquivos conferido) e `WriterActiveBannerTest`.
+- **Resultado:** com trava válida de processo vivo, o app abre só leitura e devolve `WRITER_ACTIVE`; trava velha, ausente ou inválida não gera aviso; nenhum arquivo muda.
+- **Desvio:** a ligação do banner a uma tela fica para o UNIT-6 (que cria o fluxo de telas).
 
 ### UNIT-6 Fatia ponta a ponta   Status: not started
 

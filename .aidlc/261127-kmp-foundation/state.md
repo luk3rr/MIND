@@ -7,7 +7,7 @@
 - Switches: collaborators=off reviewers=off plan_approval=off walking_skeleton=on autonomy=autonomous (Units comuns sem checkpoint; falhas, mudanças de design, o gate humano do LaTeX no UNIT-5, a caneta no UNIT-8 e todo commit seguem pedindo autorização; escolhido em 2026-11-28) iteration=unit-major
 - Verification command: `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test --coverage && (cd kmp && ./gradlew spotlessCheck detekt allTests koverVerify :androidApp:assembleDebug)` (approved 2026-11-28; a parte do `kmp/` só vale depois do UNIT-1; Windows pela CI; pnpm em ~/.local/share/pnpm/bin)
 - Language: chat=pt-BR files=pt-BR
-- Current: phase=construction stage=3.5 UNIT-5 verificado e aprovado; próximo: UNIT-7 (convívio com o Electron)   Updated: 2026-11-28T21:30:00-03:00
+- Current: phase=construction stage=3.5 UNIT-7 verificado; próximo: UNIT-6 (fatia ponta a ponta)   Updated: 2026-11-28T23:00:00-03:00
 
 ## Route
 Legend: [x] done · [>] current · [ ] pending · [S] skipped (reason) · [!] needs redo
@@ -45,7 +45,7 @@ Legend: [x] done · [>] current · [ ] pending · [S] skipped (reason) · [!] ne
 | UNIT-3 | UNIT-2 | verified | 2026-11-28, exit 0 |
 | UNIT-4 | UNIT-2 | verified | 2026-11-28, exit 0 |
 | UNIT-5 | UNIT-1 | verified | 2026-11-28, exit 0 |
-| UNIT-7 | UNIT-3 | not started | |
+| UNIT-7 | UNIT-3 | verified | 2026-11-28, exit 0 |
 | UNIT-6 | UNIT-3, UNIT-4, UNIT-5 | not started | |
 | UNIT-10 | UNIT-2 | not started | |
 | UNIT-8 | UNIT-1 | not started | |
