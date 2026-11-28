@@ -73,18 +73,32 @@ Cada tarefa tem no máximo cerca de uma hora e um estado observável. Formato: `
 - **Desvios:** (1) sem `build-logic`; configuração nos scripts de módulo; (2) Gradle 9.6.1 em vez de 9.5, porque o AGP 9.5.x exige 9.6.0 ou superior; (3) `compileSdk` 37 em vez de 35, porque o Compose 1.12 exige; instalei a plataforma `android-37.0` no SDK local do autor; (4) detekt na 2.0.0-alpha.6; (5) a compilação para Windows não foi verificada (só pela CI no UNIT-9); (6) o Spotless e o detekt não entram no pre-commit (rodam na CI e no comando de verificação), só o cabeçalho.
 - **Achados para os próximos Units:** o `.gitignore` ignora `*.db` (UNIT-2); os testes de `commonTest` rodam também como testes de host do Android (`withHostTest`), o que cobre o código comum nos dois alvos.
 
-### UNIT-2 Fixtures de paridade e contrato do skeleton   Status: not started
+### UNIT-2 Fixtures de paridade e contrato do skeleton   Status: verified (2026-11-28, exit 0)
 
-- [ ] T-2.1 Esqueleto de `scripts/make-parity-fixtures.ts` com relógio fixo, escrita JSON ordenada e sem data de geração — FR-12 — teste: rodar duas vezes gera arquivos idênticos (comparação de hash)
-- [ ] T-2.2 Vetores FSRS (`fsrs/vectors.json`) usando o `Scheduler` atual: cartão novo, aprendizado, revisão, esquecimento, quatro notas, parâmetros padrão e com retenção alterada, fuzz desligado, e `previews` — FR-12, US-4 — teste: Vitest confere `after = review(before)` para todos os casos
-- [ ] T-2.3 `migrations/known.json` com os ids de `workspace` e `app` — FR-12 — teste: Vitest confere contra os arquivos de `migrations/`
-- [ ] T-2.4 Fixtures de contrato do subconjunto (`workspace:list`, `items:list`, `study:next` com `itemId`) válidas e inválidas, mais `errors.json` com os 31 códigos — FR-7 — teste: Vitest valida cada caso com os esquemas zod
-- [ ] T-2.5 Gerador do banco de exemplo (`db/sample/`) aplicando as migrações reais com dados fictícios, e `manifest.json` com ids aplicados, contagem e hash; opção `--items 10000` para o teste de desempenho (não versionado) — FR-12, NFR-1 — teste: Vitest confere contagens e que o schema bate com as migrações
-- [ ] T-2.6 Gerador de `channels.json` e `channel-catalog.md` com o mapa `catalog-map.json` — FR-7, US-6 — teste: Vitest confere que todos os 119 canais têm destino e que as contagens por intent batem com o § 2.8
-- [ ] T-2.7 `core` Kotlin: `Result`, `ErrorCode` (31), `FieldError`, DTOs `@Serializable` do subconjunto e `CONTRACT_VERSION` — FR-7 — teste: commonTest lê as fixtures, aceita as válidas e rejeita as inválidas com o mesmo código
-- [ ] T-2.8 Teste de que o enum de erros do Kotlin cobre todos os códigos de `errors.json` — FR-7 — teste: commonTest falha se faltar algum
-- [ ] T-2.9 Tarefa Gradle que copia `fixtures/parity` para os recursos de teste, e `fixtures/parity/README.md` com o comando de regeneração — FR-12 — teste: os testes de T-2.7 leem os arquivos pela tarefa
-- [ ] T-2.10 Conferir o formato de data do `fsrs_json` (milissegundos e fuso) e registrá-lo no contrato — A-14 — teste: caso dedicado em `vectors.json` com data com milissegundos
+- [x] T-2.1 Esqueleto de `scripts/make-parity-fixtures.ts` com relógio fixo, escrita JSON ordenada e sem data de geração — FR-12 — teste: rodar duas vezes gera arquivos idênticos (comparação de hash)
+- [x] T-2.2 Vetores FSRS (`fsrs/vectors.json`) usando o `Scheduler` atual: cartão novo, aprendizado, revisão, esquecimento, quatro notas, parâmetros padrão e com retenção alterada, fuzz desligado, e `previews` — FR-12, US-4 — teste: Vitest confere `after = review(before)` para todos os casos
+- [x] T-2.3 `migrations/known.json` com os ids de `workspace` e `app` — FR-12 — teste: Vitest confere contra os arquivos de `migrations/`
+- [x] T-2.4 Fixtures de contrato do subconjunto (`workspace:list`, `items:list`, `study:next` com `itemId`) válidas e inválidas, mais `errors.json` com os 31 códigos — FR-7 — teste: Vitest valida cada caso com os esquemas zod
+- [x] T-2.5 Gerador do banco de exemplo (`db/sample/`) aplicando as migrações reais com dados fictícios, e `manifest.json` com ids aplicados, contagem e hash; opção `--items 10000` para o teste de desempenho (não versionado) — FR-12, NFR-1 — teste: Vitest confere contagens e que o schema bate com as migrações
+- [x] T-2.6 Gerador de `channels.json` e `channel-catalog.md` com o mapa `catalog-map.json` — FR-7, US-6 — teste: Vitest confere que todos os 115 canais e os 5 eventos têm destino e que as contagens por intent batem com o § 2.8
+- [x] T-2.7 `core` Kotlin: `Result`, `ErrorCode` (31), `FieldError`, DTOs `@Serializable` do subconjunto e `CONTRACT_VERSION` — FR-7 — teste: commonTest (via `expect fun readFixture`) lê as fixtures, aceita as válidas e rejeita as inválidas com o mesmo código, no desktop e no host do Android
+- [x] T-2.8 Teste de que o enum de erros do Kotlin cobre todos os códigos de `errors.json` — FR-7 — teste: commonTest falha se faltar algum
+- [x] T-2.9 Tarefa Gradle que copia `fixtures/parity` para os recursos de teste, e `fixtures/parity/README.md` com o comando de regeneração — FR-12 — teste: os testes de T-2.7 leem os arquivos pela tarefa
+- [x] T-2.10 Conferir o formato de data do `fsrs_json` (milissegundos e fuso) e registrá-lo no contrato — A-14 — teste: caso dedicado em `vectors.json` com data com milissegundos
+
+**Resumo do UNIT-2 (2026-11-28).** Comando aprovado completo, saída 0: Electron (lint com cabeçalhos em 438 arquivos, formato, tipos, 155 arquivos de teste e 1667 testes, 95,89% de linhas) e `kmp/` (`spotlessCheck detekt allTests koverVerify :androidApp:assembleDebug`).
+
+- **Arquivos novos (TypeScript):** `scripts/make-parity-fixtures.ts`, `scripts/parity/{json,fsrs,sample,contract,catalog}.ts`, `tests/parity-fixtures.test.ts` (42 testes), `fixtures/parity/**` (vetores FSRS, contrato, migrações conhecidas, banco de exemplo, catálogo, `catalog-map.json` e `README.md`).
+- **Arquivos alterados:** `package.json` (script `fixtures:parity`), `.gitignore` (`!fixtures/parity/**/*.db`).
+- **Arquivos novos (Kotlin):** em `kmp/core`, `ErrorCode`, `Result`, `Dtos`, `StrictIntSerializer`, `Contract.decode`, o teste comum `ParityFixturesTest` com `expect fun readFixture` e os `actual` do desktop e do host Android; `libs.versions.toml` e os `build.gradle.kts` ganharam o kotlinx.serialization e a tarefa `syncParityFixtures`.
+- **Como rodar:** `pnpm fixtures:parity` regenera as fixtures (determinístico: duas execuções dão arquivos idênticos); `pnpm fixtures:parity --items 10000 --out <pasta>` gera o banco grande para o UNIT-3.
+- **Achados:**
+  1. `channel-names.ts` tem **115 canais e 5 eventos**, não 119 canais: o § 2.8 e o plano foram corrigidos (R4 49, R5 8, R6 50, R7 3, R8 5).
+  2. O kotlinx.serialization aceita `"1"` como inteiro e o zod recusa; criei o `StrictIntSerializer` para as pontas concordarem.
+  3. O formato do `fsrs_json` está documentado no § 2.8 (A-14): `due`, `stability`, `difficulty`, `scheduled_days`, `reps`, `lapses`, `learning_steps`, `state`, `last_review`, datas sempre com milissegundos.
+  4. O Kover contava membros gerados dos `data class` como linhas não cobertas (59,6%); as classes `@Serializable` saíram da medida e o resto do `core` fica em 95%.
+- **Desvios:** os testes de paridade ficaram em `commonTest` com `expect/actual` (o plano dizia só commonTest) e o plano falava em 119 canais.
+- **Pendência herdada:** o teste de hash em arquivos `-wal` e `-shm` fica para o UNIT-3, que abre o banco.
 
 ### UNIT-9 CI nos três alvos   Status: not started
 
@@ -150,7 +164,7 @@ Cada tarefa tem no máximo cerca de uma hora e um estado observável. Formato: `
 ### UNIT-10 Matriz de paridade   Status: not started
 
 - [ ] T-10.1 Documento `.aidlc/parity-matrix.md` com as 16 áreas do codekb, o módulo atual, a intent R-n de destino e a situação — FR-11, US-9 — teste: toda área tem destino
-- [ ] T-10.2 Ligar cada área ao catálogo de canais (contagem por área) — FR-11 — teste: soma igual a 119
+- [ ] T-10.2 Ligar cada área ao catálogo de canais (contagem por área) — FR-11 — teste: soma igual a 115 canais (e os 5 eventos listados)
 - [ ] T-10.3 Revisão do autor e atualização do `roadmap.md` — US-9 — teste: aprovação registrada
 
 ### UNIT-8 PDF com caneta no tablet   Status: not started

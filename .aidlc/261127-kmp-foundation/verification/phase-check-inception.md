@@ -30,7 +30,7 @@ Verificada por script sobre os três arquivos.
 ## 3. Consistência
 
 - IDs e termos batem entre os arquivos (FR, NFR, US, UNIT, ADR, A-n, K-n, S-n).
-- Contrato de § 2.8 usa os mesmos 31 códigos de erro e os 119 canais de `channel-names.ts` (ca35bd4); a contagem por prefixo é conferida no UNIT-2.
+- Contrato de § 2.8 usa os mesmos 31 códigos de erro e os canais de `channel-names.ts` (ca35bd4); a contagem foi conferida no UNIT-2 e corrigida para 115 canais e 5 eventos.
 - Uma correção feita ao longo da Inception: os `workspaceId` são inteiros e o `card_state` guarda o JSON do `ts-fsrs`; isso entrou no contrato (A-14) em vez de ficar implícito.
 - Nenhuma contradição aberta.
 

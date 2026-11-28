@@ -362,17 +362,25 @@ Geradas por `scripts/make-parity-fixtures.ts` a partir do núcleo TypeScript; n�
 
 ### 6. Catálogo de canais para as próximas intents
 
-O gerador produz `channel-catalog.md` a partir de `channels.json` e do mapa abaixo (arquivo `fixtures/parity/catalog-map.json`, mantido à mão). A contagem por prefixo vem de `channel-names.ts` em ca35bd4 e é conferida no UNIT-2.
+O gerador produz `channel-catalog.md` e `channels.json` a partir de `channel-names.ts` e do mapa `fixtures/parity/catalog-map.json` (mantido à mão); ele falha se um canal ou evento ficar sem destino. A contagem foi **conferida no UNIT-2**: `channel-names.ts` tem **115 canais e 5 eventos** (a primeira versão deste documento somava 119 porque contava os eventos como canais).
 
 | Destino | Prefixos | Canais |
 |---|---|---|
-| R4 estudo | `workspace` (6), `today` (1), `study` (5), `practice` (10), `pretest` (4), `errors` (2), `topics` (4), `stats` (3), `time` (13), `window` (2) | 50 |
+| R4 estudo | `workspace` (6), `today` (1), `study` (5), `practice` (10), `pretest` (4), `errors` (2), `topics` (4), `stats` (3), `time` (12), `window` (2) | 49 |
 | R5 leitor | `reader` (8) | 8 |
-| R6 ingestão e geração | `material` (11), `generation` (5), `review` (8), `import` (5), `items` (3), `selection` (2), `source` (1), `assist` (1), `image` (4), `embeddings` (3), `job` (2), `settings` (7) | 52 |
+| R6 ingestão e geração | `material` (11), `generation` (5), `review` (8), `import` (5), `items` (3), `selection` (2), `source` (1), `assist` (1), `image` (4), `embeddings` (3), `settings` (7) | 50 |
 | R7 assistente | `chat` (3) | 3 |
-| R8 paridade e corte | `update` (6) | 6 |
+| R8 paridade e corte | `update` (5) | 5 |
 
-Total: 119. Itens de `workspace` ligados a backup (`export`, `import`) e `settings` (chave do provedor, consentimento) têm destino fixado aqui, mas as regras de sincronização da R3 os excluem do que viaja entre dispositivos.
+Total: 115 canais. Eventos (5): `window:focus-requested` e `time:changed` vão para a R4, `job:progress` e `job:finished` para a R6, `update:available` para a R8. Itens de `workspace` ligados a backup (`export`, `import`) e `settings` (chave do provedor, consentimento) têm destino fixado aqui, mas as regras de sincronização da R3 os excluem do que viaja entre dispositivos.
+
+### 7. Refinamentos do UNIT-2 (2026-11-28)
+
+- **`fsrs_json` (A-14).** O JSON do cartão do `ts-fsrs` 6.0.0 tem os campos `due`, `stability`, `difficulty`, `scheduled_days`, `reps`, `lapses`, `learning_steps`, `state` e `last_review` (sem `elapsed_days`). As datas são sempre `toISOString()` (milissegundos de três dígitos e `Z`) e os números vêm arredondados pelo `ts-fsrs` (por exemplo, `stability` com quatro casas). O Kotlin precisa ler e escrever exatamente esse formato (UNIT-4).
+- **Inteiros estritos.** O zod recusa `"1"` como inteiro; o kotlinx.serialization o aceita. Os DTOs usam `StrictIntSerializer` (aplicado por `@file:UseSerializers`) para as duas pontas concordarem.
+- **DTOs do subconjunto.** `study:next` não modela `filter` nem `mix` ainda: um payload com eles é recusado até a R4.
+- **Testes de paridade em `commonTest`.** A leitura da fixture é `expect fun readFixture`, com `actual` no desktop e nos testes de host do Android; assim o mesmo teste roda nos dois alvos (e, no futuro, em outros).
+- **Cobertura.** O Kover exclui as classes `@Serializable` (membros gerados de `data class` viram ruído); os DTOs são exercitados pelos testes de paridade, e a cobertura medida do resto do `core` é de 95%.
 
 ### Assumptions & open questions
 
@@ -456,3 +464,20 @@ Setas cheias são dependências de código; as tracejadas são plugins de conven
 
 - A-17 (3.1): `minSdk = 30`; o UNIT-3 revisa se o FTS5 do SQLite do Android exigir. `compileSdk` passou a 37 e `targetSdk` ficou em 35, pelas exigências do Compose 1.12 — confirmed: yes (gate 3.1 do UNIT-1; compileSdk corrigido no build)
 - A-18 (3.1): as versões candidatas acima podem mudar na hora do build; o que compilar é o que vale e vai para a ADR-5 — confirmed: yes (gate 3.1 do UNIT-1; versões registradas na ADR-5)
+
+### UNIT-2 — Functional design, NFR e infraestrutura (nota única)
+
+**Objetivo.** Fixtures de paridade geradas pelo núcleo TypeScript e o contrato do skeleton em Kotlin, provados por testes dos dois lados. Sem decisão nova de design: segue o § 2.8.
+
+| Decisão | Escolha |
+|---|---|
+| De onde vêm os resultados esperados | do próprio núcleo: `createCore` com relógio fixo e o roteador real (`createHandlers` e `createRouter`), sem reimplementar as regras no gerador |
+| Determinismo | relógio e datas fixos, ids por ordem de inserção, `_migrations.applied_at` fixado, pasta do workspace renomeada para `sample` e cópia compacta com `VACUUM INTO` em modo WAL; duas execuções geram arquivos idênticos |
+| Banco versionado | os dois `.db` ficam no repositório (cerca de 220 KB); o `.gitignore` ganhou a exceção `!fixtures/parity/**/*.db` (achado do UNIT-1) |
+| Dados | só texto inventado (M-2): fotossíntese, respiração, energia; nada de pessoa ou workspace real |
+| Banco grande | `pnpm fixtures:parity --items 10000 --out <pasta>` gera um workspace grande só para o teste de desempenho do UNIT-3; não é versionado |
+| Contrato em Kotlin | DTOs `@Serializable` em `core`, `Result`, `ErrorCode` com os 31 códigos, `Contract.decode` que devolve `VALIDATION_ERROR` para o que quebra o esquema ou uma regra |
+| Fixtures nos testes Kotlin | tarefa Gradle `:core:syncParityFixtures` copia `fixtures/parity` para os recursos de teste do desktop e do host Android |
+| Verificação extra | o teste Vitest compara a pasta versionada com o que o gerador produz agora (falha se ficar defasada) |
+
+NFR do Unit: reprodutibilidade (determinismo provado por teste), privacidade (dados inventados) e portabilidade (testes de paridade em `commonTest`). Não há infraestrutura nova.
