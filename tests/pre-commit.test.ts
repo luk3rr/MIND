@@ -61,6 +61,14 @@ describe("buildChecks", () => {
     expect(eslint?.args).not.toContain("README.md");
   });
 
+  it("checks the headers of staged Kotlin files under kmp", () => {
+    const checks = buildChecks(
+      ["kmp/core/src/commonMain/kotlin/A.kt", "kmp/build.gradle.kts"],
+      BIN,
+    );
+    expect(names(checks)).toEqual(["Prettier", "File headers"]);
+  });
+
   it("skips the header check for code outside the checked roots", () => {
     expect(names(buildChecks(["drizzle.app.config.ts"], BIN))).toEqual(["Prettier", "ESLint"]);
   });

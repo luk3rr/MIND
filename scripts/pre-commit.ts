@@ -26,6 +26,7 @@ export type Runner = (check: Check) => number;
 
 const LINTABLE = /\.(?:[cm]?[jt]sx?)$/;
 const HEADER_ROOTS = /^(?:src|scripts|tests)\//;
+const KOTLIN_SOURCE = /^kmp\/.*\.kts?$/;
 
 /** Splits the NUL-separated output of `git diff --cached --name-only -z`. */
 export function parseStagedFiles(raw: string): string[] {
@@ -59,7 +60,10 @@ export function buildChecks(files: string[], binDir: string): Check[] {
     });
   }
 
-  if (lintable.some((file) => HEADER_ROOTS.test(file))) {
+  const needsHeaders =
+    lintable.some((file) => HEADER_ROOTS.test(file)) ||
+    files.some((file) => KOTLIN_SOURCE.test(file));
+  if (needsHeaders) {
     checks.push({
       name: "File headers",
       command: process.execPath,

@@ -7,9 +7,10 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { extname, join } from "node:path";
 
-const ROOTS = ["src", "scripts", "tests"];
+const ROOTS = ["src", "scripts", "tests", "kmp"];
 const ROOT_FILES = ["eslint.config.js", "vitest.config.ts"];
-const EXTENSIONS = new Set([".ts", ".tsx", ".js", ".mjs", ".py"]);
+const EXTENSIONS = new Set([".ts", ".tsx", ".js", ".mjs", ".py", ".kt", ".kts"]);
+const SKIPPED_FOLDERS = new Set(["node_modules", "build", ".gradle", ".kotlin"]);
 const REQUIRED = ["Filename:", "Created on:", "Author:"];
 
 function* walk(directory) {
@@ -22,7 +23,7 @@ function* walk(directory) {
   for (const entry of entries) {
     const path = join(directory, entry);
     if (statSync(path).isDirectory()) {
-      if (entry !== "node_modules") yield* walk(path);
+      if (!SKIPPED_FOLDERS.has(entry)) yield* walk(path);
     } else if (EXTENSIONS.has(extname(path))) {
       yield path;
     }
