@@ -393,6 +393,7 @@ async function record(
 /** What the write channels changed: the card states and the review log of some items. */
 function rowsOf(itemIds: number[]): Rows {
   return (db) => ({
+    itemIds,
     cardState: db
       .prepare(
         `SELECT item_id AS itemId, fsrs_json AS fsrsJson, due, state, reps, lapses, updated_at AS updatedAt
