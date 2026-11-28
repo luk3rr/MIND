@@ -156,6 +156,8 @@ Setas cheias são dependências de código; a tracejada é dependência de teste
 
 **ADR-4 Interface e LaTeX: Compose Multiplatform, com biblioteca Compose-native primeiro e KaTeX em WebView/JCEF como plano B.** *Contexto:* o risco SM-3. Existem bibliotecas KMP que renderizam Markdown com LaTeX (por exemplo, `zly2006/Markdown` com `zly2006/latex`, `huarangmeng/Markdown`, ou o renderizador de Markdown `mikepenz/multiplatform-markdown-renderer` mais uma biblioteca de LaTeX); a qualidade em desktop e Android precisa ser medida. [src: pesquisa em 2026-11-28] *Decisão:* o skeleton avalia as candidatas contra um conjunto de cards de referência (texto, listas, código, fórmulas em linha e em bloco), com critérios: funciona em desktop e Android, cobre o que o KaTeX atual cobre no conjunto, licença compatível com AGPL e manutenção ativa. A escolhida é registrada como atualização desta ADR ao fim do Unit. Se nenhuma passar, plano B: KaTeX embutido (WebView no Android, JCEF no desktop) só para o conteúdo do card. Atende FR-4, NFR-4, NFR-7.
 
+*Resultado do UNIT-5 (2026-11-28), aprovado pelo autor no gate T-5.8.* A candidata avaliada foi a **`huarangmeng/Markdown` 1.7.3** (`io.github.huarangmeng:markdown-renderer`, MIT, ativa; o README declara Kotlin 2.4.21, Compose Multiplatform 1.12.2 e compileSdk 37, a nossa toolchain). Ela renderizou nos dois alvos (desktop e emulador Android) o conjunto de nove cards de referência: negrito, itálico, tachado, sobrescrito e subscrito, listas com tarefas, código com realce, tabela, fórmulas em linha e em bloco (fração, raiz, somatório, integral, limite, matriz e casos), com as fontes KaTeX empacotadas. Três ajustes foram necessários: `enableScroll = false` (ela traz uma rolagem própria que quebra dentro de uma lista rolável), as cores do tema do Material (`MarkdownDefaults.material3Colors()`; o padrão segue o tema do sistema e saía claro sobre claro) e `LatexTheme.material3()`. Pendências cosméticas: as fórmulas ficam com um retângulo de fundo um pouco mais claro que o card (o `LatexTheme` não é um `data class` e a opção de fundo não foi achada) e não há seleção de texto verificada. As 174 dependências do desktop são Apache-2.0 ou MIT. **Risco a registrar:** a dependência única traz Coil3, Ktor3 e renderizadores de diagramas (Mermaid, PlantUML e DOT), capazes de rede; este app não renderiza imagem por URL nem diagrama, mas a R4 deve bloquear isso nos componentes do Markdown (M-9 e NFR-6). Plano B (KaTeX em WebView ou JCEF) não foi necessário. As outras candidatas (`zly2006` e `mikepenz` com uma biblioteca de LaTeX à parte) não foram testadas, porque a primeira passou nos critérios.
+
 **ADR-5 Versões e toolchain.** Kotlin 2.4.x, Compose Multiplatform 1.12.x, Gradle 9.x pelo wrapper, plugin do Android compatível com o Compose e JDK 21 LTS por toolchain (A-6). As versões exatas são fixadas no catálogo no primeiro Unit, depois de provar que o build limpo funciona nos três alvos, e esta ADR é atualizada com elas. Atende FR-1, NFR-5.
 
 *Versões fixadas no UNIT-1 (2026-11-28, build verificado no Linux e no emulador):*
@@ -549,3 +551,19 @@ sequenceDiagram
 ### Assumptions & open questions
 
 - A-20 (3.1): o JSON de cartões gravados por versões antigas do `ts-fsrs` (com `elapsed_days`) é lido, mas o campo extra é descartado ao reescrever; o JSON deixa de ser idêntico byte a byte nesse caso, e o agendamento não muda — confirmed: no (tratar na R4, que passa a gravar)
+
+### UNIT-5 — Functional design, NFR e infraestrutura (nota única)
+
+**Objetivo.** Provar o risco R-1 (SM-3): cards com Markdown e LaTeX legíveis no desktop e no Android, comparados com o KaTeX do app atual, e escolher a biblioteca (ADR-4).
+
+| Decisão | Escolha |
+|---|---|
+| Conjunto de referência | nove cards com texto inventado em `ReferenceCard.kt` (estilos, listas, código, tabela, fórmulas em linha e em bloco, fórmula junto de texto); é código, não arquivo, para ser o mesmo nos dois alvos |
+| Tela de avaliação | `CardGallery` numa aba "Cards" do `App` (`-Pmind.tab=cards` no desktop e `--es tab cards` no Android abrem direto nela, para capturas) |
+| Candidata | `huarangmeng/Markdown` 1.7.3, a única que reúne Markdown e LaTeX com a nossa toolchain; as outras ficam como reserva |
+| Critérios | funciona no desktop e no Android; cobre o conjunto de referência; licença compatível com a AGPL (todas as 174 dependências são Apache-2.0 ou MIT); mantida (publicação de ontem); sem rede nos usos do app |
+| Fora do Unit | a tela de card com `Piece(text, hit)` e a prévia FSRS é do UNIT-6 |
+
+### Assumptions & open questions
+
+- A-21 (3.1): a qualidade visual é julgada pelo autor nas capturas em `screenshots/unit5-*.png` (gate humano T-5.8); o retângulo de fundo das fórmulas é aceito como defeito cosmético — confirmed: yes (gate T-5.8, 2026-11-28)

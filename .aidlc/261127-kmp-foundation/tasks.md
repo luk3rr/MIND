@@ -158,16 +158,24 @@ Cada tarefa tem no máximo cerca de uma hora e um estado observável. Formato: `
 - **Achados:** o fuzz do `ts-fsrs` é determinístico (semente `tempo_reps_dificuldade×estabilidade`), então a paridade exata com fuzz é possível e fica para a R4 (fecha A-7); o `Math.round` do JavaScript difere do `round` do Kotlin e foi imitado com `floor(x + 0.5)`; o detekt dispensa `MagicNumber` só no pacote `fsrs` (fórmulas e algoritmo de calendário) e passou a aceitar cláusulas de guarda no limite de retornos.
 - **Desvios:** nenhum nos requisitos; o plano previa testar a `FsrsKt` rodando os vetores, e a decisão saiu da leitura do código dela (cinco arquivos, sem etapas).
 
-### UNIT-5 Card com Markdown e LaTeX   Status: not started
+### UNIT-5 Card com Markdown e LaTeX   Status: verified (2026-11-28, exit 0); qualidade visual aprovada pelo autor (T-5.8)
 
-- [ ] T-5.1 Conjunto de cards de referência (texto fictício, listas, código, fórmulas em linha e em bloco) como recurso de teste — FR-4, M-2 — teste: arquivo versionado e lido por um teste
-- [ ] T-5.2 Verificar licença e manutenção das bibliotecas candidatas (Markdown com LaTeX) — NFR-4, ADR-4 — teste: tabela de critérios preenchida
-- [ ] T-5.3 Tela de card no `ui` com `Piece(text, hit)` destacando os trechos — FR-4 — teste: teste de composição com `hit` verdadeiro e falso
-- [ ] T-5.4 Integrar a candidata principal e renderizar o conjunto de referência no desktop (capturas) — FR-4, US-3 — teste: nenhum card falha; capturas anexadas
-- [ ] T-5.5 O mesmo no emulador Android (capturas) — FR-4, US-3 — teste: nenhum card falha; capturas anexadas
-- [ ] T-5.6 Repetir T-5.4 e T-5.5 com a próxima candidata se a anterior não passar — FR-4 — teste: tabela de comparação
+- [x] T-5.1 Conjunto de cards de referência (texto fictício, listas, código, fórmulas em linha e em bloco) como recurso de teste — FR-4, M-2 — teste: arquivo versionado e lido por um teste
+- [x] T-5.2 Verificar licença e manutenção das bibliotecas candidatas (Markdown com LaTeX) — NFR-4, ADR-4 — teste: tabela de critérios preenchida
+- [x] T-5.3 (ajustada) Galeria de cards no `ui` com o motor de Markdown e LaTeX; a tela de card com `Piece(text, hit)` fica para o UNIT-6 — FR-4 — teste: `GalleryTest`
+- [x] T-5.4 Integrar a candidata principal e renderizar o conjunto de referência no desktop (capturas) — FR-4, US-3 — teste: nenhum card falha; capturas anexadas
+- [x] T-5.5 O mesmo no emulador Android (capturas) — FR-4, US-3 — teste: nenhum card falha; capturas anexadas
+- [x] T-5.6 (dispensada) Repetir com a próxima candidata: a primeira passou nos critérios técnicos — FR-4 — teste: tabela de comparação
 - [ ] T-5.7 Só se nenhuma passar: plano B com KaTeX em WebView (Android) e JCEF (desktop), isolado em adaptador — FR-4, ADR-4 — teste: o mesmo conjunto renderiza
-- [ ] T-5.8 **Gate humano:** o autor avalia a qualidade das capturas e a ADR-4 é atualizada com a escolha — US-3 — teste: aprovação registrada
+- [x] T-5.8 **Gate humano:** o autor avalia a qualidade das capturas e a ADR-4 é atualizada com a escolha — US-3 — teste: aprovação registrada
+
+**Resumo do UNIT-5 (2026-11-28).** Comando aprovado completo, saída 0; qualidade visual aprovada pelo autor.
+
+- **Código novo em `ui`:** `ReferenceCard.kt` (nove cards de referência), `CardGallery.kt` (galeria com `Markdown` e o LaTeX da biblioteca), o `App` com as abas "Skeleton" e "Cards" (`AppTab`), `GalleryTest`; o `Main` do desktop aceita `-Pmind.tab=cards` e a `MainActivity` aceita `--es tab cards`. A biblioteca entrou no catálogo (`markdown-renderer` 1.7.3).
+- **Resultado:** a `huarangmeng/Markdown` 1.7.3 renderiza texto, listas, código com realce, tabela e LaTeX em linha e em bloco no desktop e no emulador; capturas em `screenshots/unit5-*.png`. Escolha registrada na ADR-4.
+- **Ajustes necessários:** `enableScroll = false` (a biblioteca traz rolagem própria), cores do tema do Material e `LatexTheme.material3()`.
+- **Achados:** dependência única com Coil3, Ktor3 e renderizadores de diagrama (capazes de rede; a R4 deve bloqueá-los); o fundo das fórmulas fica um pouco mais claro que o card (cosmético, aceito); as 174 dependências do desktop são Apache-2.0 ou MIT.
+- **Desvios:** a tela de card com `Piece(text, hit)` foi para o UNIT-6; as outras candidatas e o plano B (KaTeX em WebView) não foram necessários.
 
 ### UNIT-7 Convívio com o Electron   Status: not started
 
