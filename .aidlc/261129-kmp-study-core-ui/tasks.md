@@ -152,14 +152,23 @@ Testes do Unit verdes; Spotless e detekt sem violações e cabeçalho em todo ar
 - **Desvios:** (1) `TimeApi` ganhou `tick` e `shutdown`, que não são canais mas o app precisa; (2) uma `TimeApi` só funciona numa pasta marcada, porque até `time:state` pode gravar (expira ociosidade); (3) `TimeEngine` usa `@Suppress("TooManyFunctions")`, pois espelha uma operação por função do `TimeService`; (4) `CoreApi` ganhou `time` e `timeReport`; (5) o Gradle passou a limitar 4 trabalhadores e 2 GB do daemon do Kotlin para não travar a máquina.
 - **Achado:** em Kotlin, uma função de teste chamada `run` perde para a `run` da biblioteca padrão e o `this` vira outro objeto; o helper passou a se chamar `write`.
 
-### UNIT-6 Estatísticas   Status: not started
+### UNIT-6 Estatísticas   Status: verified (2026-11-30, exit 0)
 
-- [ ] T-6.1 Consultas agregadas (revisões por dia, distribuição de notas, tentativas por confiança, contagens por material e tópico) — FR-11 — teste: bancos de exemplo
-- [ ] T-6.2 `StatsService`: sequências, retenção de 30 dias, atividade de 30 dias e resumo — FR-11 — teste: `stats.json`
-- [ ] T-6.3 Calibração por nível de confiança e tópicos com excesso de confiança — FR-11 — teste: `stats.json`
-- [ ] T-6.4 Estatísticas por material (progresso, foco sugerido, prioridade, amostra pequena) — FR-11 — teste: `stats.json`
-- [ ] T-6.5 `StatsApi` (`overview`, `calibration`, `materials`) ligado ao `CoreApi` — FR-13 — teste: `DefaultCoreApiTest` estendido
-- [ ] T-6.6 Comparação com tolerância declarada (inteiros exatos, reais até 1e-9) — NFR-3 — teste: ajudante de comparação com casos que falham
+- [x] T-6.1 Consultas agregadas (revisões por dia, distribuição de notas, tentativas por confiança, contagens por material e tópico) — FR-11 — teste: bancos de exemplo
+- [x] T-6.2 `StatsService`: sequências, retenção de 30 dias, atividade de 30 dias e resumo — FR-11 — teste: `stats.json`
+- [x] T-6.3 Calibração por nível de confiança e tópicos com excesso de confiança — FR-11 — teste: `stats.json`
+- [x] T-6.4 Estatísticas por material (progresso, foco sugerido, prioridade, amostra pequena) — FR-11 — teste: `stats.json`
+- [x] T-6.5 `StatsApi` (`overview`, `calibration`, `materials`) ligado ao `CoreApi` — FR-13 — teste: `DefaultCoreApiTest` estendido
+- [x] T-6.6 Comparação com tolerância declarada (inteiros exatos, reais até 1e-9) — NFR-3 — teste: ajudante de comparação com casos que falham
+
+**Resumo do UNIT-6 (2026-11-30).** Comando aprovado completo, saída 0 (Electron: 156 arquivos e 1715 testes; `kmp/`: Spotless, detekt, todos os testes, Kover em 97,2% no agregado e 97,7% no `core`, APK; `reopen.ts` com "ok").
+
+- **Prova principal:** o `StudyScenarioTest` reexecuta os 15 passos de `stats.json` (visão geral, calibração em 7, 30 e 365 dias e progresso por material, em UTC, UTC−3 e dez dias depois, com a sequência quebrada). Inteiros, textos, ordens e booleanos saem iguais, e os números reais diferem em no máximo 1e-9 (NFR-3), com um comparador de JSON próprio que aponta o primeiro campo diferente.
+- **Código novo em `core`:** `StatsReads` (7 leituras que só contam), `StatsService` (toda a conta: precisão por tópico, mais fracos, retenção de 30 dias, calibração por nível de confiança, atividade, sequências, resumo e progresso por material com o foco sugerido e a prioridade) e `StatsApiImpl`; `CoreApi.stats`.
+- **Código novo em `data`:** `Stats.sq` (19 consultas), `SqlStatsReads`.
+- **Testes novos:** 11 em `StatsServiceTest` (calendário, sequências, resumo, tópicos, retenção, atividade, calibração, materiais), mais o cenário de estatísticas.
+- **Desvios:** (1) a conta em ponto flutuante foi escrita na mesma ordem do TypeScript (soma da prioridade, desempate por título em minúsculas) para dar os mesmos bits; (2) `StudyScenarioTest` foi dividido em dois (`TimeScenarioTest`) por causa do limite de funções do detekt.
+- **Achado:** os valores reais que o SQLite devolve em `SUM(booleano)` chegam como `Double` no código gerado, então a leitura aceita `Number`.
 
 ### UNIT-7 Telas de Hoje e Estudar   Status: not started
 
