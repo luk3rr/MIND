@@ -13,7 +13,7 @@ o gerador produz.
 
 | Pasta | Conteúdo |
 |---|---|
-| `fsrs/vectors.json` | trajetórias de revisão (fuzz desligado) com `before`, `rating`, `after` e `previews`, para três conjuntos de parâmetros |
+| `fsrs/vectors.json` | trajetórias de revisão com `before`, `rating`, `after` e `previews`, para quatro conjuntos de parâmetros (um deles com o fuzz determinístico ligado, como no app) |
 | `contract/` | `valid[]` e `invalid[]` de entrada e saída de `workspace:list`, `items:list` e `study:next`; `errors.json` com os 31 códigos |
 | `migrations/known.json` | ids das migrações de `app` e de `workspace` |
 | `db/sample/` | `app.db` e `workspaces/sample/workspace.db` com **dados inventados**, mais `manifest.json` (migrações, contagens e hash dos arquivos) |

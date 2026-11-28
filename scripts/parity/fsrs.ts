@@ -11,12 +11,16 @@ import type { CardSchedule, SchedulerOptions } from "../../src/core/study/schedu
 
 interface ParamSet {
   desiredRetention: number;
-  enableFuzz: false;
+  enableFuzz: boolean;
   options: SchedulerOptions;
 }
 
-/** The fuzz is always off: with it on, the interval is randomized and cannot be compared exactly. */
+/**
+ * Most sets keep the fuzz off. The `fuzz-default` set turns it on like the app does: the fuzz of
+ * ts-fsrs is seeded by the review time, the repetition and the memory state, so it is deterministic.
+ */
 const PARAM_SETS: Record<string, ParamSet> = {
+  "fuzz-default": { desiredRetention: 0.9, enableFuzz: true, options: {} },
   default: { desiredRetention: 0.9, enableFuzz: false, options: {} },
   "retention-85": {
     desiredRetention: 0.85,
@@ -77,6 +81,25 @@ const TRAJECTORIES: Trajectory[] = [
     params: "default",
     start: "2026-01-10T09:00:00.500Z",
     ratings: [3, 2, 3],
+  },
+  {
+    id: "fuzz-steady",
+    params: "fuzz-default",
+    start: "2026-01-10T09:00:00.000Z",
+    ratings: [3, 3, 3, 3, 3, 3, 4],
+  },
+  {
+    id: "fuzz-recover",
+    params: "fuzz-default",
+    start: "2026-02-01T21:30:15.250Z",
+    ratings: [4, 3, 3, 1, 3, 4, 4, 2],
+  },
+  {
+    id: "fuzz-late",
+    params: "fuzz-default",
+    start: "2026-01-10T09:00:00.000Z",
+    ratings: [3, 3, 3, 3],
+    lateDays: 5,
   },
 ];
 

@@ -106,7 +106,12 @@ describe("FSRS vectors", () => {
     expect(
       vectors.cases.some((entry) => /\.\d{3}Z$/.test(entry.now) && !entry.now.endsWith(".000Z")),
     ).toBe(true);
-    expect(Object.values(vectors.params).every((set) => set.enableFuzz === false)).toBe(true);
+    // Only the `fuzz-default` set turns the (deterministic) fuzz on, like the app does.
+    expect(
+      Object.entries(vectors.params)
+        .filter(([, set]) => set.enableFuzz)
+        .map(([name]) => name),
+    ).toEqual(["fuzz-default"]);
   });
 
   it.each(vectors.cases.map((entry) => [entry.id, entry] as const))(

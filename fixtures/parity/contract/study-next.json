@@ -217,6 +217,96 @@
           "mixKey": null,
           "waiting": null
         }
+      },
+      {
+        "id": "golden-card-2",
+        "note": "a card reviewed twice",
+        "payload": {
+          "card": {
+            "back": [
+              {
+                "hit": false,
+                "text": "1. Glycolysis\n2. Krebs cycle\n3. Oxidative phosphorylation\n\n```text\nglucose -> pyruvate -> ATP\n```"
+              }
+            ],
+            "front": [
+              {
+                "hit": false,
+                "text": "List the stages of cellular respiration."
+              }
+            ],
+            "images": {},
+            "isNew": false,
+            "itemId": 2,
+            "pdfSource": null,
+            "previews": {
+              "1": "10 min",
+              "2": "2 d",
+              "3": "3 d",
+              "4": "4 d"
+            },
+            "sourcePage": 2,
+            "sourceTitle": "Sample notes",
+            "subtype": "qa",
+            "topic": "Biology"
+          },
+          "counts": {
+            "learning": 0,
+            "newAvailable": 1,
+            "newStudiedToday": 0,
+            "newWaiting": 0,
+            "review": 0,
+            "reviewedToday": 0,
+            "toStudy": 1
+          },
+          "mixKey": null,
+          "waiting": null
+        }
+      },
+      {
+        "id": "golden-card-4",
+        "note": "a card forgotten once",
+        "payload": {
+          "card": {
+            "back": [
+              {
+                "hit": false,
+                "text": "Adenosine triphosphate."
+              }
+            ],
+            "front": [
+              {
+                "hit": false,
+                "text": "What does ATP stand for?"
+              }
+            ],
+            "images": {},
+            "isNew": false,
+            "itemId": 4,
+            "pdfSource": null,
+            "previews": {
+              "1": "1 min",
+              "2": "6 min",
+              "3": "10 min",
+              "4": "1 d"
+            },
+            "sourcePage": 2,
+            "sourceTitle": "Sample notes",
+            "subtype": "qa",
+            "topic": "Biology"
+          },
+          "counts": {
+            "learning": 0,
+            "newAvailable": 1,
+            "newStudiedToday": 0,
+            "newWaiting": 0,
+            "review": 0,
+            "reviewedToday": 0,
+            "toStudy": 1
+          },
+          "mixKey": null,
+          "waiting": null
+        }
       }
     ]
   }

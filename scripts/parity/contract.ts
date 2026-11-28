@@ -144,6 +144,8 @@ export function contractFixtures(sample: Sample): ChannelFixture[] {
         valid: [
           { id: "golden-reviewed-card", payload: reviewed, note: "a card with a schedule" },
           { id: "golden-new-card", payload: fresh, note: "a card never studied" },
+          { id: "golden-card-2", payload: studyNext["2"], note: "a card reviewed twice" },
+          { id: "golden-card-4", payload: studyNext["4"], note: "a card forgotten once" },
         ],
         invalid: [
           invalid(
