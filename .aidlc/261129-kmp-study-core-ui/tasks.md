@@ -70,16 +70,27 @@ Testes do Unit verdes; Spotless e detekt sem violações e cabeçalho em todo ar
 - **Desvios:** (1) `ReviewLog.sq` e o `upsert` entraram aqui (para o T-1.7), não no T-3.3; (2) `OpenWorkspaces` foi extraída para o detekt (o 2.6 já a previa como componente); (3) `writing` é pública (os serviços dos próximos Units e os testes do `data` a usam); (4) a regra da trava viva acima não estava no plano.
 - **Achados para os próximos Units:** abrir um banco WAL em leitura cria `-wal` e `-shm` vazios (já sabido); o `INSERT OR REPLACE` serve para `card_state` sem o `ON CONFLICT`; `reopen.ts` só olha as cópias de `kmp/build/reopen`, então cada Unit que grava ganha um caso lá.
 
-### UNIT-2 Contrato e fixtures de paridade   Status: not started
+### UNIT-2 Contrato e fixtures de paridade   Status: verified (2026-11-30, exit 0)
 
-- [ ] T-2.1 DTOs `@Serializable` dos 21 canais e as interfaces `StudyApi`, `TimeApi` e `StatsApi` no `core` — FR-13, ADR-5 — teste: decodificação de payloads válidos e `VALIDATION_ERROR` para inválidos
-- [ ] T-2.2 Cenários de fixtures em `scripts/parity` para avaliar e desfazer (`rate-undo.json`) com relógio e fuso fixos — FR-14, NFR-6, ADR-6 — teste: duas execuções do gerador dão arquivos idênticos, só com conteúdo fictício
-- [ ] T-2.3 Cenários de fila (`queue.json`): datas fixas, fusos, viradas às 4 h, `early`, `extraNew`, filtros e intercalação — FR-14 — teste: determinismo e frescor
-- [ ] T-2.4 Cenários de ajustes (`settings.json`) e de resumo — FR-14 — teste: idem
-- [ ] T-2.5 Cenários de tempo (`time.json`): sequências de eventos com o estado e as sessões depois de cada passo — FR-14 — teste: idem
-- [ ] T-2.6 Cenários de estatísticas (`stats.json`) com a tolerância declarada por campo — FR-14, NFR-3 — teste: idem
-- [ ] T-2.7 Payloads de entrada e saída por canal em `fixtures/parity/study/contract/` e o teste de decodificação de todos os campos no Kotlin — FR-13 — teste: `ParityFixturesTest` estendido
-- [ ] T-2.8 Teste de frescor das fixtures no Vitest estendido e o `fixtures/README.md` atualizado com como regenerar — FR-14, M-11 — teste: `tests/parity-fixtures.test.ts`
+- [x] T-2.1 DTOs `@Serializable` dos 21 canais e as interfaces `StudyApi`, `TimeApi` e `StatsApi` no `core` — FR-13, ADR-5 — teste: decodificação de payloads válidos e `VALIDATION_ERROR` para inválidos
+- [x] T-2.2 Cenários de fixtures em `scripts/parity` para avaliar e desfazer (`rate-undo.json`) com relógio e fuso fixos — FR-14, NFR-6, ADR-6 — teste: duas execuções do gerador dão arquivos idênticos, só com conteúdo fictício
+- [x] T-2.3 Cenários de fila (`queue.json`): datas fixas, fusos, viradas às 4 h, `early`, `extraNew`, filtros e intercalação — FR-14 — teste: determinismo e frescor
+- [x] T-2.4 Cenários de ajustes (`settings.json`) e de resumo — FR-14 — teste: idem
+- [x] T-2.5 Cenários de tempo (`time.json`): sequências de eventos com o estado e as sessões depois de cada passo — FR-14 — teste: idem
+- [x] T-2.6 Cenários de estatísticas (`stats.json`) com a tolerância declarada por campo — FR-14, NFR-3 — teste: idem
+- [x] T-2.7 Payloads de entrada e saída por canal em `fixtures/parity/study/contract/` e o teste de decodificação de todos os campos no Kotlin — FR-13 — teste: `ParityFixturesTest` estendido
+- [x] T-2.8 Teste de frescor das fixtures no Vitest estendido e o `fixtures/README.md` atualizado com como regenerar — FR-14, M-11 — teste: `tests/parity-fixtures.test.ts`
+
+**Resumo do UNIT-2 (2026-11-30).** Comando aprovado completo, saída 0: Electron (lint com cabeçalhos em 491 arquivos, formato, tipos, 156 arquivos de teste e 1715 testes) e `kmp/` (`spotlessCheck detekt allTests koverVerify :androidApp:assembleDebug`), mais `reopen.ts` com "ok".
+
+- **Fixtures novas (geradas pelo núcleo TypeScript, determinísticas: duas execuções dão os mesmos 21 arquivos):**
+  - `db/study/`: workspace inventado feito com os handlers reais (36 cards em dois materiais e tópicos, 30 cards novos, 40 dias de revisões, 57 sessões de tempo, 78 respostas com confiança); o dia termina com cards aprendendo, vencidos, por vir e um aprendendo.
+  - `study/`: 133 chamadas gravadas em 5 arquivos (`rate-undo`, `queue`, `settings`, `time`, `stats`), cada uma com instante, fuso, entrada e a resposta ou o erro reais, mais as linhas gravadas nos casos de escrita. Cobrem as viradas de dia às 4 h, três fusos, filtros, mistura, limite de novos, ajustes recusados e as transições do cronômetro.
+  - `contract/`: 20 arquivos novos de canais e o `study-next` ampliado com os filtros e a mistura. As saídas válidas são respostas reais; os casos inválidos são confirmados contra os esquemas zod na geração.
+- **Kotlin:** 27 DTOs em `StudyDtos.kt`, `TimeDtos.kt` e `StatsDtos.kt` (entradas validadas, enums para fonte, estado, motivo de pausa e foco), `StudyFilter` e `MixRequest` no `StudyNextInput`, e as interfaces `StudyApi`, `TimeApi`, `TimeReportApi` e `StatsApi`. O `ParityFixturesTest` decodifica todos os campos dos 21 canais: válidos aceitos, inválidos recusados com `VALIDATION_ERROR`.
+- **Vitest:** `tests/parity-fixtures.test.ts` ganhou 5 testes (respostas aceitas pelos esquemas, todos os 21 canais exercitados, erros conhecidos, fila com todos os estados e contagens diferentes por fuso, hashes e esquema do banco de estudo); o teste de frescor já cobre a pasta nova.
+- **Desvios:** (1) quatro interfaces em vez de três: o `TimeApi` teria 12 funções e o detekt limita a 11, então os relatórios saíram para o `TimeReportApi`; (2) `WorkspaceOnlyInput` e `EmptyOutput` genéricos para os canais que só levam o `workspaceId` ou não devolvem nada; (3) `core` expõe `kotlinx-coroutines` com `api` por causa do `Flow` de `time:changed`; (4) `finalize` do gerador da amostra passou a ser exportado; (5) o dia do workspace de estudo é montado com SQL em `card_state.due` para garantir cards vencidos e por vir no instante dos cenários.
+- **Achados:** o workspace de exemplo da R2 só tinha 3 estados de card, fraco para fila e tempo, por isso o novo; `time:activity` é o registro de atividade, não o mapa das estatísticas; o `TimeService` tem um temporizador real de 5 s que só dispara se um cenário durar mais que isso (os cenários levam milissegundos); o `calibration.test.tsx` e outros testes de interface do Electron ficam instáveis quando o emulador está ligado (carga alta), por isso o comando aprovado é rodado com o emulador desligado.
 
 ### UNIT-3 Estudar: avaliar, desfazer e ajustes   Status: not started
 

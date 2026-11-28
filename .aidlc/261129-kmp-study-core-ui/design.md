@@ -184,6 +184,8 @@ O app novo não cria tabelas nem colunas (A7): só lê e grava `card_state`, `re
 
 **ADR-5 Contrato por interfaces.** *Decisão:* a fachada `CoreApi` vira composição de `StudyApi`, `TimeApi` e `StatsApi` (mantém cada interface pequena para o detekt e para as próximas intents); os DTOs `@Serializable` usam os nomes e formatos dos esquemas do TypeScript, e as fixtures decodificam todos os campos. Um código de erro novo só entra se nenhum dos 31 servir (A13, decidido no 2.8). Atende FR-13.
 
+*Ajuste do UNIT-2:* a fachada ficou em quatro interfaces (`StudyApi`, `TimeApi`, `TimeReportApi` e `StatsApi`), porque o controle do cronômetro e os relatórios de tempo somavam 12 funções e o detekt limita a 11 por interface. Cada método recebe o DTO de entrada do seu canal e devolve `Result` do DTO de saída.
+
 **ADR-6 Paridade por cenários.** *Decisão:* `scripts/parity` ganha cenários (sequências de `rate` e `undo` sobre o banco de exemplo; filas com datas, fusos e viradas; eventos de tempo com relógio fixo; estatísticas), cada um com a entrada e a saída produzidas pelo núcleo TypeScript, e um passo de reabertura que faz o núcleo TypeScript abrir a cópia gravada pelo Kotlin. *Consequências:* o gerador segue determinístico; tolerância declarada por campo (NFR-3). Atende FR-14.
 
 **ADR-7 Interface adaptável sem biblioteca nova.** *Decisão:* o `AppShell` escolhe navegação lateral ou inferior pela largura disponível (`BoxWithConstraints`, limiar de cerca de 840 dp) e as telas são as mesmas; estado de cada tela num modelo (como o `StudyModel` da R2), sem biblioteca de navegação. *Consequências:* menos dependências; a navegação de verdade (pilha, retorno) entra se a R4b pedir. Atende FR-12, NFR-8.
