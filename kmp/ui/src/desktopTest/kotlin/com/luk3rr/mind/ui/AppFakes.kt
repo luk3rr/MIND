@@ -21,16 +21,31 @@ import com.luk3rr.mind.core.StudyApi
 import com.luk3rr.mind.core.TimeApi
 import com.luk3rr.mind.core.TimeReportApi
 import com.luk3rr.mind.core.WorkspaceSession
+import com.luk3rr.mind.core.contract.ActivityDay
+import com.luk3rr.mind.core.contract.BestDay
+import com.luk3rr.mind.core.contract.Calibration
+import com.luk3rr.mind.core.contract.CalibrationFlag
+import com.luk3rr.mind.core.contract.CalibrationLevel
+import com.luk3rr.mind.core.contract.CalibrationTopic
 import com.luk3rr.mind.core.contract.CardView
 import com.luk3rr.mind.core.contract.EmptyOutput
 import com.luk3rr.mind.core.contract.ErrorCode
 import com.luk3rr.mind.core.contract.Facet
+import com.luk3rr.mind.core.contract.FieldError
 import com.luk3rr.mind.core.contract.ItemList
+import com.luk3rr.mind.core.contract.MaterialFocus
+import com.luk3rr.mind.core.contract.MaterialStat
+import com.luk3rr.mind.core.contract.MaterialStats
 import com.luk3rr.mind.core.contract.Piece
 import com.luk3rr.mind.core.contract.Previews
 import com.luk3rr.mind.core.contract.Result
+import com.luk3rr.mind.core.contract.Retention
 import com.luk3rr.mind.core.contract.SecondsBySource
+import com.luk3rr.mind.core.contract.SessionInfo
+import com.luk3rr.mind.core.contract.SessionList
 import com.luk3rr.mind.core.contract.StatsCalibrationInput
+import com.luk3rr.mind.core.contract.StatsOverview
+import com.luk3rr.mind.core.contract.StatsSummary
 import com.luk3rr.mind.core.contract.StudyCounts
 import com.luk3rr.mind.core.contract.StudyFacets
 import com.luk3rr.mind.core.contract.StudyNextInput
@@ -42,14 +57,19 @@ import com.luk3rr.mind.core.contract.StudyTodayInput
 import com.luk3rr.mind.core.contract.StudyUndoOutput
 import com.luk3rr.mind.core.contract.TimeActivityInput
 import com.luk3rr.mind.core.contract.TimeDeleteSessionInput
+import com.luk3rr.mind.core.contract.TimeMode
 import com.luk3rr.mind.core.contract.TimeSaveSettingsInput
 import com.luk3rr.mind.core.contract.TimeSessionsInput
+import com.luk3rr.mind.core.contract.TimeSettings
+import com.luk3rr.mind.core.contract.TimeSource
 import com.luk3rr.mind.core.contract.TimeStartInput
 import com.luk3rr.mind.core.contract.TimeState
+import com.luk3rr.mind.core.contract.TimeStats
 import com.luk3rr.mind.core.contract.TimeStatsInput
 import com.luk3rr.mind.core.contract.TimeStatus
 import com.luk3rr.mind.core.contract.TodayStudy
 import com.luk3rr.mind.core.contract.TodaySummary
+import com.luk3rr.mind.core.contract.TopicStat
 import com.luk3rr.mind.core.contract.WorkspaceInfo
 import com.luk3rr.mind.core.contract.WorkspaceList
 import com.luk3rr.mind.core.contract.WorkspaceOnlyInput
@@ -127,63 +147,136 @@ class ScriptedStudy(cards: List<CardView>, var failRating: Boolean = false) : St
     override suspend fun summary(input: WorkspaceOnlyInput) = Result.Ok(TodaySummary(2, 3, 1, 0))
 }
 
-/** A timer that always says it is idle and remembers the interactions it was told about. */
+/** A timer that follows start, pause, resume and stop, and remembers the interactions it was told about. */
 class ScriptedTime : TimeApi {
     val interactions = mutableListOf<Int?>()
+    val calls = mutableListOf<String>()
+    var blurs = 0
+    var status = TimeStatus.IDLE
     override val changes: Flow<TimeState> = emptyFlow()
 
-    private fun idle(seconds: Int = 1_800) = TimeState(
-        TimeStatus.IDLE, null, null, null, null, 0, null, null, seconds, 60,
-        SecondsBySource(
-            seconds,
-            0,
-            0,
-            0,
-        ),
+    private fun current(seconds: Int = 1_800) = TimeState(
+        status, if (status == TimeStatus.IDLE) null else TimeMode.MANUAL, null, null, null, 0, null, null, seconds, 60,
+        SecondsBySource(seconds, 0, 0, 0),
     )
 
-    override suspend fun state(input: WorkspaceOnlyInput) = Result.Ok(idle())
+    private fun move(call: String, to: TimeStatus): Result<TimeState> {
+        calls += call
+        status = to
+        return Result.Ok(current())
+    }
 
-    override suspend fun start(input: TimeStartInput) = Result.Ok(idle())
+    override suspend fun state(input: WorkspaceOnlyInput) = Result.Ok(current())
 
-    override suspend fun pause(input: WorkspaceOnlyInput) = Result.Ok(idle())
+    override suspend fun start(input: TimeStartInput) = move("start", TimeStatus.RUNNING)
 
-    override suspend fun resume(input: WorkspaceOnlyInput) = Result.Ok(idle())
+    override suspend fun pause(input: WorkspaceOnlyInput) = move("pause", TimeStatus.PAUSED)
 
-    override suspend fun stop(input: WorkspaceOnlyInput) = Result.Ok(idle())
+    override suspend fun resume(input: WorkspaceOnlyInput) = move("resume", TimeStatus.RUNNING)
+
+    override suspend fun stop(input: WorkspaceOnlyInput) = move("stop", TimeStatus.IDLE)
 
     override suspend fun activity(input: TimeActivityInput): Result<EmptyOutput> {
         interactions += input.itemId
         return Result.Ok(EmptyOutput())
     }
 
-    override suspend fun blur(input: WorkspaceOnlyInput) = Result.Ok(EmptyOutput())
+    override suspend fun blur(input: WorkspaceOnlyInput): Result<EmptyOutput> {
+        blurs += 1
+        return Result.Ok(EmptyOutput())
+    }
 
     override suspend fun tick(input: WorkspaceOnlyInput) = Result.Ok(EmptyOutput())
 
     override suspend fun shutdown(input: WorkspaceOnlyInput) = Result.Ok(EmptyOutput())
 }
 
-private val UNUSED = fail(ErrorCode.INTERNAL_ERROR, "not used")
+private fun session(id: Int, seconds: Int) = SessionInfo(
+    id,
+    "2026-03-10T14:00:00.000Z",
+    "2026-03-10T14:30:00.000Z",
+    seconds,
+    TimeSource.CARDS,
+    "2026-03-10",
+    "Biologia",
+    null,
+)
 
-private object UnusedTimeReport : TimeReportApi {
-    override suspend fun settings(input: WorkspaceOnlyInput) = UNUSED
+/** The reports of the timer with two intervals; deleting one removes it. */
+class ScriptedTimeReport(var failList: Boolean = false) : TimeReportApi {
+    val sessions = mutableListOf(session(1, 1_800), session(2, 600))
+    var settings = TimeSettings(60, 120, true)
+    val deleted = mutableListOf<Int>()
 
-    override suspend fun saveSettings(input: TimeSaveSettingsInput) = UNUSED
+    override suspend fun settings(input: WorkspaceOnlyInput) = Result.Ok(settings)
 
-    override suspend fun stats(input: TimeStatsInput) = UNUSED
+    override suspend fun saveSettings(input: TimeSaveSettingsInput): Result<TimeSettings> {
+        val goal = input.dailyGoalMin ?: settings.dailyGoalMin
+        if (goal > 600) {
+            return fail(
+                ErrorCode.VALIDATION_ERROR,
+                "Configurações inválidas.",
+                listOf(FieldError("dailyGoalMin", "Use de 0 a 600.")),
+            )
+        }
+        val idle = input.idleSeconds ?: settings.idleSeconds
+        settings = TimeSettings(goal, idle, input.autoEnabled ?: settings.autoEnabled)
+        return Result.Ok(settings)
+    }
 
-    override suspend fun sessions(input: TimeSessionsInput) = UNUSED
+    override suspend fun stats(input: TimeStatsInput) = Result.Ok(
+        TimeStats(2_400, 343, BestDay("2026-03-10", 2_400), emptyList(), emptyList(), emptyList()),
+    )
 
-    override suspend fun deleteSession(input: TimeDeleteSessionInput) = UNUSED
+    override suspend fun sessions(input: TimeSessionsInput): Result<SessionList> =
+        if (failList) fail(ErrorCode.OPEN_FAILED, "Disco ilegível.") else Result.Ok(SessionList(sessions.toList()))
+
+    override suspend fun deleteSession(input: TimeDeleteSessionInput): Result<EmptyOutput> {
+        deleted += input.id
+        sessions.removeAll { it.id == input.id }
+        return Result.Ok(EmptyOutput())
+    }
 }
 
-private object UnusedStats : StatsApi {
-    override suspend fun overview(input: WorkspaceOnlyInput) = UNUSED
+private fun topicStat() = TopicStat(1, "Biologia", 10, 0, 20, 18, 0, 0, 20, 0.9, 0.9, null, false)
 
-    override suspend fun calibration(input: StatsCalibrationInput) = UNUSED
+/** The statistics of a person who studied; [empty] says nothing was reviewed. */
+class ScriptedStats(private val empty: Boolean = false) : StatsApi {
+    private val summary = StatsSummary(
+        if (empty) 0 else 12, 0, 12, 20, false, 5, 9, if (empty) 0 else 140, 0,
+    )
 
-    override suspend fun materials(input: WorkspaceOnlyInput) = UNUSED
+    override suspend fun overview(input: WorkspaceOnlyInput) = Result.Ok(
+        StatsOverview(
+            summary,
+            listOf(topicStat()),
+            emptyList(),
+            Retention(0.87, 100, emptyList()),
+            listOf(ActivityDay("2026-03-10", 12, 0, 12)),
+        ),
+    )
+
+    override suspend fun calibration(input: StatsCalibrationInput) = Result.Ok(
+        Calibration(
+            true,
+            listOf(
+                CalibrationLevel(1, 4, 1, 0.25, null),
+                CalibrationLevel(2, 6, 4, 0.66, null),
+                CalibrationLevel(3, 10, 6, 0.6, CalibrationFlag.OVERCONFIDENT),
+            ),
+            listOf(CalibrationTopic(1, "Biologia", 3)),
+        ),
+    )
+
+    override suspend fun materials(input: WorkspaceOnlyInput) = Result.Ok(
+        MaterialStats(
+            listOf(
+                MaterialStat(
+                    1, "Notas de aula", 0, 30, 0, 0, 0, 0, 12, 18, 4, 40, 0.9, false, MaterialFocus.DUE, 1.0, true,
+                ),
+            ),
+        ),
+    )
 }
 
 /** A core with one workspace; [readOnly] is true until the folder is claimed. */
@@ -191,9 +284,9 @@ class ScriptedCore(
     override val study: ScriptedStudy,
     override val time: ScriptedTime = ScriptedTime(),
     var readOnly: Boolean = false,
+    override val timeReport: ScriptedTimeReport = ScriptedTimeReport(),
+    override val stats: StatsApi = ScriptedStats(),
 ) : CoreApi {
-    override val timeReport: TimeReportApi = UnusedTimeReport
-    override val stats: StatsApi = UnusedStats
     var claimed = 0
     private val workspace = WorkspaceInfo(1, "Biologia", "2026-03-10T15:00:00.000Z")
 

@@ -44,6 +44,7 @@ fun MindApp(
     nowMs: () -> Long,
     tzOffset: (Long) -> Int,
     protectedFolders: Set<String> = emptySet(),
+    keyboardHints: Boolean = true,
 ) {
     val model = remember { AppModel(openCore, defaultDataDir, protectedFolders) }
     val scope = rememberCoroutineScope()
@@ -55,7 +56,7 @@ fun MindApp(
                 is Stage.Workspaces ->
                     WorkspacesScreen(model, stage) { workspace -> scope.launch { model.open(workspace) } }
 
-                is Stage.Inside -> MindShell(model, stage.workspace, nowMs, tzOffset)
+                is Stage.Inside -> MindShell(model, stage.workspace, nowMs, tzOffset, keyboardHints)
             }
         }
     }

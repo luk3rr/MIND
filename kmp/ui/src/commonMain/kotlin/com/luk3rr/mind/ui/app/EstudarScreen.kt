@@ -64,7 +64,7 @@ private val NOTES =
 
 /** The Study screen: one card at a time, the answer on request, and four notes with their next interval. */
 @Composable
-fun EstudarScreen(model: StudyRunModel, tzOffset: (Long) -> Int, onBack: () -> Unit) {
+fun EstudarScreen(model: StudyRunModel, tzOffset: (Long) -> Int, keyboardHints: Boolean, onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     val focus = remember { FocusRequester() }
     var settings: StudySettingsInfo? by remember { mutableStateOf(null) }
@@ -98,8 +98,8 @@ fun EstudarScreen(model: StudyRunModel, tzOffset: (Long) -> Int, onBack: () -> U
         when (val state = model.state) {
             StudyState.Loading -> Text("Carregando…", color = MaterialTheme.colorScheme.onSurfaceVariant)
             is StudyState.Failed -> Text(state.message, color = MaterialTheme.colorScheme.error)
-            is StudyState.Question -> Card(state.card, model, revealed = false, scope)
-            is StudyState.Answer -> Card(state.card, model, revealed = true, scope)
+            is StudyState.Question -> Card(state.card, model, revealed = false, keyboardHints, scope)
+            is StudyState.Answer -> Card(state.card, model, revealed = true, keyboardHints, scope)
             is StudyState.Empty -> Empty(state, model, tzOffset, onBack, scope)
         }
     }
@@ -148,7 +148,13 @@ private fun SaveError(message: String, onRetry: () -> Unit) {
 }
 
 @Composable
-private fun Card(card: CardView, model: StudyRunModel, revealed: Boolean, scope: kotlinx.coroutines.CoroutineScope) {
+private fun Card(
+    card: CardView,
+    model: StudyRunModel,
+    revealed: Boolean,
+    keyboardHints: Boolean,
+    scope: kotlinx.coroutines.CoroutineScope,
+) {
     val counts = model.counts
     androidx.compose.material3.Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -191,7 +197,9 @@ private fun Card(card: CardView, model: StudyRunModel, revealed: Boolean, scope:
         }, enabled = model.rated > 0, modifier = Modifier.testTag("undo")) {
             Text("Desfazer")
         }
-        Text("Espaço mostra a resposta; 1 a 4 avaliam", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (keyboardHints) {
+            Text("Espaço mostra a resposta; 1 a 4 avaliam", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
     }
 }
 

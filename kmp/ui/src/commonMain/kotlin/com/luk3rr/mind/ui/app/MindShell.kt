@@ -51,13 +51,22 @@ const val NAV_BAR_TAG: String = "nav-bar"
 
 /** The menu and the screen that is showing, in the layout that fits the width. */
 @Composable
-fun MindShell(model: AppModel, workspace: WorkspaceInfo, nowMs: () -> Long, tzOffset: (Long) -> Int) {
+fun MindShell(
+    model: AppModel,
+    workspace: WorkspaceInfo,
+    nowMs: () -> Long,
+    tzOffset: (Long) -> Int,
+    keyboardHints: Boolean = true,
+) {
     val core = checkNotNull(model.core)
     var section by rememberSaveable { mutableStateOf(Section.HOJE) }
     // The models live outside the layout, so resizing the window (side menu or bottom menu) keeps the session.
     val today = remember(workspace.id) { TodayModel(core, workspace.id) }
     val study = remember(workspace.id) { StudyRunModel(core, workspace.id, nowMs) }
+    val time = remember(workspace.id) { TimeModel(core, workspace.id, nowMs) }
+    val stats = remember(workspace.id) { StatsModel(core, workspace.id) }
     val scope = rememberCoroutineScope()
+    PauseTimerWhenFocusIsLost(core, workspace.id, enabled = !model.readOnly)
     // While the app may write, the timer looks for idleness and saves the open interval every few seconds.
     LaunchedEffect(model.readOnly, workspace.id) {
         if (!model.readOnly) core.time.runTicker(workspace.id)
@@ -67,7 +76,9 @@ fun MindShell(model: AppModel, workspace: WorkspaceInfo, nowMs: () -> Long, tzOf
             Banners(model)
             when (section) {
                 Section.HOJE -> HojeScreen(today, onStudy = { section = Section.ESTUDAR })
-                Section.ESTUDAR -> EstudarScreen(study, tzOffset, onBack = { section = Section.HOJE })
+                Section.ESTUDAR -> EstudarScreen(study, tzOffset, keyboardHints, onBack = { section = Section.HOJE })
+                Section.TEMPO -> TempoScreen(time, nowMs, canWrite = !model.readOnly)
+                Section.ESTATISTICAS -> EstatisticasScreen(stats)
             }
         }
     }

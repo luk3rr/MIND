@@ -24,7 +24,7 @@ class MainActivity : ComponentActivity() {
             if (tab != null) {
                 App(tab, open, dataDir)
             } else {
-                MindApp(open, dataDir, System::currentTimeMillis, MindCore::deviceTzOffset)
+                MindApp(open, dataDir, System::currentTimeMillis, MindCore::deviceTzOffset, keyboardHints = false)
             }
         }
     }

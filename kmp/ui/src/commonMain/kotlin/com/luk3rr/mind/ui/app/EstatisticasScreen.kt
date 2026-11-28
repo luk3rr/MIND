@@ -1,0 +1,149 @@
+/*
+ * Filename: EstatisticasScreen.kt
+ * Created on: November 30, 2026
+ * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+ */
+
+package com.luk3rr.mind.ui.app
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Card
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
+import com.luk3rr.mind.core.contract.Calibration
+import com.luk3rr.mind.core.contract.CalibrationFlag
+import com.luk3rr.mind.core.contract.MaterialFocus
+import com.luk3rr.mind.core.contract.MaterialStat
+import kotlin.math.roundToInt
+
+private const val PERCENT = 100
+private const val ACTIVITY_DAYS = 7
+private val LEVEL_NAMES = listOf("Chute", "Acho que sim", "Certeza")
+
+fun days(count: Int): String = if (count == 1) "1 dia" else "$count dias"
+
+fun percent(rate: Double?): String = rate?.let { "${(it * PERCENT).roundToInt()}%" } ?: "—"
+
+fun focusLabel(focus: MaterialFocus?): String? = when (focus) {
+    MaterialFocus.DUE -> "Tem cards vencidos"
+    MaterialFocus.WEAK -> "Ponto fraco"
+    MaterialFocus.UNSEEN -> "Ainda não estudado"
+    MaterialFocus.REVIEW -> "Há itens para revisar"
+    null -> null
+}
+
+/** The Statistics screen: streaks, retention, activity, calibration and the progress of each material. */
+@Composable
+fun EstatisticasScreen(model: StatsModel) {
+    LaunchedEffect(model) { model.load() }
+    Column(
+        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Text(
+            "Estatísticas",
+            style = MaterialTheme.typography.headlineMedium,
+            modifier = Modifier.testTag(SCREEN_TITLE_TAG),
+        )
+        when (val state = model.state) {
+            StatsScreenState.Loading -> Text("Carregando…", color = MaterialTheme.colorScheme.onSurfaceVariant)
+
+            StatsScreenState.Empty ->
+                Card(Modifier.fillMaxWidth()) {
+                    Text(
+                        "Ainda não há revisões nem respostas. Estude alguns cards e volte aqui.",
+                        Modifier.padding(24.dp),
+                    )
+                }
+
+            is StatsScreenState.Failed -> Text(state.message, color = MaterialTheme.colorScheme.error)
+
+            is StatsScreenState.Ready -> StatsReady(state.data)
+        }
+    }
+}
+
+@Composable
+private fun StatsReady(data: StatsData) {
+    val summary = data.overview.summary
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Figure("Sequência", days(summary.currentStreak), Modifier.weight(1f))
+        Figure("Maior sequência", days(summary.longestStreak), Modifier.weight(1f))
+        Figure("Retenção", percent(data.overview.retention.rate), Modifier.weight(1f))
+        Figure("Revisões", summary.totalReviews.toString(), Modifier.weight(1f))
+    }
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text("Atividade recente", style = MaterialTheme.typography.titleMedium)
+            data.overview.activity.takeLast(ACTIVITY_DAYS).forEach {
+                Text("${it.day}: ${it.reviews} revisões, ${it.attempts} respostas")
+            }
+        }
+    }
+    CalibrationCard(data.calibration)
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text("Progresso por material", style = MaterialTheme.typography.titleMedium)
+            if (data.materials.isEmpty()) Text("Nenhum material ainda.")
+            data.materials.forEach { Material(it) }
+        }
+    }
+}
+
+@Composable
+private fun CalibrationCard(calibration: Calibration) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text("Calibração", style = MaterialTheme.typography.titleMedium)
+            if (!calibration.hasData) {
+                Text("Responda questões com a confiança marcada para ver a calibração.")
+            }
+            calibration.levels.forEach { level ->
+                val warning = if (level.flag == CalibrationFlag.OVERCONFIDENT) " · excesso de confiança" else ""
+                Text(
+                    "${LEVEL_NAMES[level.level - 1]}: ${level.correct} de ${level.answers} (${percent(
+                        level.rate,
+                    )})$warning",
+                )
+            }
+            calibration.topics.forEach { Text("${it.name}: ${it.confidentWrong} erros com certeza") }
+        }
+    }
+}
+
+@Composable
+private fun Material(material: MaterialStat) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(
+            material.title + if (material.suggested) "  ·  sugerido" else "",
+            style = MaterialTheme.typography.titleSmall,
+        )
+        Text(
+            "${material.studied} de ${material.cards} cards estudados · ${material.due} vencidos · " +
+                "acerto ${percent(material.accuracy)}" + if (material.smallSample) " (poucos dados)" else "",
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        focusLabel(material.focus)?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
+    }
+}
+
+@Composable
+private fun Figure(label: String, value: String, modifier: Modifier) {
+    Card(modifier) {
+        Column(Modifier.padding(16.dp)) {
+            Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(value, style = MaterialTheme.typography.headlineSmall)
+        }
+    }
+}
