@@ -170,17 +170,28 @@ Testes do Unit verdes; Spotless e detekt sem violações e cabeçalho em todo ar
 - **Desvios:** (1) a conta em ponto flutuante foi escrita na mesma ordem do TypeScript (soma da prioridade, desempate por título em minúsculas) para dar os mesmos bits; (2) `StudyScenarioTest` foi dividido em dois (`TimeScenarioTest`) por causa do limite de funções do detekt.
 - **Achado:** os valores reais que o SQLite devolve em `SUM(booleano)` chegam como `Double` no código gerado, então a leitura aceita `Number`.
 
-### UNIT-7 Telas de Hoje e Estudar   Status: not started
+### UNIT-7 Telas de Hoje e Estudar   Status: verified (2026-11-30, exit 0); aprovação visual do autor em 2026-11-30
 
-- [ ] T-7.1 `AppShell` adaptável: navegação lateral no desktop e inferior no tablet pela largura, alvos de 44 px — FR-12, US-6, NFR-8, ADR-7 — teste: `compose.ui.test` nas duas larguras
-- [ ] T-7.2 Modelo e tela de Hoje (contagens, metas, resumo, "Estudar agora", estados carregando, vazio e erro) — FR-12, US-2 — teste: `compose.ui.test` com o banco de exemplo
-- [ ] T-7.3 Aviso de pasta sem marcador e a confirmação "Usar esta pasta como minha cópia?" — FR-1, FR-12, ADR-2 — teste: fluxo de interface com lojas falsas
-- [ ] T-7.4 Modelo e tela de Estudar (pergunta, resposta, quatro notas com o intervalo, desfazer, atalhos, sessão concluída, "Estudar mais 10 novos") — FR-12, US-1 — teste: sessão simulada
-- [ ] T-7.5 Erro de escrita sem perder o card e "Tentar de novo" — FR-3, FR-12 — teste: loja que falha na primeira gravação
-- [ ] T-7.6 Diálogo de ajustes de estudo com validação — FR-6, FR-12 — teste: valor fora do limite é recusado com aviso
-- [ ] T-7.7 `time:activity` enviado a cada interação de estudo — FR-8 — teste: a tela registra atividade de `cards`
-- [ ] T-7.8 Markdown sem rede: imagens remotas viram marcador; manifesto do Android sem `INTERNET` — FR-15, US-7, NFR-6, ADR-8, A16 — teste: card com imagem remota não faz requisição
-- [ ] T-7.9 Evidência visual: desktop (Xvfb) e emulador, tema claro e escuro; aprovação do autor — NFR-8, SM-5 — teste: capturas em `screenshots/` e aprovação registrada
+- [x] T-7.1 `AppShell` adaptável: navegação lateral no desktop e inferior no tablet pela largura, alvos de 44 px — FR-12, US-6, NFR-8, ADR-7 — teste: `compose.ui.test` nas duas larguras
+- [x] T-7.2 Modelo e tela de Hoje (contagens, metas, resumo, "Estudar agora", estados carregando, vazio e erro) — FR-12, US-2 — teste: `compose.ui.test` com o banco de exemplo
+- [x] T-7.3 Aviso de pasta sem marcador e a confirmação "Usar esta pasta como minha cópia?" — FR-1, FR-12, ADR-2 — teste: fluxo de interface com lojas falsas
+- [x] T-7.4 Modelo e tela de Estudar (pergunta, resposta, quatro notas com o intervalo, desfazer, atalhos, sessão concluída, "Estudar mais 10 novos") — FR-12, US-1 — teste: sessão simulada
+- [x] T-7.5 Erro de escrita sem perder o card e "Tentar de novo" — FR-3, FR-12 — teste: loja que falha na primeira gravação
+- [x] T-7.6 Diálogo de ajustes de estudo com validação — FR-6, FR-12 — teste: valor fora do limite é recusado com aviso
+- [x] T-7.7 `time:activity` enviado a cada interação de estudo — FR-8 — teste: a tela registra atividade de `cards`
+- [x] T-7.8 Markdown sem rede: imagens remotas viram marcador; manifesto do Android sem `INTERNET` — FR-15, US-7, NFR-6, ADR-8, A16 — teste: card com imagem remota não faz requisição
+- [x] T-7.9 Evidência visual: desktop (Xvfb) e emulador, tema claro e escuro; aprovação do autor — NFR-8, SM-5 — teste: capturas em `screenshots/` e aprovação registrada
+
+**Resumo do UNIT-7 (2026-11-30).** Comando aprovado completo, saída 0 (Electron: 156 arquivos e 1715 testes; `kmp/`: Spotless, detekt, todos os testes, Kover em 97,0% no agregado e 97,6% no `core`, APK; `reopen.ts` com "ok"). Aprovação visual do autor.
+
+- **Telas novas em `ui/app`:** `MindApp` (pasta de dados e workspaces), `MindShell` (menu lateral a partir de 840 dp e inferior abaixo disso), `HojeScreen`, `EstudarScreen` (pergunta, resposta, quatro notas com intervalo, desfazer, ajustes, sessão concluída, fila vazia com a hora local da volta, atalhos do teclado), diálogo de confirmação da pasta e o tema com a paleta do Electron (claro e escuro) e as cores fixas das notas.
+- **Modelos de estado:** `AppModel`, `TodayModel`, `StudyRunModel` (cada interação conta como atividade de estudo; uma falha ao gravar mantém o card e permite tentar de novo).
+- **Proteções:** o app desktop abre por padrão `~/.config/mind-kmp`, nunca a pasta do Electron, e recusa "usar como cópia" na pasta do MIND em uso; o Android usa `files/mind`. As imagens dos cards viram "[imagem: …]" antes da renderização (inline, em bloco, por referência e HTML), sem rede, e o manifesto continua sem `INTERNET`.
+- **Evidência:** capturas do desktop (Xvfb) e do emulador em `screenshots/unit7-*.png`; nos dois, uma nota dada foi gravada na cópia dos dados (170 revisões contra 169) e o marcador `.mind-kmp-data` foi criado.
+- **Testes novos:** 5 em `MindAppTest`, 6 em `StudySessionTest` (sessão, erro de gravação com nova tentativa, desfazer e mais novos, hora local, ajustes recusados, redimensionar sem perder a sessão, atalhos), 5 em `OfflineImagesTest`.
+- **Defeito achado e corrigido pela captura:** os modelos de tela ficavam dentro do layout, e redimensionar a janela entre largo e estreito reiniciava a sessão; foram levados para fora do layout.
+- **Desvios:** (1) o app antigo de diagnóstico continua acessível por `-Pmind.tab`; (2) `MindCore.deviceTzOffset` expõe o fuso do aparelho; (3) o `StudyTab` antigo ainda usa a pasta do Electron em modo somente leitura, só para diagnóstico.
+- **Limite conhecido:** os atalhos de teclado foram comprovados só por teste (o `xdotool` não os alcança no Xvfb sem gerenciador de janelas).
 
 ### UNIT-8 Telas de Tempo e Estatísticas   Status: not started
 
