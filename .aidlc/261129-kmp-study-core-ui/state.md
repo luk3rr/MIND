@@ -1,7 +1,7 @@
 # AI-DLC State — kmp-study-core-ui
 
 - Intent: 261129-kmp-study-core-ui
-- Status: IN_PROGRESS
+- Status: COMPLETE (2026-11-30; pendência humana: medições no tablet real, T-9.4)
 - Profile: mvp   Depth: Standard   Tests: Standard
 - Project type: brownfield   Repos: ~/Projects/MIND
 - Switches: collaborators=off reviewers=off plan_approval=off walking_skeleton=off (a fundação da R2 já existe) autonomy=autonomous (Units comuns sem checkpoint; falhas, mudanças de design, aprovação visual nos UNIT-7 e UNIT-8 e todo commit seguem pedindo autorização; escolhido em 2026-11-29) iteration=unit-major

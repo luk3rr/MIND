@@ -1,0 +1,44 @@
+# AI-DLC State — kmp-practice-notebook
+
+- Intent: 261130-kmp-practice-notebook
+- Status: IN_PROGRESS
+- Profile: mvp   Depth: Standard   Tests: Standard
+- Project type: brownfield   Repos: ~/Projects/MIND
+- Switches: collaborators=off reviewers=off plan_approval=off walking_skeleton=off (a base da R2 e da R4 já existe) autonomy=autonomous (Units comuns sem checkpoint; falhas, mudanças de design e aprovações visuais seguem pedindo o autor; escolhido em 2026-11-30) iteration=unit-major
+- Verification command: `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test --coverage && (cd kmp && ./gradlew spotlessCheck detekt allTests koverVerify :androidApp:assembleDebug) && pnpm exec tsx scripts/parity/reopen.ts kmp/build/reopen` (herdado da R4; a aprovar de novo no estágio 2.9; pnpm em ~/.local/share/pnpm/bin)
+- Language: chat=pt-BR files=pt-BR
+- Current: phase=inception stage=1.1   Updated: 2026-11-30T22:30:00-03:00
+
+## Route
+Legend: [x] done · [>] current · [ ] pending · [S] skipped (reason) · [!] needs redo
+### Inception
+- [x] 0.1–0.3 Initialization
+- [>] 1.1 Intent Capture & Framing
+- [ ] 1.3 Feasibility & Constraints
+- [ ] 1.4 Scope Definition
+- [ ] 1.6 Rough Mockups
+- [ ] 2.1 Reverse Engineering
+- [ ] 2.2 Practices Discovery
+- [ ] 2.3 Requirements Analysis
+- [ ] 2.4 User Stories
+- [ ] 2.5 Refined Mockups
+- [ ] 2.6 Domain Design
+- [ ] 2.7 Units Generation
+- [ ] 2.8 Contract Design
+- [ ] 2.9 Delivery Planning
+### Construction
+- [ ] 3.1 Functional Design
+- [ ] 3.5 Code Generation
+- [ ] 3.6 Build and Test
+- [ ] 3.7 CI
+
+## Decisions of the start (2026-11-30)
+- Perfil: igual ao da R4 (mvp, Standard).
+- Escopo: prática (practice:*), caderno (notebook:*), workspaces (list, create, rename, delete) e tópicos (topics:*) com as telas; sem review:* nem workspace:export/import (R6 e R8).
+- Commits: autorização do autor vale para esta intent inteira (explicar em palavras simples no chat, sem esperar um sim a cada vez; parar em falhas, mudanças de design e gates visuais).
+
+## Units
+(definidos no estágio 2.7)
+
+## Memory candidates
+(nenhum ainda)
