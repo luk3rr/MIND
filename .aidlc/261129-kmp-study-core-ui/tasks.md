@@ -132,16 +132,25 @@ Testes do Unit verdes; Spotless e detekt sem violações e cabeçalho em todo ar
 - **Achados:** (1) o TypeScript aceita uma `afterKey` malformada (`Number("")` é 0 e texto que não é número nunca vem "depois"), e o Kotlin reproduz isso; (2) o TypeScript envia `pdfSource: null` explícito e o Kotlin só o emite com `encodeDefaults`, então o replay codifica com ele ligado; (3) a ordem de empate na fila foi fixada pelo `item_id`, e coincidiu com a do TypeScript nos cenários.
 - **Desvios:** (1) `StudyReads` é uma interface à parte e `WorkspaceStore` a estende (o detekt limita a 11 funções); (2) `SqlStudyReads` separada da loja SQL pelo mesmo motivo; (3) a fila saiu em duas classes (`QueueBuilder` e `Pass`) para caber na complexidade permitida.
 
-### UNIT-5 Tempo de estudo   Status: not started
+### UNIT-5 Tempo de estudo   Status: verified (2026-11-30, exit 0)
 
-- [ ] T-5.1 `TimeEngine`: estados idle, running e paused; modos manual e automático; fontes; ociosidade; `blur`; relógio injetado — FR-8, FR-10, ADR-4 — teste: `time.json`
-- [ ] T-5.2 Armazenamento de `study_session` (tabela nos `.sq`) e dos ajustes de tempo na `meta` — FR-8, FR-9 — teste: conferido com o esquema real
-- [ ] T-5.3 `TimeService`: `start`, `pause`, `resume`, `stop`, `state`, `activity`, `blur`, `flush` (a cada 30 s) e divisão na virada do dia — FR-8, NFR-10 — teste: `time.json`; interromper o cronômetro perde no máximo 30 s
-- [ ] T-5.4 `sessions`, `deleteSession` (`SESSION_NOT_FOUND`), `stats(7|30)` e ajustes com validação — FR-9 — teste: `time.json` e `settings.json`
-- [ ] T-5.5 Laço de `tick` a cada 5 s por coroutine do app e `AppFocus` como porta — FR-10, ADR-4 — teste: com relógio e foco simulados
-- [ ] T-5.6 `TimeApi` ligado ao `CoreApi`, com `changes: Flow<TimeState>` — FR-13, A21 — teste: o fluxo emite a cada mudança
-- [ ] T-5.7 Encerramento limpo (`shutdown`) que grava o intervalo aberto — NFR-10 — teste: fechar a sessão grava tudo
-- [ ] T-5.8 Reabertura no Electron das cópias depois de sessões — FR-2 — teste: `reopen.ts`
+- [x] T-5.1 `TimeEngine`: estados idle, running e paused; modos manual e automático; fontes; ociosidade; `blur`; relógio injetado — FR-8, FR-10, ADR-4 — teste: `time.json`
+- [x] T-5.2 Armazenamento de `study_session` (tabela nos `.sq`) e dos ajustes de tempo na `meta` — FR-8, FR-9 — teste: conferido com o esquema real
+- [x] T-5.3 `TimeService`: `start`, `pause`, `resume`, `stop`, `state`, `activity`, `blur`, `flush` (a cada 30 s) e divisão na virada do dia — FR-8, NFR-10 — teste: `time.json`; interromper o cronômetro perde no máximo 30 s
+- [x] T-5.4 `sessions`, `deleteSession` (`SESSION_NOT_FOUND`), `stats(7|30)` e ajustes com validação — FR-9 — teste: `time.json` e `settings.json`
+- [x] T-5.5 Laço de `tick` a cada 5 s por coroutine do app e `AppFocus` como porta — FR-10, ADR-4 — teste: com relógio e foco simulados
+- [x] T-5.6 `TimeApi` ligado ao `CoreApi`, com `changes: Flow<TimeState>` — FR-13, A21 — teste: o fluxo emite a cada mudança
+- [x] T-5.7 Encerramento limpo (`shutdown`) que grava o intervalo aberto — NFR-10 — teste: fechar a sessão grava tudo
+- [x] T-5.8 Reabertura no Electron das cópias depois de sessões — FR-2 — teste: `reopen.ts`
+
+**Resumo do UNIT-5 (2026-11-30).** Comando aprovado completo, saída 0 (Electron: 156 arquivos e 1715 testes; `kmp/`: Spotless, detekt, todos os testes, Kover em 97,9% no agregado e 94,4% no `core`, APK; `reopen.ts` com "ok"; testes instrumentais só compilados).
+
+- **Prova principal:** o `StudyScenarioTest` reexecuta no Kotlin os cenários de tempo gravados pelo TypeScript (cronômetro manual, contagem automática com pausa por foco e por ociosidade, sessão que termina depois de pausa longa, intervalo que atravessa a virada do dia, recusas, `time:stats`, `time:sessions` e os ajustes de tempo): estado, segundos por fonte, linhas de `study_session`, estatísticas e erros saem idênticos.
+- **Código novo em `core`:** `TimeEngine` (a máquina de estados, sem banco nem temporizador: relógio e fuso injetados, cada chamada é uma transação), `TimeSettingsRules`, `TimeEngines` (um motor por workspace, o estado da tela e o fluxo `changes`), `TimeApiImpl`, `TimeReportApiImpl`, `AppFocus` e `runTicker`/`followFocus` (o laço de 5 s e a ligação do foco ao `blur`), `TimeReads` e três operações novas no escritor.
+- **Código novo em `data`:** `StudySession.sq` (tabela e 14 consultas) e `SqlTimeReads`.
+- **Testes novos:** 11 em `TimeEngineTest`, 10 em `TimeApiTest` (eventos, tópico inexistente, tópico do card e material lido, contagem automática desligada, estatísticas, sessões, apagar), 2 em `TimeDriverTest` (o `runTicker` com tempo virtual e o foco), 5 cenários de tempo e os de ajustes no `data`.
+- **Desvios:** (1) `TimeApi` ganhou `tick` e `shutdown`, que não são canais mas o app precisa; (2) uma `TimeApi` só funciona numa pasta marcada, porque até `time:state` pode gravar (expira ociosidade); (3) `TimeEngine` usa `@Suppress("TooManyFunctions")`, pois espelha uma operação por função do `TimeService`; (4) `CoreApi` ganhou `time` e `timeReport`; (5) o Gradle passou a limitar 4 trabalhadores e 2 GB do daemon do Kotlin para não travar a máquina.
+- **Achado:** em Kotlin, uma função de teste chamada `run` perde para a `run` da biblioteca padrão e o `this` vira outro objeto; o helper passou a se chamar `write`.
 
 ### UNIT-6 Estatísticas   Status: not started
 
