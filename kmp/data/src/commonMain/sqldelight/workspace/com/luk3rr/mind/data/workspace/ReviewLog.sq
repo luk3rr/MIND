@@ -1,0 +1,23 @@
+-- Filename: ReviewLog.sq
+-- Created on: November 30, 2026
+-- Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+
+CREATE TABLE review_log (
+  id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+  item_id INTEGER NOT NULL,
+  rating INTEGER NOT NULL,
+  reviewed_at TEXT NOT NULL,
+  previous_state_json TEXT,
+  duration_ms INTEGER,
+  day TEXT NOT NULL,
+  FOREIGN KEY (item_id) REFERENCES item(id) ON UPDATE NO ACTION ON DELETE CASCADE
+);
+
+CREATE INDEX ix_review_log_day ON review_log (day);
+
+insert:
+INSERT INTO review_log (item_id, rating, reviewed_at, previous_state_json, duration_ms, day)
+VALUES (?, ?, ?, ?, ?, ?);
+
+selectAll:
+SELECT id, item_id, rating, reviewed_at, previous_state_json, duration_ms, day FROM review_log ORDER BY id;

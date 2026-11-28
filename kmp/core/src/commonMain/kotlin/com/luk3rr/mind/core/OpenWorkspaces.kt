@@ -1,0 +1,83 @@
+/*
+ * Filename: OpenWorkspaces.kt
+ * Created on: November 30, 2026
+ * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+ */
+
+package com.luk3rr.mind.core
+
+import com.luk3rr.mind.core.contract.ErrorCode
+import com.luk3rr.mind.core.contract.Result
+import com.luk3rr.mind.core.contract.fail
+import com.luk3rr.mind.core.store.AppStore
+import com.luk3rr.mind.core.store.KnownMigrations
+import com.luk3rr.mind.core.store.StoreFactory
+import com.luk3rr.mind.core.store.WorkspaceRow
+import com.luk3rr.mind.core.store.WorkspaceStore
+
+internal const val NOT_OPEN = "Abra o workspace antes de usar os itens."
+private const val NEWER_DATABASE = "Este banco de dados foi criado por uma versão mais nova do MIND."
+private const val OLDER_DATABASE =
+    "Este banco de dados é de uma versão mais antiga do MIND; abra-o no MIND atual para atualizá-lo."
+
+/** A workspace that is open; [writable] says whether its connection may write. */
+internal class Opened(val name: String, val store: WorkspaceStore, val writable: Boolean) {
+    fun session(workspaceId: Int) = WorkspaceSession(workspaceId, name, readOnly = !writable)
+}
+
+/**
+ * The databases the core keeps open: `app.db` and the workspaces, each with the migrations checked. A file with a
+ * migration id the app does not know, or lacking a known one, is refused without being changed.
+ */
+internal class OpenWorkspaces(
+    private val factory: StoreFactory,
+    private val dataDir: String,
+    private val known: KnownMigrations,
+) {
+    private var app: AppStore? = null
+    private val open = mutableMapOf<Int, Opened>()
+
+    operator fun get(workspaceId: Int): Opened? = open[workspaceId]
+
+    /** Runs a use case over `app.db`, answering `OPEN_FAILED` when the file cannot be opened. */
+    suspend fun <T> withApp(block: suspend (AppStore) -> Result<T>): Result<T> = try {
+        block(app ?: factory.openApp(dataDir).also { app = it })
+    } catch (@Suppress("TooGenericExceptionCaught") error: Exception) {
+        fail(ErrorCode.OPEN_FAILED, "Não foi possível abrir o banco do app: ${error.message}")
+    }
+
+    /** Null when the ids are exactly the known ones; otherwise the failure to answer. */
+    fun migrationProblem(applied: List<String>, expected: List<String>) = when {
+        applied.any { it !in expected } -> fail(ErrorCode.ARCHIVE_INCOMPATIBLE, NEWER_DATABASE)
+        expected.any { it !in applied } -> fail(ErrorCode.ARCHIVE_INCOMPATIBLE, OLDER_DATABASE)
+        else -> null
+    }
+
+    fun appMigrationProblem(applied: List<String>) = migrationProblem(applied, known.app)
+
+    /** Opens the workspace database, closing the one it replaces, and keeps it only when its migrations are known. */
+    suspend fun openChecked(row: WorkspaceRow, writable: Boolean): Result<WorkspaceSession> {
+        open.remove(row.id)?.store?.close()
+        val workspace =
+            if (writable) {
+                factory.openWritableWorkspace(dataDir, row.folder)
+            } else {
+                factory.openWorkspace(dataDir, row.folder)
+            }
+        val problem = migrationProblem(workspace.appliedMigrations(), known.workspace)
+        if (problem == null) {
+            val opened = Opened(row.name, workspace, writable)
+            open[row.id] = opened
+            return Result.Ok(opened.session(row.id))
+        }
+        workspace.close()
+        return problem
+    }
+
+    fun close() {
+        open.values.forEach { it.store.close() }
+        open.clear()
+        app?.close()
+        app = null
+    }
+}

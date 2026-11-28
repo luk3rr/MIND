@@ -20,7 +20,11 @@ import app.cash.sqldelight.db.SqlPreparedStatement
  * runs the same engine, with FTS5 (the SQLite of Android has none). The connection decides whether
  * the file may be written: a read-only connection refuses any write.
  */
-class BundledSqlDriver(private val connection: SQLiteConnection) : SqlDriver {
+class BundledSqlDriver(
+    private val connection: SQLiteConnection,
+    /** How a transaction starts; a writable connection takes the write lock up front with `BEGIN IMMEDIATE`. */
+    private val beginSql: String = "BEGIN",
+) : SqlDriver {
     private var transaction: Transacter.Transaction? = null
 
     override fun <R> executeQuery(
@@ -78,7 +82,7 @@ class BundledSqlDriver(private val connection: SQLiteConnection) : SqlDriver {
         val enclosing = transaction
         val created = Transaction(enclosing)
         transaction = created
-        if (enclosing == null) run("BEGIN")
+        if (enclosing == null) run(beginSql)
         return QueryResult.Value(created)
     }
 

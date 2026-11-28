@@ -73,6 +73,7 @@ kotlin {
             dependencies {
                 implementation(project(":core"))
                 implementation(libs.sqldelight.runtime)
+                implementation(libs.kotlinx.coroutines.core)
                 implementation(libs.androidx.sqlite.bundled)
             }
         }
@@ -99,6 +100,11 @@ kotlin {
             }
         }
     }
+}
+
+// The copies the tests write are kept here, for the TypeScript core to open them (scripts/parity/reopen.ts).
+tasks.withType<Test>().configureEach {
+    systemProperty("mind.reopenDir", rootProject.layout.buildDirectory.dir("reopen").get().asFile.absolutePath)
 }
 
 sqldelight {

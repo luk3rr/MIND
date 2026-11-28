@@ -38,6 +38,16 @@ data class CardScheduleRow(
     val lapses: Int,
 )
 
+/** One line of the review log: a rating given to a card, with the state it had before. */
+data class ReviewLogRow(
+    val itemId: Int,
+    val rating: Int,
+    val reviewedAt: String,
+    val previousStateJson: String?,
+    val durationMs: Long?,
+    val day: String,
+)
+
 /** Read access to the global database `app.db`. */
 interface AppStore : AutoCloseable {
     suspend fun workspaces(): List<WorkspaceRow>
@@ -62,6 +72,24 @@ interface WorkspaceStore : AutoCloseable {
     suspend fun meta(): Map<String, String>
 }
 
+/** The writes a use case can make inside one transaction; every call is plain, synchronous SQL. */
+interface WorkspaceWriter {
+    /** Inserts the stored scheduling state of a card, or replaces the one it already has. */
+    fun saveCardState(row: CardScheduleRow, updatedAt: String)
+
+    /** Appends a line to the review log. */
+    fun addReview(entry: ReviewLogRow)
+}
+
+/** A workspace database that may be written; reading goes through the same locked connection. */
+interface WritableWorkspaceStore : WorkspaceStore {
+    /**
+     * Runs [block] in one transaction taken up front (`BEGIN IMMEDIATE`). Anything it throws rolls the whole
+     * transaction back, so a failure never leaves a half-written change.
+     */
+    suspend fun <T> write(block: WorkspaceWriter.() -> T): T
+}
+
 /** Opens the stores of a data folder; the platform modules implement it. */
 interface StoreFactory {
     /** Opens `<dataDir>/app.db` read-only; fails with an exception when the file is missing. */
@@ -69,6 +97,15 @@ interface StoreFactory {
 
     /** Opens `<dataDir>/workspaces/<folder>/workspace.db` read-only. */
     suspend fun openWorkspace(dataDir: String, folder: String): WorkspaceStore
+
+    /** Opens `<dataDir>/workspaces/<folder>/workspace.db` for writing, with the pragmas of the Electron app. */
+    suspend fun openWritableWorkspace(dataDir: String, folder: String): WritableWorkspaceStore
+
+    /** The text of `<dataDir>/.mind-kmp-data`, or `null` when the folder has not been claimed. */
+    suspend fun folderMarkerText(dataDir: String): String?
+
+    /** Writes `<dataDir>/.mind-kmp-data`, creating the folder when it does not exist. */
+    suspend fun writeFolderMarker(dataDir: String, text: String)
 
     /** Whether the file of that workspace exists. */
     suspend fun workspaceExists(dataDir: String, folder: String): Boolean

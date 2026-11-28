@@ -14,11 +14,14 @@ import com.luk3rr.mind.core.contract.WorkspaceInfo
 import com.luk3rr.mind.core.contract.WorkspaceList
 import com.luk3rr.mind.core.contract.fail
 import com.luk3rr.mind.core.store.AppStore
+import com.luk3rr.mind.core.store.FOLDER_NOT_CLAIMED
+import com.luk3rr.mind.core.store.FolderGuard
 import com.luk3rr.mind.core.store.KnownMigrations
 import com.luk3rr.mind.core.store.StoreFactory
 import com.luk3rr.mind.core.store.WRITER_ACTIVE
 import com.luk3rr.mind.core.store.WorkspaceRow
 import com.luk3rr.mind.core.store.WorkspaceStore
+import com.luk3rr.mind.core.store.WritableWorkspaceStore
 import com.luk3rr.mind.core.store.WriterLock
 import com.luk3rr.mind.core.study.Rating
 import com.luk3rr.mind.core.study.ReviewOutcome
@@ -32,8 +35,14 @@ interface CoreApi {
     /** Mirrors `workspace:list`. */
     suspend fun listWorkspaces(): Result<WorkspaceList>
 
-    /** Opens a workspace read-only after checking its migrations. */
+    /**
+     * Opens a workspace after checking its migrations. The session is read-only (with the warning
+     * `FOLDER_NOT_CLAIMED`) until the data folder carries the marker of the app.
+     */
     suspend fun openWorkspace(workspaceId: Int): Result<WorkspaceSession>
+
+    /** Marks the data folder as the app's own copy, after the person confirmed, and reopens the workspace to write. */
+    suspend fun claimDataFolder(workspaceId: Int): Result<WorkspaceSession>
 
     /** Mirrors `items:list`; the workspace must be open. */
     suspend fun listItems(workspaceId: Int): Result<ItemList>
@@ -45,78 +54,65 @@ interface CoreApi {
     suspend fun previewReview(workspaceId: Int, itemId: Int, rating: Rating): Result<ReviewOutcome>
 }
 
-private const val NOT_OPEN = "Abra o workspace antes de usar os itens."
-private const val NEWER_DATABASE = "Este banco de dados foi criado por uma versão mais nova do MIND."
-private const val OLDER_DATABASE =
-    "Este banco de dados é de uma versão mais antiga do MIND; abra-o no MIND atual para atualizá-lo."
+private const val NOT_CLAIMED = "Esta pasta ainda não foi marcada como cópia do app novo."
 
 /**
- * The rules of the core over the stores. Databases are only read: a migration id the app does not
- * know, or a known one the database lacks, refuses the file without changing it.
+ * The rules of the core over the stores. A workspace opens for writing only when the data folder carries the
+ * marker of the app and no other app holds a live lock on it; otherwise it is read-only.
  */
 class DefaultCoreApi(
     private val factory: StoreFactory,
     private val dataDir: String,
-    private val known: KnownMigrations,
+    known: KnownMigrations,
     nowMs: () -> Long,
 ) : CoreApi,
     AutoCloseable {
     private val study = StudyService(nowMs)
     private val writer = WriterGuard(factory, dataDir)
-    private var app: AppStore? = null
-    private val open = mutableMapOf<Int, Pair<String, WorkspaceStore>>()
+    private val folder = FolderGuard(factory, dataDir)
+    private val stores = OpenWorkspaces(factory, dataDir, known)
 
-    private suspend fun appStore(): AppStore = app ?: factory.openApp(dataDir).also { app = it }
-
-    /** Runs a use case over `app.db`, answering `OPEN_FAILED` when the file cannot be opened. */
-    private suspend fun <T> withApp(block: suspend (AppStore) -> Result<T>): Result<T> = try {
-        block(appStore())
-    } catch (@Suppress("TooGenericExceptionCaught") error: Exception) {
-        fail(ErrorCode.OPEN_FAILED, "Não foi possível abrir o banco do app: ${error.message}")
-    }
-
-    /** Null when the ids are exactly the known ones; otherwise the failure to answer. */
-    private fun migrationProblem(applied: List<String>, expected: List<String>) = when {
-        applied.any { it !in expected } -> fail(ErrorCode.ARCHIVE_INCOMPATIBLE, NEWER_DATABASE)
-        expected.any { it !in applied } -> fail(ErrorCode.ARCHIVE_INCOMPATIBLE, OLDER_DATABASE)
-        else -> null
-    }
-
-    override suspend fun listWorkspaces(): Result<WorkspaceList> = withApp { store ->
-        migrationProblem(store.appliedMigrations(), known.app)
+    override suspend fun listWorkspaces(): Result<WorkspaceList> = stores.withApp { store ->
+        stores.appMigrationProblem(store.appliedMigrations())
             ?: Result.Ok(WorkspaceList(store.workspaces().map { WorkspaceInfo(it.id, it.name, it.createdAt) }))
     }
 
-    override suspend fun openWorkspace(workspaceId: Int): Result<WorkspaceSession> = writer.withWarnings(
-        open[workspaceId]?.let { (name, _) -> Result.Ok(WorkspaceSession(workspaceId, name, true)) }
-            ?: withApp { store ->
-                val row = store.workspaces().firstOrNull { it.id == workspaceId }
-                when {
-                    row == null -> fail(ErrorCode.WORKSPACE_NOT_FOUND, "Workspace não encontrado.")
+    override suspend fun openWorkspace(workspaceId: Int): Result<WorkspaceSession> {
+        val claimed = folder.claimed()
+        val locked = writer.active()
+        val writable = claimed && !locked
+        val result =
+            stores[workspaceId]?.takeIf { it.writable == writable }?.let { Result.Ok(it.session(workspaceId)) }
+                ?: stores.withApp { app ->
+                    val row = app.workspaces().firstOrNull { it.id == workspaceId }
+                    when {
+                        row == null -> fail(ErrorCode.WORKSPACE_NOT_FOUND, "Workspace não encontrado.")
 
-                    !factory.workspaceExists(dataDir, row.folder) ->
-                        fail(ErrorCode.WORKSPACE_NOT_FOUND, "A pasta do workspace não existe.")
+                        !factory.workspaceExists(dataDir, row.folder) ->
+                            fail(ErrorCode.WORKSPACE_NOT_FOUND, "A pasta do workspace não existe.")
 
-                    else -> openChecked(row)
+                        else -> stores.openChecked(row, writable)
+                    }
                 }
-            },
-    )
+        return withWarnings(result, claimed, locked)
+    }
 
-    /** Opens the workspace database and keeps it only when its migrations are the known ones. */
-    private suspend fun openChecked(row: WorkspaceRow): Result<WorkspaceSession> {
-        val workspace = factory.openWorkspace(dataDir, row.folder)
-        val problem = migrationProblem(workspace.appliedMigrations(), known.workspace)
-        if (problem == null) {
-            open[row.id] = row.name to workspace
-            return Result.Ok(WorkspaceSession(row.id, row.name, true))
+    override suspend fun claimDataFolder(workspaceId: Int): Result<WorkspaceSession> {
+        val current = stores[workspaceId] ?: return fail(ErrorCode.WORKSPACE_NOT_FOUND, NOT_OPEN)
+        if (current.writable) return Result.Ok(current.session(workspaceId))
+        val locked = writer.active()
+        val result = stores.withApp { app ->
+            val row = app.workspaces().firstOrNull { it.id == workspaceId }
+                ?: return@withApp fail(ErrorCode.WORKSPACE_NOT_FOUND, "Workspace não encontrado.")
+            folder.claim()
+            stores.openChecked(row, writable = !locked)
         }
-        workspace.close()
-        return problem
+        return withWarnings(result, claimed = true, locked = locked)
     }
 
     override suspend fun listItems(workspaceId: Int): Result<ItemList> {
-        val (_, store) =
-            open[workspaceId]
+        val store =
+            stores[workspaceId]?.store
                 ?: return fail(ErrorCode.WORKSPACE_NOT_FOUND, "Abra o workspace antes de listar os itens.")
         return Result.Ok(ItemList(store.items().map(ItemCatalog::toInfo)))
     }
@@ -128,27 +124,45 @@ class DefaultCoreApi(
         withOpen(workspaceId) { study.previewReview(it, itemId, rating) }
 
     private suspend fun <T> withOpen(workspaceId: Int, block: suspend (WorkspaceStore) -> Result<T>): Result<T> {
-        val (_, store) = open[workspaceId] ?: return fail(ErrorCode.WORKSPACE_NOT_FOUND, NOT_OPEN)
+        val store = stores[workspaceId]?.store ?: return fail(ErrorCode.WORKSPACE_NOT_FOUND, NOT_OPEN)
         return block(store)
     }
 
-    override fun close() {
-        open.values.forEach { (_, store) -> store.close() }
-        open.clear()
-        app?.close()
-        app = null
+    /**
+     * Runs a use case that writes. A session that is read-only (the folder has no marker) refuses with
+     * `VALIDATION_ERROR` and nothing is opened for writing; a failure while writing becomes `OPEN_FAILED`.
+     */
+    suspend fun <T> writing(workspaceId: Int, block: suspend (WritableWorkspaceStore) -> Result<T>): Result<T> {
+        val opened = stores[workspaceId] ?: return fail(ErrorCode.WORKSPACE_NOT_FOUND, NOT_OPEN)
+        val store = opened.store as? WritableWorkspaceStore ?: return fail(ErrorCode.VALIDATION_ERROR, NOT_CLAIMED)
+        return try {
+            block(store)
+        } catch (@Suppress("TooGenericExceptionCaught") error: Exception) {
+            fail(ErrorCode.OPEN_FAILED, "Não foi possível gravar: ${error.message}")
+        }
     }
+
+    override fun close() = stores.close()
+}
+
+/** Adds the warnings that explain why a session is read-only. */
+private fun withWarnings(
+    result: Result<WorkspaceSession>,
+    claimed: Boolean,
+    locked: Boolean,
+): Result<WorkspaceSession> {
+    if (result !is Result.Ok) return result
+    val warnings = buildList {
+        if (!claimed) add(FOLDER_NOT_CLAIMED)
+        if (locked) add(WRITER_ACTIVE)
+    }
+    return if (warnings.isEmpty()) result else result.copy(warnings = result.warnings + warnings)
 }
 
 /** Decides whether another app may be writing the data folder, from the lock file it leaves there. */
 private class WriterGuard(private val factory: StoreFactory, private val dataDir: String) {
-    /** Adds `WRITER_ACTIVE` to a success when a valid lock names a process that is still running. */
-    suspend fun withWarnings(result: Result<WorkspaceSession>): Result<WorkspaceSession> {
-        if (result !is Result.Ok || !active()) return result
-        return result.copy(warnings = result.warnings + WRITER_ACTIVE)
-    }
-
-    private suspend fun active(): Boolean {
+    /** Whether a valid lock names a process that is still running. */
+    suspend fun active(): Boolean {
         val lock = factory.writerLockText(dataDir)?.let(WriterLock::parse) ?: return false
         return factory.processAlive(lock.pid)
     }

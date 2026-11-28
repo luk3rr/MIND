@@ -38,6 +38,9 @@ private class FakeCore(private val warnings: List<String> = emptyList()) : CoreA
     override suspend fun openWorkspace(workspaceId: Int) =
         Result.Ok(WorkspaceSession(workspaceId, workspace.name, true), warnings)
 
+    override suspend fun claimDataFolder(workspaceId: Int) =
+        Result.Ok(WorkspaceSession(workspaceId, workspace.name, false))
+
     override suspend fun listItems(workspaceId: Int) = Result.Ok(ItemList(listOf(item)))
 
     override suspend fun cardView(workspaceId: Int, itemId: Int) = Result.Ok(

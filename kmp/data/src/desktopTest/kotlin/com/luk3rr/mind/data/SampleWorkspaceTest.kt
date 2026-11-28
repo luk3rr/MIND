@@ -18,6 +18,7 @@ import com.luk3rr.mind.core.contract.ItemList
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.StudyNextOutput
 import com.luk3rr.mind.core.contract.WorkspaceList
+import com.luk3rr.mind.core.store.FOLDER_NOT_CLAIMED
 import com.luk3rr.mind.core.store.KnownMigrations
 import com.luk3rr.mind.core.store.WRITER_ACTIVE
 import com.luk3rr.mind.core.store.WRITER_LOCK_FILE
@@ -251,7 +252,7 @@ class WriterLockFileTest {
         val before = allHashes(dir)
         val core = api(dir)
         val result = assertIs<Result.Ok<*>>(core.openWorkspace(1))
-        assertEquals(listOf(WRITER_ACTIVE), result.warnings)
+        assertEquals(listOf(FOLDER_NOT_CLAIMED, WRITER_ACTIVE), result.warnings)
         core.listItems(1)
         core.close()
         assertEquals(
@@ -268,12 +269,12 @@ class WriterLockFileTest {
         val dir = copySampleDataDir()
         File(dir, WRITER_LOCK_FILE).writeText(lockText(deadPid()))
         val result = assertIs<Result.Ok<*>>(api(dir).openWorkspace(1))
-        assertTrue(result.warnings.isEmpty())
+        assertEquals(listOf(FOLDER_NOT_CLAIMED), result.warnings)
     }
 
     @Test
     fun withoutALockThereIsNoWarning() = runBlocking {
         val result = assertIs<Result.Ok<*>>(api(copySampleDataDir()).openWorkspace(1))
-        assertTrue(result.warnings.isEmpty())
+        assertEquals(listOf(FOLDER_NOT_CLAIMED), result.warnings)
     }
 }

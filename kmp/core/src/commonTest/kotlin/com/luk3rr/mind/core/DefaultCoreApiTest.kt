@@ -12,12 +12,15 @@ import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.WorkspaceList
 import com.luk3rr.mind.core.store.AppStore
 import com.luk3rr.mind.core.store.CardScheduleRow
+import com.luk3rr.mind.core.store.FOLDER_NOT_CLAIMED
 import com.luk3rr.mind.core.store.ItemRow
 import com.luk3rr.mind.core.store.KnownMigrations
 import com.luk3rr.mind.core.store.StoreFactory
 import com.luk3rr.mind.core.store.WRITER_ACTIVE
 import com.luk3rr.mind.core.store.WorkspaceRow
 import com.luk3rr.mind.core.store.WorkspaceStore
+import com.luk3rr.mind.core.store.WorkspaceWriter
+import com.luk3rr.mind.core.store.WritableWorkspaceStore
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -27,6 +30,7 @@ import kotlin.test.assertTrue
 private val KNOWN = KnownMigrations(app = listOf("a0"), workspace = listOf("w0", "w1"))
 private const val LONG_TEXT = 500
 private const val NOW = 1_773_154_800_000L
+private const val MARKER = "mind-kmp-data v1\n"
 
 private fun item(id: Int, kind: String, payload: String, hasPdf: Boolean = false) = ItemRow(
     id = id,
@@ -84,9 +88,32 @@ private class FakeWorkspace(
     }
 }
 
+/** A workspace that may be written; `write` runs the block against a recording writer. */
+private class FakeWritable(private val base: FakeWorkspace = FakeWorkspace()) :
+    WritableWorkspaceStore,
+    WorkspaceStore by base {
+    val writer = RecordingWriter()
+
+    override suspend fun <T> write(block: WorkspaceWriter.() -> T): T = writer.block()
+
+    override fun close() = base.close()
+}
+
+private class RecordingWriter : WorkspaceWriter {
+    val states = mutableListOf<CardScheduleRow>()
+
+    override fun saveCardState(row: CardScheduleRow, updatedAt: String) {
+        states += row
+    }
+
+    override fun addReview(entry: com.luk3rr.mind.core.store.ReviewLogRow) = Unit
+}
+
 private class FakeFactory(
     val app: FakeApp = FakeApp(),
     val workspace: FakeWorkspace = FakeWorkspace(),
+    var marker: String? = null,
+    val writable: FakeWritable = FakeWritable(),
     private val exists: Boolean = true,
     private val failOpen: Boolean = false,
     private val lock: String? = null,
@@ -98,6 +125,14 @@ private class FakeFactory(
     }
 
     override suspend fun openWorkspace(dataDir: String, folder: String): WorkspaceStore = workspace
+
+    override suspend fun openWritableWorkspace(dataDir: String, folder: String): WritableWorkspaceStore = writable
+
+    override suspend fun folderMarkerText(dataDir: String): String? = marker
+
+    override suspend fun writeFolderMarker(dataDir: String, text: String) {
+        marker = text
+    }
 
     override suspend fun workspaceExists(dataDir: String, folder: String) = exists
 
@@ -198,7 +233,7 @@ class DefaultCoreApiTest {
 
     @Test
     fun warnsWhenAnotherAppHoldsALiveLock() = runTest {
-        val core = api(FakeFactory(lock = activeLock, alive = true))
+        val core = api(FakeFactory(lock = activeLock, alive = true, marker = MARKER))
         val first = assertIs<Result.Ok<WorkspaceSession>>(core.openWorkspace(1))
         assertEquals(listOf(WRITER_ACTIVE), first.warnings)
         assertTrue(first.data.readOnly)
@@ -210,10 +245,10 @@ class DefaultCoreApiTest {
     fun ignoresAStaleAMissingOrAnInvalidLock() = runTest {
         val cases =
             listOf(
-                FakeFactory(lock = activeLock, alive = false),
-                FakeFactory(lock = null),
-                FakeFactory(lock = "not json", alive = true),
-                FakeFactory(lock = """{"app":"electron"}""", alive = true),
+                FakeFactory(lock = activeLock, alive = false, marker = MARKER),
+                FakeFactory(lock = null, marker = MARKER),
+                FakeFactory(lock = "not json", alive = true, marker = MARKER),
+                FakeFactory(lock = """{"app":"electron"}""", alive = true, marker = MARKER),
             )
         for (factory in cases) {
             val result = assertIs<Result.Ok<WorkspaceSession>>(api(factory).openWorkspace(1))
@@ -225,5 +260,91 @@ class DefaultCoreApiTest {
     fun aFailureCarriesNoWarning() = runTest {
         val failure = api(FakeFactory(lock = activeLock)).openWorkspace(9)
         assertIs<Result.Fail>(failure)
+    }
+
+    @Test
+    fun aFolderWithoutTheMarkerOpensReadOnlyWithAWarning() = runTest {
+        val result = assertIs<Result.Ok<WorkspaceSession>>(api(FakeFactory()).openWorkspace(1))
+        assertTrue(result.data.readOnly)
+        assertEquals(listOf(FOLDER_NOT_CLAIMED), result.warnings)
+    }
+
+    @Test
+    fun aFolderWithTheMarkerOpensForWritingWithoutWarning() = runTest {
+        val factory = FakeFactory(marker = MARKER)
+        val result = assertIs<Result.Ok<WorkspaceSession>>(api(factory).openWorkspace(1))
+        assertEquals(false, result.data.readOnly)
+        assertTrue(result.warnings.isEmpty())
+    }
+
+    @Test
+    fun aMarkerThatIsNotOursDoesNotUnlockWriting() = runTest {
+        val factory = FakeFactory(marker = "something else\n")
+        assertTrue(assertIs<Result.Ok<WorkspaceSession>>(api(factory).openWorkspace(1)).data.readOnly)
+    }
+
+    @Test
+    fun writingInAReadOnlySessionIsRefusedAndNothingIsWritten() = runTest {
+        val factory = FakeFactory()
+        val core = api(factory)
+        core.openWorkspace(1)
+        val result = core.writing(1) { store ->
+            store.write { saveCardState(CardScheduleRow(1, "{}", "d", 0, 0, 0), "t") }.let { Result.Ok(Unit) }
+        }
+        val failure = assertIs<Result.Fail>(result)
+        assertEquals(ErrorCode.VALIDATION_ERROR, failure.error.code)
+        assertEquals("Esta pasta ainda não foi marcada como cópia do app novo.", failure.error.message)
+        assertTrue(factory.writable.writer.states.isEmpty())
+    }
+
+    @Test
+    fun claimingTheFolderWritesTheMarkerAndReopensForWriting() = runTest {
+        val factory = FakeFactory()
+        val core = api(factory)
+        core.openWorkspace(1)
+        val claimed = assertIs<Result.Ok<WorkspaceSession>>(core.claimDataFolder(1))
+        assertEquals(false, claimed.data.readOnly)
+        assertTrue(factory.workspace.closed)
+        assertEquals(MARKER, factory.marker)
+        val written = core.writing(1) { store ->
+            store.write { saveCardState(CardScheduleRow(1, "{}", "d", 0, 0, 0), "t") }
+            Result.Ok(Unit)
+        }
+        assertIs<Result.Ok<Unit>>(written)
+        assertEquals(1, factory.writable.writer.states.size)
+    }
+
+    @Test
+    fun claimingAWorkspaceThatIsNotOpenFails() = runTest {
+        val failure = assertIs<Result.Fail>(api(FakeFactory()).claimDataFolder(1))
+        assertEquals(ErrorCode.WORKSPACE_NOT_FOUND, failure.error.code)
+    }
+
+    @Test
+    fun aFailureWhileWritingBecomesOpenFailed() = runTest {
+        val core = api(FakeFactory(marker = MARKER))
+        core.openWorkspace(1)
+        val result = core.writing<Unit>(1) { error("disk full") }
+        val failure = assertIs<Result.Fail>(result)
+        assertEquals(ErrorCode.OPEN_FAILED, failure.error.code)
+        assertTrue(failure.error.message.contains("disk full"))
+    }
+
+    @Test
+    fun aWorkspaceOpenedBeforeTheClaimIsReopenedForWritingOnTheNextOpen() = runTest {
+        val factory = FakeFactory()
+        val core = api(factory)
+        core.openWorkspace(1)
+        factory.marker = MARKER
+        assertEquals(false, assertIs<Result.Ok<WorkspaceSession>>(core.openWorkspace(1)).data.readOnly)
+        assertTrue(factory.workspace.closed)
+    }
+
+    @Test
+    fun aMarkedFolderWithALiveLockOfAnotherAppStaysReadOnly() = runTest {
+        val factory = FakeFactory(lock = activeLock, alive = true, marker = MARKER)
+        val result = assertIs<Result.Ok<WorkspaceSession>>(api(factory).openWorkspace(1))
+        assertTrue(result.data.readOnly)
+        assertEquals(listOf(WRITER_ACTIVE), result.warnings)
     }
 }

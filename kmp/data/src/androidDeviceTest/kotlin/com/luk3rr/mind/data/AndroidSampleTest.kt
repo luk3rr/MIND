@@ -16,7 +16,12 @@ import com.luk3rr.mind.core.contract.ErrorCode
 import com.luk3rr.mind.core.contract.ItemList
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.StudyNextOutput
+import com.luk3rr.mind.core.fsrs.FsrsScheduler
+import com.luk3rr.mind.core.store.CardScheduleRow
+import com.luk3rr.mind.core.store.FOLDER_MARKER_FILE
 import com.luk3rr.mind.core.store.KnownMigrations
+import com.luk3rr.mind.core.store.ReviewLogRow
+import com.luk3rr.mind.core.study.Rating
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
@@ -176,6 +181,29 @@ class AndroidSampleTest {
             )
             assertEquals(expected, assertIs<Result.Ok<CardView>>(core.cardView(1, expected.itemId)).data)
         }
+        core.close()
+    }
+
+    @Test
+    fun aClaimedCopyIsWrittenAndReadBackOnTheRealAndroidSqlite() = runBlocking {
+        val dir = copySample()
+        val core = DefaultCoreApi(BundledStoreFactory(), dir.absolutePath, KNOWN) { SAMPLE_NOW }
+        core.openWorkspace(1)
+        val refused = core.writing(1) { Result.Ok(Unit) }
+        assertEquals(ErrorCode.VALIDATION_ERROR, assertIs<Result.Fail>(refused).error.code)
+        val claimed = assertIs<Result.Ok<*>>(core.claimDataFolder(1))
+        assertTrue(claimed.warnings.isEmpty())
+        assertTrue(File(dir, FOLDER_MARKER_FILE).isFile)
+        val schedule = FsrsScheduler().review(null, Rating.GOOD, SAMPLE_NOW)
+        val row = CardScheduleRow(3, schedule.fsrsJson, schedule.due, schedule.state, schedule.reps, schedule.lapses)
+        val read = core.writing(1) { store ->
+            store.write {
+                saveCardState(row, "2026-03-10T15:00:00.000Z")
+                addReview(ReviewLogRow(3, 3, "2026-03-10T15:00:00.000Z", null, 4_200L, "2026-03-10"))
+            }
+            Result.Ok(store.cardState(3))
+        }
+        assertEquals(row, assertIs<Result.Ok<CardScheduleRow?>>(read).data)
         core.close()
     }
 }
