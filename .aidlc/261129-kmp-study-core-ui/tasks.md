@@ -112,15 +112,25 @@ Testes do Unit verdes; Spotless e detekt sem violações e cabeçalho em todo ar
 - **Desvios:** (1) `ReviewLogRow` ganhou o `id` opcional; (2) `lastReview` está no escritor (a leitura e a remoção ficam na mesma transação); (3) `writing` foi movido para `OpenWorkspaces` e a `DefaultCoreApi` o repassa; (4) `CoreApi.study` é uma propriedade em vez de a `DefaultCoreApi` implementar `StudyApi` (a delegação por `by` não alcança o `OpenWorkspaces` criado no corpo); (5) o campo `itemIds` foi acrescentado às linhas gravadas nas fixtures para o teste saber quais itens consultar.
 - **Achados:** `/*` dentro de um comentário KDoc (`study/*.json`) abre outro comentário em Kotlin e quebrou o ktlint; o Kover do `core` está em 84%, perto do mínimo de 80%, então cada Unit seguinte traz seus testes no `core`.
 
-### UNIT-4 Fila e hoje   Status: not started
+### UNIT-4 Fila e hoje   Status: verified (2026-11-30, exit 0)
 
-- [ ] T-4.1 Consultas da fila (aprendendo, revisões até o fim do dia, novos não vistos, novos já estudados no dia) e facetas — FR-5 — teste: bancos de exemplo
-- [ ] T-4.2 `QueueBuilder` com os limites de novos por dia, `early`, `extraNew` e filtros — FR-5 — teste: `queue.json`
-- [ ] T-4.3 `Interleave` (intercalação por tópico ou material, `afterKey`) — FR-5 — teste: `queue.json`
-- [ ] T-4.4 `StudyApi.today` e `next` (cartão, contagens, `waiting`, `mixKey`) reaproveitando `CardView` da R2 — FR-5, FR-13 — teste: os quatro cards de referência e `queue.json`
-- [ ] T-4.5 `TodaySummary` (`today:summary`, com `pendingFeedback` lido de `attempt`) — FR-7, A20 — teste: contagens do banco de exemplo
-- [ ] T-4.6 Medição de desempenho com 10 mil itens no desktop (fila e próximo card em 300 ms, avaliar em 100 ms) — NFR-1 — teste: banco montado no teste; resultado no resumo
-- [ ] T-4.7 Índices ou ajustes de consulta só se a medição reprovar, sem mudar o esquema (A7) — NFR-1 — teste: nova medição
+- [x] T-4.1 Consultas da fila (aprendendo, revisões até o fim do dia, novos não vistos, novos já estudados no dia) e facetas — FR-5 — teste: bancos de exemplo
+- [x] T-4.2 `QueueBuilder` com os limites de novos por dia, `early`, `extraNew` e filtros — FR-5 — teste: `queue.json`
+- [x] T-4.3 `Interleave` (intercalação por tópico ou material, `afterKey`) — FR-5 — teste: `queue.json`
+- [x] T-4.4 `StudyApi.today` e `next` (cartão, contagens, `waiting`, `mixKey`) reaproveitando `CardView` da R2 — FR-5, FR-13 — teste: os quatro cards de referência e `queue.json`
+- [x] T-4.5 `TodaySummary` (`today:summary`, com `pendingFeedback` lido de `attempt`) — FR-7, A20 — teste: contagens do banco de exemplo
+- [x] T-4.6 Medição de desempenho com 10 mil itens no desktop (fila e próximo card em 300 ms, avaliar em 100 ms) — NFR-1 — teste: banco montado no teste; resultado no resumo
+- [x] T-4.7 Índices ou ajustes de consulta só se a medição reprovar, sem mudar o esquema (A7) — NFR-1 — teste: nova medição
+
+**Resumo do UNIT-4 (2026-11-30).** Comando aprovado completo, saída 0 (Electron: 156 arquivos e 1715 testes; `kmp/`: Spotless, detekt, todos os testes, Kover em 98,3% no agregado e 88,8% no `core`, APK; `reopen.ts` com "ok" nas duas cópias; os testes instrumentais só foram compilados).
+
+- **Prova principal:** o `StudyScenarioTest` reexecuta no Kotlin os 49 passos de `queue.json` (fila, contagens, "por vir", filtros por tópico e material, mistura por tópico e por material com `afterKey`, antecipar, mais 5 novos, um card dado, em UTC, UTC−3, UTC+8, um dia e uma semana depois, e o limite de novos por dia) e os de `settings.study` com `study:today` e `today:summary`: as respostas são idênticas, inclusive o card com Markdown e as quatro prévias, as contagens e as facetas.
+- **Código novo em `core`:** `StudyReads` (8 leituras: fila, contagens, "por vir", revisões do dia, facetas, biblioteca) e `CardFilter`; `Interleave` (rotação por tópico ou material); `QueueBuilder` (fila, contagens, `waiting`); `StudyApiImpl.today`, `next` e `summary`; `OpenWorkspaces.reading`.
+- **Código novo em `data`:** `Queue.sq` (14 consultas, com filtros opcionais por parâmetro nulo), `Attempt.sq` (tabela `attempt` e as respostas com feedback por ver) e `SqlStudyReads`; o teste de colunas agora confere `review_log` e `attempt`.
+- **Desempenho (NFR-1), com 10 mil cards no desktop:** `study:today` 18 ms, `study:next` 7 ms (também misturado), avaliar abaixo de 1 ms, contra os limites de 300 ms e 100 ms. Não foi preciso criar índices (T-4.7).
+- **Testes novos:** 6 em `InterleaveTest`, 7 em `QueueBuilderTest` (com leituras roteirizadas), 8 em `StudyApiTest`, 2 cenários de fila e 1 de desempenho no `data`.
+- **Achados:** (1) o TypeScript aceita uma `afterKey` malformada (`Number("")` é 0 e texto que não é número nunca vem "depois"), e o Kotlin reproduz isso; (2) o TypeScript envia `pdfSource: null` explícito e o Kotlin só o emite com `encodeDefaults`, então o replay codifica com ele ligado; (3) a ordem de empate na fila foi fixada pelo `item_id`, e coincidiu com a do TypeScript nos cenários.
+- **Desvios:** (1) `StudyReads` é uma interface à parte e `WorkspaceStore` a estende (o detekt limita a 11 funções); (2) `SqlStudyReads` separada da loja SQL pelo mesmo motivo; (3) a fila saiu em duas classes (`QueueBuilder` e `Pass`) para caber na complexidade permitida.
 
 ### UNIT-5 Tempo de estudo   Status: not started
 
