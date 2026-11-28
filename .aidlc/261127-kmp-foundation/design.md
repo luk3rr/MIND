@@ -184,6 +184,8 @@ Setas cheias são dependências de código; a tracejada é dependência de teste
 
 *Resultado do UNIT-4 (2026-11-28).* A **`FsrsKt` não foi adotada**: é GPL-3.0 (combinável com a AGPL-3.0 pelo § 13 da GPLv3) e implementa só a fórmula do FSRS-6 (cinco arquivos, sem etapas de aprendizado nem estados Novo, Aprendendo, Revisão e Reaprendendo), então não reproduz o agendamento do `ts-fsrs` nem o `fsrs_json` do app. **Portou-se o `ts-fsrs` 6.0.0** (MIT, aviso em `kmp/THIRD-PARTY-NOTICES.md`) para `core/.../fsrs/`: o modelo FSRS-6 (21 pesos padrão, confirmado no código; A-10), o agendador básico com etapas de aprendizado e o leitor e escritor do `fsrs_json`. O port reproduz **os 31 vetores exatamente** (JSON do cartão, vencimento, estado, `reps`, `lapses` e as quatro prévias). Pontos que importaram: o `Math.round` do JavaScript arredonda a metade para cima (o do Kotlin é bancário), o dia decorrido é a diferença de dias UTC, números inteiros saem sem fração e as datas saem com milissegundos. O **fuzz** do `ts-fsrs` é determinístico (PRNG `fnv1a` com `mulberry32`, semente `tempo_reps_dificuldade×estabilidade`), então pode ser portado com paridade exata na R4; fica fora desta intent (A-7).
 
+*Atualização do UNIT-6 (2026-11-28).* O **fuzz do `ts-fsrs` foi portado** (`Fuzz.kt`: `fnv1a` e `mulberry32` com a semente `tempo_reps_dificuldade×estabilidade`) para a prévia do card sair igual à do app, que liga o fuzz por padrão. Os vetores ganharam um conjunto com fuzz (50 casos ao todo) e o port reproduz todos, no desktop e no emulador (ART). Risco registrado: a semente usa o texto do número `dificuldade×estabilidade`; o Kotlin imprime o `Double` como o JavaScript nas faixas usadas, mas versões antigas do Android (abaixo da API 33) podem imprimir dígitos diferentes, e por isso há teste no emulador.
+
 **ADR-7 Contrato: DTOs `@Serializable`, mesmos códigos de erro e fixtures geradas dos esquemas zod.** O app novo mantém `Result<T>` (`ok` com `data`, ou `ok: false` com `error{code,message,fields?}`) e `CONTRACT_VERSION` (hoje 2) como no núcleo atual, de modo que a sincronização (R3) e as intents seguintes falem o mesmo vocabulário. O contrato do app novo é uma interface Kotlin (`CoreApi`) em processo, não um canal IPC; o que é compartilhado é o formato dos dados e dos erros. O subconjunto do skeleton (workspace, itens, estudo, revisão) é validado por fixtures válidas e inválidas geradas dos zod; um catálogo (`channel-catalog.md`, gerado por script a partir de `channel-names.ts`) mapeia todos os canais para a intent R-n que os assume. Atende FR-7, FR-12, NFR-6 (sem porta de rede, M-9).
 
 **ADR-8 PDF e caneta no skeleton (só Android): `PdfRenderer` com camada `androidx.ink`.** *Contexto:* a biblioteca Jetpack PDF (com anotação por ink) ainda está em alfa e exige um plugin do Android recente; a Ink API 1.0.0 é estável e foi feita para baixa latência. [src: pesquisa em 2026-11-28] *Decisão:* o skeleton renderiza páginas com `PdfRenderer` (plataforma) e desenha os traços numa camada `androidx.ink` sobre elas, para controlar a latência (SM-5). Persistência de anotações, seleção de texto e suporte a livros são avaliados na R5 (Jetpack PDF e MuPDF). Atende FR-6, NFR-8.
@@ -302,6 +304,9 @@ interface CoreApi {
 
     /** Like `study:next` with `itemId` set: one card with its pieces and the four previews. */
     suspend fun cardView(workspaceId: Int, itemId: Int): Result<CardView>
+
+    /** What a rating would do to the card (computed, not saved). Added in the end-to-end unit. */
+    suspend fun previewReview(workspaceId: Int, itemId: Int, rating: Rating): Result<ReviewOutcome>
 }
 
 interface Scheduler {
@@ -586,3 +591,25 @@ sequenceDiagram
 ### Assumptions & open questions
 
 - A-22 (3.1): sem a trava no Electron (BL-23), a ausência do arquivo não prova que ninguém escreve; por isso o app novo nunca grava nesta intent — confirmed: yes (decisão da ADR-2 e da A-11)
+
+### UNIT-6 — Functional design, NFR e infraestrutura (nota única)
+
+**Objetivo.** A fatia ponta a ponta: escolher a pasta de dados, listar workspaces e itens, abrir um card e ver a prévia das quatro notas, nos dois alvos e com o núcleo real (SM-1 a SM-4).
+
+```mermaid
+flowchart LR
+  F["Pasta de dados"] --> W["Workspaces"] --> I["Itens"] --> C["Card: Markdown, LaTeX e prévias"]
+  C -->|"toque numa nota"| O["Próxima revisão (não gravado)"]
+```
+
+| Decisão | Escolha |
+|---|---|
+| Aba nova | "Estudo" em `App`, só aparece quando o app passa um `openCore`; a lógica vive em `StudyModel` (estado), testável sem tela |
+| Núcleo | `CoreApi.cardView` e `previewReview` sobre `StudyService`; configurações do agendador vêm da tabela `meta` do workspace, com os padrões do app (fuzz ligado) |
+| Fiação | `MindCore.open(pasta, relógio)` em `data`; o desktop usa `MIND_DATA_DIR` ou `~/.config/mind` (`%APPDATA%\mind` no Windows); o Android usa `files/mind` |
+| Texto do card | peças `Piece(text, hit)`, com cloze; vira Markdown na tela |
+| Somente leitura | a nota só calcula e mostra a próxima revisão; nada é gravado (A-16) |
+| Banner | o `WriterActiveBanner` aparece quando o `openWorkspace` devolve `WRITER_ACTIVE` |
+| Paridade | `cardView` é comparado com os quatro cards do `study:next` do TypeScript, no desktop e no emulador |
+
+NFR-6: o código próprio não abre socket, não faz chamada de rede e o manifesto do Android não declara `INTERNET`; as dependências do Markdown trazem Coil e Ktor, mas nada as usa (a R4 deve bloqueá-las no desktop).

@@ -192,13 +192,22 @@ Cada tarefa tem no máximo cerca de uma hora e um estado observável. Formato: `
 - **Resultado:** com trava válida de processo vivo, o app abre só leitura e devolve `WRITER_ACTIVE`; trava velha, ausente ou inválida não gera aviso; nenhum arquivo muda.
 - **Desvio:** a ligação do banner a uma tela fica para o UNIT-6 (que cria o fluxo de telas).
 
-### UNIT-6 Fatia ponta a ponta   Status: not started
+### UNIT-6 Fatia ponta a ponta   Status: verified (2026-11-28, exit 0)
 
-- [ ] T-6.1 Fluxo no `ui`: escolher a pasta de dados, listar workspaces, listar itens, abrir um card e ver a prévia das quatro notas — FR-2, FR-4, FR-5 — teste: teste de composição com um `CoreApi` falso e outro sobre o `db/sample`
-- [ ] T-6.2 Executar no Linux com o `db/sample` e capturar telas — SM-1, SM-2, SM-3, SM-4 — teste: evidência anexada
-- [ ] T-6.3 Executar no emulador com o `db/sample` copiado para a pasta do app e capturar telas — SM-1, SM-2, SM-3, SM-4 — teste: evidência anexada
-- [ ] T-6.4 Revisão de NFR-6: nenhum socket de servidor, nenhuma chamada externa e nenhum dado pessoal em fixtures e testes — NFR-6 — teste: busca no código e nos arquivos, resultado registrado em `construction/`
-- [ ] T-6.5 Tabela SM-1 a SM-6 com a evidência de cada uma — todos — teste: tabela revisada pelo autor
+- [x] T-6.1 Fluxo no `ui`: escolher a pasta de dados, listar workspaces, listar itens, abrir um card e ver a prévia das quatro notas — FR-2, FR-4, FR-5 — teste: teste de composição com um `CoreApi` falso e outro sobre o `db/sample`
+- [x] T-6.2 Executar no Linux com o `db/sample` e capturar telas — SM-1, SM-2, SM-3, SM-4 — teste: evidência anexada
+- [x] T-6.3 Executar no emulador com o `db/sample` copiado para a pasta do app e capturar telas — SM-1, SM-2, SM-3, SM-4 — teste: evidência anexada
+- [x] T-6.4 Revisão de NFR-6: nenhum socket de servidor, nenhuma chamada externa e nenhum dado pessoal em fixtures e testes — NFR-6 — teste: busca no código e nos arquivos, resultado registrado em `construction/`
+- [x] T-6.5 Tabela SM-1 a SM-6 com a evidência de cada uma — todos — teste: tabela revisada pelo autor
+
+**Resumo do UNIT-6 (2026-11-28).** Comando aprovado completo, saída 0; testes instrumentados no emulador verdes (6 de 6).
+
+- **Código novo:** em `core`, `StudyService`, `CoreApi.cardView` e `previewReview`, `Intervals` (`formatInterval` como o do TypeScript), `StudySettings` (lê a tabela `meta`), `Rendering` (peças e cloze) e `Fuzz` (fuzz do `ts-fsrs`); em `data`, `Meta.sq`, `catalogById`, `item` e `meta` no store e `MindCore`; em `ui`, `StudyModel`, `StudyTab`, `CardMarkdown` e a aba "Estudo" do `App`; fiação no `desktopApp` e no `androidApp`. Vetores FSRS passam de 31 para 50 (conjunto com fuzz) e o gerador, o teste Vitest e o README das fixtures foram ajustados.
+- **Paridade:** `cardView` reproduz os quatro cards do `study:next` do TypeScript (texto, peças, `isNew` e as quatro prévias com fuzz) no desktop e no emulador; o port reproduz os 50 vetores.
+- **Evidência ponta a ponta:** o app abre o workspace de exemplo, lista o workspace e os itens, mostra o card com Markdown e LaTeX e as prévias no Linux (Xvfb) e no emulador; capturas em `screenshots/unit6-*.png`. As prévias são maiores que as do vetor porque o card de exemplo venceu há meses (o app usa a data de hoje).
+- **NFR-6:** busca no código próprio sem socket nem rede; o manifesto do Android não declara `INTERNET`; sem dados pessoais nas fixtures e nos testes.
+- **Tabela SM-1 a SM-6:** SM-1 build e execução no Linux, no Windows (só pela CI) e no emulador; SM-2 abre o `workspace.db` sem alterá-lo (hash conferido); SM-3 Markdown e LaTeX aprovados pelo autor; SM-4 FSRS exato em 50 vetores e nos 4 cards; SM-5 caneta, no UNIT-8; SM-6 contrato, interface de banco e fixtures prontos (UNIT-2 e UNIT-3).
+- **Desvios:** o fuzz, que a A-7 deixava para a R4, foi portado aqui porque a prévia depende dele; a aba usa `ReviewOutcome` e não grava nada.
 
 ### UNIT-10 Matriz de paridade   Status: not started
 
