@@ -8,6 +8,7 @@ plugins {
     alias(libs.plugins.kotlin.multiplatform) apply false
     alias(libs.plugins.kotlin.jvm) apply false
     alias(libs.plugins.kotlin.compose) apply false
+    alias(libs.plugins.kotlin.serialization) apply false
     alias(libs.plugins.compose.multiplatform) apply false
     alias(libs.plugins.android.application) apply false
     alias(libs.plugins.android.kmp.library) apply false
@@ -47,6 +48,13 @@ dependencies {
 
 kover {
     reports {
+        filters {
+            excludes {
+                // The data classes of the contract: their generated members (copy, equals, getters)
+                // are noise. The parity tests decode every field of them from the frozen payloads.
+                annotatedBy("kotlinx.serialization.Serializable")
+            }
+        }
         verify {
             rule("Minimum line coverage of the shared core") {
                 minBound(80)
