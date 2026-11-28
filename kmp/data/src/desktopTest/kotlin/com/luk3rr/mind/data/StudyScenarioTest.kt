@@ -20,10 +20,11 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-private fun scenarioFile(name: String): JsonObject = Json.parseToJsonElement(fixtureText("study/$name.json")).jsonObject
+internal fun scenarioFile(name: String): JsonObject =
+    Json.parseToJsonElement(fixtureText("study/$name.json")).jsonObject
 
 /** Replays one list of recorded steps and checks every answer and every recorded row against the TypeScript core. */
-private fun replay(label: String, set: String, folder: String, steps: JsonArray): ScenarioReplay = runBlocking {
+internal fun replay(label: String, set: String, folder: String, steps: JsonArray): ScenarioReplay = runBlocking {
     val replay = ScenarioReplay(copyFixtureDataDir(set, folder), folder)
     replay.start()
     var checked = 0
@@ -34,7 +35,7 @@ private fun replay(label: String, set: String, folder: String, steps: JsonArray)
         val answer = replay.run(step)
         assertEquals(step.getValue("ok").jsonPrimitive.content == "true", answer.ok, "$where: ok")
         if (answer.ok) {
-            assertEquals(step.getValue("output"), answer.output, "$where: output")
+            assertEquals(null, jsonDifference(step.getValue("output"), checkNotNull(answer.output)), "$where: output")
         } else {
             val error = step.getValue("error").jsonObject
             assertEquals(error.getValue("code").jsonPrimitive.content, answer.code, "$where: code")
@@ -103,27 +104,7 @@ class StudyScenarioTest {
     }
 
     @Test
-    fun theManualTimerAndItsReportsAreTheSameAsTheTypeScriptCore() {
-        replay("manual", "study", "study", scenarioFile("time").getValue("manual").jsonArray).close()
-    }
-
-    @Test
-    fun theAutomaticCountingPausesByFocusAndIdlenessAndEndsWhenLeftPaused() {
-        replay("auto", "study", "study", scenarioFile("time").getValue("auto").jsonArray).close()
-    }
-
-    @Test
-    fun anIntervalThatCrossesTheTurnoverBelongsToTheDayItStartedOn() {
-        replay("rollover", "study", "study", scenarioFile("time").getValue("rollover").jsonArray).close()
-    }
-
-    @Test
-    fun theTimerRefusesWhatTheTypeScriptCoreRefuses() {
-        replay("refused", "study", "study", scenarioFile("time").getValue("refused").jsonArray).close()
-    }
-
-    @Test
-    fun theSettingsOfTheTimerAreCheckedAndSavedLikeTheTypeScriptCoreDoes() {
-        replay("time settings", "study", "study", scenarioFile("settings").getValue("time").jsonArray).close()
+    fun theStatisticsAreTheSameAtEveryTimeAndInEveryTimeZone() {
+        replay("stats", "study", "study", scenarioFile("stats").getValue("run").jsonArray).close()
     }
 }

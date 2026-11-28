@@ -45,6 +45,9 @@ interface CoreApi {
     /** The reports of the timer: the intervals, the statistics and the settings. */
     val timeReport: TimeReportApi
 
+    /** The statistics: `stats:overview`, `stats:calibration` and `stats:materials`. */
+    val stats: StatsApi
+
     /** Mirrors `workspace:list`. */
     suspend fun listWorkspaces(): Result<WorkspaceList>
 
@@ -88,6 +91,7 @@ class DefaultCoreApi(
     private val timers = TimeEngines(stores, nowMs, tzOffset)
     override val time: TimeApi = TimeApiImpl(timers)
     override val timeReport: TimeReportApi = TimeReportApiImpl(stores, timers)
+    override val stats: StatsApi = StatsApiImpl(stores, nowMs, tzOffset)
 
     override suspend fun listWorkspaces(): Result<WorkspaceList> = stores.withApp { store ->
         stores.appMigrationProblem(store.appliedMigrations())

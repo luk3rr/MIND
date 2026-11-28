@@ -11,6 +11,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.runComposeUiTest
 import com.luk3rr.mind.core.CoreApi
+import com.luk3rr.mind.core.StatsApi
 import com.luk3rr.mind.core.StudyApi
 import com.luk3rr.mind.core.TimeApi
 import com.luk3rr.mind.core.TimeReportApi
@@ -22,6 +23,7 @@ import com.luk3rr.mind.core.contract.ItemList
 import com.luk3rr.mind.core.contract.Piece
 import com.luk3rr.mind.core.contract.Previews
 import com.luk3rr.mind.core.contract.Result
+import com.luk3rr.mind.core.contract.StatsCalibrationInput
 import com.luk3rr.mind.core.contract.StudyNextInput
 import com.luk3rr.mind.core.contract.StudyRateInput
 import com.luk3rr.mind.core.contract.StudySaveSettingsInput
@@ -100,12 +102,25 @@ private object NoTimeReport : TimeReportApi {
     override suspend fun deleteSession(input: TimeDeleteSessionInput) = unused
 }
 
+/** The statistics are not used by these tests. */
+private object NoStats : StatsApi {
+    private val unused = fail(ErrorCode.INTERNAL_ERROR, "not used")
+
+    override suspend fun overview(input: WorkspaceOnlyInput) = unused
+
+    override suspend fun calibration(input: StatsCalibrationInput) = unused
+
+    override suspend fun materials(input: WorkspaceOnlyInput) = unused
+}
+
 private class FakeCore(private val warnings: List<String> = emptyList()) : CoreApi {
     override val study: StudyApi = NoStudy
 
     override val time: TimeApi = NoTime
 
     override val timeReport: TimeReportApi = NoTimeReport
+
+    override val stats: StatsApi = NoStats
 
     private val workspace = WorkspaceInfo(1, "Sample workspace", "2026-03-10T15:00:00.000Z")
     private val item =

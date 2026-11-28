@@ -10,10 +10,14 @@ import androidx.sqlite.SQLITE_DATA_INTEGER
 import androidx.sqlite.SQLITE_DATA_NULL
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.luk3rr.mind.core.DefaultCoreApi
+import com.luk3rr.mind.core.contract.Calibration
 import com.luk3rr.mind.core.contract.Contract
 import com.luk3rr.mind.core.contract.EmptyOutput
+import com.luk3rr.mind.core.contract.MaterialStats
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.SessionList
+import com.luk3rr.mind.core.contract.StatsCalibrationInput
+import com.luk3rr.mind.core.contract.StatsOverview
 import com.luk3rr.mind.core.contract.StudyNextInput
 import com.luk3rr.mind.core.contract.StudyNextOutput
 import com.luk3rr.mind.core.contract.StudyRateInput
@@ -92,7 +96,8 @@ class ScenarioReplay(val dir: File, private val workspaceFolder: String) {
         tz = step.getValue("tzOffset").jsonPrimitive.content.toInt()
         val input = step.getValue("input").jsonObject
         val channel = step.getValue("channel").jsonPrimitive.content
-        return studyChannel(channel, input) ?: timeChannel(channel, input) ?: error("not implemented yet: $channel")
+        return studyChannel(channel, input) ?: timeChannel(channel, input) ?: statsChannel(channel, input)
+            ?: error("not implemented yet: $channel")
     }
 
     private suspend fun studyChannel(channel: String, input: JsonObject): Answer? = when (channel) {
@@ -115,6 +120,19 @@ class ScenarioReplay(val dir: File, private val workspaceFolder: String) {
             call(StudySaveSettingsInput.serializer(), StudySettingsInfo.serializer(), input) {
                 core.study.saveSettings(it)
             }
+
+        else -> null
+    }
+
+    private suspend fun statsChannel(channel: String, input: JsonObject): Answer? = when (channel) {
+        "stats:overview" ->
+            call(WorkspaceOnlyInput.serializer(), StatsOverview.serializer(), input) { core.stats.overview(it) }
+
+        "stats:calibration" ->
+            call(StatsCalibrationInput.serializer(), Calibration.serializer(), input) { core.stats.calibration(it) }
+
+        "stats:materials" ->
+            call(WorkspaceOnlyInput.serializer(), MaterialStats.serializer(), input) { core.stats.materials(it) }
 
         else -> null
     }
@@ -184,6 +202,7 @@ class ScenarioReplay(val dir: File, private val workspaceFolder: String) {
                 setOf(
                     "time:state", "time:start", "time:pause", "time:resume", "time:stop", "time:activity", "time:blur",
                     "time:getSettings", "time:saveSettings", "time:stats", "time:sessions", "time:deleteSession",
+                    "stats:overview", "stats:calibration", "stats:materials",
                 )
     }
 }

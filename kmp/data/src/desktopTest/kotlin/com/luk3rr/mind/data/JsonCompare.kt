@@ -1,0 +1,54 @@
+/*
+ * Filename: JsonCompare.kt
+ * Created on: November 30, 2026
+ * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+ */
+
+package com.luk3rr.mind.data
+
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlin.math.abs
+
+/** The most two real numbers may differ and still count as the same (NFR-3); integers and texts must be equal. */
+const val TOLERANCE = 1e-9
+
+private fun isWhole(text: String) = text.toLongOrNull() != null
+
+private fun isNumber(value: JsonPrimitive) =
+    value != JsonNull && !value.isString && value.content.toDoubleOrNull() != null
+
+/** What is different between two JSON values, as a path and the two values; `null` when they are the same. */
+fun jsonDifference(expected: JsonElement, actual: JsonElement, path: String = ""): String? = when {
+    expected is JsonObject && actual is JsonObject -> objectDifference(expected, actual, path)
+    expected is JsonArray && actual is JsonArray -> arrayDifference(expected, actual, path)
+    expected is JsonPrimitive && actual is JsonPrimitive -> primitiveDifference(expected, actual, path)
+    else -> "$path: $expected != $actual"
+}
+
+private fun objectDifference(expected: JsonObject, actual: JsonObject, path: String): String? {
+    if (expected.keys != actual.keys) return "$path: keys ${expected.keys} != ${actual.keys}"
+    return expected.keys.firstNotNullOfOrNull {
+        jsonDifference(expected.getValue(it), actual.getValue(it), "$path/$it")
+    }
+}
+
+private fun arrayDifference(expected: JsonArray, actual: JsonArray, path: String): String? {
+    if (expected.size != actual.size) return "$path: ${expected.size} items != ${actual.size}"
+    return expected.indices.firstNotNullOfOrNull { jsonDifference(expected[it], actual[it], "$path[$it]") }
+}
+
+private fun primitiveDifference(expected: JsonPrimitive, actual: JsonPrimitive, path: String): String? {
+    if (!isNumber(expected) || !isNumber(actual)) {
+        return if (expected == actual) null else "$path: $expected != $actual"
+    }
+    if (isWhole(expected.content) && isWhole(actual.content)) {
+        return if (expected.content == actual.content) null else "$path: ${expected.content} != ${actual.content}"
+    }
+    val a = expected.content.toDouble()
+    val b = actual.content.toDouble()
+    return if (abs(a - b) <= TOLERANCE) null else "$path: $a != $b"
+}

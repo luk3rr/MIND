@@ -62,6 +62,7 @@ interface AppStore : AutoCloseable {
 interface WorkspaceStore :
     StudyReads,
     TimeReads,
+    StatsReads,
     AutoCloseable {
     suspend fun appliedMigrations(): List<String>
 

@@ -10,20 +10,30 @@ import app.cash.sqldelight.db.SqlDriver
 import com.luk3rr.mind.core.store.AppStore
 import com.luk3rr.mind.core.store.CardFilter
 import com.luk3rr.mind.core.store.CardScheduleRow
+import com.luk3rr.mind.core.store.ConfidenceTally
+import com.luk3rr.mind.core.store.ConfidentWrong
 import com.luk3rr.mind.core.store.DayReviews
 import com.luk3rr.mind.core.store.DayTotal
 import com.luk3rr.mind.core.store.FacetCounts
 import com.luk3rr.mind.core.store.ItemRow
 import com.luk3rr.mind.core.store.LibraryCounts
+import com.luk3rr.mind.core.store.MaterialFigures
+import com.luk3rr.mind.core.store.MaterialItem
 import com.luk3rr.mind.core.store.MaterialTotal
 import com.luk3rr.mind.core.store.NamedCount
 import com.luk3rr.mind.core.store.NewSession
+import com.luk3rr.mind.core.store.PerDay
 import com.luk3rr.mind.core.store.QueueCounts
 import com.luk3rr.mind.core.store.QueueRow
 import com.luk3rr.mind.core.store.ReviewLogRow
+import com.luk3rr.mind.core.store.ReviewedCard
 import com.luk3rr.mind.core.store.SessionRow
+import com.luk3rr.mind.core.store.StatsReads
 import com.luk3rr.mind.core.store.StudyReads
+import com.luk3rr.mind.core.store.SummaryCounts
+import com.luk3rr.mind.core.store.Tally
 import com.luk3rr.mind.core.store.TimeReads
+import com.luk3rr.mind.core.store.TopicFigures
 import com.luk3rr.mind.core.store.TopicTotal
 import com.luk3rr.mind.core.store.WorkspaceRow
 import com.luk3rr.mind.core.store.WorkspaceStore
@@ -246,6 +256,84 @@ internal class SqlTimeReads(private val database: WorkspaceDatabase, private val
     }
 }
 
+/** The reads the statistics are computed from, over a workspace database. */
+internal class SqlStatsReads(private val database: WorkspaceDatabase, private val lock: Mutex) : StatsReads {
+    private fun tally(total: Long, good: Number) = Tally(total.toInt(), good.toInt())
+
+    override suspend fun topicFigures(): TopicFigures = lock.withLock {
+        val q = database.statsQueries
+        TopicFigures(
+            cards = q.cardTotalsByTopic { topic, total, good -> topic?.toInt() to tally(total, good) }
+                .executeAsList().toMap(),
+            questions = q.questionTotalsByTopic { topic, total, good -> topic?.toInt() to tally(total, good) }
+                .executeAsList().toMap(),
+            names = q.topicNames { id, name -> id.toInt() to name }.executeAsList().toMap(),
+            withItems = q.topicsWithApprovedItems().executeAsList().map { it.topic_id?.toInt() }.toSet(),
+            sizes = q.approvedSizes { topic, kind, total -> Triple(topic?.toInt(), kind, total.toInt()) }
+                .executeAsList()
+                .groupBy({ it.first }, { it.second to it.third })
+                .mapValues { (_, rows) ->
+                    (rows.firstOrNull { it.first == "card" }?.second ?: 0) to
+                        (rows.firstOrNull { it.first == "question" }?.second ?: 0)
+                },
+        )
+    }
+
+    override suspend fun materialFigures(dueAt: String): MaterialFigures = lock.withLock {
+        val q = database.statsQueries
+        MaterialFigures(
+            materials = q.materialList { id, title -> id.toInt() to title }.executeAsList(),
+            items = q.materialItems { id, kind, status, material ->
+                MaterialItem(id.toInt(), kind, status, material!!.toInt())
+            }
+                .executeAsList(),
+            cardEvents = q.cardEvents { item, total, good ->
+                item.toInt() to tally(total, good)
+            }.executeAsList().toMap(),
+            questionEvents = q.questionEvents { item, total, good -> item.toInt() to tally(total, good) }
+                .executeAsList().toMap(),
+            dueCards = q.dueCards(dueAt).executeAsList().map { it.toInt() }.toSet(),
+        )
+    }
+
+    override suspend fun reviewedCards(firstDay: String): List<ReviewedCard> = lock.withLock {
+        database.statsQueries.reviewedCards(firstDay) { day, rating, previous ->
+            ReviewedCard(day, rating.toInt(), previous!!)
+        }
+            .executeAsList()
+    }
+
+    override suspend fun confidenceTallies(firstDay: String): List<ConfidenceTally> = lock.withLock {
+        database.statsQueries.confidenceTallies(firstDay) { level, answers, correct ->
+            ConfidenceTally(level!!.toInt(), answers.toInt(), correct.toInt())
+        }.executeAsList()
+    }
+
+    override suspend fun confidentWrong(firstDay: String, limit: Int): List<ConfidentWrong> = lock.withLock {
+        database.statsQueries.confidentWrong(firstDay, limit.toLong()) { topic, name, wrong ->
+            ConfidentWrong(topic!!.toInt(), name, wrong.toInt())
+        }.executeAsList()
+    }
+
+    override suspend fun perDay(firstDay: String): PerDay = lock.withLock {
+        val q = database.statsQueries
+        PerDay(
+            reviews = q.reviewsPerDay(firstDay) { day, total -> day to total.toInt() }.executeAsList().toMap(),
+            attempts = q.attemptsPerDay(firstDay) { day, total -> day to total.toInt() }.executeAsList().toMap(),
+        )
+    }
+
+    override suspend fun summaryCounts(today: String): SummaryCounts = lock.withLock {
+        SummaryCounts(
+            reviewedToday = database.queueQueries.reviewedOn(today).executeAsOne().toInt(),
+            answeredToday = database.statsQueries.attemptsOn(today).executeAsOne().toInt(),
+            totalReviews = database.statsQueries.countReviews().executeAsOne().toInt(),
+            totalAttempts = database.statsQueries.countAttempts().executeAsOne().toInt(),
+            activeDays = database.statsQueries.activeDays().executeAsList().toSet(),
+        )
+    }
+}
+
 /**
  * `workspace.db` over a SQLDelight driver. One connection is shared by every call, so each call takes the
  * [lock]: statements of two coroutines never interleave on it.
@@ -253,7 +341,8 @@ internal class SqlTimeReads(private val database: WorkspaceDatabase, private val
 class SqlWorkspaceStore(private val driver: SqlDriver, private val lock: Mutex = Mutex()) :
     WorkspaceStore,
     StudyReads by SqlStudyReads(WorkspaceDatabase(driver), lock),
-    TimeReads by SqlTimeReads(WorkspaceDatabase(driver), lock) {
+    TimeReads by SqlTimeReads(WorkspaceDatabase(driver), lock),
+    StatsReads by SqlStatsReads(WorkspaceDatabase(driver), lock) {
     internal val database = WorkspaceDatabase(driver)
 
     override suspend fun appliedMigrations(): List<String> = lock.withLock { driver.appliedMigrationIds() }

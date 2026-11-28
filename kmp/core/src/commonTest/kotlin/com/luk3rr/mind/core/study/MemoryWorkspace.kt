@@ -8,12 +8,14 @@ package com.luk3rr.mind.core.study
 
 import com.luk3rr.mind.core.store.CardScheduleRow
 import com.luk3rr.mind.core.store.DayTotal
+import com.luk3rr.mind.core.store.EmptyStatsReads
 import com.luk3rr.mind.core.store.EmptyStudyReads
 import com.luk3rr.mind.core.store.ItemRow
 import com.luk3rr.mind.core.store.MaterialTotal
 import com.luk3rr.mind.core.store.NewSession
 import com.luk3rr.mind.core.store.ReviewLogRow
 import com.luk3rr.mind.core.store.SessionRow
+import com.luk3rr.mind.core.store.StatsReads
 import com.luk3rr.mind.core.store.StudyReads
 import com.luk3rr.mind.core.store.TimeReads
 import com.luk3rr.mind.core.store.TopicTotal
@@ -26,8 +28,10 @@ internal class MemoryWorkspace(
     states: List<CardScheduleRow> = emptyList(),
     var settings: Map<String, String> = emptyMap(),
     reads: StudyReads = EmptyStudyReads,
+    stats: StatsReads = EmptyStatsReads,
 ) : WritableWorkspaceStore,
     StudyReads by reads,
+    StatsReads by stats,
     TimeReads {
     /** An interval of studied time kept in memory. */
     data class Interval(
