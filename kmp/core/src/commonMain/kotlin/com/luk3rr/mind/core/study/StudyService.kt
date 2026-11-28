@@ -73,8 +73,6 @@ internal class StudyService(private val nowMs: () -> Long) {
 
     private fun notFound(itemId: Int) = fail(ErrorCode.ITEM_NOT_FOUND, "Não existe item com id $itemId.")
 
-    private fun CardScheduleRow.toSchedule() = CardSchedule(fsrsJson, due, state, reps, lapses)
-
     private fun payloadOf(row: ItemRow): JsonObject = try {
         Json.parseToJsonElement(row.payloadJson).jsonObject
     } catch (@Suppress("SwallowedException") error: IllegalArgumentException) {
@@ -84,3 +82,6 @@ internal class StudyService(private val nowMs: () -> Long) {
     private fun text(payload: JsonObject, key: String): String =
         payload[key]?.let { runCatching { it.jsonPrimitive.contentOrNull }.getOrNull() ?: it.toString() } ?: ""
 }
+
+/** The schedule a stored card state holds. */
+internal fun CardScheduleRow.toSchedule() = CardSchedule(fsrsJson, due, state, reps, lapses)

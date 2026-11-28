@@ -21,6 +21,9 @@ internal expect fun readTextOrNull(path: String): String?
 /** Whether a process is running (`false` where the platform cannot tell). */
 internal expect fun isProcessAlive(pid: Int): Boolean
 
+/** Minutes the device's time zone is behind UTC at an instant, like `Date.getTimezoneOffset`; one per platform. */
+internal expect fun systemTzOffset(epochMs: Long): Int
+
 /** Writes a small text file in one step (a temporary file, then a rename); the platform modules implement it. */
 internal expect fun writeTextAtomically(path: String, text: String)
 

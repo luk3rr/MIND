@@ -6,6 +6,9 @@
 
 package com.luk3rr.mind.core
 
+import com.luk3rr.mind.core.clock.Clock
+import com.luk3rr.mind.core.clock.TzOffset
+import com.luk3rr.mind.core.clock.UTC
 import com.luk3rr.mind.core.contract.CardView
 import com.luk3rr.mind.core.contract.ErrorCode
 import com.luk3rr.mind.core.contract.ItemList
@@ -32,6 +35,9 @@ data class WorkspaceSession(val workspaceId: Int, val name: String, val readOnly
 
 /** The use cases of the skeleton (the contract of the multiplatform core, in process). */
 interface CoreApi {
+    /** The study channels: `study:*` and `today:summary`. */
+    val study: StudyApi
+
     /** Mirrors `workspace:list`. */
     suspend fun listWorkspaces(): Result<WorkspaceList>
 
@@ -54,8 +60,6 @@ interface CoreApi {
     suspend fun previewReview(workspaceId: Int, itemId: Int, rating: Rating): Result<ReviewOutcome>
 }
 
-private const val NOT_CLAIMED = "Esta pasta ainda não foi marcada como cópia do app novo."
-
 /**
  * The rules of the core over the stores. A workspace opens for writing only when the data folder carries the
  * marker of the app and no other app holds a live lock on it; otherwise it is read-only.
@@ -64,13 +68,16 @@ class DefaultCoreApi(
     private val factory: StoreFactory,
     private val dataDir: String,
     known: KnownMigrations,
-    nowMs: () -> Long,
+    tzOffset: TzOffset = UTC,
+    nowMs: Clock,
 ) : CoreApi,
     AutoCloseable {
-    private val study = StudyService(nowMs)
+    private val cards = StudyService(nowMs)
     private val writer = WriterGuard(factory, dataDir)
     private val folder = FolderGuard(factory, dataDir)
     private val stores = OpenWorkspaces(factory, dataDir, known)
+
+    override val study: StudyApi = StudyApiImpl(stores, nowMs, tzOffset)
 
     override suspend fun listWorkspaces(): Result<WorkspaceList> = stores.withApp { store ->
         stores.appMigrationProblem(store.appliedMigrations())
@@ -118,29 +125,19 @@ class DefaultCoreApi(
     }
 
     override suspend fun cardView(workspaceId: Int, itemId: Int): Result<CardView> =
-        withOpen(workspaceId) { study.cardView(it, itemId) }
+        withOpen(workspaceId) { cards.cardView(it, itemId) }
 
     override suspend fun previewReview(workspaceId: Int, itemId: Int, rating: Rating): Result<ReviewOutcome> =
-        withOpen(workspaceId) { study.previewReview(it, itemId, rating) }
+        withOpen(workspaceId) { cards.previewReview(it, itemId, rating) }
 
     private suspend fun <T> withOpen(workspaceId: Int, block: suspend (WorkspaceStore) -> Result<T>): Result<T> {
         val store = stores[workspaceId]?.store ?: return fail(ErrorCode.WORKSPACE_NOT_FOUND, NOT_OPEN)
         return block(store)
     }
 
-    /**
-     * Runs a use case that writes. A session that is read-only (the folder has no marker) refuses with
-     * `VALIDATION_ERROR` and nothing is opened for writing; a failure while writing becomes `OPEN_FAILED`.
-     */
-    suspend fun <T> writing(workspaceId: Int, block: suspend (WritableWorkspaceStore) -> Result<T>): Result<T> {
-        val opened = stores[workspaceId] ?: return fail(ErrorCode.WORKSPACE_NOT_FOUND, NOT_OPEN)
-        val store = opened.store as? WritableWorkspaceStore ?: return fail(ErrorCode.VALIDATION_ERROR, NOT_CLAIMED)
-        return try {
-            block(store)
-        } catch (@Suppress("TooGenericExceptionCaught") error: Exception) {
-            fail(ErrorCode.OPEN_FAILED, "Não foi possível gravar: ${error.message}")
-        }
-    }
+    /** Runs a use case that writes; see [OpenWorkspaces.writing]. */
+    suspend fun <T> writing(workspaceId: Int, block: suspend (WritableWorkspaceStore) -> Result<T>): Result<T> =
+        stores.writing(workspaceId, block)
 
     override fun close() = stores.close()
 }

@@ -28,6 +28,20 @@ fun copySampleDataDir(): File {
     return dir
 }
 
+/** Copies a frozen workspace of `fixtures/parity/db/<set>` (with the folder it uses) to a fresh data folder. */
+fun copyFixtureDataDir(set: String, folder: String): File {
+    val dir = Files.createTempDirectory("mind-$set-").toFile()
+    dir.deleteOnExit()
+    for (path in listOf("app.db", "workspaces/$folder/workspace.db")) {
+        val target = File(dir, path)
+        target.parentFile.mkdirs()
+        val source =
+            checkNotNull(Anchor::class.java.getResourceAsStream("/parity/db/$set/$path")) { "missing $set $path" }
+        source.use { input -> target.outputStream().use { input.copyTo(it) } }
+    }
+    return dir
+}
+
 fun fixtureText(path: String): String = checkNotNull(
     Anchor::class.java.getResource("/parity/$path"),
 ) { "missing fixture $path" }.readText()

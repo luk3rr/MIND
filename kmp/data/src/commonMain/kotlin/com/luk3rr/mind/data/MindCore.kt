@@ -18,6 +18,10 @@ object MindCore {
             workspace = GeneratedMigrations.workspace.map { it.id },
         )
 
-    /** A read-only core over a data folder; `nowMs` is the clock (epoch milliseconds). */
-    fun open(dataDir: String, nowMs: () -> Long): CoreApi = DefaultCoreApi(BundledStoreFactory(), dataDir, known, nowMs)
+    /**
+     * A core over a data folder; `nowMs` is the clock (epoch milliseconds) and `tzOffset` the time zone of the device.
+     * It writes only in a folder the person marked as the app's own copy.
+     */
+    fun open(dataDir: String, nowMs: () -> Long, tzOffset: (Long) -> Int = ::systemTzOffset): CoreApi =
+        DefaultCoreApi(BundledStoreFactory(), dataDir, known, tzOffset, nowMs)
 }

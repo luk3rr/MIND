@@ -21,3 +21,9 @@ VALUES (?, ?, ?, ?, ?, ?);
 
 selectAll:
 SELECT id, item_id, rating, reviewed_at, previous_state_json, duration_ms, day FROM review_log ORDER BY id;
+
+selectLast:
+SELECT id, item_id, rating, reviewed_at, previous_state_json, duration_ms, day FROM review_log ORDER BY id DESC LIMIT 1;
+
+deleteById:
+DELETE FROM review_log WHERE id = ?;

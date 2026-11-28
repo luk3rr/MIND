@@ -23,3 +23,10 @@ internal actual fun writeTextAtomically(path: String, text: String) {
     temporary.writeText(text)
     Files.move(temporary.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
 }
+
+internal actual fun systemTzOffset(epochMs: Long): Int = -(
+    java.util.TimeZone.getDefault().getOffset(epochMs) /
+        MS_PER_MINUTE
+    )
+
+private const val MS_PER_MINUTE = 60_000

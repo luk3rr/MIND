@@ -46,6 +46,8 @@ data class ReviewLogRow(
     val previousStateJson: String?,
     val durationMs: Long?,
     val day: String,
+    /** The id the database gave the line; `null` for a line that is not saved yet. */
+    val id: Long? = null,
 )
 
 /** Read access to the global database `app.db`. */
@@ -79,6 +81,21 @@ interface WorkspaceWriter {
 
     /** Appends a line to the review log. */
     fun addReview(entry: ReviewLogRow)
+
+    /** The most recent line of the review log, or `null` when there is none. */
+    fun lastReview(): ReviewLogRow?
+
+    /** Puts a card back to a state it had, changing nothing but the schedule (not the update time). */
+    fun restoreCardState(row: CardScheduleRow)
+
+    /** Removes the stored state of a card, so it is new again. */
+    fun deleteCardState(itemId: Int)
+
+    /** Removes one line of the review log. */
+    fun deleteReview(id: Long)
+
+    /** Sets a setting of the workspace (a row of `meta`), replacing the one it already has. */
+    fun saveMeta(key: String, value: String)
 }
 
 /** A workspace database that may be written; reading goes through the same locked connection. */

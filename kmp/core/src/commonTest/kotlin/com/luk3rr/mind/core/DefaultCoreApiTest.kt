@@ -107,6 +107,16 @@ private class RecordingWriter : WorkspaceWriter {
     }
 
     override fun addReview(entry: com.luk3rr.mind.core.store.ReviewLogRow) = Unit
+
+    override fun lastReview(): com.luk3rr.mind.core.store.ReviewLogRow? = null
+
+    override fun restoreCardState(row: CardScheduleRow) = Unit
+
+    override fun deleteCardState(itemId: Int) = Unit
+
+    override fun deleteReview(id: Long) = Unit
+
+    override fun saveMeta(key: String, value: String) = Unit
 }
 
 private class FakeFactory(

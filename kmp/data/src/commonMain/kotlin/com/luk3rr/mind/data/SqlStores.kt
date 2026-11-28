@@ -128,6 +128,41 @@ private class SqlWorkspaceWriter(private val database: WorkspaceDatabase) : Work
         )
     }
 
+    override fun lastReview(): ReviewLogRow? = database.reviewLogQueries.selectLast {
+            id,
+            itemId,
+            rating,
+            reviewedAt,
+            previous,
+            duration,
+            day,
+        ->
+        ReviewLogRow(itemId.toInt(), rating.toInt(), reviewedAt, previous, duration, day, id)
+    }.executeAsOneOrNull()
+
+    override fun restoreCardState(row: CardScheduleRow) {
+        database.cardStateQueries.restore(
+            row.fsrsJson,
+            row.due,
+            row.state.toLong(),
+            row.reps.toLong(),
+            row.lapses.toLong(),
+            row.itemId.toLong(),
+        )
+    }
+
+    override fun deleteCardState(itemId: Int) {
+        database.cardStateQueries.deleteByItem(itemId.toLong())
+    }
+
+    override fun deleteReview(id: Long) {
+        database.reviewLogQueries.deleteById(id)
+    }
+
+    override fun saveMeta(key: String, value: String) {
+        database.metaQueries.upsert(key, value)
+    }
+
     override fun addReview(entry: ReviewLogRow) {
         database.reviewLogQueries.insert(
             entry.itemId.toLong(),

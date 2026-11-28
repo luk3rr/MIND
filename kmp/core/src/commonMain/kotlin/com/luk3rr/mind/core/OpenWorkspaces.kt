@@ -14,8 +14,10 @@ import com.luk3rr.mind.core.store.KnownMigrations
 import com.luk3rr.mind.core.store.StoreFactory
 import com.luk3rr.mind.core.store.WorkspaceRow
 import com.luk3rr.mind.core.store.WorkspaceStore
+import com.luk3rr.mind.core.store.WritableWorkspaceStore
 
 internal const val NOT_OPEN = "Abra o workspace antes de usar os itens."
+private const val NOT_CLAIMED = "Esta pasta ainda não foi marcada como cópia do app novo."
 private const val NEWER_DATABASE = "Este banco de dados foi criado por uma versão mais nova do MIND."
 private const val OLDER_DATABASE =
     "Este banco de dados é de uma versão mais antiga do MIND; abra-o no MIND atual para atualizá-lo."
@@ -72,6 +74,20 @@ internal class OpenWorkspaces(
         }
         workspace.close()
         return problem
+    }
+
+    /**
+     * Runs a use case that writes. A session that is read-only (the folder has no marker) refuses with
+     * `VALIDATION_ERROR` and nothing is opened for writing; a failure while writing becomes `OPEN_FAILED`.
+     */
+    suspend fun <T> writing(workspaceId: Int, block: suspend (WritableWorkspaceStore) -> Result<T>): Result<T> {
+        val opened = open[workspaceId] ?: return fail(ErrorCode.WORKSPACE_NOT_FOUND, NOT_OPEN)
+        val store = opened.store as? WritableWorkspaceStore ?: return fail(ErrorCode.VALIDATION_ERROR, NOT_CLAIMED)
+        return try {
+            block(store)
+        } catch (@Suppress("TooGenericExceptionCaught") error: Exception) {
+            fail(ErrorCode.OPEN_FAILED, "Não foi possível gravar: ${error.message}")
+        }
     }
 
     fun close() {

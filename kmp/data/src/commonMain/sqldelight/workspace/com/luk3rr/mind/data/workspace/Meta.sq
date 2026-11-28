@@ -9,3 +9,6 @@ CREATE TABLE meta (
 
 selectAll:
 SELECT key, value FROM meta ORDER BY key;
+
+upsert:
+INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?);
