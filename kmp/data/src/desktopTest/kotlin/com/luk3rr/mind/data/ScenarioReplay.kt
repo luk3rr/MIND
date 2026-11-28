@@ -13,6 +13,7 @@ import com.luk3rr.mind.core.DefaultCoreApi
 import com.luk3rr.mind.core.contract.Contract
 import com.luk3rr.mind.core.contract.EmptyOutput
 import com.luk3rr.mind.core.contract.Result
+import com.luk3rr.mind.core.contract.SessionList
 import com.luk3rr.mind.core.contract.StudyNextInput
 import com.luk3rr.mind.core.contract.StudyNextOutput
 import com.luk3rr.mind.core.contract.StudyRateInput
@@ -20,6 +21,15 @@ import com.luk3rr.mind.core.contract.StudySaveSettingsInput
 import com.luk3rr.mind.core.contract.StudySettingsInfo
 import com.luk3rr.mind.core.contract.StudyTodayInput
 import com.luk3rr.mind.core.contract.StudyUndoOutput
+import com.luk3rr.mind.core.contract.TimeActivityInput
+import com.luk3rr.mind.core.contract.TimeDeleteSessionInput
+import com.luk3rr.mind.core.contract.TimeSaveSettingsInput
+import com.luk3rr.mind.core.contract.TimeSessionsInput
+import com.luk3rr.mind.core.contract.TimeSettings
+import com.luk3rr.mind.core.contract.TimeStartInput
+import com.luk3rr.mind.core.contract.TimeState
+import com.luk3rr.mind.core.contract.TimeStats
+import com.luk3rr.mind.core.contract.TimeStatsInput
 import com.luk3rr.mind.core.contract.TodayStudy
 import com.luk3rr.mind.core.contract.TodaySummary
 import com.luk3rr.mind.core.contract.WorkspaceOnlyInput
@@ -81,30 +91,74 @@ class ScenarioReplay(val dir: File, private val workspaceFolder: String) {
         nowMs = Instant.parse(step.getValue("at").jsonPrimitive.content).toEpochMilli()
         tz = step.getValue("tzOffset").jsonPrimitive.content.toInt()
         val input = step.getValue("input").jsonObject
-        return when (val channel = step.getValue("channel").jsonPrimitive.content) {
-            "study:today" -> call(StudyTodayInput.serializer(), TodayStudy.serializer(), input) { core.study.today(it) }
-
-            "study:next" -> call(StudyNextInput.serializer(), StudyNextOutput.serializer(), input) {
-                core.study.next(it)
-            }
-
-            "today:summary" ->
-                call(WorkspaceOnlyInput.serializer(), TodaySummary.serializer(), input) { core.study.summary(it) }
-
-            "study:rate" -> call(StudyRateInput.serializer(), EmptyOutput.serializer(), input) { core.study.rate(it) }
-
-            "study:undo" -> call(WorkspaceOnlyInput.serializer(), StudyUndoOutput.serializer(), input) {
-                core.study.undo(it)
-            }
-
-            "study:saveSettings" ->
-                call(StudySaveSettingsInput.serializer(), StudySettingsInfo.serializer(), input) {
-                    core.study.saveSettings(it)
-                }
-
-            else -> error("not implemented yet: $channel")
-        }
+        val channel = step.getValue("channel").jsonPrimitive.content
+        return studyChannel(channel, input) ?: timeChannel(channel, input) ?: error("not implemented yet: $channel")
     }
+
+    private suspend fun studyChannel(channel: String, input: JsonObject): Answer? = when (channel) {
+        "study:today" -> call(StudyTodayInput.serializer(), TodayStudy.serializer(), input) { core.study.today(it) }
+
+        "study:next" -> call(StudyNextInput.serializer(), StudyNextOutput.serializer(), input) {
+            core.study.next(it)
+        }
+
+        "today:summary" ->
+            call(WorkspaceOnlyInput.serializer(), TodaySummary.serializer(), input) { core.study.summary(it) }
+
+        "study:rate" -> call(StudyRateInput.serializer(), EmptyOutput.serializer(), input) { core.study.rate(it) }
+
+        "study:undo" -> call(WorkspaceOnlyInput.serializer(), StudyUndoOutput.serializer(), input) {
+            core.study.undo(it)
+        }
+
+        "study:saveSettings" ->
+            call(StudySaveSettingsInput.serializer(), StudySettingsInfo.serializer(), input) {
+                core.study.saveSettings(it)
+            }
+
+        else -> null
+    }
+
+    private suspend fun timeChannel(channel: String, input: JsonObject): Answer? = when (channel) {
+        "time:state" -> timeCall(input) { core.time.state(it) }
+
+        "time:start" -> call(TimeStartInput.serializer(), TimeState.serializer(), input) { core.time.start(it) }
+
+        "time:pause" -> timeCall(input) { core.time.pause(it) }
+
+        "time:resume" -> timeCall(input) { core.time.resume(it) }
+
+        "time:stop" -> timeCall(input) { core.time.stop(it) }
+
+        "time:activity" ->
+            call(TimeActivityInput.serializer(), EmptyOutput.serializer(), input) { core.time.activity(it) }
+
+        "time:blur" -> call(WorkspaceOnlyInput.serializer(), EmptyOutput.serializer(), input) { core.time.blur(it) }
+
+        "time:getSettings" ->
+            call(WorkspaceOnlyInput.serializer(), TimeSettings.serializer(), input) { core.timeReport.settings(it) }
+
+        "time:saveSettings" ->
+            call(TimeSaveSettingsInput.serializer(), TimeSettings.serializer(), input) {
+                core.timeReport.saveSettings(it)
+            }
+
+        "time:stats" ->
+            call(TimeStatsInput.serializer(), TimeStats.serializer(), input) { core.timeReport.stats(it) }
+
+        "time:sessions" ->
+            call(TimeSessionsInput.serializer(), SessionList.serializer(), input) { core.timeReport.sessions(it) }
+
+        "time:deleteSession" ->
+            call(TimeDeleteSessionInput.serializer(), EmptyOutput.serializer(), input) {
+                core.timeReport.deleteSession(it)
+            }
+
+        else -> null
+    }
+
+    private suspend fun timeCall(input: JsonObject, use: suspend (WorkspaceOnlyInput) -> Result<TimeState>) =
+        call(WorkspaceOnlyInput.serializer(), TimeState.serializer(), input, use)
 
     private suspend fun <I, O> call(
         inSerializer: KSerializer<I>,
@@ -121,80 +175,15 @@ class ScenarioReplay(val dir: File, private val workspaceFolder: String) {
     }
 
     /** The rows a step recorded, read again from the database file the replay wrote. */
-    fun rows(shape: JsonElement): JsonElement {
-        val connection = BundledSQLiteDriver().open(
-            File(dir, "workspaces/$workspaceFolder/workspace.db").absolutePath,
-            SQLITE_OPEN_READ,
-        )
-        try {
-            return when (shape) {
-                is JsonArray -> query(connection, "SELECT key, value FROM meta ORDER BY key")
-
-                else -> itemRows(
-                    connection,
-                    shape.jsonObject.getValue("itemIds").jsonArray.map {
-                        it.jsonPrimitive.content.toInt()
-                    },
-                )
-            }
-        } finally {
-            connection.close()
-        }
-    }
-
-    private fun itemRows(connection: androidx.sqlite.SQLiteConnection, ids: List<Int>): JsonObject {
-        val list = ids.joinToString(",")
-        return buildJsonObject {
-            put("itemIds", JsonArray(ids.map { JsonPrimitive(it) }))
-            put(
-                "cardState",
-                query(
-                    connection,
-                    "SELECT item_id AS itemId, fsrs_json AS fsrsJson, due, state, reps, lapses, " +
-                        "updated_at AS updatedAt " +
-                        "FROM card_state WHERE item_id IN ($list) ORDER BY item_id",
-                ),
-            )
-            put(
-                "reviewLog",
-                query(
-                    connection,
-                    "SELECT id, item_id AS itemId, rating, reviewed_at AS reviewedAt, " +
-                        "previous_state_json AS previousStateJson, duration_ms AS durationMs, day " +
-                        "FROM review_log WHERE item_id IN ($list) ORDER BY id",
-                ),
-            )
-            put(
-                "reviewLogCount",
-                query(connection, "SELECT COUNT(*) AS n FROM review_log").first().jsonObject.getValue("n"),
-            )
-        }
-    }
-
-    private fun query(connection: androidx.sqlite.SQLiteConnection, sql: String): JsonArray =
-        connection.prepare(sql).use { statement ->
-            buildJsonArray {
-                while (statement.step()) {
-                    add(
-                        buildJsonObject {
-                            for (column in 0 until statement.getColumnCount()) {
-                                put(
-                                    statement.getColumnName(column),
-                                    when (statement.getColumnType(column)) {
-                                        SQLITE_DATA_NULL -> JsonNull
-                                        SQLITE_DATA_INTEGER -> JsonPrimitive(statement.getLong(column))
-                                        else -> JsonPrimitive(statement.getText(column))
-                                    },
-                                )
-                            }
-                        },
-                    )
-                }
-            }
-        }
+    fun rows(shape: JsonElement): JsonElement =
+        ReplayRows.read(File(dir, "workspaces/$workspaceFolder/workspace.db"), shape)
 
     private companion object {
         val IMPLEMENTED =
-            setOf("study:rate", "study:undo", "study:saveSettings", "study:today", "study:next", "today:summary")
+            setOf("study:rate", "study:undo", "study:saveSettings", "study:today", "study:next", "today:summary") +
+                setOf(
+                    "time:state", "time:start", "time:pause", "time:resume", "time:stop", "time:activity", "time:blur",
+                    "time:getSettings", "time:saveSettings", "time:stats", "time:sessions", "time:deleteSession",
+                )
     }
 }

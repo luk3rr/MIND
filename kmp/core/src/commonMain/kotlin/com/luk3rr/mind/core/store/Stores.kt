@@ -61,6 +61,7 @@ interface AppStore : AutoCloseable {
 /** Read access to one `workspace.db`. */
 interface WorkspaceStore :
     StudyReads,
+    TimeReads,
     AutoCloseable {
     suspend fun appliedMigrations(): List<String>
 
@@ -98,6 +99,15 @@ interface WorkspaceWriter {
 
     /** Sets a setting of the workspace (a row of `meta`), replacing the one it already has. */
     fun saveMeta(key: String, value: String)
+
+    /** Adds an interval of studied time and returns its id. */
+    fun insertSession(row: NewSession): Long
+
+    /** Sets when an interval ended and how many seconds it lasted. */
+    fun updateSession(id: Long, endedAt: String, seconds: Int)
+
+    /** Removes an interval of studied time. */
+    fun deleteSession(id: Long)
 }
 
 /** A workspace database that may be written; reading goes through the same locked connection. */

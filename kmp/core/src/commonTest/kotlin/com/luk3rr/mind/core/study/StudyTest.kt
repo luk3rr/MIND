@@ -12,8 +12,10 @@ import com.luk3rr.mind.core.fsrs.FsrsParameters
 import com.luk3rr.mind.core.fsrs.FsrsScheduler
 import com.luk3rr.mind.core.store.CardScheduleRow
 import com.luk3rr.mind.core.store.EmptyStudyReads
+import com.luk3rr.mind.core.store.EmptyTimeReads
 import com.luk3rr.mind.core.store.ItemRow
 import com.luk3rr.mind.core.store.StudyReads
+import com.luk3rr.mind.core.store.TimeReads
 import com.luk3rr.mind.core.store.WorkspaceStore
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -51,7 +53,8 @@ private class FakeStore(
     private val states: Map<Int, CardScheduleRow> = emptyMap(),
     private val settings: Map<String, String> = emptyMap(),
 ) : WorkspaceStore,
-    StudyReads by EmptyStudyReads {
+    StudyReads by EmptyStudyReads,
+    TimeReads by EmptyTimeReads {
     override suspend fun appliedMigrations() = emptyList<String>()
 
     override suspend fun items() = items

@@ -13,11 +13,13 @@ import com.luk3rr.mind.core.contract.WorkspaceList
 import com.luk3rr.mind.core.store.AppStore
 import com.luk3rr.mind.core.store.CardScheduleRow
 import com.luk3rr.mind.core.store.EmptyStudyReads
+import com.luk3rr.mind.core.store.EmptyTimeReads
 import com.luk3rr.mind.core.store.FOLDER_NOT_CLAIMED
 import com.luk3rr.mind.core.store.ItemRow
 import com.luk3rr.mind.core.store.KnownMigrations
 import com.luk3rr.mind.core.store.StoreFactory
 import com.luk3rr.mind.core.store.StudyReads
+import com.luk3rr.mind.core.store.TimeReads
 import com.luk3rr.mind.core.store.WRITER_ACTIVE
 import com.luk3rr.mind.core.store.WorkspaceRow
 import com.luk3rr.mind.core.store.WorkspaceStore
@@ -73,7 +75,8 @@ private class FakeWorkspace(
     private val states: Map<Int, CardScheduleRow> = emptyMap(),
     private val settings: Map<String, String> = emptyMap(),
 ) : WorkspaceStore,
-    StudyReads by EmptyStudyReads {
+    StudyReads by EmptyStudyReads,
+    TimeReads by EmptyTimeReads {
     var closed = false
 
     override suspend fun appliedMigrations() = applied
@@ -120,6 +123,12 @@ private class RecordingWriter : WorkspaceWriter {
     override fun deleteReview(id: Long) = Unit
 
     override fun saveMeta(key: String, value: String) = Unit
+
+    override fun insertSession(row: com.luk3rr.mind.core.store.NewSession) = 0L
+
+    override fun updateSession(id: Long, endedAt: String, seconds: Int) = Unit
+
+    override fun deleteSession(id: Long) = Unit
 }
 
 private class FakeFactory(

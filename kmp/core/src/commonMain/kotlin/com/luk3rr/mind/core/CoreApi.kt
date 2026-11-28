@@ -29,6 +29,7 @@ import com.luk3rr.mind.core.store.WriterLock
 import com.luk3rr.mind.core.study.Rating
 import com.luk3rr.mind.core.study.ReviewOutcome
 import com.luk3rr.mind.core.study.StudyService
+import com.luk3rr.mind.core.time.TimeEngines
 
 /** What the person gets after opening a workspace. */
 data class WorkspaceSession(val workspaceId: Int, val name: String, val readOnly: Boolean)
@@ -37,6 +38,12 @@ data class WorkspaceSession(val workspaceId: Int, val name: String, val readOnly
 interface CoreApi {
     /** The study channels: `study:*` and `today:summary`. */
     val study: StudyApi
+
+    /** The study timer: `time:state`, `start`, `pause`, `resume`, `stop`, `activity` and `blur`. */
+    val time: TimeApi
+
+    /** The reports of the timer: the intervals, the statistics and the settings. */
+    val timeReport: TimeReportApi
 
     /** Mirrors `workspace:list`. */
     suspend fun listWorkspaces(): Result<WorkspaceList>
@@ -78,6 +85,9 @@ class DefaultCoreApi(
     private val stores = OpenWorkspaces(factory, dataDir, known)
 
     override val study: StudyApi = StudyApiImpl(stores, nowMs, tzOffset)
+    private val timers = TimeEngines(stores, nowMs, tzOffset)
+    override val time: TimeApi = TimeApiImpl(timers)
+    override val timeReport: TimeReportApi = TimeReportApiImpl(stores, timers)
 
     override suspend fun listWorkspaces(): Result<WorkspaceList> = stores.withApp { store ->
         stores.appMigrationProblem(store.appliedMigrations())

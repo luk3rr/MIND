@@ -45,11 +45,6 @@ import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** 2026-03-10T15:00:00.000Z. */
-private const val NOW = 1_773_154_800_000L
-private const val MARKER = "mind-kmp-data v1\n"
-private val KNOWN = KnownMigrations(app = listOf("a0"), workspace = emptyList())
-
 /** A queue made of a few cards, one of them waiting for later today. */
 private class TwoCards(private val waiting: List<String> = emptyList()) : StudyReads by EmptyStudyReads {
     override suspend fun dueReview(cutoff: String, filter: CardFilter, limit: Int) =
@@ -73,34 +68,7 @@ private class TwoCards(private val waiting: List<String> = emptyList()) : StudyR
     override suspend fun libraryCounts(now: String) = LibraryCounts(2, 3, 1, 4)
 }
 
-private class Memory(val workspace: MemoryWorkspace) : StoreFactory {
-    override suspend fun openApp(dataDir: String): AppStore = object : AppStore {
-        override suspend fun workspaces() = listOf(WorkspaceRow(1, "One", "one", "2026-01-01T00:00:00.000Z"))
-
-        override suspend fun appliedMigrations() = listOf("a0")
-
-        override fun close() = Unit
-    }
-
-    override suspend fun openWorkspace(dataDir: String, folder: String): WorkspaceStore = workspace
-
-    override suspend fun openWritableWorkspace(dataDir: String, folder: String): WritableWorkspaceStore = workspace
-
-    override suspend fun folderMarkerText(dataDir: String): String = MARKER
-
-    override suspend fun writeFolderMarker(dataDir: String, text: String) = Unit
-
-    override suspend fun workspaceExists(dataDir: String, folder: String) = true
-
-    override suspend fun writerLockText(dataDir: String): String? = null
-
-    override fun processAlive(pid: Int) = false
-}
-
-private suspend fun open(workspace: MemoryWorkspace) =
-    DefaultCoreApi(Memory(workspace), "/data", KNOWN) { NOW }.also { assertIs<Result.Ok<*>>(it.openWorkspace(1)) }
-
-private fun <T> Result<T>.data(): T = assertIs<Result.Ok<T>>(this).data
+private suspend fun open(workspace: MemoryWorkspace) = openCore(workspace)
 
 private fun cards(reads: StudyReads = TwoCards()) =
     MemoryWorkspace(items = listOf(cardItem(1), cardItem(2)), reads = reads)
@@ -174,7 +142,7 @@ class StudyApiTest {
 
     @Test
     fun aWorkspaceThatIsNotOpenIsNotFound() = runTest {
-        val core = DefaultCoreApi(Memory(cards()), "/data", KNOWN) { NOW }
+        val core = DefaultCoreApi(Memory(cards()), "/data", KnownMigrations(emptyList(), emptyList())) { TEST_NOW }
         val results =
             listOf(
                 core.study.today(StudyTodayInput(1)),

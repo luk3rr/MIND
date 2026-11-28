@@ -1,0 +1,75 @@
+-- Filename: StudySession.sq
+-- Created on: November 30, 2026
+-- Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+
+CREATE TABLE study_session (
+  id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+  started_at TEXT NOT NULL,
+  ended_at TEXT NOT NULL,
+  seconds INTEGER NOT NULL DEFAULT 0,
+  source TEXT NOT NULL,
+  day TEXT NOT NULL,
+  material_id INTEGER,
+  topic_id INTEGER,
+  FOREIGN KEY (material_id) REFERENCES material(id) ON UPDATE NO ACTION ON DELETE SET NULL,
+  FOREIGN KEY (topic_id) REFERENCES topic(id) ON UPDATE NO ACTION ON DELETE SET NULL
+);
+
+CREATE INDEX ix_study_session_day ON study_session (day);
+CREATE INDEX ix_study_session_source ON study_session (source);
+
+insert:
+INSERT INTO study_session (started_at, ended_at, seconds, source, day, material_id, topic_id)
+VALUES (?, ?, ?, ?, ?, ?, ?);
+
+lastId:
+SELECT last_insert_rowid();
+
+update:
+UPDATE study_session SET ended_at = ?, seconds = ? WHERE id = ?;
+
+deleteById:
+DELETE FROM study_session WHERE id = ?;
+
+exists:
+SELECT COUNT(*) FROM study_session WHERE id = ?;
+
+-- Seconds of a study day by source; the interval that is still open (:excluded) is counted from the clock instead.
+daySeconds:
+SELECT source, COALESCE(SUM(seconds), 0) FROM study_session WHERE day = :day AND (:excluded IS NULL OR id != :excluded) GROUP BY source;
+
+latest:
+SELECT s.id, s.started_at, s.ended_at, s.seconds, s.source, s.day, t.name, m.title
+FROM study_session s
+LEFT JOIN topic t ON t.id = s.topic_id
+LEFT JOIN material m ON m.id = s.material_id
+ORDER BY s.id DESC
+LIMIT ?;
+
+perDay:
+SELECT day, source, SUM(seconds) FROM study_session WHERE day >= ? GROUP BY day, source ORDER BY day, source;
+
+byTopic:
+SELECT s.topic_id, t.name, SUM(s.seconds)
+FROM study_session s
+LEFT JOIN topic t ON t.id = s.topic_id
+WHERE s.day >= ?
+GROUP BY s.topic_id
+ORDER BY s.topic_id ASC;
+
+byMaterial:
+SELECT m.id, m.title, SUM(s.seconds)
+FROM study_session s
+JOIN material m ON m.id = s.material_id
+WHERE s.day >= ?
+GROUP BY m.id
+ORDER BY m.id ASC;
+
+topicExists:
+SELECT COUNT(*) FROM topic WHERE id = ?;
+
+materialExists:
+SELECT COUNT(*) FROM material WHERE id = ?;
+
+topicOfItem:
+SELECT topic_id FROM item WHERE id = ?;

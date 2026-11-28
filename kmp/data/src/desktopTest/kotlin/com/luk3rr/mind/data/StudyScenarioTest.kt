@@ -101,4 +101,29 @@ class StudyScenarioTest {
         val steps = scenarioFile("queue").getValue("limit").jsonArray
         replay("limit", "study", "study", steps).close()
     }
+
+    @Test
+    fun theManualTimerAndItsReportsAreTheSameAsTheTypeScriptCore() {
+        replay("manual", "study", "study", scenarioFile("time").getValue("manual").jsonArray).close()
+    }
+
+    @Test
+    fun theAutomaticCountingPausesByFocusAndIdlenessAndEndsWhenLeftPaused() {
+        replay("auto", "study", "study", scenarioFile("time").getValue("auto").jsonArray).close()
+    }
+
+    @Test
+    fun anIntervalThatCrossesTheTurnoverBelongsToTheDayItStartedOn() {
+        replay("rollover", "study", "study", scenarioFile("time").getValue("rollover").jsonArray).close()
+    }
+
+    @Test
+    fun theTimerRefusesWhatTheTypeScriptCoreRefuses() {
+        replay("refused", "study", "study", scenarioFile("time").getValue("refused").jsonArray).close()
+    }
+
+    @Test
+    fun theSettingsOfTheTimerAreCheckedAndSavedLikeTheTypeScriptCoreDoes() {
+        replay("time settings", "study", "study", scenarioFile("settings").getValue("time").jsonArray).close()
+    }
 }

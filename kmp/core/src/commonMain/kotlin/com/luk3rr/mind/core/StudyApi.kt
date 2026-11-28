@@ -73,6 +73,15 @@ interface TimeApi {
     /** `time:blur`: the app lost the focus (the window, or the app went to the background). */
     suspend fun blur(input: WorkspaceOnlyInput): Result<EmptyOutput>
 
+    /**
+     * Not a channel: the app calls it every few seconds while a workspace is open. The timer looks for idleness and
+     * saves the interval that is open now and then.
+     */
+    suspend fun tick(input: WorkspaceOnlyInput): Result<EmptyOutput>
+
+    /** Not a channel: closes the timer of a workspace before the app or the workspace goes away. */
+    suspend fun shutdown(input: WorkspaceOnlyInput): Result<EmptyOutput>
+
     /** `time:changed`: the state after every change, for the screens to follow. */
     val changes: Flow<TimeState>
 }

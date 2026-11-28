@@ -11,14 +11,20 @@ import com.luk3rr.mind.core.store.AppStore
 import com.luk3rr.mind.core.store.CardFilter
 import com.luk3rr.mind.core.store.CardScheduleRow
 import com.luk3rr.mind.core.store.DayReviews
+import com.luk3rr.mind.core.store.DayTotal
 import com.luk3rr.mind.core.store.FacetCounts
 import com.luk3rr.mind.core.store.ItemRow
 import com.luk3rr.mind.core.store.LibraryCounts
+import com.luk3rr.mind.core.store.MaterialTotal
 import com.luk3rr.mind.core.store.NamedCount
+import com.luk3rr.mind.core.store.NewSession
 import com.luk3rr.mind.core.store.QueueCounts
 import com.luk3rr.mind.core.store.QueueRow
 import com.luk3rr.mind.core.store.ReviewLogRow
+import com.luk3rr.mind.core.store.SessionRow
 import com.luk3rr.mind.core.store.StudyReads
+import com.luk3rr.mind.core.store.TimeReads
+import com.luk3rr.mind.core.store.TopicTotal
 import com.luk3rr.mind.core.store.WorkspaceRow
 import com.luk3rr.mind.core.store.WorkspaceStore
 import com.luk3rr.mind.core.store.WorkspaceWriter
@@ -176,13 +182,78 @@ internal class SqlStudyReads(private val database: WorkspaceDatabase, private va
     }
 }
 
+/** The reads of the study timer and its reports over a workspace database. */
+internal class SqlTimeReads(private val database: WorkspaceDatabase, private val lock: Mutex) : TimeReads {
+    override suspend fun daySeconds(day: String, excludingId: Long?): Map<String, Int> = lock.withLock {
+        database.studySessionQueries.daySeconds(day, excludingId) { source, total -> source to total.toInt() }
+            .executeAsList().toMap()
+    }
+
+    override suspend fun topicExists(id: Int): Boolean =
+        lock.withLock { database.studySessionQueries.topicExists(id.toLong()).executeAsOne() > 0 }
+
+    override suspend fun topicOfItem(itemId: Int): Int? = lock.withLock {
+        database.studySessionQueries.topicOfItem(itemId.toLong()).executeAsOneOrNull()?.topic_id?.toInt()
+    }
+
+    override suspend fun materialExists(id: Int): Boolean =
+        lock.withLock { database.studySessionQueries.materialExists(id.toLong()).executeAsOne() > 0 }
+
+    override suspend fun sessionExists(id: Int): Boolean =
+        lock.withLock { database.studySessionQueries.exists(id.toLong()).executeAsOne() > 0 }
+
+    override suspend fun sessions(limit: Int): List<SessionRow> = lock.withLock {
+        database.studySessionQueries.latest(limit.toLong()) {
+                id,
+                started,
+                ended,
+                seconds,
+                source,
+                day,
+                topic,
+                material,
+            ->
+            SessionRow(id.toInt(), started, ended, seconds.toInt(), source, day, topic, material)
+        }.executeAsList()
+    }
+
+    override suspend fun secondsPerDay(firstDay: String): List<DayTotal> = lock.withLock {
+        database.studySessionQueries.perDay(firstDay) { day, source, total ->
+            DayTotal(day, source, (total ?: 0).toInt())
+        }
+            .executeAsList()
+    }
+
+    override suspend fun secondsByTopic(firstDay: String): List<TopicTotal> = lock.withLock {
+        database.studySessionQueries.byTopic(firstDay) { id, name, total ->
+            TopicTotal(id?.toInt(), name, (total ?: 0).toInt())
+        }
+            .executeAsList()
+    }
+
+    override suspend fun secondsByMaterial(firstDay: String): List<MaterialTotal> = lock.withLock {
+        database.studySessionQueries.byMaterial(firstDay) { id, title, total ->
+            MaterialTotal(
+                id.toInt(),
+                title,
+                (
+                    total
+                        ?: 0
+                    ).toInt(),
+            )
+        }
+            .executeAsList()
+    }
+}
+
 /**
  * `workspace.db` over a SQLDelight driver. One connection is shared by every call, so each call takes the
  * [lock]: statements of two coroutines never interleave on it.
  */
 class SqlWorkspaceStore(private val driver: SqlDriver, private val lock: Mutex = Mutex()) :
     WorkspaceStore,
-    StudyReads by SqlStudyReads(WorkspaceDatabase(driver), lock) {
+    StudyReads by SqlStudyReads(WorkspaceDatabase(driver), lock),
+    TimeReads by SqlTimeReads(WorkspaceDatabase(driver), lock) {
     internal val database = WorkspaceDatabase(driver)
 
     override suspend fun appliedMigrations(): List<String> = lock.withLock { driver.appliedMigrationIds() }
@@ -269,6 +340,27 @@ private class SqlWorkspaceWriter(private val database: WorkspaceDatabase) : Work
 
     override fun saveMeta(key: String, value: String) {
         database.metaQueries.upsert(key, value)
+    }
+
+    override fun insertSession(row: NewSession): Long {
+        database.studySessionQueries.insert(
+            row.startedAt,
+            row.endedAt,
+            row.seconds.toLong(),
+            row.source,
+            row.day,
+            row.materialId?.toLong(),
+            row.topicId?.toLong(),
+        )
+        return database.studySessionQueries.lastId().executeAsOne()
+    }
+
+    override fun updateSession(id: Long, endedAt: String, seconds: Int) {
+        database.studySessionQueries.update(endedAt, seconds.toLong(), id)
+    }
+
+    override fun deleteSession(id: Long) {
+        database.studySessionQueries.deleteById(id)
     }
 
     override fun addReview(entry: ReviewLogRow) {

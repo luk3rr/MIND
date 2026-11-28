@@ -7,10 +7,16 @@
 package com.luk3rr.mind.core.study
 
 import com.luk3rr.mind.core.store.CardScheduleRow
+import com.luk3rr.mind.core.store.DayTotal
 import com.luk3rr.mind.core.store.EmptyStudyReads
 import com.luk3rr.mind.core.store.ItemRow
+import com.luk3rr.mind.core.store.MaterialTotal
+import com.luk3rr.mind.core.store.NewSession
 import com.luk3rr.mind.core.store.ReviewLogRow
+import com.luk3rr.mind.core.store.SessionRow
 import com.luk3rr.mind.core.store.StudyReads
+import com.luk3rr.mind.core.store.TimeReads
+import com.luk3rr.mind.core.store.TopicTotal
 import com.luk3rr.mind.core.store.WorkspaceWriter
 import com.luk3rr.mind.core.store.WritableWorkspaceStore
 
@@ -21,7 +27,22 @@ internal class MemoryWorkspace(
     var settings: Map<String, String> = emptyMap(),
     reads: StudyReads = EmptyStudyReads,
 ) : WritableWorkspaceStore,
-    StudyReads by reads {
+    StudyReads by reads,
+    TimeReads {
+    /** An interval of studied time kept in memory. */
+    data class Interval(
+        val id: Long,
+        val row: NewSession,
+        val endedAt: String = row.endedAt,
+        val seconds: Int = row.seconds,
+    )
+
+    var intervals: List<Interval> = emptyList()
+    var topics: Map<Int, String> = emptyMap()
+    var materials: Map<Int, String> = emptyMap()
+    var itemTopics: Map<Int, Int> = emptyMap()
+    private var nextSession = 1L
+
     private val rows = items.toMutableList()
     var states: Map<Int, CardScheduleRow> = states.associateBy { it.itemId }
     var reviews: List<ReviewLogRow> = emptyList()
@@ -38,7 +59,51 @@ internal class MemoryWorkspace(
 
     override suspend fun meta(): Map<String, String> = settings
 
+    override suspend fun daySeconds(day: String, excludingId: Long?): Map<String, Int> =
+        intervals.filter { it.row.day == day && it.id != excludingId }
+            .groupBy { it.row.source }.mapValues { (_, list) -> list.sumOf { it.seconds } }
+
+    override suspend fun topicExists(id: Int) = id in topics
+
+    override suspend fun topicOfItem(itemId: Int): Int? = itemTopics[itemId]
+
+    override suspend fun materialExists(id: Int) = id in materials
+
+    override suspend fun sessionExists(id: Int) = intervals.any { it.id == id.toLong() }
+
+    override suspend fun sessions(limit: Int): List<SessionRow> = intervals.sortedByDescending {
+        it.id
+    }.take(limit).map {
+        SessionRow(
+            it.id.toInt(),
+            it.row.startedAt,
+            it.endedAt,
+            it.seconds,
+            it.row.source,
+            it.row.day,
+            it.row.topicId?.let(topics::get),
+            it.row.materialId?.let(materials::get),
+        )
+    }
+
+    override suspend fun secondsPerDay(firstDay: String): List<DayTotal> =
+        intervals.filter { it.row.day >= firstDay }.groupBy { it.row.day to it.row.source }
+            .map { (key, list) -> DayTotal(key.first, key.second, list.sumOf { it.seconds }) }
+            .sortedWith(compareBy({ it.day }, { it.source }))
+
+    override suspend fun secondsByTopic(firstDay: String): List<TopicTotal> =
+        intervals.filter { it.row.day >= firstDay }.groupBy { it.row.topicId }
+            .map { (id, list) -> TopicTotal(id, id?.let(topics::get), list.sumOf { it.seconds }) }
+            .sortedBy { it.topicId ?: Int.MIN_VALUE }
+
+    override suspend fun secondsByMaterial(firstDay: String): List<MaterialTotal> =
+        intervals.filter { it.row.day >= firstDay && it.row.materialId in materials }.groupBy { it.row.materialId }
+            .map { (id, list) -> MaterialTotal(checkNotNull(id), materials.getValue(id), list.sumOf { it.seconds }) }
+            .sortedBy { it.materialId }
+
     override suspend fun <T> write(block: WorkspaceWriter.() -> T): T {
+        val savedIntervals = intervals
+        val savedNextSession = nextSession
         val savedStates = states
         val savedReviews = reviews
         val savedSettings = settings
@@ -47,6 +112,8 @@ internal class MemoryWorkspace(
         return try {
             Writer().block()
         } catch (@Suppress("TooGenericExceptionCaught") error: Exception) {
+            intervals = savedIntervals
+            nextSession = savedNextSession
             states = savedStates
             reviews = savedReviews
             settings = savedSettings
@@ -84,6 +151,20 @@ internal class MemoryWorkspace(
 
         override fun saveMeta(key: String, value: String) {
             settings = settings + (key to value)
+        }
+
+        override fun insertSession(row: NewSession): Long {
+            val id = nextSession++
+            intervals = intervals + Interval(id, row)
+            return id
+        }
+
+        override fun updateSession(id: Long, endedAt: String, seconds: Int) {
+            intervals = intervals.map { if (it.id == id) it.copy(endedAt = endedAt, seconds = seconds) else it }
+        }
+
+        override fun deleteSession(id: Long) {
+            intervals = intervals.filterNot { it.id == id }
         }
     }
 }
