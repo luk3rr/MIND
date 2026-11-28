@@ -76,6 +76,12 @@ internal class OpenWorkspaces(
         return problem
     }
 
+    /** Runs a use case that only reads; the workspace must be open. */
+    suspend fun <T> reading(workspaceId: Int, block: suspend (WorkspaceStore) -> Result<T>): Result<T> {
+        val store = open[workspaceId]?.store ?: return fail(ErrorCode.WORKSPACE_NOT_FOUND, NOT_OPEN)
+        return block(store)
+    }
+
     /**
      * Runs a use case that writes. A session that is read-only (the folder has no marker) refuses with
      * `VALIDATION_ERROR` and nothing is opened for writing; a failure while writing becomes `OPEN_FAILED`.

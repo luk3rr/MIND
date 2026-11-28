@@ -89,4 +89,16 @@ class StudyScenarioTest {
         val steps = scenarioFile("settings").getValue("study").jsonArray
         replay("settings", "study", "study", steps).close()
     }
+
+    @Test
+    fun theQueueAndTheCountsAreTheSameAtEveryTimeAndInEveryTimeZone() {
+        val steps = scenarioFile("queue").getValue("clock").jsonArray
+        replay("queue", "study", "study", steps).close()
+    }
+
+    @Test
+    fun theDailyLimitOfNewCardsHoldsTheRestBack() {
+        val steps = scenarioFile("queue").getValue("limit").jsonArray
+        replay("limit", "study", "study", steps).close()
+    }
 }

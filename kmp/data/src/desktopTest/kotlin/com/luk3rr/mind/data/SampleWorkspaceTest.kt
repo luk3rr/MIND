@@ -179,7 +179,16 @@ class SchemaTest {
         val declared = inMemory()
         WorkspaceDatabase.Schema.create(declared)
         val real = writable(File(dir, "workspaces/sample/workspace.db"))
-        for (table in listOf("material", "chunk", "topic", "generation_run", "item", "card_state")) {
+        for (table in listOf(
+            "material",
+            "chunk",
+            "topic",
+            "generation_run",
+            "item",
+            "card_state",
+            "review_log",
+            "attempt",
+        )) {
             assertEquals(columns(real, table), columns(declared, table), "table $table")
         }
         val declaredApp = inMemory()

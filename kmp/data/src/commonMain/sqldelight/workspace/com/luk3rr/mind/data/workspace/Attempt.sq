@@ -1,0 +1,24 @@
+-- Filename: Attempt.sq
+-- Created on: November 30, 2026
+-- Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+
+CREATE TABLE attempt (
+  id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+  item_id INTEGER NOT NULL,
+  answer TEXT NOT NULL,
+  correct INTEGER NOT NULL,
+  seconds REAL,
+  answered_at TEXT NOT NULL,
+  day TEXT NOT NULL,
+  confidence INTEGER,
+  release_at TEXT,
+  seen_at TEXT,
+  FOREIGN KEY (item_id) REFERENCES item(id) ON UPDATE NO ACTION ON DELETE CASCADE
+);
+
+CREATE INDEX ix_attempt_item_answered ON attempt (item_id, answered_at);
+CREATE INDEX ix_attempt_day ON attempt (day);
+CREATE INDEX ix_attempt_pending ON attempt (seen_at, release_at);
+
+pendingFeedback:
+SELECT COUNT(*) FROM attempt WHERE seen_at IS NULL AND release_at IS NOT NULL AND release_at <= ?;

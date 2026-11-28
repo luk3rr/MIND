@@ -8,9 +8,17 @@ package com.luk3rr.mind.data
 
 import app.cash.sqldelight.db.SqlDriver
 import com.luk3rr.mind.core.store.AppStore
+import com.luk3rr.mind.core.store.CardFilter
 import com.luk3rr.mind.core.store.CardScheduleRow
+import com.luk3rr.mind.core.store.DayReviews
+import com.luk3rr.mind.core.store.FacetCounts
 import com.luk3rr.mind.core.store.ItemRow
+import com.luk3rr.mind.core.store.LibraryCounts
+import com.luk3rr.mind.core.store.NamedCount
+import com.luk3rr.mind.core.store.QueueCounts
+import com.luk3rr.mind.core.store.QueueRow
 import com.luk3rr.mind.core.store.ReviewLogRow
+import com.luk3rr.mind.core.store.StudyReads
 import com.luk3rr.mind.core.store.WorkspaceRow
 import com.luk3rr.mind.core.store.WorkspaceStore
 import com.luk3rr.mind.core.store.WorkspaceWriter
@@ -70,11 +78,111 @@ private fun itemRow(
     hasPdf = hasPdf != 0L,
 )
 
+/** The reads of the study queue, the counts and the summary over a workspace database. */
+internal class SqlStudyReads(private val database: WorkspaceDatabase, private val lock: Mutex) : StudyReads {
+    private fun queueRow(itemId: Long, topicId: Long?, materialId: Long?) =
+        QueueRow(itemId.toInt(), topicId?.toInt(), materialId?.toInt())
+
+    override suspend fun dueLearning(cutoff: String, filter: CardFilter, limit: Int): List<QueueRow> = lock.withLock {
+        database.queueQueries.dueLearning(
+            filter.topicId?.toLong(),
+            filter.subtype,
+            filter.materialId?.toLong(),
+            cutoff,
+            limit.toLong(),
+            ::queueRow,
+        ).executeAsList()
+    }
+
+    override suspend fun dueReview(cutoff: String, filter: CardFilter, limit: Int): List<QueueRow> = lock.withLock {
+        database.queueQueries.dueReview(
+            filter.topicId?.toLong(),
+            filter.subtype,
+            filter.materialId?.toLong(),
+            cutoff,
+            limit.toLong(),
+            ::queueRow,
+        ).executeAsList()
+    }
+
+    override suspend fun unseen(filter: CardFilter, limit: Int): List<QueueRow> = lock.withLock {
+        database.queueQueries.unseen(
+            filter.topicId?.toLong(),
+            filter.subtype,
+            filter.materialId?.toLong(),
+            limit.toLong(),
+            ::queueRow,
+        ).executeAsList()
+    }
+
+    override suspend fun queueCounts(learningCutoff: String, reviewCutoff: String, filter: CardFilter): QueueCounts =
+        lock.withLock {
+            val queries = database.queueQueries
+            val topic = filter.topicId?.toLong()
+            val material = filter.materialId?.toLong()
+            QueueCounts(
+                learning = queries.countLearning(
+                    topic,
+                    filter.subtype,
+                    material,
+                    learningCutoff,
+                ).executeAsOne().toInt(),
+                review = queries.countReview(topic, filter.subtype, material, reviewCutoff).executeAsOne().toInt(),
+                unseen = queries.countUnseen(topic, filter.subtype, material).executeAsOne().toInt(),
+            )
+        }
+
+    override suspend fun waitingDue(after: String, until: String, filter: CardFilter): List<String> = lock.withLock {
+        database.queueQueries.waitingDue(
+            filter.topicId?.toLong(),
+            filter.subtype,
+            filter.materialId?.toLong(),
+            after,
+            until,
+        ).executeAsList()
+    }
+
+    override suspend fun dayReviews(day: String): DayReviews = lock.withLock {
+        DayReviews(
+            reviewed = database.queueQueries.reviewedOn(day).executeAsOne().toInt(),
+            newStudied = database.queueQueries.newStudiedOn(day).executeAsOne().toInt(),
+        )
+    }
+
+    override suspend fun facets(): FacetCounts = lock.withLock {
+        val queries = database.queueQueries
+        FacetCounts(
+            topics = queries.facetTopics { id, name, total ->
+                NamedCount(id.toInt(), name, total.toInt())
+            }.executeAsList(),
+            materials = queries.facetMaterials { id, title, total ->
+                NamedCount(id.toInt(), title, total.toInt())
+            }.executeAsList(),
+            subtypes = queries.facetSubtypes { subtype, total ->
+                NamedCount(null, subtype, total.toInt())
+            }.executeAsList(),
+            cards = queries.countApproved("card").executeAsOne().toInt(),
+            questions = queries.countApproved("question").executeAsOne().toInt(),
+        )
+    }
+
+    override suspend fun libraryCounts(now: String): LibraryCounts = lock.withLock {
+        LibraryCounts(
+            materials = database.queueQueries.countMaterials().executeAsOne().toInt(),
+            cards = database.queueQueries.countApproved("card").executeAsOne().toInt(),
+            questions = database.queueQueries.countApproved("question").executeAsOne().toInt(),
+            pendingFeedback = database.attemptQueries.pendingFeedback(now).executeAsOne().toInt(),
+        )
+    }
+}
+
 /**
  * `workspace.db` over a SQLDelight driver. One connection is shared by every call, so each call takes the
  * [lock]: statements of two coroutines never interleave on it.
  */
-class SqlWorkspaceStore(private val driver: SqlDriver, private val lock: Mutex = Mutex()) : WorkspaceStore {
+class SqlWorkspaceStore(private val driver: SqlDriver, private val lock: Mutex = Mutex()) :
+    WorkspaceStore,
+    StudyReads by SqlStudyReads(WorkspaceDatabase(driver), lock) {
     internal val database = WorkspaceDatabase(driver)
 
     override suspend fun appliedMigrations(): List<String> = lock.withLock { driver.appliedMigrationIds() }

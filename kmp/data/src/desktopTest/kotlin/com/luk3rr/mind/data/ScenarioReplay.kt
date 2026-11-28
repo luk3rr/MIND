@@ -13,10 +13,15 @@ import com.luk3rr.mind.core.DefaultCoreApi
 import com.luk3rr.mind.core.contract.Contract
 import com.luk3rr.mind.core.contract.EmptyOutput
 import com.luk3rr.mind.core.contract.Result
+import com.luk3rr.mind.core.contract.StudyNextInput
+import com.luk3rr.mind.core.contract.StudyNextOutput
 import com.luk3rr.mind.core.contract.StudyRateInput
 import com.luk3rr.mind.core.contract.StudySaveSettingsInput
 import com.luk3rr.mind.core.contract.StudySettingsInfo
+import com.luk3rr.mind.core.contract.StudyTodayInput
 import com.luk3rr.mind.core.contract.StudyUndoOutput
+import com.luk3rr.mind.core.contract.TodayStudy
+import com.luk3rr.mind.core.contract.TodaySummary
 import com.luk3rr.mind.core.contract.WorkspaceOnlyInput
 import com.luk3rr.mind.core.store.FOLDER_MARKER_FILE
 import com.luk3rr.mind.core.store.KnownMigrations
@@ -43,7 +48,11 @@ private val KNOWN_MIGRATIONS =
         workspace = GeneratedMigrations.workspace.map { it.id },
     )
 
-private val outputJson = Json { explicitNulls = true }
+private val outputJson =
+    Json {
+        explicitNulls = true
+        encodeDefaults = true
+    }
 
 /** What a call answered, in the shape the scenario files record it. */
 data class Answer(val ok: Boolean, val output: JsonElement?, val code: String?, val message: String?)
@@ -73,6 +82,15 @@ class ScenarioReplay(val dir: File, private val workspaceFolder: String) {
         tz = step.getValue("tzOffset").jsonPrimitive.content.toInt()
         val input = step.getValue("input").jsonObject
         return when (val channel = step.getValue("channel").jsonPrimitive.content) {
+            "study:today" -> call(StudyTodayInput.serializer(), TodayStudy.serializer(), input) { core.study.today(it) }
+
+            "study:next" -> call(StudyNextInput.serializer(), StudyNextOutput.serializer(), input) {
+                core.study.next(it)
+            }
+
+            "today:summary" ->
+                call(WorkspaceOnlyInput.serializer(), TodaySummary.serializer(), input) { core.study.summary(it) }
+
             "study:rate" -> call(StudyRateInput.serializer(), EmptyOutput.serializer(), input) { core.study.rate(it) }
 
             "study:undo" -> call(WorkspaceOnlyInput.serializer(), StudyUndoOutput.serializer(), input) {
@@ -176,6 +194,7 @@ class ScenarioReplay(val dir: File, private val workspaceFolder: String) {
         }
 
     private companion object {
-        val IMPLEMENTED = setOf("study:rate", "study:undo", "study:saveSettings")
+        val IMPLEMENTED =
+            setOf("study:rate", "study:undo", "study:saveSettings", "study:today", "study:next", "today:summary")
     }
 }

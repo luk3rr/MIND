@@ -7,8 +7,10 @@
 package com.luk3rr.mind.core.study
 
 import com.luk3rr.mind.core.store.CardScheduleRow
+import com.luk3rr.mind.core.store.EmptyStudyReads
 import com.luk3rr.mind.core.store.ItemRow
 import com.luk3rr.mind.core.store.ReviewLogRow
+import com.luk3rr.mind.core.store.StudyReads
 import com.luk3rr.mind.core.store.WorkspaceWriter
 import com.luk3rr.mind.core.store.WritableWorkspaceStore
 
@@ -17,7 +19,9 @@ internal class MemoryWorkspace(
     items: List<ItemRow> = emptyList(),
     states: List<CardScheduleRow> = emptyList(),
     var settings: Map<String, String> = emptyMap(),
-) : WritableWorkspaceStore {
+    reads: StudyReads = EmptyStudyReads,
+) : WritableWorkspaceStore,
+    StudyReads by reads {
     private val rows = items.toMutableList()
     var states: Map<Int, CardScheduleRow> = states.associateBy { it.itemId }
     var reviews: List<ReviewLogRow> = emptyList()

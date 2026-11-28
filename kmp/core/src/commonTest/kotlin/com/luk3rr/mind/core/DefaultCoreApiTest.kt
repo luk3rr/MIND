@@ -12,10 +12,12 @@ import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.WorkspaceList
 import com.luk3rr.mind.core.store.AppStore
 import com.luk3rr.mind.core.store.CardScheduleRow
+import com.luk3rr.mind.core.store.EmptyStudyReads
 import com.luk3rr.mind.core.store.FOLDER_NOT_CLAIMED
 import com.luk3rr.mind.core.store.ItemRow
 import com.luk3rr.mind.core.store.KnownMigrations
 import com.luk3rr.mind.core.store.StoreFactory
+import com.luk3rr.mind.core.store.StudyReads
 import com.luk3rr.mind.core.store.WRITER_ACTIVE
 import com.luk3rr.mind.core.store.WorkspaceRow
 import com.luk3rr.mind.core.store.WorkspaceStore
@@ -70,7 +72,8 @@ private class FakeWorkspace(
     private val rows: List<ItemRow> = emptyList(),
     private val states: Map<Int, CardScheduleRow> = emptyMap(),
     private val settings: Map<String, String> = emptyMap(),
-) : WorkspaceStore {
+) : WorkspaceStore,
+    StudyReads by EmptyStudyReads {
     var closed = false
 
     override suspend fun appliedMigrations() = applied

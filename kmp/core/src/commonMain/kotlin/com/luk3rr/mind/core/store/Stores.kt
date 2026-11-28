@@ -59,7 +59,9 @@ interface AppStore : AutoCloseable {
 }
 
 /** Read access to one `workspace.db`. */
-interface WorkspaceStore : AutoCloseable {
+interface WorkspaceStore :
+    StudyReads,
+    AutoCloseable {
     suspend fun appliedMigrations(): List<String>
 
     /** Every item in the order and with the joins of the TypeScript `catalog()`. */
