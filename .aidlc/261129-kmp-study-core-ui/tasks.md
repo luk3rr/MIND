@@ -193,7 +193,7 @@ Testes do Unit verdes; Spotless e detekt sem violações e cabeçalho em todo ar
 - **Desvios:** (1) o app antigo de diagnóstico continua acessível por `-Pmind.tab`; (2) `MindCore.deviceTzOffset` expõe o fuso do aparelho; (3) o `StudyTab` antigo ainda usa a pasta do Electron em modo somente leitura, só para diagnóstico.
 - **Limite conhecido:** os atalhos de teclado foram comprovados só por teste (o `xdotool` não os alcança no Xvfb sem gerenciador de janelas).
 
-### UNIT-8 Telas de Tempo e Estatísticas   Status: implemented, awaiting visual approval
+### UNIT-8 Telas de Tempo e Estatísticas   Status: verified, aprovação visual do autor (2026-11-30)
 
 - [x] T-8.1 Modelo e tela de Tempo (cronômetro, pausar, retomar, encerrar, tópico, meta, origem, sessões, últimos 7 dias) — FR-12, US-3 — teste: `compose.ui.test`
 - [x] T-8.2 Diálogos de ajustes de tempo e de apagar sessão — FR-9, FR-12 — teste: validação e confirmação
@@ -201,7 +201,7 @@ Testes do Unit verdes; Spotless e detekt sem violações e cabeçalho em todo ar
 - [x] T-8.4 Adaptador de foco do Android (ciclo de vida do app; decidir entre `ON_STOP` e `ON_PAUSE`) — decisão: um só adaptador comum, `LocalWindowInfo.isWindowFocused`, que no Android também cai ao ir para segundo plano ou abrir outra janela; sem teste automatizado de segundo plano no emulador (fica para a verificação manual no tablet) — FR-10 — teste: no emulador, ir para segundo plano pausa e interagir retoma
 - [x] T-8.5 Modelo e tela de Estatísticas (sequências, retenção, atividade, calibração, progresso por material com sugestão) — FR-12, US-4, US-6 — teste: `compose.ui.test` com o banco de exemplo
 - [x] T-8.6 Estados vazio, carregando e erro das duas telas — FR-12 — teste: cada estado
-- [ ] T-8.7 Evidência visual: desktop e emulador, tablet e desktop, temas claro e escuro; aprovação do autor — NFR-8 — teste: capturas e aprovação registrada
+- [x] T-8.7 Evidência visual: desktop e emulador, tablet e desktop, temas claro e escuro; aprovação do autor — NFR-8 — teste: capturas e aprovação registrada
 
 ### UNIT-9 CI e fechamento   Status: not started
 
