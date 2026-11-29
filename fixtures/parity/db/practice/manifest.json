@@ -1,14 +1,15 @@
 {
+  "certoErrado": 87,
   "counts": {
-    "attempts": 87,
+    "attempts": 88,
     "pretestAttempts": 2,
-    "questions": 18,
+    "questions": 19,
     "topics": 4
   },
   "draftQuestion": 85,
   "files": {
     "app.db": "34736fd9307e9ab871e91c5e3103b193280381e31c9bf116e5b4c8e43383a5cc",
-    "workspaces/study/workspace.db": "8f2aeb53fe2ae4042bc6a0c832b16a61889f04317da24158c2ef8470d7f44b52"
+    "workspaces/study/workspace.db": "603c7f97e271f7f28485b5deda6018fce609c03ae3fb6a835903e5f3f7e812a6"
   },
   "materials": [
     {

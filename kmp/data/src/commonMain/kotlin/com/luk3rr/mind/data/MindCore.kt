@@ -23,7 +23,7 @@ object MindCore {
      * It writes only in a folder the person marked as the app's own copy.
      */
     fun open(dataDir: String, nowMs: () -> Long, tzOffset: (Long) -> Int = ::systemTzOffset): CoreApi =
-        DefaultCoreApi(BundledStoreFactory(), dataDir, known, tzOffset, nowMs)
+        DefaultCoreApi(BundledStoreFactory(), dataDir, known, tzOffset, nowMs = nowMs)
 
     /** Minutes the time zone of the device is behind UTC at an instant, like `Date.getTimezoneOffset`. */
     fun deviceTzOffset(epochMs: Long): Int = systemTzOffset(epochMs)

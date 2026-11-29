@@ -189,7 +189,7 @@
             "cards": 33,
             "id": 1,
             "name": "Biology",
-            "questions": 6
+            "questions": 7
           },
           {
             "cards": 0,
@@ -324,7 +324,7 @@
             "cards": 33,
             "id": 1,
             "name": "Biology",
-            "questions": 6
+            "questions": 7
           },
           {
             "cards": 0,
@@ -374,7 +374,7 @@
             "cards": 33,
             "id": 1,
             "name": "Biology",
-            "questions": 6
+            "questions": 7
           },
           {
             "cards": 0,
@@ -494,7 +494,7 @@
       "ok": true,
       "output": {
         "created": true,
-        "itemId": 87
+        "itemId": 88
       },
       "rows": {
         "cards": [
@@ -502,7 +502,7 @@
             "approvedAt": "2026-03-10T15:03:00.000Z",
             "chunkId": null,
             "createdAt": "2026-03-10T15:03:00.000Z",
-            "id": 87,
+            "id": 88,
             "kind": "card",
             "origin": "error_note",
             "originItemId": 73,
@@ -543,7 +543,7 @@
       "ok": true,
       "output": {
         "created": false,
-        "itemId": 87
+        "itemId": 88
       },
       "rows": {
         "cards": [
@@ -551,7 +551,7 @@
             "approvedAt": "2026-03-10T15:03:00.000Z",
             "chunkId": null,
             "createdAt": "2026-03-10T15:03:00.000Z",
-            "id": 87,
+            "id": 88,
             "kind": "card",
             "origin": "error_note",
             "originItemId": 73,
@@ -592,7 +592,7 @@
       "ok": true,
       "output": {
         "created": true,
-        "itemId": 88
+        "itemId": 89
       },
       "rows": {
         "cards": [
@@ -600,7 +600,7 @@
             "approvedAt": "2026-03-10T15:03:00.000Z",
             "chunkId": null,
             "createdAt": "2026-03-10T15:03:00.000Z",
-            "id": 87,
+            "id": 88,
             "kind": "card",
             "origin": "error_note",
             "originItemId": 73,
@@ -617,11 +617,11 @@
             "approvedAt": "2026-03-10T15:05:00.000Z",
             "chunkId": null,
             "createdAt": "2026-03-10T15:05:00.000Z",
-            "id": 88,
+            "id": 89,
             "kind": "card",
             "origin": "error_note",
             "originItemId": 76,
-            "payloadJson": "{\"front\":\"Invented question 4?\\n\\nA) Option A of 4\\nB) Option B of 4\\nC) Option C of 4\\nD) Option D of 4\",\"back\":\"Resposta: A) Option A of 4\\n\\nBecause of reason 4.\"}",
+            "payloadJson": "{\"front\":\"Invented question 4?\\n\\nA) Option A of 4\\nB) Option B of 4\\nC) Option C of 4\\nD) Option D of 4\",\"back\":\"Resposta: A) Option A of 4\\n\\nBecause of reason 4.\",\"images\":{\"front\":[{\"hash\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{\"hash\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"alt\":\"A picture.\"}],\"back\":[{\"hash\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}]}}",
             "quote": "Invented.",
             "runId": 6,
             "sourcePage": 5,
@@ -668,7 +668,7 @@
       "ok": true,
       "output": {
         "created": true,
-        "itemId": 89
+        "itemId": 90
       },
       "rows": {
         "cards": [
@@ -676,7 +676,7 @@
             "approvedAt": "2026-03-10T15:03:00.000Z",
             "chunkId": null,
             "createdAt": "2026-03-10T15:03:00.000Z",
-            "id": 87,
+            "id": 88,
             "kind": "card",
             "origin": "error_note",
             "originItemId": 73,
@@ -693,11 +693,11 @@
             "approvedAt": "2026-03-10T15:05:00.000Z",
             "chunkId": null,
             "createdAt": "2026-03-10T15:05:00.000Z",
-            "id": 88,
+            "id": 89,
             "kind": "card",
             "origin": "error_note",
             "originItemId": 76,
-            "payloadJson": "{\"front\":\"Invented question 4?\\n\\nA) Option A of 4\\nB) Option B of 4\\nC) Option C of 4\\nD) Option D of 4\",\"back\":\"Resposta: A) Option A of 4\\n\\nBecause of reason 4.\"}",
+            "payloadJson": "{\"front\":\"Invented question 4?\\n\\nA) Option A of 4\\nB) Option B of 4\\nC) Option C of 4\\nD) Option D of 4\",\"back\":\"Resposta: A) Option A of 4\\n\\nBecause of reason 4.\",\"images\":{\"front\":[{\"hash\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{\"hash\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"alt\":\"A picture.\"}],\"back\":[{\"hash\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}]}}",
             "quote": "Invented.",
             "runId": 6,
             "sourcePage": 5,
@@ -710,7 +710,7 @@
             "approvedAt": "2026-03-10T15:06:00.000Z",
             "chunkId": 2,
             "createdAt": "2026-03-10T15:06:00.000Z",
-            "id": 89,
+            "id": 90,
             "kind": "card",
             "origin": "error_note",
             "originItemId": 38,
@@ -751,6 +751,116 @@
       "tzOffset": 0
     },
     {
+      "at": "2026-03-10T15:06:00.000Z",
+      "channel": "errors:makeCard",
+      "input": {
+        "questionId": 87,
+        "workspaceId": 1
+      },
+      "note": "a true or false question of the exams",
+      "ok": true,
+      "output": {
+        "created": true,
+        "itemId": 91
+      },
+      "rows": {
+        "cards": [
+          {
+            "approvedAt": "2026-03-10T15:03:00.000Z",
+            "chunkId": null,
+            "createdAt": "2026-03-10T15:03:00.000Z",
+            "id": 88,
+            "kind": "card",
+            "origin": "error_note",
+            "originItemId": 73,
+            "payloadJson": "{\"front\":\"Invented question 1?\\n\\nA) Option A of 1\\nB) Option B of 1\\nC) Option C of 1\\nD) Option D of 1\",\"back\":\"Resposta: B) Option B of 1\\n\\nBecause of reason 1.\"}",
+            "quote": "Invented.",
+            "runId": 5,
+            "sourcePage": 2,
+            "sourceTitle": "Physics notes",
+            "status": "approved",
+            "subtype": "qa",
+            "topicId": 2
+          },
+          {
+            "approvedAt": "2026-03-10T15:05:00.000Z",
+            "chunkId": null,
+            "createdAt": "2026-03-10T15:05:00.000Z",
+            "id": 89,
+            "kind": "card",
+            "origin": "error_note",
+            "originItemId": 76,
+            "payloadJson": "{\"front\":\"Invented question 4?\\n\\nA) Option A of 4\\nB) Option B of 4\\nC) Option C of 4\\nD) Option D of 4\",\"back\":\"Resposta: A) Option A of 4\\n\\nBecause of reason 4.\",\"images\":{\"front\":[{\"hash\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{\"hash\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"alt\":\"A picture.\"}],\"back\":[{\"hash\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}]}}",
+            "quote": "Invented.",
+            "runId": 6,
+            "sourcePage": 5,
+            "sourceTitle": "Biology notes",
+            "status": "approved",
+            "subtype": "qa",
+            "topicId": 2
+          },
+          {
+            "approvedAt": "2026-03-10T15:06:00.000Z",
+            "chunkId": 2,
+            "createdAt": "2026-03-10T15:06:00.000Z",
+            "id": 90,
+            "kind": "card",
+            "origin": "error_note",
+            "originItemId": 38,
+            "payloadJson": "{\"front\":\"Question 2?\\n\\nA) One\\nB) Two\",\"back\":\"Resposta: B) Two\\n\\nBecause.\"}",
+            "quote": "Invented.",
+            "runId": 5,
+            "sourcePage": 1,
+            "sourceTitle": "Physics notes",
+            "status": "approved",
+            "subtype": "qa",
+            "topicId": 2
+          },
+          {
+            "approvedAt": "2026-03-10T15:06:00.000Z",
+            "chunkId": null,
+            "createdAt": "2026-03-10T15:06:00.000Z",
+            "id": 91,
+            "kind": "card",
+            "origin": "error_note",
+            "originItemId": 87,
+            "payloadJson": "{\"front\":\"Invented question 15?\",\"back\":\"Verdadeiro. Because of reason 15.\"}",
+            "quote": "Invented.",
+            "runId": 5,
+            "sourcePage": 1,
+            "sourceTitle": "Physics notes",
+            "status": "approved",
+            "subtype": "true_false",
+            "topicId": 1
+          }
+        ],
+        "kind": "notebook",
+        "runs": [
+          {
+            "finishedAt": "2026-03-10T15:03:00.000Z",
+            "id": 5,
+            "kind": "notebook",
+            "materialId": 2,
+            "model": "-",
+            "requested": 0,
+            "status": "done",
+            "subtype": "error_note"
+          },
+          {
+            "finishedAt": "2026-03-10T15:05:00.000Z",
+            "id": 6,
+            "kind": "notebook",
+            "materialId": 1,
+            "model": "-",
+            "requested": 0,
+            "status": "done",
+            "subtype": "error_note"
+          }
+        ]
+      },
+      "tzOffset": 0
+    },
+    {
       "at": "2026-03-10T15:07:00.000Z",
       "channel": "errors:list",
       "input": {
@@ -761,16 +871,28 @@
       "output": {
         "counts": {
           "failedCards": 14,
-          "fromQuestions": 3,
-          "total": 17
+          "fromQuestions": 4,
+          "total": 18
         },
         "entries": [
           {
             "failures": 0,
             "fromQuestion": true,
+            "front": "Invented question 15?",
+            "imageCount": 0,
+            "itemId": 91,
+            "lastErrorAt": "2026-03-10T15:06:00.000Z",
+            "pdfSource": null,
+            "sourcePage": 1,
+            "sourceTitle": "Physics notes",
+            "topic": "Biology"
+          },
+          {
+            "failures": 0,
+            "fromQuestion": true,
             "front": "Question 2?\n\nA) One\nB) Two",
             "imageCount": 0,
-            "itemId": 89,
+            "itemId": 90,
             "lastErrorAt": "2026-03-10T15:06:00.000Z",
             "pdfSource": null,
             "sourcePage": 1,
@@ -781,8 +903,8 @@
             "failures": 0,
             "fromQuestion": true,
             "front": "Invented question 4?\n\nA) Option A of 4\nB) Option B of 4\nC) Option C of 4\nD) Option D of 4",
-            "imageCount": 0,
-            "itemId": 88,
+            "imageCount": 3,
+            "itemId": 89,
             "lastErrorAt": "2026-03-10T15:05:00.000Z",
             "pdfSource": null,
             "sourcePage": 5,
@@ -794,7 +916,7 @@
             "fromQuestion": true,
             "front": "Invented question 1?\n\nA) Option A of 1\nB) Option B of 1\nC) Option C of 1\nD) Option D of 1",
             "imageCount": 0,
-            "itemId": 87,
+            "itemId": 88,
             "lastErrorAt": "2026-03-10T15:03:00.000Z",
             "pdfSource": null,
             "sourcePage": 2,
@@ -972,10 +1094,10 @@
         ],
         "topics": [
           {
-            "cards": 33,
+            "cards": 34,
             "id": 1,
             "name": "Biology",
-            "questions": 6
+            "questions": 7
           },
           {
             "cards": 0,
@@ -1003,7 +1125,7 @@
             "approvedAt": "2026-03-10T15:03:00.000Z",
             "chunkId": null,
             "createdAt": "2026-03-10T15:03:00.000Z",
-            "id": 87,
+            "id": 88,
             "kind": "card",
             "origin": "error_note",
             "originItemId": 73,
@@ -1020,11 +1142,11 @@
             "approvedAt": "2026-03-10T15:05:00.000Z",
             "chunkId": null,
             "createdAt": "2026-03-10T15:05:00.000Z",
-            "id": 88,
+            "id": 89,
             "kind": "card",
             "origin": "error_note",
             "originItemId": 76,
-            "payloadJson": "{\"front\":\"Invented question 4?\\n\\nA) Option A of 4\\nB) Option B of 4\\nC) Option C of 4\\nD) Option D of 4\",\"back\":\"Resposta: A) Option A of 4\\n\\nBecause of reason 4.\"}",
+            "payloadJson": "{\"front\":\"Invented question 4?\\n\\nA) Option A of 4\\nB) Option B of 4\\nC) Option C of 4\\nD) Option D of 4\",\"back\":\"Resposta: A) Option A of 4\\n\\nBecause of reason 4.\",\"images\":{\"front\":[{\"hash\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{\"hash\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"alt\":\"A picture.\"}],\"back\":[{\"hash\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}]}}",
             "quote": "Invented.",
             "runId": 6,
             "sourcePage": 5,
@@ -1037,7 +1159,7 @@
             "approvedAt": "2026-03-10T15:06:00.000Z",
             "chunkId": 2,
             "createdAt": "2026-03-10T15:06:00.000Z",
-            "id": 89,
+            "id": 90,
             "kind": "card",
             "origin": "error_note",
             "originItemId": 38,
@@ -1049,6 +1171,23 @@
             "status": "approved",
             "subtype": "qa",
             "topicId": 2
+          },
+          {
+            "approvedAt": "2026-03-10T15:06:00.000Z",
+            "chunkId": null,
+            "createdAt": "2026-03-10T15:06:00.000Z",
+            "id": 91,
+            "kind": "card",
+            "origin": "error_note",
+            "originItemId": 87,
+            "payloadJson": "{\"front\":\"Invented question 15?\",\"back\":\"Verdadeiro. Because of reason 15.\"}",
+            "quote": "Invented.",
+            "runId": 5,
+            "sourcePage": 1,
+            "sourceTitle": "Physics notes",
+            "status": "approved",
+            "subtype": "true_false",
+            "topicId": 1
           }
         ],
         "kind": "notebook",
@@ -1089,8 +1228,8 @@
       "output": {
         "counts": {
           "failedCards": 14,
-          "fromQuestions": 3,
-          "total": 17
+          "fromQuestions": 4,
+          "total": 18
         },
         "entries": [
           {
@@ -1098,7 +1237,7 @@
             "fromQuestion": true,
             "front": "Question 2?\n\nA) One\nB) Two",
             "imageCount": 0,
-            "itemId": 89,
+            "itemId": 90,
             "lastErrorAt": "2026-03-10T15:06:00.000Z",
             "pdfSource": null,
             "sourcePage": 1,
@@ -1109,8 +1248,8 @@
             "failures": 0,
             "fromQuestion": true,
             "front": "Invented question 4?\n\nA) Option A of 4\nB) Option B of 4\nC) Option C of 4\nD) Option D of 4",
-            "imageCount": 0,
-            "itemId": 88,
+            "imageCount": 3,
+            "itemId": 89,
             "lastErrorAt": "2026-03-10T15:05:00.000Z",
             "pdfSource": null,
             "sourcePage": 5,
@@ -1122,7 +1261,7 @@
             "fromQuestion": true,
             "front": "Invented question 1?\n\nA) Option A of 1\nB) Option B of 1\nC) Option C of 1\nD) Option D of 1",
             "imageCount": 0,
-            "itemId": 87,
+            "itemId": 88,
             "lastErrorAt": "2026-03-10T15:03:00.000Z",
             "pdfSource": null,
             "sourcePage": 2,
@@ -1216,10 +1355,10 @@
         ],
         "topics": [
           {
-            "cards": 33,
+            "cards": 34,
             "id": 1,
             "name": "Biology",
-            "questions": 6
+            "questions": 7
           },
           {
             "cards": 0,
@@ -1247,7 +1386,7 @@
             "approvedAt": "2026-03-10T15:03:00.000Z",
             "chunkId": null,
             "createdAt": "2026-03-10T15:03:00.000Z",
-            "id": 87,
+            "id": 88,
             "kind": "card",
             "origin": "error_note",
             "originItemId": 73,
@@ -1264,11 +1403,11 @@
             "approvedAt": "2026-03-10T15:05:00.000Z",
             "chunkId": null,
             "createdAt": "2026-03-10T15:05:00.000Z",
-            "id": 88,
+            "id": 89,
             "kind": "card",
             "origin": "error_note",
             "originItemId": 76,
-            "payloadJson": "{\"front\":\"Invented question 4?\\n\\nA) Option A of 4\\nB) Option B of 4\\nC) Option C of 4\\nD) Option D of 4\",\"back\":\"Resposta: A) Option A of 4\\n\\nBecause of reason 4.\"}",
+            "payloadJson": "{\"front\":\"Invented question 4?\\n\\nA) Option A of 4\\nB) Option B of 4\\nC) Option C of 4\\nD) Option D of 4\",\"back\":\"Resposta: A) Option A of 4\\n\\nBecause of reason 4.\",\"images\":{\"front\":[{\"hash\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{\"hash\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"alt\":\"A picture.\"}],\"back\":[{\"hash\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}]}}",
             "quote": "Invented.",
             "runId": 6,
             "sourcePage": 5,
@@ -1281,7 +1420,7 @@
             "approvedAt": "2026-03-10T15:06:00.000Z",
             "chunkId": 2,
             "createdAt": "2026-03-10T15:06:00.000Z",
-            "id": 89,
+            "id": 90,
             "kind": "card",
             "origin": "error_note",
             "originItemId": 38,
@@ -1293,6 +1432,23 @@
             "status": "approved",
             "subtype": "qa",
             "topicId": 2
+          },
+          {
+            "approvedAt": "2026-03-10T15:06:00.000Z",
+            "chunkId": null,
+            "createdAt": "2026-03-10T15:06:00.000Z",
+            "id": 91,
+            "kind": "card",
+            "origin": "error_note",
+            "originItemId": 87,
+            "payloadJson": "{\"front\":\"Invented question 15?\",\"back\":\"Verdadeiro. Because of reason 15.\"}",
+            "quote": "Invented.",
+            "runId": 5,
+            "sourcePage": 1,
+            "sourceTitle": "Physics notes",
+            "status": "approved",
+            "subtype": "true_false",
+            "topicId": 1
           }
         ],
         "kind": "notebook",

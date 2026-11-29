@@ -45,7 +45,8 @@ export function stabilize<T>(steps: T): T {
   const text = JSON.stringify(steps);
   const seen = new Map<string, string>();
   const swapped = text.replace(UUID, (found) => {
-    if (found.startsWith("00000000-0000-4000-8000-")) return found;
+    // The round the seed made is part of the frozen database and keeps its identifier.
+    if (found.startsWith("00000000-0000-4000-8000-") || found.startsWith("11111111-")) return found;
     if (!seen.has(found)) seen.set(found, stableId(seen.size + 1));
     return seen.get(found) as string;
   });
@@ -59,27 +60,51 @@ export interface PracticeSeeded {
   topics: { id: number; name: string }[];
   materials: { id: number; title: string }[];
   questions: number[];
+  /** An approved true or false question of the Brazilian exams (`certo_errado`), answered wrongly once. */
+  certoErrado: number;
   draftQuestion: number;
   firstCard: number;
 }
 
+const HASH = (letter: string): string => letter.repeat(64);
+
 function questionPayload(number: number, subtype: string): unknown {
   const options =
-    subtype === "true_false"
+    subtype === "certo_errado"
       ? [
-          { key: "A", text: "True", why: "It holds." },
-          { key: "B", text: "False", why: "It does not." },
+          { key: "C", text: "Certo", why: "It holds." },
+          { key: "E", text: "Errado", why: "It does not." },
         ]
-      : OPTIONS.map((key, index) => ({
-          key,
-          text: `Option ${key} of ${number}`,
-          why: index === number % 4 ? "This one is right." : `Not ${key}.`,
-        }));
+      : subtype === "true_false"
+        ? [
+            { key: "A", text: "True", why: "It holds." },
+            { key: "B", text: "False", why: "It does not." },
+          ]
+        : OPTIONS.map((key, index) => ({
+            key,
+            text: `Option ${key} of ${number}`,
+            why: index === number % 4 ? "This one is right." : `Not ${key}.`,
+          }));
   return {
     statement: `Invented question ${number}?`,
     options,
-    answer: subtype === "true_false" ? "A" : (OPTIONS[number % 4] as string),
+    answer:
+      subtype === "certo_errado"
+        ? "C"
+        : subtype === "true_false"
+          ? "A"
+          : (OPTIONS[number % 4] as string),
     explanation: `Because of reason ${number}.`,
+    // Question 4 carries pictures: the statement's, one option's and the comment's.
+    ...(number === 4
+      ? {
+          images: {
+            statement: [{ hash: HASH("a") }],
+            "option.A": [{ hash: HASH("b"), alt: "A picture." }],
+            explanation: [{ hash: HASH("c") }],
+          },
+        }
+      : {}),
   };
 }
 
@@ -158,6 +183,7 @@ async function seedPractice(dataDir: string): Promise<PracticeSeeded> {
     }
     const draftQuestion = add(13, "multiple_choice", "draft");
     add(14, "multiple_choice", "discarded");
+    const certoErrado = add(15, "certo_errado", "approved");
 
     const answer = (
       itemId: number,
@@ -217,6 +243,7 @@ async function seedPractice(dataDir: string): Promise<PracticeSeeded> {
       release: new Date(Date.parse(STUDY_NOW) + 600 * MINUTE).toISOString(),
       seen: null,
     });
+    answer(certoErrado, "E", 3 * 24 * 60 - 30, { confidence: 2 });
     // Two pre-test answers in a round the student made earlier, on questions of the first material.
     const asked = [questions[8], questions[10]] as number[];
     asked.forEach((itemId, index) => {
@@ -238,6 +265,7 @@ async function seedPractice(dataDir: string): Promise<PracticeSeeded> {
       topics: topics.map((t) => ({ id: t.id, name: t.name })),
       materials: materials.map((m) => ({ id: m.id, title: m.title })),
       questions,
+      certoErrado,
       draftQuestion,
       firstCard: 1,
     };
@@ -765,6 +793,12 @@ async function notebookScenario(source: string, seeded: PracticeSeeded): Promise
       "a missed question of the other material",
       6,
     );
+    await call(
+      "errors:makeCard",
+      { ...w, questionId: seeded.certoErrado },
+      "a true or false question of the exams",
+      6,
+    );
     await call("errors:list", w, "the notebook with the new cards", 7);
     await call("errors:list", { ...w, topicId: 2 }, "the second topic", 8);
     return steps;
@@ -1033,6 +1067,7 @@ export async function buildPractice(outDir: string, studyDir: string): Promise<P
         topics: seeded.topics,
         materials: seeded.materials,
         questions: seeded.questions,
+        certoErrado: seeded.certoErrado,
         draftQuestion: seeded.draftQuestion,
         migrations: {
           app: appMigrations.map((migration) => migration.id),

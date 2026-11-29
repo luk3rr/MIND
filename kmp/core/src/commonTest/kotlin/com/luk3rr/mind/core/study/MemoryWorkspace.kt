@@ -14,19 +14,29 @@ import com.luk3rr.mind.core.store.DayAttempts
 import com.luk3rr.mind.core.store.DayTotal
 import com.luk3rr.mind.core.store.EmptyStatsReads
 import com.luk3rr.mind.core.store.EmptyStudyReads
+import com.luk3rr.mind.core.store.ErrorCardRow
 import com.luk3rr.mind.core.store.FacetCounts
+import com.luk3rr.mind.core.store.FailureTally
 import com.luk3rr.mind.core.store.ItemDetail
 import com.luk3rr.mind.core.store.ItemRow
 import com.luk3rr.mind.core.store.MaterialTotal
 import com.luk3rr.mind.core.store.NewAttempt
+import com.luk3rr.mind.core.store.NewErrorCard
+import com.luk3rr.mind.core.store.NewPretestAttempt
 import com.luk3rr.mind.core.store.NewSession
+import com.luk3rr.mind.core.store.NotebookReads
 import com.luk3rr.mind.core.store.PracticeReads
+import com.luk3rr.mind.core.store.PretestHistoryRow
+import com.luk3rr.mind.core.store.PretestReads
+import com.luk3rr.mind.core.store.PretestRow
 import com.luk3rr.mind.core.store.QueueRow
 import com.luk3rr.mind.core.store.ReviewLogRow
 import com.luk3rr.mind.core.store.SessionRow
 import com.luk3rr.mind.core.store.StatsReads
 import com.luk3rr.mind.core.store.StudyReads
 import com.luk3rr.mind.core.store.TimeReads
+import com.luk3rr.mind.core.store.TopicReads
+import com.luk3rr.mind.core.store.TopicRow
 import com.luk3rr.mind.core.store.TopicTotal
 import com.luk3rr.mind.core.store.WorkspaceWriter
 import com.luk3rr.mind.core.store.WritableWorkspaceStore
@@ -42,6 +52,9 @@ internal class MemoryWorkspace(
     StudyReads by reads,
     StatsReads by stats,
     PracticeReads,
+    PretestReads,
+    NotebookReads,
+    TopicReads,
     TimeReads {
     /** An interval of studied time kept in memory. */
     data class Interval(
@@ -66,6 +79,17 @@ internal class MemoryWorkspace(
     var practiceItems: List<PracticeItem> = emptyList()
     var attempts: List<StoredAttempt> = emptyList()
     private var nextAttempt = 1
+
+    /** Pre-test answers kept in memory. */
+    var pretest: List<PretestRow> = emptyList()
+    var pretestMaterials: Map<Int, Int> = emptyMap()
+    var roundOf: Map<Int, String> = emptyMap()
+
+    /** Cards of the error notebook, with the run each belongs to. */
+    var errorCards: List<ErrorCardRow> = emptyList()
+    var cardOrigins: Map<Int, Int> = emptyMap()
+    var notebookRuns: Map<Int?, Int> = emptyMap()
+    private var nextItem = 500
 
     private val rows = items.toMutableList()
     var states: Map<Int, CardScheduleRow> = states.associateBy { it.itemId }
@@ -135,6 +159,11 @@ internal class MemoryWorkspace(
         val savedId = nextId
         val savedAttempts = attempts
         val savedNextAttempt = nextAttempt
+        val savedPretest = pretest
+        val savedCards = errorCards
+        val savedOrigins = cardOrigins
+        val savedRuns = notebookRuns
+        val savedNextItem = nextItem
         return try {
             Writer().block()
         } catch (@Suppress("TooGenericExceptionCaught") error: Exception) {
@@ -147,6 +176,11 @@ internal class MemoryWorkspace(
             nextId = savedId
             attempts = savedAttempts
             nextAttempt = savedNextAttempt
+            pretest = savedPretest
+            errorCards = savedCards
+            cardOrigins = savedOrigins
+            notebookRuns = savedRuns
+            nextItem = savedNextItem
             throw error
         }
     }
@@ -213,6 +247,41 @@ internal class MemoryWorkspace(
 
         override fun markSeenNow(ids: List<Int>, at: String) = change(ids) { it.copy(seenAt = at) }
 
+        override fun insertPretestAttempt(row: NewPretestAttempt) {
+            pretest = pretest + PretestRow(
+                pretest.size + 1,
+                row.itemId,
+                row.answer,
+                row.correct,
+                row.confidence,
+                row.answeredAt,
+            )
+            roundOf = roundOf + ((pretest.size) to row.roundId)
+        }
+
+        override fun insertNotebookRun(materialId: Int?, at: String): Int {
+            val id = nextItem++
+            notebookRuns = notebookRuns + (materialId to id)
+            return id
+        }
+
+        override fun insertErrorCard(card: NewErrorCard): Int {
+            val id = nextItem++
+            errorCards = errorCards + ErrorCardRow(
+                id,
+                card.payloadJson,
+                null,
+                card.sourceTitle,
+                card.sourcePage,
+                card.quote,
+                "error_note",
+                card.createdAt,
+                null,
+            )
+            cardOrigins = cardOrigins + (card.originItemId to id)
+            return id
+        }
+
         override fun releaseAbandoned(at: String): Int {
             val waiting = attempts.count { it.row.releaseAt == null }
             attempts = attempts.map { if (it.row.releaseAt == null) it.copy(row = it.row.copy(releaseAt = at)) else it }
@@ -253,6 +322,42 @@ internal class MemoryWorkspace(
     override suspend fun attempts(ids: List<Int>): List<AttemptRow> = attempts.filter { it.id in ids }.map {
         AttemptRow(it.id, it.row.itemId, it.row.answer, it.row.correct, it.row.confidence, it.row.answeredAt)
     }
+
+    /** Failures of "Errei" per card, from the review log kept in memory. */
+    override suspend fun failures(): Map<Int, FailureTally> = reviews.filter { it.rating == 1 }.groupBy { it.itemId }
+        .mapValues { (_, list) -> FailureTally(list.size, list.maxOf { it.reviewedAt }) }
+
+    override suspend fun errorCards(topicId: Int?): List<ErrorCardRow> = errorCards + failedCards
+
+    /** Cards that were rated "Errei" but are not made from a question. */
+    var failedCards: List<ErrorCardRow> = emptyList()
+
+    override suspend fun cardFor(questionId: Int): Int? = cardOrigins[questionId]
+
+    override suspend fun missedCount(questionId: Int): Int =
+        attempts.count { it.row.itemId == questionId && !it.row.correct }
+
+    override suspend fun notebookRun(materialId: Int?): Int? = notebookRuns[materialId]
+
+    override suspend fun topicList(): List<TopicRow> = topics.map { (id, name) ->
+        val own = practiceItems.filter { it.topicId == id && it.detail.status == "approved" }
+        TopicRow(id, name, own.count { it.detail.kind == "card" }, own.count { it.detail.kind == "question" })
+    }.sortedBy { it.name.lowercase() }
+
+    override suspend fun eligibleQuestions(materialId: Int): List<Int> = practiceItems
+        .filter {
+            it.detail.kind == "question" && it.detail.status == "approved" && it.materialId == materialId &&
+                attempts.none { attempt -> attempt.row.itemId == it.detail.id }
+        }
+        .map { it.detail.id }
+
+    override suspend fun askedQuestions(): Set<Int> = pretest.map { it.itemId }.toSet()
+
+    override suspend fun pretestRound(roundId: String): List<PretestRow> = pretest.filter { roundOf[it.id] == roundId }
+
+    override suspend fun pretestHistory(materialId: Int): List<PretestHistoryRow> = pretest.filter {
+        pretestMaterials[it.itemId] == materialId
+    }.map { PretestHistoryRow(roundOf.getValue(it.id), it.correct, it.answeredAt) }
 
     private fun pending(now: String) =
         attempts.filter { it.row.seenAt == null && it.row.releaseAt != null && it.row.releaseAt <= now }

@@ -12,6 +12,7 @@ import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.WorkspaceList
 import com.luk3rr.mind.core.store.AppStore
 import com.luk3rr.mind.core.store.CardScheduleRow
+import com.luk3rr.mind.core.store.EmptyNotebookReads
 import com.luk3rr.mind.core.store.EmptyPracticeReads
 import com.luk3rr.mind.core.store.EmptyStatsReads
 import com.luk3rr.mind.core.store.EmptyStudyReads
@@ -19,11 +20,14 @@ import com.luk3rr.mind.core.store.EmptyTimeReads
 import com.luk3rr.mind.core.store.FOLDER_NOT_CLAIMED
 import com.luk3rr.mind.core.store.ItemRow
 import com.luk3rr.mind.core.store.KnownMigrations
+import com.luk3rr.mind.core.store.NotebookReads
 import com.luk3rr.mind.core.store.PracticeReads
+import com.luk3rr.mind.core.store.PretestReads
 import com.luk3rr.mind.core.store.StatsReads
 import com.luk3rr.mind.core.store.StoreFactory
 import com.luk3rr.mind.core.store.StudyReads
 import com.luk3rr.mind.core.store.TimeReads
+import com.luk3rr.mind.core.store.TopicReads
 import com.luk3rr.mind.core.store.WRITER_ACTIVE
 import com.luk3rr.mind.core.store.WorkspaceRow
 import com.luk3rr.mind.core.store.WorkspaceStore
@@ -81,6 +85,9 @@ private class FakeWorkspace(
 ) : WorkspaceStore,
     StudyReads by EmptyStudyReads,
     PracticeReads by EmptyPracticeReads,
+    PretestReads by EmptyNotebookReads,
+    NotebookReads by EmptyNotebookReads,
+    TopicReads by EmptyNotebookReads,
     TimeReads by EmptyTimeReads,
     StatsReads by EmptyStatsReads {
     var closed = false
@@ -123,6 +130,12 @@ private class RecordingWriter : WorkspaceWriter {
     override fun markSeenNow(ids: List<Int>, at: String) = Unit
 
     override fun releaseAbandoned(at: String): Int = 0
+
+    override fun insertPretestAttempt(row: com.luk3rr.mind.core.store.NewPretestAttempt) = Unit
+
+    override fun insertNotebookRun(materialId: Int?, at: String): Int = 0
+
+    override fun insertErrorCard(card: com.luk3rr.mind.core.store.NewErrorCard): Int = 0
 
     override fun saveCardState(row: CardScheduleRow, updatedAt: String) {
         states += row

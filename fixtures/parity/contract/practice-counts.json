@@ -91,8 +91,8 @@
         "payload": {
           "answeredToday": 6,
           "correctToday": 3,
-          "retry": 6,
-          "toPractice": 11
+          "retry": 7,
+          "toPractice": 12
         }
       }
     ],
@@ -102,8 +102,8 @@
         "payload": {
           "answeredToday": 6,
           "correctToday": 3,
-          "retry": 6,
-          "toPractice": 11,
+          "retry": 7,
+          "toPractice": 12,
           "unseen": 5
         }
       },
@@ -132,8 +132,8 @@
         "payload": {
           "answeredToday": 0,
           "correctToday": 0,
-          "retry": 8,
-          "toPractice": 8,
+          "retry": 9,
+          "toPractice": 9,
           "unseen": 0
         }
       }

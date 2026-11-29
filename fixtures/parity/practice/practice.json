@@ -21,8 +21,20 @@
         }
       },
       "rows": {
-        "attemptCount": 87,
+        "attemptCount": 88,
         "attempts": [
+          {
+            "answer": "E",
+            "answeredAt": "2026-03-07T15:30:00.000Z",
+            "confidence": 2,
+            "correct": 0,
+            "day": "2026-03-07",
+            "id": 88,
+            "itemId": 87,
+            "releaseAt": "2026-03-07T15:30:00.000Z",
+            "seconds": 7,
+            "seenAt": "2026-03-07T15:30:00.000Z"
+          },
           {
             "answer": "B",
             "answeredAt": "2026-03-10T14:40:00.000Z",
@@ -82,18 +94,6 @@
             "releaseAt": "2026-03-08T14:50:00.000Z",
             "seconds": 10,
             "seenAt": "2026-03-08T14:50:00.000Z"
-          },
-          {
-            "answer": "D",
-            "answeredAt": "2026-03-09T15:00:00.000Z",
-            "confidence": null,
-            "correct": 1,
-            "day": "2026-03-09",
-            "id": 82,
-            "itemId": 75,
-            "releaseAt": "2026-03-09T15:00:00.000Z",
-            "seconds": 9,
-            "seenAt": "2026-03-09T15:00:00.000Z"
           }
         ],
         "kind": "practice",
@@ -114,11 +114,11 @@
       "note": "immediate: a wrong answer",
       "ok": true,
       "output": {
-        "attemptId": 88,
+        "attemptId": 89,
         "feedback": {
           "answer": "A",
           "answeredAt": "2026-03-10T15:01:00.000Z",
-          "attemptId": 88,
+          "attemptId": 89,
           "confidence": null,
           "correct": true,
           "correctKey": "A",
@@ -155,7 +155,7 @@
         "releaseAt": "2026-03-10T15:01:00.000Z"
       },
       "rows": {
-        "attemptCount": 88,
+        "attemptCount": 89,
         "attempts": [
           {
             "answer": "A",
@@ -163,11 +163,23 @@
             "confidence": null,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 88,
+            "id": 89,
             "itemId": 80,
             "releaseAt": "2026-03-10T15:01:00.000Z",
             "seconds": 12.5,
             "seenAt": "2026-03-10T15:01:00.000Z"
+          },
+          {
+            "answer": "E",
+            "answeredAt": "2026-03-07T15:30:00.000Z",
+            "confidence": 2,
+            "correct": 0,
+            "day": "2026-03-07",
+            "id": 88,
+            "itemId": 87,
+            "releaseAt": "2026-03-07T15:30:00.000Z",
+            "seconds": 7,
+            "seenAt": "2026-03-07T15:30:00.000Z"
           },
           {
             "answer": "B",
@@ -216,18 +228,6 @@
             "releaseAt": "2026-03-09T14:50:00.000Z",
             "seconds": 10,
             "seenAt": "2026-03-09T14:50:00.000Z"
-          },
-          {
-            "answer": "B",
-            "answeredAt": "2026-03-08T14:50:00.000Z",
-            "confidence": 3,
-            "correct": 0,
-            "day": "2026-03-08",
-            "id": 83,
-            "itemId": 76,
-            "releaseAt": "2026-03-08T14:50:00.000Z",
-            "seconds": 10,
-            "seenAt": "2026-03-08T14:50:00.000Z"
           }
         ],
         "kind": "practice",
@@ -247,11 +247,11 @@
       "note": "immediate: another answer",
       "ok": true,
       "output": {
-        "attemptId": 89,
+        "attemptId": 90,
         "feedback": {
           "answer": "B",
           "answeredAt": "2026-03-10T15:02:00.000Z",
-          "attemptId": 89,
+          "attemptId": 90,
           "confidence": null,
           "correct": true,
           "correctKey": "B",
@@ -288,7 +288,7 @@
         "releaseAt": "2026-03-10T15:02:00.000Z"
       },
       "rows": {
-        "attemptCount": 89,
+        "attemptCount": 90,
         "attempts": [
           {
             "answer": "B",
@@ -296,7 +296,7 @@
             "confidence": null,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 89,
+            "id": 90,
             "itemId": 81,
             "releaseAt": "2026-03-10T15:02:00.000Z",
             "seconds": null,
@@ -308,11 +308,23 @@
             "confidence": null,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 88,
+            "id": 89,
             "itemId": 80,
             "releaseAt": "2026-03-10T15:01:00.000Z",
             "seconds": 12.5,
             "seenAt": "2026-03-10T15:01:00.000Z"
+          },
+          {
+            "answer": "E",
+            "answeredAt": "2026-03-07T15:30:00.000Z",
+            "confidence": 2,
+            "correct": 0,
+            "day": "2026-03-07",
+            "id": 88,
+            "itemId": 87,
+            "releaseAt": "2026-03-07T15:30:00.000Z",
+            "seconds": 7,
+            "seenAt": "2026-03-07T15:30:00.000Z"
           },
           {
             "answer": "B",
@@ -349,18 +361,6 @@
             "releaseAt": null,
             "seconds": 4,
             "seenAt": null
-          },
-          {
-            "answer": "B",
-            "answeredAt": "2026-03-09T14:50:00.000Z",
-            "confidence": 3,
-            "correct": 0,
-            "day": "2026-03-09",
-            "id": 84,
-            "itemId": 76,
-            "releaseAt": "2026-03-09T14:50:00.000Z",
-            "seconds": 10,
-            "seenAt": "2026-03-09T14:50:00.000Z"
           }
         ],
         "kind": "practice",
@@ -384,7 +384,7 @@
       "note": "an option that does not exist",
       "ok": false,
       "rows": {
-        "attemptCount": 89,
+        "attemptCount": 90,
         "attempts": [
           {
             "answer": "B",
@@ -392,7 +392,7 @@
             "confidence": null,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 89,
+            "id": 90,
             "itemId": 81,
             "releaseAt": "2026-03-10T15:02:00.000Z",
             "seconds": null,
@@ -404,11 +404,23 @@
             "confidence": null,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 88,
+            "id": 89,
             "itemId": 80,
             "releaseAt": "2026-03-10T15:01:00.000Z",
             "seconds": 12.5,
             "seenAt": "2026-03-10T15:01:00.000Z"
+          },
+          {
+            "answer": "E",
+            "answeredAt": "2026-03-07T15:30:00.000Z",
+            "confidence": 2,
+            "correct": 0,
+            "day": "2026-03-07",
+            "id": 88,
+            "itemId": 87,
+            "releaseAt": "2026-03-07T15:30:00.000Z",
+            "seconds": 7,
+            "seenAt": "2026-03-07T15:30:00.000Z"
           },
           {
             "answer": "B",
@@ -445,18 +457,6 @@
             "releaseAt": null,
             "seconds": 4,
             "seenAt": null
-          },
-          {
-            "answer": "B",
-            "answeredAt": "2026-03-09T14:50:00.000Z",
-            "confidence": 3,
-            "correct": 0,
-            "day": "2026-03-09",
-            "id": 84,
-            "itemId": 76,
-            "releaseAt": "2026-03-09T14:50:00.000Z",
-            "seconds": 10,
-            "seenAt": "2026-03-09T14:50:00.000Z"
           }
         ],
         "kind": "practice",
@@ -480,7 +480,7 @@
       "note": "a question that is not approved",
       "ok": false,
       "rows": {
-        "attemptCount": 89,
+        "attemptCount": 90,
         "attempts": [
           {
             "answer": "B",
@@ -488,7 +488,7 @@
             "confidence": null,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 89,
+            "id": 90,
             "itemId": 81,
             "releaseAt": "2026-03-10T15:02:00.000Z",
             "seconds": null,
@@ -500,11 +500,23 @@
             "confidence": null,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 88,
+            "id": 89,
             "itemId": 80,
             "releaseAt": "2026-03-10T15:01:00.000Z",
             "seconds": 12.5,
             "seenAt": "2026-03-10T15:01:00.000Z"
+          },
+          {
+            "answer": "E",
+            "answeredAt": "2026-03-07T15:30:00.000Z",
+            "confidence": 2,
+            "correct": 0,
+            "day": "2026-03-07",
+            "id": 88,
+            "itemId": 87,
+            "releaseAt": "2026-03-07T15:30:00.000Z",
+            "seconds": 7,
+            "seenAt": "2026-03-07T15:30:00.000Z"
           },
           {
             "answer": "B",
@@ -541,18 +553,6 @@
             "releaseAt": null,
             "seconds": 4,
             "seenAt": null
-          },
-          {
-            "answer": "B",
-            "answeredAt": "2026-03-09T14:50:00.000Z",
-            "confidence": 3,
-            "correct": 0,
-            "day": "2026-03-09",
-            "id": 84,
-            "itemId": 76,
-            "releaseAt": "2026-03-09T14:50:00.000Z",
-            "seconds": 10,
-            "seenAt": "2026-03-09T14:50:00.000Z"
           }
         ],
         "kind": "practice",
@@ -576,7 +576,7 @@
       "note": "a question that does not exist",
       "ok": false,
       "rows": {
-        "attemptCount": 89,
+        "attemptCount": 90,
         "attempts": [
           {
             "answer": "B",
@@ -584,7 +584,7 @@
             "confidence": null,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 89,
+            "id": 90,
             "itemId": 81,
             "releaseAt": "2026-03-10T15:02:00.000Z",
             "seconds": null,
@@ -596,11 +596,23 @@
             "confidence": null,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 88,
+            "id": 89,
             "itemId": 80,
             "releaseAt": "2026-03-10T15:01:00.000Z",
             "seconds": 12.5,
             "seenAt": "2026-03-10T15:01:00.000Z"
+          },
+          {
+            "answer": "E",
+            "answeredAt": "2026-03-07T15:30:00.000Z",
+            "confidence": 2,
+            "correct": 0,
+            "day": "2026-03-07",
+            "id": 88,
+            "itemId": 87,
+            "releaseAt": "2026-03-07T15:30:00.000Z",
+            "seconds": 7,
+            "seenAt": "2026-03-07T15:30:00.000Z"
           },
           {
             "answer": "B",
@@ -637,18 +649,6 @@
             "releaseAt": null,
             "seconds": 4,
             "seenAt": null
-          },
-          {
-            "answer": "B",
-            "answeredAt": "2026-03-09T14:50:00.000Z",
-            "confidence": 3,
-            "correct": 0,
-            "day": "2026-03-09",
-            "id": 84,
-            "itemId": 76,
-            "releaseAt": "2026-03-09T14:50:00.000Z",
-            "seconds": 10,
-            "seenAt": "2026-03-09T14:50:00.000Z"
           }
         ],
         "kind": "practice",
@@ -672,7 +672,7 @@
       "note": "a card is not a question",
       "ok": false,
       "rows": {
-        "attemptCount": 89,
+        "attemptCount": 90,
         "attempts": [
           {
             "answer": "B",
@@ -680,7 +680,7 @@
             "confidence": null,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 89,
+            "id": 90,
             "itemId": 81,
             "releaseAt": "2026-03-10T15:02:00.000Z",
             "seconds": null,
@@ -692,11 +692,23 @@
             "confidence": null,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 88,
+            "id": 89,
             "itemId": 80,
             "releaseAt": "2026-03-10T15:01:00.000Z",
             "seconds": 12.5,
             "seenAt": "2026-03-10T15:01:00.000Z"
+          },
+          {
+            "answer": "E",
+            "answeredAt": "2026-03-07T15:30:00.000Z",
+            "confidence": 2,
+            "correct": 0,
+            "day": "2026-03-07",
+            "id": 88,
+            "itemId": 87,
+            "releaseAt": "2026-03-07T15:30:00.000Z",
+            "seconds": 7,
+            "seenAt": "2026-03-07T15:30:00.000Z"
           },
           {
             "answer": "B",
@@ -733,18 +745,6 @@
             "releaseAt": null,
             "seconds": 4,
             "seenAt": null
-          },
-          {
-            "answer": "B",
-            "answeredAt": "2026-03-09T14:50:00.000Z",
-            "confidence": 3,
-            "correct": 0,
-            "day": "2026-03-09",
-            "id": 84,
-            "itemId": 76,
-            "releaseAt": "2026-03-09T14:50:00.000Z",
-            "seconds": 10,
-            "seenAt": "2026-03-09T14:50:00.000Z"
           }
         ],
         "kind": "practice",
@@ -769,7 +769,7 @@
       "note": "a confidence out of range",
       "ok": false,
       "rows": {
-        "attemptCount": 89,
+        "attemptCount": 90,
         "attempts": [
           {
             "answer": "B",
@@ -777,7 +777,7 @@
             "confidence": null,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 89,
+            "id": 90,
             "itemId": 81,
             "releaseAt": "2026-03-10T15:02:00.000Z",
             "seconds": null,
@@ -789,11 +789,23 @@
             "confidence": null,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 88,
+            "id": 89,
             "itemId": 80,
             "releaseAt": "2026-03-10T15:01:00.000Z",
             "seconds": 12.5,
             "seenAt": "2026-03-10T15:01:00.000Z"
+          },
+          {
+            "answer": "E",
+            "answeredAt": "2026-03-07T15:30:00.000Z",
+            "confidence": 2,
+            "correct": 0,
+            "day": "2026-03-07",
+            "id": 88,
+            "itemId": 87,
+            "releaseAt": "2026-03-07T15:30:00.000Z",
+            "seconds": 7,
+            "seenAt": "2026-03-07T15:30:00.000Z"
           },
           {
             "answer": "B",
@@ -830,18 +842,6 @@
             "releaseAt": null,
             "seconds": 4,
             "seenAt": null
-          },
-          {
-            "answer": "B",
-            "answeredAt": "2026-03-09T14:50:00.000Z",
-            "confidence": 3,
-            "correct": 0,
-            "day": "2026-03-09",
-            "id": 84,
-            "itemId": 76,
-            "releaseAt": "2026-03-09T14:50:00.000Z",
-            "seconds": 10,
-            "seenAt": "2026-03-09T14:50:00.000Z"
           }
         ],
         "kind": "practice",
@@ -865,7 +865,7 @@
         "interleave": false
       },
       "rows": {
-        "attemptCount": 89,
+        "attemptCount": 90,
         "attempts": [
           {
             "answer": "B",
@@ -873,7 +873,7 @@
             "confidence": null,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 89,
+            "id": 90,
             "itemId": 81,
             "releaseAt": "2026-03-10T15:02:00.000Z",
             "seconds": null,
@@ -885,11 +885,23 @@
             "confidence": null,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 88,
+            "id": 89,
             "itemId": 80,
             "releaseAt": "2026-03-10T15:01:00.000Z",
             "seconds": 12.5,
             "seenAt": "2026-03-10T15:01:00.000Z"
+          },
+          {
+            "answer": "E",
+            "answeredAt": "2026-03-07T15:30:00.000Z",
+            "confidence": 2,
+            "correct": 0,
+            "day": "2026-03-07",
+            "id": 88,
+            "itemId": 87,
+            "releaseAt": "2026-03-07T15:30:00.000Z",
+            "seconds": 7,
+            "seenAt": "2026-03-07T15:30:00.000Z"
           },
           {
             "answer": "B",
@@ -926,18 +938,6 @@
             "releaseAt": null,
             "seconds": 4,
             "seenAt": null
-          },
-          {
-            "answer": "B",
-            "answeredAt": "2026-03-09T14:50:00.000Z",
-            "confidence": 3,
-            "correct": 0,
-            "day": "2026-03-09",
-            "id": 84,
-            "itemId": 76,
-            "releaseAt": "2026-03-09T14:50:00.000Z",
-            "seconds": 10,
-            "seenAt": "2026-03-09T14:50:00.000Z"
           }
         ],
         "kind": "practice",
@@ -962,12 +962,12 @@
       "note": "block: the first answer",
       "ok": true,
       "output": {
-        "attemptId": 90,
+        "attemptId": 91,
         "feedback": null,
         "releaseAt": null
       },
       "rows": {
-        "attemptCount": 90,
+        "attemptCount": 91,
         "attempts": [
           {
             "answer": "A",
@@ -975,7 +975,7 @@
             "confidence": null,
             "correct": 0,
             "day": "2026-03-10",
-            "id": 90,
+            "id": 91,
             "itemId": 83,
             "releaseAt": null,
             "seconds": null,
@@ -987,7 +987,7 @@
             "confidence": null,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 89,
+            "id": 90,
             "itemId": 81,
             "releaseAt": "2026-03-10T15:02:00.000Z",
             "seconds": null,
@@ -999,11 +999,23 @@
             "confidence": null,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 88,
+            "id": 89,
             "itemId": 80,
             "releaseAt": "2026-03-10T15:01:00.000Z",
             "seconds": 12.5,
             "seenAt": "2026-03-10T15:01:00.000Z"
+          },
+          {
+            "answer": "E",
+            "answeredAt": "2026-03-07T15:30:00.000Z",
+            "confidence": 2,
+            "correct": 0,
+            "day": "2026-03-07",
+            "id": 88,
+            "itemId": 87,
+            "releaseAt": "2026-03-07T15:30:00.000Z",
+            "seconds": 7,
+            "seenAt": "2026-03-07T15:30:00.000Z"
           },
           {
             "answer": "B",
@@ -1027,18 +1039,6 @@
             "itemId": 78,
             "releaseAt": "2026-03-10T14:30:00.000Z",
             "seconds": 5,
-            "seenAt": null
-          },
-          {
-            "answer": "B",
-            "answeredAt": "2026-03-10T13:30:00.000Z",
-            "confidence": null,
-            "correct": 0,
-            "day": "2026-03-10",
-            "id": 85,
-            "itemId": 77,
-            "releaseAt": null,
-            "seconds": 4,
             "seenAt": null
           }
         ],
@@ -1065,12 +1065,12 @@
       "note": "block: the second answer",
       "ok": true,
       "output": {
-        "attemptId": 91,
+        "attemptId": 92,
         "feedback": null,
         "releaseAt": null
       },
       "rows": {
-        "attemptCount": 91,
+        "attemptCount": 92,
         "attempts": [
           {
             "answer": "A",
@@ -1078,7 +1078,7 @@
             "confidence": 2,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 91,
+            "id": 92,
             "itemId": 84,
             "releaseAt": null,
             "seconds": null,
@@ -1090,7 +1090,7 @@
             "confidence": null,
             "correct": 0,
             "day": "2026-03-10",
-            "id": 90,
+            "id": 91,
             "itemId": 83,
             "releaseAt": null,
             "seconds": null,
@@ -1102,7 +1102,7 @@
             "confidence": null,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 89,
+            "id": 90,
             "itemId": 81,
             "releaseAt": "2026-03-10T15:02:00.000Z",
             "seconds": null,
@@ -1114,11 +1114,23 @@
             "confidence": null,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 88,
+            "id": 89,
             "itemId": 80,
             "releaseAt": "2026-03-10T15:01:00.000Z",
             "seconds": 12.5,
             "seenAt": "2026-03-10T15:01:00.000Z"
+          },
+          {
+            "answer": "E",
+            "answeredAt": "2026-03-07T15:30:00.000Z",
+            "confidence": 2,
+            "correct": 0,
+            "day": "2026-03-07",
+            "id": 88,
+            "itemId": 87,
+            "releaseAt": "2026-03-07T15:30:00.000Z",
+            "seconds": 7,
+            "seenAt": "2026-03-07T15:30:00.000Z"
           },
           {
             "answer": "B",
@@ -1130,18 +1142,6 @@
             "itemId": 79,
             "releaseAt": "2026-03-11T01:00:00.000Z",
             "seconds": 6,
-            "seenAt": null
-          },
-          {
-            "answer": "C",
-            "answeredAt": "2026-03-10T14:00:00.000Z",
-            "confidence": null,
-            "correct": 1,
-            "day": "2026-03-10",
-            "id": 86,
-            "itemId": 78,
-            "releaseAt": "2026-03-10T14:30:00.000Z",
-            "seconds": 5,
             "seenAt": null
           }
         ],
@@ -1168,7 +1168,7 @@
         "count": 2
       },
       "rows": {
-        "attemptCount": 91,
+        "attemptCount": 92,
         "attempts": [
           {
             "answer": "A",
@@ -1176,7 +1176,7 @@
             "confidence": 2,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 91,
+            "id": 92,
             "itemId": 84,
             "releaseAt": null,
             "seconds": null,
@@ -1188,7 +1188,7 @@
             "confidence": null,
             "correct": 0,
             "day": "2026-03-10",
-            "id": 90,
+            "id": 91,
             "itemId": 83,
             "releaseAt": null,
             "seconds": null,
@@ -1200,7 +1200,7 @@
             "confidence": null,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 89,
+            "id": 90,
             "itemId": 81,
             "releaseAt": "2026-03-10T15:02:00.000Z",
             "seconds": null,
@@ -1212,11 +1212,23 @@
             "confidence": null,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 88,
+            "id": 89,
             "itemId": 80,
             "releaseAt": "2026-03-10T15:01:00.000Z",
             "seconds": 12.5,
             "seenAt": "2026-03-10T15:01:00.000Z"
+          },
+          {
+            "answer": "E",
+            "answeredAt": "2026-03-07T15:30:00.000Z",
+            "confidence": 2,
+            "correct": 0,
+            "day": "2026-03-07",
+            "id": 88,
+            "itemId": 87,
+            "releaseAt": "2026-03-07T15:30:00.000Z",
+            "seconds": 7,
+            "seenAt": "2026-03-07T15:30:00.000Z"
           },
           {
             "answer": "B",
@@ -1228,18 +1240,6 @@
             "itemId": 79,
             "releaseAt": "2026-03-11T01:00:00.000Z",
             "seconds": 6,
-            "seenAt": null
-          },
-          {
-            "answer": "C",
-            "answeredAt": "2026-03-10T14:00:00.000Z",
-            "confidence": null,
-            "correct": 1,
-            "day": "2026-03-10",
-            "id": 86,
-            "itemId": 78,
-            "releaseAt": "2026-03-10T14:30:00.000Z",
-            "seconds": 5,
             "seenAt": null
           }
         ],
@@ -1259,8 +1259,8 @@
       "channel": "practice:releaseBlock",
       "input": {
         "attemptIds": [
-          90,
-          91
+          91,
+          92
         ],
         "workspaceId": 1
       },
@@ -1271,7 +1271,7 @@
           {
             "answer": "A",
             "answeredAt": "2026-03-10T15:05:00.000Z",
-            "attemptId": 90,
+            "attemptId": 91,
             "confidence": null,
             "correct": false,
             "correctKey": "D",
@@ -1308,7 +1308,7 @@
           {
             "answer": "A",
             "answeredAt": "2026-03-10T15:06:00.000Z",
-            "attemptId": 91,
+            "attemptId": 92,
             "confidence": 2,
             "correct": true,
             "correctKey": "A",
@@ -1345,7 +1345,7 @@
         ]
       },
       "rows": {
-        "attemptCount": 91,
+        "attemptCount": 92,
         "attempts": [
           {
             "answer": "A",
@@ -1353,7 +1353,7 @@
             "confidence": 2,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 91,
+            "id": 92,
             "itemId": 84,
             "releaseAt": "2026-03-10T15:08:00.000Z",
             "seconds": null,
@@ -1365,7 +1365,7 @@
             "confidence": null,
             "correct": 0,
             "day": "2026-03-10",
-            "id": 90,
+            "id": 91,
             "itemId": 83,
             "releaseAt": "2026-03-10T15:08:00.000Z",
             "seconds": null,
@@ -1377,7 +1377,7 @@
             "confidence": null,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 89,
+            "id": 90,
             "itemId": 81,
             "releaseAt": "2026-03-10T15:02:00.000Z",
             "seconds": null,
@@ -1389,11 +1389,23 @@
             "confidence": null,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 88,
+            "id": 89,
             "itemId": 80,
             "releaseAt": "2026-03-10T15:01:00.000Z",
             "seconds": 12.5,
             "seenAt": "2026-03-10T15:01:00.000Z"
+          },
+          {
+            "answer": "E",
+            "answeredAt": "2026-03-07T15:30:00.000Z",
+            "confidence": 2,
+            "correct": 0,
+            "day": "2026-03-07",
+            "id": 88,
+            "itemId": 87,
+            "releaseAt": "2026-03-07T15:30:00.000Z",
+            "seconds": 7,
+            "seenAt": "2026-03-07T15:30:00.000Z"
           },
           {
             "answer": "B",
@@ -1405,18 +1417,6 @@
             "itemId": 79,
             "releaseAt": "2026-03-11T01:00:00.000Z",
             "seconds": 6,
-            "seenAt": null
-          },
-          {
-            "answer": "C",
-            "answeredAt": "2026-03-10T14:00:00.000Z",
-            "confidence": null,
-            "correct": 1,
-            "day": "2026-03-10",
-            "id": 86,
-            "itemId": 78,
-            "releaseAt": "2026-03-10T14:30:00.000Z",
-            "seconds": 5,
             "seenAt": null
           }
         ],
@@ -1447,7 +1447,7 @@
       "note": "an answer that does not exist",
       "ok": false,
       "rows": {
-        "attemptCount": 91,
+        "attemptCount": 92,
         "attempts": [
           {
             "answer": "A",
@@ -1455,7 +1455,7 @@
             "confidence": 2,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 91,
+            "id": 92,
             "itemId": 84,
             "releaseAt": "2026-03-10T15:08:00.000Z",
             "seconds": null,
@@ -1467,7 +1467,7 @@
             "confidence": null,
             "correct": 0,
             "day": "2026-03-10",
-            "id": 90,
+            "id": 91,
             "itemId": 83,
             "releaseAt": "2026-03-10T15:08:00.000Z",
             "seconds": null,
@@ -1479,7 +1479,7 @@
             "confidence": null,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 89,
+            "id": 90,
             "itemId": 81,
             "releaseAt": "2026-03-10T15:02:00.000Z",
             "seconds": null,
@@ -1491,11 +1491,23 @@
             "confidence": null,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 88,
+            "id": 89,
             "itemId": 80,
             "releaseAt": "2026-03-10T15:01:00.000Z",
             "seconds": 12.5,
             "seenAt": "2026-03-10T15:01:00.000Z"
+          },
+          {
+            "answer": "E",
+            "answeredAt": "2026-03-07T15:30:00.000Z",
+            "confidence": 2,
+            "correct": 0,
+            "day": "2026-03-07",
+            "id": 88,
+            "itemId": 87,
+            "releaseAt": "2026-03-07T15:30:00.000Z",
+            "seconds": 7,
+            "seenAt": "2026-03-07T15:30:00.000Z"
           },
           {
             "answer": "B",
@@ -1507,18 +1519,6 @@
             "itemId": 79,
             "releaseAt": "2026-03-11T01:00:00.000Z",
             "seconds": 6,
-            "seenAt": null
-          },
-          {
-            "answer": "C",
-            "answeredAt": "2026-03-10T14:00:00.000Z",
-            "confidence": null,
-            "correct": 1,
-            "day": "2026-03-10",
-            "id": 86,
-            "itemId": 78,
-            "releaseAt": "2026-03-10T14:30:00.000Z",
-            "seconds": 5,
             "seenAt": null
           }
         ],
@@ -1547,7 +1547,7 @@
       "note": "an empty block",
       "ok": false,
       "rows": {
-        "attemptCount": 91,
+        "attemptCount": 92,
         "attempts": [
           {
             "answer": "A",
@@ -1555,7 +1555,7 @@
             "confidence": 2,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 91,
+            "id": 92,
             "itemId": 84,
             "releaseAt": "2026-03-10T15:08:00.000Z",
             "seconds": null,
@@ -1567,7 +1567,7 @@
             "confidence": null,
             "correct": 0,
             "day": "2026-03-10",
-            "id": 90,
+            "id": 91,
             "itemId": 83,
             "releaseAt": "2026-03-10T15:08:00.000Z",
             "seconds": null,
@@ -1579,7 +1579,7 @@
             "confidence": null,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 89,
+            "id": 90,
             "itemId": 81,
             "releaseAt": "2026-03-10T15:02:00.000Z",
             "seconds": null,
@@ -1591,11 +1591,23 @@
             "confidence": null,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 88,
+            "id": 89,
             "itemId": 80,
             "releaseAt": "2026-03-10T15:01:00.000Z",
             "seconds": 12.5,
             "seenAt": "2026-03-10T15:01:00.000Z"
+          },
+          {
+            "answer": "E",
+            "answeredAt": "2026-03-07T15:30:00.000Z",
+            "confidence": 2,
+            "correct": 0,
+            "day": "2026-03-07",
+            "id": 88,
+            "itemId": 87,
+            "releaseAt": "2026-03-07T15:30:00.000Z",
+            "seconds": 7,
+            "seenAt": "2026-03-07T15:30:00.000Z"
           },
           {
             "answer": "B",
@@ -1607,18 +1619,6 @@
             "itemId": 79,
             "releaseAt": "2026-03-11T01:00:00.000Z",
             "seconds": 6,
-            "seenAt": null
-          },
-          {
-            "answer": "C",
-            "answeredAt": "2026-03-10T14:00:00.000Z",
-            "confidence": null,
-            "correct": 1,
-            "day": "2026-03-10",
-            "id": 86,
-            "itemId": 78,
-            "releaseAt": "2026-03-10T14:30:00.000Z",
-            "seconds": 5,
             "seenAt": null
           }
         ],
@@ -1645,7 +1645,7 @@
         "count": 2
       },
       "rows": {
-        "attemptCount": 91,
+        "attemptCount": 92,
         "attempts": [
           {
             "answer": "A",
@@ -1653,7 +1653,7 @@
             "confidence": 2,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 91,
+            "id": 92,
             "itemId": 84,
             "releaseAt": "2026-03-10T15:08:00.000Z",
             "seconds": null,
@@ -1665,7 +1665,7 @@
             "confidence": null,
             "correct": 0,
             "day": "2026-03-10",
-            "id": 90,
+            "id": 91,
             "itemId": 83,
             "releaseAt": "2026-03-10T15:08:00.000Z",
             "seconds": null,
@@ -1677,7 +1677,7 @@
             "confidence": null,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 89,
+            "id": 90,
             "itemId": 81,
             "releaseAt": "2026-03-10T15:02:00.000Z",
             "seconds": null,
@@ -1689,11 +1689,23 @@
             "confidence": null,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 88,
+            "id": 89,
             "itemId": 80,
             "releaseAt": "2026-03-10T15:01:00.000Z",
             "seconds": 12.5,
             "seenAt": "2026-03-10T15:01:00.000Z"
+          },
+          {
+            "answer": "E",
+            "answeredAt": "2026-03-07T15:30:00.000Z",
+            "confidence": 2,
+            "correct": 0,
+            "day": "2026-03-07",
+            "id": 88,
+            "itemId": 87,
+            "releaseAt": "2026-03-07T15:30:00.000Z",
+            "seconds": 7,
+            "seenAt": "2026-03-07T15:30:00.000Z"
           },
           {
             "answer": "B",
@@ -1705,18 +1717,6 @@
             "itemId": 79,
             "releaseAt": "2026-03-11T01:00:00.000Z",
             "seconds": 6,
-            "seenAt": null
-          },
-          {
-            "answer": "C",
-            "answeredAt": "2026-03-10T14:00:00.000Z",
-            "confidence": null,
-            "correct": 1,
-            "day": "2026-03-10",
-            "id": 86,
-            "itemId": 78,
-            "releaseAt": "2026-03-10T14:30:00.000Z",
-            "seconds": 5,
             "seenAt": null
           }
         ],
@@ -1773,7 +1773,7 @@
         "remaining": 1
       },
       "rows": {
-        "attemptCount": 91,
+        "attemptCount": 92,
         "attempts": [
           {
             "answer": "A",
@@ -1781,7 +1781,7 @@
             "confidence": 2,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 91,
+            "id": 92,
             "itemId": 84,
             "releaseAt": "2026-03-10T15:08:00.000Z",
             "seconds": null,
@@ -1793,7 +1793,7 @@
             "confidence": null,
             "correct": 0,
             "day": "2026-03-10",
-            "id": 90,
+            "id": 91,
             "itemId": 83,
             "releaseAt": "2026-03-10T15:08:00.000Z",
             "seconds": null,
@@ -1805,7 +1805,7 @@
             "confidence": null,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 89,
+            "id": 90,
             "itemId": 81,
             "releaseAt": "2026-03-10T15:02:00.000Z",
             "seconds": null,
@@ -1817,11 +1817,23 @@
             "confidence": null,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 88,
+            "id": 89,
             "itemId": 80,
             "releaseAt": "2026-03-10T15:01:00.000Z",
             "seconds": 12.5,
             "seenAt": "2026-03-10T15:01:00.000Z"
+          },
+          {
+            "answer": "E",
+            "answeredAt": "2026-03-07T15:30:00.000Z",
+            "confidence": 2,
+            "correct": 0,
+            "day": "2026-03-07",
+            "id": 88,
+            "itemId": 87,
+            "releaseAt": "2026-03-07T15:30:00.000Z",
+            "seconds": 7,
+            "seenAt": "2026-03-07T15:30:00.000Z"
           },
           {
             "answer": "B",
@@ -1833,18 +1845,6 @@
             "itemId": 79,
             "releaseAt": "2026-03-11T01:00:00.000Z",
             "seconds": 6,
-            "seenAt": null
-          },
-          {
-            "answer": "C",
-            "answeredAt": "2026-03-10T14:00:00.000Z",
-            "confidence": null,
-            "correct": 1,
-            "day": "2026-03-10",
-            "id": 86,
-            "itemId": 78,
-            "releaseAt": "2026-03-10T14:30:00.000Z",
-            "seconds": 5,
             "seenAt": null
           }
         ],
@@ -1910,7 +1910,7 @@
         "remaining": 0
       },
       "rows": {
-        "attemptCount": 91,
+        "attemptCount": 92,
         "attempts": [
           {
             "answer": "A",
@@ -1918,7 +1918,7 @@
             "confidence": 2,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 91,
+            "id": 92,
             "itemId": 84,
             "releaseAt": "2026-03-10T15:08:00.000Z",
             "seconds": null,
@@ -1930,7 +1930,7 @@
             "confidence": null,
             "correct": 0,
             "day": "2026-03-10",
-            "id": 90,
+            "id": 91,
             "itemId": 83,
             "releaseAt": "2026-03-10T15:08:00.000Z",
             "seconds": null,
@@ -1942,7 +1942,7 @@
             "confidence": null,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 89,
+            "id": 90,
             "itemId": 81,
             "releaseAt": "2026-03-10T15:02:00.000Z",
             "seconds": null,
@@ -1954,11 +1954,23 @@
             "confidence": null,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 88,
+            "id": 89,
             "itemId": 80,
             "releaseAt": "2026-03-10T15:01:00.000Z",
             "seconds": 12.5,
             "seenAt": "2026-03-10T15:01:00.000Z"
+          },
+          {
+            "answer": "E",
+            "answeredAt": "2026-03-07T15:30:00.000Z",
+            "confidence": 2,
+            "correct": 0,
+            "day": "2026-03-07",
+            "id": 88,
+            "itemId": 87,
+            "releaseAt": "2026-03-07T15:30:00.000Z",
+            "seconds": 7,
+            "seenAt": "2026-03-07T15:30:00.000Z"
           },
           {
             "answer": "B",
@@ -1971,18 +1983,6 @@
             "releaseAt": "2026-03-11T01:00:00.000Z",
             "seconds": 6,
             "seenAt": null
-          },
-          {
-            "answer": "C",
-            "answeredAt": "2026-03-10T14:00:00.000Z",
-            "confidence": null,
-            "correct": 1,
-            "day": "2026-03-10",
-            "id": 86,
-            "itemId": 78,
-            "releaseAt": "2026-03-10T14:30:00.000Z",
-            "seconds": 5,
-            "seenAt": "2026-03-10T15:11:00.000Z"
           }
         ],
         "kind": "practice",
@@ -2008,7 +2008,7 @@
         "released": 1
       },
       "rows": {
-        "attemptCount": 91,
+        "attemptCount": 92,
         "attempts": [
           {
             "answer": "A",
@@ -2016,7 +2016,7 @@
             "confidence": 2,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 91,
+            "id": 92,
             "itemId": 84,
             "releaseAt": "2026-03-10T15:08:00.000Z",
             "seconds": null,
@@ -2028,7 +2028,7 @@
             "confidence": null,
             "correct": 0,
             "day": "2026-03-10",
-            "id": 90,
+            "id": 91,
             "itemId": 83,
             "releaseAt": "2026-03-10T15:08:00.000Z",
             "seconds": null,
@@ -2040,7 +2040,7 @@
             "confidence": null,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 89,
+            "id": 90,
             "itemId": 81,
             "releaseAt": "2026-03-10T15:02:00.000Z",
             "seconds": null,
@@ -2052,11 +2052,23 @@
             "confidence": null,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 88,
+            "id": 89,
             "itemId": 80,
             "releaseAt": "2026-03-10T15:01:00.000Z",
             "seconds": 12.5,
             "seenAt": "2026-03-10T15:01:00.000Z"
+          },
+          {
+            "answer": "E",
+            "answeredAt": "2026-03-07T15:30:00.000Z",
+            "confidence": 2,
+            "correct": 0,
+            "day": "2026-03-07",
+            "id": 88,
+            "itemId": 87,
+            "releaseAt": "2026-03-07T15:30:00.000Z",
+            "seconds": 7,
+            "seenAt": "2026-03-07T15:30:00.000Z"
           },
           {
             "answer": "B",
@@ -2069,18 +2081,6 @@
             "releaseAt": "2026-03-11T01:00:00.000Z",
             "seconds": 6,
             "seenAt": null
-          },
-          {
-            "answer": "C",
-            "answeredAt": "2026-03-10T14:00:00.000Z",
-            "confidence": null,
-            "correct": 1,
-            "day": "2026-03-10",
-            "id": 86,
-            "itemId": 78,
-            "releaseAt": "2026-03-10T14:30:00.000Z",
-            "seconds": 5,
-            "seenAt": "2026-03-10T15:11:00.000Z"
           }
         ],
         "kind": "practice",
@@ -2135,7 +2135,7 @@
         "remaining": 0
       },
       "rows": {
-        "attemptCount": 91,
+        "attemptCount": 92,
         "attempts": [
           {
             "answer": "A",
@@ -2143,7 +2143,7 @@
             "confidence": 2,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 91,
+            "id": 92,
             "itemId": 84,
             "releaseAt": "2026-03-10T15:08:00.000Z",
             "seconds": null,
@@ -2155,7 +2155,7 @@
             "confidence": null,
             "correct": 0,
             "day": "2026-03-10",
-            "id": 90,
+            "id": 91,
             "itemId": 83,
             "releaseAt": "2026-03-10T15:08:00.000Z",
             "seconds": null,
@@ -2167,7 +2167,7 @@
             "confidence": null,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 89,
+            "id": 90,
             "itemId": 81,
             "releaseAt": "2026-03-10T15:02:00.000Z",
             "seconds": null,
@@ -2179,11 +2179,23 @@
             "confidence": null,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 88,
+            "id": 89,
             "itemId": 80,
             "releaseAt": "2026-03-10T15:01:00.000Z",
             "seconds": 12.5,
             "seenAt": "2026-03-10T15:01:00.000Z"
+          },
+          {
+            "answer": "E",
+            "answeredAt": "2026-03-07T15:30:00.000Z",
+            "confidence": 2,
+            "correct": 0,
+            "day": "2026-03-07",
+            "id": 88,
+            "itemId": 87,
+            "releaseAt": "2026-03-07T15:30:00.000Z",
+            "seconds": 7,
+            "seenAt": "2026-03-07T15:30:00.000Z"
           },
           {
             "answer": "B",
@@ -2196,18 +2208,6 @@
             "releaseAt": "2026-03-11T01:00:00.000Z",
             "seconds": 6,
             "seenAt": null
-          },
-          {
-            "answer": "C",
-            "answeredAt": "2026-03-10T14:00:00.000Z",
-            "confidence": null,
-            "correct": 1,
-            "day": "2026-03-10",
-            "id": 86,
-            "itemId": 78,
-            "releaseAt": "2026-03-10T14:30:00.000Z",
-            "seconds": 5,
-            "seenAt": "2026-03-10T15:11:00.000Z"
           }
         ],
         "kind": "practice",
@@ -2236,7 +2236,7 @@
         "interleave": false
       },
       "rows": {
-        "attemptCount": 91,
+        "attemptCount": 92,
         "attempts": [
           {
             "answer": "A",
@@ -2244,7 +2244,7 @@
             "confidence": 2,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 91,
+            "id": 92,
             "itemId": 84,
             "releaseAt": "2026-03-10T15:08:00.000Z",
             "seconds": null,
@@ -2256,7 +2256,7 @@
             "confidence": null,
             "correct": 0,
             "day": "2026-03-10",
-            "id": 90,
+            "id": 91,
             "itemId": 83,
             "releaseAt": "2026-03-10T15:08:00.000Z",
             "seconds": null,
@@ -2268,7 +2268,7 @@
             "confidence": null,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 89,
+            "id": 90,
             "itemId": 81,
             "releaseAt": "2026-03-10T15:02:00.000Z",
             "seconds": null,
@@ -2280,11 +2280,23 @@
             "confidence": null,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 88,
+            "id": 89,
             "itemId": 80,
             "releaseAt": "2026-03-10T15:01:00.000Z",
             "seconds": 12.5,
             "seenAt": "2026-03-10T15:01:00.000Z"
+          },
+          {
+            "answer": "E",
+            "answeredAt": "2026-03-07T15:30:00.000Z",
+            "confidence": 2,
+            "correct": 0,
+            "day": "2026-03-07",
+            "id": 88,
+            "itemId": 87,
+            "releaseAt": "2026-03-07T15:30:00.000Z",
+            "seconds": 7,
+            "seenAt": "2026-03-07T15:30:00.000Z"
           },
           {
             "answer": "B",
@@ -2297,18 +2309,6 @@
             "releaseAt": "2026-03-11T01:00:00.000Z",
             "seconds": 6,
             "seenAt": null
-          },
-          {
-            "answer": "C",
-            "answeredAt": "2026-03-10T14:00:00.000Z",
-            "confidence": null,
-            "correct": 1,
-            "day": "2026-03-10",
-            "id": 86,
-            "itemId": 78,
-            "releaseAt": "2026-03-10T14:30:00.000Z",
-            "seconds": 5,
-            "seenAt": "2026-03-10T15:11:00.000Z"
           }
         ],
         "kind": "practice",
@@ -2341,7 +2341,7 @@
       "note": "no confidence when it is asked",
       "ok": false,
       "rows": {
-        "attemptCount": 91,
+        "attemptCount": 92,
         "attempts": [
           {
             "answer": "A",
@@ -2349,7 +2349,7 @@
             "confidence": 2,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 91,
+            "id": 92,
             "itemId": 84,
             "releaseAt": "2026-03-10T15:08:00.000Z",
             "seconds": null,
@@ -2361,7 +2361,7 @@
             "confidence": null,
             "correct": 0,
             "day": "2026-03-10",
-            "id": 90,
+            "id": 91,
             "itemId": 83,
             "releaseAt": "2026-03-10T15:08:00.000Z",
             "seconds": null,
@@ -2373,7 +2373,7 @@
             "confidence": null,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 89,
+            "id": 90,
             "itemId": 81,
             "releaseAt": "2026-03-10T15:02:00.000Z",
             "seconds": null,
@@ -2385,11 +2385,23 @@
             "confidence": null,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 88,
+            "id": 89,
             "itemId": 80,
             "releaseAt": "2026-03-10T15:01:00.000Z",
             "seconds": 12.5,
             "seenAt": "2026-03-10T15:01:00.000Z"
+          },
+          {
+            "answer": "E",
+            "answeredAt": "2026-03-07T15:30:00.000Z",
+            "confidence": 2,
+            "correct": 0,
+            "day": "2026-03-07",
+            "id": 88,
+            "itemId": 87,
+            "releaseAt": "2026-03-07T15:30:00.000Z",
+            "seconds": 7,
+            "seenAt": "2026-03-07T15:30:00.000Z"
           },
           {
             "answer": "B",
@@ -2402,18 +2414,6 @@
             "releaseAt": "2026-03-11T01:00:00.000Z",
             "seconds": 6,
             "seenAt": null
-          },
-          {
-            "answer": "C",
-            "answeredAt": "2026-03-10T14:00:00.000Z",
-            "confidence": null,
-            "correct": 1,
-            "day": "2026-03-10",
-            "id": 86,
-            "itemId": 78,
-            "releaseAt": "2026-03-10T14:30:00.000Z",
-            "seconds": 5,
-            "seenAt": "2026-03-10T15:11:00.000Z"
           }
         ],
         "kind": "practice",
@@ -2443,12 +2443,12 @@
       "note": "with the confidence",
       "ok": true,
       "output": {
-        "attemptId": 92,
+        "attemptId": 93,
         "feedback": null,
         "releaseAt": null
       },
       "rows": {
-        "attemptCount": 92,
+        "attemptCount": 93,
         "attempts": [
           {
             "answer": "B",
@@ -2456,7 +2456,7 @@
             "confidence": 3,
             "correct": 0,
             "day": "2026-03-10",
-            "id": 92,
+            "id": 93,
             "itemId": 80,
             "releaseAt": null,
             "seconds": null,
@@ -2468,7 +2468,7 @@
             "confidence": 2,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 91,
+            "id": 92,
             "itemId": 84,
             "releaseAt": "2026-03-10T15:08:00.000Z",
             "seconds": null,
@@ -2480,7 +2480,7 @@
             "confidence": null,
             "correct": 0,
             "day": "2026-03-10",
-            "id": 90,
+            "id": 91,
             "itemId": 83,
             "releaseAt": "2026-03-10T15:08:00.000Z",
             "seconds": null,
@@ -2492,7 +2492,7 @@
             "confidence": null,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 89,
+            "id": 90,
             "itemId": 81,
             "releaseAt": "2026-03-10T15:02:00.000Z",
             "seconds": null,
@@ -2504,23 +2504,23 @@
             "confidence": null,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 88,
+            "id": 89,
             "itemId": 80,
             "releaseAt": "2026-03-10T15:01:00.000Z",
             "seconds": 12.5,
             "seenAt": "2026-03-10T15:01:00.000Z"
           },
           {
-            "answer": "B",
-            "answeredAt": "2026-03-10T14:40:00.000Z",
-            "confidence": null,
+            "answer": "E",
+            "answeredAt": "2026-03-07T15:30:00.000Z",
+            "confidence": 2,
             "correct": 0,
-            "day": "2026-03-10",
-            "id": 87,
-            "itemId": 79,
-            "releaseAt": "2026-03-11T01:00:00.000Z",
-            "seconds": 6,
-            "seenAt": null
+            "day": "2026-03-07",
+            "id": 88,
+            "itemId": 87,
+            "releaseAt": "2026-03-07T15:30:00.000Z",
+            "seconds": 7,
+            "seenAt": "2026-03-07T15:30:00.000Z"
           }
         ],
         "kind": "practice",
@@ -2553,7 +2553,7 @@
         "interleave": false
       },
       "rows": {
-        "attemptCount": 92,
+        "attemptCount": 93,
         "attempts": [
           {
             "answer": "B",
@@ -2561,7 +2561,7 @@
             "confidence": 3,
             "correct": 0,
             "day": "2026-03-10",
-            "id": 92,
+            "id": 93,
             "itemId": 80,
             "releaseAt": null,
             "seconds": null,
@@ -2573,7 +2573,7 @@
             "confidence": 2,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 91,
+            "id": 92,
             "itemId": 84,
             "releaseAt": "2026-03-10T15:08:00.000Z",
             "seconds": null,
@@ -2585,7 +2585,7 @@
             "confidence": null,
             "correct": 0,
             "day": "2026-03-10",
-            "id": 90,
+            "id": 91,
             "itemId": 83,
             "releaseAt": "2026-03-10T15:08:00.000Z",
             "seconds": null,
@@ -2597,7 +2597,7 @@
             "confidence": null,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 89,
+            "id": 90,
             "itemId": 81,
             "releaseAt": "2026-03-10T15:02:00.000Z",
             "seconds": null,
@@ -2609,23 +2609,23 @@
             "confidence": null,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 88,
+            "id": 89,
             "itemId": 80,
             "releaseAt": "2026-03-10T15:01:00.000Z",
             "seconds": 12.5,
             "seenAt": "2026-03-10T15:01:00.000Z"
           },
           {
-            "answer": "B",
-            "answeredAt": "2026-03-10T14:40:00.000Z",
-            "confidence": null,
+            "answer": "E",
+            "answeredAt": "2026-03-07T15:30:00.000Z",
+            "confidence": 2,
             "correct": 0,
-            "day": "2026-03-10",
-            "id": 87,
-            "itemId": 79,
-            "releaseAt": "2026-03-11T01:00:00.000Z",
-            "seconds": 6,
-            "seenAt": null
+            "day": "2026-03-07",
+            "id": 88,
+            "itemId": 87,
+            "releaseAt": "2026-03-07T15:30:00.000Z",
+            "seconds": 7,
+            "seenAt": "2026-03-07T15:30:00.000Z"
           }
         ],
         "kind": "practice",
@@ -2655,12 +2655,12 @@
       "note": "just before the day turns over",
       "ok": true,
       "output": {
-        "attemptId": 93,
+        "attemptId": 94,
         "feedback": null,
         "releaseAt": "2026-03-12T07:00:00.000Z"
       },
       "rows": {
-        "attemptCount": 93,
+        "attemptCount": 94,
         "attempts": [
           {
             "answer": "B",
@@ -2668,7 +2668,7 @@
             "confidence": 1,
             "correct": 1,
             "day": "2026-03-11",
-            "id": 93,
+            "id": 94,
             "itemId": 81,
             "releaseAt": "2026-03-12T07:00:00.000Z",
             "seconds": null,
@@ -2680,7 +2680,7 @@
             "confidence": 3,
             "correct": 0,
             "day": "2026-03-10",
-            "id": 92,
+            "id": 93,
             "itemId": 80,
             "releaseAt": null,
             "seconds": null,
@@ -2692,7 +2692,7 @@
             "confidence": 2,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 91,
+            "id": 92,
             "itemId": 84,
             "releaseAt": "2026-03-10T15:08:00.000Z",
             "seconds": null,
@@ -2704,7 +2704,7 @@
             "confidence": null,
             "correct": 0,
             "day": "2026-03-10",
-            "id": 90,
+            "id": 91,
             "itemId": 83,
             "releaseAt": "2026-03-10T15:08:00.000Z",
             "seconds": null,
@@ -2716,7 +2716,7 @@
             "confidence": null,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 89,
+            "id": 90,
             "itemId": 81,
             "releaseAt": "2026-03-10T15:02:00.000Z",
             "seconds": null,
@@ -2728,7 +2728,7 @@
             "confidence": null,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 88,
+            "id": 89,
             "itemId": 80,
             "releaseAt": "2026-03-10T15:01:00.000Z",
             "seconds": 12.5,
@@ -2762,12 +2762,12 @@
       "note": "just after the day turns over",
       "ok": true,
       "output": {
-        "attemptId": 94,
+        "attemptId": 95,
         "feedback": null,
         "releaseAt": "2026-03-13T07:00:00.000Z"
       },
       "rows": {
-        "attemptCount": 94,
+        "attemptCount": 95,
         "attempts": [
           {
             "answer": "A",
@@ -2775,7 +2775,7 @@
             "confidence": 1,
             "correct": 1,
             "day": "2026-03-12",
-            "id": 94,
+            "id": 95,
             "itemId": 82,
             "releaseAt": "2026-03-13T07:00:00.000Z",
             "seconds": null,
@@ -2787,7 +2787,7 @@
             "confidence": 1,
             "correct": 1,
             "day": "2026-03-11",
-            "id": 93,
+            "id": 94,
             "itemId": 81,
             "releaseAt": "2026-03-12T07:00:00.000Z",
             "seconds": null,
@@ -2799,7 +2799,7 @@
             "confidence": 3,
             "correct": 0,
             "day": "2026-03-10",
-            "id": 92,
+            "id": 93,
             "itemId": 80,
             "releaseAt": null,
             "seconds": null,
@@ -2811,7 +2811,7 @@
             "confidence": 2,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 91,
+            "id": 92,
             "itemId": 84,
             "releaseAt": "2026-03-10T15:08:00.000Z",
             "seconds": null,
@@ -2823,7 +2823,7 @@
             "confidence": null,
             "correct": 0,
             "day": "2026-03-10",
-            "id": 90,
+            "id": 91,
             "itemId": 83,
             "releaseAt": "2026-03-10T15:08:00.000Z",
             "seconds": null,
@@ -2835,7 +2835,7 @@
             "confidence": null,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 89,
+            "id": 90,
             "itemId": 81,
             "releaseAt": "2026-03-10T15:02:00.000Z",
             "seconds": null,
@@ -2869,7 +2869,7 @@
         "count": 2
       },
       "rows": {
-        "attemptCount": 94,
+        "attemptCount": 95,
         "attempts": [
           {
             "answer": "A",
@@ -2877,7 +2877,7 @@
             "confidence": 1,
             "correct": 1,
             "day": "2026-03-12",
-            "id": 94,
+            "id": 95,
             "itemId": 82,
             "releaseAt": "2026-03-13T07:00:00.000Z",
             "seconds": null,
@@ -2889,7 +2889,7 @@
             "confidence": 1,
             "correct": 1,
             "day": "2026-03-11",
-            "id": 93,
+            "id": 94,
             "itemId": 81,
             "releaseAt": "2026-03-12T07:00:00.000Z",
             "seconds": null,
@@ -2901,7 +2901,7 @@
             "confidence": 3,
             "correct": 0,
             "day": "2026-03-10",
-            "id": 92,
+            "id": 93,
             "itemId": 80,
             "releaseAt": null,
             "seconds": null,
@@ -2913,7 +2913,7 @@
             "confidence": 2,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 91,
+            "id": 92,
             "itemId": 84,
             "releaseAt": "2026-03-10T15:08:00.000Z",
             "seconds": null,
@@ -2925,7 +2925,7 @@
             "confidence": null,
             "correct": 0,
             "day": "2026-03-10",
-            "id": 90,
+            "id": 91,
             "itemId": 83,
             "releaseAt": "2026-03-10T15:08:00.000Z",
             "seconds": null,
@@ -2937,7 +2937,7 @@
             "confidence": null,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 89,
+            "id": 90,
             "itemId": 81,
             "releaseAt": "2026-03-10T15:02:00.000Z",
             "seconds": null,
@@ -2971,7 +2971,7 @@
         "count": 3
       },
       "rows": {
-        "attemptCount": 94,
+        "attemptCount": 95,
         "attempts": [
           {
             "answer": "A",
@@ -2979,7 +2979,7 @@
             "confidence": 1,
             "correct": 1,
             "day": "2026-03-12",
-            "id": 94,
+            "id": 95,
             "itemId": 82,
             "releaseAt": "2026-03-13T07:00:00.000Z",
             "seconds": null,
@@ -2991,7 +2991,7 @@
             "confidence": 1,
             "correct": 1,
             "day": "2026-03-11",
-            "id": 93,
+            "id": 94,
             "itemId": 81,
             "releaseAt": "2026-03-12T07:00:00.000Z",
             "seconds": null,
@@ -3003,7 +3003,7 @@
             "confidence": 3,
             "correct": 0,
             "day": "2026-03-10",
-            "id": 92,
+            "id": 93,
             "itemId": 80,
             "releaseAt": null,
             "seconds": null,
@@ -3015,7 +3015,7 @@
             "confidence": 2,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 91,
+            "id": 92,
             "itemId": 84,
             "releaseAt": "2026-03-10T15:08:00.000Z",
             "seconds": null,
@@ -3027,7 +3027,7 @@
             "confidence": null,
             "correct": 0,
             "day": "2026-03-10",
-            "id": 90,
+            "id": 91,
             "itemId": 83,
             "releaseAt": "2026-03-10T15:08:00.000Z",
             "seconds": null,
@@ -3039,7 +3039,7 @@
             "confidence": null,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 89,
+            "id": 90,
             "itemId": 81,
             "releaseAt": "2026-03-10T15:02:00.000Z",
             "seconds": null,
@@ -3111,7 +3111,7 @@
           {
             "answer": "B",
             "answeredAt": "2026-03-12T06:59:00.000Z",
-            "attemptId": 93,
+            "attemptId": 94,
             "confidence": 1,
             "correct": true,
             "correctKey": "B",
@@ -3148,7 +3148,7 @@
           {
             "answer": "A",
             "answeredAt": "2026-03-12T07:01:00.000Z",
-            "attemptId": 94,
+            "attemptId": 95,
             "confidence": 1,
             "correct": true,
             "correctKey": "A",
@@ -3176,7 +3176,7 @@
         "remaining": 0
       },
       "rows": {
-        "attemptCount": 94,
+        "attemptCount": 95,
         "attempts": [
           {
             "answer": "A",
@@ -3184,7 +3184,7 @@
             "confidence": 1,
             "correct": 1,
             "day": "2026-03-12",
-            "id": 94,
+            "id": 95,
             "itemId": 82,
             "releaseAt": "2026-03-13T07:00:00.000Z",
             "seconds": null,
@@ -3196,7 +3196,7 @@
             "confidence": 1,
             "correct": 1,
             "day": "2026-03-11",
-            "id": 93,
+            "id": 94,
             "itemId": 81,
             "releaseAt": "2026-03-12T07:00:00.000Z",
             "seconds": null,
@@ -3208,7 +3208,7 @@
             "confidence": 3,
             "correct": 0,
             "day": "2026-03-10",
-            "id": 92,
+            "id": 93,
             "itemId": 80,
             "releaseAt": null,
             "seconds": null,
@@ -3220,7 +3220,7 @@
             "confidence": 2,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 91,
+            "id": 92,
             "itemId": 84,
             "releaseAt": "2026-03-10T15:08:00.000Z",
             "seconds": null,
@@ -3232,7 +3232,7 @@
             "confidence": null,
             "correct": 0,
             "day": "2026-03-10",
-            "id": 90,
+            "id": 91,
             "itemId": 83,
             "releaseAt": "2026-03-10T15:08:00.000Z",
             "seconds": null,
@@ -3244,7 +3244,7 @@
             "confidence": null,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 89,
+            "id": 90,
             "itemId": 81,
             "releaseAt": "2026-03-10T15:02:00.000Z",
             "seconds": null,
@@ -3277,12 +3277,12 @@
       "output": {
         "answeredToday": 0,
         "correctToday": 0,
-        "retry": 8,
-        "toPractice": 8,
+        "retry": 9,
+        "toPractice": 9,
         "unseen": 0
       },
       "rows": {
-        "attemptCount": 94,
+        "attemptCount": 95,
         "attempts": [
           {
             "answer": "A",
@@ -3290,7 +3290,7 @@
             "confidence": 1,
             "correct": 1,
             "day": "2026-03-12",
-            "id": 94,
+            "id": 95,
             "itemId": 82,
             "releaseAt": "2026-03-13T07:00:00.000Z",
             "seconds": null,
@@ -3302,7 +3302,7 @@
             "confidence": 1,
             "correct": 1,
             "day": "2026-03-11",
-            "id": 93,
+            "id": 94,
             "itemId": 81,
             "releaseAt": "2026-03-12T07:00:00.000Z",
             "seconds": null,
@@ -3314,7 +3314,7 @@
             "confidence": 3,
             "correct": 0,
             "day": "2026-03-10",
-            "id": 92,
+            "id": 93,
             "itemId": 80,
             "releaseAt": null,
             "seconds": null,
@@ -3326,7 +3326,7 @@
             "confidence": 2,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 91,
+            "id": 92,
             "itemId": 84,
             "releaseAt": "2026-03-10T15:08:00.000Z",
             "seconds": null,
@@ -3338,7 +3338,7 @@
             "confidence": null,
             "correct": 0,
             "day": "2026-03-10",
-            "id": 90,
+            "id": 91,
             "itemId": 83,
             "releaseAt": "2026-03-10T15:08:00.000Z",
             "seconds": null,
@@ -3350,7 +3350,7 @@
             "confidence": null,
             "correct": 1,
             "day": "2026-03-10",
-            "id": 89,
+            "id": 90,
             "itemId": 81,
             "releaseAt": "2026-03-10T15:02:00.000Z",
             "seconds": null,
@@ -3385,8 +3385,8 @@
       "output": {
         "answeredToday": 6,
         "correctToday": 3,
-        "retry": 6,
-        "toPractice": 11,
+        "retry": 7,
+        "toPractice": 12,
         "unseen": 5
       },
       "tzOffset": 0
@@ -3468,13 +3468,18 @@
             "label": "Biology notes"
           },
           {
-            "count": 8,
+            "count": 9,
             "key": 2,
             "label": "Physics notes"
           }
         ],
-        "questions": 16,
+        "questions": 17,
         "subtypes": [
+          {
+            "count": 1,
+            "key": "certo_errado",
+            "label": "certo_errado"
+          },
           {
             "count": 14,
             "key": "multiple_choice",
@@ -3488,7 +3493,7 @@
         ],
         "topics": [
           {
-            "count": 6,
+            "count": 7,
             "key": 1,
             "label": "Biology"
           },
@@ -3518,8 +3523,8 @@
         "counts": {
           "answeredToday": 6,
           "correctToday": 3,
-          "retry": 6,
-          "toPractice": 11,
+          "retry": 7,
+          "toPractice": 12,
           "unseen": 5
         },
         "mixKey": null,
@@ -3567,8 +3572,8 @@
         "counts": {
           "answeredToday": 6,
           "correctToday": 3,
-          "retry": 6,
-          "toPractice": 11,
+          "retry": 7,
+          "toPractice": 12,
           "unseen": 5
         },
         "mixKey": null,
@@ -3618,8 +3623,8 @@
         "counts": {
           "answeredToday": 6,
           "correctToday": 3,
-          "retry": 6,
-          "toPractice": 11,
+          "retry": 7,
+          "toPractice": 12,
           "unseen": 5
         },
         "mixKey": null,
@@ -3669,8 +3674,8 @@
         "counts": {
           "answeredToday": 6,
           "correctToday": 3,
-          "retry": 4,
-          "toPractice": 6,
+          "retry": 5,
+          "toPractice": 7,
           "unseen": 2
         },
         "mixKey": null,
@@ -3789,8 +3794,8 @@
         "counts": {
           "answeredToday": 6,
           "correctToday": 3,
-          "retry": 6,
-          "toPractice": 11,
+          "retry": 7,
+          "toPractice": 12,
           "unseen": 5
         },
         "mixKey": "t:1",
@@ -3841,8 +3846,8 @@
         "counts": {
           "answeredToday": 6,
           "correctToday": 3,
-          "retry": 6,
-          "toPractice": 11,
+          "retry": 7,
+          "toPractice": 12,
           "unseen": 5
         },
         "mixKey": null,
@@ -3894,8 +3899,8 @@
         "counts": {
           "answeredToday": 6,
           "correctToday": 3,
-          "retry": 6,
-          "toPractice": 11,
+          "retry": 7,
+          "toPractice": 12,
           "unseen": 5
         },
         "mixKey": "t:2",
@@ -3938,8 +3943,8 @@
         "counts": {
           "answeredToday": 6,
           "correctToday": 3,
-          "retry": 6,
-          "toPractice": 11,
+          "retry": 7,
+          "toPractice": 12,
           "unseen": 5
         },
         "mixKey": null,
@@ -3991,8 +3996,8 @@
         "counts": {
           "answeredToday": 6,
           "correctToday": 3,
-          "retry": 6,
-          "toPractice": 11,
+          "retry": 7,
+          "toPractice": 12,
           "unseen": 5
         },
         "mixKey": "t:3",
@@ -4043,8 +4048,8 @@
         "counts": {
           "answeredToday": 6,
           "correctToday": 3,
-          "retry": 6,
-          "toPractice": 11,
+          "retry": 7,
+          "toPractice": 12,
           "unseen": 5
         },
         "mixKey": null,
@@ -4096,8 +4101,8 @@
         "counts": {
           "answeredToday": 6,
           "correctToday": 3,
-          "retry": 6,
-          "toPractice": 11,
+          "retry": 7,
+          "toPractice": 12,
           "unseen": 5
         },
         "mixKey": "t:1",
@@ -4148,8 +4153,8 @@
         "counts": {
           "answeredToday": 6,
           "correctToday": 3,
-          "retry": 6,
-          "toPractice": 11,
+          "retry": 7,
+          "toPractice": 12,
           "unseen": 5
         },
         "mixKey": null,
@@ -4201,8 +4206,8 @@
         "counts": {
           "answeredToday": 6,
           "correctToday": 3,
-          "retry": 6,
-          "toPractice": 11,
+          "retry": 7,
+          "toPractice": 12,
           "unseen": 5
         },
         "mixKey": "m:1",
@@ -4253,8 +4258,8 @@
         "counts": {
           "answeredToday": 6,
           "correctToday": 3,
-          "retry": 6,
-          "toPractice": 11,
+          "retry": 7,
+          "toPractice": 12,
           "unseen": 5
         },
         "mixKey": null,
@@ -4306,8 +4311,8 @@
         "counts": {
           "answeredToday": 6,
           "correctToday": 3,
-          "retry": 6,
-          "toPractice": 11,
+          "retry": 7,
+          "toPractice": 12,
           "unseen": 5
         },
         "mixKey": "m:2",
@@ -4358,8 +4363,8 @@
         "counts": {
           "answeredToday": 6,
           "correctToday": 3,
-          "retry": 6,
-          "toPractice": 11,
+          "retry": 7,
+          "toPractice": 12,
           "unseen": 5
         },
         "mixKey": null,
@@ -4411,8 +4416,8 @@
         "counts": {
           "answeredToday": 6,
           "correctToday": 3,
-          "retry": 6,
-          "toPractice": 11,
+          "retry": 7,
+          "toPractice": 12,
           "unseen": 5
         },
         "mixKey": "m:1",
@@ -4463,8 +4468,8 @@
         "counts": {
           "answeredToday": 6,
           "correctToday": 3,
-          "retry": 6,
-          "toPractice": 11,
+          "retry": 7,
+          "toPractice": 12,
           "unseen": 5
         },
         "mixKey": null,
@@ -4516,8 +4521,8 @@
         "counts": {
           "answeredToday": 6,
           "correctToday": 3,
-          "retry": 6,
-          "toPractice": 11,
+          "retry": 7,
+          "toPractice": 12,
           "unseen": 5
         },
         "mixKey": "m:2",
@@ -4568,8 +4573,8 @@
         "counts": {
           "answeredToday": 6,
           "correctToday": 3,
-          "retry": 6,
-          "toPractice": 11,
+          "retry": 7,
+          "toPractice": 12,
           "unseen": 5
         },
         "mixKey": null,
@@ -4658,8 +4663,20 @@
         }
       },
       "rows": {
-        "attemptCount": 87,
+        "attemptCount": 88,
         "attempts": [
+          {
+            "answer": "E",
+            "answeredAt": "2026-03-07T15:30:00.000Z",
+            "confidence": 2,
+            "correct": 0,
+            "day": "2026-03-07",
+            "id": 88,
+            "itemId": 87,
+            "releaseAt": "2026-03-07T15:30:00.000Z",
+            "seconds": 7,
+            "seenAt": "2026-03-07T15:30:00.000Z"
+          },
           {
             "answer": "B",
             "answeredAt": "2026-03-10T14:40:00.000Z",
@@ -4719,18 +4736,6 @@
             "releaseAt": "2026-03-08T14:50:00.000Z",
             "seconds": 10,
             "seenAt": "2026-03-08T14:50:00.000Z"
-          },
-          {
-            "answer": "D",
-            "answeredAt": "2026-03-09T15:00:00.000Z",
-            "confidence": null,
-            "correct": 1,
-            "day": "2026-03-09",
-            "id": 82,
-            "itemId": 75,
-            "releaseAt": "2026-03-09T15:00:00.000Z",
-            "seconds": 9,
-            "seenAt": "2026-03-09T15:00:00.000Z"
           }
         ],
         "kind": "practice",
@@ -4753,8 +4758,20 @@
       "note": "a mode that does not exist",
       "ok": false,
       "rows": {
-        "attemptCount": 87,
+        "attemptCount": 88,
         "attempts": [
+          {
+            "answer": "E",
+            "answeredAt": "2026-03-07T15:30:00.000Z",
+            "confidence": 2,
+            "correct": 0,
+            "day": "2026-03-07",
+            "id": 88,
+            "itemId": 87,
+            "releaseAt": "2026-03-07T15:30:00.000Z",
+            "seconds": 7,
+            "seenAt": "2026-03-07T15:30:00.000Z"
+          },
           {
             "answer": "B",
             "answeredAt": "2026-03-10T14:40:00.000Z",
@@ -4814,18 +4831,6 @@
             "releaseAt": "2026-03-08T14:50:00.000Z",
             "seconds": 10,
             "seenAt": "2026-03-08T14:50:00.000Z"
-          },
-          {
-            "answer": "D",
-            "answeredAt": "2026-03-09T15:00:00.000Z",
-            "confidence": null,
-            "correct": 1,
-            "day": "2026-03-09",
-            "id": 82,
-            "itemId": 75,
-            "releaseAt": "2026-03-09T15:00:00.000Z",
-            "seconds": 9,
-            "seenAt": "2026-03-09T15:00:00.000Z"
           }
         ],
         "kind": "practice",
@@ -4848,8 +4853,20 @@
       "note": "a value that is not a boolean",
       "ok": false,
       "rows": {
-        "attemptCount": 87,
+        "attemptCount": 88,
         "attempts": [
+          {
+            "answer": "E",
+            "answeredAt": "2026-03-07T15:30:00.000Z",
+            "confidence": 2,
+            "correct": 0,
+            "day": "2026-03-07",
+            "id": 88,
+            "itemId": 87,
+            "releaseAt": "2026-03-07T15:30:00.000Z",
+            "seconds": 7,
+            "seenAt": "2026-03-07T15:30:00.000Z"
+          },
           {
             "answer": "B",
             "answeredAt": "2026-03-10T14:40:00.000Z",
@@ -4909,18 +4926,6 @@
             "releaseAt": "2026-03-08T14:50:00.000Z",
             "seconds": 10,
             "seenAt": "2026-03-08T14:50:00.000Z"
-          },
-          {
-            "answer": "D",
-            "answeredAt": "2026-03-09T15:00:00.000Z",
-            "confidence": null,
-            "correct": 1,
-            "day": "2026-03-09",
-            "id": 82,
-            "itemId": 75,
-            "releaseAt": "2026-03-09T15:00:00.000Z",
-            "seconds": 9,
-            "seenAt": "2026-03-09T15:00:00.000Z"
           }
         ],
         "kind": "practice",
@@ -4944,8 +4949,20 @@
         "interleave": false
       },
       "rows": {
-        "attemptCount": 87,
+        "attemptCount": 88,
         "attempts": [
+          {
+            "answer": "E",
+            "answeredAt": "2026-03-07T15:30:00.000Z",
+            "confidence": 2,
+            "correct": 0,
+            "day": "2026-03-07",
+            "id": 88,
+            "itemId": 87,
+            "releaseAt": "2026-03-07T15:30:00.000Z",
+            "seconds": 7,
+            "seenAt": "2026-03-07T15:30:00.000Z"
+          },
           {
             "answer": "B",
             "answeredAt": "2026-03-10T14:40:00.000Z",
@@ -5005,18 +5022,6 @@
             "releaseAt": "2026-03-08T14:50:00.000Z",
             "seconds": 10,
             "seenAt": "2026-03-08T14:50:00.000Z"
-          },
-          {
-            "answer": "D",
-            "answeredAt": "2026-03-09T15:00:00.000Z",
-            "confidence": null,
-            "correct": 1,
-            "day": "2026-03-09",
-            "id": 82,
-            "itemId": 75,
-            "releaseAt": "2026-03-09T15:00:00.000Z",
-            "seconds": 9,
-            "seenAt": "2026-03-09T15:00:00.000Z"
           }
         ],
         "kind": "practice",
@@ -5046,8 +5051,20 @@
         "interleave": true
       },
       "rows": {
-        "attemptCount": 87,
+        "attemptCount": 88,
         "attempts": [
+          {
+            "answer": "E",
+            "answeredAt": "2026-03-07T15:30:00.000Z",
+            "confidence": 2,
+            "correct": 0,
+            "day": "2026-03-07",
+            "id": 88,
+            "itemId": 87,
+            "releaseAt": "2026-03-07T15:30:00.000Z",
+            "seconds": 7,
+            "seenAt": "2026-03-07T15:30:00.000Z"
+          },
           {
             "answer": "B",
             "answeredAt": "2026-03-10T14:40:00.000Z",
@@ -5107,18 +5124,6 @@
             "releaseAt": "2026-03-08T14:50:00.000Z",
             "seconds": 10,
             "seenAt": "2026-03-08T14:50:00.000Z"
-          },
-          {
-            "answer": "D",
-            "answeredAt": "2026-03-09T15:00:00.000Z",
-            "confidence": null,
-            "correct": 1,
-            "day": "2026-03-09",
-            "id": 82,
-            "itemId": 75,
-            "releaseAt": "2026-03-09T15:00:00.000Z",
-            "seconds": 9,
-            "seenAt": "2026-03-09T15:00:00.000Z"
           }
         ],
         "kind": "practice",
@@ -5161,8 +5166,20 @@
         }
       },
       "rows": {
-        "attemptCount": 87,
+        "attemptCount": 88,
         "attempts": [
+          {
+            "answer": "E",
+            "answeredAt": "2026-03-07T15:30:00.000Z",
+            "confidence": 2,
+            "correct": 0,
+            "day": "2026-03-07",
+            "id": 88,
+            "itemId": 87,
+            "releaseAt": "2026-03-07T15:30:00.000Z",
+            "seconds": 7,
+            "seenAt": "2026-03-07T15:30:00.000Z"
+          },
           {
             "answer": "B",
             "answeredAt": "2026-03-10T14:40:00.000Z",
@@ -5222,18 +5239,6 @@
             "releaseAt": "2026-03-08T14:50:00.000Z",
             "seconds": 10,
             "seenAt": "2026-03-08T14:50:00.000Z"
-          },
-          {
-            "answer": "D",
-            "answeredAt": "2026-03-09T15:00:00.000Z",
-            "confidence": null,
-            "correct": 1,
-            "day": "2026-03-09",
-            "id": 82,
-            "itemId": 75,
-            "releaseAt": "2026-03-09T15:00:00.000Z",
-            "seconds": 9,
-            "seenAt": "2026-03-09T15:00:00.000Z"
           }
         ],
         "kind": "practice",
@@ -5272,8 +5277,20 @@
         "interleave": false
       },
       "rows": {
-        "attemptCount": 87,
+        "attemptCount": 88,
         "attempts": [
+          {
+            "answer": "E",
+            "answeredAt": "2026-03-07T15:30:00.000Z",
+            "confidence": 2,
+            "correct": 0,
+            "day": "2026-03-07",
+            "id": 88,
+            "itemId": 87,
+            "releaseAt": "2026-03-07T15:30:00.000Z",
+            "seconds": 7,
+            "seenAt": "2026-03-07T15:30:00.000Z"
+          },
           {
             "answer": "B",
             "answeredAt": "2026-03-10T14:40:00.000Z",
@@ -5333,18 +5350,6 @@
             "releaseAt": "2026-03-08T14:50:00.000Z",
             "seconds": 10,
             "seenAt": "2026-03-08T14:50:00.000Z"
-          },
-          {
-            "answer": "D",
-            "answeredAt": "2026-03-09T15:00:00.000Z",
-            "confidence": null,
-            "correct": 1,
-            "day": "2026-03-09",
-            "id": 82,
-            "itemId": 75,
-            "releaseAt": "2026-03-09T15:00:00.000Z",
-            "seconds": 9,
-            "seenAt": "2026-03-09T15:00:00.000Z"
           }
         ],
         "kind": "practice",
@@ -5380,8 +5385,20 @@
         "interleave": false
       },
       "rows": {
-        "attemptCount": 87,
+        "attemptCount": 88,
         "attempts": [
+          {
+            "answer": "E",
+            "answeredAt": "2026-03-07T15:30:00.000Z",
+            "confidence": 2,
+            "correct": 0,
+            "day": "2026-03-07",
+            "id": 88,
+            "itemId": 87,
+            "releaseAt": "2026-03-07T15:30:00.000Z",
+            "seconds": 7,
+            "seenAt": "2026-03-07T15:30:00.000Z"
+          },
           {
             "answer": "B",
             "answeredAt": "2026-03-10T14:40:00.000Z",
@@ -5441,18 +5458,6 @@
             "releaseAt": "2026-03-08T14:50:00.000Z",
             "seconds": 10,
             "seenAt": "2026-03-08T14:50:00.000Z"
-          },
-          {
-            "answer": "D",
-            "answeredAt": "2026-03-09T15:00:00.000Z",
-            "confidence": null,
-            "correct": 1,
-            "day": "2026-03-09",
-            "id": 82,
-            "itemId": 75,
-            "releaseAt": "2026-03-09T15:00:00.000Z",
-            "seconds": 9,
-            "seenAt": "2026-03-09T15:00:00.000Z"
           }
         ],
         "kind": "practice",

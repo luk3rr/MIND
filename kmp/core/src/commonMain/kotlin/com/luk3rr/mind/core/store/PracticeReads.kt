@@ -24,6 +24,9 @@ data class ItemDetail(
     val chunkId: Int?,
     /** The material of the cited PDF, when the quote can be checked in it. */
     val pdfMaterialId: Int?,
+    val topicId: Int? = null,
+    /** The material the item's run belongs to. */
+    val runMaterialId: Int? = null,
 )
 
 /** One saved answer of a question. */

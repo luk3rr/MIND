@@ -91,7 +91,7 @@
               "cards": 33,
               "id": 1,
               "name": "Biology",
-              "questions": 6
+              "questions": 7
             },
             {
               "cards": 0,
@@ -299,7 +299,7 @@
               "cards": 33,
               "id": 1,
               "name": "Biology",
-              "questions": 6
+              "questions": 7
             },
             {
               "cards": 0,
@@ -421,7 +421,7 @@
               "cards": 33,
               "id": 1,
               "name": "Biology",
-              "questions": 6
+              "questions": 7
             },
             {
               "cards": 0,
@@ -449,16 +449,28 @@
         "payload": {
           "counts": {
             "failedCards": 14,
-            "fromQuestions": 3,
-            "total": 17
+            "fromQuestions": 4,
+            "total": 18
           },
           "entries": [
             {
               "failures": 0,
               "fromQuestion": true,
+              "front": "Invented question 15?",
+              "imageCount": 0,
+              "itemId": 91,
+              "lastErrorAt": "2026-03-10T15:06:00.000Z",
+              "pdfSource": null,
+              "sourcePage": 1,
+              "sourceTitle": "Physics notes",
+              "topic": "Biology"
+            },
+            {
+              "failures": 0,
+              "fromQuestion": true,
               "front": "Question 2?\n\nA) One\nB) Two",
               "imageCount": 0,
-              "itemId": 89,
+              "itemId": 90,
               "lastErrorAt": "2026-03-10T15:06:00.000Z",
               "pdfSource": null,
               "sourcePage": 1,
@@ -469,8 +481,8 @@
               "failures": 0,
               "fromQuestion": true,
               "front": "Invented question 4?\n\nA) Option A of 4\nB) Option B of 4\nC) Option C of 4\nD) Option D of 4",
-              "imageCount": 0,
-              "itemId": 88,
+              "imageCount": 3,
+              "itemId": 89,
               "lastErrorAt": "2026-03-10T15:05:00.000Z",
               "pdfSource": null,
               "sourcePage": 5,
@@ -482,7 +494,7 @@
               "fromQuestion": true,
               "front": "Invented question 1?\n\nA) Option A of 1\nB) Option B of 1\nC) Option C of 1\nD) Option D of 1",
               "imageCount": 0,
-              "itemId": 87,
+              "itemId": 88,
               "lastErrorAt": "2026-03-10T15:03:00.000Z",
               "pdfSource": null,
               "sourcePage": 2,
@@ -660,10 +672,10 @@
           ],
           "topics": [
             {
-              "cards": 33,
+              "cards": 34,
               "id": 1,
               "name": "Biology",
-              "questions": 6
+              "questions": 7
             },
             {
               "cards": 0,
@@ -691,8 +703,8 @@
         "payload": {
           "counts": {
             "failedCards": 14,
-            "fromQuestions": 3,
-            "total": 17
+            "fromQuestions": 4,
+            "total": 18
           },
           "entries": [
             {
@@ -700,7 +712,7 @@
               "fromQuestion": true,
               "front": "Question 2?\n\nA) One\nB) Two",
               "imageCount": 0,
-              "itemId": 89,
+              "itemId": 90,
               "lastErrorAt": "2026-03-10T15:06:00.000Z",
               "pdfSource": null,
               "sourcePage": 1,
@@ -711,8 +723,8 @@
               "failures": 0,
               "fromQuestion": true,
               "front": "Invented question 4?\n\nA) Option A of 4\nB) Option B of 4\nC) Option C of 4\nD) Option D of 4",
-              "imageCount": 0,
-              "itemId": 88,
+              "imageCount": 3,
+              "itemId": 89,
               "lastErrorAt": "2026-03-10T15:05:00.000Z",
               "pdfSource": null,
               "sourcePage": 5,
@@ -724,7 +736,7 @@
               "fromQuestion": true,
               "front": "Invented question 1?\n\nA) Option A of 1\nB) Option B of 1\nC) Option C of 1\nD) Option D of 1",
               "imageCount": 0,
-              "itemId": 87,
+              "itemId": 88,
               "lastErrorAt": "2026-03-10T15:03:00.000Z",
               "pdfSource": null,
               "sourcePage": 2,
@@ -818,10 +830,10 @@
           ],
           "topics": [
             {
-              "cards": 33,
+              "cards": 34,
               "id": 1,
               "name": "Biology",
-              "questions": 6
+              "questions": 7
             },
             {
               "cards": 0,

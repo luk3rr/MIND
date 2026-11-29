@@ -1,0 +1,48 @@
+-- Filename: PretestAttempt.sq
+-- Created on: December 1, 2026
+-- Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+
+CREATE TABLE pretest_attempt (
+  id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+  item_id INTEGER NOT NULL,
+  round_id TEXT NOT NULL,
+  answer TEXT NOT NULL,
+  correct INTEGER NOT NULL,
+  confidence INTEGER,
+  seconds REAL,
+  answered_at TEXT NOT NULL,
+  day TEXT NOT NULL,
+  FOREIGN KEY (item_id) REFERENCES item(id) ON UPDATE NO ACTION ON DELETE CASCADE
+);
+
+CREATE INDEX ix_pretest_attempt_round ON pretest_attempt (round_id);
+CREATE INDEX ix_pretest_attempt_item ON pretest_attempt (item_id);
+
+insert:
+INSERT INTO pretest_attempt (item_id, round_id, answer, correct, confidence, seconds, answered_at, day)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+
+eligible:
+SELECT i.id
+FROM item i
+WHERE i.kind = 'question' AND i.status = 'approved'
+  AND i.run_id IN (SELECT id FROM generation_run WHERE material_id = :materialId)
+  AND i.id NOT IN (SELECT item_id FROM attempt)
+ORDER BY i.approved_at ASC, i.id ASC;
+
+askedItems:
+SELECT DISTINCT item_id FROM pretest_attempt;
+
+byRound:
+SELECT id, item_id, answer, correct, confidence, answered_at
+FROM pretest_attempt
+WHERE round_id = ?
+ORDER BY id ASC;
+
+historyRows:
+SELECT p.round_id, p.correct, p.answered_at
+FROM pretest_attempt p
+JOIN item i ON i.id = p.item_id
+JOIN generation_run g ON g.id = i.run_id
+WHERE g.material_id = ?
+ORDER BY p.id ASC;

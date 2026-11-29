@@ -10,9 +10,14 @@ import androidx.sqlite.SQLITE_DATA_INTEGER
 import androidx.sqlite.SQLITE_DATA_NULL
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.luk3rr.mind.core.DefaultCoreApi
+import com.luk3rr.mind.core.IdSource
 import com.luk3rr.mind.core.contract.Calibration
+import com.luk3rr.mind.core.contract.CardCreated
 import com.luk3rr.mind.core.contract.Contract
 import com.luk3rr.mind.core.contract.EmptyOutput
+import com.luk3rr.mind.core.contract.ErrorsList
+import com.luk3rr.mind.core.contract.ErrorsListInput
+import com.luk3rr.mind.core.contract.MakeCardInput
 import com.luk3rr.mind.core.contract.MaterialStats
 import com.luk3rr.mind.core.contract.OpenFeedbackInput
 import com.luk3rr.mind.core.contract.OpenFeedbackOutput
@@ -26,6 +31,13 @@ import com.luk3rr.mind.core.contract.PracticeNextOutput
 import com.luk3rr.mind.core.contract.PracticeSaveSettingsInput
 import com.luk3rr.mind.core.contract.PracticeSettingsInfo
 import com.luk3rr.mind.core.contract.PracticeSettingsPair
+import com.luk3rr.mind.core.contract.PretestAnswerInput
+import com.luk3rr.mind.core.contract.PretestHistory
+import com.luk3rr.mind.core.contract.PretestHistoryInput
+import com.luk3rr.mind.core.contract.PretestRound
+import com.luk3rr.mind.core.contract.PretestStartInput
+import com.luk3rr.mind.core.contract.PretestSummary
+import com.luk3rr.mind.core.contract.PretestSummaryInput
 import com.luk3rr.mind.core.contract.ReleaseBlockInput
 import com.luk3rr.mind.core.contract.ReleaseBlockOutput
 import com.luk3rr.mind.core.contract.ReleasedCount
@@ -71,6 +83,7 @@ import java.io.File
 import java.time.Instant
 
 private const val SQLITE_OPEN_READ = 1
+private const val UUID_TAIL = 12
 
 private val KNOWN_MIGRATIONS =
     KnownMigrations(
@@ -91,10 +104,19 @@ data class Answer(val ok: Boolean, val output: JsonElement?, val code: String?, 
  * Replays the calls the TypeScript core recorded (the files of `fixtures/parity/study`) against the multiplatform core
  * over a copy of the frozen workspace, moving the clock and the time zone like the scenario did.
  */
+@Suppress("TooManyFunctions")
 class ScenarioReplay(val dir: File, private val workspaceFolder: String) {
     private var nowMs = 0L
     private var tz = 0
-    private val core = DefaultCoreApi(BundledStoreFactory(), dir.absolutePath, KNOWN_MIGRATIONS, { tz }) { nowMs }
+    private var issued = 0
+    private val core =
+        DefaultCoreApi(
+            BundledStoreFactory(),
+            dir.absolutePath,
+            KNOWN_MIGRATIONS,
+            { tz },
+            ids = IdSource { "00000000-0000-4000-8000-" + (++issued).toString().padStart(UUID_TAIL, '0') },
+        ) { nowMs }
 
     /** Opens the workspace and claims the folder, as the person does the first time. */
     suspend fun start() {
@@ -113,7 +135,7 @@ class ScenarioReplay(val dir: File, private val workspaceFolder: String) {
         val input = step.getValue("input").jsonObject
         val channel = step.getValue("channel").jsonPrimitive.content
         return studyChannel(channel, input) ?: timeChannel(channel, input) ?: statsChannel(channel, input)
-            ?: practiceChannel(channel, input) ?: error("not implemented yet: $channel")
+            ?: practiceChannel(channel, input) ?: examChannel(channel, input) ?: error("not implemented yet: $channel")
     }
 
     private suspend fun studyChannel(channel: String, input: JsonObject): Answer? = when (channel) {
@@ -182,6 +204,27 @@ class ScenarioReplay(val dir: File, private val workspaceFolder: String) {
             call(WorkspaceOnlyInput.serializer(), ReleasedCount.serializer(), input) {
                 core.practice.releaseAbandoned(it)
             }
+
+        else -> null
+    }
+
+    private suspend fun examChannel(channel: String, input: JsonObject): Answer? = when (channel) {
+        "pretest:start" ->
+            call(PretestStartInput.serializer(), PretestRound.serializer(), input) { core.pretest.start(it) }
+
+        "pretest:answer" ->
+            call(PretestAnswerInput.serializer(), EmptyOutput.serializer(), input) { core.pretest.answer(it) }
+
+        "pretest:summary" ->
+            call(PretestSummaryInput.serializer(), PretestSummary.serializer(), input) { core.pretest.summary(it) }
+
+        "pretest:history" ->
+            call(PretestHistoryInput.serializer(), PretestHistory.serializer(), input) { core.pretest.history(it) }
+
+        "errors:list" -> call(ErrorsListInput.serializer(), ErrorsList.serializer(), input) { core.notebook.list(it) }
+
+        "errors:makeCard" ->
+            call(MakeCardInput.serializer(), CardCreated.serializer(), input) { core.notebook.makeCard(it) }
 
         else -> null
     }
@@ -269,6 +312,14 @@ class ScenarioReplay(val dir: File, private val workspaceFolder: String) {
                     "practice:next", "practice:answer", "practice:counts", "practice:facets", "practice:settings",
                     "practice:saveSettings", "practice:pendingCount", "practice:openFeedback",
                     "practice:releaseBlock", "practice:releaseAbandoned",
+                ) +
+                setOf(
+                    "pretest:start",
+                    "pretest:answer",
+                    "pretest:summary",
+                    "pretest:history",
+                    "errors:list",
+                    "errors:makeCard",
                 )
     }
 }

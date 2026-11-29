@@ -16,7 +16,9 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.CoreApi
+import com.luk3rr.mind.core.NotebookApi
 import com.luk3rr.mind.core.PracticeApi
+import com.luk3rr.mind.core.PretestApi
 import com.luk3rr.mind.core.StatsApi
 import com.luk3rr.mind.core.StudyApi
 import com.luk3rr.mind.core.TimeApi
@@ -31,9 +33,11 @@ import com.luk3rr.mind.core.contract.CalibrationTopic
 import com.luk3rr.mind.core.contract.CardView
 import com.luk3rr.mind.core.contract.EmptyOutput
 import com.luk3rr.mind.core.contract.ErrorCode
+import com.luk3rr.mind.core.contract.ErrorsListInput
 import com.luk3rr.mind.core.contract.Facet
 import com.luk3rr.mind.core.contract.FieldError
 import com.luk3rr.mind.core.contract.ItemList
+import com.luk3rr.mind.core.contract.MakeCardInput
 import com.luk3rr.mind.core.contract.MaterialFocus
 import com.luk3rr.mind.core.contract.MaterialStat
 import com.luk3rr.mind.core.contract.MaterialStats
@@ -43,6 +47,10 @@ import com.luk3rr.mind.core.contract.PracticeAnswerInput
 import com.luk3rr.mind.core.contract.PracticeCountsInput
 import com.luk3rr.mind.core.contract.PracticeNextInput
 import com.luk3rr.mind.core.contract.PracticeSaveSettingsInput
+import com.luk3rr.mind.core.contract.PretestAnswerInput
+import com.luk3rr.mind.core.contract.PretestHistoryInput
+import com.luk3rr.mind.core.contract.PretestStartInput
+import com.luk3rr.mind.core.contract.PretestSummaryInput
 import com.luk3rr.mind.core.contract.Previews
 import com.luk3rr.mind.core.contract.ReleaseBlockInput
 import com.luk3rr.mind.core.contract.Result
@@ -311,6 +319,28 @@ internal object NoPractice : PracticeApi {
     override suspend fun releaseAbandoned(input: WorkspaceOnlyInput) = unused
 }
 
+/** A pre-test that is not used by the screens under test. */
+internal object NoPretest : PretestApi {
+    private val unused = fail(ErrorCode.INTERNAL_ERROR, "not used")
+
+    override suspend fun start(input: PretestStartInput) = unused
+
+    override suspend fun answer(input: PretestAnswerInput) = unused
+
+    override suspend fun summary(input: PretestSummaryInput) = unused
+
+    override suspend fun history(input: PretestHistoryInput) = unused
+}
+
+/** An error notebook that is not used by the screens under test. */
+internal object NoNotebook : NotebookApi {
+    private val unused = fail(ErrorCode.INTERNAL_ERROR, "not used")
+
+    override suspend fun list(input: ErrorsListInput) = unused
+
+    override suspend fun makeCard(input: MakeCardInput) = unused
+}
+
 /** A core with one workspace; [readOnly] is true until the folder is claimed. */
 class ScriptedCore(
     override val study: ScriptedStudy,
@@ -320,6 +350,8 @@ class ScriptedCore(
     override val stats: StatsApi = ScriptedStats(),
 ) : CoreApi {
     override val practice: PracticeApi = NoPractice
+    override val pretest: PretestApi = NoPretest
+    override val notebook: NotebookApi = NoNotebook
     var claimed = 0
     private val workspace = WorkspaceInfo(1, "Biologia", "2026-03-10T15:00:00.000Z")
 

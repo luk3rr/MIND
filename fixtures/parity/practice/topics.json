@@ -14,7 +14,7 @@
             "cards": 33,
             "id": 1,
             "name": "Biology",
-            "questions": 6
+            "questions": 7
           },
           {
             "cards": 0,
@@ -39,7 +39,7 @@
       "rows": {
         "itemTopics": [
           {
-            "items": 40,
+            "items": 41,
             "topicId": 1
           },
           {
@@ -90,7 +90,7 @@
       "rows": {
         "itemTopics": [
           {
-            "items": 40,
+            "items": 41,
             "topicId": 1
           },
           {
@@ -141,7 +141,7 @@
       "rows": {
         "itemTopics": [
           {
-            "items": 40,
+            "items": 41,
             "topicId": 1
           },
           {
@@ -192,7 +192,7 @@
       "rows": {
         "itemTopics": [
           {
-            "items": 40,
+            "items": 41,
             "topicId": 1
           },
           {
@@ -245,7 +245,7 @@
       "rows": {
         "itemTopics": [
           {
-            "items": 40,
+            "items": 41,
             "topicId": 1
           },
           {
@@ -298,7 +298,7 @@
       "rows": {
         "itemTopics": [
           {
-            "items": 40,
+            "items": 41,
             "topicId": 1
           },
           {
@@ -351,7 +351,7 @@
       "rows": {
         "itemTopics": [
           {
-            "items": 40,
+            "items": 41,
             "topicId": 1
           },
           {
@@ -402,7 +402,7 @@
       "rows": {
         "itemTopics": [
           {
-            "items": 40,
+            "items": 41,
             "topicId": 1
           },
           {
@@ -453,7 +453,7 @@
       "rows": {
         "itemTopics": [
           {
-            "items": 40,
+            "items": 41,
             "topicId": 1
           },
           {
@@ -504,7 +504,7 @@
       "rows": {
         "itemTopics": [
           {
-            "items": 40,
+            "items": 41,
             "topicId": 1
           },
           {
@@ -552,12 +552,12 @@
         "cards": 33,
         "id": 1,
         "name": "Biology",
-        "questions": 10
+        "questions": 11
       },
       "rows": {
         "itemTopics": [
           {
-            "items": 45,
+            "items": 46,
             "topicId": 1
           },
           {
@@ -599,7 +599,7 @@
       "rows": {
         "itemTopics": [
           {
-            "items": 45,
+            "items": 46,
             "topicId": 1
           },
           {
@@ -642,7 +642,7 @@
             "topicId": null
           },
           {
-            "items": 45,
+            "items": 46,
             "topicId": 1
           }
         ],
@@ -677,7 +677,7 @@
             "topicId": null
           },
           {
-            "items": 45,
+            "items": 46,
             "topicId": 1
           }
         ],
@@ -705,7 +705,7 @@
             "cards": 33,
             "id": 1,
             "name": "Biology",
-            "questions": 10
+            "questions": 11
           }
         ]
       },
@@ -716,7 +716,7 @@
             "topicId": null
           },
           {
-            "items": 45,
+            "items": 46,
             "topicId": 1
           }
         ],

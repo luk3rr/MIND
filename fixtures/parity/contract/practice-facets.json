@@ -59,13 +59,18 @@
               "label": "Biology notes"
             },
             {
-              "count": 8,
+              "count": 9,
               "key": 2,
               "label": "Physics notes"
             }
           ],
-          "questions": 16,
+          "questions": 17,
           "subtypes": [
+            {
+              "count": 1,
+              "key": "certo_errado",
+              "label": "certo_errado"
+            },
             {
               "count": 14,
               "key": "multiple_choice",
@@ -92,13 +97,18 @@
               "label": "Biology notes"
             },
             {
-              "count": 8,
+              "count": 9,
               "key": 2,
               "label": "Physics notes"
             }
           ],
-          "questions": 16,
+          "questions": 17,
           "subtypes": [
+            {
+              "count": 1,
+              "key": "certo_errado",
+              "label": "certo_errado"
+            },
             {
               "count": 14,
               "key": "multiple_choice",
@@ -112,7 +122,7 @@
           ],
           "topics": [
             {
-              "count": 6,
+              "count": 7,
               "key": 1,
               "label": "Biology"
             },

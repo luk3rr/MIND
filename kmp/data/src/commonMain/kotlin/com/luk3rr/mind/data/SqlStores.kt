@@ -18,7 +18,9 @@ import com.luk3rr.mind.core.store.ConfidentWrong
 import com.luk3rr.mind.core.store.DayAttempts
 import com.luk3rr.mind.core.store.DayReviews
 import com.luk3rr.mind.core.store.DayTotal
+import com.luk3rr.mind.core.store.ErrorCardRow
 import com.luk3rr.mind.core.store.FacetCounts
+import com.luk3rr.mind.core.store.FailureTally
 import com.luk3rr.mind.core.store.ItemDetail
 import com.luk3rr.mind.core.store.ItemRow
 import com.luk3rr.mind.core.store.LibraryCounts
@@ -27,9 +29,17 @@ import com.luk3rr.mind.core.store.MaterialItem
 import com.luk3rr.mind.core.store.MaterialTotal
 import com.luk3rr.mind.core.store.NamedCount
 import com.luk3rr.mind.core.store.NewAttempt
+import com.luk3rr.mind.core.store.NewErrorCard
+import com.luk3rr.mind.core.store.NewPretestAttempt
 import com.luk3rr.mind.core.store.NewSession
+import com.luk3rr.mind.core.store.NotebookReads
+import com.luk3rr.mind.core.store.NotebookWriter
 import com.luk3rr.mind.core.store.PerDay
 import com.luk3rr.mind.core.store.PracticeReads
+import com.luk3rr.mind.core.store.PretestHistoryRow
+import com.luk3rr.mind.core.store.PretestReads
+import com.luk3rr.mind.core.store.PretestRow
+import com.luk3rr.mind.core.store.PretestWriter
 import com.luk3rr.mind.core.store.QueueCounts
 import com.luk3rr.mind.core.store.QueueRow
 import com.luk3rr.mind.core.store.ReviewLogRow
@@ -41,6 +51,8 @@ import com.luk3rr.mind.core.store.SummaryCounts
 import com.luk3rr.mind.core.store.Tally
 import com.luk3rr.mind.core.store.TimeReads
 import com.luk3rr.mind.core.store.TopicFigures
+import com.luk3rr.mind.core.store.TopicReads
+import com.luk3rr.mind.core.store.TopicRow
 import com.luk3rr.mind.core.store.TopicTotal
 import com.luk3rr.mind.core.store.WorkspaceRow
 import com.luk3rr.mind.core.store.WorkspaceStore
@@ -241,6 +253,8 @@ internal class SqlPracticeReads(private val database: WorkspaceDatabase, private
                 sourcePage,
                 quote,
                 chunkId,
+                topicId,
+                runMaterial,
                 pdfMaterial,
             ->
             ItemDetail(
@@ -256,6 +270,8 @@ internal class SqlPracticeReads(private val database: WorkspaceDatabase, private
                 quote,
                 chunkId?.toInt(),
                 pdfMaterial?.toInt(),
+                topicId?.toInt(),
+                runMaterial?.toInt(),
             )
         }.executeAsOneOrNull()
     }
@@ -272,6 +288,89 @@ internal class SqlPracticeReads(private val database: WorkspaceDatabase, private
 
     override suspend fun pendingFeedbackCount(now: String): Int =
         lock.withLock { database.attemptQueries.pendingFeedback(now).executeAsOne().toInt() }
+}
+
+/** The reads of the pre-test over a workspace database. */
+internal class SqlPretestReads(private val database: WorkspaceDatabase, private val lock: Mutex) : PretestReads {
+    override suspend fun eligibleQuestions(materialId: Int): List<Int> = lock.withLock {
+        database.pretestAttemptQueries.eligible(materialId.toLong()).executeAsList().map { it.toInt() }
+    }
+
+    override suspend fun askedQuestions(): Set<Int> = lock.withLock {
+        database.pretestAttemptQueries.askedItems().executeAsList().map { it.toInt() }.toSet()
+    }
+
+    override suspend fun pretestRound(roundId: String): List<PretestRow> = lock.withLock {
+        database.pretestAttemptQueries.byRound(roundId) { id, itemId, answer, correct, confidence, answeredAt ->
+            PretestRow(id.toInt(), itemId.toInt(), answer, correct != 0L, confidence?.toInt(), answeredAt)
+        }.executeAsList()
+    }
+
+    override suspend fun pretestHistory(materialId: Int): List<PretestHistoryRow> = lock.withLock {
+        database.pretestAttemptQueries.historyRows(materialId.toLong()) { roundId, correct, answeredAt ->
+            PretestHistoryRow(roundId, correct != 0L, answeredAt)
+        }.executeAsList()
+    }
+}
+
+/** The reads of the error notebook over a workspace database. */
+internal class SqlNotebookReads(private val database: WorkspaceDatabase, private val lock: Mutex) : NotebookReads {
+    override suspend fun failures(): Map<Int, FailureTally> = lock.withLock {
+        database.notebookQueries.failures { itemId, total, last ->
+            itemId.toInt() to FailureTally(total.toInt(), last.orEmpty())
+        }.executeAsList().toMap()
+    }
+
+    override suspend fun errorCards(topicId: Int?): List<ErrorCardRow> = lock.withLock {
+        database.notebookQueries.errorCards(topicId?.toLong()) {
+                id,
+                payload,
+                topic,
+                sourceTitle,
+                sourcePage,
+                quote,
+                origin,
+                createdAt,
+                pdfMaterial,
+            ->
+            ErrorCardRow(
+                id.toInt(),
+                payload,
+                topic,
+                sourceTitle,
+                sourcePage?.toInt(),
+                quote,
+                origin,
+                createdAt,
+                pdfMaterial?.toInt(),
+            )
+        }.executeAsList()
+    }
+
+    override suspend fun cardFor(questionId: Int): Int? = lock.withLock {
+        database.notebookQueries.cardFor(questionId.toLong()).executeAsOneOrNull()?.toInt()
+    }
+
+    override suspend fun missedCount(questionId: Int): Int = lock.withLock {
+        database.notebookQueries.missedCount(questionId.toLong()).executeAsOne().toInt()
+    }
+
+    override suspend fun notebookRun(materialId: Int?): Int? = lock.withLock {
+        database.notebookQueries.notebookRun(materialId?.toLong()).executeAsOneOrNull()?.toInt()
+    }
+}
+
+/** The reads of the topics over a workspace database. */
+internal class SqlTopicReads(private val database: WorkspaceDatabase, private val lock: Mutex) : TopicReads {
+    override suspend fun topicList(): List<TopicRow> = lock.withLock {
+        val counts =
+            database.topicQueries.approvedPerTopic { topicId, kind, total ->
+                (topicId!!.toInt() to kind) to total.toInt()
+            }.executeAsList().toMap()
+        database.topicQueries.topics { id, name ->
+            TopicRow(id.toInt(), name, counts[id.toInt() to "card"] ?: 0, counts[id.toInt() to "question"] ?: 0)
+        }.executeAsList()
+    }
 }
 
 /** The reads of the study timer and its reports over a workspace database. */
@@ -425,7 +524,10 @@ class SqlWorkspaceStore(private val driver: SqlDriver, private val lock: Mutex =
     StudyReads by SqlStudyReads(WorkspaceDatabase(driver), lock),
     TimeReads by SqlTimeReads(WorkspaceDatabase(driver), lock),
     StatsReads by SqlStatsReads(WorkspaceDatabase(driver), lock),
-    PracticeReads by SqlPracticeReads(WorkspaceDatabase(driver), lock) {
+    PracticeReads by SqlPracticeReads(WorkspaceDatabase(driver), lock),
+    PretestReads by SqlPretestReads(WorkspaceDatabase(driver), lock),
+    NotebookReads by SqlNotebookReads(WorkspaceDatabase(driver), lock),
+    TopicReads by SqlTopicReads(WorkspaceDatabase(driver), lock) {
     internal val database = WorkspaceDatabase(driver)
 
     override suspend fun appliedMigrations(): List<String> = lock.withLock { driver.appliedMigrationIds() }
@@ -468,7 +570,9 @@ class SqlWritableWorkspaceStore private constructor(
 
 private class SqlWorkspaceWriter(private val database: WorkspaceDatabase) :
     WorkspaceWriter,
-    AttemptWriter by SqlAttemptWriter(database) {
+    AttemptWriter by SqlAttemptWriter(database),
+    PretestWriter by SqlPretestWriter(database),
+    NotebookWriter by SqlNotebookWriter(database) {
     override fun saveCardState(row: CardScheduleRow, updatedAt: String) {
         database.cardStateQueries.upsert(
             row.itemId.toLong(),
@@ -581,5 +685,46 @@ private class SqlAttemptWriter(private val database: WorkspaceDatabase) : Attemp
     override fun releaseAbandoned(at: String): Int {
         database.attemptQueries.releaseAbandoned(at)
         return database.attemptQueries.changes().executeAsOne().toInt()
+    }
+}
+
+/** The writes of the pre-test over a workspace database. */
+private class SqlPretestWriter(private val database: WorkspaceDatabase) : PretestWriter {
+    override fun insertPretestAttempt(row: NewPretestAttempt) {
+        database.pretestAttemptQueries.insert(
+            row.itemId.toLong(),
+            row.roundId,
+            row.answer,
+            if (row.correct) 1L else 0L,
+            row.confidence?.toLong(),
+            row.seconds,
+            row.answeredAt,
+            row.day,
+        )
+    }
+}
+
+/** The writes of the error notebook over a workspace database. */
+private class SqlNotebookWriter(private val database: WorkspaceDatabase) : NotebookWriter {
+    override fun insertNotebookRun(materialId: Int?, at: String): Int {
+        database.notebookQueries.insertRun(materialId?.toLong(), at, at)
+        return database.notebookQueries.lastId().executeAsOne().toInt()
+    }
+
+    override fun insertErrorCard(card: NewErrorCard): Int {
+        database.notebookQueries.insertCard(
+            card.runId.toLong(),
+            card.subtype,
+            card.payloadJson,
+            card.topicId?.toLong(),
+            card.chunkId?.toLong(),
+            card.sourceTitle,
+            card.sourcePage?.toLong(),
+            card.quote,
+            card.originItemId.toLong(),
+            card.createdAt,
+            card.createdAt,
+        )
+        return database.notebookQueries.lastId().executeAsOne().toInt()
     }
 }

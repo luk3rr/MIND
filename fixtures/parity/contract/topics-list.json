@@ -62,7 +62,7 @@
               "cards": 33,
               "id": 1,
               "name": "Biology",
-              "questions": 6
+              "questions": 7
             },
             {
               "cards": 0,
@@ -93,7 +93,7 @@
               "cards": 33,
               "id": 1,
               "name": "Biology",
-              "questions": 10
+              "questions": 11
             }
           ]
         }

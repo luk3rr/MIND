@@ -64,6 +64,9 @@ interface WorkspaceStore :
     TimeReads,
     StatsReads,
     PracticeReads,
+    PretestReads,
+    NotebookReads,
+    TopicReads,
     AutoCloseable {
     suspend fun appliedMigrations(): List<String>
 
@@ -80,7 +83,10 @@ interface WorkspaceStore :
 }
 
 /** The writes a use case can make inside one transaction; every call is plain, synchronous SQL. */
-interface WorkspaceWriter : AttemptWriter {
+interface WorkspaceWriter :
+    AttemptWriter,
+    PretestWriter,
+    NotebookWriter {
     /** Inserts the stored scheduling state of a card, or replaces the one it already has. */
     fun saveCardState(row: CardScheduleRow, updatedAt: String)
 

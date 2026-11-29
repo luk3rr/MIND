@@ -51,6 +51,12 @@ interface CoreApi {
     /** The practice of questions: `practice:*`. */
     val practice: PracticeApi
 
+    /** The pre-test: `pretest:*`. */
+    val pretest: PretestApi
+
+    /** The error notebook: `errors:list` and `errors:makeCard`. */
+    val notebook: NotebookApi
+
     /** Mirrors `workspace:list`. */
     suspend fun listWorkspaces(): Result<WorkspaceList>
 
@@ -82,6 +88,7 @@ class DefaultCoreApi(
     private val dataDir: String,
     known: KnownMigrations,
     tzOffset: TzOffset = UTC,
+    ids: IdSource = RandomIds,
     nowMs: Clock,
 ) : CoreApi,
     AutoCloseable {
@@ -96,6 +103,8 @@ class DefaultCoreApi(
     override val timeReport: TimeReportApi = TimeReportApiImpl(stores, timers)
     override val stats: StatsApi = StatsApiImpl(stores, nowMs, tzOffset)
     override val practice: PracticeApi = PracticeApiImpl(stores, nowMs, tzOffset)
+    override val pretest: PretestApi = PretestApiImpl(stores, nowMs, tzOffset, ids)
+    override val notebook: NotebookApi = NotebookApiImpl(stores, nowMs)
 
     override suspend fun listWorkspaces(): Result<WorkspaceList> = stores.withApp { store ->
         stores.appMigrationProblem(store.appliedMigrations())

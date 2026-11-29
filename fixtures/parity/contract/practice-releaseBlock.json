@@ -9,8 +9,8 @@
         "note": "workspaceId is needed",
         "payload": {
           "attemptIds": [
-            90,
-            91
+            91,
+            92
           ]
         }
       },
@@ -20,8 +20,8 @@
         "note": "workspace ids start at 1",
         "payload": {
           "attemptIds": [
-            90,
-            91
+            91,
+            92
           ],
           "workspaceId": 0
         }
@@ -32,8 +32,8 @@
         "note": "workspaceId is a number",
         "payload": {
           "attemptIds": [
-            90,
-            91
+            91,
+            92
           ],
           "workspaceId": "1"
         }
@@ -44,8 +44,8 @@
         "note": "unknown fields are rejected",
         "payload": {
           "attemptIds": [
-            90,
-            91
+            91,
+            92
           ],
           "extra": 1,
           "workspaceId": 1
@@ -188,8 +188,8 @@
         "id": "scenario-1",
         "payload": {
           "attemptIds": [
-            90,
-            91
+            91,
+            92
           ],
           "workspaceId": 1
         }
@@ -213,7 +213,7 @@
             {
               "answer": "A",
               "answeredAt": "2026-03-10T15:05:00.000Z",
-              "attemptId": 90,
+              "attemptId": 91,
               "confidence": null,
               "correct": false,
               "correctKey": "D",
@@ -250,7 +250,7 @@
             {
               "answer": "A",
               "answeredAt": "2026-03-10T15:06:00.000Z",
-              "attemptId": 91,
+              "attemptId": 92,
               "confidence": 2,
               "correct": true,
               "correctKey": "A",

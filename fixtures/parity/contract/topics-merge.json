@@ -83,7 +83,7 @@
         "payload": {
           "cards": 33,
           "name": "Biology",
-          "questions": 10
+          "questions": 11
         }
       }
     ],
@@ -94,7 +94,7 @@
           "cards": 33,
           "id": 1,
           "name": "Biology",
-          "questions": 10
+          "questions": 11
         }
       }
     ]

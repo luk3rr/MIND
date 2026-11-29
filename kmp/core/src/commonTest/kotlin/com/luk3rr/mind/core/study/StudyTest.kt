@@ -11,15 +11,19 @@ import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.fsrs.FsrsParameters
 import com.luk3rr.mind.core.fsrs.FsrsScheduler
 import com.luk3rr.mind.core.store.CardScheduleRow
+import com.luk3rr.mind.core.store.EmptyNotebookReads
 import com.luk3rr.mind.core.store.EmptyPracticeReads
 import com.luk3rr.mind.core.store.EmptyStatsReads
 import com.luk3rr.mind.core.store.EmptyStudyReads
 import com.luk3rr.mind.core.store.EmptyTimeReads
 import com.luk3rr.mind.core.store.ItemRow
+import com.luk3rr.mind.core.store.NotebookReads
 import com.luk3rr.mind.core.store.PracticeReads
+import com.luk3rr.mind.core.store.PretestReads
 import com.luk3rr.mind.core.store.StatsReads
 import com.luk3rr.mind.core.store.StudyReads
 import com.luk3rr.mind.core.store.TimeReads
+import com.luk3rr.mind.core.store.TopicReads
 import com.luk3rr.mind.core.store.WorkspaceStore
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -59,6 +63,9 @@ private class FakeStore(
 ) : WorkspaceStore,
     StudyReads by EmptyStudyReads,
     PracticeReads by EmptyPracticeReads,
+    PretestReads by EmptyNotebookReads,
+    NotebookReads by EmptyNotebookReads,
+    TopicReads by EmptyNotebookReads,
     TimeReads by EmptyTimeReads,
     StatsReads by EmptyStatsReads {
     override suspend fun appliedMigrations() = emptyList<String>()

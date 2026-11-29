@@ -95,10 +95,13 @@ SELECT
   i.source_page,
   i.quote,
   i.chunk_id,
+  i.topic_id,
+  g.material_id AS run_material_id,
   CASE
     WHEN i.chunk_id IS NOT NULL AND i.source_page IS NOT NULL AND m.kind = 'pdf' THEN m.id
   END AS pdf_material_id
 FROM item i
+LEFT JOIN generation_run g ON g.id = i.run_id
 LEFT JOIN topic t ON t.id = i.topic_id
 LEFT JOIN chunk c ON c.id = i.chunk_id
 LEFT JOIN material m ON m.id = c.material_id

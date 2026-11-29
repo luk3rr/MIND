@@ -6,3 +6,12 @@ CREATE TABLE topic (
   id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
   name TEXT NOT NULL
 );
+
+topics:
+SELECT id, name FROM topic ORDER BY lower(name);
+
+approvedPerTopic:
+SELECT topic_id, kind, COUNT(*)
+FROM item
+WHERE status = 'approved' AND topic_id IS NOT NULL
+GROUP BY topic_id, kind;

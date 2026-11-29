@@ -1128,8 +1128,8 @@
           "counts": {
             "answeredToday": 6,
             "correctToday": 3,
-            "retry": 6,
-            "toPractice": 11,
+            "retry": 7,
+            "toPractice": 12,
             "unseen": 5
           },
           "mixKey": null
@@ -1143,8 +1143,8 @@
           "counts": {
             "answeredToday": 6,
             "correctToday": 3,
-            "retry": 6,
-            "toPractice": 11,
+            "retry": 7,
+            "toPractice": 12,
             "unseen": 5
           },
           "mixKey": null,
@@ -1217,8 +1217,8 @@
           "counts": {
             "answeredToday": 6,
             "correctToday": 3,
-            "retry": 6,
-            "toPractice": 11,
+            "retry": 7,
+            "toPractice": 12,
             "unseen": 5
           },
           "mixKey": "t:2",
@@ -1250,8 +1250,8 @@
           "counts": {
             "answeredToday": 6,
             "correctToday": 3,
-            "retry": 6,
-            "toPractice": 11,
+            "retry": 7,
+            "toPractice": 12,
             "unseen": 5
           },
           "mixKey": "m:2",

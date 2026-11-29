@@ -1,0 +1,57 @@
+-- Filename: Notebook.sq
+-- Created on: December 1, 2026
+-- Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+
+-- The queries of the error notebook. The tables it reads and writes are declared in their own files.
+
+failures:
+SELECT item_id, COUNT(*), MAX(reviewed_at)
+FROM review_log
+WHERE rating = 1
+GROUP BY item_id;
+
+errorCards:
+SELECT
+  i.id,
+  i.payload_json,
+  t.name AS topic_name,
+  i.source_title,
+  i.source_page,
+  i.quote,
+  i.origin,
+  i.created_at,
+  CASE
+    WHEN i.chunk_id IS NOT NULL AND i.source_page IS NOT NULL AND m.kind = 'pdf' THEN m.id
+  END AS pdf_material_id
+FROM item i
+LEFT JOIN topic t ON t.id = i.topic_id
+LEFT JOIN chunk c ON c.id = i.chunk_id
+LEFT JOIN material m ON m.id = c.material_id
+WHERE i.kind = 'card' AND i.status = 'approved'
+  AND (i.origin = 'error_note' OR i.id IN (SELECT item_id FROM review_log WHERE rating = 1))
+  AND (:topicId IS NULL OR i.topic_id = :topicId);
+
+cardFor:
+SELECT id FROM item WHERE origin_item_id = ? LIMIT 1;
+
+missedCount:
+SELECT COUNT(*) FROM attempt WHERE item_id = ? AND correct = 0;
+
+notebookRun:
+SELECT id FROM generation_run
+WHERE kind = 'notebook'
+  AND ((:materialId IS NULL AND material_id IS NULL) OR material_id = :materialId)
+LIMIT 1;
+
+insertRun:
+INSERT INTO generation_run (kind, subtype, material_id, model, requested, status, created_at, finished_at)
+VALUES ('notebook', 'error_note', ?, '-', 0, 'done', ?, ?);
+
+insertCard:
+INSERT INTO item (
+  run_id, kind, subtype, payload_json, status, topic_id, chunk_id, source_title, source_page, quote,
+  origin, origin_item_id, created_at, approved_at
+) VALUES (?, 'card', ?, ?, 'approved', ?, ?, ?, ?, ?, 'error_note', ?, ?, ?);
+
+lastId:
+SELECT last_insert_rowid();

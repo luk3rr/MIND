@@ -70,6 +70,13 @@
           "questionId": 38,
           "workspaceId": 1
         }
+      },
+      {
+        "id": "scenario-4",
+        "payload": {
+          "questionId": 87,
+          "workspaceId": 1
+        }
       }
     ]
   },
@@ -89,28 +96,28 @@
         "id": "scenario-1",
         "payload": {
           "created": true,
-          "itemId": 87
+          "itemId": 88
         }
       },
       {
         "id": "scenario-2",
         "payload": {
           "created": false,
-          "itemId": 87
+          "itemId": 88
         }
       },
       {
         "id": "scenario-3",
         "payload": {
           "created": true,
-          "itemId": 88
+          "itemId": 90
         }
       },
       {
         "id": "scenario-4",
         "payload": {
           "created": true,
-          "itemId": 89
+          "itemId": 91
         }
       }
     ]

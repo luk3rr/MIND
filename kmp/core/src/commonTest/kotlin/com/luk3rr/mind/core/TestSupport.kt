@@ -47,10 +47,13 @@ internal class Memory(val workspace: MemoryWorkspace) : StoreFactory {
 }
 
 /** A core over the in-memory workspace, with the clock where the test wants it. */
-internal suspend fun openCore(workspace: MemoryWorkspace, nowMs: () -> Long = { TEST_NOW }) =
-    DefaultCoreApi(Memory(workspace), "/data", KNOWN, nowMs = nowMs).also {
-        assertIs<Result.Ok<*>>(it.openWorkspace(1))
-    }
+internal suspend fun openCore(
+    workspace: MemoryWorkspace,
+    ids: IdSource = RandomIds,
+    nowMs: () -> Long = { TEST_NOW },
+) = DefaultCoreApi(Memory(workspace), "/data", KNOWN, ids = ids, nowMs = nowMs).also {
+    assertIs<Result.Ok<*>>(it.openWorkspace(1))
+}
 
 /** The data of a successful answer; the test fails when it was a failure. */
 internal fun <T> Result<T>.data(): T = assertIs<Result.Ok<T>>(this).data
