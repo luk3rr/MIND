@@ -32,6 +32,9 @@ enum class SyncErrorCode {
     FOLDER_NOT_CLAIMED,
     OFFER_INVALID,
     OFFER_EXPIRED,
+
+    /** Not part of the wire: the device cannot offer pairing yet (sync is off or it has no network). */
+    SYNC_SETUP,
 }
 
 /** `{ code, message }`, the body of every failed request. */
@@ -44,7 +47,8 @@ class SyncException(val code: SyncErrorCode, message: String) : Exception(messag
 /** `POST /v1/pair` request. */
 @Serializable
 data class PairRequest(
-    val secret: String,
+    /** Proves knowledge of the pairing secret without sending it (see [PairingProofs]). */
+    val proof: String,
     val deviceId: String,
     val name: String,
     val certFingerprint: String,
@@ -52,9 +56,9 @@ data class PairRequest(
     val port: Int? = null,
 )
 
-/** A device as the other side sees it: the answer of `POST /v1/pair`. */
+/** The answer of `POST /v1/pair`: who the device is, and its own proof of the secret for the requester to check. */
 @Serializable
-data class DeviceRef(val deviceId: String, val name: String)
+data class PairReply(val deviceId: String, val name: String, val proof: String)
 
 /** `GET /v1/hello` answer. */
 @Serializable

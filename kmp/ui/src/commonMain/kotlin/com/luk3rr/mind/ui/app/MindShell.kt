@@ -57,11 +57,14 @@ fun MindShell(
     nowMs: () -> Long,
     tzOffset: (Long) -> Int,
     keyboardHints: Boolean = true,
+    scanQr: (suspend () -> String?)? = null,
 ) {
     val core = checkNotNull(model.core)
     var section by rememberSaveable { mutableStateOf(Section.HOJE) }
     // The models live outside the layout, so resizing the window (side menu or bottom menu) keeps the session.
-    val models = remember(workspace.id) { ShellModels(core, workspace.id, nowMs) }
+    val sync = model.sync
+    val models = remember(workspace.id, sync) { ShellModels(core, workspace.id, nowMs, sync) }
+    val sections = Section.entries.filter { it != Section.DISPOSITIVOS || sync != null }
     val scope = rememberCoroutineScope()
     PauseTimerWhenFocusIsLost(core, workspace.id, enabled = !model.readOnly)
     // While the app may write, the timer looks for idleness and saves the open interval every few seconds.
@@ -72,14 +75,16 @@ fun MindShell(
         Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Banners(model)
             WorkspaceSwitcher(model, scope)
-            SectionContent(section, { section = it }, models, canWrite = !model.readOnly, tzOffset, keyboardHints)
+            SectionContent(section, {
+                section = it
+            }, models, canWrite = !model.readOnly, tzOffset, keyboardHints, scanQr)
         }
     }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         if (maxWidth >= WIDE_LAYOUT) {
             Row(Modifier.fillMaxSize()) {
                 NavigationRail(Modifier.testTag(NAV_RAIL_TAG), header = { Text("MIND", Modifier.padding(12.dp)) }) {
-                    Section.entries.forEach { entry ->
+                    sections.forEach { entry ->
                         NavigationRailItem(entry == section, {
                             models.closeSubScreens()
                             section = entry
@@ -92,7 +97,7 @@ fun MindShell(
             Column(Modifier.fillMaxSize()) {
                 content(Modifier.weight(1f).padding(16.dp))
                 NavigationBar(Modifier.testTag(NAV_BAR_TAG)) {
-                    Section.entries.forEach { entry ->
+                    sections.forEach { entry ->
                         NavigationBarItem(entry == section, {
                             models.closeSubScreens()
                             section = entry
@@ -114,13 +119,14 @@ private fun SectionContent(
     canWrite: Boolean,
     tzOffset: (Long) -> Int,
     keyboardHints: Boolean,
+    scanQr: (suspend () -> String?)?,
 ) {
     when (section) {
         Section.HOJE ->
             HojeScreen(models.today, onStudy = { onSection(Section.ESTUDAR) }, onPending = {
                 models.openPending()
                 onSection(Section.PRATICAR)
-            })
+            }, sync = models.sync, tzOffset = tzOffset, onSync = { onSection(Section.DISPOSITIVOS) })
 
         Section.ESTUDAR ->
             EstudarScreen(models.study, tzOffset, keyboardHints, onBack = { onSection(Section.HOJE) })
@@ -141,6 +147,8 @@ private fun SectionContent(
 
         Section.TEMPO -> TempoScreen(models.time, models.nowMs, canWrite)
 
+        Section.DISPOSITIVOS -> models.sync?.let { SyncContent(it, tzOffset, scanQr) }
+
         Section.ESTATISTICAS -> {
             val pretest = models.pretest
             val material = models.pretestMaterial
@@ -150,6 +158,16 @@ private fun SectionContent(
                 EstatisticasScreen(models.stats, models.topics, canWrite, onPretest = models::openPretest)
             }
         }
+    }
+}
+
+/** The screen of synchronization that is open. */
+@Composable
+internal fun SyncContent(sync: SyncModel, tzOffset: (Long) -> Int, scanQr: (suspend () -> String?)?) {
+    when (val view = sync.view) {
+        SyncView.Devices -> DispositivosScreen(sync, tzOffset, canScan = scanQr != null)
+        SyncView.Pair -> PairScreen(sync, scanQr)
+        is SyncView.Conflict -> ConflictScreen(sync, view.conflict, tzOffset)
     }
 }
 

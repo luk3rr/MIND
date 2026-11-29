@@ -166,6 +166,15 @@ class World {
     val servers = mutableMapOf<PeerAddress, Pair<SyncHandlers, String>>()
     var nowMs = 1_000_000L
     var unreachable = false
+
+    /** The fingerprint a device in the middle would show to whoever connects without a pinned one. */
+    var impostor: String? = null
+}
+
+/** A stand-in for the HMAC: it joins what the proof is bound to, so a different binding gives a different proof. */
+object FakeProofs : PairingProofs {
+    override fun proof(secret: String, serverFingerprint: String, clientFingerprint: String, role: String) =
+        "$role|$secret|$serverFingerprint|$clientFingerprint"
 }
 
 class FakeIdentity(override val deviceId: String, override val name: String, override val fingerprint: String) :
@@ -212,10 +221,11 @@ private class LoopClient(
     private val handlers: SyncHandlers,
     private val caller: String,
     private val callerHost: String,
+    private val serverFingerprint: String,
 ) : PeerClient {
     override suspend fun hello() = handlers.hello(caller)
 
-    override suspend fun pair(request: PairRequest) = handlers.pair(request, callerHost)
+    override suspend fun pair(build: (String) -> PairRequest) = handlers.pair(build(serverFingerprint), callerHost)
 
     override suspend fun workspaces() = handlers.workspaces(caller)
 
@@ -247,14 +257,17 @@ class Node(val name: String, val world: World, scope: CoroutineScope, index: Int
         catalog = catalog,
         connector = { address, expected ->
             val target = world.servers[address]
-            if (world.unreachable || target == null || target.second != expected) {
+            val wrongCertificate = target != null && expected != null && target.second != expected
+            if (world.unreachable || target == null || wrongCertificate) {
                 throw IllegalStateException("cannot connect to $address")
             }
-            LoopClient(target.first, id, host)
+            // a device in the middle shows another certificate: the proof then cannot match
+            LoopClient(target.first, id, host, world.impostor ?: target.second)
         },
         server = server,
         discovery = discovery,
-        window = PairingWindow({ world.nowMs }, { "secret-$name-${++secrets}-0123456789" }),
+        window = PairingWindow({ world.nowMs }, { "SECRET${name.uppercase()}${++secrets}ABCDEFGH".take(12) }),
+        proofs = FakeProofs,
         ids = ids,
         scope = scope,
         nowMs = { world.nowMs },

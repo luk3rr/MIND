@@ -10,8 +10,10 @@ package com.luk3rr.mind.data
 
 import com.luk3rr.mind.core.IdSource
 import com.luk3rr.mind.core.sync.ByteSink
-import com.luk3rr.mind.core.sync.DeviceRef
 import com.luk3rr.mind.core.sync.Hello
+import com.luk3rr.mind.core.sync.PROOF_CLIENT
+import com.luk3rr.mind.core.sync.PROOF_SERVER
+import com.luk3rr.mind.core.sync.PairReply
 import com.luk3rr.mind.core.sync.PairRequest
 import com.luk3rr.mind.core.sync.PairingWindow
 import com.luk3rr.mind.core.sync.PeerAddress
@@ -22,6 +24,7 @@ import com.luk3rr.mind.core.sync.SyncException
 import com.luk3rr.mind.core.sync.SyncHandlers
 import com.luk3rr.mind.core.sync.VersionVector
 import com.luk3rr.mind.core.sync.WorkspaceEntry
+import com.luk3rr.mind.core.sync.sameText
 import kotlinx.coroutines.runBlocking
 import java.io.File
 import java.io.IOException
@@ -37,7 +40,7 @@ import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
 private const val NOW = 1_773_154_800_000L
-private const val SECRET = "c2VjcmV0LWZvci10ZXN0cw"
+private const val SECRET = "K7QDM2PX9WTF"
 private const val BIG = 3 * 1024 * 1024
 
 private fun identity(name: String): DeviceIdentity {
@@ -52,11 +55,20 @@ private class FakeHandlers(private val self: DeviceIdentity) : SyncHandlers {
     val paired = mutableMapOf<String, String>()
     val calls = CopyOnWriteArrayList<String>()
 
-    override suspend fun pair(request: PairRequest, remoteHost: String): DeviceRef {
+    override suspend fun pair(request: PairRequest, remoteHost: String): PairReply {
         calls += "pair"
-        if (!window.accept(request.secret)) throw SyncException(SyncErrorCode.PAIR_REFUSED, "No.")
+        val secret = window.accept { given ->
+            sameText(
+                request.proof,
+                HmacPairingProofs.proof(given, self.fingerprint, request.certFingerprint, PROOF_CLIENT),
+            )
+        } ?: throw SyncException(SyncErrorCode.PAIR_REFUSED, "No.")
         paired[request.certFingerprint] = request.deviceId
-        return DeviceRef(self.deviceId, self.name)
+        return PairReply(
+            self.deviceId,
+            self.name,
+            HmacPairingProofs.proof(secret, self.fingerprint, request.certFingerprint, PROOF_SERVER),
+        )
     }
 
     override suspend fun hello(caller: String): Hello {
@@ -104,9 +116,13 @@ private class Pair(val log: MutableList<String> = CopyOnWriteArrayList()) {
     fun client(expected: String = a.fingerprint, who: DeviceIdentity = b) =
         TlsPeerClient(who, PeerAddress("127.0.0.1", port), expected)
 
-    suspend fun pairNow() = client().pair(PairRequest(SECRET, b.deviceId, b.name, b.fingerprint)).also {
-        handlers.window.open()
-    }
+    /** The request of [b] for a server whose certificate has [serverFingerprint], proving it knows [secret]. */
+    fun request(secret: String, serverFingerprint: String, asFingerprint: String = b.fingerprint) = PairRequest(
+        HmacPairingProofs.proof(secret, serverFingerprint, b.fingerprint, PROOF_CLIENT),
+        b.deviceId,
+        b.name,
+        asFingerprint,
+    )
 }
 
 class TlsSyncTest {
@@ -129,14 +145,30 @@ class TlsSyncTest {
         pair.handlers.window.open()
         val stranger = assertFailsWith<SyncException> { pair.client().hello() }
         assertEquals(SyncErrorCode.NOT_PAIRED, stranger.code)
-        val reply = pair.client().pair(PairRequest(SECRET, pair.b.deviceId, pair.b.name, pair.b.fingerprint))
+        val reply = pair.client().pair { pair.request(SECRET, it) }
         assertEquals(pair.a.deviceId, reply.deviceId)
         assertEquals(pair.a.deviceId, pair.client().hello().deviceId)
         assertTrue("hello:${pair.b.deviceId}" in pair.handlers.calls)
         val again = assertFailsWith<SyncException> {
-            pair.client().pair(PairRequest(SECRET, pair.b.deviceId, pair.b.name, pair.b.fingerprint))
+            pair.client().pair { pair.request(SECRET, it) }
         }
         assertEquals(SyncErrorCode.PAIR_REFUSED, again.code)
+        pair.server.stop()
+    }
+
+    @Test
+    fun aDeviceWithoutAPinnedFingerprintCanOnlyPairAndLearnsTheFingerprint() = test {
+        val pair = Pair().start()
+        pair.handlers.window.open()
+        val open = TlsPeerClient(pair.b, PeerAddress("127.0.0.1", pair.port), null)
+        var seen = ""
+        val reply = open.pair { fingerprint ->
+            seen = fingerprint
+            pair.request(SECRET, fingerprint)
+        }
+        assertEquals(pair.a.fingerprint, seen)
+        assertEquals(HmacPairingProofs.proof(SECRET, pair.a.fingerprint, pair.b.fingerprint, PROOF_SERVER), reply.proof)
+        assertFailsWith<IllegalStateException> { open.hello() }
         pair.server.stop()
     }
 
@@ -145,7 +177,7 @@ class TlsSyncTest {
         val pair = Pair().start()
         pair.handlers.window.open()
         val error = assertFailsWith<SyncException> {
-            pair.client().pair(PairRequest("wrong", pair.b.deviceId, pair.b.name, pair.b.fingerprint))
+            pair.client().pair { pair.request("WRONGWRONG12", it) }
         }
         assertEquals(SyncErrorCode.PAIR_REFUSED, error.code)
         assertTrue(pair.handlers.paired.isEmpty())
@@ -157,7 +189,7 @@ class TlsSyncTest {
         val pair = Pair().start()
         pair.handlers.window.open()
         val error = assertFailsWith<SyncException> {
-            pair.client().pair(PairRequest(SECRET, pair.b.deviceId, pair.b.name, pair.a.fingerprint))
+            pair.client().pair { pair.request(SECRET, it, asFingerprint = pair.a.fingerprint) }
         }
         assertEquals(SyncErrorCode.PAIR_REFUSED, error.code)
         assertTrue("pair" !in pair.handlers.calls)
@@ -168,7 +200,7 @@ class TlsSyncTest {
     fun aForgottenDeviceIsRefusedAgain() = test {
         val pair = Pair().start()
         pair.handlers.window.open()
-        pair.client().pair(PairRequest(SECRET, pair.b.deviceId, pair.b.name, pair.b.fingerprint))
+        pair.client().pair { pair.request(SECRET, it) }
         pair.handlers.paired.clear()
         val error = assertFailsWith<SyncException> { pair.client().workspaces() }
         assertEquals(SyncErrorCode.NOT_PAIRED, error.code)
@@ -189,7 +221,7 @@ class TlsSyncTest {
         val pair = Pair().start()
         pair.handlers.window.open()
         val client = pair.client()
-        client.pair(PairRequest(SECRET, pair.b.deviceId, pair.b.name, pair.b.fingerprint))
+        client.pair { pair.request(SECRET, it) }
         assertEquals("TLSv1.3", client.lastProtocol)
         pair.server.stop()
     }
@@ -199,7 +231,7 @@ class TlsSyncTest {
         val pair = Pair().start()
         pair.handlers.window.open()
         val client = pair.client()
-        client.pair(PairRequest(SECRET, pair.b.deviceId, pair.b.name, pair.b.fingerprint))
+        client.pair { pair.request(SECRET, it) }
         val counter = Counter()
         client.download("snapshot", counter)
         assertEquals(BIG.toLong(), counter.bytes)
@@ -209,6 +241,22 @@ class TlsSyncTest {
         client.requestPull("w", VersionVector(mapOf("x" to 4L)), 4321)
         assertTrue("pull:${pair.b.deviceId}:w:4:4321:127.0.0.1" in pair.handlers.calls)
         pair.server.stop()
+    }
+
+    @Test
+    fun theServerKeepsItsPreferredPortBetweenRunsAndFallsBackWhenItIsBusy() = test {
+        val free = java.net.ServerSocket(0).use { it.localPort }
+        val identity = identity("a")
+        val handlers = FakeHandlers(identity)
+        val first = TlsSyncServer(identity, { null }, preferredPort = free)
+        assertEquals(free, first.start(handlers))
+        first.stop()
+        val again = TlsSyncServer(identity, { null }, preferredPort = free)
+        assertEquals(free, again.start(handlers))
+        val busy = TlsSyncServer(identity, { null }, preferredPort = free)
+        assertNotEquals(free, busy.start(handlers))
+        again.stop()
+        busy.stop()
     }
 
     @Test
@@ -224,7 +272,7 @@ class TlsSyncTest {
         val pair = Pair().start()
         pair.handlers.window.open()
         val client = pair.client()
-        client.pair(PairRequest(SECRET, pair.b.deviceId, pair.b.name, pair.b.fingerprint))
+        client.pair { pair.request(SECRET, it) }
         client.hello()
         runCatching { pair.client(expected = pair.b.fingerprint).hello() }
         pair.server.stop()

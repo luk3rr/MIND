@@ -36,8 +36,8 @@ GPLv3), mas o código dela não tem etapas de aprendizado e não reproduz o agen
 
 ## Acrescentada na sincronização por rede local (2026-11-29)
 
-| Dependência                                                     | Licença                                                         |
-| --------------------------------------------------------------- | --------------------------------------------------------------- |
+| Dependência                                                               | Licença                                                       |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------- |
 | Bouncy Castle (`bcpkix-jdk18on`, `bcprov-jdk18on`, `bcutil-jdk18on`) 1.87 | Bouncy Castle License (estilo MIT), compatível com a AGPL-3.0 |
 
 Usada só para criar o certificado auto-assinado de cada dispositivo. O canal TLS usa o JSSE do JDK e do

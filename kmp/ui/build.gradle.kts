@@ -33,6 +33,9 @@ kotlin {
         commonTest.dependencies {
             implementation(kotlin("test"))
         }
+        // The QR code of the pairing offer is drawn from the modules zxing computes (Apache-2.0).
+        named("desktopMain") { dependencies { implementation(libs.zxing.core) } }
+        named("androidMain") { dependencies { implementation(libs.zxing.core) } }
         named("desktopTest") {
             dependencies {
                 implementation(compose.desktop.currentOs)

@@ -39,7 +39,7 @@ private class Pairing(scope: TestScope) {
         wb = b.catalog.add("Study", "v0")
         a.engine.setEnabled(true)
         b.engine.setEnabled(true)
-        b.engine.pair(a.engine.offerPairing())
+        b.engine.pair(a.engine.offerPairing().qrText)
         a.engine.syncIdOf(wa.id)
         a.snapshots.workspaces.getValue(wa.folder).syncId = SYNC_ID
         // b gets the same identity and the same data as a, as if a snapshot had already been applied
@@ -74,9 +74,20 @@ class SyncEngineTest {
     }
 
     @Test
+    fun `stopping closes the port but keeps the choice of the person`() = runTest {
+        val node = Node("a", World(), backgroundScope, 1, IdSource { "x" })
+        node.engine.setEnabled(true)
+        node.engine.stop()
+        assertFalse(node.server.running)
+        assertTrue(node.state.enabled())
+        node.engine.start()
+        assertTrue(node.server.running)
+    }
+
+    @Test
     fun `an offer needs synchronization on`() = runTest {
         val node = Node("a", World(), backgroundScope, 1, IdSource { "x" })
-        assertEquals(SyncErrorCode.SYNC_OFF, assertFailsWith<SyncException> { node.engine.offerPairing() }.code)
+        assertEquals(SyncErrorCode.SYNC_SETUP, assertFailsWith<SyncException> { node.engine.offerPairing() }.code)
     }
 
     @Test
@@ -95,11 +106,77 @@ class SyncEngineTest {
         val b = Node("b", world, backgroundScope, 2, IdSource { "y" })
         a.engine.setEnabled(true)
         b.engine.setEnabled(true)
-        val offer = a.engine.offerPairing()
+        val offer = a.engine.offerPairing().qrText
         world.nowMs += PAIRING_LIFETIME_MS
         assertEquals(SyncErrorCode.OFFER_EXPIRED, assertFailsWith<SyncException> { b.engine.pair(offer) }.code)
         assertEquals(SyncErrorCode.OFFER_INVALID, assertFailsWith<SyncException> { b.engine.pair("nonsense") }.code)
         assertTrue(a.state.paired().isEmpty())
+    }
+
+    @Test
+    fun `a typed code and the address pair two devices without the fingerprint being known beforehand`() = runTest {
+        val world = World()
+        val a = Node("a", world, backgroundScope, 1, IdSource { "x" })
+        val b = Node("b", world, backgroundScope, 2, IdSource { "y" })
+        a.engine.setEnabled(true)
+        b.engine.setEnabled(true)
+        val invite = a.engine.offerPairing()
+        assertEquals(12, invite.code.replace("-", "").length)
+        val device = b.engine.pair(invite.code.lowercase(), PeerAddress("10.0.0.1", 4001))
+        assertEquals(a.id, device.deviceId)
+        assertEquals(a.fingerprint, b.state.paired().single().fingerprint)
+        assertEquals(b.fingerprint, a.state.paired().single().fingerprint)
+    }
+
+    @Test
+    fun `a wrong code is refused and pairs nothing`() = runTest {
+        val world = World()
+        val a = Node("a", world, backgroundScope, 1, IdSource { "x" })
+        val b = Node("b", world, backgroundScope, 2, IdSource { "y" })
+        a.engine.setEnabled(true)
+        b.engine.setEnabled(true)
+        a.engine.offerPairing()
+        val error = assertFailsWith<SyncException> { b.engine.pair("AAAA-BBBB-CCCC", PeerAddress("10.0.0.1", 4001)) }
+        assertEquals(SyncErrorCode.PAIR_REFUSED, error.code)
+        assertTrue(a.state.paired().isEmpty() && b.state.paired().isEmpty())
+    }
+
+    @Test
+    fun `a device in the middle cannot pair even if it relays everything`() = runTest {
+        val world = World()
+        val a = Node("a", world, backgroundScope, 1, IdSource { "x" })
+        val b = Node("b", world, backgroundScope, 2, IdSource { "y" })
+        a.engine.setEnabled(true)
+        b.engine.setEnabled(true)
+        val invite = a.engine.offerPairing()
+        world.impostor = "m".repeat(64)
+        val error = assertFailsWith<SyncException> { b.engine.pair(invite.code, PeerAddress("10.0.0.1", 4001)) }
+        assertEquals(SyncErrorCode.PAIR_REFUSED, error.code)
+        assertTrue(b.state.paired().isEmpty())
+    }
+
+    @Test
+    fun `a code that is too short or has no address is not even tried`() = runTest {
+        val node = Node("a", World(), backgroundScope, 1, IdSource { "x" })
+        val short = assertFailsWith<SyncException> { node.engine.pair("ABC", PeerAddress("10.0.0.9", 1)) }
+        val lonely = assertFailsWith<SyncException> { node.engine.pair("ABCD-EFGH-JKLM") }
+        assertEquals(SyncErrorCode.OFFER_INVALID, short.code)
+        assertEquals(SyncErrorCode.OFFER_INVALID, lonely.code)
+    }
+
+    @Test
+    fun `devices that announce themselves are listed as nearby until they are paired`() = runTest {
+        val world = World()
+        val a = Node("a", world, backgroundScope, 1, IdSource { "x" })
+        val b = Node("b", world, backgroundScope, 2, IdSource { "y" })
+        a.engine.setEnabled(true)
+        b.engine.setEnabled(true)
+        runCurrent()
+        b.discovery.flow.emit(DiscoveredPeer(a.id, "Device a", PeerAddress("10.0.0.1", 4001)))
+        runCurrent()
+        assertEquals(listOf(a.id), b.engine.status.value.nearby.map { it.deviceId })
+        b.engine.pair(a.engine.offerPairing().code, PeerAddress("10.0.0.1", 4001))
+        assertTrue(b.engine.status.value.nearby.isEmpty())
     }
 
     @Test

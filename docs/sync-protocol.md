@@ -29,15 +29,18 @@ A version vector is a JSON object that maps a device id to a non-negative intege
 
 ## 4. Pairing
 
-1. The device that offers pairing creates a one-time **secret** (at least 16 random bytes, base64url), valid for 2 minutes and for at most 5 failed attempts.
-2. It shows an **offer** as a QR code and as copyable text: `mind-sync:1:` followed by the base64url of a canonical JSON object with the fields, in this order and without spaces: `v` (1), `a` (`host:port`), `f` (fingerprint), `s` (secret), `d` (device id), `n` (display name), `e` (expiry, epoch milliseconds).
-3. The other device reads the offer. It is invalid (`OFFER_INVALID`) when the prefix, version, address, fingerprint or secret do not match the rules above, and expired (`OFFER_EXPIRED`) when `now >= e`.
-4. It connects to `a` over TLS and accepts only a certificate whose fingerprint is `f`, then calls `POST /v1/pair`. Both users compare the displayed fingerprint.
-5. Each side stores the other's device id, name and fingerprint as **paired**. Forgetting a device removes that entry; nothing else is deleted.
+Pairing joins two devices that are side by side. The secret that proves they are meant for each other is short enough to type and never crosses the network: each side sends only a proof computed from it.
+
+1. The device that offers pairing makes a one-time **secret** of 12 characters from the alphabet `ABCDEFGHJKLMNPQRSTUVWXYZ23456789` (60 bits), valid for 2 minutes and for at most 5 wrong proofs. The person sees it as `K7QD-M2PX-9WTF`; dashes, spaces and case do not matter when it is typed.
+2. It shows the secret together with where it listens (`host:port`) and, for devices with a camera, an **offer** as a QR code: `mind-sync:1:` followed by the base64url of a canonical JSON object with the fields, in this order and without spaces: `v` (1), `a` (`host:port`), `f` (fingerprint), `s` (secret), `d` (device id), `n` (display name), `e` (expiry, epoch milliseconds).
+3. The other device either reads the offer (it then knows the fingerprint to pin) or is told the secret and the address by the person (it then learns the fingerprint from the TLS handshake). An offer is invalid (`OFFER_INVALID`) when the prefix, version, address, fingerprint or secret do not match the rules above (the secret has at least 12 characters of `A-Z a-z 0-9 _ -`), and expired (`OFFER_EXPIRED`) when `now >= e`.
+4. It connects over TLS, showing its own certificate, and calls `POST /v1/pair` with `proof = base64url(HMAC-SHA256(key = secret as UTF-8, message = "mind-pair-v1|client|<serverFingerprint>|<clientFingerprint>"))`, without padding. The fingerprints are the ones of the two certificates of this very connection.
+5. The offering device recomputes the proof with its own secret and the fingerprints it sees; when it matches it answers with the same computation using the role `server`. The requesting device checks that proof too before it keeps anything. A device in the middle, which shows each side a certificate of its own, cannot produce either proof without the secret.
+6. Each side stores the other's device id, name and fingerprint as **paired**. Forgetting a device removes that entry; nothing else is deleted.
 
 ## 5. Transport
 
-HTTPS over TCP with TLS 1.3. Both sides present a certificate. A connection is accepted only when the peer fingerprint is one of the paired devices, with the single exception of `POST /v1/pair`, which accepts any client and checks the secret. The system certificate chain is never used. A connection with an unknown fingerprint is closed before any request is read.
+HTTPS over TCP with TLS 1.3. Both sides present a certificate. A connection is accepted only when the peer fingerprint is one of the paired devices, with the single exception of `POST /v1/pair`, which accepts any client and checks the proof of the secret. The system certificate chain is never used. A connection with an unknown fingerprint is closed before any request is read.
 
 The transport is behind an interface in the app; replacing it does not change the messages below.
 
@@ -45,15 +48,15 @@ The transport is behind an interface in the app; replacing it does not change th
 
 All bodies are JSON (UTF-8) unless stated. Errors are `{ "code": "...", "message": "..." }`.
 
-| Request                                                       | Response                                                                                   |
-| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `POST /v1/pair` `{ secret, deviceId, name, certFingerprint }` | `{ deviceId, name }`                                                                       |
-| `GET /v1/hello`                                               | `{ protocol: 1, deviceId, name, appVersion }`                                              |
-| `GET /v1/workspaces`                                          | `[{ syncId, name, schemaRevision, vector }]`, only the workspaces turned on for the caller |
-| `POST /v1/workspaces/{syncId}/snapshots`                      | manifest, see 7                                                                            |
-| `GET /v1/snapshots/{snapshotId}`                              | the database bytes (`application/octet-stream`)                                            |
-| `GET /v1/workspaces/{syncId}/files/{hash}`                    | the file bytes                                                                             |
-| `POST /v1/workspaces/{syncId}/pull-request` `{ vector }`      | `202`; the receiver pulls when the vector is newer than its own                            |
+| Request                                                             | Response                                                                                   |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `POST /v1/pair` `{ proof, deviceId, name, certFingerprint, port? }` | `{ deviceId, name, proof }`                                                                |
+| `GET /v1/hello`                                                     | `{ protocol: 1, deviceId, name, appVersion }`                                              |
+| `GET /v1/workspaces`                                                | `[{ syncId, name, schemaRevision, vector }]`, only the workspaces turned on for the caller |
+| `POST /v1/workspaces/{syncId}/snapshots`                            | manifest, see 7                                                                            |
+| `GET /v1/snapshots/{snapshotId}`                                    | the database bytes (`application/octet-stream`)                                            |
+| `GET /v1/workspaces/{syncId}/files/{hash}`                          | the file bytes                                                                             |
+| `POST /v1/workspaces/{syncId}/pull-request` `{ vector }`            | `202`; the receiver pulls when the vector is newer than its own                            |
 
 Error codes: `PROTOCOL_VERSION`, `NOT_PAIRED`, `SYNC_OFF`, `PAIR_REFUSED`, `SCHEMA_NEWER`, `WRITER_ACTIVE`, `SNAPSHOT_GONE`, `HASH_MISMATCH`, `FOLDER_NOT_CLAIMED`, `OFFER_INVALID`, `OFFER_EXPIRED`.
 
@@ -91,4 +94,4 @@ The receiver must, in order, and leave the workspace unchanged if any step fails
 
 ## 11. Test vectors
 
-`fixtures/sync/vectors.json` holds: `compare` (vector comparison), `merge`, `bump`, `sha256` (snapshot hashing), `offers` (valid pairing offers with their exact text) and `invalidOffers` (with the expected error). The file is static: change it only together with this document and bump the protocol version when a rule changes.
+`fixtures/sync/vectors.json` holds: `compare` (vector comparison), `merge`, `bump`, `sha256` (snapshot hashing), `pairingProofs` (the client and server proofs for a secret and two fingerprints), `offers` (valid pairing offers with their exact text) and `invalidOffers` (with the expected error). The file is static: change it only together with this document and bump the protocol version when a rule changes.

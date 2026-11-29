@@ -13,19 +13,21 @@ internal class SyncHost(
     private val snapshots: SnapshotStore,
     private val links: LocalLinks,
     private val window: PairingWindow,
+    private val proofs: PairingProofs,
     private val appVersion: String,
     /** Called when a device asks this one to fetch its data; [PeerAddress] is where that device listens. */
     private val onPullRequested: (deviceId: String, PeerAddress) -> Unit,
     private val onPaired: () -> Unit,
 ) : SyncHandlers {
-    override suspend fun pair(request: PairRequest, remoteHost: String): DeviceRef {
-        if (!window.accept(request.secret)) {
-            throw SyncException(SyncErrorCode.PAIR_REFUSED, "The pairing code is wrong or has expired.")
-        }
+    override suspend fun pair(request: PairRequest, remoteHost: String): PairReply {
+        val secret = window.accept { given ->
+            sameText(request.proof, proofs.proof(given, identity.fingerprint, request.certFingerprint, PROOF_CLIENT))
+        } ?: throw SyncException(SyncErrorCode.PAIR_REFUSED, "The pairing code is wrong or has expired.")
         val address = request.port?.let { PeerAddress(remoteHost, it) }
         state.save(PairedDevice(request.deviceId, request.name, request.certFingerprint, address))
         onPaired()
-        return DeviceRef(identity.deviceId, identity.name)
+        val proof = proofs.proof(secret, identity.fingerprint, request.certFingerprint, PROOF_SERVER)
+        return PairReply(identity.deviceId, identity.name, proof)
     }
 
     override suspend fun hello(caller: String) = Hello(SYNC_PROTOCOL, identity.deviceId, identity.name, appVersion)

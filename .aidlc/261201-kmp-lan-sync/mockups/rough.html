@@ -101,9 +101,8 @@ devices:()=>{
   <div class="card dev"><span class="muted">Procurar na rede: nenhum aparelho novo</span><span><input class="input" placeholder="Adicionar por IP, ex.: 192.168.0.20"> <button class="btn ghost">Adicionar</button></span></div>`},
 pair:()=>`<h2>Parear novo aparelho</h2>
   ${S.state==="erro"?'<div class="banner bad">O código não confere ou expirou. Gere outro no aparelho antigo.</div>':""}
-  <div class="row"><div class="card"><b>Aparelho antigo</b><p class="muted">Mostre este QR ao aparelho novo.</p><div class="qr"></div><p>Ou digite: <span class="code">MIND-7F3K-92QD-LM41</span></p><button class="btn ghost">Copiar código</button></div>
-  <div class="card"><b>Aparelho novo</b><p class="muted">Leia o QR ou cole o código.</p><button class="btn">Ler QR</button><p><input class="input" placeholder="Colar código"> <button class="btn">Parear</button></p>
-  <p class="muted">Confira nos dois aparelhos a impressão digital:</p><span class="code">9A4C 71BE 02D8 F3A1</span></div></div>
+  <div class="row"><div class="card"><b>Aparelho antigo</b><p class="muted">Mostre este QR ao aparelho novo.</p><div class="qr"></div><p>Digite no aparelho novo: <span class="code">K7QD-M2PX-9WTF</span></p><p class="muted">Endereço: 192.168.0.10:47653</p><button class="btn ghost">Copiar código</button></div>
+  <div class="card"><b>Aparelho novo</b><p class="muted">Leia o QR (tablet) ou digite o código e o endereço.</p><button class="btn">Ler QR</button><p><input class="input" placeholder="Código do outro aparelho"> <input class="input" placeholder="Endereço (IP:porta)"> <button class="btn">Parear</button></p></div></div>
   <div><button class="btn ghost">Cancelar</button></div>`,
 conflict:()=>`<h2>Conflito em “Concursos”</h2><p class="muted">Os dois aparelhos mudaram desde a última troca. Escolha qual versão manter; a outra fica guardada como cópia de segurança neste aparelho.</p>
   ${S.state==="erro"?'<div class="banner bad">Não foi possível aplicar a versão. Nada foi alterado.</div>':""}

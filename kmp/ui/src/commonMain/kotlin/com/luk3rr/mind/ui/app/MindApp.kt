@@ -20,6 +20,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -27,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.CoreApi
+import com.luk3rr.mind.core.sync.SyncApi
 import com.luk3rr.mind.ui.theme.MindTheme
 import kotlinx.coroutines.launch
 
@@ -45,8 +47,10 @@ fun MindApp(
     tzOffset: (Long) -> Int,
     protectedFolders: Set<String> = emptySet(),
     keyboardHints: Boolean = true,
+    openSync: ((String, CoreApi) -> SyncApi?)? = null,
+    scanQr: (suspend () -> String?)? = null,
 ) {
-    val model = remember { AppModel(openCore, defaultDataDir, protectedFolders) }
+    val model = remember { AppModel(openCore, defaultDataDir, protectedFolders, openSync) }
     val scope = rememberCoroutineScope()
     MindTheme {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -54,9 +58,13 @@ fun MindApp(
                 Stage.Folder -> FolderScreen(model) { scope.launch { model.openFolder() } }
 
                 is Stage.Workspaces ->
-                    WorkspacesScreen(model, stage) { workspace -> scope.launch { model.open(workspace) } }
+                    if (model.syncOpen && model.sync != null) {
+                        SyncStandalone(model, tzOffset, scanQr) { scope.launch { model.backToWorkspaces() } }
+                    } else {
+                        WorkspacesScreen(model, stage) { workspace -> scope.launch { model.open(workspace) } }
+                    }
 
-                is Stage.Inside -> MindShell(model, stage.workspace, nowMs, tzOffset, keyboardHints)
+                is Stage.Inside -> MindShell(model, stage.workspace, nowMs, tzOffset, keyboardHints, scanQr)
             }
         }
     }
@@ -79,5 +87,26 @@ private fun FolderScreen(model: AppModel, onOpen: () -> Unit) {
         )
         model.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         Button(onClick = onOpen) { Text("Abrir") }
+    }
+}
+
+/** The screens of synchronization over the list of workspaces: a device without workspaces can pair too. */
+@Composable
+private fun SyncStandalone(
+    model: AppModel,
+    tzOffset: (Long) -> Int,
+    scanQr: (suspend () -> String?)?,
+    onBack: () -> Unit,
+) {
+    val sync = checkNotNull(model.sync)
+    Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        TextButton(
+            {
+                model.closeDevices()
+                onBack()
+            },
+            Modifier.testTag("back-from-devices"),
+        ) { Text("‹ Workspaces") }
+        SyncContent(sync, tzOffset, scanQr)
     }
 }

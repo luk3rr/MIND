@@ -44,6 +44,7 @@ dependencies {
     implementation(libs.compose.runtime)
     implementation(libs.compose.ui)
     implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.zxing.android.embedded)
     implementation(libs.androidx.motionprediction)
     implementation(libs.androidx.ink.authoring.compose)
     implementation(libs.androidx.ink.brush)

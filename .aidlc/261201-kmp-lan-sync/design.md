@@ -207,9 +207,13 @@ Os dois lados são servidor e cliente. Toda conexão confere a impressão digita
 
 O vetor é um objeto `{"<deviceId>": contador}`. Erros: `{code, message}` com `PROTOCOL_VERSION`, `NOT_PAIRED`, `SYNC_OFF`, `PAIR_REFUSED`, `SCHEMA_NEWER`, `WRITER_ACTIVE`, `SNAPSHOT_GONE`, `HASH_MISMATCH`, `FOLDER_NOT_CLAIMED`.
 
-### Oferta de pareamento
+### Pareamento (revisado em 2026-11-29)
 
-Texto `mind-sync:1:<base64url(JSON)>`, o mesmo no QR e na área de transferência, com `{v, a (endereço e porta), f (impressão digital), s (segredo), d (deviceId), n (nome), e (validade)}`. É longo demais para digitar, então a tela oferece Copiar e Colar; o código curto do mockup é ilustrativo.
+Pedido do autor: o código de pareamento tem que poder ser digitado. O aparelho que já está configurado mostra um código de 12 caracteres (`K7QD-M2PX-9WTF`, 60 bits, alfabeto sem `0 O 1 I`), o endereço onde escuta e um QR code com o mesmo contato mais a impressão digital do certificado. O aparelho novo digita o código e o endereço (ou escolhe o aparelho na lista dos encontrados por mDNS), ou lê o QR.
+
+O segredo nunca vai pela rede. Cada lado manda uma prova `HMAC-SHA256(segredo, "mind-pair-v1|<papel>|<impressão do servidor>|<impressão do cliente>")` amarrada aos dois certificados da própria conexão, e confere a prova do outro. Quem está no meio e mostra um certificado seu a cada lado não consegue produzir nenhuma das duas provas sem o segredo, e o segredo de 60 bits vale 2 minutos e 5 tentativas. Na conexão com código digitado o aparelho novo ainda não conhece a impressão digital: ele a aprende no handshake e a guarda só depois de conferir a prova do servidor. Detalhes e vetores em `docs/sync-protocol.md` § 4 e `fixtures/sync/vectors.json` (`pairingProofs`).
+
+O servidor tenta sempre a porta 47653 e só usa outra se ela estiver ocupada, para o endereço digitado continuar valendo depois de reiniciar o app. Se a rede muda o IP do aparelho, a descoberta por mDNS o reencontra; sem mDNS, o campo de endereço manual na tela Dispositivos resolve.
 
 ### Portas Kotlin (core)
 

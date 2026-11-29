@@ -125,6 +125,7 @@ import com.luk3rr.mind.core.contract.WorkspaceRenameInput
 import com.luk3rr.mind.core.contract.fail
 import com.luk3rr.mind.core.study.Rating
 import com.luk3rr.mind.core.study.ReviewOutcome
+import com.luk3rr.mind.core.sync.SyncApi
 import com.luk3rr.mind.ui.app.MindApp
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
@@ -656,10 +657,21 @@ fun ComposeUiTest.show(
     width: Int = 1000,
     protectedFolders: Set<String> = emptySet(),
     keyboardHints: Boolean = true,
+    sync: SyncApi? = null,
+    scanQr: (suspend () -> String?)? = null,
 ) {
     setContent {
         Box(Modifier.width(width.dp).fillMaxHeight()) {
-            MindApp({ core }, "/data", { NOW }, { 0 }, protectedFolders, keyboardHints)
+            MindApp(
+                { core },
+                "/data",
+                { NOW },
+                { 0 },
+                protectedFolders,
+                keyboardHints,
+                openSync = sync?.let { api -> { _: String, _: CoreApi -> api } },
+                scanQr = scanQr,
+            )
         }
     }
     onNodeWithText("Abrir").performClick()

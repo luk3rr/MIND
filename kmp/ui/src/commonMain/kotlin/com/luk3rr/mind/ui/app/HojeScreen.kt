@@ -21,6 +21,8 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -30,13 +32,21 @@ private const val SECONDS_PER_MINUTE = 60
 
 /** The Today screen: what is due, what is new, what was done, the goals and a way to start studying. */
 @Composable
-fun HojeScreen(model: TodayModel, onStudy: () -> Unit, onPending: () -> Unit) {
+fun HojeScreen(
+    model: TodayModel,
+    onStudy: () -> Unit,
+    onPending: () -> Unit,
+    sync: SyncModel? = null,
+    tzOffset: (Long) -> Int = { 0 },
+    onSync: () -> Unit = {},
+) {
     LaunchedEffect(model) { model.load() }
     Column(
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Text("Hoje", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.testTag(SCREEN_TITLE_TAG))
+        sync?.let { SyncNotice(it, tzOffset, onSync) }
         when (val state = model.state) {
             TodayState.Loading -> Text("Carregando…", color = MaterialTheme.colorScheme.onSurfaceVariant)
 
@@ -125,6 +135,47 @@ private fun Figure(label: String, value: Int, modifier: Modifier) {
         Column(Modifier.padding(16.dp)) {
             Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(value.toString(), style = MaterialTheme.typography.headlineLarge)
+        }
+    }
+}
+
+/** What synchronization did since the app opened, and the conflicts that wait for a choice. */
+@Composable
+private fun SyncNotice(sync: SyncModel, tzOffset: (Long) -> Int, onOpen: () -> Unit) {
+    val status by sync.status.collectAsState()
+    val last = status.lastExchange
+    if (last != null) {
+        Card(Modifier.fillMaxWidth()) {
+            Row(
+                Modifier.padding(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    "Sincronizado com ${last.deviceName} às ${clockOf(
+                        last.atMs,
+                        tzOffset,
+                    )}: ${last.workspaces.joinToString()}.",
+                    Modifier.weight(1f).testTag("sync-notice"),
+                )
+                OutlinedButton(onClick = onOpen, modifier = Modifier.testTag("sync-notice-open")) { Text("Ver") }
+            }
+        }
+    }
+    status.conflicts.firstOrNull()?.let {
+        Card(Modifier.fillMaxWidth()) {
+            Row(
+                Modifier.padding(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    "Conflito em \"${it.workspaceName}\": escolha qual versão manter.",
+                    Modifier.weight(1f).testTag("sync-conflict-notice"),
+                    color = MaterialTheme.colorScheme.error,
+                )
+                OutlinedButton(onClick = onOpen, modifier = Modifier.testTag("sync-conflict-open")) { Text("Resolver") }
+            }
         }
     }
 }

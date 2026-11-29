@@ -7,8 +7,8 @@
 package com.luk3rr.mind.data
 
 import com.luk3rr.mind.core.sync.ByteSink
-import com.luk3rr.mind.core.sync.DeviceRef
 import com.luk3rr.mind.core.sync.Hello
+import com.luk3rr.mind.core.sync.PairReply
 import com.luk3rr.mind.core.sync.PairRequest
 import com.luk3rr.mind.core.sync.PullRequest
 import com.luk3rr.mind.core.sync.SnapshotManifest
@@ -121,7 +121,7 @@ internal class SyncRoutes(private val handlers: SyncHandlers) {
         if (pairing.certFingerprint != peer.fingerprint) {
             throw SyncException(SyncErrorCode.PAIR_REFUSED, "The certificate shown is not the one in the request.")
         }
-        answer(output, DeviceRef.serializer(), blocking { handlers.pair(pairing, peer.host) })
+        answer(output, PairReply.serializer(), blocking { handlers.pair(pairing, peer.host) })
     }
 
     private fun answerError(output: OutputStream, code: SyncErrorCode, message: String) {

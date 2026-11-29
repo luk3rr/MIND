@@ -17,6 +17,11 @@ import com.luk3rr.mind.core.contract.WorkspaceInfo
 import com.luk3rr.mind.core.contract.WorkspaceRenameInput
 import com.luk3rr.mind.core.store.FOLDER_NOT_CLAIMED
 import com.luk3rr.mind.core.store.WRITER_ACTIVE
+import com.luk3rr.mind.core.sync.SyncApi
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 /** Where the person is: choosing a data folder, choosing a workspace, or inside one. */
 sealed interface Stage {
@@ -39,7 +44,11 @@ class AppModel(
     private val openCore: (String) -> CoreApi,
     defaultDataDir: String,
     private val protectedFolders: Set<String> = emptySet(),
+    /** Makes the synchronization of a data folder; `null` for a folder that is not the app's own copy. */
+    private val openSync: ((String, CoreApi) -> SyncApi?)? = null,
 ) {
+    private val background = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
     var dataDir by mutableStateOf(defaultDataDir)
     var stage: Stage by mutableStateOf(Stage.Folder)
         private set
@@ -56,6 +65,23 @@ class AppModel(
     var core: CoreApi? = null
         private set
 
+    /** True while the screens of synchronization are open over the list of workspaces (no workspace needed). */
+    var syncOpen by mutableStateOf(false)
+        private set
+
+    fun openDevices() {
+        syncOpen = sync != null
+    }
+
+    fun closeDevices() {
+        syncOpen = false
+        sync?.back()
+    }
+
+    /** The screens of synchronization, once the folder is the app's own copy and the platform can synchronize. */
+    var sync: SyncModel? by mutableStateOf(null)
+        private set
+
     /** The hint shown on the banner while the folder is not the app's own copy. */
     val readOnlyHint: String get() = NOT_CLAIMED_HINT
 
@@ -64,6 +90,7 @@ class AppModel(
         error = null
         val api = openCore(dataDir)
         core = api
+        startSync(api)
         when (val result = api.listWorkspaces()) {
             is Result.Ok -> stage = Stage.Workspaces(result.data.workspaces)
             is Result.Fail -> error = result.error.message
@@ -108,6 +135,7 @@ class AppModel(
                 readOnly = result.data.readOnly
                 writerActive = WRITER_ACTIVE in result.warnings
                 error = null
+                startSync(api)
             }
 
             is Result.Fail -> error = result.error.message
@@ -159,7 +187,16 @@ class AppModel(
         error = null
     }
 
+    private suspend fun startSync(api: CoreApi) {
+        if (sync == null) {
+            sync = openSync?.invoke(dataDir, api)?.also { it.start() }?.let(::SyncModel)
+        }
+    }
+
     fun close() {
+        syncOpen = false
+        sync?.api?.let { api -> background.launch { api.stop() } }
+        sync = null
         (core as? AutoCloseable)?.close()
         core = null
     }

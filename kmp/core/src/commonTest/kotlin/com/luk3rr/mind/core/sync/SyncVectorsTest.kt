@@ -105,7 +105,8 @@ class SyncVectorsTest {
     @Test
     fun `every error code of the vectors exists`() {
         val codes = vectors.getValue("errorCodes").jsonArray.mapNotNull { it.jsonPrimitive.contentOrNull }
-        assertEquals(codes.toSet(), SyncErrorCode.entries.map { it.name }.toSet())
+        // SYNC_SETUP never travels: it is how the app says it cannot offer pairing yet
+        assertEquals(codes.toSet(), (SyncErrorCode.entries - SyncErrorCode.SYNC_SETUP).map { it.name }.toSet())
         assertTrue(codes.isNotEmpty())
     }
 }

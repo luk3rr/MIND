@@ -25,8 +25,12 @@ androidx-ink = "1.0.0"
 androidx-motionprediction = "1.0.1"
 bouncycastle = "1.87"
 jmdns = "3.6.5"
+zxing = "3.5.4"
+zxing-android-embedded = "4.3.0"
 
 [libraries]
+zxing-core = { module = "com.google.zxing:core", version.ref = "zxing" }
+zxing-android-embedded = { module = "com.journeyapps:zxing-android-embedded", version.ref = "zxing-android-embedded" }
 jmdns = { module = "org.jmdns:jmdns", version.ref = "jmdns" }
 bouncycastle-pkix = { module = "org.bouncycastle:bcpkix-jdk18on", version.ref = "bouncycastle" }
 markdown-renderer = { module = "io.github.huarangmeng:markdown-renderer", version.ref = "markdown-renderer" }

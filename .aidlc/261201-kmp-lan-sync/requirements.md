@@ -114,7 +114,7 @@ Abrir a R3 do roadmap (BL-17): sincronização por rede local entre dispositivos
 | FR-5 | Arquivos de imagem ausentes num lado são pedidos ao outro por hash e verificados contra o hash antes de gravar | S-3 |
 | FR-6 | O estudante liga a sincronização por dispositivo e por workspace; o padrão é desligado | S-7, A1 |
 | FR-7 | Com a sincronização desligada o app não abre porta nem anuncia o aparelho na rede | S-5, S-10 |
-| FR-8 | O pareamento usa QR e o mesmo conteúdo em texto digitável; o conteúdo traz endereço, impressão digital do certificado e segredo de uso único com validade curta | S-4 |
+| FR-8 | O pareamento usa um código curto de 12 letras e números, que se digita no aparelho novo junto com o endereço (ou escolhendo o aparelho entre os encontrados na rede), e o mesmo contato em QR code; o segredo nunca atravessa a rede: cada lado só envia uma prova que o amarra aos dois certificados | S-4, revisado em 2026-11-29 a pedido do autor |
 | FR-9 | Cada aparelho tem um certificado próprio; toda conexão confere a impressão digital pareada e recusa qualquer outra | S-4 |
 | FR-10 | Um aparelho não pareado, ou esquecido, não recebe nem envia dados | S-4 |
 | FR-11 | O app encontra aparelhos pareados por mDNS e aceita adicionar um endereço IP manualmente | S-6 |

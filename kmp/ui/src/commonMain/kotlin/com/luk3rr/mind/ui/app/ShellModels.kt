@@ -16,7 +16,13 @@ import com.luk3rr.mind.core.contract.MaterialStat
  * The models of the screens of a workspace and which sub-screen each section shows. They live outside the layout, so
  * resizing the window (side menu or bottom menu) keeps the session and what was opened.
  */
-class ShellModels(private val core: CoreApi, private val workspaceId: Int, val nowMs: () -> Long) {
+class ShellModels(
+    private val core: CoreApi,
+    private val workspaceId: Int,
+    val nowMs: () -> Long,
+    /** Synchronization with other devices; `null` while the folder is not the app's own copy. */
+    val sync: SyncModel? = null,
+) {
     val today = TodayModel(core, workspaceId)
     val study = StudyRunModel(core, workspaceId, nowMs)
     val praticar = PraticarModel(core, workspaceId, nowMs)
@@ -51,6 +57,7 @@ class ShellModels(private val core: CoreApi, private val workspaceId: Int, val n
     /** Choosing a section in the menu leaves whatever sub-screen was open over the one before. */
     fun closeSubScreens() {
         pendente = null
+        sync?.back()
         closePretest()
     }
 

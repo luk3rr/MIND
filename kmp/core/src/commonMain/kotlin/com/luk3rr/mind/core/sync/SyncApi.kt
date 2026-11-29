@@ -54,12 +54,19 @@ data class DeviceView(
     val available: List<RemoteView>,
 )
 
+/** What the device that offers pairing shows: a code to type, where it listens and the QR code for cameras. */
+data class PairingInvite(val code: String, val address: String, val qrText: String, val expiresAtMs: Long)
+
+/** A device that announced itself on the network and is not paired yet. */
+data class NearbyView(val deviceId: String, val name: String, val address: PeerAddress)
+
 /** Everything the screens of synchronization show. */
 data class SyncStatus(
     val enabled: Boolean,
     val deviceName: String,
     val port: Int?,
     val devices: List<DeviceView>,
+    val nearby: List<NearbyView>,
     val conflicts: List<PendingConflict>,
     /** A short sentence about the last exchange that changed something, for the notice of the home screen. */
     val lastExchange: LastExchange?,
@@ -74,14 +81,20 @@ interface SyncApi {
     /** Brings the state of a previous run back (the server and the discovery start again if synchronization is on). */
     suspend fun start()
 
+    /** Closes the port and leaves the network without changing the choice of the person (the app is closing). */
+    suspend fun stop()
+
     /** Turning it on opens the port and announces the device; turning it off closes both. */
     suspend fun setEnabled(on: Boolean)
 
-    /** The text (and QR) another device reads to pair with this one; needs synchronization on. */
-    suspend fun offerPairing(): String
+    /** The code (and QR code) another device uses to pair with this one; needs synchronization on. */
+    suspend fun offerPairing(): PairingInvite
 
-    /** Pairs with the device that made the offer. */
-    suspend fun pair(offerText: String): PairedDevice
+    /**
+     * Pairs with the device that made the invite: with the text of its QR code, or with the code the person typed and
+     * the [address] where that device listens (shown next to the code, or found on the network).
+     */
+    suspend fun pair(offerOrCode: String, address: PeerAddress? = null): PairedDevice
 
     suspend fun forget(deviceId: String)
 

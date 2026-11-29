@@ -15,6 +15,8 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 private const val AUTO_SYNC_GAP_MS = 30_000L
+private const val CODE_GROUP = 4
+private const val CODE_LENGTH = 12
 
 /**
  * Synchronization as the app uses it: turning it on and off, pairing, choosing what goes where, exchanging and
@@ -30,6 +32,7 @@ class SyncEngine(
     private val server: SyncServer,
     private val discovery: Discovery,
     private val window: PairingWindow,
+    private val proofs: PairingProofs,
     private val ids: IdSource,
     private val scope: CoroutineScope,
     private val nowMs: () -> Long,
@@ -40,12 +43,14 @@ class SyncEngine(
     private val gate = Mutex()
     private val links = LocalLinks(state, snapshots, catalog)
     private val seen = mutableMapOf<String, PeerAddress>()
+    private val nearby = mutableMapOf<String, DiscoveredPeer>()
     private val lastAuto = mutableMapOf<String, Long>()
-    private val mutableStatus = MutableStateFlow(SyncStatus(false, identity.name, null, emptyList(), emptyList(), null))
+    private val mutableStatus =
+        MutableStateFlow(SyncStatus(false, identity.name, null, emptyList(), emptyList(), emptyList(), null))
     private var port: Int? = null
     private var last: LastExchange? = null
     private val runner = SyncRunner(identity, state, snapshots, catalog, links, connector, nowMs) { port }
-    private val host = SyncHost(identity, state, snapshots, links, window, appVersion, ::pullRequested) {
+    private val host = SyncHost(identity, state, snapshots, links, window, proofs, appVersion, ::pullRequested) {
         scope.launch { refresh() }
     }
 
@@ -54,6 +59,8 @@ class SyncEngine(
     override suspend fun start() {
         if (state.enabled()) listen() else refresh()
     }
+
+    override suspend fun stop() = stopListening()
 
     override suspend fun setEnabled(on: Boolean) {
         state.setEnabled(on)
@@ -78,7 +85,12 @@ class SyncEngine(
     }
 
     private suspend fun found(peer: DiscoveredPeer) {
-        val device = state.paired().firstOrNull { it.deviceId == peer.deviceId } ?: return
+        nearby[peer.deviceId] = peer
+        val device = state.paired().firstOrNull { it.deviceId == peer.deviceId }
+        if (device == null) {
+            refresh()
+            return
+        }
         seen[device.deviceId] = peer.address
         refresh()
         val due = nowMs() - (lastAuto[device.deviceId] ?: Long.MIN_VALUE / 2) >= AUTO_SYNC_GAP_MS
@@ -97,24 +109,50 @@ class SyncEngine(
         scope.launch { syncNow(deviceId) }
     }
 
-    override suspend fun offerPairing(): String {
-        val listening = port ?: throw SyncException(SyncErrorCode.SYNC_OFF, "Turn synchronization on first.")
-        val where = localHost() ?: throw SyncException(SyncErrorCode.SYNC_OFF, "This device is not on a network.")
+    override suspend fun offerPairing(): PairingInvite {
+        val listening = port ?: throw SyncException(SyncErrorCode.SYNC_SETUP, "Turn synchronization on first.")
+        val where = localHost() ?: throw SyncException(SyncErrorCode.SYNC_SETUP, "This device is not on a network.")
         val (secret, expires) = window.open()
-        val offer =
-            PairingOffer("$where:$listening", identity.fingerprint, secret, identity.deviceId, identity.name, expires)
-        return offer.toText()
+        val address = "$where:$listening"
+        val offer = PairingOffer(address, identity.fingerprint, secret, identity.deviceId, identity.name, expires)
+        return PairingInvite(secret.chunked(CODE_GROUP).joinToString("-"), address, offer.toText(), expires)
     }
 
-    override suspend fun pair(offerText: String): PairedDevice {
-        val offer = when (val read = readPairingOffer(offerText, nowMs())) {
+    override suspend fun pair(offerOrCode: String, address: PeerAddress?): PairedDevice {
+        val text = offerOrCode.trim()
+        return if (text.startsWith("mind-sync:")) pairWithOffer(text) else pairWithCode(text, address)
+    }
+
+    private suspend fun pairWithOffer(text: String): PairedDevice {
+        val offer = when (val read = readPairingOffer(text, nowMs())) {
             is OfferResult.Valid -> read.offer
             is OfferResult.Refused -> throw SyncException(read.code, "The pairing code is not valid.")
         }
         val address = PeerAddress(offer.address.substringBeforeLast(':'), offer.address.substringAfterLast(':').toInt())
-        val request = PairRequest(offer.secret, identity.deviceId, identity.name, identity.fingerprint, port)
-        val reply = connector.connect(address, offer.fingerprint).pair(request)
-        val device = PairedDevice(reply.deviceId, reply.name, offer.fingerprint, address)
+        return runPairing(address, offer.fingerprint, offer.secret)
+    }
+
+    private suspend fun pairWithCode(typed: String, address: PeerAddress?): PairedDevice {
+        val secret = typed.filter { it.isLetterOrDigit() }.uppercase()
+        if (secret.length < CODE_LENGTH || address == null) {
+            throw SyncException(SyncErrorCode.OFFER_INVALID, "The pairing code is not valid.")
+        }
+        return runPairing(address, null, secret)
+    }
+
+    /** The two proofs of the pairing: this device sends its own and checks the one that comes back. */
+    private suspend fun runPairing(address: PeerAddress, pinned: String?, secret: String): PairedDevice {
+        var serverFingerprint = pinned
+        val reply = connector.connect(address, pinned).pair { observed ->
+            serverFingerprint = observed
+            val proof = proofs.proof(secret, observed, identity.fingerprint, PROOF_CLIENT)
+            PairRequest(proof, identity.deviceId, identity.name, identity.fingerprint, port)
+        }
+        val fingerprint = checkNotNull(serverFingerprint)
+        if (!sameText(reply.proof, proofs.proof(secret, fingerprint, identity.fingerprint, PROOF_SERVER))) {
+            throw SyncException(SyncErrorCode.PAIR_REFUSED, "The device did not prove it knows the pairing code.")
+        }
+        val device = PairedDevice(reply.deviceId, reply.name, fingerprint, address)
         state.save(device)
         refresh()
         return device
@@ -201,6 +239,10 @@ class SyncEngine(
             }
             DeviceView(device.deviceId, device.name, device.deviceId in seen, device.lastSyncAtMs, rows, offered)
         }
-        mutableStatus.value = SyncStatus(state.enabled(), identity.name, port, devices, state.conflicts(), last)
+        val paired = state.paired().map { it.deviceId }.toSet()
+        val around = nearby.values.filter {
+            it.deviceId !in paired
+        }.map { NearbyView(it.deviceId, it.name, it.address) }
+        mutableStatus.value = SyncStatus(state.enabled(), identity.name, port, devices, around, state.conflicts(), last)
     }
 }

@@ -30,8 +30,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.runBlocking
 import java.io.File
-import java.security.SecureRandom
-import java.util.Base64
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -81,11 +79,8 @@ private class Device(val dir: File, val name: String, private val scope: Corouti
 
             override fun find() = emptyFlow<com.luk3rr.mind.core.sync.DiscoveredPeer>()
         },
-        window = PairingWindow({
-            NOW
-        }, {
-            Base64.getUrlEncoder().withoutPadding().encodeToString(ByteArray(16).also { SecureRandom().nextBytes(it) })
-        }),
+        window = PairingWindow({ NOW }, ::newPairingSecret),
+        proofs = HmacPairingProofs,
         ids = IdSource { java.util.UUID.randomUUID().toString() },
         scope = scope,
         nowMs = { NOW },
@@ -139,7 +134,7 @@ class SyncIntegrationTest {
         val b = Device(bDir, "b", scope)
         a.engine.setEnabled(true)
         b.engine.setEnabled(true)
-        b.engine.pair(a.engine.offerPairing())
+        b.engine.pair(a.engine.offerPairing().qrText)
         a.engine.link(b.identity.deviceId, syncId, true)
         b.engine.link(a.identity.deviceId, syncId, true)
         return a to b
@@ -202,6 +197,34 @@ class SyncIntegrationTest {
         val quick = (System.nanoTime() - again) / NANOS_PER_MS
         assertTrue(quick < QUICK_LIMIT_MS, "an unchanged workspace took $quick ms")
         println("SYNC-TIMING big=$big ms unchanged=$quick ms")
+        a.stop()
+        b.stop()
+    }
+
+    @Test
+    fun aTypedCodeAndTheAddressPairTwoDevicesOverRealTls() = test {
+        val aDir = copyFixtureDataDir("practice", FOLDER).also {
+            File(it, FOLDER_MARKER_FILE).writeText("mind-kmp-data v1\n")
+        }
+        val a = Device(aDir, "a", scope)
+        val b = Device(copyFixtureDataDir("practice", FOLDER), "b", scope)
+        a.engine.setEnabled(true)
+        b.engine.setEnabled(true)
+        val invite = a.engine.offerPairing()
+        val address = invite.address
+        val wrong = assertFailsWith<com.luk3rr.mind.core.sync.SyncException> {
+            b.engine.pair(
+                "AAAA-BBBB-CCCC",
+                com.luk3rr.mind.core.sync.PeerAddress("127.0.0.1", address.substringAfter(':').toInt()),
+            )
+        }
+        assertEquals(com.luk3rr.mind.core.sync.SyncErrorCode.PAIR_REFUSED, wrong.code)
+        b.engine.pair(
+            invite.code,
+            com.luk3rr.mind.core.sync.PeerAddress("127.0.0.1", address.substringAfter(':').toInt()),
+        )
+        assertEquals(a.identity.fingerprint, b.state.paired().single().fingerprint)
+        assertEquals(b.identity.fingerprint, a.state.paired().single().fingerprint)
         a.stop()
         b.stop()
     }

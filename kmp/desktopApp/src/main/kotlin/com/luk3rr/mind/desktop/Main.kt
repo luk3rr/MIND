@@ -10,7 +10,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
+import com.luk3rr.mind.data.JmdnsDiscovery
 import com.luk3rr.mind.data.MindCore
+import com.luk3rr.mind.data.MindSync
 import com.luk3rr.mind.ui.App
 import com.luk3rr.mind.ui.AppTab
 import com.luk3rr.mind.ui.app.MindApp
@@ -34,13 +36,16 @@ private fun electronDataDir(): String = "${configBase()}/mind"
 /** `MIND_DATA_DIR`, or a folder of the new app, to hold a copy of the data of the Electron app. */
 private fun defaultDataDir(): String = System.getenv("MIND_DATA_DIR") ?: "${configBase()}/mind-kmp"
 
+/** What other devices call this computer: its host name. */
+private fun deviceName(): String = runCatching { java.net.InetAddress.getLocalHost().hostName }.getOrDefault("PC")
+
 fun main() = application {
     Window(
         onCloseRequest = ::exitApplication,
         title = "MIND",
         state = rememberWindowState(width = 900.dp, height = 1000.dp),
     ) {
-        val open = { dir: String -> MindCore.open(dir, System::currentTimeMillis) }
+        val open = { dir: String -> MindSync.openCore(dir, System::currentTimeMillis) }
         val diagnostic = diagnosticTab()
         if (diagnostic != null) {
             App(diagnostic, open, defaultDataDir())
@@ -51,6 +56,9 @@ fun main() = application {
                 System::currentTimeMillis,
                 MindCore::deviceTzOffset,
                 setOf(electronDataDir()),
+                openSync = { dir, core ->
+                    MindSync.open(dir, core, JmdnsDiscovery(), deviceName(), System::currentTimeMillis, "kmp")
+                },
             )
         }
     }

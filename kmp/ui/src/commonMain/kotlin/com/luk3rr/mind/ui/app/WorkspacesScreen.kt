@@ -77,6 +77,12 @@ fun WorkspacesScreen(model: AppModel, stage: Stage.Workspaces, onPick: (Workspac
                 Modifier.heightIn(min = TOUCH_TARGET).testTag("workspace-new"),
             ) { Text("Novo workspace") }
             OutlinedButton({ model.leave() }, Modifier.heightIn(min = TOUCH_TARGET)) { Text("Trocar de pasta") }
+            if (model.sync != null) {
+                OutlinedButton(
+                    { model.openDevices() },
+                    Modifier.heightIn(min = TOUCH_TARGET).testTag("open-devices"),
+                ) { Text("Dispositivos") }
+            }
         }
     }
     action?.let { WorkspaceDialog(it, model) { action = null } }

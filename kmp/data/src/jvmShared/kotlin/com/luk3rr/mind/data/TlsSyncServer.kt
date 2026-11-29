@@ -30,15 +30,15 @@ class TlsSyncServer(
     private val callerOf: (fingerprint: String) -> String?,
     private val log: (String) -> Unit = {},
     private val bindTo: InetAddress? = null,
+    /** The port to listen on when it is free, so the address stays the same between runs; `0` picks any. */
+    private val preferredPort: Int = 0,
 ) : SyncServer {
     private var socket: ServerSocket? = null
     private var workers: ExecutorService? = null
 
     override suspend fun start(handlers: SyncHandlers): Int {
         socket?.let { return it.localPort }
-        val server = serverContext(
-            identity,
-        ).serverSocketFactory.createServerSocket(0, BACKLOG, bindTo) as SSLServerSocket
+        val server = listen()
         server.enabledProtocols = arrayOf(TLS_PROTOCOL)
         server.needClientAuth = true
         val pool = Executors.newCachedThreadPool { task -> Thread(task, "mind-sync").also { it.isDaemon = true } }
@@ -48,6 +48,14 @@ class TlsSyncServer(
         pool.execute { acceptLoop(server, pool, routes) }
         log("sync server listening")
         return server.localPort
+    }
+
+    /** The preferred port when it is free, otherwise any free one. */
+    private fun listen(): SSLServerSocket {
+        val factory = serverContext(identity).serverSocketFactory
+        val socket = runCatching { factory.createServerSocket(preferredPort, BACKLOG, bindTo) }
+            .getOrElse { factory.createServerSocket(0, BACKLOG, bindTo) }
+        return socket as SSLServerSocket
     }
 
     private fun acceptLoop(server: ServerSocket, pool: ExecutorService, routes: SyncRoutes) {

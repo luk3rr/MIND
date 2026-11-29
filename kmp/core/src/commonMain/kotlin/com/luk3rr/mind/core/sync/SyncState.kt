@@ -66,7 +66,10 @@ interface WorkspaceCatalog {
     suspend fun <T> closed(workspace: LocalWorkspace, block: suspend () -> T): T
 }
 
-/** Opens the channel to a device whose certificate must have [expectedFingerprint]. */
+/**
+ * Opens the channel to a device whose certificate must have [expectedFingerprint]; `null` (only while pairing with a
+ * typed code) accepts any certificate, because the pairing proof is what ties the fingerprint to the secret.
+ */
 fun interface PeerConnector {
-    fun connect(address: PeerAddress, expectedFingerprint: String): PeerClient
+    fun connect(address: PeerAddress, expectedFingerprint: String?): PeerClient
 }

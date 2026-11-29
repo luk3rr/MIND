@@ -7,8 +7,8 @@
 package com.luk3rr.mind.data
 
 import com.luk3rr.mind.core.sync.ByteSink
-import com.luk3rr.mind.core.sync.DeviceRef
 import com.luk3rr.mind.core.sync.Hello
+import com.luk3rr.mind.core.sync.PairReply
 import com.luk3rr.mind.core.sync.PairRequest
 import com.luk3rr.mind.core.sync.PeerAddress
 import com.luk3rr.mind.core.sync.PeerClient
@@ -39,7 +39,7 @@ private const val READ_TIMEOUT_MS = 30_000
 class TlsPeerClient(
     private val identity: DeviceIdentity,
     private val address: PeerAddress,
-    private val expectedFingerprint: String,
+    private val expectedFingerprint: String?,
 ) : PeerClient {
     /** The TLS version of the last connection, for tests. */
     @Volatile
@@ -47,40 +47,49 @@ class TlsPeerClient(
 
     override suspend fun hello(): Hello = get("/v1/hello", Hello.serializer())
 
-    override suspend fun pair(request: PairRequest): DeviceRef = withContext(Dispatchers.IO) {
-        val body = SyncJson.encodeToString(PairRequest.serializer(), request).encodeToByteArray()
-        SyncJson.decodeFromString(DeviceRef.serializer(), exchange("POST", "/v1/pair", body, null).decodeToString())
-    }
+    override suspend fun pair(build: (serverFingerprint: String) -> PairRequest): PairReply =
+        withContext(Dispatchers.IO) {
+            val reply = exchange("POST", "/v1/pair", null) { fingerprint ->
+                SyncJson.encodeToString(PairRequest.serializer(), build(fingerprint)).encodeToByteArray()
+            }
+            SyncJson.decodeFromString(PairReply.serializer(), reply.decodeToString())
+        }
 
     override suspend fun workspaces(): List<WorkspaceEntry> =
         get("/v1/workspaces", ListSerializer(WorkspaceEntry.serializer()))
 
     override suspend fun createSnapshot(syncId: String): SnapshotManifest = withContext(Dispatchers.IO) {
-        val reply = exchange("POST", "/v1/workspaces/$syncId/snapshots", ByteArray(0), null)
+        val reply = exchange("POST", "/v1/workspaces/$syncId/snapshots", null) { ByteArray(0) }
         SyncJson.decodeFromString(SnapshotManifest.serializer(), reply.decodeToString())
     }
 
     override suspend fun download(snapshotId: String, sink: ByteSink) {
-        withContext(Dispatchers.IO) { exchange("GET", "/v1/snapshots/$snapshotId", null, sink) }
+        withContext(Dispatchers.IO) { exchange("GET", "/v1/snapshots/$snapshotId", sink) { null } }
     }
 
     override suspend fun file(syncId: String, hash: String, sink: ByteSink) {
-        withContext(Dispatchers.IO) { exchange("GET", "/v1/workspaces/$syncId/files/$hash", null, sink) }
+        withContext(Dispatchers.IO) { exchange("GET", "/v1/workspaces/$syncId/files/$hash", sink) { null } }
     }
 
     override suspend fun requestPull(syncId: String, vector: VersionVector, port: Int) {
         withContext(Dispatchers.IO) {
             val body = SyncJson.encodeToString(PullRequest.serializer(), PullRequest(vector, port)).encodeToByteArray()
-            exchange("POST", "/v1/workspaces/$syncId/pull-request", body, null)
+            exchange("POST", "/v1/workspaces/$syncId/pull-request", null) { body }
         }
     }
 
     private suspend fun <R> get(path: String, answer: KSerializer<R>): R = withContext(Dispatchers.IO) {
-        SyncJson.decodeFromString(answer, exchange("GET", path, null, null).decodeToString())
+        SyncJson.decodeFromString(answer, exchange("GET", path, null) { null }.decodeToString())
     }
 
     /** One request on its own connection. The body goes to [sink] when there is one, otherwise it is returned. */
-    private fun exchange(method: String, path: String, body: ByteArray?, sink: ByteSink?): ByteArray {
+    private fun exchange(
+        method: String,
+        path: String,
+        sink: ByteSink?,
+        body: (serverFingerprint: String) -> ByteArray?,
+    ): ByteArray {
+        check(expectedFingerprint != null || path == "/v1/pair") { "Only pairing may skip the pinned fingerprint." }
         val socket = clientContext(identity, expectedFingerprint).socketFactory.createSocket() as SSLSocket
         socket.use {
             socket.enabledProtocols = arrayOf(TLS_PROTOCOL)
@@ -88,7 +97,8 @@ class TlsPeerClient(
             socket.connect(InetSocketAddress(address.host, address.port), CONNECT_TIMEOUT_MS)
             socket.startHandshake()
             lastProtocol = socket.session.protocol
-            writeRequest(socket.outputStream, method, path, body)
+            val server = fingerprintOf(socket.session.peerCertificates.first() as java.security.cert.X509Certificate)
+            writeRequest(socket.outputStream, method, path, body(server))
             val head = readHead(socket.inputStream)
             val collected = ByteArrayOutputStream()
             val status = statusOf(head)

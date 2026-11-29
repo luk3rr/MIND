@@ -13,7 +13,7 @@ import kotlinx.serialization.json.longOrNull
 import kotlin.io.encoding.Base64
 
 private const val OFFER_PREFIX = "mind-sync:1:"
-private const val MIN_SECRET_LENGTH = 16
+private const val MIN_SECRET_LENGTH = 12
 private val ADDRESS = Regex("""^[^\s:]+:\d{1,5}$""")
 private val FINGERPRINT = Regex("^[0-9a-f]{64}$")
 private val SECRET = Regex("^[A-Za-z0-9_-]{${MIN_SECRET_LENGTH},}$")

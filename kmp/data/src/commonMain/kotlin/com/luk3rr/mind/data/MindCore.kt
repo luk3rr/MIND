@@ -13,7 +13,7 @@ import com.luk3rr.mind.core.workspaces.TextNormalizer
 
 /** Builds the core over the bundled SQLite and the migrations of the TypeScript core. */
 object MindCore {
-    private val known =
+    internal val known =
         KnownMigrations(
             app = GeneratedMigrations.app.map { it.id },
             workspace = GeneratedMigrations.workspace.map { it.id },
@@ -23,8 +23,13 @@ object MindCore {
      * A core over a data folder; `nowMs` is the clock (epoch milliseconds) and `tzOffset` the time zone of the device.
      * It writes only in a folder the person marked as the app's own copy.
      */
-    fun open(dataDir: String, nowMs: () -> Long, tzOffset: (Long) -> Int = ::systemTzOffset): CoreApi = DefaultCoreApi(
-        BundledStoreFactory(),
+    fun open(
+        dataDir: String,
+        nowMs: () -> Long,
+        tzOffset: (Long) -> Int = ::systemTzOffset,
+        syncDevice: () -> String? = { null },
+    ): CoreApi = DefaultCoreApi(
+        BundledStoreFactory(syncDevice),
         dataDir,
         known,
         tzOffset,

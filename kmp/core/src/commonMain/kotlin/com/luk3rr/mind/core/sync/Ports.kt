@@ -19,11 +19,25 @@ interface ByteSink {
     fun write(bytes: ByteArray, offset: Int, length: Int)
 }
 
+/** The proofs of the pairing secret (docs/sync-protocol.md, section 4); the platform computes the HMAC. */
+fun interface PairingProofs {
+    /** The proof of [secret] for the connection between the two certificates, of the server and of the client. */
+    fun proof(secret: String, serverFingerprint: String, clientFingerprint: String, role: String): String
+}
+
+/** The roles in a pairing proof. */
+const val PROOF_CLIENT = "client"
+const val PROOF_SERVER = "server"
+
 /** The client side of the protocol, towards one peer. Failures are [SyncException]s. */
 interface PeerClient {
     suspend fun hello(): Hello
 
-    suspend fun pair(request: PairRequest): DeviceRef
+    /**
+     * Pairs with the device. [build] makes the request once the TLS handshake is done and the fingerprint of the
+     * certificate of the device is known (it is what the proof is bound to).
+     */
+    suspend fun pair(build: (serverFingerprint: String) -> PairRequest): PairReply
 
     suspend fun workspaces(): List<WorkspaceEntry>
 
@@ -43,7 +57,7 @@ interface PeerClient {
  */
 interface SyncHandlers {
     /** [remoteHost] is the address the request came from. */
-    suspend fun pair(request: PairRequest, remoteHost: String): DeviceRef
+    suspend fun pair(request: PairRequest, remoteHost: String): PairReply
 
     suspend fun hello(caller: String): Hello
 

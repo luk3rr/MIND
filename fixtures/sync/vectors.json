@@ -286,5 +286,21 @@
     "FOLDER_NOT_CLAIMED",
     "OFFER_INVALID",
     "OFFER_EXPIRED"
+  ],
+  "pairingProofs": [
+    {
+      "secret": "K7QDM2PX9WTF",
+      "serverFingerprint": "9a4c71be02d8f3a19a4c71be02d8f3a19a4c71be02d8f3a19a4c71be02d8f3a1",
+      "clientFingerprint": "1f2e3d4c5b6a79881f2e3d4c5b6a79881f2e3d4c5b6a79881f2e3d4c5b6a7988",
+      "client": "9NuqS5mKCdJS7RckujBYx6wCcBt056L4AyjHw9_nQko",
+      "server": "_ecy9HorxK2A4jW7-qngp2n4YIU8KszFVcLO8VxLcmI"
+    },
+    {
+      "secret": "ABCDEFGHJKLM",
+      "serverFingerprint": "0000000000000000000000000000000000000000000000000000000000000000",
+      "clientFingerprint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "client": "j5Mqen9Uxl2EMHMCFzUWQxNqijj6d0vSb3PlOyIKOTg",
+      "server": "-VabYi9uPgCgR7U-3sAptlGlHlKB5v59oTwtZ_b0Q5w"
+    }
   ]
 }
