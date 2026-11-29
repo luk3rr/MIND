@@ -1,3 +1,101 @@
-# tasks — kmp-lan-sync
+# Tarefas — kmp-lan-sync
 
-(pendente)
+## 2.9 Delivery plan
+
+### Comando de verificação (proposto; a aprovar no gate 2.9)
+
+```bash
+pnpm lint && pnpm format:check && pnpm typecheck && pnpm test --coverage \
+  && (cd kmp && ./gradlew spotlessCheck detekt allTests koverVerify :androidApp:assembleDebug) \
+  && pnpm exec tsx scripts/parity/reopen.ts kmp/build/reopen
+```
+
+- É o mesmo comando da R4b. O verificador TypeScript dos vetores (NFR-9) roda dentro de `pnpm test`; os testes de rede usam só o endereço local (loopback) e pastas temporárias dentro de `allTests`.
+- `reopen.ts` passa a abrir também o banco recebido por sincronização (inclusive as chaves novas em `meta`).
+- Emulador, Windows (CI) e o tablet real ficam fora do comando; rodo `spotlessApply` e `:data:compileAndroidDeviceTest` à parte.
+- `pnpm` em `~/.local/share/pnpm/bin`; `nice -n 19`, `org.gradle.workers.max=4`, `pnpm test --maxWorkers=4`; emulador desligado nas verificações.
+
+### Condições da entrega
+
+- **Walking skeleton:** desligado; a base existe. [state: walking_skeleton=off]
+- **Ordem:** UNIT-1 a UNIT-8 em ordem numérica (design.md § 2.7). O risco maior (aplicação atômica do snapshot e TLS fixado) vem em UNIT-3 e UNIT-4.
+- **Autonomia:** Units comuns sem checkpoint; falhas, mudanças de design e a aprovação visual do UNIT-7 pedem o autor.
+- **Commits:** atômicos, Conventional Commits em inglês; autorização do autor vale para esta intent inteira (explicar em palavras simples no chat antes de cada commit); nunca `git push` sem pedido; nunca incluir `.aidlc/261120-import-exam-questions/`.
+- **Dados de teste:** só conteúdo fictício [mem: M-2, M-3]; testes que gravam usam cópia temporária [mem: M-21].
+- **Dependências novas:** Ktor (servidor e cliente CIO), BouncyCastle, JmDNS, gerador de QR; licença conferida e registrada em `THIRD-PARTY-NOTICES.md` (P-2).
+
+### Dependências externas
+
+| ID | Dependência | Quem | Necessária para |
+|---|---|---|---|
+| X-1 | Emulador `tablet` (AVD) | autor (instalado) | captura do UNIT-7 |
+| X-2 | `git push` | autor | validar o UNIT-8 na CI |
+| X-3 | Tablet real | autor | trocar de verdade com o Android pela rede local (passo final humano, T-8.5) |
+
+### Bolts
+
+| Bolt | Units | Definition of Done | Risco |
+|---|---|---|---|
+| BOLT-1 | UNIT-1, UNIT-2 | Especificação e vetores; Kotlin e o verificador TS passam nos mesmos vetores; decisão de vetores correta | Baixo |
+| BOLT-2 | UNIT-3, UNIT-4 | Snapshot aplicado de forma atômica e que abre no Electron; canal TLS que recusa qualquer certificado não fixado | Alto: integridade e segurança |
+| BOLT-3 | UNIT-5, UNIT-6 | Dois motores em memória convergem pela rede de loopback com conflito resolvido; descoberta atrás da porta | Médio |
+| BOLT-4 | UNIT-7, UNIT-8 | Telas aprovadas no desktop e no emulador; dois processos convergem; M-9 emendada; CI | Médio |
+
+## UNIT-1 — Especificação e vetores (FR-1, US-8, NFR-9)
+
+- [ ] T-1.1 Escrever `docs/sync-protocol.md`: rotas, oferta, manifesto, vetor, erros, regras de comparação. Teste: revisão de consistência com design 2.8.
+- [ ] T-1.2 Gerar vetores em `fixtures/sync/` (comparação de vetores, oferta de pareamento, manifesto, hash do snapshot). Teste: fixtures determinísticas.
+- [ ] T-1.3 Verificador TypeScript dos vetores (`scripts/sync/` e `tests/sync-vectors.test.ts`). Teste: Vitest. [NFR-9]
+
+## UNIT-2 — Núcleo: vetor, decisão, mensagens (FR-2)
+
+- [ ] T-2.1 `VersionVector` e `SyncDecision` no `core`. Teste: vetores de `fixtures/sync` e propriedades (simetria, transitividade). [FR-2]
+- [ ] T-2.2 Mensagens, manifesto e erros em DTOs com JSON. Teste: ida e volta contra os vetores.
+- [ ] T-2.3 Codec da oferta de pareamento (gerar, ler, validade). Teste: vetores e casos inválidos. [US-1]
+- [ ] T-2.4 Portas `PeerClient`, `SyncServer`, `SnapshotStore`, `SyncState`, `Identity`, `Discovery`, `SyncApi` e dublês de teste. Teste: compilação e uso nos testes seguintes.
+
+## UNIT-3 — Snapshot e vetor na gravação (FR-3, FR-4, FR-5, FR-15, FR-17, FR-18, US-7, NFR-4, NFR-5)
+
+- [ ] T-3.1 Vetor em `meta` avançando na transação de cada gravação do app e `sync.workspace_id`. Teste: cada escritor (tentativas, pré-teste, caderno, tópicos, estudo, tempo) avança o contador. [FR-3]
+- [ ] T-3.2 `SnapshotStore.create` com `VACUUM INTO`, SHA-256 e lista de arquivos por hash. Teste: cópia consistente com o app gravando; só `workspace.db` entra. [FR-4, FR-15]
+- [ ] T-3.3 `apply` atômico: temporário, hash, `integrity_check`, esquema (mais novo recusa, mais antigo migra), cópia de segurança, renomeação sob trava, pasta marcada. Teste: falha injetada em cada passo deixa o estado anterior; esquema novo recusado. [FR-12 parte, FR-17, FR-18, NFR-5]
+- [ ] T-3.4 Arquivos ausentes por hash com verificação. Teste: hash errado recusado. [FR-5]
+- [ ] T-3.5 Estender `reopen.ts` para abrir o banco aplicado no Electron. Teste: `reopen.ts`. [NFR-4]
+
+## UNIT-4 — Identidade, TLS e pareamento (FR-7, FR-8, FR-9, FR-10, US-1, NFR-2, NFR-3, NFR-6)
+
+- [ ] T-4.1 `Identity`: certificado auto-assinado (BouncyCastle), impressão digital, arquivo restrito. Teste: gera, recarrega, impressão estável. [FR-9]
+- [ ] T-4.2 Servidor e cliente Ktor CIO com TLS 1.3, certificado do cliente exigido e conferido contra os pareados. Teste: certificado diferente, não pareado e esquecido são recusados antes de qualquer dado. [FR-9, FR-10, NFR-2]
+- [ ] T-4.3 `POST /v1/pair` com segredo de uso único, validade de 2 minutos e 5 tentativas. Teste: reuso, vencimento, tentativas. [FR-8, NFR-3, US-1]
+- [ ] T-4.4 Porta só abre em `start` e fecha em `stop`; nenhum anúncio com a sincronização desligada. Teste: porta fechada antes e depois. [FR-7]
+- [ ] T-4.5 Logs sem segredo nem impressão digital completa. Teste: captura de log. [NFR-6]
+
+## UNIT-5 — Motor de sincronização (FR-6, FR-12, FR-13, FR-14, FR-16, US-2, US-3, US-4, US-6, NFR-1)
+
+- [ ] T-5.1 `SyncState` em `app.db` (`setting`) e `meta`: pareados, ligações, conflitos, última troca. Teste: persistência e nada disso no snapshot. [US-6]
+- [ ] T-5.2 `SyncEngine.syncNow`: listar, comparar, puxar, pedir pull, aplicar com cópia de segurança. Teste: dois motores sobre loopback convergem nos dois sentidos. [FR-12]
+- [ ] T-5.3 Conflito: pendência sem aplicar, `resolve(KeepLocal|KeepRemote)`, vetor máximo, cópia de segurança. Teste: cenários dos dois lados e “decidir depois”. [FR-13, US-4]
+- [ ] T-5.4 Ligar por workspace e dispositivo; workspace desligado não aparece nem responde. Teste: `SYNC_OFF`. [FR-6, US-2]
+- [ ] T-5.5 Registro de workspaces: criar na primeira troca, sem apagar pastas sozinho. Teste: workspace novo chega; apagar não propaga. [FR-16]
+- [ ] T-5.6 Disparo automático (aparelho pareado online e workspace ligado) e manual, com resultado para o aviso. Teste: relógio e descoberta falsos. [FR-14, US-3]
+- [ ] T-5.7 Medir NFR-1 (sem mudança e 50 MB) em loopback. Teste: cronômetro com limite folgado. [NFR-1]
+
+## UNIT-6 — Descoberta (FR-11, US-5)
+
+- [ ] T-6.1 `Discovery` com JmDNS (desktop) e NsdManager (Android), com IP manual. Teste: dublê no `core`; JmDNS em loopback no desktop quando possível; Android só compila. [FR-11]
+- [ ] T-6.2 Adicionar por IP: conecta, confere a impressão digital pareada. Teste: IP errado e impressão diferente recusados. [US-5]
+
+## UNIT-7 — Telas (FR-19, NFR-8)
+
+- [ ] T-7.1 Tela Dispositivos (ligar, listar, ligar por workspace, sincronizar agora, esquecer com confirmação, adicionar por IP). Teste: UI com dublê. [FR-6]
+- [ ] T-7.2 Tela Parear (QR, texto, copiar, colar, impressão digital). Teste: UI. [US-1]
+- [ ] T-7.3 Tela de conflito (duas colunas, manter uma, decidir depois). Teste: UI. [FR-13]
+- [ ] T-7.4 Aviso na Hoje (última troca e conflito pendente) e entrada no menu. Teste: UI. [FR-19]
+- [ ] T-7.5 Alvos de 48 dp, botão para toda ação, dica de teclado só no desktop; capturas no desktop e no emulador e aprovação visual do autor. Teste: revisão e capturas. [NFR-8]
+
+## UNIT-8 — Prova, M-9 e CI (FR-20, NFR-7)
+
+- [ ] T-8.1 Teste com dois processos desktop (duas pastas temporárias): parear, sincronizar nos dois sentidos, conflito resolvido; `reopen.ts` abre o resultado. Teste: tarefa Gradle de integração. [SM-1, SM-3]
+- [ ] T-8.2 Verificar a porta fechada com a sincronização desligada e o manifesto Android (permissões de rede só quando necessário). Teste: verificação em teste e revisão do manifesto. [SM-4]
+- [ ] T-8.3 Emendar a M-9 (memória e documentos), README do `kmp/`, `THIRD-PARTY-NOTICES.md`, matriz de paridade e CI. [FR-20]
+- [ ] T-8.4 (humano) Sincronizar de verdade com o tablet real pela rede local e medir; registrar. [X-3]

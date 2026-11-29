@@ -22,3 +22,4 @@
 - M-20: `.aidlc/roadmap.md` é o mapa da migração para o app multiplataforma (KMP): é revisado ao fim de cada intent e cada R-n vira um item BL-n em `backlog.md` antes de a intent ser aberta. [retrospectiva da intent kmp-foundation, 2026-11-29]
 - M-21: Todo teste que grava num banco usa uma cópia temporária; as fixtures congeladas em `fixtures/parity/` nunca são abertas em escrita, e dados reais do autor nunca entram em testes nem no repositório. [retrospectiva da Inception da intent kmp-study-core-ui, 2026-11-29]
 - M-22: Toda ação de tela que tem atalho de teclado no desktop também tem botão, e a dica de teclado só aparece no desktop; no tablet a interação é por toque e caneta. [correção do autor, intent kmp-study-core-ui, 2026-11-30]
+- M-23: Telas novas são sempre apresentadas como mockup HTML navegável em `mockups/*.html` (rascunho em 1.6, refinado em 2.5), nunca como esboço em texto. [retrospectiva da Inception de 261201-kmp-lan-sync]

@@ -5,27 +5,27 @@
 - Profile: mvp   Depth: Standard   Tests: Standard
 - Project type: brownfield   Repos: ~/Projects/MIND
 - Switches: collaborators=off reviewers=off plan_approval=off walking_skeleton=off (a base da R2, R4 e R4b já existe) autonomy=autonomous (Units comuns sem checkpoint; falhas, mudanças de design e aprovações visuais seguem pedindo o autor) iteration=unit-major
-- Verification command: deferred (propor no estágio 2.9; base: o comando da R4b)
+- Verification command: `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test --coverage && (cd kmp && ./gradlew spotlessCheck detekt allTests koverVerify :androidApp:assembleDebug) && pnpm exec tsx scripts/parity/reopen.ts kmp/build/reopen` (aprovado em 2026-11-29, o mesmo da R4b; pnpm em ~/.local/share/pnpm/bin)
 - Language: chat=pt-BR files=pt-BR
-- Current: phase=inception stage=1.1   Updated: 2026-11-29
+- Current: phase=construction (Inception fechada; próximo UNIT-1)   Updated: 2026-11-29
 
 ## Route
 Legend: [x] done · [>] current · [ ] pending · [S] skipped (reason) · [!] needs redo
 ### Inception
 - [x] 0.1–0.3 Initialization
-- [>] 1.1 Intent Capture & Framing
-- [ ] 1.3 Feasibility & Constraints
-- [ ] 1.4 Scope Definition
-- [ ] 1.6 Rough Mockups
-- [ ] 2.1 Reverse Engineering
-- [ ] 2.2 Practices Discovery
-- [ ] 2.3 Requirements Analysis
-- [ ] 2.4 User Stories
-- [ ] 2.5 Refined Mockups
-- [ ] 2.6 Domain Design
-- [ ] 2.7 Units Generation
-- [ ] 2.8 Contract Design
-- [ ] 2.9 Delivery Planning
+- [x] 1.1 Intent Capture & Framing
+- [x] 1.3 Feasibility & Constraints
+- [x] 1.4 Scope Definition
+- [x] 1.6 Rough Mockups
+- [x] 2.1 Reverse Engineering
+- [x] 2.2 Practices Discovery
+- [x] 2.3 Requirements Analysis
+- [x] 2.4 User Stories
+- [x] 2.5 Refined Mockups
+- [x] 2.6 Domain Design
+- [x] 2.7 Units Generation
+- [x] 2.8 Contract Design
+- [x] 2.9 Delivery Planning
 ### Construction
 - [ ] 3.1 Functional Design
 - [ ] 3.5 Code Generation
@@ -38,10 +38,19 @@ Legend: [x] done · [>] current · [ ] pending · [S] skipped (reason) · [!] ne
 - Commits: autorização do autor vale para esta intent inteira (explicar em palavras simples no chat, sem esperar um sim a cada vez; parar em falhas, mudanças de design e gates visuais).
 
 ## Units
-(definidas no estágio 2.7)
+| Unit | Depende de | Status |
+|---|---|---|
+| UNIT-1 | nada | pending |
+| UNIT-2 | UNIT-1 | pending |
+| UNIT-3 | UNIT-2 | pending |
+| UNIT-4 | UNIT-2 | pending |
+| UNIT-5 | UNIT-3, UNIT-4 | pending |
+| UNIT-6 | UNIT-2 | pending |
+| UNIT-7 | UNIT-5, UNIT-6 | pending |
+| UNIT-8 | UNIT-7 | pending |
 
 ## Assumptions
-(nenhuma ainda)
+- A3 a A5 (2.3): confirmed: yes (aprovadas no gate 2.3); A1 e A2 confirmadas em 1.4
 
 ## Memory candidates
-(nenhuma ainda)
+- C-1: gravada como M-23 em 2026-11-29
