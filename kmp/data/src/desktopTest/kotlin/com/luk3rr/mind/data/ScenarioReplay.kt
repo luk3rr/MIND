@@ -64,6 +64,11 @@ import com.luk3rr.mind.core.contract.TimeStats
 import com.luk3rr.mind.core.contract.TimeStatsInput
 import com.luk3rr.mind.core.contract.TodayStudy
 import com.luk3rr.mind.core.contract.TodaySummary
+import com.luk3rr.mind.core.contract.TopicDeleteInput
+import com.luk3rr.mind.core.contract.TopicInfo
+import com.luk3rr.mind.core.contract.TopicList
+import com.luk3rr.mind.core.contract.TopicMergeInput
+import com.luk3rr.mind.core.contract.TopicRenameInput
 import com.luk3rr.mind.core.contract.WorkspaceOnlyInput
 import com.luk3rr.mind.core.store.FOLDER_MARKER_FILE
 import com.luk3rr.mind.core.store.KnownMigrations
@@ -221,6 +226,16 @@ class ScenarioReplay(val dir: File, private val workspaceFolder: String) {
         "pretest:history" ->
             call(PretestHistoryInput.serializer(), PretestHistory.serializer(), input) { core.pretest.history(it) }
 
+        "topics:list" -> call(WorkspaceOnlyInput.serializer(), TopicList.serializer(), input) { core.topics.list(it) }
+
+        "topics:rename" ->
+            call(TopicRenameInput.serializer(), TopicInfo.serializer(), input) { core.topics.rename(it) }
+
+        "topics:merge" -> call(TopicMergeInput.serializer(), TopicInfo.serializer(), input) { core.topics.merge(it) }
+
+        "topics:delete" ->
+            call(TopicDeleteInput.serializer(), EmptyOutput.serializer(), input) { core.topics.delete(it) }
+
         "errors:list" -> call(ErrorsListInput.serializer(), ErrorsList.serializer(), input) { core.notebook.list(it) }
 
         "errors:makeCard" ->
@@ -320,6 +335,10 @@ class ScenarioReplay(val dir: File, private val workspaceFolder: String) {
                     "pretest:history",
                     "errors:list",
                     "errors:makeCard",
+                    "topics:list",
+                    "topics:rename",
+                    "topics:merge",
+                    "topics:delete",
                 )
     }
 }

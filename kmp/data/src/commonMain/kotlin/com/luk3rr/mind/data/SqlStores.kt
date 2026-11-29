@@ -54,6 +54,7 @@ import com.luk3rr.mind.core.store.TopicFigures
 import com.luk3rr.mind.core.store.TopicReads
 import com.luk3rr.mind.core.store.TopicRow
 import com.luk3rr.mind.core.store.TopicTotal
+import com.luk3rr.mind.core.store.TopicWriter
 import com.luk3rr.mind.core.store.WorkspaceRow
 import com.luk3rr.mind.core.store.WorkspaceStore
 import com.luk3rr.mind.core.store.WorkspaceWriter
@@ -371,6 +372,26 @@ internal class SqlTopicReads(private val database: WorkspaceDatabase, private va
             TopicRow(id.toInt(), name, counts[id.toInt() to "card"] ?: 0, counts[id.toInt() to "question"] ?: 0)
         }.executeAsList()
     }
+
+    override suspend fun topicNameTaken(lowerName: String, exceptId: Int): Boolean = lock.withLock {
+        database.topicQueries.nameTaken(lowerName, exceptId.toLong()).executeAsOne() > 0L
+    }
+}
+
+/** The writes of the topics over a workspace database. */
+private class SqlTopicWriter(private val database: WorkspaceDatabase) : TopicWriter {
+    override fun renameTopic(id: Int, name: String) {
+        database.topicQueries.rename(name, id.toLong())
+    }
+
+    override fun mergeTopics(sourceId: Int, targetId: Int) {
+        database.topicQueries.moveItems(targetId.toLong(), sourceId.toLong())
+        database.topicQueries.delete(sourceId.toLong())
+    }
+
+    override fun deleteTopic(id: Int) {
+        database.topicQueries.delete(id.toLong())
+    }
 }
 
 /** The reads of the study timer and its reports over a workspace database. */
@@ -572,7 +593,8 @@ private class SqlWorkspaceWriter(private val database: WorkspaceDatabase) :
     WorkspaceWriter,
     AttemptWriter by SqlAttemptWriter(database),
     PretestWriter by SqlPretestWriter(database),
-    NotebookWriter by SqlNotebookWriter(database) {
+    NotebookWriter by SqlNotebookWriter(database),
+    TopicWriter by SqlTopicWriter(database) {
     override fun saveCardState(row: CardScheduleRow, updatedAt: String) {
         database.cardStateQueries.upsert(
             row.itemId.toLong(),

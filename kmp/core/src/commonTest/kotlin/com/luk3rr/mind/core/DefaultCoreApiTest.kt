@@ -137,6 +137,12 @@ private class RecordingWriter : WorkspaceWriter {
 
     override fun insertErrorCard(card: com.luk3rr.mind.core.store.NewErrorCard): Int = 0
 
+    override fun renameTopic(id: Int, name: String) = Unit
+
+    override fun mergeTopics(sourceId: Int, targetId: Int) = Unit
+
+    override fun deleteTopic(id: Int) = Unit
+
     override fun saveCardState(row: CardScheduleRow, updatedAt: String) {
         states += row
     }

@@ -23,6 +23,7 @@ import com.luk3rr.mind.core.StatsApi
 import com.luk3rr.mind.core.StudyApi
 import com.luk3rr.mind.core.TimeApi
 import com.luk3rr.mind.core.TimeReportApi
+import com.luk3rr.mind.core.TopicsApi
 import com.luk3rr.mind.core.WorkspaceSession
 import com.luk3rr.mind.core.contract.ActivityDay
 import com.luk3rr.mind.core.contract.BestDay
@@ -84,6 +85,9 @@ import com.luk3rr.mind.core.contract.TimeStatsInput
 import com.luk3rr.mind.core.contract.TimeStatus
 import com.luk3rr.mind.core.contract.TodayStudy
 import com.luk3rr.mind.core.contract.TodaySummary
+import com.luk3rr.mind.core.contract.TopicDeleteInput
+import com.luk3rr.mind.core.contract.TopicMergeInput
+import com.luk3rr.mind.core.contract.TopicRenameInput
 import com.luk3rr.mind.core.contract.TopicStat
 import com.luk3rr.mind.core.contract.WorkspaceInfo
 import com.luk3rr.mind.core.contract.WorkspaceList
@@ -341,6 +345,19 @@ internal object NoNotebook : NotebookApi {
     override suspend fun makeCard(input: MakeCardInput) = unused
 }
 
+/** Topics that are not used by the screens under test. */
+internal object NoTopics : TopicsApi {
+    private val unused = fail(ErrorCode.INTERNAL_ERROR, "not used")
+
+    override suspend fun list(input: WorkspaceOnlyInput) = unused
+
+    override suspend fun rename(input: TopicRenameInput) = unused
+
+    override suspend fun merge(input: TopicMergeInput) = unused
+
+    override suspend fun delete(input: TopicDeleteInput) = unused
+}
+
 /** A core with one workspace; [readOnly] is true until the folder is claimed. */
 class ScriptedCore(
     override val study: ScriptedStudy,
@@ -352,6 +369,7 @@ class ScriptedCore(
     override val practice: PracticeApi = NoPractice
     override val pretest: PretestApi = NoPretest
     override val notebook: NotebookApi = NoNotebook
+    override val topics: TopicsApi = NoTopics
     var claimed = 0
     private val workspace = WorkspaceInfo(1, "Biologia", "2026-03-10T15:00:00.000Z")
 

@@ -65,6 +65,10 @@ private fun errorCardsOf(last: JsonObject): Map<String, JsonElement> {
     return mapOf("errorCards" to JsonArray(rows))
 }
 
+/** The topics a step recorded, as `reopen.ts` expects them. */
+private fun topicsOf(last: JsonObject): Map<String, JsonElement> =
+    mapOf("topics" to last.getValue("rows").jsonObject.getValue("topics"))
+
 /** Replays the practice scenarios the TypeScript core recorded over a copy of the practice workspace. */
 class PracticeScenarioTest {
     private val practice = practiceScenario("practice")
@@ -105,5 +109,12 @@ class PracticeScenarioTest {
                 }.jsonObject,
             ),
         )
+    }
+
+    @Test
+    fun theTopicsAreRenamedMergedAndDeletedLikeTheTypeScriptCoreDoes() {
+        val steps = practiceScenario("topics").getValue("run").jsonArray
+        val replay = replay("topics", "practice", "study", steps)
+        keepForTheElectronCore("topics-run", replay, topicsOf(steps.last { "rows" in it.jsonObject }.jsonObject))
     }
 }

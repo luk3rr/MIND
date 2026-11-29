@@ -164,6 +164,8 @@ internal class MemoryWorkspace(
         val savedOrigins = cardOrigins
         val savedRuns = notebookRuns
         val savedNextItem = nextItem
+        val savedTopics = topics
+        val savedPractice = practiceItems
         return try {
             Writer().block()
         } catch (@Suppress("TooGenericExceptionCaught") error: Exception) {
@@ -181,6 +183,8 @@ internal class MemoryWorkspace(
             cardOrigins = savedOrigins
             notebookRuns = savedRuns
             nextItem = savedNextItem
+            topics = savedTopics
+            practiceItems = savedPractice
             throw error
         }
     }
@@ -282,6 +286,22 @@ internal class MemoryWorkspace(
             return id
         }
 
+        override fun renameTopic(id: Int, name: String) {
+            topics = topics + (id to name)
+        }
+
+        override fun mergeTopics(sourceId: Int, targetId: Int) {
+            practiceItems = practiceItems.map {
+                if (it.topicId == sourceId) it.copy(topicId = targetId) else it
+            }
+            topics = topics - sourceId
+        }
+
+        override fun deleteTopic(id: Int) {
+            practiceItems = practiceItems.map { if (it.topicId == id) it.copy(topicId = null) else it }
+            topics = topics - id
+        }
+
         override fun releaseAbandoned(at: String): Int {
             val waiting = attempts.count { it.row.releaseAt == null }
             attempts = attempts.map { if (it.row.releaseAt == null) it.copy(row = it.row.copy(releaseAt = at)) else it }
@@ -343,6 +363,9 @@ internal class MemoryWorkspace(
         val own = practiceItems.filter { it.topicId == id && it.detail.status == "approved" }
         TopicRow(id, name, own.count { it.detail.kind == "card" }, own.count { it.detail.kind == "question" })
     }.sortedBy { it.name.lowercase() }
+
+    override suspend fun topicNameTaken(lowerName: String, exceptId: Int): Boolean =
+        topics.any { (id, name) -> id != exceptId && name.lowercase() == lowerName }
 
     override suspend fun eligibleQuestions(materialId: Int): List<Int> = practiceItems
         .filter {

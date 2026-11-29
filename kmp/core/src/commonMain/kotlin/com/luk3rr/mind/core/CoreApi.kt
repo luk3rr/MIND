@@ -57,6 +57,9 @@ interface CoreApi {
     /** The error notebook: `errors:list` and `errors:makeCard`. */
     val notebook: NotebookApi
 
+    /** The topics: `topics:*`. */
+    val topics: TopicsApi
+
     /** Mirrors `workspace:list`. */
     suspend fun listWorkspaces(): Result<WorkspaceList>
 
@@ -105,6 +108,7 @@ class DefaultCoreApi(
     override val practice: PracticeApi = PracticeApiImpl(stores, nowMs, tzOffset)
     override val pretest: PretestApi = PretestApiImpl(stores, nowMs, tzOffset, ids)
     override val notebook: NotebookApi = NotebookApiImpl(stores, nowMs)
+    override val topics: TopicsApi = TopicsApiImpl(stores)
 
     override suspend fun listWorkspaces(): Result<WorkspaceList> = stores.withApp { store ->
         stores.appMigrationProblem(store.appliedMigrations())

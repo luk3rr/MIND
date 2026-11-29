@@ -128,6 +128,8 @@ private class FakeCore(private val warnings: List<String> = emptyList()) : CoreA
 
     override val notebook: com.luk3rr.mind.core.NotebookApi = NoNotebook
 
+    override val topics: com.luk3rr.mind.core.TopicsApi = NoTopics
+
     private val workspace = WorkspaceInfo(1, "Sample workspace", "2026-03-10T15:00:00.000Z")
     private val item =
         ItemInfo(

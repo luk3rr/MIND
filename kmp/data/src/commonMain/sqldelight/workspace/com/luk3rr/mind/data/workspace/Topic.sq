@@ -15,3 +15,15 @@ SELECT topic_id, kind, COUNT(*)
 FROM item
 WHERE status = 'approved' AND topic_id IS NOT NULL
 GROUP BY topic_id, kind;
+
+nameTaken:
+SELECT COUNT(*) FROM topic WHERE lower(name) = :lowerName AND id != :exceptId;
+
+rename:
+UPDATE topic SET name = ? WHERE id = ?;
+
+moveItems:
+UPDATE item SET topic_id = :targetId WHERE topic_id = :sourceId;
+
+delete:
+DELETE FROM topic WHERE id = ?;

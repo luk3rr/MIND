@@ -86,6 +86,20 @@ interface NotebookReads {
 interface TopicReads {
     /** Every topic, by name, with the approved cards and questions it holds. */
     suspend fun topicList(): List<TopicRow>
+
+    /** Whether another topic (not [exceptId]) already has this name in lower case. */
+    suspend fun topicNameTaken(lowerName: String, exceptId: Int): Boolean
+}
+
+/** The writes of the topics. */
+interface TopicWriter {
+    fun renameTopic(id: Int, name: String)
+
+    /** Moves every item of [sourceId] to [targetId] and removes the source topic, in the same transaction. */
+    fun mergeTopics(sourceId: Int, targetId: Int)
+
+    /** Removes the topic; the database leaves its items without a topic. */
+    fun deleteTopic(id: Int)
 }
 
 /** The reads of the pre-test. */
@@ -130,6 +144,8 @@ object EmptyNotebookReads : NotebookReads, TopicReads, PretestReads {
     override suspend fun notebookRun(materialId: Int?): Int? = null
 
     override suspend fun topicList() = emptyList<TopicRow>()
+
+    override suspend fun topicNameTaken(lowerName: String, exceptId: Int) = false
 
     override suspend fun eligibleQuestions(materialId: Int) = emptyList<Int>()
 

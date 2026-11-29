@@ -86,7 +86,8 @@ interface WorkspaceStore :
 interface WorkspaceWriter :
     AttemptWriter,
     PretestWriter,
-    NotebookWriter {
+    NotebookWriter,
+    TopicWriter {
     /** Inserts the stored scheduling state of a card, or replaces the one it already has. */
     fun saveCardState(row: CardScheduleRow, updatedAt: String)
 
