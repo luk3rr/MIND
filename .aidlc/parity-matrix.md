@@ -13,15 +13,15 @@ Fontes: as áreas vêm do codekb (`.aidlc/codekb/MIND/`); os canais vêm de `fix
 
 | # | Área | Código atual | Canais | Destino | Situação no app novo |
 |---|---|---|---|---|---|
-| 1 | Workspaces e backup | `src/core/workspaces/` | 8 | R4 (backup e exportação na R8) | Parcial: lista e abre em somente leitura (R2); criar, renomear, apagar e backup, não |
+| 1 | Workspaces e backup | `src/core/workspaces/` | 8 | R4 (backup e exportação na R8) | Parcial: lista, abre, cria, renomeia e apaga, com o esquema do banco criado igual ao do TypeScript, e o Electron abre o que o app novo cria (R4b); backup e exportação, não |
 | 2 | Ingestão de materiais e OCR | `src/core/ingestion/` | 5 | R6 | Não iniciado |
 | 3 | Análise e rótulos de trechos | `src/core/analysis/` | 4 | R6 | Não iniciado |
 | 4 | Busca (BM25 e embeddings) | `src/core/retrieval/` | 4 | R6 (FTS5 já provado) | Só a base: FTS5 e WAL provados no SQLite empacotado |
 | 5 | Geração e verificação de fonte | `src/core/generation/`, `src/core/verification/` | 7 | R6 | Não iniciado |
-| 6 | Revisão e aprovação | `src/core/review/` | 14 | R6 (tópicos na R4) | Parcial: `items:list` (R2); aprovar, descartar e tópicos, não |
+| 6 | Revisão e aprovação | `src/core/review/` | 14 | R6 (tópicos na R4) | Parcial: `items:list` (R2) e os tópicos (listar, renomear, mesclar, excluir, R4b); aprovar, descartar e editar itens, não |
 | 7 | Estudo (FSRS) | `src/core/study/`, `src/core/today/` | 6 | R4 | Pronto (R4, 1ª metade): fila diária, notas e desfazer gravando na cópia dos dados, ajustes e tela Hoje, reproduzidos contra as respostas do TypeScript; falta só a medição no tablet real |
-| 8 | Prática, pré-teste e feedback postergado | `src/core/practice/` | 14 | R4 | Não iniciado |
-| 9 | Caderno de erros | `src/core/notebook/` | 2 | R4 | Não iniciado |
+| 8 | Prática, pré-teste e feedback postergado | `src/core/practice/` | 14 | R4 | Pronto (R4b): fila, respostas, os três modos de feedback, ajustes, pré-teste e as telas, reproduzidos contra as respostas do TypeScript; falta a seleção de filtros na tela (BL-25) e a medição no tablet real |
+| 9 | Caderno de erros | `src/core/notebook/` | 2 | R4 | Pronto (R4b): lista por tópico e o card feito de um erro, com o JSON do card idêntico ao do TypeScript, e as telas |
 | 10 | Estatísticas e calibração | `src/core/stats/` | 3 | R4 | Pronto (R4, 1ª metade): visão geral, calibração e materiais iguais ao TypeScript, tela Estatísticas |
 | 11 | Tempo de estudo e metas | `src/core/time/` | 12 | R4 | Pronto (R4, 1ª metade): cronômetro, pausa por inatividade e por perda de foco, metas, sessões, tela Tempo; o evento `time:changed` virou um fluxo na API |
 | 12 | Leitor de PDF e recorte | `src/core/reader/` | 9 | R5 | Prova de conceito no UNIT-8 (PDF e caneta no tablet) |

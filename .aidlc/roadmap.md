@@ -115,3 +115,11 @@ Do lado do autor, antes da R4: `git push` para a primeira execução da CI (`.gi
 - **Aprendido:** gravar só em pasta marcada (`.mind-kmp-data`) resolveu o risco de tocar nos dados reais; a pasta somente leitura precisa de textos próprios em cada tela; dicas de teclado não cabem no tablet; o consumo de CPU nas verificações pede `nice` e limite de workers.
 - **Pendente do autor:** `git push` para a primeira CI; tablet real (NFR-1, NFR-8, latência da caneta).
 - **Próximo:** R4b (`kmp-practice-notebook`, BL-24) e R3 (sincronização), que não dependem do tablet; R5 (leitor) depois do tablet.
+
+## Retrospectiva da R4b (2026-12-02)
+
+- **Entregue:** prática, pré-teste, caderno de erros, tópicos e a gestão de workspaces no app novo, com 24 canais reproduzidos contra o TypeScript (fixtures gravadas pelos handlers reais), o Electron reabrindo o que o Kotlin grava e cria (inclusive o banco de um workspace novo), e as telas no desktop e no emulador com aprovação visual. 159 testes no `core`, 52 no `data`, 72 de interface; cobertura 97,5%.
+- **Aprendido:** gravar os cenários com UUID fixo depois da gravação permite repetir o que é aleatório; o JSON do card do caderno só bateu byte a byte porque os campos opcionais foram tratados como no TypeScript (`null` e ausente iguais na comparação); criar workspace é seguro porque as migrações do TypeScript viram código Kotlin e o esquema é comparado; telas com listas longas precisam de rolagem nos testes de interface.
+- **Pendente do autor:** `git push` para a CI rodar as áreas novas (o Windows exercita arquivos de verdade pela primeira vez); tablet real (NFR-1, NFR-8, latência da caneta); memórias C2, C3 e C5 da R2.
+- **Próximo:** R3 (sincronização por LAN) e BL-25 (filtros na tela Praticar); R5 (leitor) depois do tablet; a R6 traz a ingestão, a geração e as imagens das questões.
+

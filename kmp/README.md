@@ -45,9 +45,10 @@ somente leitura, e a marca só é criada depois que você confirma na tela. No d
 
 ## Telas (R4, 1ª metade)
 
-Hoje, Estudar (teclado no desktop: espaço mostra a resposta, 1 a 4 avaliam), Tempo e Estatísticas, com menu
-lateral a partir de 840 dp e barra inferior abaixo disso. Prática, caderno e criação de workspaces vêm na 2ª
-metade (BL-24).
+Hoje, Estudar (teclado no desktop: espaço mostra a resposta, 1 a 4 avaliam), Praticar (A a D, Enter e setas no
+desktop), Caderno, Tempo e Estatísticas (com os tópicos e o pré-teste de cada material), mais a gestão de
+workspaces (criar, renomear e excluir digitando o nome). Menu lateral a partir de 840 dp e barra inferior abaixo
+disso. As dicas de teclado só aparecem no desktop; no tablet todo botão existe.
 
 ## Paridade com o app em Electron
 
