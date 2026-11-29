@@ -1,0 +1,290 @@
+{
+  "format": "mind-sync-vectors",
+  "version": 1,
+  "compare": [
+    {
+      "name": "both empty",
+      "local": {},
+      "remote": {},
+      "expected": "equal"
+    },
+    {
+      "name": "same counters",
+      "local": {
+        "dev-a": 3,
+        "dev-b": 1
+      },
+      "remote": {
+        "dev-a": 3,
+        "dev-b": 1
+      },
+      "expected": "equal"
+    },
+    {
+      "name": "missing key counts as zero",
+      "local": {
+        "dev-a": 2,
+        "dev-b": 0
+      },
+      "remote": {
+        "dev-a": 2
+      },
+      "expected": "equal"
+    },
+    {
+      "name": "local ahead",
+      "local": {
+        "dev-a": 4,
+        "dev-b": 1
+      },
+      "remote": {
+        "dev-a": 3,
+        "dev-b": 1
+      },
+      "expected": "local_newer"
+    },
+    {
+      "name": "local has an extra device",
+      "local": {
+        "dev-a": 1,
+        "dev-b": 1
+      },
+      "remote": {
+        "dev-a": 1
+      },
+      "expected": "local_newer"
+    },
+    {
+      "name": "remote ahead",
+      "local": {
+        "dev-a": 3
+      },
+      "remote": {
+        "dev-a": 3,
+        "dev-b": 2
+      },
+      "expected": "remote_newer"
+    },
+    {
+      "name": "remote ahead on all",
+      "local": {},
+      "remote": {
+        "dev-a": 1
+      },
+      "expected": "remote_newer"
+    },
+    {
+      "name": "concurrent writes",
+      "local": {
+        "dev-a": 4,
+        "dev-b": 1
+      },
+      "remote": {
+        "dev-a": 3,
+        "dev-b": 2
+      },
+      "expected": "conflict"
+    },
+    {
+      "name": "disjoint devices",
+      "local": {
+        "dev-a": 1
+      },
+      "remote": {
+        "dev-b": 1
+      },
+      "expected": "conflict"
+    },
+    {
+      "name": "three devices",
+      "local": {
+        "dev-a": 2,
+        "dev-b": 2,
+        "dev-c": 0
+      },
+      "remote": {
+        "dev-a": 2,
+        "dev-b": 2,
+        "dev-c": 1
+      },
+      "expected": "remote_newer"
+    }
+  ],
+  "merge": [
+    {
+      "a": {
+        "dev-a": 4,
+        "dev-b": 1
+      },
+      "b": {
+        "dev-a": 3,
+        "dev-b": 2
+      },
+      "expected": {
+        "dev-a": 4,
+        "dev-b": 2
+      }
+    },
+    {
+      "a": {},
+      "b": {
+        "dev-c": 1
+      },
+      "expected": {
+        "dev-c": 1
+      }
+    },
+    {
+      "a": {
+        "dev-a": 1
+      },
+      "b": {
+        "dev-a": 1
+      },
+      "expected": {
+        "dev-a": 1
+      }
+    }
+  ],
+  "bump": [
+    {
+      "vector": {},
+      "device": "dev-a",
+      "expected": {
+        "dev-a": 1
+      }
+    },
+    {
+      "vector": {
+        "dev-a": 3,
+        "dev-b": 1
+      },
+      "device": "dev-a",
+      "expected": {
+        "dev-a": 4,
+        "dev-b": 1
+      }
+    },
+    {
+      "vector": {
+        "dev-a": 3,
+        "dev-b": 1
+      },
+      "device": "dev-c",
+      "expected": {
+        "dev-a": 3,
+        "dev-b": 1,
+        "dev-c": 1
+      }
+    }
+  ],
+  "sha256": [
+    {
+      "utf8": "",
+      "expected": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "utf8": "hello",
+      "expected": "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824"
+    },
+    {
+      "utf8": "MIND sync snapshot",
+      "expected": "c9a16e0aad16181c14d8dcc75aab4cc42b842823ae01e29ab2b725a8ec5d3ae0"
+    }
+  ],
+  "offers": [
+    {
+      "name": "valid",
+      "offer": {
+        "v": 1,
+        "a": "192.168.0.10:47653",
+        "f": "9a4c71be02d8f3a19a4c71be02d8f3a19a4c71be02d8f3a19a4c71be02d8f3a1",
+        "s": "c2VjcmV0LW9uY2UtdXNlLTAx",
+        "d": "dev-a",
+        "n": "PC-sala",
+        "e": 1900000120000
+      },
+      "nowMs": 1900000000000,
+      "text": "mind-sync:1:eyJ2IjoxLCJhIjoiMTkyLjE2OC4wLjEwOjQ3NjUzIiwiZiI6IjlhNGM3MWJlMDJkOGYzYTE5YTRjNzFiZTAyZDhmM2ExOWE0YzcxYmUwMmQ4ZjNhMTlhNGM3MWJlMDJkOGYzYTEiLCJzIjoiYzJWamNtVjBMVzl1WTJVdGRYTmxMVEF4IiwiZCI6ImRldi1hIiwibiI6IlBDLXNhbGEiLCJlIjoxOTAwMDAwMTIwMDAwfQ"
+    },
+    {
+      "name": "valid, short name",
+      "offer": {
+        "v": 1,
+        "a": "192.168.0.10:47653",
+        "f": "9a4c71be02d8f3a19a4c71be02d8f3a19a4c71be02d8f3a19a4c71be02d8f3a1",
+        "s": "c2VjcmV0LW9uY2UtdXNlLTAx",
+        "d": "dev-a",
+        "n": "T",
+        "e": 1900000120000
+      },
+      "nowMs": 1900000119999,
+      "text": "mind-sync:1:eyJ2IjoxLCJhIjoiMTkyLjE2OC4wLjEwOjQ3NjUzIiwiZiI6IjlhNGM3MWJlMDJkOGYzYTE5YTRjNzFiZTAyZDhmM2ExOWE0YzcxYmUwMmQ4ZjNhMTlhNGM3MWJlMDJkOGYzYTEiLCJzIjoiYzJWamNtVjBMVzl1WTJVdGRYTmxMVEF4IiwiZCI6ImRldi1hIiwibiI6IlQiLCJlIjoxOTAwMDAwMTIwMDAwfQ"
+    },
+    {
+      "name": "accented name",
+      "offer": {
+        "v": 1,
+        "a": "192.168.0.10:47653",
+        "f": "9a4c71be02d8f3a19a4c71be02d8f3a19a4c71be02d8f3a19a4c71be02d8f3a1",
+        "s": "c2VjcmV0LW9uY2UtdXNlLTAx",
+        "d": "dev-a",
+        "n": "Tablet do João",
+        "e": 1900000120000
+      },
+      "nowMs": 1900000000000,
+      "text": "mind-sync:1:eyJ2IjoxLCJhIjoiMTkyLjE2OC4wLjEwOjQ3NjUzIiwiZiI6IjlhNGM3MWJlMDJkOGYzYTE5YTRjNzFiZTAyZDhmM2ExOWE0YzcxYmUwMmQ4ZjNhMTlhNGM3MWJlMDJkOGYzYTEiLCJzIjoiYzJWamNtVjBMVzl1WTJVdGRYTmxMVEF4IiwiZCI6ImRldi1hIiwibiI6IlRhYmxldCBkbyBKb8OjbyIsImUiOjE5MDAwMDAxMjAwMDB9"
+    }
+  ],
+  "invalidOffers": [
+    {
+      "name": "wrong prefix",
+      "text": "mind-sync:2:e30",
+      "nowMs": 0,
+      "expected": "OFFER_INVALID"
+    },
+    {
+      "name": "not base64 json",
+      "text": "mind-sync:1:!!!",
+      "nowMs": 0,
+      "expected": "OFFER_INVALID"
+    },
+    {
+      "name": "empty payload",
+      "text": "mind-sync:1:",
+      "nowMs": 0,
+      "expected": "OFFER_INVALID"
+    },
+    {
+      "name": "short fingerprint",
+      "text": "mind-sync:1:eyJ2IjoxLCJhIjoiMTkyLjE2OC4wLjEwOjQ3NjUzIiwiZiI6ImFiY2QiLCJzIjoiYzJWamNtVjBMVzl1WTJVdGRYTmxMVEF4IiwiZCI6ImRldi1hIiwibiI6IlBDLXNhbGEiLCJlIjoxOTAwMDAwMTIwMDAwfQ",
+      "nowMs": 1900000000000,
+      "expected": "OFFER_INVALID"
+    },
+    {
+      "name": "unsupported version",
+      "text": "mind-sync:1:eyJ2IjoyLCJhIjoiMTkyLjE2OC4wLjEwOjQ3NjUzIiwiZiI6IjlhNGM3MWJlMDJkOGYzYTE5YTRjNzFiZTAyZDhmM2ExOWE0YzcxYmUwMmQ4ZjNhMTlhNGM3MWJlMDJkOGYzYTEiLCJzIjoiYzJWamNtVjBMVzl1WTJVdGRYTmxMVEF4IiwiZCI6ImRldi1hIiwibiI6IlBDLXNhbGEiLCJlIjoxOTAwMDAwMTIwMDAwfQ",
+      "nowMs": 1900000000000,
+      "expected": "OFFER_INVALID"
+    },
+    {
+      "name": "expired at the limit",
+      "text": "mind-sync:1:eyJ2IjoxLCJhIjoiMTkyLjE2OC4wLjEwOjQ3NjUzIiwiZiI6IjlhNGM3MWJlMDJkOGYzYTE5YTRjNzFiZTAyZDhmM2ExOWE0YzcxYmUwMmQ4ZjNhMTlhNGM3MWJlMDJkOGYzYTEiLCJzIjoiYzJWamNtVjBMVzl1WTJVdGRYTmxMVEF4IiwiZCI6ImRldi1hIiwibiI6IlBDLXNhbGEiLCJlIjoxOTAwMDAwMTIwMDAwfQ",
+      "nowMs": 1900000120000,
+      "expected": "OFFER_EXPIRED"
+    }
+  ],
+  "errorCodes": [
+    "PROTOCOL_VERSION",
+    "NOT_PAIRED",
+    "SYNC_OFF",
+    "PAIR_REFUSED",
+    "SCHEMA_NEWER",
+    "WRITER_ACTIVE",
+    "SNAPSHOT_GONE",
+    "HASH_MISMATCH",
+    "FOLDER_NOT_CLAIMED",
+    "OFFER_INVALID",
+    "OFFER_EXPIRED"
+  ]
+}

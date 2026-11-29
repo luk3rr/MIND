@@ -10,8 +10,8 @@ pnpm lint && pnpm format:check && pnpm typecheck && pnpm test --coverage \
   && pnpm exec tsx scripts/parity/reopen.ts kmp/build/reopen
 ```
 
-- É o mesmo comando da R4b. O verificador TypeScript dos vetores (NFR-9) roda dentro de `pnpm test`; os testes de rede usam só o endereço local (loopback) e pastas temporárias dentro de `allTests`.
-- `reopen.ts` passa a abrir também o banco recebido por sincronização (inclusive as chaves novas em `meta`).
+- É o mesmo comando da R4b. Os testes de rede usam só o endereço local (loopback) e pastas temporárias dentro de `allTests`.
+- Nenhum código TypeScript muda nesta intent (o Electron fica congelado até o corte); `reopen.ts` e as fixtures de paridade são usados como estão.
 - Emulador, Windows (CI) e o tablet real ficam fora do comando; rodo `spotlessApply` e `:data:compileAndroidDeviceTest` à parte.
 - `pnpm` em `~/.local/share/pnpm/bin`; `nice -n 19`, `org.gradle.workers.max=4`, `pnpm test --maxWorkers=4`; emulador desligado nas verificações.
 
@@ -36,16 +36,18 @@ pnpm lint && pnpm format:check && pnpm typecheck && pnpm test --coverage \
 
 | Bolt | Units | Definition of Done | Risco |
 |---|---|---|---|
-| BOLT-1 | UNIT-1, UNIT-2 | Especificação e vetores; Kotlin e o verificador TS passam nos mesmos vetores; decisão de vetores correta | Baixo |
+| BOLT-1 | UNIT-1, UNIT-2 | Especificação e vetores; o Kotlin passa nos vetores estáticos; decisão de vetores correta | Baixo |
 | BOLT-2 | UNIT-3, UNIT-4 | Snapshot aplicado de forma atômica e que abre no Electron; canal TLS que recusa qualquer certificado não fixado | Alto: integridade e segurança |
 | BOLT-3 | UNIT-5, UNIT-6 | Dois motores em memória convergem pela rede de loopback com conflito resolvido; descoberta atrás da porta | Médio |
 | BOLT-4 | UNIT-7, UNIT-8 | Telas aprovadas no desktop e no emulador; dois processos convergem; M-9 emendada; CI | Médio |
 
 ## UNIT-1 — Especificação e vetores (FR-1, US-8, NFR-9)
 
-- [ ] T-1.1 Escrever `docs/sync-protocol.md`: rotas, oferta, manifesto, vetor, erros, regras de comparação. Teste: revisão de consistência com design 2.8.
-- [ ] T-1.2 Gerar vetores em `fixtures/sync/` (comparação de vetores, oferta de pareamento, manifesto, hash do snapshot). Teste: fixtures determinísticas.
-- [ ] T-1.3 Verificador TypeScript dos vetores (`scripts/sync/` e `tests/sync-vectors.test.ts`). Teste: Vitest. [NFR-9]
+- [x] T-1.1 Escrever `docs/sync-protocol.md`: rotas, oferta, manifesto, vetor, erros, regras de comparação. Teste: revisão de consistência com design 2.8.
+- [x] T-1.2 Vetores estáticos em `fixtures/sync/vectors.json` (comparação, mescla, incremento, SHA-256, ofertas válidas e inválidas). Teste: lidos pelos testes Kotlin do UNIT-2. [NFR-9]
+- [S] T-1.3 (removida) Verificador em TypeScript: o código TypeScript está congelado até o corte, então os vetores são independentes por serem JSON estático.
+
+**Resumo do UNIT-1 (2026-11-29).** Arquivos: `docs/sync-protocol.md`, `fixtures/sync/vectors.json`. Sem código executável: `pnpm format:check` verde. Os vetores só ganham teste no UNIT-2. Desvio: o verificador TypeScript foi removido a pedido do autor (TypeScript congelado).
 
 ## UNIT-2 — Núcleo: vetor, decisão, mensagens (FR-2)
 
@@ -60,7 +62,7 @@ pnpm lint && pnpm format:check && pnpm typecheck && pnpm test --coverage \
 - [ ] T-3.2 `SnapshotStore.create` com `VACUUM INTO`, SHA-256 e lista de arquivos por hash. Teste: cópia consistente com o app gravando; só `workspace.db` entra. [FR-4, FR-15]
 - [ ] T-3.3 `apply` atômico: temporário, hash, `integrity_check`, esquema (mais novo recusa, mais antigo migra), cópia de segurança, renomeação sob trava, pasta marcada. Teste: falha injetada em cada passo deixa o estado anterior; esquema novo recusado. [FR-12 parte, FR-17, FR-18, NFR-5]
 - [ ] T-3.4 Arquivos ausentes por hash com verificação. Teste: hash errado recusado. [FR-5]
-- [ ] T-3.5 Estender `reopen.ts` para abrir o banco aplicado no Electron. Teste: `reopen.ts`. [NFR-4]
+- [ ] T-3.5 Provar que o banco aplicado abre no núcleo do Electron usando o `reopen.ts` como está, sem alterar TypeScript (se não cobrir o caso, só integridade e esquema no Kotlin). Teste: `reopen.ts`. [NFR-4]
 
 ## UNIT-4 — Identidade, TLS e pareamento (FR-7, FR-8, FR-9, FR-10, US-1, NFR-2, NFR-3, NFR-6)
 

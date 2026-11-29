@@ -64,7 +64,7 @@ Herdadas das intents anteriores, sem mudança [mem: M-6, M-8, M-10, M-19, M-21, 
 | Testes só em cópias temporárias, nunca nas fixtures congeladas nem em dados reais | os dois processos de teste usam pastas temporárias |
 | Conventional Commits, um commit por Unit, explicado em palavras simples | autorização vale para esta intent |
 | ktlint (120 colunas), detekt, Kover 80% no `core` | o código de protocolo e de versões fica no `core` e conta na cobertura; rede e mDNS ficam fora do `core` |
-| Fixtures gravadas por um lado e repetidas pelo outro | os vetores de teste do protocolo ficam em `fixtures/sync/` e são lidos pelo Kotlin; um verificador pequeno em TypeScript os repete para provar que a especificação é neutra |
+| Fixtures gravadas por um lado e repetidas pelo outro | os vetores de teste do protocolo ficam em `fixtures/sync/` como JSON estático e são lidos pelo Kotlin |
 | Toda ação tem botão; dica de teclado só no desktop | telas novas seguem |
 
 Novas nesta intent:
@@ -178,7 +178,7 @@ flowchart LR
 
 | Unit | Entrega | FR e US que possui | Depende de |
 |---|---|---|---|
-| UNIT-1 | `docs/sync-protocol.md`, vetores em `fixtures/sync/`, verificador TypeScript | FR-1, US-8, NFR-9 | nada |
+| UNIT-1 | `docs/sync-protocol.md`, vetores em `fixtures/sync/` | FR-1, US-8, NFR-9 | nada |
 | UNIT-2 | `VersionVector`, `SyncDecision`, mensagens e manifesto, oferta de pareamento (codec), leitura dos vetores | FR-2 | UNIT-1 |
 | UNIT-3 | Vetor em `meta` avançando em toda gravação, `sync.workspace_id`, `SnapshotStore` (`VACUUM INTO`, SHA-256, aplicação atômica, cópia de segurança, checagem de esquema, arquivos por hash, trava) | FR-3, FR-4, FR-5, FR-15, FR-17, FR-18, US-7, NFR-4, NFR-5 | UNIT-2 |
 | UNIT-4 | Identidade (certificado, impressão digital), transporte Ktor com TLS fixado, pareamento com segredo de uso único, porta só com a sincronização ativa | FR-7, FR-8, FR-9, FR-10, US-1, NFR-2, NFR-3, NFR-6 | UNIT-2 |

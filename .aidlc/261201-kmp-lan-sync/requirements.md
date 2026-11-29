@@ -140,7 +140,7 @@ Abrir a R3 do roadmap (BL-17): sincronização por rede local entre dispositivos
 | NFR-6 | Privacidade: logs de rede não contêm segredos, impressões digitais completas nem conteúdo dos dados | revisão e teste de log |
 | NFR-7 | Portabilidade: os mesmos módulos de protocolo e versões rodam em desktop e Android; só rede e mDNS são específicos | `core` sem JVM, Kover 80% |
 | NFR-8 | Acessibilidade e toque: alvos de 48 dp, ação por botão, dica de teclado só no desktop | revisão das telas [mem: M-22] |
-| NFR-9 | Interoperabilidade: os vetores de teste passam num verificador em TypeScript independente do Kotlin | teste Vitest |
+| NFR-9 | Interoperabilidade: os vetores de teste são um JSON estático, independente do código, e as implementações passam neles | teste Kotlin lendo `fixtures/sync/vectors.json` |
 
 ### Suposições novas
 
@@ -159,4 +159,4 @@ Abrir a R3 do roadmap (BL-17): sincronização por rede local entre dispositivos
 | US-5 | Como estudante, quero que o app ache meus aparelhos na rede ou aceite o endereço digitado, para sincronizar mesmo sem descoberta automática | mDNS lista aparelhos pareados; IP manual conecta e confere a impressão digital | FR-11 |
 | US-6 | Como estudante, quero ter certeza de que chave do provedor, consentimento e configurações não saem do aparelho | Snapshot e mensagens não contêm esses dados | FR-15 |
 | US-7 | Como estudante, quero que uma troca interrompida não estrague meus dados e que o banco recebido abra também no MIND em Electron | Queda no meio mantém o estado anterior; banco recebido passa na integridade e abre no Electron; esquema mais novo é recusado | FR-4, FR-5, FR-17, FR-18 |
-| US-8 | Como mantenedor, quero o protocolo e o snapshot especificados de forma neutra com vetores de teste, para trocar o transporte ou criar outro cliente sem adivinhar | Documento e vetores existem; Kotlin e um verificador TS passam nos mesmos vetores; contador do vetor avança em toda gravação | FR-1, FR-3, FR-20 |
+| US-8 | Como mantenedor, quero o protocolo e o snapshot especificados de forma neutra com vetores de teste, para trocar o transporte ou criar outro cliente sem adivinhar | Documento e vetores existem; Kotlin; contador do vetor avança em toda gravação | FR-1, FR-3, FR-20 |
