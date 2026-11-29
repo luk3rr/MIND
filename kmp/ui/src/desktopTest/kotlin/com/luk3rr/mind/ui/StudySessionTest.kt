@@ -131,7 +131,7 @@ class StudySessionTest {
             }
         }
         onNodeWithText("Abrir").performClick()
-        onNodeWithText("Biologia").performClick()
+        onNodeWithTag("open-1").performClick()
         waitForIdle()
         onNodeWithTag("study-now").performClick()
         waitForIdle()

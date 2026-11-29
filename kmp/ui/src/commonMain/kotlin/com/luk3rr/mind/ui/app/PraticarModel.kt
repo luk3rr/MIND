@@ -14,6 +14,7 @@ import com.luk3rr.mind.core.CoreApi
 import com.luk3rr.mind.core.contract.ActivitySource
 import com.luk3rr.mind.core.contract.Feedback
 import com.luk3rr.mind.core.contract.FeedbackMode
+import com.luk3rr.mind.core.contract.MakeCardInput
 import com.luk3rr.mind.core.contract.MixBy
 import com.luk3rr.mind.core.contract.MixRequest
 import com.luk3rr.mind.core.contract.PracticeAnswerInput
@@ -42,8 +43,12 @@ data class DeckEntry(
     val confidence: Int? = null,
     val given: Given? = null,
     val feedback: Feedback? = null,
+    /** What happened when the person asked for the card of a mistake; shown under the correction. */
+    val cardMessage: String? = null,
 )
 
+private const val CARD_MADE = "Card criado. Ele já está na fila de estudo."
+private const val CARD_EXISTS = "Este erro já virou um card."
 private const val MS_PER_SECOND = 1000.0
 private const val ROUND_TO = 10.0
 
@@ -211,6 +216,25 @@ class PraticarModel(private val core: CoreApi, private val workspaceId: Int, pri
     private suspend fun refreshCounts() {
         val filter = StudyFilter()
         counts = (core.practice.counts(PracticeCountsInput(workspaceId, filter)) as? Result.Ok)?.data ?: counts
+    }
+
+    /** Makes the card that revisits a missed question, once. */
+    suspend fun makeCard() {
+        val current = entry ?: return
+        val at = index
+        val message =
+            when (val result = core.notebook.makeCard(MakeCardInput(workspaceId, current.question.item.id))) {
+                is Result.Fail -> result.error.message
+                is Result.Ok -> if (result.data.created) CARD_MADE else CARD_EXISTS
+            }
+        update(at) { it.copy(cardMessage = message) }
+    }
+
+    /** Practice only the questions answered wrongly, as the notebook asks; starts over when already loaded. */
+    suspend fun enableRedo() {
+        if (redo) return
+        redo = true
+        if (loaded) restart()
     }
 
     /** To the next question of the session, asking for a new one when there is none ahead. */

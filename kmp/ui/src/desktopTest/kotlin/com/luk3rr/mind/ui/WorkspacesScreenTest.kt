@@ -1,0 +1,117 @@
+/*
+ * Filename: WorkspacesScreenTest.kt
+ * Created on: December 2, 2026
+ * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+ */
+
+package com.luk3rr.mind.ui
+
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.runComposeUiTest
+import com.luk3rr.mind.core.contract.WorkspaceInfo
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+private fun twoWorkspaces() = ScriptedWorkspaces(
+    mutableListOf(
+        WorkspaceInfo(1, "Biologia", "2026-03-10T15:00:00.000Z"),
+        WorkspaceInfo(2, "Cálculo", "2026-03-11T15:00:00.000Z"),
+    ),
+)
+
+@OptIn(ExperimentalTestApi::class)
+class WorkspacesScreenTest {
+    private fun core(registry: ScriptedWorkspaces = twoWorkspaces()) =
+        ScriptedCore(ScriptedStudy(cards(1)), workspaces = registry)
+
+    private fun androidx.compose.ui.test.ComposeUiTest.openFolder(core: ScriptedCore) {
+        setContent { com.luk3rr.mind.ui.app.MindApp({ core }, "/data", { NOW }, { 0 }) }
+        onNodeWithText("Abrir").performClick()
+        waitForIdle()
+    }
+
+    @Test
+    fun aNewWorkspaceIsCreatedAndListed() = runComposeUiTest {
+        val registry = twoWorkspaces()
+        openFolder(core(registry))
+        onNodeWithTag("workspace-new").performClick()
+        onNodeWithTag("workspace-name").performTextReplacement("  Estatística  ")
+        onNodeWithTag("workspace-confirm").performClick()
+        waitForIdle()
+        onNodeWithText("Estatística").assertIsDisplayed()
+        assertEquals(3, registry.rows.size)
+    }
+
+    @Test
+    fun aNameThatIsAlreadyInUseIsRefusedWithTheReason() = runComposeUiTest {
+        val registry = twoWorkspaces()
+        openFolder(core(registry))
+        onNodeWithTag("workspace-new").performClick()
+        onNodeWithTag("workspace-name").performTextReplacement("CÁLCULO")
+        onNodeWithTag("workspace-confirm").performClick()
+        waitForIdle()
+        onNodeWithText("Nome já em uso.").assertIsDisplayed()
+        assertEquals(2, registry.rows.size)
+    }
+
+    @Test
+    fun aWorkspaceIsRenamed() = runComposeUiTest {
+        val registry = twoWorkspaces()
+        openFolder(core(registry))
+        onNodeWithTag("rename-2").performClick()
+        onNodeWithTag("workspace-name").performTextReplacement("Cálculo II")
+        onNodeWithTag("workspace-confirm").performClick()
+        waitForIdle()
+        onNodeWithText("Cálculo II").assertIsDisplayed()
+        assertEquals("Cálculo II", registry.rows.last().name)
+    }
+
+    @Test
+    fun deletingOnlyWorksAfterTypingTheName() = runComposeUiTest {
+        val registry = twoWorkspaces()
+        openFolder(core(registry))
+        onNodeWithTag("delete-2").performClick()
+        onNodeWithText("Isso não pode ser desfeito.", substring = true).assertIsDisplayed()
+        onNodeWithTag("workspace-confirm").assertIsNotEnabled()
+        onNodeWithTag("workspace-name").performTextReplacement("Cálcu")
+        onNodeWithTag("workspace-confirm").assertIsNotEnabled()
+        onNodeWithTag("workspace-name").performTextReplacement("Cálculo")
+        onNodeWithTag("workspace-confirm").assertIsEnabled().performClick()
+        waitForIdle()
+        assertEquals(listOf("Biologia"), registry.rows.map { it.name })
+    }
+
+    @Test
+    fun aFolderThatIsNotTheAppsOwnCopyExplainsWhyNothingChanges() = runComposeUiTest {
+        val registry = twoWorkspaces().also { it.refusal = "Esta pasta ainda não foi marcada como cópia do app novo." }
+        openFolder(core(registry))
+        onNodeWithTag("workspace-new").performClick()
+        onNodeWithTag("workspace-name").performTextReplacement("Nova")
+        onNodeWithTag("workspace-confirm").performClick()
+        waitForIdle()
+        onNodeWithTag("workspace-error").assertIsDisplayed()
+        assertEquals(2, registry.rows.size)
+    }
+
+    @Test
+    fun noWorkspaceYetInvitesTheFirstOne() = runComposeUiTest {
+        openFolder(core(ScriptedWorkspaces(mutableListOf())))
+        onNodeWithTag("workspaces-empty").assertIsDisplayed()
+    }
+
+    @Test
+    fun insideAWorkspaceThereIsAWayBackToTheList() = runComposeUiTest {
+        show(core())
+        onNodeWithTag("back-to-workspaces").performClick()
+        waitForIdle()
+        onNodeWithTag("workspace-new").assertIsDisplayed()
+    }
+}

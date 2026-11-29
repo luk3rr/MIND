@@ -22,6 +22,8 @@ class ShellModels(private val core: CoreApi, private val workspaceId: Int, val n
     val praticar = PraticarModel(core, workspaceId, nowMs)
     val time = TimeModel(core, workspaceId, nowMs)
     val stats = StatsModel(core, workspaceId)
+    val caderno = CadernoModel(core, workspaceId)
+    val topics = TopicsModel(core, workspaceId)
 
     /** The pending feedback, while that screen is open over the Practice section. */
     var pendente: PendenteModel? by mutableStateOf(null)

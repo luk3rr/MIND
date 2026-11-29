@@ -48,7 +48,7 @@ fun focusLabel(focus: MaterialFocus?): String? = when (focus) {
 
 /** The Statistics screen: streaks, retention, activity, calibration and the progress of each material. */
 @Composable
-fun EstatisticasScreen(model: StatsModel, onPretest: (MaterialStat) -> Unit) {
+fun EstatisticasScreen(model: StatsModel, topics: TopicsModel, canWrite: Boolean, onPretest: (MaterialStat) -> Unit) {
     LaunchedEffect(model) { model.load() }
     Column(
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
@@ -74,6 +74,7 @@ fun EstatisticasScreen(model: StatsModel, onPretest: (MaterialStat) -> Unit) {
 
             is StatsScreenState.Ready -> StatsReady(state.data, onPretest)
         }
+        TopicosCard(topics, canWrite)
     }
 }
 

@@ -11,7 +11,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.luk3rr.mind.core.CoreApi
 import com.luk3rr.mind.core.contract.Result
+import com.luk3rr.mind.core.contract.WorkspaceCreateInput
+import com.luk3rr.mind.core.contract.WorkspaceDeleteInput
 import com.luk3rr.mind.core.contract.WorkspaceInfo
+import com.luk3rr.mind.core.contract.WorkspaceRenameInput
 import com.luk3rr.mind.core.store.FOLDER_NOT_CLAIMED
 import com.luk3rr.mind.core.store.WRITER_ACTIVE
 
@@ -31,6 +34,7 @@ private const val NOT_CLAIMED_HINT = "Esta pasta ainda não é uma cópia do app
  * The state of the whole app: the data folder, the workspace that is open, and whether the app may write in the
  * folder. Writing needs the folder to be marked as the app's own copy, which only happens after the person confirms.
  */
+@Suppress("TooManyFunctions") // a state holder: one small function per thing the person can do
 class AppModel(
     private val openCore: (String) -> CoreApi,
     defaultDataDir: String,
@@ -107,6 +111,38 @@ class AppModel(
             }
 
             is Result.Fail -> error = result.error.message
+        }
+    }
+
+    /** Back to the list of workspaces, read again, from inside one. */
+    suspend fun backToWorkspaces() {
+        val api = core ?: return
+        when (val result = api.listWorkspaces()) {
+            is Result.Ok -> stage = Stage.Workspaces(result.data.workspaces)
+            is Result.Fail -> error = result.error.message
+        }
+    }
+
+    /** Makes a workspace; the message explains why it was refused, `null` when it was made. */
+    suspend fun createWorkspace(name: String): String? = changeWorkspaces {
+        it.workspaces.create(WorkspaceCreateInput(name))
+    }
+
+    suspend fun renameWorkspace(id: Int, name: String): String? = changeWorkspaces {
+        it.workspaces.rename(WorkspaceRenameInput(id, name))
+    }
+
+    suspend fun deleteWorkspace(id: Int): String? = changeWorkspaces { it.workspaces.delete(WorkspaceDeleteInput(id)) }
+
+    private suspend fun <T> changeWorkspaces(change: suspend (CoreApi) -> Result<T>): String? {
+        val api = core ?: return null
+        return when (val result = change(api)) {
+            is Result.Fail -> result.error.fields?.joinToString(" ") { it.message } ?: result.error.message
+
+            is Result.Ok -> {
+                backToWorkspaces()
+                null
+            }
         }
     }
 

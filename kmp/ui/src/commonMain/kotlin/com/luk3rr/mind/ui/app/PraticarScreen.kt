@@ -194,6 +194,7 @@ private fun QuestionPanel(
             val feedback = entry.feedback
             if (given != null && feedback != null) {
                 FeedbackCard(feedback)
+                if (!feedback.correct && canWrite) MakeCardRow(entry) { scope.launch { model.makeCard() } }
             } else {
                 val shown = entry.chosen ?: given?.answer
                 QuestionBody(entry.question.item, shown, enabled = given == null) { model.choose(it) }
@@ -211,6 +212,24 @@ private fun QuestionPanel(
                 )
             }
             Buttons(model, entry, keyboardHints, canWrite, scope)
+        }
+    }
+}
+
+/** After a wrong answer: make a card out of the mistake, once; the result is told under the button. */
+@Composable
+private fun MakeCardRow(entry: DeckEntry, onMake: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        OutlinedButton(
+            onMake,
+            Modifier.heightIn(min = TOUCH_TARGET).testTag("make-card"),
+            enabled =
+            entry.cardMessage == null,
+        ) {
+            Text("Virar card")
+        }
+        entry.cardMessage?.let {
+            Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("card-message"))
         }
     }
 }

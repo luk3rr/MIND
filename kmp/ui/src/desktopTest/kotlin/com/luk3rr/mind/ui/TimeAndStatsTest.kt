@@ -12,6 +12,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.runComposeUiTest
 import com.luk3rr.mind.ui.app.TIMER_TAG
@@ -63,7 +64,7 @@ class TimeAndStatsTest {
         onNodeWithText("Tempo").performClick()
         onNodeWithText("Últimos intervalos").assertIsDisplayed()
         onNodeWithText("2026-03-10 · Cards · 30:00 · Biologia").assertIsDisplayed()
-        onNodeWithText("2026-03-10 · Cards · 10:00 · Biologia").assertIsDisplayed()
+        onNodeWithText("2026-03-10 · Cards · 10:00 · Biologia").performScrollTo().assertIsDisplayed()
         onAllNodesWithText("Excluir")[0].performClick()
         onNodeWithText("Excluir este intervalo?").assertIsDisplayed()
         onNodeWithTag("delete-confirm").performClick()

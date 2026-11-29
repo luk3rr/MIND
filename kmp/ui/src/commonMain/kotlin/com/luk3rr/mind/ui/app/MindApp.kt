@@ -81,27 +81,3 @@ private fun FolderScreen(model: AppModel, onOpen: () -> Unit) {
         Button(onClick = onOpen) { Text("Abrir") }
     }
 }
-
-@Composable
-private fun WorkspacesScreen(
-    model: AppModel,
-    stage: Stage.Workspaces,
-    onPick: (com.luk3rr.mind.core.contract.WorkspaceInfo) -> Unit,
-) {
-    Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(
-            "Workspaces",
-            style = MaterialTheme.typography.headlineMedium,
-            modifier = Modifier.testTag(SCREEN_TITLE_TAG),
-        )
-        model.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(stage.list) { workspace ->
-                Card(Modifier.fillMaxWidth().clickable { onPick(workspace) }) {
-                    Text(workspace.name, Modifier.padding(16.dp), style = MaterialTheme.typography.titleMedium)
-                }
-            }
-        }
-        Button(onClick = { model.leave() }) { Text("Trocar de pasta") }
-    }
-}

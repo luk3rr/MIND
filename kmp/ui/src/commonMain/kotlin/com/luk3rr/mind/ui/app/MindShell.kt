@@ -71,6 +71,7 @@ fun MindShell(
     val content: @Composable (Modifier) -> Unit = { modifier ->
         Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Banners(model)
+            WorkspaceSwitcher(model, scope)
             SectionContent(section, { section = it }, models, canWrite = !model.readOnly, tzOffset, keyboardHints)
         }
     }
@@ -128,6 +129,16 @@ private fun SectionContent(
             models.pendente?.let { PendenteScreen(it, canWrite, onBack = models::closePending) }
                 ?: PraticarScreen(models.praticar, keyboardHints, canWrite, onPending = models::openPending)
 
+        Section.CADERNO ->
+            CadernoScreen(
+                models.caderno,
+                onRedo = {
+                    models.praticar.enableRedo()
+                    onSection(Section.PRATICAR)
+                },
+                onStudy = { onSection(Section.ESTUDAR) },
+            )
+
         Section.TEMPO -> TempoScreen(models.time, models.nowMs, canWrite)
 
         Section.ESTATISTICAS -> {
@@ -136,9 +147,17 @@ private fun SectionContent(
             if (pretest != null && material != null) {
                 PretestScreen(pretest, material.title, tzOffset, canWrite, onBack = models::closePretest)
             } else {
-                EstatisticasScreen(models.stats, onPretest = models::openPretest)
+                EstatisticasScreen(models.stats, models.topics, canWrite, onPretest = models::openPretest)
             }
         }
+    }
+}
+
+/** A way back to the list of workspaces, to open another one or to make, rename and delete workspaces. */
+@Composable
+private fun WorkspaceSwitcher(model: AppModel, scope: kotlinx.coroutines.CoroutineScope) {
+    TextButton({ scope.launch { model.backToWorkspaces() } }, Modifier.testTag("back-to-workspaces")) {
+        Text("‹ Workspaces")
     }
 }
 

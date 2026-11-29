@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
@@ -32,9 +33,13 @@ import com.luk3rr.mind.core.contract.Calibration
 import com.luk3rr.mind.core.contract.CalibrationFlag
 import com.luk3rr.mind.core.contract.CalibrationLevel
 import com.luk3rr.mind.core.contract.CalibrationTopic
+import com.luk3rr.mind.core.contract.CardCreated
 import com.luk3rr.mind.core.contract.CardView
 import com.luk3rr.mind.core.contract.EmptyOutput
 import com.luk3rr.mind.core.contract.ErrorCode
+import com.luk3rr.mind.core.contract.ErrorCounts
+import com.luk3rr.mind.core.contract.ErrorEntry
+import com.luk3rr.mind.core.contract.ErrorsList
 import com.luk3rr.mind.core.contract.ErrorsListInput
 import com.luk3rr.mind.core.contract.Facet
 import com.luk3rr.mind.core.contract.Feedback
@@ -106,6 +111,8 @@ import com.luk3rr.mind.core.contract.TimeStatus
 import com.luk3rr.mind.core.contract.TodayStudy
 import com.luk3rr.mind.core.contract.TodaySummary
 import com.luk3rr.mind.core.contract.TopicDeleteInput
+import com.luk3rr.mind.core.contract.TopicInfo
+import com.luk3rr.mind.core.contract.TopicList
 import com.luk3rr.mind.core.contract.TopicMergeInput
 import com.luk3rr.mind.core.contract.TopicRenameInput
 import com.luk3rr.mind.core.contract.TopicStat
@@ -373,7 +380,17 @@ class ScriptedPractice(
     var failAnswer = false
     private var nextAttempt = 1
 
-    private fun counts() = PracticeCounts(queue.size, 0, answers.size, answers.count { it.answer == "B" }, queue.size)
+    var retry = 0
+
+    private fun counts() = PracticeCounts(
+        queue.size,
+        retry,
+        answers.size,
+        answers.count {
+            it.answer == "B"
+        },
+        queue.size,
+    )
 
     override suspend fun next(input: PracticeNextInput): Result<PracticeNextOutput> {
         val id = queue.firstOrNull { it !in input.exclude.orEmpty() }
@@ -491,15 +508,103 @@ internal object NoTopics : TopicsApi {
     override suspend fun delete(input: TopicDeleteInput) = unused
 }
 
-/** The registry of workspaces, which is not used by the screens under test. */
-internal object NoWorkspaces : WorkspacesApi {
-    private val unused = fail(ErrorCode.INTERNAL_ERROR, "not used")
+/** The registry of workspaces: a list that creating, renaming and deleting change, as the real core does. */
+class ScriptedWorkspaces(
+    val rows: MutableList<WorkspaceInfo> = mutableListOf(WorkspaceInfo(1, "Biologia", "2026-03-10T15:00:00.000Z")),
+) : WorkspacesApi {
+    var refusal: String? = null
+    var nextId = 2
 
-    override suspend fun create(input: WorkspaceCreateInput) = unused
+    private fun taken(name: String, except: Int? = null) =
+        rows.any { it.id != except && it.name.trim().lowercase() == name.trim().lowercase() }
 
-    override suspend fun rename(input: WorkspaceRenameInput) = unused
+    /** Why the change is refused, or `null` when it can be made. */
+    private fun refused(name: String, except: Int? = null): Result.Fail? = when {
+        refusal != null -> fail(ErrorCode.VALIDATION_ERROR, checkNotNull(refusal))
 
-    override suspend fun delete(input: WorkspaceDeleteInput) = unused
+        taken(name, except) ->
+            fail(
+                ErrorCode.VALIDATION_ERROR,
+                "Já existe um workspace com esse nome.",
+                listOf(FieldError("name", "Nome já em uso.")),
+            )
+
+        else -> null
+    }
+
+    override suspend fun create(input: WorkspaceCreateInput): Result<WorkspaceInfo> {
+        refused(input.name)?.let { return it }
+        val created = WorkspaceInfo(nextId++, input.name.trim(), "2026-03-10T15:00:00.000Z")
+        rows += created
+        return Result.Ok(created)
+    }
+
+    override suspend fun rename(input: WorkspaceRenameInput): Result<WorkspaceInfo> {
+        refused(input.name, input.id)?.let { return it }
+        val at = rows.indexOfFirst { it.id == input.id }
+        rows[at] = rows[at].copy(name = input.name.trim())
+        return Result.Ok(rows[at])
+    }
+
+    override suspend fun delete(input: WorkspaceDeleteInput): Result<EmptyOutput> {
+        refusal?.let { return fail(ErrorCode.VALIDATION_ERROR, it) }
+        rows.removeAll { it.id == input.id }
+        return Result.Ok(EmptyOutput())
+    }
+}
+
+private fun errorEntry(id: Int, topic: String?, failures: Int, fromQuestion: Boolean = false) = ErrorEntry(
+    itemId = id, front = "Card do erro $id", imageCount = 0, topic = topic, sourceTitle = "Notas", sourcePage = 1,
+    fromQuestion = fromQuestion, failures = failures, lastErrorAt = "2026-03-10T14:00:00.000Z",
+)
+
+/** The notebook with three mistakes in two topics; making a card works once for each question. */
+class ScriptedNotebook(var empty: Boolean = false) : NotebookApi {
+    val made = mutableSetOf<Int>()
+    private val entries =
+        listOf(errorEntry(1, "Biologia", 2), errorEntry(2, "Física", 1), errorEntry(3, "Biologia", 0, true))
+    private val topics = listOf(TopicInfo(1, "Biologia", 2, 1), TopicInfo(2, "Física", 1, 0))
+
+    override suspend fun list(input: ErrorsListInput): Result<ErrorsList> {
+        if (empty) return Result.Ok(ErrorsList(emptyList(), ErrorCounts(0, 0, 0), topics))
+        val shown = entries.filter {
+            input.topicId == null ||
+                it.topic == topics.first { t -> t.id == input.topicId }.name
+        }
+        return Result.Ok(ErrorsList(shown, ErrorCounts(entries.size, 1, 2), topics))
+    }
+
+    override suspend fun makeCard(input: MakeCardInput): Result<CardCreated> =
+        Result.Ok(CardCreated(100 + input.questionId, made.add(input.questionId)))
+}
+
+/** Topics that renaming, merging and deleting change; a name that is already taken is refused. */
+class ScriptedTopics(vararg names: String) : TopicsApi {
+    var topics = names.mapIndexed { i, n -> TopicInfo(i + 1, n, 2, 1) }
+
+    override suspend fun list(input: WorkspaceOnlyInput) = Result.Ok(TopicList(topics))
+
+    override suspend fun rename(input: TopicRenameInput): Result<TopicInfo> {
+        if (topics.any { it.id != input.topicId && it.name.lowercase() == input.name.trim().lowercase() }) {
+            return fail(
+                ErrorCode.VALIDATION_ERROR,
+                "Já existe um tópico com esse nome. Use a mesclagem para juntá-los.",
+                listOf(FieldError("name", "Nome já em uso.")),
+            )
+        }
+        topics = topics.map { if (it.id == input.topicId) it.copy(name = input.name.trim()) else it }
+        return Result.Ok(topics.first { it.id == input.topicId })
+    }
+
+    override suspend fun merge(input: TopicMergeInput): Result<TopicInfo> {
+        topics = topics.filter { it.id != input.sourceId }
+        return Result.Ok(topics.first { it.id == input.targetId })
+    }
+
+    override suspend fun delete(input: TopicDeleteInput): Result<EmptyOutput> {
+        topics = topics.filter { it.id != input.topicId }
+        return Result.Ok(EmptyOutput())
+    }
 }
 
 /** A core with one workspace; [readOnly] is true until the folder is claimed. */
@@ -511,14 +616,14 @@ class ScriptedCore(
     override val stats: StatsApi = ScriptedStats(),
     override val practice: PracticeApi = NoPractice,
     override val pretest: PretestApi = NoPretest,
+    override val notebook: NotebookApi = NoNotebook,
+    override val topics: TopicsApi = NoTopics,
+    override val workspaces: ScriptedWorkspaces = ScriptedWorkspaces(),
 ) : CoreApi {
-    override val notebook: NotebookApi = NoNotebook
-    override val topics: TopicsApi = NoTopics
-    override val workspaces: WorkspacesApi = NoWorkspaces
     var claimed = 0
-    private val workspace = WorkspaceInfo(1, "Biologia", "2026-03-10T15:00:00.000Z")
+    private val workspace get() = workspaces.rows.first()
 
-    override suspend fun listWorkspaces() = Result.Ok(WorkspaceList(listOf(workspace)))
+    override suspend fun listWorkspaces() = Result.Ok(WorkspaceList(workspaces.rows.toList()))
 
     override suspend fun openWorkspace(workspaceId: Int): Result<WorkspaceSession> = Result.Ok(
         WorkspaceSession(workspaceId, workspace.name, readOnly),
@@ -558,6 +663,6 @@ fun ComposeUiTest.show(
         }
     }
     onNodeWithText("Abrir").performClick()
-    onNodeWithText("Biologia").performClick()
+    onNodeWithTag("open-1").performClick()
     waitForIdle()
 }
