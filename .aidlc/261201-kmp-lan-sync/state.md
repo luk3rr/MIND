@@ -41,7 +41,7 @@ Legend: [x] done · [>] current · [ ] pending · [S] skipped (reason) · [!] ne
 | Unit | Depende de | Status |
 |---|---|---|
 | UNIT-1 | nada | verified (2026-11-29; só documento e JSON, vetores lidos no UNIT-2) |
-| UNIT-2 | UNIT-1 | pending |
+| UNIT-2 | UNIT-1 | verified (2026-11-29) |
 | UNIT-3 | UNIT-2 | pending |
 | UNIT-4 | UNIT-2 | pending |
 | UNIT-5 | UNIT-3, UNIT-4 | pending |

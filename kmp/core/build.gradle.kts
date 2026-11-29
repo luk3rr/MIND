@@ -15,6 +15,8 @@ plugins {
 val parityResources = layout.buildDirectory.dir("parity-resources")
 val syncParityFixtures by tasks.registering(Sync::class) {
     from(rootProject.layout.projectDirectory.dir("../fixtures/parity"))
+    // The static test vectors of the LAN sync protocol (docs/sync-protocol.md).
+    from(rootProject.layout.projectDirectory.dir("../fixtures/sync")) { into("sync") }
     into(parityResources.map { it.dir("parity") })
 }
 

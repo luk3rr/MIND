@@ -1,0 +1,79 @@
+/*
+ * Filename: SyncMessages.kt
+ * Created on: November 29, 2026
+ * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+ */
+
+package com.luk3rr.mind.core.sync
+
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+
+/** The protocol version spoken by this app (docs/sync-protocol.md, section 10). */
+const val SYNC_PROTOCOL = 1
+
+/** The JSON of the protocol: fields the receiver does not know are ignored, so new ones can be added. */
+val SyncJson: Json = Json {
+    ignoreUnknownKeys = true
+    encodeDefaults = true
+}
+
+/** The error codes of the protocol; the names are the wire values. */
+@Serializable
+enum class SyncErrorCode {
+    PROTOCOL_VERSION,
+    NOT_PAIRED,
+    SYNC_OFF,
+    PAIR_REFUSED,
+    SCHEMA_NEWER,
+    WRITER_ACTIVE,
+    SNAPSHOT_GONE,
+    HASH_MISMATCH,
+    FOLDER_NOT_CLAIMED,
+    OFFER_INVALID,
+    OFFER_EXPIRED,
+}
+
+/** `{ code, message }`, the body of every failed request. */
+@Serializable
+data class SyncError(val code: SyncErrorCode, val message: String)
+
+/** A failure of the protocol, thrown by transports and the engine and turned into a [SyncError] on the wire. */
+class SyncException(val code: SyncErrorCode, message: String) : Exception(message)
+
+/** `POST /v1/pair` request. */
+@Serializable
+data class PairRequest(val secret: String, val deviceId: String, val name: String, val certFingerprint: String)
+
+/** A device as the other side sees it: the answer of `POST /v1/pair`. */
+@Serializable
+data class DeviceRef(val deviceId: String, val name: String)
+
+/** `GET /v1/hello` answer. */
+@Serializable
+data class Hello(val protocol: Int, val deviceId: String, val name: String, val appVersion: String)
+
+/** One workspace turned on for the caller, in the `GET /v1/workspaces` answer. */
+@Serializable
+data class WorkspaceEntry(val syncId: String, val name: String, val schemaRevision: String, val vector: VersionVector)
+
+/** An image file the snapshot refers to, named `<hash>.<ext>`. */
+@Serializable
+data class ManifestFile(val hash: String, val ext: String, val size: Long)
+
+/** What a snapshot holds and how to check it (docs/sync-protocol.md, section 7). */
+@Serializable
+data class SnapshotManifest(
+    val snapshotId: String,
+    val syncId: String,
+    val name: String,
+    val schemaRevision: String,
+    val vector: VersionVector,
+    val dbSize: Long,
+    val dbSha256: String,
+    val files: List<ManifestFile>,
+)
+
+/** `POST /v1/workspaces/{syncId}/pull-request` body. */
+@Serializable
+data class PullRequest(val vector: VersionVector)

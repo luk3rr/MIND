@@ -51,10 +51,12 @@ pnpm lint && pnpm format:check && pnpm typecheck && pnpm test --coverage \
 
 ## UNIT-2 — Núcleo: vetor, decisão, mensagens (FR-2)
 
-- [ ] T-2.1 `VersionVector` e `SyncDecision` no `core`. Teste: vetores de `fixtures/sync` e propriedades (simetria, transitividade). [FR-2]
-- [ ] T-2.2 Mensagens, manifesto e erros em DTOs com JSON. Teste: ida e volta contra os vetores.
-- [ ] T-2.3 Codec da oferta de pareamento (gerar, ler, validade). Teste: vetores e casos inválidos. [US-1]
-- [ ] T-2.4 Portas `PeerClient`, `SyncServer`, `SnapshotStore`, `SyncState`, `Identity`, `Discovery`, `SyncApi` e dublês de teste. Teste: compilação e uso nos testes seguintes.
+- [x] T-2.1 `VersionVector` e `SyncDecision` no `core`. Teste: vetores de `fixtures/sync` e propriedades (simetria, transitividade). [FR-2]
+- [x] T-2.2 Mensagens, manifesto e erros em DTOs com JSON. Teste: ida e volta contra os vetores.
+- [x] T-2.3 Codec da oferta de pareamento (gerar, ler, validade). Teste: vetores e casos inválidos. [US-1]
+- [x] T-2.4 Portas `PeerClient`, `SyncHandlers`, `SyncServer`, `Identity`, `Discovery` (`SnapshotStore`, `SyncState` e `SyncApi` nascem nos UNIT-3 e UNIT-5, com seus dublês). Teste: compilação e uso nos testes seguintes.
+
+**Resumo do UNIT-2 (2026-11-29).** Arquivos: `core/.../sync/{VersionVector,SyncMessages,PairingOffer,Ports}.kt`, testes `SyncVectorsTest` (7) e `SyncMessagesTest` (4), `core/build.gradle.kts` (vetores entram nos recursos de teste). Verificação (parte Kotlin do comando: spotlessCheck, detekt, allTests, koverVerify, APK) verde em 2026-11-29; a parte TypeScript não mudou. Desvio: as portas `SnapshotStore`, `SyncState` e `SyncApi` ficam para os Units que as usam; o SHA-256 dos vetores é testado no UNIT-3 (a JVM já tem `MessageDigest`).
 
 ## UNIT-3 — Snapshot e vetor na gravação (FR-3, FR-4, FR-5, FR-15, FR-17, FR-18, US-7, NFR-4, NFR-5)
 
