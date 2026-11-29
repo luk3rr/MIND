@@ -10,4 +10,4 @@ Esta intent não precisou mexer no pipeline: os novos testes (`allTests`), as no
 | `windows` | testes de desktop e build do desktop |
 | `android` | testes de host, APK de debug e a compilação dos testes instrumentados |
 
-O teste de criação de workspace (`WorkspaceFilesTest`) mexe em arquivos de verdade e roda nos três jobs; o Windows é o primeiro lugar onde o `deleteRecursively` e os caminhos serão exercitados nesse sistema, então a primeira execução pede atenção. A execução real depende do `git push` do autor (T-8.5).
+O teste de criação de workspace (`WorkspaceFilesTest`) mexe em arquivos de verdade e roda nos três jobs; o Windows é o primeiro lugar onde o `deleteRecursively` e os caminhos serão exercitados nesse sistema, então a primeira execução pede atenção. Primeira execução com as áreas novas (push `51b4d62`): `CI (kmp)` verde nos jobs Linux, Android e Windows, e `CI` do Electron verde, sem ajustes.

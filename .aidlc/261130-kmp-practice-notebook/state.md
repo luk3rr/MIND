@@ -1,7 +1,7 @@
 # AI-DLC State — kmp-practice-notebook
 
 - Intent: 261130-kmp-practice-notebook
-- Status: COMPLETE (2026-12-02; pendências humanas: `git push` para a CI e medições no tablet real)
+- Status: COMPLETE (2026-12-02; pendência humana: medições no tablet real; CI verde depois do push)
 - Profile: mvp   Depth: Standard   Tests: Standard
 - Project type: brownfield   Repos: ~/Projects/MIND
 - Switches: collaborators=off reviewers=off plan_approval=off walking_skeleton=off (a base da R2 e da R4 já existe) autonomy=autonomous (Units comuns sem checkpoint; falhas, mudanças de design e aprovações visuais seguem pedindo o autor; escolhido em 2026-11-30) iteration=unit-major
@@ -47,7 +47,7 @@ Legend: [x] done · [>] current · [ ] pending · [S] skipped (reason) · [!] ne
 | UNIT-5 | UNIT-1 | verified | 2026-12-01, exit 0 |
 | UNIT-6 | UNIT-2, UNIT-3 | verified, aprovação visual do autor | 2026-12-02, exit 0 |
 | UNIT-7 | UNIT-3, UNIT-4, UNIT-5 | verified, aprovação visual do autor | 2026-12-02, exit 0 |
-| UNIT-8 | UNIT-6, UNIT-7 | pronto, T-8.4 e T-8.5 do autor | 2026-12-02 |
+| UNIT-8 | UNIT-6, UNIT-7 | verified, T-8.4 do autor | 2026-12-02 |
 
 ## Assumptions
 - A1 a A4 (1.1), A6 e A7 (1.3), A8 (1.4), A13 (2.2), A14 (2.3), A17 e A18 (2.7), A19 (2.8): confirmed: yes

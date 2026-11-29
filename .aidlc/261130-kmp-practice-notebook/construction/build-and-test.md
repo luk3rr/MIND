@@ -23,7 +23,7 @@ Também rodados à parte: `spotlessApply` e `:data:compileAndroidDeviceTest`.
 | `kmp/`: `koverVerify` (mínimo 80%) | passa; 97,5% de linhas no agregado, `@Serializable` excluído |
 | `kmp/`: `:androidApp:assembleDebug` | APK gerado |
 | Reabertura no Electron (`reopen.ts`) | seis cópias: `practice-answer`, `notebook-cards`, `topics-run`, `workspaces-run` (das áreas novas) mais `rate-one-card` e `rate-undo-boundary` |
-| CI | a executar depois do `git push` do autor (UNIT-8, T-8.5) |
+| CI | verde nos três jobs do `kmp/` e no Electron depois do push (T-8.5) |
 
 ## 2. Matriz de requisitos para testes
 

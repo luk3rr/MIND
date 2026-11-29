@@ -172,13 +172,13 @@ Testes do Unit verdes; Spotless e detekt sem violações e cabeçalho em todo ar
 - **Capturas:** `screenshots/unit7-*.png` (desktop escuro: novo workspace, excluir workspace, caderno, tópicos, mesclar) e `unit7-android-*.png` (tablet claro: workspaces e caderno).
 - **Desvios:** (1) "Virar card" na correção, não no caderno; (2) em pasta ainda não marcada, os botões de criar, renomear e excluir workspace ficam ativos e o núcleo recusa com o aviso de sempre dentro do diálogo (a tela de workspaces não sabe se a pasta é gravável antes de abrir um workspace); (3) `AppModel` com `@Suppress("TooManyFunctions")`.
 
-### UNIT-8 CI e fechamento   Status: partial, T-8.4 e T-8.5 pendentes do autor (tablet e `git push`)
+### UNIT-8 CI e fechamento   Status: verified; só T-8.4 (tablet real) segue pendente do autor
 
 - [x] T-8.1 `kmp-ci.yml` cobrindo as novas fixtures e testes e o `reopen.ts` estendido — FR-15 — teste: `actionlint` e os mesmos comandos localmente
 - [x] T-8.2 Matriz de paridade (áreas 1, 8, 9 e tópicos da 6) e `kmp/README.md` atualizados — US-8 — teste: revisão do autor
 - [x] T-8.3 Manifesto do Android sem `INTERNET` e teste de que nenhuma tela nova usa rede — FR-16, US-7 — teste: o teste do manifesto da R4 segue verde
 - [ ] T-8.4 Medições no tablet real quando chegar (NFR-1 e NFR-8) ou pendência humana registrada — X-3 — teste: números do autor ou pendência registrada
-- [ ] T-8.5 Execução da CI depois do `git push` do autor — FR-15, X-2 — teste: execução verde ou ajustes registrados
+- [x] T-8.5 Execução da CI depois do `git push` do autor — FR-15, X-2 — teste: execução verde ou ajustes registrados
 
 **Resumo do UNIT-8 (2026-12-02).** A `kmp-ci.yml` não precisou mudar: os testes novos, as fixtures novas (filtro de caminhos) e o `reopen.ts` estendido já rodam nos jobs existentes. Matriz de paridade (áreas 1, 6, 8 e 9) e README atualizados; manifesto do Android segue sem `INTERNET`. Falta a CI rodar depois do push (T-8.5) e a medição no tablet (T-8.4).
 

@@ -13,7 +13,7 @@ Data: 2026-12-02 · Veredito: **PASS com pendências humanas**
 | UNIT-5 (workspaces) | verified |
 | UNIT-6 (telas de prática) | verified, aprovação visual do autor |
 | UNIT-7 (telas de caderno, tópicos e workspaces) | verified, aprovação visual do autor |
-| UNIT-8 (CI e fechamento) | pronto; T-8.4 e T-8.5 dependem do autor |
+| UNIT-8 (CI e fechamento) | verified; só T-8.4 depende do autor |
 
 Verificação completa em `construction/build-and-test.md` (saída 0).
 
@@ -25,7 +25,6 @@ Todos os FR e NFR têm evidência em `construction/build-and-test.md` § 2. Exce
 
 | Item | Quem |
 | --- | --- |
-| `git push` para a execução da CI com as áreas novas (T-8.5) | autor |
 | Medições e caneta no tablet real (T-8.4) | autor, quando o aparelho chegar |
 | Memórias C2, C3 e C5 da R2 ainda não aprovadas | autor |
 
