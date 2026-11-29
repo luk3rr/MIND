@@ -61,10 +61,7 @@ fun MindShell(
     val core = checkNotNull(model.core)
     var section by rememberSaveable { mutableStateOf(Section.HOJE) }
     // The models live outside the layout, so resizing the window (side menu or bottom menu) keeps the session.
-    val today = remember(workspace.id) { TodayModel(core, workspace.id) }
-    val study = remember(workspace.id) { StudyRunModel(core, workspace.id, nowMs) }
-    val time = remember(workspace.id) { TimeModel(core, workspace.id, nowMs) }
-    val stats = remember(workspace.id) { StatsModel(core, workspace.id) }
+    val models = remember(workspace.id) { ShellModels(core, workspace.id, nowMs) }
     val scope = rememberCoroutineScope()
     PauseTimerWhenFocusIsLost(core, workspace.id, enabled = !model.readOnly)
     // While the app may write, the timer looks for idleness and saves the open interval every few seconds.
@@ -74,12 +71,7 @@ fun MindShell(
     val content: @Composable (Modifier) -> Unit = { modifier ->
         Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Banners(model)
-            when (section) {
-                Section.HOJE -> HojeScreen(today, onStudy = { section = Section.ESTUDAR })
-                Section.ESTUDAR -> EstudarScreen(study, tzOffset, keyboardHints, onBack = { section = Section.HOJE })
-                Section.TEMPO -> TempoScreen(time, nowMs, canWrite = !model.readOnly)
-                Section.ESTATISTICAS -> EstatisticasScreen(stats)
-            }
+            SectionContent(section, { section = it }, models, canWrite = !model.readOnly, tzOffset, keyboardHints)
         }
     }
     BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -88,6 +80,7 @@ fun MindShell(
                 NavigationRail(Modifier.testTag(NAV_RAIL_TAG), header = { Text("MIND", Modifier.padding(12.dp)) }) {
                     Section.entries.forEach { entry ->
                         NavigationRailItem(entry == section, {
+                            models.closeSubScreens()
                             section = entry
                         }, icon = {}, label = { Text(entry.label) })
                     }
@@ -100,6 +93,7 @@ fun MindShell(
                 NavigationBar(Modifier.testTag(NAV_BAR_TAG)) {
                     Section.entries.forEach { entry ->
                         NavigationBarItem(entry == section, {
+                            models.closeSubScreens()
                             section = entry
                         }, icon = {}, label = { Text(entry.label) })
                     }
@@ -108,6 +102,44 @@ fun MindShell(
         }
     }
     if (model.askingToClaim) ClaimDialog(onConfirm = { scope.launch { model.claim() } }, onCancel = model::cancelClaim)
+}
+
+/** The screen of a section, with the sub-screen the section has open (pending feedback, pre-test). */
+@Composable
+private fun SectionContent(
+    section: Section,
+    onSection: (Section) -> Unit,
+    models: ShellModels,
+    canWrite: Boolean,
+    tzOffset: (Long) -> Int,
+    keyboardHints: Boolean,
+) {
+    when (section) {
+        Section.HOJE ->
+            HojeScreen(models.today, onStudy = { onSection(Section.ESTUDAR) }, onPending = {
+                models.openPending()
+                onSection(Section.PRATICAR)
+            })
+
+        Section.ESTUDAR ->
+            EstudarScreen(models.study, tzOffset, keyboardHints, onBack = { onSection(Section.HOJE) })
+
+        Section.PRATICAR ->
+            models.pendente?.let { PendenteScreen(it, canWrite, onBack = models::closePending) }
+                ?: PraticarScreen(models.praticar, keyboardHints, canWrite, onPending = models::openPending)
+
+        Section.TEMPO -> TempoScreen(models.time, models.nowMs, canWrite)
+
+        Section.ESTATISTICAS -> {
+            val pretest = models.pretest
+            val material = models.pretestMaterial
+            if (pretest != null && material != null) {
+                PretestScreen(pretest, material.title, tzOffset, canWrite, onBack = models::closePretest)
+            } else {
+                EstatisticasScreen(models.stats, onPretest = models::openPretest)
+            }
+        }
+    }
 }
 
 /** The notices that explain why the app cannot write, and how to fix it when the person can. */
@@ -134,7 +166,7 @@ private fun Banners(model: AppModel) {
 }
 
 @Composable
-private fun Notice(text: String, color: Color) {
+internal fun Notice(text: String, color: Color) {
     Text(
         text,
         Modifier.fillMaxWidth()

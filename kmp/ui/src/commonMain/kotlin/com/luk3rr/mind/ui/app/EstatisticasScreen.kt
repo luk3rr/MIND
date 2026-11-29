@@ -10,11 +10,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -28,6 +30,7 @@ import com.luk3rr.mind.core.contract.MaterialStat
 import kotlin.math.roundToInt
 
 private const val PERCENT = 100
+private val TOUCH_TARGET = 48.dp
 private const val ACTIVITY_DAYS = 7
 private val LEVEL_NAMES = listOf("Chute", "Acho que sim", "Certeza")
 
@@ -45,7 +48,7 @@ fun focusLabel(focus: MaterialFocus?): String? = when (focus) {
 
 /** The Statistics screen: streaks, retention, activity, calibration and the progress of each material. */
 @Composable
-fun EstatisticasScreen(model: StatsModel) {
+fun EstatisticasScreen(model: StatsModel, onPretest: (MaterialStat) -> Unit) {
     LaunchedEffect(model) { model.load() }
     Column(
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
@@ -69,13 +72,13 @@ fun EstatisticasScreen(model: StatsModel) {
 
             is StatsScreenState.Failed -> Text(state.message, color = MaterialTheme.colorScheme.error)
 
-            is StatsScreenState.Ready -> StatsReady(state.data)
+            is StatsScreenState.Ready -> StatsReady(state.data, onPretest)
         }
     }
 }
 
 @Composable
-private fun StatsReady(data: StatsData) {
+private fun StatsReady(data: StatsData, onPretest: (MaterialStat) -> Unit) {
     val summary = data.overview.summary
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Figure("Sequência", days(summary.currentStreak), Modifier.weight(1f))
@@ -96,7 +99,7 @@ private fun StatsReady(data: StatsData) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("Progresso por material", style = MaterialTheme.typography.titleMedium)
             if (data.materials.isEmpty()) Text("Nenhum material ainda.")
-            data.materials.forEach { Material(it) }
+            data.materials.forEach { Material(it, onPretest) }
         }
     }
 }
@@ -123,7 +126,7 @@ private fun CalibrationCard(calibration: Calibration) {
 }
 
 @Composable
-private fun Material(material: MaterialStat) {
+private fun Material(material: MaterialStat, onPretest: (MaterialStat) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(
             material.title + if (material.suggested) "  ·  sugerido" else "",
@@ -135,6 +138,12 @@ private fun Material(material: MaterialStat) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         focusLabel(material.focus)?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
+        if (material.questions > 0) {
+            OutlinedButton(
+                onClick = { onPretest(material) },
+                modifier = Modifier.heightIn(min = TOUCH_TARGET).testTag("pretest-${material.materialId}"),
+            ) { Text("Pré-teste") }
+        }
     }
 }
 

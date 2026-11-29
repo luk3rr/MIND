@@ -37,6 +37,9 @@ import com.luk3rr.mind.core.contract.EmptyOutput
 import com.luk3rr.mind.core.contract.ErrorCode
 import com.luk3rr.mind.core.contract.ErrorsListInput
 import com.luk3rr.mind.core.contract.Facet
+import com.luk3rr.mind.core.contract.Feedback
+import com.luk3rr.mind.core.contract.FeedbackMode
+import com.luk3rr.mind.core.contract.FeedbackOption
 import com.luk3rr.mind.core.contract.FieldError
 import com.luk3rr.mind.core.contract.ItemList
 import com.luk3rr.mind.core.contract.MakeCardInput
@@ -44,17 +47,33 @@ import com.luk3rr.mind.core.contract.MaterialFocus
 import com.luk3rr.mind.core.contract.MaterialStat
 import com.luk3rr.mind.core.contract.MaterialStats
 import com.luk3rr.mind.core.contract.OpenFeedbackInput
+import com.luk3rr.mind.core.contract.OpenFeedbackOutput
+import com.luk3rr.mind.core.contract.PendingCount
 import com.luk3rr.mind.core.contract.Piece
 import com.luk3rr.mind.core.contract.PracticeAnswerInput
+import com.luk3rr.mind.core.contract.PracticeAnswerOutput
+import com.luk3rr.mind.core.contract.PracticeCounts
 import com.luk3rr.mind.core.contract.PracticeCountsInput
 import com.luk3rr.mind.core.contract.PracticeNextInput
+import com.luk3rr.mind.core.contract.PracticeNextOutput
+import com.luk3rr.mind.core.contract.PracticeQuestionInfo
 import com.luk3rr.mind.core.contract.PracticeSaveSettingsInput
+import com.luk3rr.mind.core.contract.PracticeSettingsInfo
+import com.luk3rr.mind.core.contract.PracticeSettingsPair
 import com.luk3rr.mind.core.contract.PretestAnswerInput
+import com.luk3rr.mind.core.contract.PretestHistory
 import com.luk3rr.mind.core.contract.PretestHistoryInput
+import com.luk3rr.mind.core.contract.PretestRound
+import com.luk3rr.mind.core.contract.PretestRoundInfo
 import com.luk3rr.mind.core.contract.PretestStartInput
+import com.luk3rr.mind.core.contract.PretestSummary
 import com.luk3rr.mind.core.contract.PretestSummaryInput
 import com.luk3rr.mind.core.contract.Previews
+import com.luk3rr.mind.core.contract.QuestionOption
+import com.luk3rr.mind.core.contract.QuestionView
 import com.luk3rr.mind.core.contract.ReleaseBlockInput
+import com.luk3rr.mind.core.contract.ReleaseBlockOutput
+import com.luk3rr.mind.core.contract.ReleasedCount
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.Retention
 import com.luk3rr.mind.core.contract.SecondsBySource
@@ -119,7 +138,7 @@ fun cardOf(id: Int, isNew: Boolean = true) = CardView(
 )
 
 /** The study channels over a list of cards: each card leaves the queue when it is rated. */
-class ScriptedStudy(cards: List<CardView>, var failRating: Boolean = false) : StudyApi {
+class ScriptedStudy(cards: List<CardView>, var failRating: Boolean = false, var pending: Int = 0) : StudyApi {
     private val queue = cards.toMutableList()
     val rated = mutableListOf<Pair<Int, Int>>()
     var undone = 0
@@ -167,7 +186,7 @@ class ScriptedStudy(cards: List<CardView>, var failRating: Boolean = false) : St
         return Result.Ok(SETTINGS.copy(newPerDay = newPerDay))
     }
 
-    override suspend fun summary(input: WorkspaceOnlyInput) = Result.Ok(TodaySummary(2, 3, 1, 0))
+    override suspend fun summary(input: WorkspaceOnlyInput) = Result.Ok(TodaySummary(2, 3, 1, pending))
 }
 
 /** A timer that follows start, pause, resume and stop, and remembers the interactions it was told about. */
@@ -295,7 +314,7 @@ class ScriptedStats(private val empty: Boolean = false) : StatsApi {
         MaterialStats(
             listOf(
                 MaterialStat(
-                    1, "Notas de aula", 0, 30, 0, 0, 0, 0, 12, 18, 4, 40, 0.9, false, MaterialFocus.DUE, 1.0, true,
+                    1, "Notas de aula", 0, 30, 4, 0, 0, 0, 12, 18, 4, 40, 0.9, false, MaterialFocus.DUE, 1.0, true,
                 ),
             ),
         ),
@@ -325,6 +344,116 @@ internal object NoPractice : PracticeApi {
     override suspend fun releaseBlock(input: ReleaseBlockInput) = unused
 
     override suspend fun releaseAbandoned(input: WorkspaceOnlyInput) = unused
+}
+
+private fun questionOf(id: Int) = QuestionView(
+    id,
+    "Pergunta $id?",
+    "multiple_choice",
+    "Biologia",
+    listOf(QuestionOption("A", "Alternativa A"), QuestionOption("B", "Alternativa B")),
+)
+
+private fun feedbackOf(attempt: Int, itemId: Int, answer: String) = Feedback(
+    attempt, itemId, "Pergunta $itemId?", answer == "B", answer, "B", "Porque sim $itemId.",
+    listOf(FeedbackOption("A", "Alternativa A", "Não."), FeedbackOption("B", "Alternativa B", "Sim.")),
+    null, "2026-03-10T15:00:00.000Z", "Notas", 3, "Trecho.",
+)
+
+/** The practice over a list of questions: the answers follow the feedback mode, as the real core does. */
+class ScriptedPractice(
+    ids: List<Int>,
+    var settings: PracticeSettingsInfo = PracticeSettingsInfo(FeedbackMode.IMMEDIATE, false, false),
+) : PracticeApi {
+    private val queue = ids.toMutableList()
+    val answers = mutableListOf<PracticeAnswerInput>()
+    val released = mutableListOf<List<Int>>()
+    var waiting = mutableListOf<Int>()
+    var pendingToOpen = mutableListOf<Feedback>()
+    var failAnswer = false
+    private var nextAttempt = 1
+
+    private fun counts() = PracticeCounts(queue.size, 0, answers.size, answers.count { it.answer == "B" }, queue.size)
+
+    override suspend fun next(input: PracticeNextInput): Result<PracticeNextOutput> {
+        val id = queue.firstOrNull { it !in input.exclude.orEmpty() }
+        val question = id?.let { PracticeQuestionInfo(questionOf(it), 0, null) }
+        return Result.Ok(PracticeNextOutput(question, counts(), null))
+    }
+
+    override suspend fun answer(input: PracticeAnswerInput): Result<PracticeAnswerOutput> {
+        if (failAnswer) return fail(ErrorCode.OPEN_FAILED, "Disco cheio.")
+        answers += input
+        queue.remove(input.itemId)
+        val attempt = nextAttempt++
+        val now = settings.feedback == FeedbackMode.IMMEDIATE
+        if (settings.feedback == FeedbackMode.BLOCK) waiting += attempt
+        val feedback = feedbackOf(attempt, input.itemId, input.answer).takeIf { now }
+        return Result.Ok(PracticeAnswerOutput(attempt, feedback, if (now) "2026-03-10T15:00:00.000Z" else null))
+    }
+
+    override suspend fun counts(input: PracticeCountsInput) = Result.Ok(counts())
+
+    override suspend fun facets(input: WorkspaceOnlyInput) =
+        Result.Ok(StudyFacets(emptyList(), emptyList(), emptyList(), 0, 0))
+
+    override suspend fun settings(input: WorkspaceOnlyInput) =
+        Result.Ok(PracticeSettingsPair(settings, PracticeSettingsInfo(FeedbackMode.IMMEDIATE, false, false)))
+
+    override suspend fun saveSettings(input: PracticeSaveSettingsInput): Result<PracticeSettingsInfo> {
+        settings = PracticeSettingsInfo(
+            input.feedback ?: settings.feedback,
+            input.confidence ?: settings.confidence,
+            input.interleave ?: settings.interleave,
+        )
+        return Result.Ok(settings)
+    }
+
+    override suspend fun pendingCount(input: WorkspaceOnlyInput) = Result.Ok(PendingCount(pendingToOpen.size))
+
+    override suspend fun openFeedback(input: OpenFeedbackInput): Result<OpenFeedbackOutput> {
+        val entries = pendingToOpen.toList()
+        pendingToOpen.clear()
+        return Result.Ok(OpenFeedbackOutput(entries, 0))
+    }
+
+    override suspend fun releaseBlock(input: ReleaseBlockInput): Result<ReleaseBlockOutput> {
+        released += input.attemptIds
+        waiting.removeAll(input.attemptIds)
+        return Result.Ok(ReleaseBlockOutput(input.attemptIds.map { feedbackOf(it, 40 + it, "A") }))
+    }
+
+    override suspend fun releaseAbandoned(input: WorkspaceOnlyInput) = Result.Ok(ReleasedCount(0))
+}
+
+/** A pre-test of two questions; the summary scores the answers of the round. */
+class ScriptedPretest : PretestApi {
+    val answers = mutableListOf<PretestAnswerInput>()
+    var rounds = mutableListOf<PretestRoundInfo>()
+    var none = false
+
+    override suspend fun start(input: PretestStartInput): Result<PretestRound> {
+        if (none) {
+            return fail(
+                ErrorCode.VALIDATION_ERROR,
+                "Este material não tem questões para um pré-teste.",
+                listOf(FieldError("count", "Gere e aprove questões deste material primeiro.")),
+            )
+        }
+        return Result.Ok(PretestRound("round-1", listOf(questionOf(1), questionOf(2)).take(input.count), 2))
+    }
+
+    override suspend fun answer(input: PretestAnswerInput): Result<EmptyOutput> {
+        answers += input
+        return Result.Ok(EmptyOutput())
+    }
+
+    override suspend fun summary(input: PretestSummaryInput): Result<PretestSummary> {
+        val entries = answers.mapIndexed { i, a -> feedbackOf(i + 1, a.itemId, a.answer) }
+        return Result.Ok(PretestSummary(entries.size, entries.count { it.correct }, entries))
+    }
+
+    override suspend fun history(input: PretestHistoryInput) = Result.Ok(PretestHistory(rounds))
 }
 
 /** A pre-test that is not used by the screens under test. */
@@ -380,9 +509,9 @@ class ScriptedCore(
     var readOnly: Boolean = false,
     override val timeReport: ScriptedTimeReport = ScriptedTimeReport(),
     override val stats: StatsApi = ScriptedStats(),
+    override val practice: PracticeApi = NoPractice,
+    override val pretest: PretestApi = NoPretest,
 ) : CoreApi {
-    override val practice: PracticeApi = NoPractice
-    override val pretest: PretestApi = NoPretest
     override val notebook: NotebookApi = NoNotebook
     override val topics: TopicsApi = NoTopics
     override val workspaces: WorkspacesApi = NoWorkspaces
@@ -417,10 +546,15 @@ fun cards(vararg ids: Int) = ids.map { cardOf(it) }
 
 /** Opens the app on the first workspace of [core], in a window [width] dp wide. */
 @OptIn(ExperimentalTestApi::class)
-fun ComposeUiTest.show(core: ScriptedCore, width: Int = 1000, protectedFolders: Set<String> = emptySet()) {
+fun ComposeUiTest.show(
+    core: ScriptedCore,
+    width: Int = 1000,
+    protectedFolders: Set<String> = emptySet(),
+    keyboardHints: Boolean = true,
+) {
     setContent {
         Box(Modifier.width(width.dp).fillMaxHeight()) {
-            MindApp({ core }, "/data", { NOW }, { 0 }, protectedFolders)
+            MindApp({ core }, "/data", { NOW }, { 0 }, protectedFolders, keyboardHints)
         }
     }
     onNodeWithText("Abrir").performClick()

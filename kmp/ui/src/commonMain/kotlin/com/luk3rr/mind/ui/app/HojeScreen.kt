@@ -17,9 +17,11 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
@@ -28,7 +30,7 @@ private const val SECONDS_PER_MINUTE = 60
 
 /** The Today screen: what is due, what is new, what was done, the goals and a way to start studying. */
 @Composable
-fun HojeScreen(model: TodayModel, onStudy: () -> Unit) {
+fun HojeScreen(model: TodayModel, onStudy: () -> Unit, onPending: () -> Unit) {
     LaunchedEffect(model) { model.load() }
     Column(
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
@@ -51,13 +53,13 @@ fun HojeScreen(model: TodayModel, onStudy: () -> Unit) {
 
             is TodayState.Failed -> Text(state.message, color = MaterialTheme.colorScheme.error)
 
-            is TodayState.Ready -> Ready(state.data, onStudy)
+            is TodayState.Ready -> Ready(state.data, onStudy, onPending)
         }
     }
 }
 
 @Composable
-private fun Ready(data: TodayData, onStudy: () -> Unit) {
+private fun Ready(data: TodayData, onStudy: () -> Unit, onPending: () -> Unit) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Figure("Vencidos", data.counts.review, Modifier.weight(1f))
         Figure("Aprendendo", data.counts.learning, Modifier.weight(1f))
@@ -96,6 +98,23 @@ private fun Ready(data: TodayData, onStudy: () -> Unit) {
             Modifier.padding(16.dp),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+    }
+    if (data.library.pendingFeedback > 0) {
+        Card(Modifier.fillMaxWidth()) {
+            Row(
+                Modifier.padding(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    "Você tem ${data.library.pendingFeedback} respostas aguardando feedback.",
+                    Modifier.weight(1f).testTag("pending-banner"),
+                )
+                OutlinedButton(onClick = onPending, modifier = Modifier.testTag("pending-open")) {
+                    Text("Ver o feedback")
+                }
+            }
+        }
     }
     Button(onClick = onStudy, modifier = Modifier.testTag("study-now")) { Text("Estudar agora") }
 }

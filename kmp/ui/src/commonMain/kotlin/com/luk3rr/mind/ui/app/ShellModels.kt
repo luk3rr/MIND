@@ -1,0 +1,59 @@
+/*
+ * Filename: ShellModels.kt
+ * Created on: December 2, 2026
+ * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+ */
+
+package com.luk3rr.mind.ui.app
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.luk3rr.mind.core.CoreApi
+import com.luk3rr.mind.core.contract.MaterialStat
+
+/**
+ * The models of the screens of a workspace and which sub-screen each section shows. They live outside the layout, so
+ * resizing the window (side menu or bottom menu) keeps the session and what was opened.
+ */
+class ShellModels(private val core: CoreApi, private val workspaceId: Int, val nowMs: () -> Long) {
+    val today = TodayModel(core, workspaceId)
+    val study = StudyRunModel(core, workspaceId, nowMs)
+    val praticar = PraticarModel(core, workspaceId, nowMs)
+    val time = TimeModel(core, workspaceId, nowMs)
+    val stats = StatsModel(core, workspaceId)
+
+    /** The pending feedback, while that screen is open over the Practice section. */
+    var pendente: PendenteModel? by mutableStateOf(null)
+        private set
+
+    /** The pre-test and the material it is about, while that screen is open over the Statistics section. */
+    var pretest: PretestModel? by mutableStateOf(null)
+        private set
+    var pretestMaterial: MaterialStat? by mutableStateOf(null)
+        private set
+
+    fun openPending() {
+        pendente = PendenteModel(core, workspaceId)
+    }
+
+    fun closePending() {
+        pendente = null
+    }
+
+    fun openPretest(material: MaterialStat) {
+        pretestMaterial = material
+        pretest = PretestModel(core, workspaceId, material.materialId, nowMs)
+    }
+
+    /** Choosing a section in the menu leaves whatever sub-screen was open over the one before. */
+    fun closeSubScreens() {
+        pendente = null
+        closePretest()
+    }
+
+    fun closePretest() {
+        pretest = null
+        pretestMaterial = null
+    }
+}
