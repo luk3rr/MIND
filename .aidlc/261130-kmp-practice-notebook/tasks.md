@@ -46,15 +46,24 @@ Testes do Unit verdes; Spotless e detekt sem violações e cabeçalho em todo ar
 
 ## Units e tarefas
 
-### UNIT-1 Contrato e fixtures de paridade   Status: not started
+### UNIT-1 Contrato e fixtures de paridade   Status: verified (2026-12-01, exit 0)
 
-- [ ] T-1.1 Banco de exemplo estendido no gerador (`scripts/parity/sample.ts` e `practice.ts`): questões aprovadas com tentativas certas e erradas, em três tópicos e dois materiais, rodadas de pré-teste, erros no `review_log` e um card de origem de erro, tudo fictício — FR-14, NFR-6 — teste: o gerador roda duas vezes com saída idêntica
-- [ ] T-1.2 Cenários de prática gravados dos handlers do TS (`fixtures/parity/practice/{queue,answer,feedback,settings}.json`): fila com filtros, redo, exclude e mistura; respostas nos três modos com relógio e fuso movidos; abrir e liberar feedback; ajustes inválidos — FR-14, FR-1 a FR-5 — teste: `tests/parity-fixtures.test.ts` confere frescor e determinismo
-- [ ] T-1.3 Cenários de pré-teste e caderno (`pretest.json`, `notebook.json`) com o UUID fixado pelo gerador — FR-14, FR-6, FR-7 — teste: idem
-- [ ] T-1.4 Cenários de tópicos e workspaces (`topics.json`, `workspaces.json`), incluindo nomes com acento e maiúsculas, nome repetido, apagar, e o esquema do `workspace.db` criado (`sqlite_master`) — FR-14, FR-8, FR-9 — teste: idem
-- [ ] T-1.5 DTOs e interfaces dos 24 canais no `core` (`PracticeApi`, `PretestApi`, `NotebookApi`, `TopicsApi`, métodos de workspace em `CoreApi`), com validação das entradas e sem `ErrorCode` novo — FR-13 — teste: decodificação de cada arquivo das fixtures e das entradas inválidas
-- [ ] T-1.6 `ScenarioReplay` e `ReplayRows` estendidos para os canais novos e as tabelas novas (inteiros e textos iguais, reais com tolerância 1e-9) — FR-14, NFR-3 — teste: o replay de um cenário vazio e a leitura das linhas das novas tabelas
-- [ ] T-1.7 `reopen.ts` estendido para conferir as tabelas novas das cópias gravadas — FR-15, US-8 — teste: roda sobre uma cópia com tentativa gravada
+- [x] T-1.1 Banco de exemplo estendido no gerador (`scripts/parity/sample.ts` e `practice.ts`): questões aprovadas com tentativas certas e erradas, em três tópicos e dois materiais, rodadas de pré-teste, erros no `review_log` e um card de origem de erro, tudo fictício — FR-14, NFR-6 — teste: o gerador roda duas vezes com saída idêntica
+- [x] T-1.2 Cenários de prática gravados dos handlers do TS (`fixtures/parity/practice/{queue,answer,feedback,settings}.json`): fila com filtros, redo, exclude e mistura; respostas nos três modos com relógio e fuso movidos; abrir e liberar feedback; ajustes inválidos — FR-14, FR-1 a FR-5 — teste: `tests/parity-fixtures.test.ts` confere frescor e determinismo
+- [x] T-1.3 Cenários de pré-teste e caderno (`pretest.json`, `notebook.json`) com o UUID fixado pelo gerador — FR-14, FR-6, FR-7 — teste: idem
+- [x] T-1.4 Cenários de tópicos e workspaces (`topics.json`, `workspaces.json`), incluindo nomes com acento e maiúsculas, nome repetido, apagar, e o esquema do `workspace.db` criado (`sqlite_master`) — FR-14, FR-8, FR-9 — teste: idem
+- [x] T-1.5 DTOs e interfaces dos 24 canais no `core` (`PracticeApi`, `PretestApi`, `NotebookApi`, `TopicsApi`, métodos de workspace em `CoreApi`), com validação das entradas e sem `ErrorCode` novo — FR-13 — teste: decodificação de cada arquivo das fixtures e das entradas inválidas
+- [x] T-1.6 `ScenarioReplay` e `ReplayRows` estendidos para os canais novos e as tabelas novas (inteiros e textos iguais, reais com tolerância 1e-9) — FR-14, NFR-3 — teste: o replay de um cenário vazio e a leitura das linhas das novas tabelas
+- [x] T-1.7 `reopen.ts` estendido para conferir as tabelas novas das cópias gravadas — FR-15, US-8 — teste: roda sobre uma cópia com tentativa gravada
+
+**Resumo do UNIT-1 (2026-12-01).** Comando aprovado completo, saída 0: Electron (lint com cabeçalhos em 557 arquivos, formato, tipos, 156 arquivos e 1743 testes) e `kmp/` (`spotlessCheck detekt allTests koverVerify :androidApp:assembleDebug` e `:data:compileAndroidDeviceTest`), mais `reopen.ts` com as duas cópias.
+
+- **Fixtures novas** (`fixtures/parity/practice/{practice,pretest,notebook,topics,workspaces}.json` e o banco `fixtures/parity/db/practice`): gravadas pelos handlers reais do TS com relógio e fuso movidos, 150 passos entre respostas e recusas, cada um com as linhas que mudaram (`rows`). O banco de prática parte do de estudo e acrescenta 12 questões em 3 tópicos, um tópico vazio, um material sem questões, histórico de tentativas (certas, erradas, feedback pendente, liberado e futuro) e uma rodada de pré-teste. Os UUIDs aleatórios (rodada do pré-teste) são trocados por identificadores fixos depois da gravação, então duas execuções dão arquivos idênticos.
+- **Contrato Kotlin:** `PracticeDtos.kt` e `ManageDtos.kt` com os DTOs dos 24 canais e as interfaces `PracticeApi`, `PretestApi`, `NotebookApi` e `TopicsApi` (`PracticeApi.kt`); nenhum `ErrorCode` novo. `ParityFixturesTest` decodifica os 23 arquivos novos de `contract/` (os válidos passam, os inválidos dão `VALIDATION_ERROR`).
+- **Replay:** `ReplayRows` e `PracticeRows` leem as linhas dos tipos novos (e passam a ler números reais); `PracticeFixturesTest` confere o banco e os arquivos de cenário. Os canais novos só entram em `IMPLEMENTED` nos Units seguintes.
+- **Reabertura:** `reopen.ts` confere também tentativas, respostas do pré-teste, tópicos, cards do caderno e o registro de workspaces, quando o `expected.json` os lista.
+- **Desvios:** (1) as interfaces ainda não estão no `CoreApi`; cada Unit as liga quando implementa (evita stubs); (2) o `ScenarioReplay.rows` passou a receber a pasta de dados inteira (o registro de workspaces fica em `app.db`).
+- **Achado para o UNIT-2:** `practice:next` omite `images` quando não há; `Feedback.pdfSource` vem com `null` explícito. Se o replay acusar diferença de chaves, tratar `null` e ausente como iguais só nos campos opcionais.
 
 ### UNIT-2 Prática   Status: not started
 
