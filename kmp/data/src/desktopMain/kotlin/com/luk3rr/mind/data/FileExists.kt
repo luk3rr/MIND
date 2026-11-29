@@ -24,6 +24,14 @@ internal actual fun writeTextAtomically(path: String, text: String) {
     Files.move(temporary.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
 }
 
+internal actual fun createDirectories(path: String) {
+    File(path).mkdirs()
+}
+
+internal actual fun deleteRecursively(path: String): Boolean = File(path).deleteRecursively()
+
+internal actual fun nfkc(text: String): String = java.text.Normalizer.normalize(text, java.text.Normalizer.Form.NFKC)
+
 internal actual fun systemTzOffset(epochMs: Long): Int = -(
     java.util.TimeZone.getDefault().getOffset(epochMs) /
         MS_PER_MINUTE

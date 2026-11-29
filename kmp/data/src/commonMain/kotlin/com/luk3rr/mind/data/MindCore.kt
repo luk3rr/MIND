@@ -9,6 +9,7 @@ package com.luk3rr.mind.data
 import com.luk3rr.mind.core.CoreApi
 import com.luk3rr.mind.core.DefaultCoreApi
 import com.luk3rr.mind.core.store.KnownMigrations
+import com.luk3rr.mind.core.workspaces.TextNormalizer
 
 /** Builds the core over the bundled SQLite and the migrations of the TypeScript core. */
 object MindCore {
@@ -22,8 +23,14 @@ object MindCore {
      * A core over a data folder; `nowMs` is the clock (epoch milliseconds) and `tzOffset` the time zone of the device.
      * It writes only in a folder the person marked as the app's own copy.
      */
-    fun open(dataDir: String, nowMs: () -> Long, tzOffset: (Long) -> Int = ::systemTzOffset): CoreApi =
-        DefaultCoreApi(BundledStoreFactory(), dataDir, known, tzOffset, nowMs = nowMs)
+    fun open(dataDir: String, nowMs: () -> Long, tzOffset: (Long) -> Int = ::systemTzOffset): CoreApi = DefaultCoreApi(
+        BundledStoreFactory(),
+        dataDir,
+        known,
+        tzOffset,
+        normalizer = TextNormalizer(::nfkc),
+        nowMs = nowMs,
+    )
 
     /** Minutes the time zone of the device is behind UTC at an instant, like `Date.getTimezoneOffset`. */
     fun deviceTzOffset(epochMs: Long): Int = systemTzOffset(epochMs)

@@ -54,6 +54,9 @@ data class ReviewLogRow(
 interface AppStore : AutoCloseable {
     suspend fun workspaces(): List<WorkspaceRow>
 
+    /** Whether a workspace other than [exceptId] already has this case-insensitive name key. */
+    suspend fun nameKeyTaken(key: String, exceptId: Int?): Boolean
+
     /** The ids recorded in `_migrations`, sorted. */
     suspend fun appliedMigrations(): List<String>
 }
@@ -119,6 +122,37 @@ interface WorkspaceWriter :
     fun deleteSession(id: Long)
 }
 
+/** The writes of the registry of workspaces in `app.db`, all inside one transaction. */
+interface AppWriter {
+    /** Adds a workspace and returns its id. */
+    fun insertWorkspace(name: String, nameKey: String, folder: String, createdAt: String): Int
+
+    fun renameWorkspace(id: Int, name: String, nameKey: String)
+
+    fun deleteWorkspace(id: Int)
+}
+
+/** `app.db` open for writing, with the pragmas of the Electron app. */
+interface AppWritableStore : AppStore {
+    /** Runs [block] in one transaction taken up front; anything it throws rolls the whole transaction back. */
+    suspend fun <T> write(block: AppWriter.() -> T): T
+}
+
+/** What creating and deleting workspaces needs from the files of a data folder. */
+interface RegistryFiles {
+    /** Opens `<dataDir>/app.db` for writing. */
+    suspend fun openWritableApp(dataDir: String): AppWritableStore
+
+    /**
+     * Creates `<dataDir>/workspaces/<folder>/files` and a `workspace.db` with every migration of the TypeScript core
+     * applied (recorded at [createdAt]).
+     */
+    suspend fun createWorkspaceFolder(dataDir: String, folder: String, createdAt: String)
+
+    /** Removes `<dataDir>/workspaces/<folder>` with everything in it; `false` when it could not be removed. */
+    suspend fun deleteWorkspaceFolder(dataDir: String, folder: String): Boolean
+}
+
 /** A workspace database that may be written; reading goes through the same locked connection. */
 interface WritableWorkspaceStore : WorkspaceStore {
     /**
@@ -129,7 +163,7 @@ interface WritableWorkspaceStore : WorkspaceStore {
 }
 
 /** Opens the stores of a data folder; the platform modules implement it. */
-interface StoreFactory {
+interface StoreFactory : RegistryFiles {
     /** Opens `<dataDir>/app.db` read-only; fails with an exception when the file is missing. */
     suspend fun openApp(dataDir: String): AppStore
 

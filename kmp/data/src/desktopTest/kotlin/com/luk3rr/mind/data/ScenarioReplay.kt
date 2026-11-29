@@ -69,9 +69,16 @@ import com.luk3rr.mind.core.contract.TopicInfo
 import com.luk3rr.mind.core.contract.TopicList
 import com.luk3rr.mind.core.contract.TopicMergeInput
 import com.luk3rr.mind.core.contract.TopicRenameInput
+import com.luk3rr.mind.core.contract.WorkspaceCreateInput
+import com.luk3rr.mind.core.contract.WorkspaceDeleteInput
+import com.luk3rr.mind.core.contract.WorkspaceInfo
+import com.luk3rr.mind.core.contract.WorkspaceList
+import com.luk3rr.mind.core.contract.WorkspaceListInput
 import com.luk3rr.mind.core.contract.WorkspaceOnlyInput
+import com.luk3rr.mind.core.contract.WorkspaceRenameInput
 import com.luk3rr.mind.core.store.FOLDER_MARKER_FILE
 import com.luk3rr.mind.core.store.KnownMigrations
+import com.luk3rr.mind.core.workspaces.TextNormalizer
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -120,6 +127,7 @@ class ScenarioReplay(val dir: File, private val workspaceFolder: String) {
             dir.absolutePath,
             KNOWN_MIGRATIONS,
             { tz },
+            normalizer = TextNormalizer(::nfkc),
             ids = IdSource { "00000000-0000-4000-8000-" + (++issued).toString().padStart(UUID_TAIL, '0') },
         ) { nowMs }
 
@@ -140,7 +148,8 @@ class ScenarioReplay(val dir: File, private val workspaceFolder: String) {
         val input = step.getValue("input").jsonObject
         val channel = step.getValue("channel").jsonPrimitive.content
         return studyChannel(channel, input) ?: timeChannel(channel, input) ?: statsChannel(channel, input)
-            ?: practiceChannel(channel, input) ?: examChannel(channel, input) ?: error("not implemented yet: $channel")
+            ?: practiceChannel(channel, input) ?: examChannel(channel, input) ?: manageChannel(channel, input)
+            ?: error("not implemented yet: $channel")
     }
 
     private suspend fun studyChannel(channel: String, input: JsonObject): Answer? = when (channel) {
@@ -213,6 +222,32 @@ class ScenarioReplay(val dir: File, private val workspaceFolder: String) {
         else -> null
     }
 
+    private suspend fun manageChannel(channel: String, input: JsonObject): Answer? = when (channel) {
+        "topics:list" -> call(WorkspaceOnlyInput.serializer(), TopicList.serializer(), input) { core.topics.list(it) }
+
+        "topics:rename" ->
+            call(TopicRenameInput.serializer(), TopicInfo.serializer(), input) { core.topics.rename(it) }
+
+        "topics:merge" -> call(TopicMergeInput.serializer(), TopicInfo.serializer(), input) { core.topics.merge(it) }
+
+        "topics:delete" ->
+            call(TopicDeleteInput.serializer(), EmptyOutput.serializer(), input) { core.topics.delete(it) }
+
+        "workspace:list" ->
+            call(WorkspaceListInput.serializer(), WorkspaceList.serializer(), input) { core.listWorkspaces() }
+
+        "workspace:create" ->
+            call(WorkspaceCreateInput.serializer(), WorkspaceInfo.serializer(), input) { core.workspaces.create(it) }
+
+        "workspace:rename" ->
+            call(WorkspaceRenameInput.serializer(), WorkspaceInfo.serializer(), input) { core.workspaces.rename(it) }
+
+        "workspace:delete" ->
+            call(WorkspaceDeleteInput.serializer(), EmptyOutput.serializer(), input) { core.workspaces.delete(it) }
+
+        else -> null
+    }
+
     private suspend fun examChannel(channel: String, input: JsonObject): Answer? = when (channel) {
         "pretest:start" ->
             call(PretestStartInput.serializer(), PretestRound.serializer(), input) { core.pretest.start(it) }
@@ -225,16 +260,6 @@ class ScenarioReplay(val dir: File, private val workspaceFolder: String) {
 
         "pretest:history" ->
             call(PretestHistoryInput.serializer(), PretestHistory.serializer(), input) { core.pretest.history(it) }
-
-        "topics:list" -> call(WorkspaceOnlyInput.serializer(), TopicList.serializer(), input) { core.topics.list(it) }
-
-        "topics:rename" ->
-            call(TopicRenameInput.serializer(), TopicInfo.serializer(), input) { core.topics.rename(it) }
-
-        "topics:merge" -> call(TopicMergeInput.serializer(), TopicInfo.serializer(), input) { core.topics.merge(it) }
-
-        "topics:delete" ->
-            call(TopicDeleteInput.serializer(), EmptyOutput.serializer(), input) { core.topics.delete(it) }
 
         "errors:list" -> call(ErrorsListInput.serializer(), ErrorsList.serializer(), input) { core.notebook.list(it) }
 
@@ -339,6 +364,10 @@ class ScenarioReplay(val dir: File, private val workspaceFolder: String) {
                     "topics:rename",
                     "topics:merge",
                     "topics:delete",
+                    "workspace:list",
+                    "workspace:create",
+                    "workspace:rename",
+                    "workspace:delete",
                 )
     }
 }

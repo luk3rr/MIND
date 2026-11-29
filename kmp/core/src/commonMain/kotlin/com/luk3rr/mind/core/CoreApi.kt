@@ -10,11 +10,15 @@ import com.luk3rr.mind.core.clock.Clock
 import com.luk3rr.mind.core.clock.TzOffset
 import com.luk3rr.mind.core.clock.UTC
 import com.luk3rr.mind.core.contract.CardView
+import com.luk3rr.mind.core.contract.EmptyOutput
 import com.luk3rr.mind.core.contract.ErrorCode
 import com.luk3rr.mind.core.contract.ItemList
 import com.luk3rr.mind.core.contract.Result
+import com.luk3rr.mind.core.contract.WorkspaceCreateInput
+import com.luk3rr.mind.core.contract.WorkspaceDeleteInput
 import com.luk3rr.mind.core.contract.WorkspaceInfo
 import com.luk3rr.mind.core.contract.WorkspaceList
+import com.luk3rr.mind.core.contract.WorkspaceRenameInput
 import com.luk3rr.mind.core.contract.fail
 import com.luk3rr.mind.core.store.AppStore
 import com.luk3rr.mind.core.store.FOLDER_NOT_CLAIMED
@@ -30,6 +34,8 @@ import com.luk3rr.mind.core.study.Rating
 import com.luk3rr.mind.core.study.ReviewOutcome
 import com.luk3rr.mind.core.study.StudyService
 import com.luk3rr.mind.core.time.TimeEngines
+import com.luk3rr.mind.core.workspaces.TextNormalizer
+import com.luk3rr.mind.core.workspaces.WorkspaceRegistry
 
 /** What the person gets after opening a workspace. */
 data class WorkspaceSession(val workspaceId: Int, val name: String, val readOnly: Boolean)
@@ -59,6 +65,9 @@ interface CoreApi {
 
     /** The topics: `topics:*`. */
     val topics: TopicsApi
+
+    /** Creating, renaming and removing workspaces. */
+    val workspaces: WorkspacesApi
 
     /** Mirrors `workspace:list`. */
     suspend fun listWorkspaces(): Result<WorkspaceList>
@@ -92,6 +101,7 @@ class DefaultCoreApi(
     known: KnownMigrations,
     tzOffset: TzOffset = UTC,
     ids: IdSource = RandomIds,
+    normalizer: TextNormalizer = TextNormalizer.None,
     nowMs: Clock,
 ) : CoreApi,
     AutoCloseable {
@@ -109,6 +119,13 @@ class DefaultCoreApi(
     override val pretest: PretestApi = PretestApiImpl(stores, nowMs, tzOffset, ids)
     override val notebook: NotebookApi = NotebookApiImpl(stores, nowMs)
     override val topics: TopicsApi = TopicsApiImpl(stores)
+
+    private val registry =
+        WorkspaceRegistry(factory, dataDir, stores, timers, nowMs, ids, normalizer) {
+            folder.claimed() && !writer.active()
+        }
+
+    override val workspaces: WorkspacesApi = registry
 
     override suspend fun listWorkspaces(): Result<WorkspaceList> = stores.withApp { store ->
         stores.appMigrationProblem(store.appliedMigrations())
@@ -170,7 +187,10 @@ class DefaultCoreApi(
     suspend fun <T> writing(workspaceId: Int, block: suspend (WritableWorkspaceStore) -> Result<T>): Result<T> =
         stores.writing(workspaceId, block)
 
-    override fun close() = stores.close()
+    override fun close() {
+        registry.close()
+        stores.close()
+    }
 }
 
 /** Adds the warnings that explain why a session is read-only. */

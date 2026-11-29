@@ -69,6 +69,12 @@ private fun errorCardsOf(last: JsonObject): Map<String, JsonElement> {
 private fun topicsOf(last: JsonObject): Map<String, JsonElement> =
     mapOf("topics" to last.getValue("rows").jsonObject.getValue("topics"))
 
+/** The registry a step recorded, as `reopen.ts` expects it. */
+private fun workspacesOf(last: JsonObject): Map<String, JsonElement> {
+    val rows = last.getValue("rows").jsonObject.getValue("workspaces").jsonArray
+    return mapOf("workspaces" to rows)
+}
+
 /** Replays the practice scenarios the TypeScript core recorded over a copy of the practice workspace. */
 class PracticeScenarioTest {
     private val practice = practiceScenario("practice")
@@ -116,5 +122,20 @@ class PracticeScenarioTest {
         val steps = practiceScenario("topics").getValue("run").jsonArray
         val replay = replay("topics", "practice", "study", steps)
         keepForTheElectronCore("topics-run", replay, topicsOf(steps.last { "rows" in it.jsonObject }.jsonObject))
+    }
+
+    @Test
+    fun workspacesAreCreatedRenamedAndDeletedLikeTheTypeScriptCoreDoes() {
+        val steps = practiceScenario("workspaces").getValue("run").jsonArray
+        val replay = replay("workspaces", "practice", "study", steps)
+        keepForTheElectronCore(
+            "workspaces-run",
+            replay,
+            workspacesOf(
+                steps.last {
+                    "rows" in it.jsonObject
+                }.jsonObject,
+            ),
+        )
     }
 }

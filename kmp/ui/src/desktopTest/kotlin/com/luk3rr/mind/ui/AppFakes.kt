@@ -25,6 +25,7 @@ import com.luk3rr.mind.core.TimeApi
 import com.luk3rr.mind.core.TimeReportApi
 import com.luk3rr.mind.core.TopicsApi
 import com.luk3rr.mind.core.WorkspaceSession
+import com.luk3rr.mind.core.WorkspacesApi
 import com.luk3rr.mind.core.contract.ActivityDay
 import com.luk3rr.mind.core.contract.BestDay
 import com.luk3rr.mind.core.contract.Calibration
@@ -89,9 +90,12 @@ import com.luk3rr.mind.core.contract.TopicDeleteInput
 import com.luk3rr.mind.core.contract.TopicMergeInput
 import com.luk3rr.mind.core.contract.TopicRenameInput
 import com.luk3rr.mind.core.contract.TopicStat
+import com.luk3rr.mind.core.contract.WorkspaceCreateInput
+import com.luk3rr.mind.core.contract.WorkspaceDeleteInput
 import com.luk3rr.mind.core.contract.WorkspaceInfo
 import com.luk3rr.mind.core.contract.WorkspaceList
 import com.luk3rr.mind.core.contract.WorkspaceOnlyInput
+import com.luk3rr.mind.core.contract.WorkspaceRenameInput
 import com.luk3rr.mind.core.contract.fail
 import com.luk3rr.mind.core.study.Rating
 import com.luk3rr.mind.core.study.ReviewOutcome
@@ -358,6 +362,17 @@ internal object NoTopics : TopicsApi {
     override suspend fun delete(input: TopicDeleteInput) = unused
 }
 
+/** The registry of workspaces, which is not used by the screens under test. */
+internal object NoWorkspaces : WorkspacesApi {
+    private val unused = fail(ErrorCode.INTERNAL_ERROR, "not used")
+
+    override suspend fun create(input: WorkspaceCreateInput) = unused
+
+    override suspend fun rename(input: WorkspaceRenameInput) = unused
+
+    override suspend fun delete(input: WorkspaceDeleteInput) = unused
+}
+
 /** A core with one workspace; [readOnly] is true until the folder is claimed. */
 class ScriptedCore(
     override val study: ScriptedStudy,
@@ -370,6 +385,7 @@ class ScriptedCore(
     override val pretest: PretestApi = NoPretest
     override val notebook: NotebookApi = NoNotebook
     override val topics: TopicsApi = NoTopics
+    override val workspaces: WorkspacesApi = NoWorkspaces
     var claimed = 0
     private val workspace = WorkspaceInfo(1, "Biologia", "2026-03-10T15:00:00.000Z")
 

@@ -9,6 +9,7 @@ package com.luk3rr.mind.data
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.sqlite.execSQL
 import com.luk3rr.mind.core.store.AppStore
+import com.luk3rr.mind.core.store.AppWritableStore
 import com.luk3rr.mind.core.store.FOLDER_MARKER_FILE
 import com.luk3rr.mind.core.store.StoreFactory
 import com.luk3rr.mind.core.store.WRITER_LOCK_FILE
@@ -27,11 +28,23 @@ internal expect fun systemTzOffset(epochMs: Long): Int
 /** Writes a small text file in one step (a temporary file, then a rename); the platform modules implement it. */
 internal expect fun writeTextAtomically(path: String, text: String)
 
+/** Creates a folder and the ones above it; the platform modules implement it. */
+internal expect fun createDirectories(path: String)
+
+/** Removes a folder with everything in it; `false` when something stayed. */
+internal expect fun deleteRecursively(path: String): Boolean
+
+/** The text in its NFKC form (`String.normalize("NFKC")` of JavaScript); the platform modules implement it. */
+internal expect fun nfkc(text: String): String
+
 /** The SQLite flag `SQLITE_OPEN_READONLY`: the file is never written, not even by accident. */
 private const val SQLITE_OPEN_READONLY = 1
 
 /** The SQLite flag `SQLITE_OPEN_READWRITE`: the file must already exist; it is never created. */
 private const val SQLITE_OPEN_READWRITE = 2
+
+/** The SQLite flag `SQLITE_OPEN_CREATE`: with it a file that does not exist is created. */
+private const val SQLITE_OPEN_CREATE = 4
 
 /** How long a statement waits for another connection's lock, in milliseconds. */
 private const val BUSY_TIMEOUT_MS = 5_000
@@ -62,9 +75,37 @@ private fun writableDriver(path: String): BundledSqlDriver {
     return BundledSqlDriver(connection, beginSql = "BEGIN IMMEDIATE")
 }
 
+/** A new `workspace.db` in WAL mode with every migration of the TypeScript core applied, then closed. */
+private fun createWorkspaceDatabase(path: String, appliedAt: String) {
+    val connection = BundledSQLiteDriver().open(path, SQLITE_OPEN_READWRITE or SQLITE_OPEN_CREATE)
+    try {
+        connection.execSQL("PRAGMA foreign_keys = ON")
+        connection.execSQL("PRAGMA journal_mode = WAL")
+        MigrationRunner(BundledSqlDriver(connection)) { appliedAt }.apply(GeneratedMigrations.workspace)
+    } finally {
+        connection.close()
+    }
+}
+
 /** Opens the databases of a data folder with the bundled SQLite; they are read-only unless asked otherwise. */
 class BundledStoreFactory : StoreFactory {
     override suspend fun openApp(dataDir: String): AppStore = SqlAppStore(readOnlyDriver("$dataDir/app.db"))
+
+    override suspend fun openWritableApp(dataDir: String): AppWritableStore =
+        SqlWritableAppStore(writableDriver("$dataDir/app.db"))
+
+    override suspend fun createWorkspaceFolder(dataDir: String, folder: String, createdAt: String) {
+        createDirectories("$dataDir/workspaces/$folder/files")
+        try {
+            createWorkspaceDatabase("$dataDir/workspaces/$folder/workspace.db", createdAt)
+        } catch (@Suppress("TooGenericExceptionCaught") error: Exception) {
+            deleteRecursively("$dataDir/workspaces/$folder")
+            throw error
+        }
+    }
+
+    override suspend fun deleteWorkspaceFolder(dataDir: String, folder: String): Boolean =
+        deleteRecursively("$dataDir/workspaces/$folder")
 
     override suspend fun openWorkspace(dataDir: String, folder: String): WorkspaceStore =
         SqlWorkspaceStore(readOnlyDriver("$dataDir/workspaces/$folder/workspace.db"))

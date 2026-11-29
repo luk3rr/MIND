@@ -165,7 +165,7 @@ function checkAreas(db: WorkspaceDb, expected: Expected): string[] {
   return problems;
 }
 
-/** The registry of workspaces in `app.db`, when the folder says what it must hold. */
+/** The registry of workspaces in `app.db`, and the database of each, when the folder says what it must hold. */
 function checkRegistry(folder: string, expected: Expected): string[] {
   if (!expected.workspaces) return [];
   const app = openAppDatabase(join(folder, "app.db"));
@@ -183,9 +183,26 @@ function checkRegistry(folder: string, expected: Expected): string[] {
     }
     if (rows.length !== expected.workspaces.length)
       problems.push(`the registry has ${rows.length} workspace(s)`);
+    for (const row of rows) problems.push(...checkWorkspaceFile(folder, row));
     return problems;
   } finally {
     app.close();
+  }
+}
+
+/** Every workspace of the registry has a folder whose database opens and is intact. */
+function checkWorkspaceFile(folder: string, row: { id: number; folder: string }): string[] {
+  const root = join(folder, "workspaces", row.folder);
+  if (!existsSync(join(root, "workspace.db"))) return [`workspace ${row.id} has no database`];
+  const opened = openWorkspaceDatabase(join(root, "workspace.db"));
+  try {
+    const problems: string[] = [];
+    const check = opened.sqlite.pragma("integrity_check") as { integrity_check: string }[];
+    if (check[0]?.integrity_check !== "ok")
+      problems.push(`workspace ${row.id} failed the integrity check`);
+    return problems;
+  } finally {
+    opened.close();
   }
 }
 

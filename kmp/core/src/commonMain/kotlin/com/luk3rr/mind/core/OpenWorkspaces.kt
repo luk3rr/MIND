@@ -23,7 +23,7 @@ private const val OLDER_DATABASE =
     "Este banco de dados é de uma versão mais antiga do MIND; abra-o no MIND atual para atualizá-lo."
 
 /** A workspace that is open; [writable] says whether its connection may write. */
-internal class Opened(val name: String, val store: WorkspaceStore, val writable: Boolean) {
+internal class Opened(var name: String, val store: WorkspaceStore, val writable: Boolean) {
     fun session(workspaceId: Int) = WorkspaceSession(workspaceId, name, readOnly = !writable)
 }
 
@@ -94,6 +94,16 @@ internal class OpenWorkspaces(
         } catch (@Suppress("TooGenericExceptionCaught") error: Exception) {
             fail(ErrorCode.OPEN_FAILED, "Não foi possível gravar: ${error.message}")
         }
+    }
+
+    /** The workspace was renamed: the session that is open shows the new name. */
+    fun rename(workspaceId: Int, name: String) {
+        open[workspaceId]?.name = name
+    }
+
+    /** The workspace was deleted: its connection is closed and forgotten. */
+    fun drop(workspaceId: Int) {
+        open.remove(workspaceId)?.store?.close()
     }
 
     fun close() {

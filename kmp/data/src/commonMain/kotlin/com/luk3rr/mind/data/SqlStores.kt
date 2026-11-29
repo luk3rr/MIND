@@ -8,6 +8,8 @@ package com.luk3rr.mind.data
 
 import app.cash.sqldelight.db.SqlDriver
 import com.luk3rr.mind.core.store.AppStore
+import com.luk3rr.mind.core.store.AppWritableStore
+import com.luk3rr.mind.core.store.AppWriter
 import com.luk3rr.mind.core.store.AttemptHistory
 import com.luk3rr.mind.core.store.AttemptRow
 import com.luk3rr.mind.core.store.AttemptWriter
@@ -65,17 +67,46 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 /** `app.db` over a SQLDelight driver. */
-class SqlAppStore(private val driver: SqlDriver) : AppStore {
-    private val database = AppDatabase(driver)
+open class SqlAppStore(private val driver: SqlDriver) : AppStore {
+    internal val database = AppDatabase(driver)
 
     override suspend fun workspaces(): List<WorkspaceRow> =
         database.workspaceQueries.selectAll { id, name, _, folder, createdAt ->
             WorkspaceRow(id.toInt(), name, folder, createdAt)
         }.executeAsList()
 
+    override suspend fun nameKeyTaken(key: String, exceptId: Int?): Boolean =
+        database.workspaceQueries.nameKeyTaken(key, exceptId?.toLong()).executeAsOne() > 0L
+
     override suspend fun appliedMigrations(): List<String> = driver.appliedMigrationIds()
 
     override fun close() = driver.close()
+}
+
+/** `app.db` over a connection that may write. */
+class SqlWritableAppStore(private val driver: SqlDriver) :
+    SqlAppStore(driver),
+    AppWritableStore {
+    private val lock = Mutex()
+
+    override suspend fun <T> write(block: AppWriter.() -> T): T = lock.withLock {
+        database.transactionWithResult { SqlAppWriter(database).block() }
+    }
+}
+
+private class SqlAppWriter(private val database: AppDatabase) : AppWriter {
+    override fun insertWorkspace(name: String, nameKey: String, folder: String, createdAt: String): Int {
+        database.workspaceQueries.insert(name, nameKey, folder, createdAt)
+        return database.workspaceQueries.lastId().executeAsOne().toInt()
+    }
+
+    override fun renameWorkspace(id: Int, name: String, nameKey: String) {
+        database.workspaceQueries.rename(name, nameKey, id.toLong())
+    }
+
+    override fun deleteWorkspace(id: Int) {
+        database.workspaceQueries.delete(id.toLong())
+    }
 }
 
 /** One row of the item catalog query, as the core wants it. */

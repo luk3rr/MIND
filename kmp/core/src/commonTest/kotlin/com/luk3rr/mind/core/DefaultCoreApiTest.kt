@@ -11,6 +11,7 @@ import com.luk3rr.mind.core.contract.ItemList
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.WorkspaceList
 import com.luk3rr.mind.core.store.AppStore
+import com.luk3rr.mind.core.store.AppWritableStore
 import com.luk3rr.mind.core.store.CardScheduleRow
 import com.luk3rr.mind.core.store.EmptyNotebookReads
 import com.luk3rr.mind.core.store.EmptyPracticeReads
@@ -69,6 +70,8 @@ private class FakeApp(
     var closed = false
 
     override suspend fun workspaces() = rows
+
+    override suspend fun nameKeyTaken(key: String, exceptId: Int?) = false
 
     override suspend fun appliedMigrations() = applied
 
@@ -196,6 +199,12 @@ private class FakeFactory(
     override suspend fun writerLockText(dataDir: String): String? = lock
 
     override fun processAlive(pid: Int): Boolean = alive
+
+    override suspend fun openWritableApp(dataDir: String): AppWritableStore = error("not used")
+
+    override suspend fun createWorkspaceFolder(dataDir: String, folder: String, createdAt: String) = Unit
+
+    override suspend fun deleteWorkspaceFolder(dataDir: String, folder: String) = true
 }
 
 private fun api(factory: StoreFactory) = DefaultCoreApi(factory, "/data", KNOWN) { NOW }

@@ -11,4 +11,19 @@ CREATE TABLE workspace (
 );
 
 selectAll:
-SELECT id, name, name_key, folder, created_at FROM workspace ORDER BY id;
+SELECT id, name, name_key, folder, created_at FROM workspace ORDER BY name_key ASC;
+
+nameKeyTaken:
+SELECT COUNT(*) FROM workspace WHERE name_key = :nameKey AND (:exceptId IS NULL OR id != :exceptId);
+
+insert:
+INSERT INTO workspace (name, name_key, folder, created_at) VALUES (?, ?, ?, ?);
+
+lastId:
+SELECT last_insert_rowid();
+
+rename:
+UPDATE workspace SET name = ?, name_key = ? WHERE id = ?;
+
+delete:
+DELETE FROM workspace WHERE id = ?;

@@ -86,6 +86,11 @@ internal class TimeEngines(private val stores: OpenWorkspaces, val clock: Clock,
         )
     }
 
+    /** The timer of a workspace that no longer exists is forgotten, without saving anything. */
+    fun forget(workspaceId: Int) {
+        engines.remove(workspaceId)
+    }
+
     /** The timer of a workspace is closed and forgotten (the app is going away, or the workspace was closed). */
     suspend fun shutdown(workspaceId: Int): Result<Unit> = stores.writing(workspaceId) { store ->
         engines.remove(workspaceId)?.let { engine -> store.write { engine.shutdown(this) } }
