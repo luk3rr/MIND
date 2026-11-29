@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.CoreApi
+import com.luk3rr.mind.core.PracticeApi
 import com.luk3rr.mind.core.StatsApi
 import com.luk3rr.mind.core.StudyApi
 import com.luk3rr.mind.core.TimeApi
@@ -36,8 +37,14 @@ import com.luk3rr.mind.core.contract.ItemList
 import com.luk3rr.mind.core.contract.MaterialFocus
 import com.luk3rr.mind.core.contract.MaterialStat
 import com.luk3rr.mind.core.contract.MaterialStats
+import com.luk3rr.mind.core.contract.OpenFeedbackInput
 import com.luk3rr.mind.core.contract.Piece
+import com.luk3rr.mind.core.contract.PracticeAnswerInput
+import com.luk3rr.mind.core.contract.PracticeCountsInput
+import com.luk3rr.mind.core.contract.PracticeNextInput
+import com.luk3rr.mind.core.contract.PracticeSaveSettingsInput
 import com.luk3rr.mind.core.contract.Previews
+import com.luk3rr.mind.core.contract.ReleaseBlockInput
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.Retention
 import com.luk3rr.mind.core.contract.SecondsBySource
@@ -279,6 +286,31 @@ class ScriptedStats(private val empty: Boolean = false) : StatsApi {
     )
 }
 
+/** A practice that is not used by the screens under test. */
+internal object NoPractice : PracticeApi {
+    private val unused = fail(ErrorCode.INTERNAL_ERROR, "not used")
+
+    override suspend fun next(input: PracticeNextInput) = unused
+
+    override suspend fun answer(input: PracticeAnswerInput) = unused
+
+    override suspend fun counts(input: PracticeCountsInput) = unused
+
+    override suspend fun facets(input: WorkspaceOnlyInput) = unused
+
+    override suspend fun settings(input: WorkspaceOnlyInput) = unused
+
+    override suspend fun saveSettings(input: PracticeSaveSettingsInput) = unused
+
+    override suspend fun pendingCount(input: WorkspaceOnlyInput) = unused
+
+    override suspend fun openFeedback(input: OpenFeedbackInput) = unused
+
+    override suspend fun releaseBlock(input: ReleaseBlockInput) = unused
+
+    override suspend fun releaseAbandoned(input: WorkspaceOnlyInput) = unused
+}
+
 /** A core with one workspace; [readOnly] is true until the folder is claimed. */
 class ScriptedCore(
     override val study: ScriptedStudy,
@@ -287,6 +319,7 @@ class ScriptedCore(
     override val timeReport: ScriptedTimeReport = ScriptedTimeReport(),
     override val stats: StatsApi = ScriptedStats(),
 ) : CoreApi {
+    override val practice: PracticeApi = NoPractice
     var claimed = 0
     private val workspace = WorkspaceInfo(1, "Biologia", "2026-03-10T15:00:00.000Z")
 

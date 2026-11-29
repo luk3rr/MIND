@@ -29,10 +29,15 @@ fun jsonDifference(expected: JsonElement, actual: JsonElement, path: String = ""
     else -> "$path: $expected != $actual"
 }
 
+/** A field that is `null` counts as absent: the TypeScript contract leaves some optional fields out, others null. */
+private fun JsonObject.withoutNulls() = filterValues { it != JsonNull }
+
 private fun objectDifference(expected: JsonObject, actual: JsonObject, path: String): String? {
-    if (expected.keys != actual.keys) return "$path: keys ${expected.keys} != ${actual.keys}"
-    return expected.keys.firstNotNullOfOrNull {
-        jsonDifference(expected.getValue(it), actual.getValue(it), "$path/$it")
+    val wanted = expected.withoutNulls()
+    val got = actual.withoutNulls()
+    if (wanted.keys != got.keys) return "$path: keys ${wanted.keys} != ${got.keys}"
+    return wanted.keys.firstNotNullOfOrNull {
+        jsonDifference(wanted.getValue(it), got.getValue(it), "$path/$it")
     }
 }
 

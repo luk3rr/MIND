@@ -22,3 +22,42 @@ CREATE INDEX ix_attempt_pending ON attempt (seen_at, release_at);
 
 pendingFeedback:
 SELECT COUNT(*) FROM attempt WHERE seen_at IS NULL AND release_at IS NOT NULL AND release_at <= ?;
+
+insert:
+INSERT INTO attempt (item_id, answer, correct, seconds, answered_at, day, confidence, release_at, seen_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+lastId:
+SELECT last_insert_rowid();
+
+changes:
+SELECT changes();
+
+history:
+SELECT a.item_id, a.id, a.correct, c.n
+FROM attempt a
+JOIN (SELECT item_id, MAX(id) AS mid, COUNT(*) AS n FROM attempt GROUP BY item_id) c ON a.id = c.mid;
+
+attemptsOnDay:
+SELECT COUNT(*), COALESCE(SUM(correct), 0) FROM attempt WHERE day = ?;
+
+byIds:
+SELECT id, item_id, answer, correct, confidence, answered_at FROM attempt WHERE id IN :ids;
+
+pendingIds:
+SELECT id FROM attempt
+WHERE seen_at IS NULL AND release_at IS NOT NULL AND release_at <= :now
+ORDER BY answered_at ASC, id ASC
+LIMIT :limit;
+
+releaseByIds:
+UPDATE attempt SET release_at = :at WHERE id IN :ids AND release_at IS NULL;
+
+seenByIds:
+UPDATE attempt SET seen_at = :at WHERE id IN :ids AND seen_at IS NULL;
+
+seenNowByIds:
+UPDATE attempt SET seen_at = :at WHERE id IN :ids;
+
+releaseAbandoned:
+UPDATE attempt SET release_at = ? WHERE release_at IS NULL;

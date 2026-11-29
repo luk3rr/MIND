@@ -14,10 +14,26 @@ import com.luk3rr.mind.core.contract.Calibration
 import com.luk3rr.mind.core.contract.Contract
 import com.luk3rr.mind.core.contract.EmptyOutput
 import com.luk3rr.mind.core.contract.MaterialStats
+import com.luk3rr.mind.core.contract.OpenFeedbackInput
+import com.luk3rr.mind.core.contract.OpenFeedbackOutput
+import com.luk3rr.mind.core.contract.PendingCount
+import com.luk3rr.mind.core.contract.PracticeAnswerInput
+import com.luk3rr.mind.core.contract.PracticeAnswerOutput
+import com.luk3rr.mind.core.contract.PracticeCounts
+import com.luk3rr.mind.core.contract.PracticeCountsInput
+import com.luk3rr.mind.core.contract.PracticeNextInput
+import com.luk3rr.mind.core.contract.PracticeNextOutput
+import com.luk3rr.mind.core.contract.PracticeSaveSettingsInput
+import com.luk3rr.mind.core.contract.PracticeSettingsInfo
+import com.luk3rr.mind.core.contract.PracticeSettingsPair
+import com.luk3rr.mind.core.contract.ReleaseBlockInput
+import com.luk3rr.mind.core.contract.ReleaseBlockOutput
+import com.luk3rr.mind.core.contract.ReleasedCount
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.SessionList
 import com.luk3rr.mind.core.contract.StatsCalibrationInput
 import com.luk3rr.mind.core.contract.StatsOverview
+import com.luk3rr.mind.core.contract.StudyFacets
 import com.luk3rr.mind.core.contract.StudyNextInput
 import com.luk3rr.mind.core.contract.StudyNextOutput
 import com.luk3rr.mind.core.contract.StudyRateInput
@@ -97,7 +113,7 @@ class ScenarioReplay(val dir: File, private val workspaceFolder: String) {
         val input = step.getValue("input").jsonObject
         val channel = step.getValue("channel").jsonPrimitive.content
         return studyChannel(channel, input) ?: timeChannel(channel, input) ?: statsChannel(channel, input)
-            ?: error("not implemented yet: $channel")
+            ?: practiceChannel(channel, input) ?: error("not implemented yet: $channel")
     }
 
     private suspend fun studyChannel(channel: String, input: JsonObject): Answer? = when (channel) {
@@ -119,6 +135,52 @@ class ScenarioReplay(val dir: File, private val workspaceFolder: String) {
         "study:saveSettings" ->
             call(StudySaveSettingsInput.serializer(), StudySettingsInfo.serializer(), input) {
                 core.study.saveSettings(it)
+            }
+
+        else -> null
+    }
+
+    private suspend fun practiceChannel(channel: String, input: JsonObject): Answer? = when (channel) {
+        "practice:next" ->
+            call(PracticeNextInput.serializer(), PracticeNextOutput.serializer(), input) { core.practice.next(it) }
+
+        "practice:answer" ->
+            call(PracticeAnswerInput.serializer(), PracticeAnswerOutput.serializer(), input) {
+                core.practice.answer(it)
+            }
+
+        "practice:counts" ->
+            call(PracticeCountsInput.serializer(), PracticeCounts.serializer(), input) { core.practice.counts(it) }
+
+        "practice:facets" ->
+            call(WorkspaceOnlyInput.serializer(), StudyFacets.serializer(), input) { core.practice.facets(it) }
+
+        "practice:settings" ->
+            call(WorkspaceOnlyInput.serializer(), PracticeSettingsPair.serializer(), input) {
+                core.practice.settings(it)
+            }
+
+        "practice:saveSettings" ->
+            call(PracticeSaveSettingsInput.serializer(), PracticeSettingsInfo.serializer(), input) {
+                core.practice.saveSettings(it)
+            }
+
+        "practice:pendingCount" ->
+            call(WorkspaceOnlyInput.serializer(), PendingCount.serializer(), input) { core.practice.pendingCount(it) }
+
+        "practice:openFeedback" ->
+            call(OpenFeedbackInput.serializer(), OpenFeedbackOutput.serializer(), input) {
+                core.practice.openFeedback(it)
+            }
+
+        "practice:releaseBlock" ->
+            call(ReleaseBlockInput.serializer(), ReleaseBlockOutput.serializer(), input) {
+                core.practice.releaseBlock(it)
+            }
+
+        "practice:releaseAbandoned" ->
+            call(WorkspaceOnlyInput.serializer(), ReleasedCount.serializer(), input) {
+                core.practice.releaseAbandoned(it)
             }
 
         else -> null
@@ -202,6 +264,11 @@ class ScenarioReplay(val dir: File, private val workspaceFolder: String) {
                     "time:state", "time:start", "time:pause", "time:resume", "time:stop", "time:activity", "time:blur",
                     "time:getSettings", "time:saveSettings", "time:stats", "time:sessions", "time:deleteSession",
                     "stats:overview", "stats:calibration", "stats:materials",
+                ) +
+                setOf(
+                    "practice:next", "practice:answer", "practice:counts", "practice:facets", "practice:settings",
+                    "practice:saveSettings", "practice:pendingCount", "practice:openFeedback",
+                    "practice:releaseBlock", "practice:releaseAbandoned",
                 )
     }
 }

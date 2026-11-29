@@ -81,3 +81,25 @@ LEFT JOIN topic ON topic.id = item.topic_id
 LEFT JOIN chunk ON chunk.id = item.chunk_id
 LEFT JOIN material AS chunk_material ON chunk_material.id = chunk.material_id
 WHERE item.id = ?;
+
+itemDetail:
+SELECT
+  i.id,
+  i.run_id,
+  i.kind,
+  i.subtype,
+  i.payload_json,
+  i.status,
+  t.name AS topic_name,
+  i.source_title,
+  i.source_page,
+  i.quote,
+  i.chunk_id,
+  CASE
+    WHEN i.chunk_id IS NOT NULL AND i.source_page IS NOT NULL AND m.kind = 'pdf' THEN m.id
+  END AS pdf_material_id
+FROM item i
+LEFT JOIN topic t ON t.id = i.topic_id
+LEFT JOIN chunk c ON c.id = i.chunk_id
+LEFT JOIN material m ON m.id = c.material_id
+WHERE i.id = ?;

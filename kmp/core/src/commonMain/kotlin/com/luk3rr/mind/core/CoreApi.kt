@@ -48,6 +48,9 @@ interface CoreApi {
     /** The statistics: `stats:overview`, `stats:calibration` and `stats:materials`. */
     val stats: StatsApi
 
+    /** The practice of questions: `practice:*`. */
+    val practice: PracticeApi
+
     /** Mirrors `workspace:list`. */
     suspend fun listWorkspaces(): Result<WorkspaceList>
 
@@ -92,6 +95,7 @@ class DefaultCoreApi(
     override val time: TimeApi = TimeApiImpl(timers)
     override val timeReport: TimeReportApi = TimeReportApiImpl(stores, timers)
     override val stats: StatsApi = StatsApiImpl(stores, nowMs, tzOffset)
+    override val practice: PracticeApi = PracticeApiImpl(stores, nowMs, tzOffset)
 
     override suspend fun listWorkspaces(): Result<WorkspaceList> = stores.withApp { store ->
         stores.appMigrationProblem(store.appliedMigrations())

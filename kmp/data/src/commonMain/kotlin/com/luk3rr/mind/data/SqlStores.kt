@@ -8,21 +8,28 @@ package com.luk3rr.mind.data
 
 import app.cash.sqldelight.db.SqlDriver
 import com.luk3rr.mind.core.store.AppStore
+import com.luk3rr.mind.core.store.AttemptHistory
+import com.luk3rr.mind.core.store.AttemptRow
+import com.luk3rr.mind.core.store.AttemptWriter
 import com.luk3rr.mind.core.store.CardFilter
 import com.luk3rr.mind.core.store.CardScheduleRow
 import com.luk3rr.mind.core.store.ConfidenceTally
 import com.luk3rr.mind.core.store.ConfidentWrong
+import com.luk3rr.mind.core.store.DayAttempts
 import com.luk3rr.mind.core.store.DayReviews
 import com.luk3rr.mind.core.store.DayTotal
 import com.luk3rr.mind.core.store.FacetCounts
+import com.luk3rr.mind.core.store.ItemDetail
 import com.luk3rr.mind.core.store.ItemRow
 import com.luk3rr.mind.core.store.LibraryCounts
 import com.luk3rr.mind.core.store.MaterialFigures
 import com.luk3rr.mind.core.store.MaterialItem
 import com.luk3rr.mind.core.store.MaterialTotal
 import com.luk3rr.mind.core.store.NamedCount
+import com.luk3rr.mind.core.store.NewAttempt
 import com.luk3rr.mind.core.store.NewSession
 import com.luk3rr.mind.core.store.PerDay
+import com.luk3rr.mind.core.store.PracticeReads
 import com.luk3rr.mind.core.store.QueueCounts
 import com.luk3rr.mind.core.store.QueueRow
 import com.luk3rr.mind.core.store.ReviewLogRow
@@ -165,22 +172,7 @@ internal class SqlStudyReads(private val database: WorkspaceDatabase, private va
         )
     }
 
-    override suspend fun facets(): FacetCounts = lock.withLock {
-        val queries = database.queueQueries
-        FacetCounts(
-            topics = queries.facetTopics { id, name, total ->
-                NamedCount(id.toInt(), name, total.toInt())
-            }.executeAsList(),
-            materials = queries.facetMaterials { id, title, total ->
-                NamedCount(id.toInt(), title, total.toInt())
-            }.executeAsList(),
-            subtypes = queries.facetSubtypes { subtype, total ->
-                NamedCount(null, subtype, total.toInt())
-            }.executeAsList(),
-            cards = queries.countApproved("card").executeAsOne().toInt(),
-            questions = queries.countApproved("question").executeAsOne().toInt(),
-        )
-    }
+    override suspend fun facets(): FacetCounts = lock.withLock { database.facetsOf("card") }
 
     override suspend fun libraryCounts(now: String): LibraryCounts = lock.withLock {
         LibraryCounts(
@@ -190,6 +182,96 @@ internal class SqlStudyReads(private val database: WorkspaceDatabase, private va
             pendingFeedback = database.attemptQueries.pendingFeedback(now).executeAsOne().toInt(),
         )
     }
+}
+
+/** The options of the filters for the approved items of one kind (`card` or `question`). */
+internal fun WorkspaceDatabase.facetsOf(kind: String): FacetCounts {
+    val queries = queueQueries
+    return FacetCounts(
+        topics = queries.facetTopics(kind) { id, name, total ->
+            NamedCount(id.toInt(), name, total.toInt())
+        }.executeAsList(),
+        materials = queries.facetMaterials(kind) { id, title, total ->
+            NamedCount(id.toInt(), title, total.toInt())
+        }.executeAsList(),
+        subtypes = queries.facetSubtypes(kind) { subtype, total ->
+            NamedCount(null, subtype, total.toInt())
+        }.executeAsList(),
+        cards = queries.countApproved("card").executeAsOne().toInt(),
+        questions = queries.countApproved("question").executeAsOne().toInt(),
+    )
+}
+
+/** The reads of the practice over a workspace database. */
+internal class SqlPracticeReads(private val database: WorkspaceDatabase, private val lock: Mutex) : PracticeReads {
+    override suspend fun practiceQuestions(filter: CardFilter): List<QueueRow> = lock.withLock {
+        database.queueQueries.practiceQuestions(
+            filter.topicId?.toLong(),
+            filter.subtype,
+            filter.materialId?.toLong(),
+        ) { id, topicId, materialId ->
+            QueueRow(id.toInt(), topicId?.toInt(), materialId?.toInt())
+        }.executeAsList()
+    }
+
+    override suspend fun attemptHistory(): Map<Int, AttemptHistory> = lock.withLock {
+        database.attemptQueries.history { itemId, lastId, correct, attempts ->
+            itemId.toInt() to AttemptHistory(lastId, correct != 0L, attempts.toInt())
+        }.executeAsList().toMap()
+    }
+
+    override suspend fun attemptsOn(day: String): DayAttempts = lock.withLock {
+        database.attemptQueries.attemptsOnDay(day) { answered, correct ->
+            DayAttempts(answered.toInt(), correct?.toInt() ?: 0)
+        }.executeAsOne()
+    }
+
+    override suspend fun questionFacets(): FacetCounts = lock.withLock { database.facetsOf("question") }
+
+    override suspend fun itemDetail(id: Int): ItemDetail? = lock.withLock {
+        database.itemQueries.itemDetail(id.toLong()) {
+                itemId,
+                runId,
+                kind,
+                subtype,
+                payload,
+                status,
+                topic,
+                sourceTitle,
+                sourcePage,
+                quote,
+                chunkId,
+                pdfMaterial,
+            ->
+            ItemDetail(
+                itemId.toInt(),
+                runId.toInt(),
+                kind,
+                subtype,
+                payload,
+                status,
+                topic,
+                sourceTitle,
+                sourcePage?.toInt(),
+                quote,
+                chunkId?.toInt(),
+                pdfMaterial?.toInt(),
+            )
+        }.executeAsOneOrNull()
+    }
+
+    override suspend fun attempts(ids: List<Int>): List<AttemptRow> = lock.withLock {
+        database.attemptQueries.byIds(ids.map { it.toLong() }) { id, itemId, answer, correct, confidence, answeredAt ->
+            AttemptRow(id.toInt(), itemId.toInt(), answer, correct != 0L, confidence?.toInt(), answeredAt)
+        }.executeAsList()
+    }
+
+    override suspend fun pendingAttemptIds(now: String, limit: Int): List<Int> = lock.withLock {
+        database.attemptQueries.pendingIds(now, limit.toLong()).executeAsList().map { it.toInt() }
+    }
+
+    override suspend fun pendingFeedbackCount(now: String): Int =
+        lock.withLock { database.attemptQueries.pendingFeedback(now).executeAsOne().toInt() }
 }
 
 /** The reads of the study timer and its reports over a workspace database. */
@@ -342,7 +424,8 @@ class SqlWorkspaceStore(private val driver: SqlDriver, private val lock: Mutex =
     WorkspaceStore,
     StudyReads by SqlStudyReads(WorkspaceDatabase(driver), lock),
     TimeReads by SqlTimeReads(WorkspaceDatabase(driver), lock),
-    StatsReads by SqlStatsReads(WorkspaceDatabase(driver), lock) {
+    StatsReads by SqlStatsReads(WorkspaceDatabase(driver), lock),
+    PracticeReads by SqlPracticeReads(WorkspaceDatabase(driver), lock) {
     internal val database = WorkspaceDatabase(driver)
 
     override suspend fun appliedMigrations(): List<String> = lock.withLock { driver.appliedMigrationIds() }
@@ -383,7 +466,9 @@ class SqlWritableWorkspaceStore private constructor(
     override fun close() = driver.close()
 }
 
-private class SqlWorkspaceWriter(private val database: WorkspaceDatabase) : WorkspaceWriter {
+private class SqlWorkspaceWriter(private val database: WorkspaceDatabase) :
+    WorkspaceWriter,
+    AttemptWriter by SqlAttemptWriter(database) {
     override fun saveCardState(row: CardScheduleRow, updatedAt: String) {
         database.cardStateQueries.upsert(
             row.itemId.toLong(),
@@ -461,5 +546,40 @@ private class SqlWorkspaceWriter(private val database: WorkspaceDatabase) : Work
             entry.durationMs,
             entry.day,
         )
+    }
+}
+
+/** The writes of the practice over a workspace database. */
+private class SqlAttemptWriter(private val database: WorkspaceDatabase) : AttemptWriter {
+    override fun insertAttempt(row: NewAttempt): Long {
+        database.attemptQueries.insert(
+            row.itemId.toLong(),
+            row.answer,
+            if (row.correct) 1L else 0L,
+            row.seconds,
+            row.answeredAt,
+            row.day,
+            row.confidence?.toLong(),
+            row.releaseAt,
+            row.seenAt,
+        )
+        return database.attemptQueries.lastId().executeAsOne()
+    }
+
+    override fun releaseAttempts(ids: List<Int>, at: String) {
+        database.attemptQueries.releaseByIds(at, ids.map { it.toLong() })
+    }
+
+    override fun markSeen(ids: List<Int>, at: String) {
+        database.attemptQueries.seenByIds(at, ids.map { it.toLong() })
+    }
+
+    override fun markSeenNow(ids: List<Int>, at: String) {
+        database.attemptQueries.seenNowByIds(at, ids.map { it.toLong() })
+    }
+
+    override fun releaseAbandoned(at: String): Int {
+        database.attemptQueries.releaseAbandoned(at)
+        return database.attemptQueries.changes().executeAsOne().toInt()
     }
 }

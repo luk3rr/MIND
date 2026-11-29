@@ -11,10 +11,12 @@ import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.fsrs.FsrsParameters
 import com.luk3rr.mind.core.fsrs.FsrsScheduler
 import com.luk3rr.mind.core.store.CardScheduleRow
+import com.luk3rr.mind.core.store.EmptyPracticeReads
 import com.luk3rr.mind.core.store.EmptyStatsReads
 import com.luk3rr.mind.core.store.EmptyStudyReads
 import com.luk3rr.mind.core.store.EmptyTimeReads
 import com.luk3rr.mind.core.store.ItemRow
+import com.luk3rr.mind.core.store.PracticeReads
 import com.luk3rr.mind.core.store.StatsReads
 import com.luk3rr.mind.core.store.StudyReads
 import com.luk3rr.mind.core.store.TimeReads
@@ -56,6 +58,7 @@ private class FakeStore(
     private val settings: Map<String, String> = emptyMap(),
 ) : WorkspaceStore,
     StudyReads by EmptyStudyReads,
+    PracticeReads by EmptyPracticeReads,
     TimeReads by EmptyTimeReads,
     StatsReads by EmptyStatsReads {
     override suspend fun appliedMigrations() = emptyList<String>()

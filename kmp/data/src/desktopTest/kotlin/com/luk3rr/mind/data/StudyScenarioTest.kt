@@ -41,7 +41,9 @@ internal fun replay(label: String, set: String, folder: String, steps: JsonArray
             assertEquals(error.getValue("code").jsonPrimitive.content, answer.code, "$where: code")
             assertEquals(error.getValue("message").jsonPrimitive.content, answer.message, "$where: message")
         }
-        step["rows"]?.let { recorded: JsonElement -> assertEquals(recorded, replay.rows(recorded), "$where: rows") }
+        step["rows"]?.let { recorded: JsonElement ->
+            assertEquals(null, jsonDifference(recorded, replay.rows(recorded)), "$where: rows")
+        }
         checked += 1
     }
     assertTrue(checked > 0, "$label: no step was replayed")

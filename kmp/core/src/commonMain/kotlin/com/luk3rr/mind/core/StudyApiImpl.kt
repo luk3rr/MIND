@@ -25,14 +25,12 @@ import com.luk3rr.mind.core.contract.TodaySummary
 import com.luk3rr.mind.core.contract.WorkspaceOnlyInput
 import com.luk3rr.mind.core.fsrs.Iso
 import com.luk3rr.mind.core.store.CardFilter
-import com.luk3rr.mind.core.store.FacetCounts
 import com.luk3rr.mind.core.study.QueueBuilder
 import com.luk3rr.mind.core.study.QueueRequest
 import com.luk3rr.mind.core.study.QueuedCard
 import com.luk3rr.mind.core.study.ReviewService
 import com.luk3rr.mind.core.study.StudyService
 import com.luk3rr.mind.core.study.StudySettingsRules
-import kotlinx.serialization.json.JsonPrimitive
 
 /** The study channels over the open workspaces. */
 internal class StudyApiImpl(private val stores: OpenWorkspaces, private val clock: Clock, tz: TzOffset) : StudyApi {
@@ -92,11 +90,3 @@ internal class StudyApiImpl(private val stores: OpenWorkspaces, private val cloc
 }
 
 private fun StudyFilter?.toCardFilter() = CardFilter(this?.topicId, this?.materialId, this?.subtype)
-
-private fun FacetCounts.toDto() = StudyFacets(
-    topics = topics.map { Facet(JsonPrimitive(it.id), it.label, it.count) },
-    materials = materials.map { Facet(JsonPrimitive(it.id), it.label, it.count) },
-    subtypes = subtypes.map { Facet(JsonPrimitive(it.label), it.label, it.count) },
-    cards = cards,
-    questions = questions,
-)

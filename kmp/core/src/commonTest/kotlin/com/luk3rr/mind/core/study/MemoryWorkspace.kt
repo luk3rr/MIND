@@ -6,13 +6,22 @@
 
 package com.luk3rr.mind.core.study
 
+import com.luk3rr.mind.core.store.AttemptHistory
+import com.luk3rr.mind.core.store.AttemptRow
+import com.luk3rr.mind.core.store.CardFilter
 import com.luk3rr.mind.core.store.CardScheduleRow
+import com.luk3rr.mind.core.store.DayAttempts
 import com.luk3rr.mind.core.store.DayTotal
 import com.luk3rr.mind.core.store.EmptyStatsReads
 import com.luk3rr.mind.core.store.EmptyStudyReads
+import com.luk3rr.mind.core.store.FacetCounts
+import com.luk3rr.mind.core.store.ItemDetail
 import com.luk3rr.mind.core.store.ItemRow
 import com.luk3rr.mind.core.store.MaterialTotal
+import com.luk3rr.mind.core.store.NewAttempt
 import com.luk3rr.mind.core.store.NewSession
+import com.luk3rr.mind.core.store.PracticeReads
+import com.luk3rr.mind.core.store.QueueRow
 import com.luk3rr.mind.core.store.ReviewLogRow
 import com.luk3rr.mind.core.store.SessionRow
 import com.luk3rr.mind.core.store.StatsReads
@@ -32,6 +41,7 @@ internal class MemoryWorkspace(
 ) : WritableWorkspaceStore,
     StudyReads by reads,
     StatsReads by stats,
+    PracticeReads,
     TimeReads {
     /** An interval of studied time kept in memory. */
     data class Interval(
@@ -46,6 +56,16 @@ internal class MemoryWorkspace(
     var materials: Map<Int, String> = emptyMap()
     var itemTopics: Map<Int, Int> = emptyMap()
     private var nextSession = 1L
+
+    /** A question of the practice, with the groups the queue rotates over. */
+    data class PracticeItem(val detail: ItemDetail, val topicId: Int? = null, val materialId: Int? = null)
+
+    /** An answer kept in memory, with the id it was given. */
+    data class StoredAttempt(val id: Int, val row: NewAttempt)
+
+    var practiceItems: List<PracticeItem> = emptyList()
+    var attempts: List<StoredAttempt> = emptyList()
+    private var nextAttempt = 1
 
     private val rows = items.toMutableList()
     var states: Map<Int, CardScheduleRow> = states.associateBy { it.itemId }
@@ -113,6 +133,8 @@ internal class MemoryWorkspace(
         val savedSettings = settings
         val savedUpdated = updatedAt
         val savedId = nextId
+        val savedAttempts = attempts
+        val savedNextAttempt = nextAttempt
         return try {
             Writer().block()
         } catch (@Suppress("TooGenericExceptionCaught") error: Exception) {
@@ -123,6 +145,8 @@ internal class MemoryWorkspace(
             settings = savedSettings
             updatedAt = savedUpdated
             nextId = savedId
+            attempts = savedAttempts
+            nextAttempt = savedNextAttempt
             throw error
         }
     }
@@ -170,7 +194,73 @@ internal class MemoryWorkspace(
         override fun deleteSession(id: Long) {
             intervals = intervals.filterNot { it.id == id }
         }
+
+        override fun insertAttempt(row: NewAttempt): Long {
+            val id = nextAttempt++
+            attempts = attempts + StoredAttempt(id, row)
+            return id.toLong()
+        }
+
+        private fun change(ids: List<Int>, edit: (NewAttempt) -> NewAttempt) {
+            attempts = attempts.map { if (it.id in ids) it.copy(row = edit(it.row)) else it }
+        }
+
+        override fun releaseAttempts(ids: List<Int>, at: String) =
+            change(ids) { if (it.releaseAt == null) it.copy(releaseAt = at) else it }
+
+        override fun markSeen(ids: List<Int>, at: String) =
+            change(ids) { if (it.seenAt == null) it.copy(seenAt = at) else it }
+
+        override fun markSeenNow(ids: List<Int>, at: String) = change(ids) { it.copy(seenAt = at) }
+
+        override fun releaseAbandoned(at: String): Int {
+            val waiting = attempts.count { it.row.releaseAt == null }
+            attempts = attempts.map { if (it.row.releaseAt == null) it.copy(row = it.row.copy(releaseAt = at)) else it }
+            return waiting
+        }
     }
+
+    override suspend fun practiceQuestions(filter: CardFilter): List<QueueRow> = practiceItems
+        .filter {
+            it.detail.kind == "question" && it.detail.status == "approved" &&
+                (filter.topicId == null || it.topicId == filter.topicId) &&
+                (filter.subtype == null || it.detail.subtype == filter.subtype) &&
+                (filter.materialId == null || it.materialId == filter.materialId)
+        }
+        .map { QueueRow(it.detail.id, it.topicId, it.materialId) }
+
+    override suspend fun attemptHistory(): Map<Int, AttemptHistory> = attempts.groupBy { it.row.itemId }
+        .mapValues { (_, list) ->
+            val last = list.maxBy { it.id }
+            AttemptHistory(last.id.toLong(), last.row.correct, list.size)
+        }
+
+    override suspend fun attemptsOn(day: String): DayAttempts {
+        val ofDay = attempts.filter { it.row.day == day }
+        return DayAttempts(ofDay.size, ofDay.count { it.row.correct })
+    }
+
+    override suspend fun questionFacets() = FacetCounts(
+        emptyList(),
+        emptyList(),
+        emptyList(),
+        0,
+        practiceItems.count { it.detail.kind == "question" && it.detail.status == "approved" },
+    )
+
+    override suspend fun itemDetail(id: Int): ItemDetail? = practiceItems.firstOrNull { it.detail.id == id }?.detail
+
+    override suspend fun attempts(ids: List<Int>): List<AttemptRow> = attempts.filter { it.id in ids }.map {
+        AttemptRow(it.id, it.row.itemId, it.row.answer, it.row.correct, it.row.confidence, it.row.answeredAt)
+    }
+
+    private fun pending(now: String) =
+        attempts.filter { it.row.seenAt == null && it.row.releaseAt != null && it.row.releaseAt <= now }
+
+    override suspend fun pendingAttemptIds(now: String, limit: Int): List<Int> =
+        pending(now).sortedWith(compareBy({ it.row.answeredAt }, { it.id })).take(limit).map { it.id }
+
+    override suspend fun pendingFeedbackCount(now: String) = pending(now).size
 }
 
 internal fun cardItem(id: Int, kind: String = "card", status: String = "approved") = ItemRow(

@@ -12,12 +12,14 @@ import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.WorkspaceList
 import com.luk3rr.mind.core.store.AppStore
 import com.luk3rr.mind.core.store.CardScheduleRow
+import com.luk3rr.mind.core.store.EmptyPracticeReads
 import com.luk3rr.mind.core.store.EmptyStatsReads
 import com.luk3rr.mind.core.store.EmptyStudyReads
 import com.luk3rr.mind.core.store.EmptyTimeReads
 import com.luk3rr.mind.core.store.FOLDER_NOT_CLAIMED
 import com.luk3rr.mind.core.store.ItemRow
 import com.luk3rr.mind.core.store.KnownMigrations
+import com.luk3rr.mind.core.store.PracticeReads
 import com.luk3rr.mind.core.store.StatsReads
 import com.luk3rr.mind.core.store.StoreFactory
 import com.luk3rr.mind.core.store.StudyReads
@@ -78,6 +80,7 @@ private class FakeWorkspace(
     private val settings: Map<String, String> = emptyMap(),
 ) : WorkspaceStore,
     StudyReads by EmptyStudyReads,
+    PracticeReads by EmptyPracticeReads,
     TimeReads by EmptyTimeReads,
     StatsReads by EmptyStatsReads {
     var closed = false
@@ -110,6 +113,16 @@ private class FakeWritable(private val base: FakeWorkspace = FakeWorkspace()) :
 
 private class RecordingWriter : WorkspaceWriter {
     val states = mutableListOf<CardScheduleRow>()
+
+    override fun insertAttempt(row: com.luk3rr.mind.core.store.NewAttempt): Long = 0L
+
+    override fun releaseAttempts(ids: List<Int>, at: String) = Unit
+
+    override fun markSeen(ids: List<Int>, at: String) = Unit
+
+    override fun markSeenNow(ids: List<Int>, at: String) = Unit
+
+    override fun releaseAbandoned(at: String): Int = 0
 
     override fun saveCardState(row: CardScheduleRow, updatedAt: String) {
         states += row

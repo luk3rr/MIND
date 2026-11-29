@@ -97,7 +97,7 @@ facetTopics:
 SELECT t.id, t.name, COUNT(i.id)
 FROM topic t
 JOIN item i ON i.topic_id = t.id
-WHERE i.status = 'approved' AND i.kind = 'card'
+WHERE i.status = 'approved' AND i.kind = :kind
 GROUP BY t.id
 ORDER BY t.name ASC;
 
@@ -106,14 +106,14 @@ SELECT m.id, m.title, COUNT(i.id)
 FROM material m
 JOIN generation_run g ON g.material_id = m.id
 JOIN item i ON i.run_id = g.id
-WHERE i.status = 'approved' AND i.kind = 'card'
+WHERE i.status = 'approved' AND i.kind = :kind
 GROUP BY m.id
 ORDER BY m.title ASC;
 
 facetSubtypes:
 SELECT i.subtype, COUNT(i.id)
 FROM item i
-WHERE i.status = 'approved' AND i.kind = 'card'
+WHERE i.status = 'approved' AND i.kind = :kind
 GROUP BY i.subtype
 ORDER BY i.subtype ASC;
 
@@ -122,3 +122,13 @@ SELECT COUNT(*) FROM item WHERE status = 'approved' AND kind = ?;
 
 countMaterials:
 SELECT COUNT(*) FROM material;
+
+practiceQuestions:
+SELECT i.id, i.topic_id, g.material_id
+FROM item i
+LEFT JOIN generation_run g ON g.id = i.run_id
+WHERE i.status = 'approved' AND i.kind = 'question'
+  AND (:topicId IS NULL OR i.topic_id = :topicId)
+  AND (:subtype IS NULL OR i.subtype = :subtype)
+  AND (:materialId IS NULL OR g.material_id = :materialId)
+ORDER BY i.approved_at ASC, i.id ASC;
