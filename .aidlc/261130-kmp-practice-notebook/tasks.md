@@ -118,14 +118,23 @@ Testes do Unit verdes; Spotless e detekt sem violações e cabeçalho em todo ar
 - **Testes novos:** 5 em `TopicsApiTest` e 1 de replay.
 - **Desvios:** a lista de tópicos já existia desde o UNIT-3; este Unit só soma renomear, mesclar e excluir. A comparação do nome usa `lowercase()` no valor e `lower()` do SQLite na coluna, como o TypeScript (`toLowerCase` no valor).
 
-### UNIT-5 Workspaces   Status: not started
+### UNIT-5 Workspaces   Status: verified (2026-12-01, exit 0)
 
-- [ ] T-5.1 `WorkspaceNames.normalize` com a chave NFKC (`expect/actual`) — FR-9, D-6, A16 — teste: nomes com acento, maiúsculas, espaços e 80 caracteres iguais ao TS
-- [ ] T-5.2 `AppWritableStore` (`insertWorkspace`, `renameWorkspace`, `deleteWorkspace`, chave única) com `BEGIN IMMEDIATE` — FR-9, NFR-2 — teste: transação desfeita em falha; hash do `app.db` original intacto
-- [ ] T-5.3 `WorkspaceFolders`: criar `workspaces/<uuid>/{workspace.db,files}` aplicando as migrações do TS e apagar a pasta, por plataforma, e `IdSource` — FR-9, K-2, A5 — teste: o `sqlite_master` criado é igual ao do TS; o Electron abre o banco criado
-- [ ] T-5.4 `WorkspacesApi`: criar (desfaz a pasta se o registro falha), renomear (atualiza a sessão aberta) e apagar (fecha sessão e motor de tempo, depois remove) — FR-9, US-5, D-2 a D-4 — teste: cenário `workspaces`, falha no meio, somente leitura
-- [ ] T-5.5 Sem limpeza de órfãs — FR-10, K-5 — teste: pasta fora do registro continua depois de abrir
-- [ ] T-5.6 Testes de unidade para a cobertura — NFR-4 — teste: `koverVerify`
+- [x] T-5.1 `WorkspaceNames.normalize` com a chave NFKC (`expect/actual`) — FR-9, D-6, A16 — teste: nomes com acento, maiúsculas, espaços e 80 caracteres iguais ao TS
+- [x] T-5.2 `AppWritableStore` (`insertWorkspace`, `renameWorkspace`, `deleteWorkspace`, chave única) com `BEGIN IMMEDIATE` — FR-9, NFR-2 — teste: transação desfeita em falha; hash do `app.db` original intacto
+- [x] T-5.3 `WorkspaceFolders`: criar `workspaces/<uuid>/{workspace.db,files}` aplicando as migrações do TS e apagar a pasta, por plataforma, e `IdSource` — FR-9, K-2, A5 — teste: o `sqlite_master` criado é igual ao do TS; o Electron abre o banco criado
+- [x] T-5.4 `WorkspacesApi`: criar (desfaz a pasta se o registro falha), renomear (atualiza a sessão aberta) e apagar (fecha sessão e motor de tempo, depois remove) — FR-9, US-5, D-2 a D-4 — teste: cenário `workspaces`, falha no meio, somente leitura
+- [x] T-5.5 Sem limpeza de órfãs — FR-10, K-5 — teste: pasta fora do registro continua depois de abrir
+- [x] T-5.6 Testes de unidade para a cobertura — NFR-4 — teste: `koverVerify`
+
+**Resumo do UNIT-5 (2026-12-01).** Comando aprovado completo, saída 0 (Electron: lint com cabeçalhos em 582 arquivos, formato, tipos, 1743 testes; `kmp/`: Spotless, detekt, `allTests`, Kover, APK, testes instrumentados compilados; `reopen.ts` com seis cópias, uma com o registro e os bancos criados pelo Kotlin). Uma rodada do Vitest teve 1 teste de interface falho sob carga; a repetição passou (1743 de 1743), como já acontecia com esses testes em máquina ocupada.
+
+- **A prova principal (K-2, A5):** o Kotlin cria um `workspace.db` novo a partir das migrações do TypeScript e o esquema sai igual ao que o núcleo TS cria (`sqlite_master`, ids em `_migrations`, pasta `files`); o Electron abre os bancos que o Kotlin criou (`workspaces-run`, com verificação de integridade de cada workspace do registro).
+- **O Kotlin repete o TypeScript:** o cenário `workspaces` (17 passos: nome com espaços, mesmo nome em maiúsculas, sem acento, vazio, 81, 501 e 80 caracteres, largura total contra letras comuns, renomear para nome de outro e para o mesmo com outras letras, id inexistente, apagar) sai igual nas respostas e no registro (`name_key` por NFKC, ordem da lista por chave).
+- **Segurança:** só grava com a pasta marcada e sem escritor vivo; criar desfaz a pasta se o registro falha e o banco, se a pasta falha; apagar tira a linha, fecha a sessão e o cronômetro e só então remove a pasta (se ela resistir, a exclusão vale mesmo assim); pastas fora do registro nunca são apagadas (A6).
+- **Código novo:** `core`: `WorkspacesApi` (`CoreApi.workspaces`), `WorkspaceRegistry`, `WorkspaceNames` (`TextNormalizer`), `AppWritableStore`/`AppWriter`/`RegistryFiles` nas portas, `IdSource` na pasta do workspace, `JsText.collapseSpaces`; `data`: `SqlWritableAppStore`, criação do banco com `MigrationRunner` e `GeneratedMigrations`, funções por plataforma (`createDirectories`, `deleteRecursively`, `nfkc` com `java.text.Normalizer`). A lista de workspaces passou a sair por `name_key` (como o TS), não por id.
+- **Testes novos:** 7 em `WorkspacesApiTest`, 5 em `WorkspaceFilesTest` (arquivos reais: pasta, banco, órfã, falha de pasta, transação do registro) e 1 de replay.
+- **Desvios:** (1) as operações ficaram em `CoreApi.workspaces` (interface `WorkspacesApi`) e não como três métodos soltos de `CoreApi`, por causa do limite de funções do detekt; (2) o `reopen.ts` confere que cada workspace do registro abre e está íntegro, sem exigir a pasta `files` (a cópia do banco de exemplo não a tem); (3) `ScenarioReplay` ganhou um terceiro bloco de canais (`manageChannel`).
 
 ### UNIT-6 Telas de prática   Status: not started
 
