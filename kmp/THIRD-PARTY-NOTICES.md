@@ -30,3 +30,9 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## Bouncy Castle 1.87
+
+Copyright (c) 2000 - 2026 The Legion of the Bouncy Castle Inc. (https://www.bouncycastle.org).
+Licença no estilo MIT: https://www.bouncycastle.org/licence.html. Usada para criar o certificado auto-assinado
+de cada dispositivo na sincronização por rede local.

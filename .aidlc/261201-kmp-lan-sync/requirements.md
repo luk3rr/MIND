@@ -51,7 +51,7 @@ Abrir a R3 do roadmap (BL-17): sincronização por rede local entre dispositivos
 
 | Tema | Decisão |
 |---|---|
-| Canal | Ktor (CIO) com TLS; certificado auto-assinado por dispositivo, gerado com BouncyCastle; o protocolo fica atrás de uma interface de transporte trocável |
+| Canal | TLS 1.3 do JSSE (revisado no UNIT-4; o Ktor CIO não aceita certificado de cliente); certificado auto-assinado por dispositivo, gerado com BouncyCastle; o protocolo fica atrás de uma interface de transporte trocável |
 | Pareamento | O QR leva endereço, impressão digital do certificado e segredo de uso único; o mesmo conteúdo aparece como texto digitável (desktop sem câmera, teste de dois processos) |
 | Descoberta | JmDNS no desktop e NsdManager no Android, atrás de uma interface comum; IP manual sempre disponível |
 | Snapshot | Cópia consistente do SQLite por backup (sem parar o app), mais arquivos por hash |

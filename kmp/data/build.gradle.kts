@@ -71,7 +71,11 @@ kotlin {
 
     sourceSets {
         // Code that uses the JVM API (files, hashes) and runs the same on the desktop and on Android.
-        val jvmShared by creating { dependsOn(commonMain.get()) }
+        val jvmShared by creating {
+            dependsOn(commonMain.get())
+            // Self-signed device certificates for the pinned TLS channel of the LAN sync.
+            dependencies { implementation(libs.bouncycastle.pkix) }
+        }
         named("desktopMain") { dependsOn(jvmShared) }
         named("androidMain") { dependsOn(jvmShared) }
         commonMain {
@@ -80,6 +84,7 @@ kotlin {
                 implementation(project(":core"))
                 implementation(libs.sqldelight.runtime)
                 implementation(libs.kotlinx.coroutines.core)
+                implementation(libs.kotlinx.serialization.json)
                 implementation(libs.androidx.sqlite.bundled)
             }
         }

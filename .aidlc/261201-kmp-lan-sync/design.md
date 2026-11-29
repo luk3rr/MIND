@@ -154,7 +154,7 @@ flowchart TB
 | ADR | Decisão | Motivo |
 |---|---|---|
 | ADR-3 | O vetor de versões vive em `meta` do `workspace.db` e avança na transação de cada gravação | atômico com o dado e viaja dentro do snapshot; não muda o esquema que o Electron lê [src: Q de 2.6] |
-| ADR-4 | O protocolo é HTTPS sobre Ktor CIO com TLS 1.3 e certificado auto-assinado fixado pela impressão digital; todo o protocolo fica atrás da porta `Transport` | transporte trocável, spec neutra [src: Q2 de 1.3] |
+| ADR-4 | O protocolo é HTTP/1.1 sobre TLS 1.3 do JSSE (JDK e Android), com certificado auto-assinado fixado pela impressão digital e certificado de cliente obrigatório; todo o protocolo fica atrás das portas `PeerClient` e `SyncServer`. **Revisado no UNIT-4 (2026-11-29):** o plano era Ktor CIO, mas o servidor CIO não aceita certificado de cliente, e é ele que identifica o aparelho pareado; o JSSE faz isso sem dependência nova além do Bouncy Castle (só para gerar o certificado) | transporte trocável, spec neutra, segurança do pareamento [src: Q2 de 1.3] |
 | ADR-5 | O snapshot é um `VACUUM INTO` do banco aberto, com SHA-256 no manifesto | cópia consistente sem parar o app |
 | ADR-6 | A troca é por puxar: quem sabe que o outro está mais novo busca o snapshot; para enviar, avisa o outro, que busca | só um tipo de transferência; os dois lados são servidor e cliente |
 | ADR-7 | Aplicar é atômico: arquivo temporário na pasta do workspace, checagens (hash, integridade, esquema), cópia de segurança, troca por renomeação sob a trava do workspace | NFR-5 |

@@ -33,3 +33,12 @@ depender dele (UNIT-6).
 
 A `FsrsKt` (GPL-3.0) foi avaliada e **não** foi adotada: a GPL-3.0 pode ser combinada com a AGPL-3.0 (§ 13 da
 GPLv3), mas o código dela não tem etapas de aprendizado e não reproduz o agendamento do `ts-fsrs`.
+
+## Acrescentada na sincronização por rede local (2026-11-29)
+
+| Dependência                                                     | Licença                                                         |
+| --------------------------------------------------------------- | --------------------------------------------------------------- |
+| Bouncy Castle (`bcpkix-jdk18on`, `bcprov-jdk18on`, `bcutil-jdk18on`) 1.87 | Bouncy Castle License (estilo MIT), compatível com a AGPL-3.0 |
+
+Usada só para criar o certificado auto-assinado de cada dispositivo. O canal TLS usa o JSSE do JDK e do
+Android, sem Ktor (o servidor CIO do Ktor não aceita certificado de cliente).

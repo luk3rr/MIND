@@ -13,6 +13,11 @@ android {
     namespace = "com.luk3rr.mind.android"
     compileSdk = 37
 
+    packaging {
+        // Every BouncyCastle jar carries the same license text; the licenses are listed in LICENSES.md.
+        resources.pickFirsts += setOf("META-INF/LICENSE.md", "META-INF/NOTICE.md")
+    }
+
     defaultConfig {
         applicationId = "com.luk3rr.mind"
         minSdk = 30

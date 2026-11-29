@@ -70,11 +70,13 @@ pnpm lint && pnpm format:check && pnpm typecheck && pnpm test --coverage \
 
 ## UNIT-4 — Identidade, TLS e pareamento (FR-7, FR-8, FR-9, FR-10, US-1, NFR-2, NFR-3, NFR-6)
 
-- [ ] T-4.1 `Identity`: certificado auto-assinado (BouncyCastle), impressão digital, arquivo restrito. Teste: gera, recarrega, impressão estável. [FR-9]
-- [ ] T-4.2 Servidor e cliente Ktor CIO com TLS 1.3, certificado do cliente exigido e conferido contra os pareados. Teste: certificado diferente, não pareado e esquecido são recusados antes de qualquer dado. [FR-9, FR-10, NFR-2]
-- [ ] T-4.3 `POST /v1/pair` com segredo de uso único, validade de 2 minutos e 5 tentativas. Teste: reuso, vencimento, tentativas. [FR-8, NFR-3, US-1]
-- [ ] T-4.4 Porta só abre em `start` e fecha em `stop`; nenhum anúncio com a sincronização desligada. Teste: porta fechada antes e depois. [FR-7]
-- [ ] T-4.5 Logs sem segredo nem impressão digital completa. Teste: captura de log. [NFR-6]
+- [x] T-4.1 `Identity`: certificado auto-assinado (BouncyCastle), impressão digital, arquivo restrito. Teste: gera, recarrega, impressão estável. [FR-9]
+- [x] T-4.2 Servidor e cliente com TLS 1.3 do JSSE (no lugar do Ktor; ver ADR-4), certificado do cliente exigido e conferido contra os pareados. Teste: certificado diferente, não pareado e esquecido são recusados antes de qualquer dado. [FR-9, FR-10, NFR-2]
+- [x] T-4.3 `POST /v1/pair` com segredo de uso único, validade de 2 minutos e 5 tentativas. Teste: reuso, vencimento, tentativas. [FR-8, NFR-3, US-1]
+- [x] T-4.4 Porta só abre em `start` e fecha em `stop`; nenhum anúncio com a sincronização desligada. Teste: porta fechada antes e depois. [FR-7]
+- [x] T-4.5 Logs sem segredo nem impressão digital completa. Teste: captura de log. [NFR-6]
+
+**Resumo do UNIT-4 (2026-11-29).** Arquivos: `core/.../sync/PairingWindow.kt` (+ teste); `data/.../jvmShared/{DeviceIdentity,TlsContexts,HttpWire,SyncRoutes,TlsSyncServer,TlsPeerClient}.kt`; teste `TlsSyncTest` (10 casos em loopback); `androidApp/build.gradle.kts` (empacotamento), `LICENSES.md`, `THIRD-PARTY-NOTICES.md`, catálogo de versões (Bouncy Castle 1.87). Verificação (spotlessCheck, detekt, allTests, koverVerify, APK, `:data:compileAndroidDeviceTest`) verde em 2026-11-29. Desvio: JSSE com HTTP mínimo no lugar do Ktor (ADR-4 revisado). Risco aberto: a geração do certificado com Bouncy Castle só foi exercitada na JVM do desktop; o Android é verificado no UNIT-8 (emulador) e no tablet real.
 
 ## UNIT-5 — Motor de sincronização (FR-6, FR-12, FR-13, FR-14, FR-16, US-2, US-3, US-4, US-6, NFR-1)
 

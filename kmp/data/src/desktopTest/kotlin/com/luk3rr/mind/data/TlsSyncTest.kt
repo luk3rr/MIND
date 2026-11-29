@@ -1,0 +1,235 @@
+/*
+ * Filename: TlsSyncTest.kt
+ * Created on: November 29, 2026
+ * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+ */
+
+@file:Suppress("TooManyFunctions")
+
+package com.luk3rr.mind.data
+
+import com.luk3rr.mind.core.IdSource
+import com.luk3rr.mind.core.sync.ByteSink
+import com.luk3rr.mind.core.sync.DeviceRef
+import com.luk3rr.mind.core.sync.Hello
+import com.luk3rr.mind.core.sync.PairRequest
+import com.luk3rr.mind.core.sync.PairingWindow
+import com.luk3rr.mind.core.sync.PeerAddress
+import com.luk3rr.mind.core.sync.SnapshotManifest
+import com.luk3rr.mind.core.sync.SyncErrorCode
+import com.luk3rr.mind.core.sync.SyncException
+import com.luk3rr.mind.core.sync.SyncHandlers
+import com.luk3rr.mind.core.sync.VersionVector
+import com.luk3rr.mind.core.sync.WorkspaceEntry
+import kotlinx.coroutines.runBlocking
+import java.io.File
+import java.io.IOException
+import java.net.ConnectException
+import java.net.Socket
+import java.nio.file.Files
+import java.util.concurrent.CopyOnWriteArrayList
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
+import kotlin.test.assertTrue
+
+private const val NOW = 1_773_154_800_000L
+private const val SECRET = "c2VjcmV0LWZvci10ZXN0cw"
+private const val BIG = 3 * 1024 * 1024
+
+private fun identity(name: String): DeviceIdentity {
+    var n = 0
+    val dir = Files.createTempDirectory("mind-identity-").toFile().also { it.deleteOnExit() }
+    return DeviceIdentity.loadOrCreate(dir.path, name, IdSource { "device-$name-${++n}" }) { NOW }
+}
+
+/** The handlers of a device that pairs with whoever knows the secret. */
+private class FakeHandlers(private val self: DeviceIdentity) : SyncHandlers {
+    val window = PairingWindow({ NOW }, { SECRET })
+    val paired = mutableMapOf<String, String>()
+    val calls = CopyOnWriteArrayList<String>()
+
+    override suspend fun pair(request: PairRequest): DeviceRef {
+        calls += "pair"
+        if (!window.accept(request.secret)) throw SyncException(SyncErrorCode.PAIR_REFUSED, "No.")
+        paired[request.certFingerprint] = request.deviceId
+        return DeviceRef(self.deviceId, self.name)
+    }
+
+    override suspend fun hello(caller: String): Hello {
+        calls += "hello:$caller"
+        return Hello(1, self.deviceId, self.name, "test")
+    }
+
+    override suspend fun workspaces(caller: String) = listOf(WorkspaceEntry("w", "Study", "0008", VersionVector()))
+
+    override suspend fun createSnapshot(caller: String, syncId: String): SnapshotManifest =
+        throw SyncException(SyncErrorCode.SYNC_OFF, "off")
+
+    override suspend fun download(caller: String, snapshotId: String, sink: ByteSink) {
+        if (snapshotId == "gone") throw SyncException(SyncErrorCode.SNAPSHOT_GONE, "gone")
+        val chunk = ByteArray(BIG / 3) { 7 }
+        repeat(3) { sink.write(chunk, 0, chunk.size) }
+    }
+
+    override suspend fun file(caller: String, syncId: String, hash: String, sink: ByteSink) = Unit
+
+    override suspend fun pullRequested(caller: String, syncId: String, vector: VersionVector) {
+        calls += "pull:$caller:$syncId:${vector["x"]}"
+    }
+}
+
+private fun test(block: suspend () -> Unit) = runBlocking { block() }
+
+private class Counter : ByteSink {
+    var bytes = 0L
+
+    override fun write(bytes: ByteArray, offset: Int, length: Int) {
+        this.bytes += length
+    }
+}
+
+private class Pair(val log: MutableList<String> = CopyOnWriteArrayList()) {
+    val a = identity("a")
+    val b = identity("b")
+    val handlers = FakeHandlers(a)
+    val server = TlsSyncServer(a, { handlers.paired[it] }, { log += it })
+    var port = 0
+
+    suspend fun start(): Pair = also { port = server.start(handlers) }
+
+    fun client(expected: String = a.fingerprint, who: DeviceIdentity = b) =
+        TlsPeerClient(who, PeerAddress("127.0.0.1", port), expected)
+
+    suspend fun pairNow() = client().pair(PairRequest(SECRET, b.deviceId, b.name, b.fingerprint)).also {
+        handlers.window.open()
+    }
+}
+
+class TlsSyncTest {
+    @Test
+    fun theIdentityIsMadeOnceAndKept() {
+        val dir = Files.createTempDirectory("mind-identity-").toFile()
+        val first = DeviceIdentity.loadOrCreate(dir.path, "PC", IdSource { "id-1" }) { NOW }
+        val again = DeviceIdentity.loadOrCreate(dir.path, "PC", IdSource { "id-2" }) { NOW }
+        assertEquals("id-1", first.deviceId)
+        assertEquals(first.deviceId, again.deviceId)
+        assertEquals(first.fingerprint, again.fingerprint)
+        assertEquals(64, first.fingerprint.length)
+        assertNotEquals(first.fingerprint, identity("other").fingerprint)
+        assertFalse(File(dir, "sync/identity.key").canRead().not())
+    }
+
+    @Test
+    fun aStrangerCanPairOnceWithTheSecretAndThenTalks() = test {
+        val pair = Pair().start()
+        pair.handlers.window.open()
+        val stranger = assertFailsWith<SyncException> { pair.client().hello() }
+        assertEquals(SyncErrorCode.NOT_PAIRED, stranger.code)
+        val reply = pair.client().pair(PairRequest(SECRET, pair.b.deviceId, pair.b.name, pair.b.fingerprint))
+        assertEquals(pair.a.deviceId, reply.deviceId)
+        assertEquals(pair.a.deviceId, pair.client().hello().deviceId)
+        assertTrue("hello:${pair.b.deviceId}" in pair.handlers.calls)
+        val again = assertFailsWith<SyncException> {
+            pair.client().pair(PairRequest(SECRET, pair.b.deviceId, pair.b.name, pair.b.fingerprint))
+        }
+        assertEquals(SyncErrorCode.PAIR_REFUSED, again.code)
+        pair.server.stop()
+    }
+
+    @Test
+    fun aWrongSecretIsRefused() = test {
+        val pair = Pair().start()
+        pair.handlers.window.open()
+        val error = assertFailsWith<SyncException> {
+            pair.client().pair(PairRequest("wrong", pair.b.deviceId, pair.b.name, pair.b.fingerprint))
+        }
+        assertEquals(SyncErrorCode.PAIR_REFUSED, error.code)
+        assertTrue(pair.handlers.paired.isEmpty())
+        pair.server.stop()
+    }
+
+    @Test
+    fun aRequestThatNamesAnotherCertificateIsRefusedBeforeTheSecretIsLooked() = test {
+        val pair = Pair().start()
+        pair.handlers.window.open()
+        val error = assertFailsWith<SyncException> {
+            pair.client().pair(PairRequest(SECRET, pair.b.deviceId, pair.b.name, pair.a.fingerprint))
+        }
+        assertEquals(SyncErrorCode.PAIR_REFUSED, error.code)
+        assertTrue("pair" !in pair.handlers.calls)
+        pair.server.stop()
+    }
+
+    @Test
+    fun aForgottenDeviceIsRefusedAgain() = test {
+        val pair = Pair().start()
+        pair.handlers.window.open()
+        pair.client().pair(PairRequest(SECRET, pair.b.deviceId, pair.b.name, pair.b.fingerprint))
+        pair.handlers.paired.clear()
+        val error = assertFailsWith<SyncException> { pair.client().workspaces() }
+        assertEquals(SyncErrorCode.NOT_PAIRED, error.code)
+        pair.server.stop()
+    }
+
+    @Test
+    fun aClientDoesNotTalkToACertificateItDidNotPin() = test {
+        val pair = Pair().start()
+        val impostor = identity("impostor")
+        assertFailsWith<IOException> { pair.client(expected = impostor.fingerprint).hello() }
+        assertTrue(pair.handlers.calls.isEmpty())
+        pair.server.stop()
+    }
+
+    @Test
+    fun theChannelSpeaksTls13() = test {
+        val pair = Pair().start()
+        pair.handlers.window.open()
+        val client = pair.client()
+        client.pair(PairRequest(SECRET, pair.b.deviceId, pair.b.name, pair.b.fingerprint))
+        assertEquals("TLSv1.3", client.lastProtocol)
+        pair.server.stop()
+    }
+
+    @Test
+    fun aLargeDownloadStreamsAndAnErrorBeforeItStillArrivesAsAnError() = test {
+        val pair = Pair().start()
+        pair.handlers.window.open()
+        val client = pair.client()
+        client.pair(PairRequest(SECRET, pair.b.deviceId, pair.b.name, pair.b.fingerprint))
+        val counter = Counter()
+        client.download("snapshot", counter)
+        assertEquals(BIG.toLong(), counter.bytes)
+        val gone = assertFailsWith<SyncException> { client.download("gone", Counter()) }
+        assertEquals(SyncErrorCode.SNAPSHOT_GONE, gone.code)
+        assertEquals(SyncErrorCode.SYNC_OFF, assertFailsWith<SyncException> { client.createSnapshot("w") }.code)
+        client.requestPull("w", VersionVector(mapOf("x" to 4L)))
+        assertTrue("pull:${pair.b.deviceId}:w:4" in pair.handlers.calls)
+        pair.server.stop()
+    }
+
+    @Test
+    fun noPortIsOpenAfterStop() = test {
+        val pair = Pair().start()
+        Socket("127.0.0.1", pair.port).close()
+        pair.server.stop()
+        assertFailsWith<ConnectException> { Socket("127.0.0.1", pair.port) }
+    }
+
+    @Test
+    fun theLogNeverHoldsASecretOrAFingerprint() = test {
+        val pair = Pair().start()
+        pair.handlers.window.open()
+        val client = pair.client()
+        client.pair(PairRequest(SECRET, pair.b.deviceId, pair.b.name, pair.b.fingerprint))
+        client.hello()
+        runCatching { pair.client(expected = pair.b.fingerprint).hello() }
+        pair.server.stop()
+        val text = pair.log.joinToString("\n")
+        assertTrue(text.isNotEmpty())
+        assertFalse(SECRET in text)
+        assertFalse(Regex("[0-9a-f]{64}").containsMatchIn(text))
+    }
+}
