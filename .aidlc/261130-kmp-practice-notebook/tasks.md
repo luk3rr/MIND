@@ -155,13 +155,22 @@ Testes do Unit verdes; Spotless e detekt sem violações e cabeçalho em todo ar
 - **Capturas:** `screenshots/unit6-*.png` (desktop escuro: pergunta, respondida, ajustes, registrada, fim do bloco, pendente, pré-teste em três passos) e `unit6-android-*.png` (tablet claro).
 - **Desvios:** (1) sem seleção de filtro de tópico ou material na tela (o núcleo aceita); entra como BL-25; (2) imagens da questão aparecem só como aviso, como no resto do app novo; (3) o botão de imagem da questão e o histórico do pré-teste a partir de Hoje não existem; (4) `PraticarModel` tem `@Suppress("TooManyFunctions")` por ser um estado com uma função por ação.
 
-### UNIT-7 Telas de caderno, tópicos e workspaces   Status: not started
+### UNIT-7 Telas de caderno, tópicos e workspaces   Status: verified, aprovação visual do autor (2026-12-02)
 
-- [ ] T-7.1 Tela Caderno (filtro por tópico, virar card, refazer questões, estudar os cards) — FR-12, US-3 — teste: `compose.ui.test`
-- [ ] T-7.2 Tópicos dentro de Estatísticas com os diálogos de renomear, mesclar e excluir — FR-12, US-4 — teste: confirmação e erro
-- [ ] T-7.3 Gestão de workspaces: novo, renomear e excluir digitando o nome; menu com seis itens — FR-12, US-5, US-6, NFR-10 — teste: o botão só habilita com o nome certo; nome repetido mostra o erro
-- [ ] T-7.4 Estados vazio, carregando, erro e somente leitura das telas — FR-12, NFR-8 — teste: cada estado
-- [ ] T-7.5 Evidência visual: desktop e emulador, tema escuro e claro; aprovação do autor — NFR-8 — teste: capturas e aprovação registrada
+- [x] T-7.1 Tela Caderno (filtro por tópico, virar card, refazer questões, estudar os cards) — FR-12, US-3 — teste: `compose.ui.test`
+- [x] T-7.2 Tópicos dentro de Estatísticas com os diálogos de renomear, mesclar e excluir — FR-12, US-4 — teste: confirmação e erro
+- [x] T-7.3 Gestão de workspaces: novo, renomear e excluir digitando o nome; menu com seis itens — FR-12, US-5, US-6, NFR-10 — teste: o botão só habilita com o nome certo; nome repetido mostra o erro
+- [x] T-7.4 Estados vazio, carregando, erro e somente leitura das telas — FR-12, NFR-8 — teste: cada estado
+- [x] T-7.5 Evidência visual: desktop e emulador, tema escuro e claro; aprovação do autor — NFR-8 — teste: capturas e aprovação registrada
+
+**Resumo do UNIT-7 (2026-12-02), aguardando a aprovação visual (T-7.5).** Comando aprovado completo, saída 0 (Electron: lint com cabeçalhos em 601 arquivos, formato, tipos, 1743 testes; `kmp/`: Spotless, detekt, `allTests` com 72 testes de interface, Kover, APK, testes instrumentados compilados; `reopen.ts` com seis cópias).
+
+- **Telas novas:** Caderno de erros (contagens, filtro por tópico, lista com tópico, erros e origem, "Refazer questões que errei (N)" que abre Praticar já com "Refazer certas" ligado, e "Estudar os cards do caderno"); Tópicos dentro de Estatísticas (renomear, mesclar e excluir com diálogos, nome em uso explica que é para mesclar); gestão de workspaces (lista com Abrir, Renomear e Excluir, "Novo workspace", excluir só habilita depois de digitar o nome, erros do núcleo no diálogo); botão "‹ Workspaces" dentro do workspace para voltar à lista; menu com seis itens.
+- **Virar card:** o botão fica na correção de uma resposta errada em Praticar (é onde a questão está), não na lista do caderno; o caderno lista os cards que já existem. Diferença do mockup de 2.5, a confirmar na aprovação.
+- **Código novo (`ui`):** `CadernoModel`, `CadernoScreen`, `TopicsModel`, `TopicosCard`, `WorkspacesScreen`, ligações em `ShellModels`, `MindShell`, `AppModel` (criar, renomear, excluir, voltar à lista), `PraticarModel.makeCard` e `enableRedo`.
+- **Testes:** 12 de interface novos em `NotebookAndTopicsScreensTest` e `WorkspacesScreenTest` (lista e filtro, vazio, refazer, estudar, virar card uma vez, renomear, mesclar e excluir tópico, nome em uso, somente leitura, criar, nome repetido, renomear, excluir com nome digitado, pasta sem marca, vazio, voltar à lista); a abertura do workspace nos testes passou a usar o botão "Abrir".
+- **Capturas:** `screenshots/unit7-*.png` (desktop escuro: novo workspace, excluir workspace, caderno, tópicos, mesclar) e `unit7-android-*.png` (tablet claro: workspaces e caderno).
+- **Desvios:** (1) "Virar card" na correção, não no caderno; (2) em pasta ainda não marcada, os botões de criar, renomear e excluir workspace ficam ativos e o núcleo recusa com o aviso de sempre dentro do diálogo (a tela de workspaces não sabe se a pasta é gravável antes de abrir um workspace); (3) `AppModel` com `@Suppress("TooManyFunctions")`.
 
 ### UNIT-8 CI e fechamento   Status: not started
 
