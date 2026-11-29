@@ -24,8 +24,10 @@ license-report = "3.1.5"
 androidx-ink = "1.0.0"
 androidx-motionprediction = "1.0.1"
 bouncycastle = "1.87"
+jmdns = "3.6.5"
 
 [libraries]
+jmdns = { module = "org.jmdns:jmdns", version.ref = "jmdns" }
 bouncycastle-pkix = { module = "org.bouncycastle:bcpkix-jdk18on", version.ref = "bouncycastle" }
 markdown-renderer = { module = "io.github.huarangmeng:markdown-renderer", version.ref = "markdown-renderer" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinx-coroutines" }

@@ -45,7 +45,7 @@ Legend: [x] done · [>] current · [ ] pending · [S] skipped (reason) · [!] ne
 | UNIT-3 | UNIT-2 | verified (2026-11-29) |
 | UNIT-4 | UNIT-2 | verified (2026-11-29) |
 | UNIT-5 | UNIT-3, UNIT-4 | verified (2026-11-29) |
-| UNIT-6 | UNIT-2 | pending |
+| UNIT-6 | UNIT-2 | verified (2026-11-29) |
 | UNIT-7 | UNIT-5, UNIT-6 | pending |
 | UNIT-8 | UNIT-7 | pending |
 

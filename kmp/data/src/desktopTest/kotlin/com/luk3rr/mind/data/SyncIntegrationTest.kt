@@ -34,6 +34,7 @@ import java.security.SecureRandom
 import java.util.Base64
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 private const val NOW = 1_773_154_800_000L
@@ -201,6 +202,23 @@ class SyncIntegrationTest {
         val quick = (System.nanoTime() - again) / NANOS_PER_MS
         assertTrue(quick < QUICK_LIMIT_MS, "an unchanged workspace took $quick ms")
         println("SYNC-TIMING big=$big ms unchanged=$quick ms")
+        a.stop()
+        b.stop()
+    }
+
+    @Test
+    fun anAddressTypedByHandIsCheckedAgainstThePairedCertificate() = test {
+        val (a, b) = pairedDevices()
+        val port = checkNotNull(a.engine.status.value.port)
+        b.engine.setAddress(a.identity.deviceId, "127.0.0.1", port)
+        assertEquals(port, b.state.paired().single().address?.port)
+        // another device listening where the person typed: its certificate is not the paired one
+        val stranger = Device(copyFixtureDataDir("practice", FOLDER), "c", scope)
+        stranger.engine.setEnabled(true)
+        val strangerPort = checkNotNull(stranger.engine.status.value.port)
+        assertFailsWith<java.io.IOException> { b.engine.setAddress(a.identity.deviceId, "127.0.0.1", strangerPort) }
+        assertEquals(port, b.state.paired().single().address?.port)
+        stranger.stop()
         a.stop()
         b.stop()
     }

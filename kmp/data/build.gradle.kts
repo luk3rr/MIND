@@ -76,7 +76,11 @@ kotlin {
             // Self-signed device certificates for the pinned TLS channel of the LAN sync.
             dependencies { implementation(libs.bouncycastle.pkix) }
         }
-        named("desktopMain") { dependsOn(jvmShared) }
+        named("desktopMain") {
+            dependsOn(jvmShared)
+            // Finding paired devices on the local network (multicast DNS) on the desktop; Android has its own.
+            dependencies { implementation(libs.jmdns) }
+        }
         named("androidMain") { dependsOn(jvmShared) }
         commonMain {
             kotlin.srcDir(generateMigrations.map { generatedMigrations })

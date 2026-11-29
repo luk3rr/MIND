@@ -92,8 +92,10 @@ pnpm lint && pnpm format:check && pnpm typecheck && pnpm test --coverage \
 
 ## UNIT-6 — Descoberta (FR-11, US-5)
 
-- [ ] T-6.1 `Discovery` com JmDNS (desktop) e NsdManager (Android), com IP manual. Teste: dublê no `core`; JmDNS em loopback no desktop quando possível; Android só compila. [FR-11]
-- [ ] T-6.2 Adicionar por IP: conecta, confere a impressão digital pareada. Teste: IP errado e impressão diferente recusados. [US-5]
+- [x] T-6.1 `Discovery` com JmDNS (desktop) e NsdManager (Android), com IP manual. Teste: dublê no `core`; JmDNS em loopback no desktop quando possível; Android só compila. [FR-11]
+- [x] T-6.2 Adicionar por IP: conecta, confere a impressão digital pareada. Teste: IP errado e impressão diferente recusados. [US-5]
+
+**Resumo do UNIT-6 (2026-11-29).** Arquivos: `data/.../desktopMain/JmdnsDiscovery.kt`, `androidMain/NsdDiscovery.kt`, `jvmShared/LocalAddress.kt`; testes `DiscoveryTest` (2, o de multicast roda de verdade nesta máquina) e um caso novo em `SyncIntegrationTest` (endereço digitado: certificado diferente do pareado é recusado). Verificação (spotlessCheck, detekt, allTests, koverVerify, APK, `:data:compileAndroidDeviceTest`) verde em 2026-11-29. Risco aberto: `NsdDiscovery` (Android) só compila; ele roda no emulador/tablet no UNIT-8 e no passo humano. O IP manual já existe no motor (`setAddress`, UNIT-5).
 
 ## UNIT-7 — Telas (FR-19, NFR-8)
 
