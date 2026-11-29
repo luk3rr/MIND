@@ -104,12 +104,19 @@ Testes do Unit verdes; Spotless e detekt sem violações e cabeçalho em todo ar
 - **Desvios:** (1) o fixture ganhou uma questão `certo_errado` (id 87) e imagens na questão 4, para cobrir os ramos do card; os cenários do UNIT-2 foram regravados junto; (2) o `errors:list` já usa a lista de tópicos (`TopicReads.topicList`), então ela nasceu aqui e o UNIT-4 só soma renomear, mesclar e excluir; (3) o UUID da rodada que vem no banco de exemplo (`1111…`) não é trocado pelo `stabilize`, só os gerados na hora; (4) `ScenarioReplay` ganhou `@Suppress("TooManyFunctions")`, como o `TimeEngine`.
 - **Achado para o UNIT-6:** `pretest:start` só funciona com um `materialId`; a tela do pré-teste parte do progresso de um material em Estatísticas, que o `stats:materials` já devolve.
 
-### UNIT-4 Tópicos   Status: not started
+### UNIT-4 Tópicos   Status: verified (2026-12-01, exit 0)
 
-- [ ] T-4.1 `TopicReads`, escritas (`renameTopic`, `moveItems`, `deleteTopic`) e `cleanTopic` — FR-8 — teste: nome limpo e limite de caracteres iguais ao TS
-- [ ] T-4.2 `TopicService`: `list`, `rename`, `merge` em transação, `delete` com itens sem tópico — FR-8, US-4, NFR-10 — teste: cenário `topics`, inclusive nome repetido e tópico inexistente
-- [ ] T-4.3 `TopicsApi` em `DefaultCoreApi` — FR-8 — teste: somente leitura recusa gravar
-- [ ] T-4.4 Testes de unidade para a cobertura — NFR-4 — teste: `koverVerify`
+- [x] T-4.1 `TopicReads`, escritas (`renameTopic`, `moveItems`, `deleteTopic`) e `cleanTopic` — FR-8 — teste: nome limpo e limite de caracteres iguais ao TS
+- [x] T-4.2 `TopicService`: `list`, `rename`, `merge` em transação, `delete` com itens sem tópico — FR-8, US-4, NFR-10 — teste: cenário `topics`, inclusive nome repetido e tópico inexistente
+- [x] T-4.3 `TopicsApi` em `DefaultCoreApi` — FR-8 — teste: somente leitura recusa gravar
+- [x] T-4.4 Testes de unidade para a cobertura — NFR-4 — teste: `koverVerify`
+
+**Resumo do UNIT-4 (2026-12-01).** Comando aprovado completo, saída 0 (Electron: lint com cabeçalhos em 577 arquivos, formato, tipos, 1743 testes; `kmp/`: Spotless, detekt, `allTests`, Kover, APK, testes instrumentados compilados; `reopen.ts` com cinco cópias, uma com os tópicos).
+
+- **O Kotlin repete o TypeScript:** o cenário `topics` (15 passos: nome vazio, nome em uso com outras letras, tópico inexistente, espaços colapsados, nome longo cortado em 80, mesclar em si mesmo, mesclar com tópico inexistente, mesclar, excluir com itens e excluir vazio) sai igual, nas respostas e nas linhas (`topic` e itens por tópico). Excluir deixa `topic_id` nulo pelo `ON DELETE SET NULL` do arquivo do banco (chaves estrangeiras ligadas pelo driver); o Electron reabre a cópia (`topics-run`).
+- **Código novo:** `TopicService` e `TopicsApiImpl` (`CoreApi.topics`), `TopicWriter` e `topicNameTaken` nas portas, `JsText.collapseSpaces` (o `\s` do JavaScript, que o UNIT-5 reaproveita nos nomes de workspace), consultas em `Topic.sq` e `SqlTopicWriter`.
+- **Testes novos:** 5 em `TopicsApiTest` e 1 de replay.
+- **Desvios:** a lista de tópicos já existia desde o UNIT-3; este Unit só soma renomear, mesclar e excluir. A comparação do nome usa `lowercase()` no valor e `lower()` do SQLite na coluna, como o TypeScript (`toLowerCase` no valor).
 
 ### UNIT-5 Workspaces   Status: not started
 
