@@ -65,16 +65,26 @@ Testes do Unit verdes; Spotless e detekt sem violações e cabeçalho em todo ar
 - **Desvios:** (1) as interfaces ainda não estão no `CoreApi`; cada Unit as liga quando implementa (evita stubs); (2) o `ScenarioReplay.rows` passou a receber a pasta de dados inteira (o registro de workspaces fica em `app.db`).
 - **Achado para o UNIT-2:** `practice:next` omite `images` quando não há; `Feedback.pdfSource` vem com `null` explícito. Se o replay acusar diferença de chaves, tratar `null` e ausente como iguais só nos campos opcionais.
 
-### UNIT-2 Prática   Status: not started
+### UNIT-2 Prática   Status: verified (2026-12-01, exit 0)
 
-- [ ] T-2.1 Leituras `PracticeReads` e `.sq` de `Attempt`, `Item` e facetas de questão; `QuestionViews` com opções, imagens, fonte e `pdfSource` — FR-1, FR-13 — teste: a visão de cada questão da amostra igual à do TS
-- [ ] T-2.2 `PracticeService.queue`, `next`, `counts` e `facets` (nunca vistas, erradas, redo, exclude, filtros, mistura) — FR-1 — teste: cenário `queue` do TS, passo a passo
-- [ ] T-2.3 `PracticeSettingsRules` (leitura e gravação tudo ou nada) — FR-5 — teste: cenário `settings`, incluindo valores inválidos
-- [ ] T-2.4 `FeedbackPolicy.releaseFor` e `PracticeService.answer` (validações, tentativa gravada em transação, dia de estudo no fuso) — FR-2, FR-3, NFR-2 — teste: cenário `answer` nos três modos, com virada do dia
-- [ ] T-2.5 `feedback`, `openFeedback`, `pendingCount`, `releaseBlock` e `releaseAbandoned` — FR-4 — teste: cenário `feedback`, comparando respostas e linhas
-- [ ] T-2.6 `PracticeApi` em `DefaultCoreApi` (somente leitura recusa gravar) e registro de atividade na fonte `practice` — FR-3, FR-2, US-1 — teste: sessão somente leitura e atividade no motor de tempo
-- [ ] T-2.7 Medição com 10 mil questões (fila, próxima e responder) — NFR-1 — teste: tempos abaixo de 300 ms e 100 ms no desktop
-- [ ] T-2.8 Testes de unidade para manter a cobertura do `core` — NFR-4 — teste: `koverVerify`
+- [x] T-2.1 Leituras `PracticeReads` e `.sq` de `Attempt`, `Item` e facetas de questão; `QuestionViews` com opções, imagens, fonte e `pdfSource` — FR-1, FR-13 — teste: a visão de cada questão da amostra igual à do TS
+- [x] T-2.2 `PracticeService.queue`, `next`, `counts` e `facets` (nunca vistas, erradas, redo, exclude, filtros, mistura) — FR-1 — teste: cenário `queue` do TS, passo a passo
+- [x] T-2.3 `PracticeSettingsRules` (leitura e gravação tudo ou nada) — FR-5 — teste: cenário `settings`, incluindo valores inválidos
+- [x] T-2.4 `FeedbackPolicy.releaseFor` e `PracticeService.answer` (validações, tentativa gravada em transação, dia de estudo no fuso) — FR-2, FR-3, NFR-2 — teste: cenário `answer` nos três modos, com virada do dia
+- [x] T-2.5 `feedback`, `openFeedback`, `pendingCount`, `releaseBlock` e `releaseAbandoned` — FR-4 — teste: cenário `feedback`, comparando respostas e linhas
+- [x] T-2.6 `PracticeApi` em `DefaultCoreApi` (somente leitura recusa gravar) e registro de atividade na fonte `practice` — FR-3, FR-2, US-1 — teste: sessão somente leitura e atividade no motor de tempo
+- [x] T-2.7 Medição com 10 mil questões (fila, próxima e responder) — NFR-1 — teste: tempos abaixo de 300 ms e 100 ms no desktop
+- [x] T-2.8 Testes de unidade para manter a cobertura do `core` — NFR-4 — teste: `koverVerify`
+
+**Resumo do UNIT-2 (2026-12-01).** Comando aprovado completo, saída 0 (Electron: lint com cabeçalhos em 566 arquivos, formato, tipos, 1743 testes; `kmp/`: Spotless, detekt, `allTests`, Kover, APK, testes instrumentados compilados; `reopen.ts` com três cópias, uma delas gravada pela prática).
+
+- **O Kotlin repete o TypeScript:** os três cenários de prática (`queue`: 28 passos com filtros, redo, exclusão e mistura por tópico e por material; `answer`: 31 passos nos três modos de feedback, com virada do dia no fuso 180; `settings`) saem iguais, nas respostas e nas linhas gravadas em `attempt` e `meta`. O Electron abre a cópia gravada (`practice-answer`) e confere as tentativas.
+- **Código novo em `core`:** `PracticeReads` e `AttemptWriter` (portas), `FeedbackRelease.kt` (`releaseFor`), `PracticeSettingsRules`, `QuestionViews` (pergunta sem gabarito, feedback com fonte, imagens só do enunciado e das alternativas antes de responder), `PracticeService` e `PracticeApiImpl`; `CoreApi.practice`.
+- **Código novo em `data`:** consultas SQL (`practiceQuestions`, `history`, `itemDetail`, `byIds`, `pendingIds`, liberar e marcar visto), `SqlPracticeReads` e `SqlAttemptWriter`; as facetas passaram a aceitar o tipo (`card` ou `question`).
+- **Medição (NFR-1), 10 mil questões, 6 mil respondidas:** próxima 23 ms, com redo 19 ms, misturada 20 ms, contagens 9 ms, responder menos de 1 ms (limites 300 e 100 ms).
+- **Testes novos:** 14 em `PracticeApiTest` (fila, mistura, filtros, contagens do dia, recusas, confiança, três modos, fonte do PDF, atividade na fonte `practice`), 3 de replay, 1 de desempenho, mais as fakes em memória.
+- **Desvios:** (1) `JsonCompare` e a comparação de linhas passaram a tratar `null` e campo ausente como iguais e a comparar reais com tolerância (o TS omite `images` quando não há, e `seconds` real vira inteiro no JSON); (2) a porta `AttemptWriter` foi separada de `WorkspaceWriter` para respeitar o limite de funções do detekt; (3) `CoreApi.practice` obrigou as fakes de UI a ganhar um `NoPractice`.
+- **Achado para o UNIT-6:** o registro de atividade da prática é chamado pela tela (`time.activity` na fonte `practice`), como no Electron; o núcleo já aceita a fonte.
 
 ### UNIT-3 Pré-teste e caderno de erros   Status: not started
 

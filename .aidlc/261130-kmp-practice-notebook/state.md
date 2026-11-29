@@ -7,7 +7,7 @@
 - Switches: collaborators=off reviewers=off plan_approval=off walking_skeleton=off (a base da R2 e da R4 já existe) autonomy=autonomous (Units comuns sem checkpoint; falhas, mudanças de design e aprovações visuais seguem pedindo o autor; escolhido em 2026-11-30) iteration=unit-major
 - Verification command: `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test --coverage && (cd kmp && ./gradlew spotlessCheck detekt allTests koverVerify :androidApp:assembleDebug) && pnpm exec tsx scripts/parity/reopen.ts kmp/build/reopen` (approved 2026-11-30, o mesmo da R4; Windows pela CI; pnpm em ~/.local/share/pnpm/bin)
 - Language: chat=pt-BR files=pt-BR
-- Current: phase=construction UNIT-1 verificado; próximo: UNIT-2 (prática)   Updated: 2026-12-01T10:00:00-03:00
+- Current: phase=construction UNIT-2 verificado; próximo: UNIT-3 (pré-teste e caderno)   Updated: 2026-12-01T10:00:00-03:00
 
 ## Route
 Legend: [x] done · [>] current · [ ] pending · [S] skipped (reason) · [!] needs redo
@@ -41,7 +41,7 @@ Legend: [x] done · [>] current · [ ] pending · [S] skipped (reason) · [!] ne
 | Unit | Depends on | Status | Verified |
 |---|---|---|---|
 | UNIT-1 | R4 | verified | 2026-12-01, exit 0 |
-| UNIT-2 | UNIT-1 | not started | |
+| UNIT-2 | UNIT-1 | verified | 2026-12-01, exit 0 |
 | UNIT-3 | UNIT-2 | not started | |
 | UNIT-4 | UNIT-1 | not started | |
 | UNIT-5 | UNIT-1 | not started | |
