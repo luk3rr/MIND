@@ -28,10 +28,12 @@ Fontes: as áreas vêm do codekb (`.aidlc/codekb/MIND/`); os canais vêm de `fix
 | 13 | Criação manual, ajuda do modelo e importação | `src/core/authoring/`, `src/core/importing/`, `src/core/assist/` | 8 | R6 | Não iniciado |
 | 14 | Imagens | `src/core/images/` | 4 | R6 (renderização na R4) | Não iniciado |
 | 15 | Chat com citações | `src/core/chat/` | 3 | R7 | Não iniciado |
-| 16 | Configurações, consentimento e custos | `src/core/settings/`, `src/core/llm/` | 7 | R6 (chave e consentimento nunca sincronizam, R3) | Não iniciado (as configurações do agendador já são lidas da tabela `meta`) |
+| 16 | Configurações, consentimento e custos | `src/core/settings/`, `src/core/llm/` | 7 | R6 (chave e consentimento nunca sincronizam: garantido na R3, que só troca o `workspace.db`) | Não iniciado (as configurações do agendador já são lidas da tabela `meta`) |
 | 17 | Atualização automática | `src/core/update/` | 5 | R8 | Não iniciado; a R8 decide como o app novo é distribuído e atualizado |
 
 Total de canais: 115.
+
+**Sincronização (R3, sem canal no Electron).** O Electron não sincroniza e continua sem abrir porta. O app novo ganhou a sincronização por rede local (`docs/sync-protocol.md`), que não tem equivalente em canais; ela fica fora da contagem de 115.
 
 ## Eventos (5)
 

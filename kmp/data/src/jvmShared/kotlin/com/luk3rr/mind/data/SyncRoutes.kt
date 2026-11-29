@@ -130,8 +130,7 @@ internal class SyncRoutes(private val handlers: SyncHandlers) {
 
     private fun <T> answer(output: OutputStream, serializer: KSerializer<T>, value: T, status: Int = STATUS_OK) {
         val body = SyncJson.encodeToString(serializer, value).encodeToByteArray()
-        writeResponseHead(output, status, JSON, body.size)
-        output.write(body)
+        output.write(responseHead(status, JSON, body.size) + body)
     }
 
     private fun stream(output: OutputStream, block: suspend (ByteSink) -> Unit) {

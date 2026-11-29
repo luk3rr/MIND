@@ -64,6 +64,10 @@ kotlin {
         compileSdk = 37
         minSdk = 30
         withHostTest {}
+        packaging {
+            // Every BouncyCastle jar carries the same license text; the licenses are listed in LICENSES.md.
+            resources.pickFirsts += setOf("META-INF/LICENSE.md", "META-INF/NOTICE.md")
+        }
         withDeviceTest {
             instrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         }

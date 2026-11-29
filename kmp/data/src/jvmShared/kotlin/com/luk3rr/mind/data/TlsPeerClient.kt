@@ -94,16 +94,18 @@ class TlsPeerClient(
         socket.use {
             socket.enabledProtocols = arrayOf(TLS_PROTOCOL)
             socket.soTimeout = READ_TIMEOUT_MS
+            socket.tcpNoDelay = true
             socket.connect(InetSocketAddress(address.host, address.port), CONNECT_TIMEOUT_MS)
             socket.startHandshake()
             lastProtocol = socket.session.protocol
             val server = fingerprintOf(socket.session.peerCertificates.first() as java.security.cert.X509Certificate)
             writeRequest(socket.outputStream, method, path, body(server))
-            val head = readHead(socket.inputStream)
+            val reply = java.io.BufferedInputStream(socket.inputStream)
+            val head = readHead(reply)
             val collected = ByteArrayOutputStream()
             val status = statusOf(head)
             val toSink = sink != null && status < STATUS_BAD_REQUEST
-            readBody(socket.inputStream, head) { bytes, length ->
+            readBody(reply, head) { bytes, length ->
                 if (toSink) sink?.write(bytes, 0, length) else collected.write(bytes, 0, length)
             }
             if (status >= STATUS_BAD_REQUEST) throw failureOf(status, collected.toByteArray())

@@ -58,8 +58,9 @@ internal fun writeRequest(output: OutputStream, method: String, path: String, bo
         if (body != null) append("Content-Type: application/json\r\nContent-Length: ${body.size}\r\n")
         append("\r\n")
     }
-    output.write(head.toByteArray(Charsets.ISO_8859_1))
-    if (body != null) output.write(body)
+    // One write for the head and the body: two small ones make some TLS stacks (Android's) wait for the first to be
+    // acknowledged before the second leaves, which is a delay of seconds.
+    output.write(head.toByteArray(Charsets.ISO_8859_1) + (body ?: ByteArray(0)))
     output.flush()
 }
 
@@ -78,13 +79,17 @@ private fun reasonOf(status: Int) = when (status) {
 }
 
 /** The head of a response; [length] is `null` for a body that ends when the connection does. */
-internal fun writeResponseHead(output: OutputStream, status: Int, contentType: String, length: Int?) {
+internal fun responseHead(status: Int, contentType: String, length: Int?): ByteArray {
     val head = buildString {
         append("HTTP/1.1 $status ${reasonOf(status)}\r\nContent-Type: $contentType\r\nConnection: close\r\n")
         if (length != null) append("Content-Length: $length\r\n")
         append("\r\n")
     }
-    output.write(head.toByteArray(Charsets.ISO_8859_1))
+    return head.toByteArray(Charsets.ISO_8859_1)
+}
+
+internal fun writeResponseHead(output: OutputStream, status: Int, contentType: String, length: Int?) {
+    output.write(responseHead(status, contentType, length))
 }
 
 /** The status of a response head. */

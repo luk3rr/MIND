@@ -73,18 +73,19 @@ class TlsSyncServer(
         client.use {
             try {
                 client.soTimeout = READ_TIMEOUT_MS
+                client.tcpNoDelay = true
                 client.startHandshake()
                 val certificate = client.session.peerCertificates.first() as X509Certificate
                 val fingerprint = fingerprintOf(certificate)
-                val request = readRequest(client.inputStream)
+                val request = readRequest(java.io.BufferedInputStream(client.inputStream))
                 routes.handle(
                     request,
                     Peer(fingerprint, callerOf(fingerprint), client.inetAddress.hostAddress.orEmpty()),
                     client.outputStream,
                 )
                 client.outputStream.flush()
-            } catch (@Suppress("SwallowedException") error: IOException) {
-                log("connection dropped")
+            } catch (error: IOException) {
+                log("connection dropped: ${error.javaClass.simpleName} ${error.message}")
             }
         }
     }

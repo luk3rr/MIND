@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Filename: AndroidManifest.xml
+  Created on: November 29, 2026
+  Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The sync tests open a port and connect to it on this device. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+</manifest>

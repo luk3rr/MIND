@@ -35,77 +35,14 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
-private const val NOW = 1_773_154_800_000L
-private const val FOLDER = "study"
+private const val FOLDER = DEVICE_FOLDER
 private const val WAIT_MS = 10_000L
 private const val PAD_ROWS = 50
 private const val NANOS_PER_MS = 1_000_000L
 private const val BIG_LIMIT_MS = 20_000L
 private const val QUICK_LIMIT_MS = 1_000L
 
-private val KNOWN = KnownMigrations(
-    app = GeneratedMigrations.app.map { it.id },
-    workspace = GeneratedMigrations.workspace.map { it.id },
-)
-
 private fun test(block: suspend () -> Unit) = runBlocking { block() }
-
-/** One device: its own data folder, its own identity, a real TLS server and the engine over them. */
-private class Device(val dir: File, val name: String, private val scope: CoroutineScope) {
-    val identity = DeviceIdentity.loadOrCreate(
-        dir.path,
-        name,
-        IdSource {
-            java.util.UUID.randomUUID().toString()
-        },
-    ) { NOW }
-    val state = FileSyncState(dir.path)
-    val core: CoreApi = DefaultCoreApi(BundledStoreFactory { identity.deviceId }, dir.path, KNOWN) { NOW }
-    val snapshots = FileSnapshotStore(dir.path, KNOWN, { NOW })
-    val server = TlsSyncServer(identity, { fingerprint ->
-        runBlocking { state.paired().firstOrNull { it.fingerprint == fingerprint }?.deviceId }
-    })
-    val engine = SyncEngine(
-        identity = identity,
-        state = state,
-        snapshots = snapshots,
-        catalog = (core as DefaultCoreApi).syncCatalog,
-        connector = PeerConnector { address, fingerprint -> TlsPeerClient(identity, address, fingerprint) },
-        server = server,
-        discovery = object : com.luk3rr.mind.core.sync.Discovery {
-            override fun announce(port: Int, deviceId: String, name: String) = Unit
-
-            override fun stopAnnounce() = Unit
-
-            override fun find() = emptyFlow<com.luk3rr.mind.core.sync.DiscoveredPeer>()
-        },
-        window = PairingWindow({ NOW }, ::newPairingSecret),
-        proofs = HmacPairingProofs,
-        ids = IdSource { java.util.UUID.randomUUID().toString() },
-        scope = scope,
-        nowMs = { NOW },
-        appVersion = "test",
-        localHost = { "127.0.0.1" },
-    )
-
-    suspend fun topics(): List<String> {
-        check(core.openWorkspace(1) is Result.Ok)
-        return (core.topics.list(WorkspaceOnlyInput(1)) as Result.Ok).data.topics.map { it.name }
-    }
-
-    suspend fun rename(from: String, to: String) {
-        check(core.openWorkspace(1) is Result.Ok)
-        val topic = (core.topics.list(WorkspaceOnlyInput(1)) as Result.Ok).data.topics.first { it.name == from }
-        check(core.topics.rename(TopicRenameInput(1, topic.id, to)) is Result.Ok)
-    }
-
-    fun vector(): VersionVector = runBlocking { snapshots.stateOf(FOLDER).vector }
-
-    fun stop() {
-        server.stop()
-        (core as DefaultCoreApi).close()
-    }
-}
 
 private suspend fun eventually(what: String, check: suspend () -> Boolean) {
     val until = System.currentTimeMillis() + WAIT_MS

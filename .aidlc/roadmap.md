@@ -123,3 +123,11 @@ Do lado do autor, antes da R4: `git push` para a primeira execução da CI (`.gi
 - **Pendente do autor:** `git push` para a CI rodar as áreas novas (o Windows exercita arquivos de verdade pela primeira vez); tablet real (NFR-1, NFR-8, latência da caneta); memórias C2, C3 e C5 da R2.
 - **Próximo:** R3 (sincronização por LAN) e BL-25 (filtros na tela Praticar); R5 (leitor) depois do tablet; a R6 traz a ingestão, a geração e as imagens das questões.
 
+## Retrospectiva da R3 (2026-11-29)
+
+- **Entregue:** sincronização por rede local entre aparelhos do app novo: especificação neutra do protocolo e do snapshot com vetores estáticos (`docs/sync-protocol.md`, `fixtures/sync/`), vetor de versões gravado na mesma transação de cada escrita, snapshot consistente (`VACUUM INTO`) aplicado de forma atômica com cópia de segurança, arquivos por hash, pareamento por código curto digitável (e QR) com prova HMAC, TLS 1.3 com certificado fixado, descoberta por mDNS e IP manual, telas Dispositivos, Parear e Conflito, aviso na Hoje e a emenda da M-9. Provada com dois dispositivos em um processo, com dois processos e com o `reopen.ts` abrindo o banco recebido no Electron; 10 testes instrumentados rodaram no emulador.
+- **Aprendido:** o servidor TLS do Ktor CIO não aceita certificado de cliente, então o canal usa o JSSE com um HTTP mínimo (ADR-4 revisado); o emulador mostrou dois defeitos que a JVM esconde (ler o TLS byte a byte trava no Conscrypt; `NetworkInterface` pode vir nulo); um código de pareamento só é utilizável se puder ser digitado, e isso pedia um protocolo em que o segredo nunca vai pela rede.
+- **Decisão do autor:** o código TypeScript não evolui até o corte; nenhum arquivo TypeScript mudou nesta intent.
+- **Pendente do autor:** sincronizar de verdade com o tablet real pela rede local (T-8.4) e medir; `git push` para a CI (o Windows roda os testes de rede e de processos pela primeira vez).
+- **Próximo:** M1 já tem R3 e R4; falta o tablet real. R5 (leitor com caneta) depois do tablet; BL-25 (filtros na tela Praticar); R6 traz a ingestão e a geração.
+

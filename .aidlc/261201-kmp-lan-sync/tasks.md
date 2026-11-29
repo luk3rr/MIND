@@ -109,7 +109,9 @@ pnpm lint && pnpm format:check && pnpm typecheck && pnpm test --coverage \
 
 ## UNIT-8 — Prova, M-9 e CI (FR-20, NFR-7)
 
-- [ ] T-8.1 Teste com dois processos desktop (duas pastas temporárias): parear, sincronizar nos dois sentidos, conflito resolvido; `reopen.ts` abre o resultado. Teste: tarefa Gradle de integração. [SM-1, SM-3]
-- [ ] T-8.2 Verificar a porta fechada com a sincronização desligada e o manifesto Android (permissões de rede só quando necessário). Teste: verificação em teste e revisão do manifesto. [SM-4]
-- [ ] T-8.3 Emendar a M-9 (memória e documentos), README do `kmp/`, `THIRD-PARTY-NOTICES.md`, matriz de paridade e CI. [FR-20]
+- [x] T-8.1 Teste com dois processos desktop (duas pastas temporárias): parear, sincronizar nos dois sentidos, conflito resolvido; `reopen.ts` abre o resultado. Teste: tarefa Gradle de integração. [SM-1, SM-3]
+- [x] T-8.2 Verificar a porta fechada com a sincronização desligada e o manifesto Android (permissões de rede só quando necessário). Teste: verificação em teste e revisão do manifesto. [SM-4]
+- [x] T-8.3 Emendar a M-9 (memória e documentos), README do `kmp/`, `THIRD-PARTY-NOTICES.md`, matriz de paridade e CI. [FR-20]
 - [ ] T-8.4 (humano) Sincronizar de verdade com o tablet real pela rede local e medir; registrar. [X-3]
+
+**Resumo do UNIT-8 (2026-11-29).** Arquivos: `data/.../desktopTest/{SyncProcess,TwoProcessSyncTest,SyncDevice,AndroidManifestTest}.kt`, `androidDeviceTest/SyncAndroidTest.kt` e o manifesto de teste, `kmp/README.md`, `.aidlc/memory/project.md` (M-9), `.aidlc/parity-matrix.md`, `.github/workflows/kmp-ci.yml`, `construction/*`, `verification/phase-check-construction.md`. Dois processos desktop pareiam, sincronizam nos dois sentidos, resolvem um conflito e desligam sem porta aberta; `reopen.ts` abre o banco recebido. O emulador revelou dois defeitos reais do Android que a JVM não mostrava (leitura do TLS byte a byte e `NetworkInterface` nulo), ambos corrigidos. T-8.4 fica com o autor.

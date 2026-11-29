@@ -41,7 +41,8 @@ Os alvos chamam o `./gradlew` dentro de `kmp/`; dá para rodar o Gradle direto d
 O app novo **só grava numa pasta marcada como cópia** (arquivo `.mind-kmp-data`). Uma pasta sem a marca abre
 somente leitura, e a marca só é criada depois que você confirma na tela. No desktop o padrão é
 `~/.config/mind-kmp` (a pasta do app em Electron, `~/.config/mind`, é tratada como protegida); no Android é
-`files/mind`. Copie a pasta de dados do Electron para lá antes de abrir. O app não tem permissão de rede.
+`files/mind`. Copie a pasta de dados do Electron para lá antes de abrir. O app só abre uma porta de rede enquanto a
+sincronização está ligada (veja abaixo); o Android declara apenas a permissão `INTERNET`.
 
 ## Telas (R4, 1ª metade)
 
@@ -49,6 +50,24 @@ Hoje, Estudar (teclado no desktop: espaço mostra a resposta, 1 a 4 avaliam), Pr
 desktop), Caderno, Tempo e Estatísticas (com os tópicos e o pré-teste de cada material), mais a gestão de
 workspaces (criar, renomear e excluir digitando o nome). Menu lateral a partir de 840 dp e barra inferior abaixo
 disso. As dicas de teclado só aparecem no desktop; no tablet todo botão existe.
+
+## Sincronização por rede local (R3)
+
+Dois aparelhos com o app aberto trocam o banco de cada workspace (mais as imagens, por hash) pela rede local, sem
+nuvem e sem conta. A tela **Dispositivos** liga a sincronização, pareia (código curto de 12 caracteres e QR code),
+escolhe quais workspaces vão para cada aparelho, sincroniza e resolve conflitos (você escolhe qual versão manter; a
+outra vira cópia de segurança em `sync-backups/` dentro do workspace).
+
+- O protocolo e o formato do snapshot estão em `docs/sync-protocol.md`, com vetores de teste em
+  `fixtures/sync/vectors.json`; qualquer implementação que passe nos vetores conversa com esta.
+- Canal: HTTPS com TLS 1.3, certificado de cada aparelho fixado pela impressão digital (nada de autoridades do
+  sistema). O segredo do pareamento nunca vai pela rede: cada lado manda uma prova HMAC amarrada aos dois certificados.
+- A porta só abre com a sincronização ligada (tenta a 47653; usa outra se estiver ocupada) e o aparelho só se anuncia
+  por mDNS nesse período. A chave do provedor de IA, o consentimento e as configurações do aparelho nunca saem dele:
+  o estado da sincronização fica em `sync/state.json` e a identidade em `sync/identity.*`, fora dos bancos trocados.
+- Se o IP do aparelho mudar, a descoberta por mDNS o reencontra; sem mDNS, informe o endereço na tela Dispositivos.
+- Provas: `SyncIntegrationTest` (dois aparelhos em um processo), `TwoProcessSyncTest` (dois processos) e o
+  `reopen.ts`, que abre no Electron o banco recebido.
 
 ## Paridade com o app em Electron
 

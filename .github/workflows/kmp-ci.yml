@@ -13,6 +13,8 @@ on:
     paths: &paths
       - "kmp/**"
       - "fixtures/parity/**"
+      - "fixtures/sync/**"
+      - "docs/sync-protocol.md"
       - "scripts/make-parity-fixtures.ts"
       - "scripts/parity/**"
       - ".github/workflows/kmp-ci.yml"
