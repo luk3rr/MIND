@@ -60,11 +60,13 @@ pnpm lint && pnpm format:check && pnpm typecheck && pnpm test --coverage \
 
 ## UNIT-3 — Snapshot e vetor na gravação (FR-3, FR-4, FR-5, FR-15, FR-17, FR-18, US-7, NFR-4, NFR-5)
 
-- [ ] T-3.1 Vetor em `meta` avançando na transação de cada gravação do app e `sync.workspace_id`. Teste: cada escritor (tentativas, pré-teste, caderno, tópicos, estudo, tempo) avança o contador. [FR-3]
-- [ ] T-3.2 `SnapshotStore.create` com `VACUUM INTO`, SHA-256 e lista de arquivos por hash. Teste: cópia consistente com o app gravando; só `workspace.db` entra. [FR-4, FR-15]
-- [ ] T-3.3 `apply` atômico: temporário, hash, `integrity_check`, esquema (mais novo recusa, mais antigo migra), cópia de segurança, renomeação sob trava, pasta marcada. Teste: falha injetada em cada passo deixa o estado anterior; esquema novo recusado. [FR-12 parte, FR-17, FR-18, NFR-5]
-- [ ] T-3.4 Arquivos ausentes por hash com verificação. Teste: hash errado recusado. [FR-5]
-- [ ] T-3.5 Provar que o banco aplicado abre no núcleo do Electron usando o `reopen.ts` como está, sem alterar TypeScript (se não cobrir o caso, só integridade e esquema no Kotlin). Teste: `reopen.ts`. [NFR-4]
+- [x] T-3.1 Vetor em `meta` avançando na transação de cada gravação do app e `sync.workspace_id`. Teste: cada escritor (tentativas, pré-teste, caderno, tópicos, estudo, tempo) avança o contador. [FR-3]
+- [x] T-3.2 `SnapshotStore.create` com `VACUUM INTO`, SHA-256 e lista de arquivos por hash. Teste: cópia consistente com o app gravando; só `workspace.db` entra. [FR-4, FR-15]
+- [x] T-3.3 `apply` atômico: temporário, hash, `integrity_check`, esquema (mais novo recusa, mais antigo migra), cópia de segurança, renomeação sob trava, pasta marcada. Teste: falha injetada em cada passo deixa o estado anterior; esquema novo recusado. [FR-12 parte, FR-17, FR-18, NFR-5]
+- [x] T-3.4 Arquivos ausentes por hash com verificação. Teste: hash errado recusado. [FR-5]
+- [x] T-3.5 Provar que o banco aplicado abre no núcleo do Electron usando o `reopen.ts` como está, sem alterar TypeScript (se não cobrir o caso, só integridade e esquema no Kotlin). Teste: `reopen.ts`. [NFR-4]
+
+**Resumo do UNIT-3 (2026-11-29).** Arquivos: `core/.../sync/SnapshotStore.kt` (porta), `VersionVector.kt` (JSON do vetor); `data/.../SyncMeta.kt`, `SqlStores.kt` (a gravação conta no vetor), `BundledStoreFactory.kt` (recebe o id do dispositivo), `jvmShared/.../{FileSnapshotStore,SnapshotApplier,SnapshotFiles}.kt` (nova pasta de código comum a desktop e Android), `Meta.sq`; teste `SnapshotStoreTest` (15 casos). Verificação (spotlessCheck, detekt, allTests, koverVerify, APK, `:data:compileAndroidDeviceTest` e `reopen.ts`) verde em 2026-11-29. A parte TypeScript do comando não mudou. Desvios: o vetor só avança em workspaces com a sincronização ligada (um workspace sem `sync.workspace_id` não é tocado); aplicar exige o workspace fechado neste processo (a coordenação fica no UNIT-5); sem TypeScript novo (`reopen.ts` usado como está, o teste grava `synced-snapshot` na pasta que ele abre).
 
 ## UNIT-4 — Identidade, TLS e pareamento (FR-7, FR-8, FR-9, FR-10, US-1, NFR-2, NFR-3, NFR-6)
 

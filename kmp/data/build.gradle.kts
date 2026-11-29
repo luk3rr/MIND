@@ -51,6 +51,8 @@ ${render("workspace")},
 val parityResources = layout.buildDirectory.dir("parity-resources")
 val syncParityFixtures by tasks.registering(Sync::class) {
     from(rootProject.layout.projectDirectory.dir("../fixtures/parity"))
+    // The static test vectors of the LAN sync protocol (docs/sync-protocol.md).
+    from(rootProject.layout.projectDirectory.dir("../fixtures/sync")) { into("sync") }
     into(parityResources.map { it.dir("parity") })
 }
 
@@ -68,6 +70,10 @@ kotlin {
     }
 
     sourceSets {
+        // Code that uses the JVM API (files, hashes) and runs the same on the desktop and on Android.
+        val jvmShared by creating { dependsOn(commonMain.get()) }
+        named("desktopMain") { dependsOn(jvmShared) }
+        named("androidMain") { dependsOn(jvmShared) }
         commonMain {
             kotlin.srcDir(generateMigrations.map { generatedMigrations })
             dependencies {

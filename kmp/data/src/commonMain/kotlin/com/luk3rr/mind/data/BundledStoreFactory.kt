@@ -52,7 +52,7 @@ private const val BUSY_TIMEOUT_MS = 5_000
 /** Whether a file exists; the platform modules implement it with their file API. */
 internal expect fun fileExists(path: String): Boolean
 
-private fun readOnlyDriver(path: String): BundledSqlDriver {
+internal fun readOnlyDriver(path: String): BundledSqlDriver {
     require(fileExists(path)) { "missing database: $path" }
     return BundledSqlDriver(BundledSQLiteDriver().open(path, SQLITE_OPEN_READONLY))
 }
@@ -61,7 +61,7 @@ private fun readOnlyDriver(path: String): BundledSqlDriver {
  * A connection that may write, set up like the one of the Electron app (`foreign_keys` on, WAL journal) so the
  * file it leaves behind opens there without a difference. A write transaction takes the lock up front.
  */
-private fun writableDriver(path: String): BundledSqlDriver {
+internal fun writableDriver(path: String): BundledSqlDriver {
     require(fileExists(path)) { "missing database: $path" }
     val connection = BundledSQLiteDriver().open(path, SQLITE_OPEN_READWRITE)
     try {
@@ -88,7 +88,7 @@ private fun createWorkspaceDatabase(path: String, appliedAt: String) {
 }
 
 /** Opens the databases of a data folder with the bundled SQLite; they are read-only unless asked otherwise. */
-class BundledStoreFactory : StoreFactory {
+class BundledStoreFactory(private val syncDevice: () -> String? = { null }) : StoreFactory {
     override suspend fun openApp(dataDir: String): AppStore = SqlAppStore(readOnlyDriver("$dataDir/app.db"))
 
     override suspend fun openWritableApp(dataDir: String): AppWritableStore =
@@ -111,7 +111,7 @@ class BundledStoreFactory : StoreFactory {
         SqlWorkspaceStore(readOnlyDriver("$dataDir/workspaces/$folder/workspace.db"))
 
     override suspend fun openWritableWorkspace(dataDir: String, folder: String): WritableWorkspaceStore =
-        SqlWritableWorkspaceStore(writableDriver("$dataDir/workspaces/$folder/workspace.db"))
+        SqlWritableWorkspaceStore(writableDriver("$dataDir/workspaces/$folder/workspace.db"), syncDevice = syncDevice)
 
     override suspend fun folderMarkerText(dataDir: String): String? = readTextOrNull("$dataDir/$FOLDER_MARKER_FILE")
 

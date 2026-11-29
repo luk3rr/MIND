@@ -12,3 +12,6 @@ SELECT key, value FROM meta ORDER BY key;
 
 upsert:
 INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?);
+
+selectOne:
+SELECT value FROM meta WHERE key = ?;

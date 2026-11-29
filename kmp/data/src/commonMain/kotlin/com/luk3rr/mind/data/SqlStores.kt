@@ -607,14 +607,21 @@ class SqlWritableWorkspaceStore private constructor(
     private val driver: SqlDriver,
     private val lock: Mutex,
     private val reader: SqlWorkspaceStore,
+    private val syncDevice: () -> String?,
 ) : WritableWorkspaceStore,
     WorkspaceStore by reader {
-    constructor(driver: SqlDriver, lock: Mutex = Mutex()) : this(driver, lock, SqlWorkspaceStore(driver, lock))
+    /** [syncDevice] is this device's id while it takes part in sync: every write then counts in the vector. */
+    constructor(driver: SqlDriver, lock: Mutex = Mutex(), syncDevice: () -> String? = { null }) :
+        this(driver, lock, SqlWorkspaceStore(driver, lock), syncDevice)
 
     internal val database: WorkspaceDatabase get() = reader.database
 
     override suspend fun <T> write(block: WorkspaceWriter.() -> T): T = lock.withLock {
-        reader.database.transactionWithResult { SqlWorkspaceWriter(reader.database).block() }
+        reader.database.transactionWithResult {
+            SqlWorkspaceWriter(reader.database).block().also {
+                syncDevice()?.let(reader.database::bumpSyncVector)
+            }
+        }
     }
 
     override fun close() = driver.close()

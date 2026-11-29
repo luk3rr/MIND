@@ -7,6 +7,9 @@
 package com.luk3rr.mind.core.sync
 
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.builtins.MapSerializer
+import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.json.Json
 
 /** What a comparison of two version vectors says about the data behind them. */
 enum class SyncDecision {
@@ -56,3 +59,12 @@ value class VersionVector(val counters: Map<String, Long> = emptyMap()) {
         }
     }
 }
+
+private val COUNTERS = MapSerializer(String.serializer(), Long.serializer())
+
+/** The vector as the JSON object stored in the `meta` table and sent on the wire, devices in alphabetical order. */
+fun VersionVector.toJson(): String = Json.encodeToString(COUNTERS, normalized().counters.toSortedMap())
+
+/** Reads [toJson]; an empty or unreadable text is the empty vector (the workspace never synced). */
+fun versionVectorOf(text: String?): VersionVector =
+    VersionVector(text?.let { runCatching { Json.decodeFromString(COUNTERS, it) }.getOrNull() }.orEmpty()).normalized()
