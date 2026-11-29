@@ -86,14 +86,23 @@ Testes do Unit verdes; Spotless e detekt sem violações e cabeçalho em todo ar
 - **Desvios:** (1) `JsonCompare` e a comparação de linhas passaram a tratar `null` e campo ausente como iguais e a comparar reais com tolerância (o TS omite `images` quando não há, e `seconds` real vira inteiro no JSON); (2) a porta `AttemptWriter` foi separada de `WorkspaceWriter` para respeitar o limite de funções do detekt; (3) `CoreApi.practice` obrigou as fakes de UI a ganhar um `NoPractice`.
 - **Achado para o UNIT-6:** o registro de atividade da prática é chamado pela tela (`time.activity` na fonte `practice`), como no Electron; o núcleo já aceita a fonte.
 
-### UNIT-3 Pré-teste e caderno de erros   Status: not started
+### UNIT-3 Pré-teste e caderno de erros   Status: verified (2026-12-01, exit 0)
 
-- [ ] T-3.1 Leituras e escritas de `pretest_attempt` (`PretestAttempt.sq`) — FR-6 — teste: tabela criada igual à do TS
-- [ ] T-3.2 `PretestService`: elegíveis, `start` (com `IdSource`), `answer`, `summary`, `history` — FR-6, US-2 — teste: cenário `pretest`; nada entra em `attempt`
-- [ ] T-3.3 `NotebookService`: `entries` e `counts` com as leituras novas — FR-7 — teste: cenário `notebook` (lista e contagens)
-- [ ] T-3.4 `createCard`: execução sintética por material, card aprovado, uma vez só, validações — FR-7, US-3, NFR-2 — teste: cenário `notebook` (card criado, repetição, questão sem erro)
-- [ ] T-3.5 `PretestApi` e `NotebookApi` em `DefaultCoreApi` — FR-6, FR-7 — teste: somente leitura recusa gravar
-- [ ] T-3.6 Testes de unidade para a cobertura — NFR-4 — teste: `koverVerify`
+- [x] T-3.1 Leituras e escritas de `pretest_attempt` (`PretestAttempt.sq`) — FR-6 — teste: tabela criada igual à do TS
+- [x] T-3.2 `PretestService`: elegíveis, `start` (com `IdSource`), `answer`, `summary`, `history` — FR-6, US-2 — teste: cenário `pretest`; nada entra em `attempt`
+- [x] T-3.3 `NotebookService`: `entries` e `counts` com as leituras novas — FR-7 — teste: cenário `notebook` (lista e contagens)
+- [x] T-3.4 `createCard`: execução sintética por material, card aprovado, uma vez só, validações — FR-7, US-3, NFR-2 — teste: cenário `notebook` (card criado, repetição, questão sem erro)
+- [x] T-3.5 `PretestApi` e `NotebookApi` em `DefaultCoreApi` — FR-6, FR-7 — teste: somente leitura recusa gravar
+- [x] T-3.6 Testes de unidade para a cobertura — NFR-4 — teste: `koverVerify`
+
+**Resumo do UNIT-3 (2026-12-01).** Comando aprovado completo, saída 0 (Electron: lint com cabeçalhos em 573 arquivos, formato, tipos, 1743 testes; `kmp/`: Spotless, detekt, `allTests`, Kover, APK, testes instrumentados compilados; `reopen.ts` com quatro cópias, duas das áreas novas).
+
+- **O Kotlin repete o TypeScript:** os cenários `pretest` (16 passos: limites, rodada, respostas, resumo, histórico, ordem das perguntadas por último) e `notebook` (lista por tópico, recusas, card de questão errada, repetição, três materiais e uma questão `certo_errado`) saem iguais, nas respostas e nas linhas, inclusive o JSON do card byte a byte (`payload_json`) e a execução sintética do caderno. Nada do pré-teste entra em `attempt`. O Electron abre a cópia com os cards do caderno (`notebook-cards`).
+- **Código novo em `core`:** `PretestService`, `NotebookService` e `NotebookCards` (texto e imagens do card), portas `PretestReads`, `NotebookReads`, `TopicReads`, `PretestWriter`, `NotebookWriter`, a porta `IdSource` (`RandomIds` com `kotlin.uuid`) e `CoreApi.pretest` e `CoreApi.notebook`.
+- **Código novo em `data`:** `PretestAttempt.sq` (tabela e consultas), `Notebook.sq`, listagem de tópicos em `Topic.sq` e as implementações `SqlPretestReads`, `SqlNotebookReads`, `SqlTopicReads` e os escritores.
+- **Testes novos:** 7 em `PretestAndNotebookTest` (rodada, recusas, respostas, resumo e histórico, card com imagens, `certo_errado`, lista ordenada e contagens) e 2 de replay.
+- **Desvios:** (1) o fixture ganhou uma questão `certo_errado` (id 87) e imagens na questão 4, para cobrir os ramos do card; os cenários do UNIT-2 foram regravados junto; (2) o `errors:list` já usa a lista de tópicos (`TopicReads.topicList`), então ela nasceu aqui e o UNIT-4 só soma renomear, mesclar e excluir; (3) o UUID da rodada que vem no banco de exemplo (`1111…`) não é trocado pelo `stabilize`, só os gerados na hora; (4) `ScenarioReplay` ganhou `@Suppress("TooManyFunctions")`, como o `TimeEngine`.
+- **Achado para o UNIT-6:** `pretest:start` só funciona com um `materialId`; a tela do pré-teste parte do progresso de um material em Estatísticas, que o `stats:materials` já devolve.
 
 ### UNIT-4 Tópicos   Status: not started
 
