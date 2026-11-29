@@ -33,7 +33,8 @@ interface PeerClient {
 
     suspend fun file(syncId: String, hash: String, sink: ByteSink)
 
-    suspend fun requestPull(syncId: String, vector: VersionVector)
+    /** Asks the device to fetch the data of [syncId]; [port] is where this device listens, `0` if it does not. */
+    suspend fun requestPull(syncId: String, vector: VersionVector, port: Int)
 }
 
 /**
@@ -41,7 +42,8 @@ interface PeerClient {
  * (the transport has already checked its certificate); `pair` is the only call open to strangers.
  */
 interface SyncHandlers {
-    suspend fun pair(request: PairRequest): DeviceRef
+    /** [remoteHost] is the address the request came from. */
+    suspend fun pair(request: PairRequest, remoteHost: String): DeviceRef
 
     suspend fun hello(caller: String): Hello
 
@@ -53,7 +55,7 @@ interface SyncHandlers {
 
     suspend fun file(caller: String, syncId: String, hash: String, sink: ByteSink)
 
-    suspend fun pullRequested(caller: String, syncId: String, vector: VersionVector)
+    suspend fun pullRequested(caller: String, syncId: String, request: PullRequest, remoteHost: String)
 }
 
 /** The server side. A port is open only between [start] and [stop]; nothing else in the app listens. */

@@ -1,0 +1,51 @@
+/*
+ * Filename: sync/CoreWorkspaceCatalog.kt
+ * Created on: November 29, 2026
+ * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+ */
+
+package com.luk3rr.mind.core.sync
+
+import com.luk3rr.mind.core.OpenWorkspaces
+import com.luk3rr.mind.core.contract.Result
+import com.luk3rr.mind.core.contract.WorkspaceCreateInput
+import com.luk3rr.mind.core.store.StoreFactory
+import com.luk3rr.mind.core.store.WorkspaceRow
+import com.luk3rr.mind.core.workspaces.WorkspaceRegistry
+
+private const val MAX_NAME_TRIES = 50
+
+/** The workspaces of the core, for synchronization: the registry of `app.db` and the stores the core keeps open. */
+internal class CoreWorkspaceCatalog(
+    private val factory: StoreFactory,
+    private val dataDir: String,
+    private val stores: OpenWorkspaces,
+    private val registry: WorkspaceRegistry,
+) : WorkspaceCatalog {
+    private suspend fun rows(): List<WorkspaceRow> = factory.openApp(dataDir).use { it.workspaces() }
+
+    override suspend fun list(): List<LocalWorkspace> = rows().map { LocalWorkspace(it.id, it.name, it.folder) }
+
+    override suspend fun create(name: String): LocalWorkspace {
+        for (attempt in 1..MAX_NAME_TRIES) {
+            val tried = if (attempt == 1) name else "$name ($attempt)"
+            val created = registry.create(WorkspaceCreateInput(tried))
+            if (created is Result.Ok) {
+                return list().first { it.id == created.data.id }
+            }
+        }
+        throw SyncException(SyncErrorCode.FOLDER_NOT_CLAIMED, "A workspace could not be created for \"$name\".")
+    }
+
+    override suspend fun <T> closed(workspace: LocalWorkspace, block: suspend () -> T): T {
+        val open = stores[workspace.id]
+        stores.drop(workspace.id)
+        try {
+            return block()
+        } finally {
+            if (open != null) {
+                rows().firstOrNull { it.id == workspace.id }?.let { stores.openChecked(it, open.writable) }
+            }
+        }
+    }
+}

@@ -68,9 +68,9 @@ class TlsPeerClient(
         withContext(Dispatchers.IO) { exchange("GET", "/v1/workspaces/$syncId/files/$hash", null, sink) }
     }
 
-    override suspend fun requestPull(syncId: String, vector: VersionVector) {
+    override suspend fun requestPull(syncId: String, vector: VersionVector, port: Int) {
         withContext(Dispatchers.IO) {
-            val body = SyncJson.encodeToString(PullRequest.serializer(), PullRequest(vector)).encodeToByteArray()
+            val body = SyncJson.encodeToString(PullRequest.serializer(), PullRequest(vector, port)).encodeToByteArray()
             exchange("POST", "/v1/workspaces/$syncId/pull-request", body, null)
         }
     }

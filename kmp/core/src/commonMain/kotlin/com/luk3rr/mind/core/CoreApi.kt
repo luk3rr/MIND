@@ -33,6 +33,8 @@ import com.luk3rr.mind.core.store.WriterLock
 import com.luk3rr.mind.core.study.Rating
 import com.luk3rr.mind.core.study.ReviewOutcome
 import com.luk3rr.mind.core.study.StudyService
+import com.luk3rr.mind.core.sync.CoreWorkspaceCatalog
+import com.luk3rr.mind.core.sync.WorkspaceCatalog
 import com.luk3rr.mind.core.time.TimeEngines
 import com.luk3rr.mind.core.workspaces.TextNormalizer
 import com.luk3rr.mind.core.workspaces.WorkspaceRegistry
@@ -126,6 +128,9 @@ class DefaultCoreApi(
         }
 
     override val workspaces: WorkspacesApi = registry
+
+    /** The workspaces as synchronization sees them; closing one here also closes the store the core keeps open. */
+    val syncCatalog: WorkspaceCatalog = CoreWorkspaceCatalog(factory, dataDir, stores, registry)
 
     override suspend fun listWorkspaces(): Result<WorkspaceList> = stores.withApp { store ->
         stores.appMigrationProblem(store.appliedMigrations())

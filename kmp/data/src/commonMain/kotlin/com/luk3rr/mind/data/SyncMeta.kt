@@ -32,3 +32,8 @@ internal fun WorkspaceDatabase.enableSync(syncId: String, device: String) {
     if (syncId() == null) metaQueries.upsert(META_SYNC_ID, syncId)
     metaQueries.upsert(META_SYNC_VECTOR, syncVector().bump(device).toJson())
 }
+
+/** Makes the vector the merge of this one and [remote] plus one change of [device]: this side is now strictly newer. */
+internal fun WorkspaceDatabase.keepLocalSync(remote: VersionVector, device: String) {
+    metaQueries.upsert(META_SYNC_VECTOR, syncVector().merge(remote).bump(device).toJson())
+}

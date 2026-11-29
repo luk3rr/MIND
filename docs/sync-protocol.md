@@ -57,6 +57,8 @@ All bodies are JSON (UTF-8) unless stated. Errors are `{ "code": "...", "message
 
 Error codes: `PROTOCOL_VERSION`, `NOT_PAIRED`, `SYNC_OFF`, `PAIR_REFUSED`, `SCHEMA_NEWER`, `WRITER_ACTIVE`, `SNAPSHOT_GONE`, `HASH_MISMATCH`, `FOLDER_NOT_CLAIMED`, `OFFER_INVALID`, `OFFER_EXPIRED`.
 
+`port` is where the caller's own server listens; the receiver combines it with the address the request came from to connect back. In `pair` it is optional (absent when the caller's server is not running); in `pull-request` it is required and `0` means "unknown", in which case the receiver does nothing.
+
 ## 7. Snapshot and manifest
 
 - The snapshot is a consistent copy of `workspace.db` taken while the app keeps running (`VACUUM INTO` a temporary file). It is kept for 5 minutes under a `snapshotId` and then discarded.

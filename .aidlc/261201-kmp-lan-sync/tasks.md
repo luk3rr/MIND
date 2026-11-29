@@ -80,13 +80,15 @@ pnpm lint && pnpm format:check && pnpm typecheck && pnpm test --coverage \
 
 ## UNIT-5 — Motor de sincronização (FR-6, FR-12, FR-13, FR-14, FR-16, US-2, US-3, US-4, US-6, NFR-1)
 
-- [ ] T-5.1 `SyncState` em `app.db` (`setting`) e `meta`: pareados, ligações, conflitos, última troca. Teste: persistência e nada disso no snapshot. [US-6]
-- [ ] T-5.2 `SyncEngine.syncNow`: listar, comparar, puxar, pedir pull, aplicar com cópia de segurança. Teste: dois motores sobre loopback convergem nos dois sentidos. [FR-12]
-- [ ] T-5.3 Conflito: pendência sem aplicar, `resolve(KeepLocal|KeepRemote)`, vetor máximo, cópia de segurança. Teste: cenários dos dois lados e “decidir depois”. [FR-13, US-4]
-- [ ] T-5.4 Ligar por workspace e dispositivo; workspace desligado não aparece nem responde. Teste: `SYNC_OFF`. [FR-6, US-2]
-- [ ] T-5.5 Registro de workspaces: criar na primeira troca, sem apagar pastas sozinho. Teste: workspace novo chega; apagar não propaga. [FR-16]
-- [ ] T-5.6 Disparo automático (aparelho pareado online e workspace ligado) e manual, com resultado para o aviso. Teste: relógio e descoberta falsos. [FR-14, US-3]
-- [ ] T-5.7 Medir NFR-1 (sem mudança e 50 MB) em loopback. Teste: cronômetro com limite folgado. [NFR-1]
+- [x] T-5.1 `SyncState` em `app.db` (`setting`) e `meta`: pareados, ligações, conflitos, última troca. Teste: persistência e nada disso no snapshot. [US-6]
+- [x] T-5.2 `SyncEngine.syncNow`: listar, comparar, puxar, pedir pull, aplicar com cópia de segurança. Teste: dois motores sobre loopback convergem nos dois sentidos. [FR-12]
+- [x] T-5.3 Conflito: pendência sem aplicar, `resolve(KeepLocal|KeepRemote)`, vetor máximo, cópia de segurança. Teste: cenários dos dois lados e “decidir depois”. [FR-13, US-4]
+- [x] T-5.4 Ligar por workspace e dispositivo; workspace desligado não aparece nem responde. Teste: `SYNC_OFF`. [FR-6, US-2]
+- [x] T-5.5 Registro de workspaces: criar na primeira troca, sem apagar pastas sozinho. Teste: workspace novo chega; apagar não propaga. [FR-16]
+- [x] T-5.6 Disparo automático (aparelho pareado online e workspace ligado) e manual, com resultado para o aviso. Teste: relógio e descoberta falsos. [FR-14, US-3]
+- [x] T-5.7 Medir NFR-1 (sem mudança e 50 MB) em loopback. Teste: cronômetro com limite folgado. [NFR-1]
+
+**Resumo do UNIT-5 (2026-11-29).** Arquivos: `core/.../sync/{SyncApi,SyncEngine,SyncHost,SyncRunner,LocalLinks,SyncState,CoreWorkspaceCatalog}.kt`, `CoreApi.kt` (`syncCatalog`), portas ajustadas (`PairRequest.port`, `PullRequest.port`, `keepLocal`), `data/.../jvmShared/FileSyncState.kt`; testes `SyncEngineTest` (14, com dublês em `SyncFakes.kt`) e `SyncIntegrationTest` (4, dois dispositivos sobre TLS real). Medida (NFR-1, loopback): 50 MB em ~0,5 s; workspace sem mudança em ~0,15 s. Verificação (spotlessCheck, detekt, allTests, koverVerify, APK, `:data:compileAndroidDeviceTest`, `reopen.ts`) verde em 2026-11-29. Desvios: o estado fica em `sync/state.json` na pasta de dados (e não em `app.db`), o que deixa o `app.db` intocado; o protocolo ganhou o campo `port` em `pair` e `pull-request` para o outro lado saber onde conectar de volta (documento atualizado); a tela de conflito mostra versões e datas, não contagens de cards, porque o outro lado não envia contagens (ajuste do mockup no UNIT-7).
 
 ## UNIT-6 — Descoberta (FR-11, US-5)
 

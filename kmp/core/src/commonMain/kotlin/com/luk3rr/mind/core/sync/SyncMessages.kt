@@ -43,7 +43,14 @@ class SyncException(val code: SyncErrorCode, message: String) : Exception(messag
 
 /** `POST /v1/pair` request. */
 @Serializable
-data class PairRequest(val secret: String, val deviceId: String, val name: String, val certFingerprint: String)
+data class PairRequest(
+    val secret: String,
+    val deviceId: String,
+    val name: String,
+    val certFingerprint: String,
+    /** Where the requester's server listens, so the other side can find it again; absent when it is not running. */
+    val port: Int? = null,
+)
 
 /** A device as the other side sees it: the answer of `POST /v1/pair`. */
 @Serializable
@@ -76,4 +83,4 @@ data class SnapshotManifest(
 
 /** `POST /v1/workspaces/{syncId}/pull-request` body. */
 @Serializable
-data class PullRequest(val vector: VersionVector)
+data class PullRequest(val vector: VersionVector, val port: Int)

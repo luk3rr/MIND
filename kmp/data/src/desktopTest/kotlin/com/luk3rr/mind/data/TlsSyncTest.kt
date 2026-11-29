@@ -15,6 +15,7 @@ import com.luk3rr.mind.core.sync.Hello
 import com.luk3rr.mind.core.sync.PairRequest
 import com.luk3rr.mind.core.sync.PairingWindow
 import com.luk3rr.mind.core.sync.PeerAddress
+import com.luk3rr.mind.core.sync.PullRequest
 import com.luk3rr.mind.core.sync.SnapshotManifest
 import com.luk3rr.mind.core.sync.SyncErrorCode
 import com.luk3rr.mind.core.sync.SyncException
@@ -51,7 +52,7 @@ private class FakeHandlers(private val self: DeviceIdentity) : SyncHandlers {
     val paired = mutableMapOf<String, String>()
     val calls = CopyOnWriteArrayList<String>()
 
-    override suspend fun pair(request: PairRequest): DeviceRef {
+    override suspend fun pair(request: PairRequest, remoteHost: String): DeviceRef {
         calls += "pair"
         if (!window.accept(request.secret)) throw SyncException(SyncErrorCode.PAIR_REFUSED, "No.")
         paired[request.certFingerprint] = request.deviceId
@@ -76,8 +77,8 @@ private class FakeHandlers(private val self: DeviceIdentity) : SyncHandlers {
 
     override suspend fun file(caller: String, syncId: String, hash: String, sink: ByteSink) = Unit
 
-    override suspend fun pullRequested(caller: String, syncId: String, vector: VersionVector) {
-        calls += "pull:$caller:$syncId:${vector["x"]}"
+    override suspend fun pullRequested(caller: String, syncId: String, request: PullRequest, remoteHost: String) {
+        calls += "pull:$caller:$syncId:${request.vector["x"]}:${request.port}:$remoteHost"
     }
 }
 
@@ -205,8 +206,8 @@ class TlsSyncTest {
         val gone = assertFailsWith<SyncException> { client.download("gone", Counter()) }
         assertEquals(SyncErrorCode.SNAPSHOT_GONE, gone.code)
         assertEquals(SyncErrorCode.SYNC_OFF, assertFailsWith<SyncException> { client.createSnapshot("w") }.code)
-        client.requestPull("w", VersionVector(mapOf("x" to 4L)))
-        assertTrue("pull:${pair.b.deviceId}:w:4" in pair.handlers.calls)
+        client.requestPull("w", VersionVector(mapOf("x" to 4L)), 4321)
+        assertTrue("pull:${pair.b.deviceId}:w:4:4321:127.0.0.1" in pair.handlers.calls)
         pair.server.stop()
     }
 

@@ -18,6 +18,7 @@ import com.luk3rr.mind.core.sync.SnapshotManifest
 import com.luk3rr.mind.core.sync.SnapshotStore
 import com.luk3rr.mind.core.sync.SyncErrorCode
 import com.luk3rr.mind.core.sync.SyncException
+import com.luk3rr.mind.core.sync.VersionVector
 import com.luk3rr.mind.data.workspace.WorkspaceDatabase
 import java.io.File
 
@@ -32,6 +33,7 @@ private fun sendFile(file: File, sink: ByteSink) = file.copyTo(sink)
  * The snapshots of the workspaces in a data folder, over plain files and the bundled SQLite. [onStep] lets a test
  * stop the replacement of a database at a given step.
  */
+@Suppress("TooManyFunctions")
 class FileSnapshotStore(
     private val dataDir: String,
     known: KnownMigrations,
@@ -62,6 +64,15 @@ class FileSnapshotStore(
         val driver = writableDriver(File(workspaceDir(folder), "workspace.db").path)
         try {
             WorkspaceDatabase(driver).transaction { WorkspaceDatabase(driver).enableSync(syncId, deviceId) }
+        } finally {
+            driver.close()
+        }
+    }
+
+    override suspend fun keepLocal(folder: String, remote: VersionVector, deviceId: String) {
+        val driver = writableDriver(File(workspaceDir(folder), "workspace.db").path)
+        try {
+            WorkspaceDatabase(driver).transaction { WorkspaceDatabase(driver).keepLocalSync(remote, deviceId) }
         } finally {
             driver.close()
         }

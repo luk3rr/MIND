@@ -32,6 +32,12 @@ interface SnapshotStore {
     /** A consistent copy of the database, kept for a few minutes under the id of the manifest returned. */
     suspend fun create(folder: String, name: String): SnapshotManifest
 
+    /**
+     * Keeps the data of the workspace and makes its vector the merge of its own and [remote] plus one change of
+     * [deviceId], so the other side sees this one as newer (the person chose to keep this version).
+     */
+    suspend fun keepLocal(folder: String, remote: VersionVector, deviceId: String)
+
     /** Streams a snapshot made by [create]; `SNAPSHOT_GONE` when it is unknown or has expired. */
     suspend fun readSnapshot(snapshotId: String, sink: ByteSink)
 

@@ -53,14 +53,17 @@ private class StreamedAnswer(private val output: OutputStream) : ByteSink {
     }
 }
 
+/** Who is on the other end of a connection: its certificate, the paired device behind it (if any) and its address. */
+internal class Peer(val fingerprint: String, val caller: String?, val host: String)
+
 /**
  * What the server answers to each request of the protocol (docs/sync-protocol.md, section 6). [caller] is the
  * device id of the paired peer behind the certificate, or `null` for a stranger, who may only pair.
  */
 internal class SyncRoutes(private val handlers: SyncHandlers) {
-    fun handle(request: HttpRequest, fingerprint: String, caller: String?, output: OutputStream) {
+    fun handle(request: HttpRequest, peer: Peer, output: OutputStream) {
         try {
-            dispatch(request, fingerprint, caller, output)
+            dispatch(request, peer, output)
         } catch (error: SyncException) {
             answerError(output, error.code, error.message.orEmpty())
         } catch (@Suppress("SwallowedException") error: SerializationException) {
@@ -68,18 +71,25 @@ internal class SyncRoutes(private val handlers: SyncHandlers) {
         }
     }
 
-    private fun dispatch(request: HttpRequest, fingerprint: String, caller: String?, output: OutputStream) {
+    private fun dispatch(request: HttpRequest, peer: Peer, output: OutputStream) {
         if (request.method == "POST" && request.path == "/v1/pair") {
-            pair(request, fingerprint, output)
+            pair(request, peer, output)
         } else {
-            val device = caller ?: throw SyncException(SyncErrorCode.NOT_PAIRED, "This device is not paired.")
+            val device = peer.caller ?: throw SyncException(SyncErrorCode.NOT_PAIRED, "This device is not paired.")
             val parts = request.path.trim('/').split('/')
             if (parts.firstOrNull() != "v1") throw SyncException(SyncErrorCode.PROTOCOL_VERSION, "Unknown route.")
-            authorized(request.method, parts.drop(1), request.body, device, output)
+            authorized(request.method, parts.drop(1), request.body, device to peer.host, output)
         }
     }
 
-    private fun authorized(method: String, parts: List<String>, body: ByteArray, caller: String, out: OutputStream) {
+    private fun authorized(
+        method: String,
+        parts: List<String>,
+        body: ByteArray,
+        from: Pair<String, String>,
+        out: OutputStream,
+    ) {
+        val (caller, remoteHost) = from
         val route = method + " " + parts.mapIndexed { i, part -> if (i == ID_PART) "{}" else part }
             .joinToString("/")
         when (route) {
@@ -98,7 +108,7 @@ internal class SyncRoutes(private val handlers: SyncHandlers) {
 
             "POST workspaces/{}/pull-request" -> {
                 val pull = SyncJson.decodeFromString(PullRequest.serializer(), body.decodeToString())
-                blocking { handlers.pullRequested(caller, parts[ID_PART], pull.vector) }
+                blocking { handlers.pullRequested(caller, parts[ID_PART], pull, remoteHost) }
                 writeResponseHead(out, STATUS_ACCEPTED, JSON, 0)
             }
 
@@ -106,12 +116,12 @@ internal class SyncRoutes(private val handlers: SyncHandlers) {
         }
     }
 
-    private fun pair(request: HttpRequest, fingerprint: String, output: OutputStream) {
+    private fun pair(request: HttpRequest, peer: Peer, output: OutputStream) {
         val pairing = SyncJson.decodeFromString(PairRequest.serializer(), request.body.decodeToString())
-        if (pairing.certFingerprint != fingerprint) {
+        if (pairing.certFingerprint != peer.fingerprint) {
             throw SyncException(SyncErrorCode.PAIR_REFUSED, "The certificate shown is not the one in the request.")
         }
-        answer(output, DeviceRef.serializer(), blocking { handlers.pair(pairing) })
+        answer(output, DeviceRef.serializer(), blocking { handlers.pair(pairing, peer.host) })
     }
 
     private fun answerError(output: OutputStream, code: SyncErrorCode, message: String) {
