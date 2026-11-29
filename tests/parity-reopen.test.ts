@@ -81,4 +81,60 @@ describe("reopen script", () => {
     expect_(EXPECTED);
     expect(checkFolder(dir)).toEqual(["workspace.db has 1 broken foreign key(s)"]);
   });
+
+  it("checks attempts, pre-test answers, topics, error cards and the registry when they are listed", () => {
+    writeLikeTheApp();
+    const PRACTICE = join(ROOT, "fixtures", "parity", "db", "practice");
+    rmSync(dir, { recursive: true, force: true });
+    dir = mkdtempSync(join(tmpdir(), "mind-reopen-"));
+    cpSync(PRACTICE, dir, { recursive: true });
+    const db = new Database(join(dir, "workspaces", "study", "workspace.db"));
+    db.pragma("foreign_keys = ON");
+    const first = db.prepare("SELECT * FROM attempt ORDER BY id LIMIT 1").get() as Record<
+      string,
+      unknown
+    >;
+    const topicRow = db.prepare("SELECT id, name FROM topic ORDER BY id LIMIT 1").get() as {
+      id: number;
+      name: string;
+    };
+    db.close();
+    const registryRow = new Database(join(dir, "app.db"), { readonly: true })
+      .prepare("SELECT id, name, name_key AS nameKey, created_at AS createdAt FROM workspace")
+      .all() as { id: number; name: string; nameKey: string; createdAt: string }[];
+    expect_({
+      workspaceFolder: "study",
+      cardState: [],
+      reviewLog: [],
+      attempts: [
+        {
+          itemId: first["item_id"],
+          answeredAt: first["answered_at"],
+          answer: first["answer"],
+          correct: first["correct"] === 1,
+        },
+      ],
+      topics: [topicRow],
+      workspaces: registryRow,
+    });
+    expect(checkFolder(dir)).toEqual([]);
+    expect_({
+      workspaceFolder: "study",
+      cardState: [],
+      reviewLog: [],
+      attempts: [{ itemId: first["item_id"], answeredAt: first["answered_at"], answer: "Z" }],
+      topics: [{ id: 99, name: "Nobody" }],
+      itemTopics: [{ id: 1, topicId: 99 }],
+      workspaces: [],
+    });
+    expect(checkFolder(dir)).toEqual([
+      `attempt of item ${String(first["item_id"])} differs or is missing`,
+      "topic 99 differs or is missing",
+      "item 1 is not in topic 99",
+      "workspace 1 differs or is missing".replace(
+        "workspace 1 differs or is missing",
+        "the registry has 1 workspace(s)",
+      ),
+    ]);
+  });
 });

@@ -193,8 +193,7 @@ class ScenarioReplay(val dir: File, private val workspaceFolder: String) {
     }
 
     /** The rows a step recorded, read again from the database file the replay wrote. */
-    fun rows(shape: JsonElement): JsonElement =
-        ReplayRows.read(File(dir, "workspaces/$workspaceFolder/workspace.db"), shape)
+    fun rows(shape: JsonElement): JsonElement = ReplayRows.read(dir, workspaceFolder, shape)
 
     private companion object {
         val IMPLEMENTED =

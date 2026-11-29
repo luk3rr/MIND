@@ -1,0 +1,102 @@
+{
+  "channel": "topics:merge",
+  "contractVersion": 2,
+  "input": {
+    "invalid": [
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "missing-workspace",
+        "note": "workspaceId is needed",
+        "payload": {
+          "sourceId": 3,
+          "targetId": 1
+        }
+      },
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "workspace-zero",
+        "note": "workspace ids start at 1",
+        "payload": {
+          "sourceId": 3,
+          "targetId": 1,
+          "workspaceId": 0
+        }
+      },
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "workspace-as-text",
+        "note": "workspaceId is a number",
+        "payload": {
+          "sourceId": 3,
+          "targetId": 1,
+          "workspaceId": "1"
+        }
+      },
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "extra-field",
+        "note": "unknown fields are rejected",
+        "payload": {
+          "extra": 1,
+          "sourceId": 3,
+          "targetId": 1,
+          "workspaceId": 1
+        }
+      },
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "source-zero",
+        "note": "ids start at 1",
+        "payload": {
+          "sourceId": 0,
+          "targetId": 1,
+          "workspaceId": 1
+        }
+      },
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "missing-target",
+        "note": "the target is needed",
+        "payload": {
+          "sourceId": 1,
+          "workspaceId": 1
+        }
+      }
+    ],
+    "valid": [
+      {
+        "id": "scenario-1",
+        "payload": {
+          "sourceId": 3,
+          "targetId": 1,
+          "workspaceId": 1
+        }
+      }
+    ]
+  },
+  "output": {
+    "invalid": [
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "missing-id",
+        "note": "id is needed",
+        "payload": {
+          "cards": 33,
+          "name": "Biology",
+          "questions": 10
+        }
+      }
+    ],
+    "valid": [
+      {
+        "id": "scenario-1",
+        "payload": {
+          "cards": 33,
+          "id": 1,
+          "name": "Biology",
+          "questions": 10
+        }
+      }
+    ]
+  }
+}

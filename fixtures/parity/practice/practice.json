@@ -1,0 +1,5478 @@
+{
+  "answer": [
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "practice:settings",
+      "input": {
+        "workspaceId": 1
+      },
+      "note": "the defaults",
+      "ok": true,
+      "output": {
+        "defaults": {
+          "confidence": false,
+          "feedback": "immediate",
+          "interleave": false
+        },
+        "settings": {
+          "confidence": false,
+          "feedback": "immediate",
+          "interleave": false
+        }
+      },
+      "rows": {
+        "attemptCount": 87,
+        "attempts": [
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T14:40:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 87,
+            "itemId": 79,
+            "releaseAt": "2026-03-11T01:00:00.000Z",
+            "seconds": 6,
+            "seenAt": null
+          },
+          {
+            "answer": "C",
+            "answeredAt": "2026-03-10T14:00:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 86,
+            "itemId": 78,
+            "releaseAt": "2026-03-10T14:30:00.000Z",
+            "seconds": 5,
+            "seenAt": null
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T13:30:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 85,
+            "itemId": 77,
+            "releaseAt": null,
+            "seconds": 4,
+            "seenAt": null
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-09T14:50:00.000Z",
+            "confidence": 3,
+            "correct": 0,
+            "day": "2026-03-09",
+            "id": 84,
+            "itemId": 76,
+            "releaseAt": "2026-03-09T14:50:00.000Z",
+            "seconds": 10,
+            "seenAt": "2026-03-09T14:50:00.000Z"
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-08T14:50:00.000Z",
+            "confidence": 3,
+            "correct": 0,
+            "day": "2026-03-08",
+            "id": 83,
+            "itemId": 76,
+            "releaseAt": "2026-03-08T14:50:00.000Z",
+            "seconds": 10,
+            "seenAt": "2026-03-08T14:50:00.000Z"
+          },
+          {
+            "answer": "D",
+            "answeredAt": "2026-03-09T15:00:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-09",
+            "id": 82,
+            "itemId": 75,
+            "releaseAt": "2026-03-09T15:00:00.000Z",
+            "seconds": 9,
+            "seenAt": "2026-03-09T15:00:00.000Z"
+          }
+        ],
+        "kind": "practice",
+        "meta": [],
+        "pretestCount": 2
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:01:00.000Z",
+      "channel": "practice:answer",
+      "input": {
+        "answer": "A",
+        "itemId": 80,
+        "seconds": 12.5,
+        "workspaceId": 1
+      },
+      "note": "immediate: a wrong answer",
+      "ok": true,
+      "output": {
+        "attemptId": 88,
+        "feedback": {
+          "answer": "A",
+          "answeredAt": "2026-03-10T15:01:00.000Z",
+          "attemptId": 88,
+          "confidence": null,
+          "correct": true,
+          "correctKey": "A",
+          "explanation": "Because of reason 8.",
+          "itemId": 80,
+          "options": [
+            {
+              "key": "A",
+              "text": "Option A of 8",
+              "why": "This one is right."
+            },
+            {
+              "key": "B",
+              "text": "Option B of 8",
+              "why": "Not B."
+            },
+            {
+              "key": "C",
+              "text": "Option C of 8",
+              "why": "Not C."
+            },
+            {
+              "key": "D",
+              "text": "Option D of 8",
+              "why": "Not D."
+            }
+          ],
+          "pdfSource": null,
+          "quote": "Invented.",
+          "sourcePage": 4,
+          "sourceTitle": "Biology notes",
+          "statement": "Invented question 8?"
+        },
+        "releaseAt": "2026-03-10T15:01:00.000Z"
+      },
+      "rows": {
+        "attemptCount": 88,
+        "attempts": [
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:01:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 88,
+            "itemId": 80,
+            "releaseAt": "2026-03-10T15:01:00.000Z",
+            "seconds": 12.5,
+            "seenAt": "2026-03-10T15:01:00.000Z"
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T14:40:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 87,
+            "itemId": 79,
+            "releaseAt": "2026-03-11T01:00:00.000Z",
+            "seconds": 6,
+            "seenAt": null
+          },
+          {
+            "answer": "C",
+            "answeredAt": "2026-03-10T14:00:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 86,
+            "itemId": 78,
+            "releaseAt": "2026-03-10T14:30:00.000Z",
+            "seconds": 5,
+            "seenAt": null
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T13:30:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 85,
+            "itemId": 77,
+            "releaseAt": null,
+            "seconds": 4,
+            "seenAt": null
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-09T14:50:00.000Z",
+            "confidence": 3,
+            "correct": 0,
+            "day": "2026-03-09",
+            "id": 84,
+            "itemId": 76,
+            "releaseAt": "2026-03-09T14:50:00.000Z",
+            "seconds": 10,
+            "seenAt": "2026-03-09T14:50:00.000Z"
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-08T14:50:00.000Z",
+            "confidence": 3,
+            "correct": 0,
+            "day": "2026-03-08",
+            "id": 83,
+            "itemId": 76,
+            "releaseAt": "2026-03-08T14:50:00.000Z",
+            "seconds": 10,
+            "seenAt": "2026-03-08T14:50:00.000Z"
+          }
+        ],
+        "kind": "practice",
+        "meta": [],
+        "pretestCount": 2
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:02:00.000Z",
+      "channel": "practice:answer",
+      "input": {
+        "answer": "B",
+        "itemId": 81,
+        "workspaceId": 1
+      },
+      "note": "immediate: another answer",
+      "ok": true,
+      "output": {
+        "attemptId": 89,
+        "feedback": {
+          "answer": "B",
+          "answeredAt": "2026-03-10T15:02:00.000Z",
+          "attemptId": 89,
+          "confidence": null,
+          "correct": true,
+          "correctKey": "B",
+          "explanation": "Because of reason 9.",
+          "itemId": 81,
+          "options": [
+            {
+              "key": "A",
+              "text": "Option A of 9",
+              "why": "Not A."
+            },
+            {
+              "key": "B",
+              "text": "Option B of 9",
+              "why": "This one is right."
+            },
+            {
+              "key": "C",
+              "text": "Option C of 9",
+              "why": "Not C."
+            },
+            {
+              "key": "D",
+              "text": "Option D of 9",
+              "why": "Not D."
+            }
+          ],
+          "pdfSource": null,
+          "quote": "Invented.",
+          "sourcePage": 5,
+          "sourceTitle": "Physics notes",
+          "statement": "Invented question 9?"
+        },
+        "releaseAt": "2026-03-10T15:02:00.000Z"
+      },
+      "rows": {
+        "attemptCount": 89,
+        "attempts": [
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T15:02:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 89,
+            "itemId": 81,
+            "releaseAt": "2026-03-10T15:02:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-10T15:02:00.000Z"
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:01:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 88,
+            "itemId": 80,
+            "releaseAt": "2026-03-10T15:01:00.000Z",
+            "seconds": 12.5,
+            "seenAt": "2026-03-10T15:01:00.000Z"
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T14:40:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 87,
+            "itemId": 79,
+            "releaseAt": "2026-03-11T01:00:00.000Z",
+            "seconds": 6,
+            "seenAt": null
+          },
+          {
+            "answer": "C",
+            "answeredAt": "2026-03-10T14:00:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 86,
+            "itemId": 78,
+            "releaseAt": "2026-03-10T14:30:00.000Z",
+            "seconds": 5,
+            "seenAt": null
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T13:30:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 85,
+            "itemId": 77,
+            "releaseAt": null,
+            "seconds": 4,
+            "seenAt": null
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-09T14:50:00.000Z",
+            "confidence": 3,
+            "correct": 0,
+            "day": "2026-03-09",
+            "id": 84,
+            "itemId": 76,
+            "releaseAt": "2026-03-09T14:50:00.000Z",
+            "seconds": 10,
+            "seenAt": "2026-03-09T14:50:00.000Z"
+          }
+        ],
+        "kind": "practice",
+        "meta": [],
+        "pretestCount": 2
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:03:00.000Z",
+      "channel": "practice:answer",
+      "error": {
+        "code": "VALIDATION_ERROR",
+        "message": "Escolha uma das alternativas."
+      },
+      "input": {
+        "answer": "Z",
+        "itemId": 82,
+        "workspaceId": 1
+      },
+      "note": "an option that does not exist",
+      "ok": false,
+      "rows": {
+        "attemptCount": 89,
+        "attempts": [
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T15:02:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 89,
+            "itemId": 81,
+            "releaseAt": "2026-03-10T15:02:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-10T15:02:00.000Z"
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:01:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 88,
+            "itemId": 80,
+            "releaseAt": "2026-03-10T15:01:00.000Z",
+            "seconds": 12.5,
+            "seenAt": "2026-03-10T15:01:00.000Z"
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T14:40:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 87,
+            "itemId": 79,
+            "releaseAt": "2026-03-11T01:00:00.000Z",
+            "seconds": 6,
+            "seenAt": null
+          },
+          {
+            "answer": "C",
+            "answeredAt": "2026-03-10T14:00:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 86,
+            "itemId": 78,
+            "releaseAt": "2026-03-10T14:30:00.000Z",
+            "seconds": 5,
+            "seenAt": null
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T13:30:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 85,
+            "itemId": 77,
+            "releaseAt": null,
+            "seconds": 4,
+            "seenAt": null
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-09T14:50:00.000Z",
+            "confidence": 3,
+            "correct": 0,
+            "day": "2026-03-09",
+            "id": 84,
+            "itemId": 76,
+            "releaseAt": "2026-03-09T14:50:00.000Z",
+            "seconds": 10,
+            "seenAt": "2026-03-09T14:50:00.000Z"
+          }
+        ],
+        "kind": "practice",
+        "meta": [],
+        "pretestCount": 2
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:03:00.000Z",
+      "channel": "practice:answer",
+      "error": {
+        "code": "VALIDATION_ERROR",
+        "message": "Só questões aprovadas podem ser respondidas."
+      },
+      "input": {
+        "answer": "A",
+        "itemId": 85,
+        "workspaceId": 1
+      },
+      "note": "a question that is not approved",
+      "ok": false,
+      "rows": {
+        "attemptCount": 89,
+        "attempts": [
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T15:02:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 89,
+            "itemId": 81,
+            "releaseAt": "2026-03-10T15:02:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-10T15:02:00.000Z"
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:01:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 88,
+            "itemId": 80,
+            "releaseAt": "2026-03-10T15:01:00.000Z",
+            "seconds": 12.5,
+            "seenAt": "2026-03-10T15:01:00.000Z"
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T14:40:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 87,
+            "itemId": 79,
+            "releaseAt": "2026-03-11T01:00:00.000Z",
+            "seconds": 6,
+            "seenAt": null
+          },
+          {
+            "answer": "C",
+            "answeredAt": "2026-03-10T14:00:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 86,
+            "itemId": 78,
+            "releaseAt": "2026-03-10T14:30:00.000Z",
+            "seconds": 5,
+            "seenAt": null
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T13:30:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 85,
+            "itemId": 77,
+            "releaseAt": null,
+            "seconds": 4,
+            "seenAt": null
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-09T14:50:00.000Z",
+            "confidence": 3,
+            "correct": 0,
+            "day": "2026-03-09",
+            "id": 84,
+            "itemId": 76,
+            "releaseAt": "2026-03-09T14:50:00.000Z",
+            "seconds": 10,
+            "seenAt": "2026-03-09T14:50:00.000Z"
+          }
+        ],
+        "kind": "practice",
+        "meta": [],
+        "pretestCount": 2
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:03:00.000Z",
+      "channel": "practice:answer",
+      "error": {
+        "code": "ITEM_NOT_FOUND",
+        "message": "Não existe questão com id 99999."
+      },
+      "input": {
+        "answer": "A",
+        "itemId": 99999,
+        "workspaceId": 1
+      },
+      "note": "a question that does not exist",
+      "ok": false,
+      "rows": {
+        "attemptCount": 89,
+        "attempts": [
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T15:02:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 89,
+            "itemId": 81,
+            "releaseAt": "2026-03-10T15:02:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-10T15:02:00.000Z"
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:01:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 88,
+            "itemId": 80,
+            "releaseAt": "2026-03-10T15:01:00.000Z",
+            "seconds": 12.5,
+            "seenAt": "2026-03-10T15:01:00.000Z"
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T14:40:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 87,
+            "itemId": 79,
+            "releaseAt": "2026-03-11T01:00:00.000Z",
+            "seconds": 6,
+            "seenAt": null
+          },
+          {
+            "answer": "C",
+            "answeredAt": "2026-03-10T14:00:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 86,
+            "itemId": 78,
+            "releaseAt": "2026-03-10T14:30:00.000Z",
+            "seconds": 5,
+            "seenAt": null
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T13:30:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 85,
+            "itemId": 77,
+            "releaseAt": null,
+            "seconds": 4,
+            "seenAt": null
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-09T14:50:00.000Z",
+            "confidence": 3,
+            "correct": 0,
+            "day": "2026-03-09",
+            "id": 84,
+            "itemId": 76,
+            "releaseAt": "2026-03-09T14:50:00.000Z",
+            "seconds": 10,
+            "seenAt": "2026-03-09T14:50:00.000Z"
+          }
+        ],
+        "kind": "practice",
+        "meta": [],
+        "pretestCount": 2
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:03:00.000Z",
+      "channel": "practice:answer",
+      "error": {
+        "code": "ITEM_NOT_FOUND",
+        "message": "Não existe questão com id 1."
+      },
+      "input": {
+        "answer": "A",
+        "itemId": 1,
+        "workspaceId": 1
+      },
+      "note": "a card is not a question",
+      "ok": false,
+      "rows": {
+        "attemptCount": 89,
+        "attempts": [
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T15:02:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 89,
+            "itemId": 81,
+            "releaseAt": "2026-03-10T15:02:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-10T15:02:00.000Z"
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:01:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 88,
+            "itemId": 80,
+            "releaseAt": "2026-03-10T15:01:00.000Z",
+            "seconds": 12.5,
+            "seenAt": "2026-03-10T15:01:00.000Z"
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T14:40:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 87,
+            "itemId": 79,
+            "releaseAt": "2026-03-11T01:00:00.000Z",
+            "seconds": 6,
+            "seenAt": null
+          },
+          {
+            "answer": "C",
+            "answeredAt": "2026-03-10T14:00:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 86,
+            "itemId": 78,
+            "releaseAt": "2026-03-10T14:30:00.000Z",
+            "seconds": 5,
+            "seenAt": null
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T13:30:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 85,
+            "itemId": 77,
+            "releaseAt": null,
+            "seconds": 4,
+            "seenAt": null
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-09T14:50:00.000Z",
+            "confidence": 3,
+            "correct": 0,
+            "day": "2026-03-09",
+            "id": 84,
+            "itemId": 76,
+            "releaseAt": "2026-03-09T14:50:00.000Z",
+            "seconds": 10,
+            "seenAt": "2026-03-09T14:50:00.000Z"
+          }
+        ],
+        "kind": "practice",
+        "meta": [],
+        "pretestCount": 2
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:03:00.000Z",
+      "channel": "practice:answer",
+      "error": {
+        "code": "VALIDATION_ERROR",
+        "message": "Dados inválidos."
+      },
+      "input": {
+        "answer": "A",
+        "confidence": 5,
+        "itemId": 80,
+        "workspaceId": 1
+      },
+      "note": "a confidence out of range",
+      "ok": false,
+      "rows": {
+        "attemptCount": 89,
+        "attempts": [
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T15:02:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 89,
+            "itemId": 81,
+            "releaseAt": "2026-03-10T15:02:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-10T15:02:00.000Z"
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:01:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 88,
+            "itemId": 80,
+            "releaseAt": "2026-03-10T15:01:00.000Z",
+            "seconds": 12.5,
+            "seenAt": "2026-03-10T15:01:00.000Z"
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T14:40:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 87,
+            "itemId": 79,
+            "releaseAt": "2026-03-11T01:00:00.000Z",
+            "seconds": 6,
+            "seenAt": null
+          },
+          {
+            "answer": "C",
+            "answeredAt": "2026-03-10T14:00:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 86,
+            "itemId": 78,
+            "releaseAt": "2026-03-10T14:30:00.000Z",
+            "seconds": 5,
+            "seenAt": null
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T13:30:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 85,
+            "itemId": 77,
+            "releaseAt": null,
+            "seconds": 4,
+            "seenAt": null
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-09T14:50:00.000Z",
+            "confidence": 3,
+            "correct": 0,
+            "day": "2026-03-09",
+            "id": 84,
+            "itemId": 76,
+            "releaseAt": "2026-03-09T14:50:00.000Z",
+            "seconds": 10,
+            "seenAt": "2026-03-09T14:50:00.000Z"
+          }
+        ],
+        "kind": "practice",
+        "meta": [],
+        "pretestCount": 2
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:04:00.000Z",
+      "channel": "practice:saveSettings",
+      "input": {
+        "feedback": "block",
+        "workspaceId": 1
+      },
+      "note": "feedback at the end of the block",
+      "ok": true,
+      "output": {
+        "confidence": false,
+        "feedback": "block",
+        "interleave": false
+      },
+      "rows": {
+        "attemptCount": 89,
+        "attempts": [
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T15:02:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 89,
+            "itemId": 81,
+            "releaseAt": "2026-03-10T15:02:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-10T15:02:00.000Z"
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:01:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 88,
+            "itemId": 80,
+            "releaseAt": "2026-03-10T15:01:00.000Z",
+            "seconds": 12.5,
+            "seenAt": "2026-03-10T15:01:00.000Z"
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T14:40:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 87,
+            "itemId": 79,
+            "releaseAt": "2026-03-11T01:00:00.000Z",
+            "seconds": 6,
+            "seenAt": null
+          },
+          {
+            "answer": "C",
+            "answeredAt": "2026-03-10T14:00:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 86,
+            "itemId": 78,
+            "releaseAt": "2026-03-10T14:30:00.000Z",
+            "seconds": 5,
+            "seenAt": null
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T13:30:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 85,
+            "itemId": 77,
+            "releaseAt": null,
+            "seconds": 4,
+            "seenAt": null
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-09T14:50:00.000Z",
+            "confidence": 3,
+            "correct": 0,
+            "day": "2026-03-09",
+            "id": 84,
+            "itemId": 76,
+            "releaseAt": "2026-03-09T14:50:00.000Z",
+            "seconds": 10,
+            "seenAt": "2026-03-09T14:50:00.000Z"
+          }
+        ],
+        "kind": "practice",
+        "meta": [
+          {
+            "key": "practice.feedback",
+            "value": "block"
+          }
+        ],
+        "pretestCount": 2
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:05:00.000Z",
+      "channel": "practice:answer",
+      "input": {
+        "answer": "A",
+        "itemId": 83,
+        "workspaceId": 1
+      },
+      "note": "block: the first answer",
+      "ok": true,
+      "output": {
+        "attemptId": 90,
+        "feedback": null,
+        "releaseAt": null
+      },
+      "rows": {
+        "attemptCount": 90,
+        "attempts": [
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:05:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 90,
+            "itemId": 83,
+            "releaseAt": null,
+            "seconds": null,
+            "seenAt": null
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T15:02:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 89,
+            "itemId": 81,
+            "releaseAt": "2026-03-10T15:02:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-10T15:02:00.000Z"
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:01:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 88,
+            "itemId": 80,
+            "releaseAt": "2026-03-10T15:01:00.000Z",
+            "seconds": 12.5,
+            "seenAt": "2026-03-10T15:01:00.000Z"
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T14:40:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 87,
+            "itemId": 79,
+            "releaseAt": "2026-03-11T01:00:00.000Z",
+            "seconds": 6,
+            "seenAt": null
+          },
+          {
+            "answer": "C",
+            "answeredAt": "2026-03-10T14:00:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 86,
+            "itemId": 78,
+            "releaseAt": "2026-03-10T14:30:00.000Z",
+            "seconds": 5,
+            "seenAt": null
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T13:30:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 85,
+            "itemId": 77,
+            "releaseAt": null,
+            "seconds": 4,
+            "seenAt": null
+          }
+        ],
+        "kind": "practice",
+        "meta": [
+          {
+            "key": "practice.feedback",
+            "value": "block"
+          }
+        ],
+        "pretestCount": 2
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:06:00.000Z",
+      "channel": "practice:answer",
+      "input": {
+        "answer": "A",
+        "confidence": 2,
+        "itemId": 84,
+        "workspaceId": 1
+      },
+      "note": "block: the second answer",
+      "ok": true,
+      "output": {
+        "attemptId": 91,
+        "feedback": null,
+        "releaseAt": null
+      },
+      "rows": {
+        "attemptCount": 91,
+        "attempts": [
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:06:00.000Z",
+            "confidence": 2,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 91,
+            "itemId": 84,
+            "releaseAt": null,
+            "seconds": null,
+            "seenAt": null
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:05:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 90,
+            "itemId": 83,
+            "releaseAt": null,
+            "seconds": null,
+            "seenAt": null
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T15:02:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 89,
+            "itemId": 81,
+            "releaseAt": "2026-03-10T15:02:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-10T15:02:00.000Z"
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:01:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 88,
+            "itemId": 80,
+            "releaseAt": "2026-03-10T15:01:00.000Z",
+            "seconds": 12.5,
+            "seenAt": "2026-03-10T15:01:00.000Z"
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T14:40:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 87,
+            "itemId": 79,
+            "releaseAt": "2026-03-11T01:00:00.000Z",
+            "seconds": 6,
+            "seenAt": null
+          },
+          {
+            "answer": "C",
+            "answeredAt": "2026-03-10T14:00:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 86,
+            "itemId": 78,
+            "releaseAt": "2026-03-10T14:30:00.000Z",
+            "seconds": 5,
+            "seenAt": null
+          }
+        ],
+        "kind": "practice",
+        "meta": [
+          {
+            "key": "practice.feedback",
+            "value": "block"
+          }
+        ],
+        "pretestCount": 2
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:07:00.000Z",
+      "channel": "practice:pendingCount",
+      "input": {
+        "workspaceId": 1
+      },
+      "note": "nothing is ready before the block ends",
+      "ok": true,
+      "output": {
+        "count": 2
+      },
+      "rows": {
+        "attemptCount": 91,
+        "attempts": [
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:06:00.000Z",
+            "confidence": 2,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 91,
+            "itemId": 84,
+            "releaseAt": null,
+            "seconds": null,
+            "seenAt": null
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:05:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 90,
+            "itemId": 83,
+            "releaseAt": null,
+            "seconds": null,
+            "seenAt": null
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T15:02:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 89,
+            "itemId": 81,
+            "releaseAt": "2026-03-10T15:02:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-10T15:02:00.000Z"
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:01:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 88,
+            "itemId": 80,
+            "releaseAt": "2026-03-10T15:01:00.000Z",
+            "seconds": 12.5,
+            "seenAt": "2026-03-10T15:01:00.000Z"
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T14:40:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 87,
+            "itemId": 79,
+            "releaseAt": "2026-03-11T01:00:00.000Z",
+            "seconds": 6,
+            "seenAt": null
+          },
+          {
+            "answer": "C",
+            "answeredAt": "2026-03-10T14:00:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 86,
+            "itemId": 78,
+            "releaseAt": "2026-03-10T14:30:00.000Z",
+            "seconds": 5,
+            "seenAt": null
+          }
+        ],
+        "kind": "practice",
+        "meta": [
+          {
+            "key": "practice.feedback",
+            "value": "block"
+          }
+        ],
+        "pretestCount": 2
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:08:00.000Z",
+      "channel": "practice:releaseBlock",
+      "input": {
+        "attemptIds": [
+          90,
+          91
+        ],
+        "workspaceId": 1
+      },
+      "note": "the block is released",
+      "ok": true,
+      "output": {
+        "entries": [
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:05:00.000Z",
+            "attemptId": 90,
+            "confidence": null,
+            "correct": false,
+            "correctKey": "D",
+            "explanation": "Because of reason 11.",
+            "itemId": 83,
+            "options": [
+              {
+                "key": "A",
+                "text": "Option A of 11",
+                "why": "Not A."
+              },
+              {
+                "key": "B",
+                "text": "Option B of 11",
+                "why": "Not B."
+              },
+              {
+                "key": "C",
+                "text": "Option C of 11",
+                "why": "Not C."
+              },
+              {
+                "key": "D",
+                "text": "Option D of 11",
+                "why": "This one is right."
+              }
+            ],
+            "pdfSource": null,
+            "quote": "Invented.",
+            "sourcePage": 2,
+            "sourceTitle": "Physics notes",
+            "statement": "Invented question 11?"
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:06:00.000Z",
+            "attemptId": 91,
+            "confidence": 2,
+            "correct": true,
+            "correctKey": "A",
+            "explanation": "Because of reason 12.",
+            "itemId": 84,
+            "options": [
+              {
+                "key": "A",
+                "text": "Option A of 12",
+                "why": "This one is right."
+              },
+              {
+                "key": "B",
+                "text": "Option B of 12",
+                "why": "Not B."
+              },
+              {
+                "key": "C",
+                "text": "Option C of 12",
+                "why": "Not C."
+              },
+              {
+                "key": "D",
+                "text": "Option D of 12",
+                "why": "Not D."
+              }
+            ],
+            "pdfSource": null,
+            "quote": "Invented.",
+            "sourcePage": 3,
+            "sourceTitle": "Biology notes",
+            "statement": "Invented question 12?"
+          }
+        ]
+      },
+      "rows": {
+        "attemptCount": 91,
+        "attempts": [
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:06:00.000Z",
+            "confidence": 2,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 91,
+            "itemId": 84,
+            "releaseAt": "2026-03-10T15:08:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-10T15:08:00.000Z"
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:05:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 90,
+            "itemId": 83,
+            "releaseAt": "2026-03-10T15:08:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-10T15:08:00.000Z"
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T15:02:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 89,
+            "itemId": 81,
+            "releaseAt": "2026-03-10T15:02:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-10T15:02:00.000Z"
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:01:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 88,
+            "itemId": 80,
+            "releaseAt": "2026-03-10T15:01:00.000Z",
+            "seconds": 12.5,
+            "seenAt": "2026-03-10T15:01:00.000Z"
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T14:40:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 87,
+            "itemId": 79,
+            "releaseAt": "2026-03-11T01:00:00.000Z",
+            "seconds": 6,
+            "seenAt": null
+          },
+          {
+            "answer": "C",
+            "answeredAt": "2026-03-10T14:00:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 86,
+            "itemId": 78,
+            "releaseAt": "2026-03-10T14:30:00.000Z",
+            "seconds": 5,
+            "seenAt": null
+          }
+        ],
+        "kind": "practice",
+        "meta": [
+          {
+            "key": "practice.feedback",
+            "value": "block"
+          }
+        ],
+        "pretestCount": 2
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:08:00.000Z",
+      "channel": "practice:releaseBlock",
+      "error": {
+        "code": "VALIDATION_ERROR",
+        "message": "Resposta não encontrada."
+      },
+      "input": {
+        "attemptIds": [
+          987654
+        ],
+        "workspaceId": 1
+      },
+      "note": "an answer that does not exist",
+      "ok": false,
+      "rows": {
+        "attemptCount": 91,
+        "attempts": [
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:06:00.000Z",
+            "confidence": 2,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 91,
+            "itemId": 84,
+            "releaseAt": "2026-03-10T15:08:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-10T15:08:00.000Z"
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:05:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 90,
+            "itemId": 83,
+            "releaseAt": "2026-03-10T15:08:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-10T15:08:00.000Z"
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T15:02:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 89,
+            "itemId": 81,
+            "releaseAt": "2026-03-10T15:02:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-10T15:02:00.000Z"
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:01:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 88,
+            "itemId": 80,
+            "releaseAt": "2026-03-10T15:01:00.000Z",
+            "seconds": 12.5,
+            "seenAt": "2026-03-10T15:01:00.000Z"
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T14:40:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 87,
+            "itemId": 79,
+            "releaseAt": "2026-03-11T01:00:00.000Z",
+            "seconds": 6,
+            "seenAt": null
+          },
+          {
+            "answer": "C",
+            "answeredAt": "2026-03-10T14:00:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 86,
+            "itemId": 78,
+            "releaseAt": "2026-03-10T14:30:00.000Z",
+            "seconds": 5,
+            "seenAt": null
+          }
+        ],
+        "kind": "practice",
+        "meta": [
+          {
+            "key": "practice.feedback",
+            "value": "block"
+          }
+        ],
+        "pretestCount": 2
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:08:00.000Z",
+      "channel": "practice:releaseBlock",
+      "error": {
+        "code": "VALIDATION_ERROR",
+        "message": "Dados inválidos."
+      },
+      "input": {
+        "attemptIds": [],
+        "workspaceId": 1
+      },
+      "note": "an empty block",
+      "ok": false,
+      "rows": {
+        "attemptCount": 91,
+        "attempts": [
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:06:00.000Z",
+            "confidence": 2,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 91,
+            "itemId": 84,
+            "releaseAt": "2026-03-10T15:08:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-10T15:08:00.000Z"
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:05:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 90,
+            "itemId": 83,
+            "releaseAt": "2026-03-10T15:08:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-10T15:08:00.000Z"
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T15:02:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 89,
+            "itemId": 81,
+            "releaseAt": "2026-03-10T15:02:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-10T15:02:00.000Z"
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:01:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 88,
+            "itemId": 80,
+            "releaseAt": "2026-03-10T15:01:00.000Z",
+            "seconds": 12.5,
+            "seenAt": "2026-03-10T15:01:00.000Z"
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T14:40:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 87,
+            "itemId": 79,
+            "releaseAt": "2026-03-11T01:00:00.000Z",
+            "seconds": 6,
+            "seenAt": null
+          },
+          {
+            "answer": "C",
+            "answeredAt": "2026-03-10T14:00:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 86,
+            "itemId": 78,
+            "releaseAt": "2026-03-10T14:30:00.000Z",
+            "seconds": 5,
+            "seenAt": null
+          }
+        ],
+        "kind": "practice",
+        "meta": [
+          {
+            "key": "practice.feedback",
+            "value": "block"
+          }
+        ],
+        "pretestCount": 2
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:09:00.000Z",
+      "channel": "practice:pendingCount",
+      "input": {
+        "workspaceId": 1
+      },
+      "note": "the older waiting answers appear",
+      "ok": true,
+      "output": {
+        "count": 2
+      },
+      "rows": {
+        "attemptCount": 91,
+        "attempts": [
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:06:00.000Z",
+            "confidence": 2,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 91,
+            "itemId": 84,
+            "releaseAt": "2026-03-10T15:08:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-10T15:08:00.000Z"
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:05:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 90,
+            "itemId": 83,
+            "releaseAt": "2026-03-10T15:08:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-10T15:08:00.000Z"
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T15:02:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 89,
+            "itemId": 81,
+            "releaseAt": "2026-03-10T15:02:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-10T15:02:00.000Z"
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:01:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 88,
+            "itemId": 80,
+            "releaseAt": "2026-03-10T15:01:00.000Z",
+            "seconds": 12.5,
+            "seenAt": "2026-03-10T15:01:00.000Z"
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T14:40:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 87,
+            "itemId": 79,
+            "releaseAt": "2026-03-11T01:00:00.000Z",
+            "seconds": 6,
+            "seenAt": null
+          },
+          {
+            "answer": "C",
+            "answeredAt": "2026-03-10T14:00:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 86,
+            "itemId": 78,
+            "releaseAt": "2026-03-10T14:30:00.000Z",
+            "seconds": 5,
+            "seenAt": null
+          }
+        ],
+        "kind": "practice",
+        "meta": [
+          {
+            "key": "practice.feedback",
+            "value": "block"
+          }
+        ],
+        "pretestCount": 2
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:10:00.000Z",
+      "channel": "practice:openFeedback",
+      "input": {
+        "limit": 1,
+        "workspaceId": 1
+      },
+      "note": "opening one",
+      "ok": true,
+      "output": {
+        "entries": [
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-08T15:00:00.000Z",
+            "attemptId": 78,
+            "confidence": 3,
+            "correct": false,
+            "correctKey": "B",
+            "explanation": "Because.",
+            "itemId": 37,
+            "options": [
+              {
+                "key": "A",
+                "text": "One",
+                "why": "No."
+              },
+              {
+                "key": "B",
+                "text": "Two",
+                "why": "Yes."
+              }
+            ],
+            "pdfSource": null,
+            "quote": "Invented.",
+            "sourcePage": 1,
+            "sourceTitle": "Biology notes",
+            "statement": "Question 1?"
+          }
+        ],
+        "remaining": 1
+      },
+      "rows": {
+        "attemptCount": 91,
+        "attempts": [
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:06:00.000Z",
+            "confidence": 2,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 91,
+            "itemId": 84,
+            "releaseAt": "2026-03-10T15:08:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-10T15:08:00.000Z"
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:05:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 90,
+            "itemId": 83,
+            "releaseAt": "2026-03-10T15:08:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-10T15:08:00.000Z"
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T15:02:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 89,
+            "itemId": 81,
+            "releaseAt": "2026-03-10T15:02:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-10T15:02:00.000Z"
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:01:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 88,
+            "itemId": 80,
+            "releaseAt": "2026-03-10T15:01:00.000Z",
+            "seconds": 12.5,
+            "seenAt": "2026-03-10T15:01:00.000Z"
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T14:40:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 87,
+            "itemId": 79,
+            "releaseAt": "2026-03-11T01:00:00.000Z",
+            "seconds": 6,
+            "seenAt": null
+          },
+          {
+            "answer": "C",
+            "answeredAt": "2026-03-10T14:00:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 86,
+            "itemId": 78,
+            "releaseAt": "2026-03-10T14:30:00.000Z",
+            "seconds": 5,
+            "seenAt": null
+          }
+        ],
+        "kind": "practice",
+        "meta": [
+          {
+            "key": "practice.feedback",
+            "value": "block"
+          }
+        ],
+        "pretestCount": 2
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:11:00.000Z",
+      "channel": "practice:openFeedback",
+      "input": {
+        "workspaceId": 1
+      },
+      "note": "opening the rest",
+      "ok": true,
+      "output": {
+        "entries": [
+          {
+            "answer": "C",
+            "answeredAt": "2026-03-10T14:00:00.000Z",
+            "attemptId": 86,
+            "confidence": null,
+            "correct": true,
+            "correctKey": "C",
+            "explanation": "Because of reason 6.",
+            "itemId": 78,
+            "options": [
+              {
+                "key": "A",
+                "text": "Option A of 6",
+                "why": "Not A."
+              },
+              {
+                "key": "B",
+                "text": "Option B of 6",
+                "why": "Not B."
+              },
+              {
+                "key": "C",
+                "text": "Option C of 6",
+                "why": "This one is right."
+              },
+              {
+                "key": "D",
+                "text": "Option D of 6",
+                "why": "Not D."
+              }
+            ],
+            "pdfSource": null,
+            "quote": "Invented.",
+            "sourcePage": 2,
+            "sourceTitle": "Biology notes",
+            "statement": "Invented question 6?"
+          }
+        ],
+        "remaining": 0
+      },
+      "rows": {
+        "attemptCount": 91,
+        "attempts": [
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:06:00.000Z",
+            "confidence": 2,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 91,
+            "itemId": 84,
+            "releaseAt": "2026-03-10T15:08:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-10T15:08:00.000Z"
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:05:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 90,
+            "itemId": 83,
+            "releaseAt": "2026-03-10T15:08:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-10T15:08:00.000Z"
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T15:02:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 89,
+            "itemId": 81,
+            "releaseAt": "2026-03-10T15:02:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-10T15:02:00.000Z"
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:01:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 88,
+            "itemId": 80,
+            "releaseAt": "2026-03-10T15:01:00.000Z",
+            "seconds": 12.5,
+            "seenAt": "2026-03-10T15:01:00.000Z"
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T14:40:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 87,
+            "itemId": 79,
+            "releaseAt": "2026-03-11T01:00:00.000Z",
+            "seconds": 6,
+            "seenAt": null
+          },
+          {
+            "answer": "C",
+            "answeredAt": "2026-03-10T14:00:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 86,
+            "itemId": 78,
+            "releaseAt": "2026-03-10T14:30:00.000Z",
+            "seconds": 5,
+            "seenAt": "2026-03-10T15:11:00.000Z"
+          }
+        ],
+        "kind": "practice",
+        "meta": [
+          {
+            "key": "practice.feedback",
+            "value": "block"
+          }
+        ],
+        "pretestCount": 2
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:12:00.000Z",
+      "channel": "practice:releaseAbandoned",
+      "input": {
+        "workspaceId": 1
+      },
+      "note": "releasing what was left",
+      "ok": true,
+      "output": {
+        "released": 1
+      },
+      "rows": {
+        "attemptCount": 91,
+        "attempts": [
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:06:00.000Z",
+            "confidence": 2,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 91,
+            "itemId": 84,
+            "releaseAt": "2026-03-10T15:08:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-10T15:08:00.000Z"
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:05:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 90,
+            "itemId": 83,
+            "releaseAt": "2026-03-10T15:08:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-10T15:08:00.000Z"
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T15:02:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 89,
+            "itemId": 81,
+            "releaseAt": "2026-03-10T15:02:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-10T15:02:00.000Z"
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:01:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 88,
+            "itemId": 80,
+            "releaseAt": "2026-03-10T15:01:00.000Z",
+            "seconds": 12.5,
+            "seenAt": "2026-03-10T15:01:00.000Z"
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T14:40:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 87,
+            "itemId": 79,
+            "releaseAt": "2026-03-11T01:00:00.000Z",
+            "seconds": 6,
+            "seenAt": null
+          },
+          {
+            "answer": "C",
+            "answeredAt": "2026-03-10T14:00:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 86,
+            "itemId": 78,
+            "releaseAt": "2026-03-10T14:30:00.000Z",
+            "seconds": 5,
+            "seenAt": "2026-03-10T15:11:00.000Z"
+          }
+        ],
+        "kind": "practice",
+        "meta": [
+          {
+            "key": "practice.feedback",
+            "value": "block"
+          }
+        ],
+        "pretestCount": 2
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:13:00.000Z",
+      "channel": "practice:openFeedback",
+      "input": {
+        "workspaceId": 1
+      },
+      "note": "what the release made visible",
+      "ok": true,
+      "output": {
+        "entries": [
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T13:30:00.000Z",
+            "attemptId": 85,
+            "confidence": null,
+            "correct": false,
+            "correctKey": "A",
+            "explanation": "Because of reason 5.",
+            "itemId": 77,
+            "options": [
+              {
+                "key": "A",
+                "text": "True",
+                "why": "It holds."
+              },
+              {
+                "key": "B",
+                "text": "False",
+                "why": "It does not."
+              }
+            ],
+            "pdfSource": null,
+            "quote": "Invented.",
+            "sourcePage": 1,
+            "sourceTitle": "Physics notes",
+            "statement": "Invented question 5?"
+          }
+        ],
+        "remaining": 0
+      },
+      "rows": {
+        "attemptCount": 91,
+        "attempts": [
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:06:00.000Z",
+            "confidence": 2,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 91,
+            "itemId": 84,
+            "releaseAt": "2026-03-10T15:08:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-10T15:08:00.000Z"
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:05:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 90,
+            "itemId": 83,
+            "releaseAt": "2026-03-10T15:08:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-10T15:08:00.000Z"
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T15:02:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 89,
+            "itemId": 81,
+            "releaseAt": "2026-03-10T15:02:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-10T15:02:00.000Z"
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:01:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 88,
+            "itemId": 80,
+            "releaseAt": "2026-03-10T15:01:00.000Z",
+            "seconds": 12.5,
+            "seenAt": "2026-03-10T15:01:00.000Z"
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T14:40:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 87,
+            "itemId": 79,
+            "releaseAt": "2026-03-11T01:00:00.000Z",
+            "seconds": 6,
+            "seenAt": null
+          },
+          {
+            "answer": "C",
+            "answeredAt": "2026-03-10T14:00:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 86,
+            "itemId": 78,
+            "releaseAt": "2026-03-10T14:30:00.000Z",
+            "seconds": 5,
+            "seenAt": "2026-03-10T15:11:00.000Z"
+          }
+        ],
+        "kind": "practice",
+        "meta": [
+          {
+            "key": "practice.feedback",
+            "value": "block"
+          }
+        ],
+        "pretestCount": 2
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:14:00.000Z",
+      "channel": "practice:saveSettings",
+      "input": {
+        "confidence": true,
+        "workspaceId": 1
+      },
+      "note": "asking for the confidence",
+      "ok": true,
+      "output": {
+        "confidence": true,
+        "feedback": "block",
+        "interleave": false
+      },
+      "rows": {
+        "attemptCount": 91,
+        "attempts": [
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:06:00.000Z",
+            "confidence": 2,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 91,
+            "itemId": 84,
+            "releaseAt": "2026-03-10T15:08:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-10T15:08:00.000Z"
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:05:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 90,
+            "itemId": 83,
+            "releaseAt": "2026-03-10T15:08:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-10T15:08:00.000Z"
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T15:02:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 89,
+            "itemId": 81,
+            "releaseAt": "2026-03-10T15:02:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-10T15:02:00.000Z"
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:01:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 88,
+            "itemId": 80,
+            "releaseAt": "2026-03-10T15:01:00.000Z",
+            "seconds": 12.5,
+            "seenAt": "2026-03-10T15:01:00.000Z"
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T14:40:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 87,
+            "itemId": 79,
+            "releaseAt": "2026-03-11T01:00:00.000Z",
+            "seconds": 6,
+            "seenAt": null
+          },
+          {
+            "answer": "C",
+            "answeredAt": "2026-03-10T14:00:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 86,
+            "itemId": 78,
+            "releaseAt": "2026-03-10T14:30:00.000Z",
+            "seconds": 5,
+            "seenAt": "2026-03-10T15:11:00.000Z"
+          }
+        ],
+        "kind": "practice",
+        "meta": [
+          {
+            "key": "practice.confidence",
+            "value": "1"
+          },
+          {
+            "key": "practice.feedback",
+            "value": "block"
+          }
+        ],
+        "pretestCount": 2
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:15:00.000Z",
+      "channel": "practice:answer",
+      "error": {
+        "code": "VALIDATION_ERROR",
+        "message": "Informe o quanto você está seguro."
+      },
+      "input": {
+        "answer": "B",
+        "itemId": 80,
+        "workspaceId": 1
+      },
+      "note": "no confidence when it is asked",
+      "ok": false,
+      "rows": {
+        "attemptCount": 91,
+        "attempts": [
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:06:00.000Z",
+            "confidence": 2,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 91,
+            "itemId": 84,
+            "releaseAt": "2026-03-10T15:08:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-10T15:08:00.000Z"
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:05:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 90,
+            "itemId": 83,
+            "releaseAt": "2026-03-10T15:08:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-10T15:08:00.000Z"
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T15:02:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 89,
+            "itemId": 81,
+            "releaseAt": "2026-03-10T15:02:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-10T15:02:00.000Z"
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:01:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 88,
+            "itemId": 80,
+            "releaseAt": "2026-03-10T15:01:00.000Z",
+            "seconds": 12.5,
+            "seenAt": "2026-03-10T15:01:00.000Z"
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T14:40:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 87,
+            "itemId": 79,
+            "releaseAt": "2026-03-11T01:00:00.000Z",
+            "seconds": 6,
+            "seenAt": null
+          },
+          {
+            "answer": "C",
+            "answeredAt": "2026-03-10T14:00:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 86,
+            "itemId": 78,
+            "releaseAt": "2026-03-10T14:30:00.000Z",
+            "seconds": 5,
+            "seenAt": "2026-03-10T15:11:00.000Z"
+          }
+        ],
+        "kind": "practice",
+        "meta": [
+          {
+            "key": "practice.confidence",
+            "value": "1"
+          },
+          {
+            "key": "practice.feedback",
+            "value": "block"
+          }
+        ],
+        "pretestCount": 2
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:16:00.000Z",
+      "channel": "practice:answer",
+      "input": {
+        "answer": "B",
+        "confidence": 3,
+        "itemId": 80,
+        "workspaceId": 1
+      },
+      "note": "with the confidence",
+      "ok": true,
+      "output": {
+        "attemptId": 92,
+        "feedback": null,
+        "releaseAt": null
+      },
+      "rows": {
+        "attemptCount": 92,
+        "attempts": [
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T15:16:00.000Z",
+            "confidence": 3,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 92,
+            "itemId": 80,
+            "releaseAt": null,
+            "seconds": null,
+            "seenAt": null
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:06:00.000Z",
+            "confidence": 2,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 91,
+            "itemId": 84,
+            "releaseAt": "2026-03-10T15:08:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-10T15:08:00.000Z"
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:05:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 90,
+            "itemId": 83,
+            "releaseAt": "2026-03-10T15:08:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-10T15:08:00.000Z"
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T15:02:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 89,
+            "itemId": 81,
+            "releaseAt": "2026-03-10T15:02:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-10T15:02:00.000Z"
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:01:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 88,
+            "itemId": 80,
+            "releaseAt": "2026-03-10T15:01:00.000Z",
+            "seconds": 12.5,
+            "seenAt": "2026-03-10T15:01:00.000Z"
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T14:40:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 87,
+            "itemId": 79,
+            "releaseAt": "2026-03-11T01:00:00.000Z",
+            "seconds": 6,
+            "seenAt": null
+          }
+        ],
+        "kind": "practice",
+        "meta": [
+          {
+            "key": "practice.confidence",
+            "value": "1"
+          },
+          {
+            "key": "practice.feedback",
+            "value": "block"
+          }
+        ],
+        "pretestCount": 2
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:17:00.000Z",
+      "channel": "practice:saveSettings",
+      "input": {
+        "feedback": "next_day",
+        "workspaceId": 1
+      },
+      "note": "feedback on the next day",
+      "ok": true,
+      "output": {
+        "confidence": true,
+        "feedback": "next_day",
+        "interleave": false
+      },
+      "rows": {
+        "attemptCount": 92,
+        "attempts": [
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T15:16:00.000Z",
+            "confidence": 3,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 92,
+            "itemId": 80,
+            "releaseAt": null,
+            "seconds": null,
+            "seenAt": null
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:06:00.000Z",
+            "confidence": 2,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 91,
+            "itemId": 84,
+            "releaseAt": "2026-03-10T15:08:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-10T15:08:00.000Z"
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:05:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 90,
+            "itemId": 83,
+            "releaseAt": "2026-03-10T15:08:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-10T15:08:00.000Z"
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T15:02:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 89,
+            "itemId": 81,
+            "releaseAt": "2026-03-10T15:02:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-10T15:02:00.000Z"
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:01:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 88,
+            "itemId": 80,
+            "releaseAt": "2026-03-10T15:01:00.000Z",
+            "seconds": 12.5,
+            "seenAt": "2026-03-10T15:01:00.000Z"
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T14:40:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 87,
+            "itemId": 79,
+            "releaseAt": "2026-03-11T01:00:00.000Z",
+            "seconds": 6,
+            "seenAt": null
+          }
+        ],
+        "kind": "practice",
+        "meta": [
+          {
+            "key": "practice.confidence",
+            "value": "1"
+          },
+          {
+            "key": "practice.feedback",
+            "value": "next_day"
+          }
+        ],
+        "pretestCount": 2
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-12T06:59:00.000Z",
+      "channel": "practice:answer",
+      "input": {
+        "answer": "B",
+        "confidence": 1,
+        "itemId": 81,
+        "workspaceId": 1
+      },
+      "note": "just before the day turns over",
+      "ok": true,
+      "output": {
+        "attemptId": 93,
+        "feedback": null,
+        "releaseAt": "2026-03-12T07:00:00.000Z"
+      },
+      "rows": {
+        "attemptCount": 93,
+        "attempts": [
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-12T06:59:00.000Z",
+            "confidence": 1,
+            "correct": 1,
+            "day": "2026-03-11",
+            "id": 93,
+            "itemId": 81,
+            "releaseAt": "2026-03-12T07:00:00.000Z",
+            "seconds": null,
+            "seenAt": null
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T15:16:00.000Z",
+            "confidence": 3,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 92,
+            "itemId": 80,
+            "releaseAt": null,
+            "seconds": null,
+            "seenAt": null
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:06:00.000Z",
+            "confidence": 2,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 91,
+            "itemId": 84,
+            "releaseAt": "2026-03-10T15:08:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-10T15:08:00.000Z"
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:05:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 90,
+            "itemId": 83,
+            "releaseAt": "2026-03-10T15:08:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-10T15:08:00.000Z"
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T15:02:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 89,
+            "itemId": 81,
+            "releaseAt": "2026-03-10T15:02:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-10T15:02:00.000Z"
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:01:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 88,
+            "itemId": 80,
+            "releaseAt": "2026-03-10T15:01:00.000Z",
+            "seconds": 12.5,
+            "seenAt": "2026-03-10T15:01:00.000Z"
+          }
+        ],
+        "kind": "practice",
+        "meta": [
+          {
+            "key": "practice.confidence",
+            "value": "1"
+          },
+          {
+            "key": "practice.feedback",
+            "value": "next_day"
+          }
+        ],
+        "pretestCount": 2
+      },
+      "tzOffset": 180
+    },
+    {
+      "at": "2026-03-12T07:01:00.000Z",
+      "channel": "practice:answer",
+      "input": {
+        "answer": "A",
+        "confidence": 1,
+        "itemId": 82,
+        "workspaceId": 1
+      },
+      "note": "just after the day turns over",
+      "ok": true,
+      "output": {
+        "attemptId": 94,
+        "feedback": null,
+        "releaseAt": "2026-03-13T07:00:00.000Z"
+      },
+      "rows": {
+        "attemptCount": 94,
+        "attempts": [
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-12T07:01:00.000Z",
+            "confidence": 1,
+            "correct": 1,
+            "day": "2026-03-12",
+            "id": 94,
+            "itemId": 82,
+            "releaseAt": "2026-03-13T07:00:00.000Z",
+            "seconds": null,
+            "seenAt": null
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-12T06:59:00.000Z",
+            "confidence": 1,
+            "correct": 1,
+            "day": "2026-03-11",
+            "id": 93,
+            "itemId": 81,
+            "releaseAt": "2026-03-12T07:00:00.000Z",
+            "seconds": null,
+            "seenAt": null
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T15:16:00.000Z",
+            "confidence": 3,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 92,
+            "itemId": 80,
+            "releaseAt": null,
+            "seconds": null,
+            "seenAt": null
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:06:00.000Z",
+            "confidence": 2,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 91,
+            "itemId": 84,
+            "releaseAt": "2026-03-10T15:08:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-10T15:08:00.000Z"
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:05:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 90,
+            "itemId": 83,
+            "releaseAt": "2026-03-10T15:08:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-10T15:08:00.000Z"
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T15:02:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 89,
+            "itemId": 81,
+            "releaseAt": "2026-03-10T15:02:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-10T15:02:00.000Z"
+          }
+        ],
+        "kind": "practice",
+        "meta": [
+          {
+            "key": "practice.confidence",
+            "value": "1"
+          },
+          {
+            "key": "practice.feedback",
+            "value": "next_day"
+          }
+        ],
+        "pretestCount": 2
+      },
+      "tzOffset": 180
+    },
+    {
+      "at": "2026-03-12T07:00:30.000Z",
+      "channel": "practice:pendingCount",
+      "input": {
+        "workspaceId": 1
+      },
+      "note": "after the first release time",
+      "ok": true,
+      "output": {
+        "count": 2
+      },
+      "rows": {
+        "attemptCount": 94,
+        "attempts": [
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-12T07:01:00.000Z",
+            "confidence": 1,
+            "correct": 1,
+            "day": "2026-03-12",
+            "id": 94,
+            "itemId": 82,
+            "releaseAt": "2026-03-13T07:00:00.000Z",
+            "seconds": null,
+            "seenAt": null
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-12T06:59:00.000Z",
+            "confidence": 1,
+            "correct": 1,
+            "day": "2026-03-11",
+            "id": 93,
+            "itemId": 81,
+            "releaseAt": "2026-03-12T07:00:00.000Z",
+            "seconds": null,
+            "seenAt": null
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T15:16:00.000Z",
+            "confidence": 3,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 92,
+            "itemId": 80,
+            "releaseAt": null,
+            "seconds": null,
+            "seenAt": null
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:06:00.000Z",
+            "confidence": 2,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 91,
+            "itemId": 84,
+            "releaseAt": "2026-03-10T15:08:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-10T15:08:00.000Z"
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:05:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 90,
+            "itemId": 83,
+            "releaseAt": "2026-03-10T15:08:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-10T15:08:00.000Z"
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T15:02:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 89,
+            "itemId": 81,
+            "releaseAt": "2026-03-10T15:02:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-10T15:02:00.000Z"
+          }
+        ],
+        "kind": "practice",
+        "meta": [
+          {
+            "key": "practice.confidence",
+            "value": "1"
+          },
+          {
+            "key": "practice.feedback",
+            "value": "next_day"
+          }
+        ],
+        "pretestCount": 2
+      },
+      "tzOffset": 180
+    },
+    {
+      "at": "2026-03-13T07:00:30.000Z",
+      "channel": "practice:pendingCount",
+      "input": {
+        "workspaceId": 1
+      },
+      "note": "a day later",
+      "ok": true,
+      "output": {
+        "count": 3
+      },
+      "rows": {
+        "attemptCount": 94,
+        "attempts": [
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-12T07:01:00.000Z",
+            "confidence": 1,
+            "correct": 1,
+            "day": "2026-03-12",
+            "id": 94,
+            "itemId": 82,
+            "releaseAt": "2026-03-13T07:00:00.000Z",
+            "seconds": null,
+            "seenAt": null
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-12T06:59:00.000Z",
+            "confidence": 1,
+            "correct": 1,
+            "day": "2026-03-11",
+            "id": 93,
+            "itemId": 81,
+            "releaseAt": "2026-03-12T07:00:00.000Z",
+            "seconds": null,
+            "seenAt": null
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T15:16:00.000Z",
+            "confidence": 3,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 92,
+            "itemId": 80,
+            "releaseAt": null,
+            "seconds": null,
+            "seenAt": null
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:06:00.000Z",
+            "confidence": 2,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 91,
+            "itemId": 84,
+            "releaseAt": "2026-03-10T15:08:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-10T15:08:00.000Z"
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:05:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 90,
+            "itemId": 83,
+            "releaseAt": "2026-03-10T15:08:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-10T15:08:00.000Z"
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T15:02:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 89,
+            "itemId": 81,
+            "releaseAt": "2026-03-10T15:02:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-10T15:02:00.000Z"
+          }
+        ],
+        "kind": "practice",
+        "meta": [
+          {
+            "key": "practice.confidence",
+            "value": "1"
+          },
+          {
+            "key": "practice.feedback",
+            "value": "next_day"
+          }
+        ],
+        "pretestCount": 2
+      },
+      "tzOffset": 180
+    },
+    {
+      "at": "2026-03-13T07:01:00.000Z",
+      "channel": "practice:openFeedback",
+      "input": {
+        "workspaceId": 1
+      },
+      "note": "opening what the new day released",
+      "ok": true,
+      "output": {
+        "entries": [
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T14:40:00.000Z",
+            "attemptId": 87,
+            "confidence": null,
+            "correct": false,
+            "correctKey": "D",
+            "explanation": "Because of reason 7.",
+            "itemId": 79,
+            "options": [
+              {
+                "key": "A",
+                "text": "Option A of 7",
+                "why": "Not A."
+              },
+              {
+                "key": "B",
+                "text": "Option B of 7",
+                "why": "Not B."
+              },
+              {
+                "key": "C",
+                "text": "Option C of 7",
+                "why": "Not C."
+              },
+              {
+                "key": "D",
+                "text": "Option D of 7",
+                "why": "This one is right."
+              }
+            ],
+            "pdfSource": null,
+            "quote": "Invented.",
+            "sourcePage": 3,
+            "sourceTitle": "Physics notes",
+            "statement": "Invented question 7?"
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-12T06:59:00.000Z",
+            "attemptId": 93,
+            "confidence": 1,
+            "correct": true,
+            "correctKey": "B",
+            "explanation": "Because of reason 9.",
+            "itemId": 81,
+            "options": [
+              {
+                "key": "A",
+                "text": "Option A of 9",
+                "why": "Not A."
+              },
+              {
+                "key": "B",
+                "text": "Option B of 9",
+                "why": "This one is right."
+              },
+              {
+                "key": "C",
+                "text": "Option C of 9",
+                "why": "Not C."
+              },
+              {
+                "key": "D",
+                "text": "Option D of 9",
+                "why": "Not D."
+              }
+            ],
+            "pdfSource": null,
+            "quote": "Invented.",
+            "sourcePage": 5,
+            "sourceTitle": "Physics notes",
+            "statement": "Invented question 9?"
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-12T07:01:00.000Z",
+            "attemptId": 94,
+            "confidence": 1,
+            "correct": true,
+            "correctKey": "A",
+            "explanation": "Because of reason 10.",
+            "itemId": 82,
+            "options": [
+              {
+                "key": "A",
+                "text": "True",
+                "why": "It holds."
+              },
+              {
+                "key": "B",
+                "text": "False",
+                "why": "It does not."
+              }
+            ],
+            "pdfSource": null,
+            "quote": "Invented.",
+            "sourcePage": 1,
+            "sourceTitle": "Biology notes",
+            "statement": "Invented question 10?"
+          }
+        ],
+        "remaining": 0
+      },
+      "rows": {
+        "attemptCount": 94,
+        "attempts": [
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-12T07:01:00.000Z",
+            "confidence": 1,
+            "correct": 1,
+            "day": "2026-03-12",
+            "id": 94,
+            "itemId": 82,
+            "releaseAt": "2026-03-13T07:00:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-13T07:01:00.000Z"
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-12T06:59:00.000Z",
+            "confidence": 1,
+            "correct": 1,
+            "day": "2026-03-11",
+            "id": 93,
+            "itemId": 81,
+            "releaseAt": "2026-03-12T07:00:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-13T07:01:00.000Z"
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T15:16:00.000Z",
+            "confidence": 3,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 92,
+            "itemId": 80,
+            "releaseAt": null,
+            "seconds": null,
+            "seenAt": null
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:06:00.000Z",
+            "confidence": 2,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 91,
+            "itemId": 84,
+            "releaseAt": "2026-03-10T15:08:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-10T15:08:00.000Z"
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:05:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 90,
+            "itemId": 83,
+            "releaseAt": "2026-03-10T15:08:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-10T15:08:00.000Z"
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T15:02:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 89,
+            "itemId": 81,
+            "releaseAt": "2026-03-10T15:02:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-10T15:02:00.000Z"
+          }
+        ],
+        "kind": "practice",
+        "meta": [
+          {
+            "key": "practice.confidence",
+            "value": "1"
+          },
+          {
+            "key": "practice.feedback",
+            "value": "next_day"
+          }
+        ],
+        "pretestCount": 2
+      },
+      "tzOffset": 180
+    },
+    {
+      "at": "2026-03-13T07:02:00.000Z",
+      "channel": "practice:counts",
+      "input": {
+        "workspaceId": 1
+      },
+      "note": "counts at the end",
+      "ok": true,
+      "output": {
+        "answeredToday": 0,
+        "correctToday": 0,
+        "retry": 8,
+        "toPractice": 8,
+        "unseen": 0
+      },
+      "rows": {
+        "attemptCount": 94,
+        "attempts": [
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-12T07:01:00.000Z",
+            "confidence": 1,
+            "correct": 1,
+            "day": "2026-03-12",
+            "id": 94,
+            "itemId": 82,
+            "releaseAt": "2026-03-13T07:00:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-13T07:01:00.000Z"
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-12T06:59:00.000Z",
+            "confidence": 1,
+            "correct": 1,
+            "day": "2026-03-11",
+            "id": 93,
+            "itemId": 81,
+            "releaseAt": "2026-03-12T07:00:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-13T07:01:00.000Z"
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T15:16:00.000Z",
+            "confidence": 3,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 92,
+            "itemId": 80,
+            "releaseAt": null,
+            "seconds": null,
+            "seenAt": null
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:06:00.000Z",
+            "confidence": 2,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 91,
+            "itemId": 84,
+            "releaseAt": "2026-03-10T15:08:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-10T15:08:00.000Z"
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:05:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 90,
+            "itemId": 83,
+            "releaseAt": "2026-03-10T15:08:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-10T15:08:00.000Z"
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T15:02:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 89,
+            "itemId": 81,
+            "releaseAt": "2026-03-10T15:02:00.000Z",
+            "seconds": null,
+            "seenAt": "2026-03-10T15:02:00.000Z"
+          }
+        ],
+        "kind": "practice",
+        "meta": [
+          {
+            "key": "practice.confidence",
+            "value": "1"
+          },
+          {
+            "key": "practice.feedback",
+            "value": "next_day"
+          }
+        ],
+        "pretestCount": 2
+      },
+      "tzOffset": 180
+    }
+  ],
+  "queue": [
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "practice:counts",
+      "input": {
+        "workspaceId": 1
+      },
+      "note": "counts of the workspace",
+      "ok": true,
+      "output": {
+        "answeredToday": 6,
+        "correctToday": 3,
+        "retry": 6,
+        "toPractice": 11,
+        "unseen": 5
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "practice:counts",
+      "input": {
+        "filter": {
+          "topicId": 3
+        },
+        "workspaceId": 1
+      },
+      "note": "counts of the third topic",
+      "ok": true,
+      "output": {
+        "answeredToday": 6,
+        "correctToday": 3,
+        "retry": 1,
+        "toPractice": 3,
+        "unseen": 2
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "practice:counts",
+      "input": {
+        "filter": {
+          "subtype": "true_false"
+        },
+        "workspaceId": 1
+      },
+      "note": "counts of the true or false questions",
+      "ok": true,
+      "output": {
+        "answeredToday": 6,
+        "correctToday": 3,
+        "retry": 1,
+        "toPractice": 2,
+        "unseen": 1
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "practice:counts",
+      "input": {
+        "filter": {
+          "topicId": 4
+        },
+        "workspaceId": 1
+      },
+      "note": "counts of an empty topic",
+      "ok": true,
+      "output": {
+        "answeredToday": 6,
+        "correctToday": 3,
+        "retry": 0,
+        "toPractice": 0,
+        "unseen": 0
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "practice:facets",
+      "input": {
+        "workspaceId": 1
+      },
+      "note": "facets of the questions",
+      "ok": true,
+      "output": {
+        "cards": 66,
+        "materials": [
+          {
+            "count": 8,
+            "key": 1,
+            "label": "Biology notes"
+          },
+          {
+            "count": 8,
+            "key": 2,
+            "label": "Physics notes"
+          }
+        ],
+        "questions": 16,
+        "subtypes": [
+          {
+            "count": 14,
+            "key": "multiple_choice",
+            "label": "multiple_choice"
+          },
+          {
+            "count": 2,
+            "key": "true_false",
+            "label": "true_false"
+          }
+        ],
+        "topics": [
+          {
+            "count": 6,
+            "key": 1,
+            "label": "Biology"
+          },
+          {
+            "count": 4,
+            "key": 3,
+            "label": "Chemistry"
+          },
+          {
+            "count": 6,
+            "key": 2,
+            "label": "Physics"
+          }
+        ]
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "practice:next",
+      "input": {
+        "workspaceId": 1
+      },
+      "note": "the next question",
+      "ok": true,
+      "output": {
+        "counts": {
+          "answeredToday": 6,
+          "correctToday": 3,
+          "retry": 6,
+          "toPractice": 11,
+          "unseen": 5
+        },
+        "mixKey": null,
+        "question": {
+          "attempts": 0,
+          "item": {
+            "id": 80,
+            "options": [
+              {
+                "key": "A",
+                "text": "Option A of 8"
+              },
+              {
+                "key": "B",
+                "text": "Option B of 8"
+              },
+              {
+                "key": "C",
+                "text": "Option C of 8"
+              },
+              {
+                "key": "D",
+                "text": "Option D of 8"
+              }
+            ],
+            "statement": "Invented question 8?",
+            "subtype": "multiple_choice",
+            "topic": "Chemistry"
+          },
+          "lastCorrect": null
+        }
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "practice:next",
+      "input": {
+        "redo": true,
+        "workspaceId": 1
+      },
+      "note": "with the right ones to redo",
+      "ok": true,
+      "output": {
+        "counts": {
+          "answeredToday": 6,
+          "correctToday": 3,
+          "retry": 6,
+          "toPractice": 11,
+          "unseen": 5
+        },
+        "mixKey": null,
+        "question": {
+          "attempts": 0,
+          "item": {
+            "id": 80,
+            "options": [
+              {
+                "key": "A",
+                "text": "Option A of 8"
+              },
+              {
+                "key": "B",
+                "text": "Option B of 8"
+              },
+              {
+                "key": "C",
+                "text": "Option C of 8"
+              },
+              {
+                "key": "D",
+                "text": "Option D of 8"
+              }
+            ],
+            "statement": "Invented question 8?",
+            "subtype": "multiple_choice",
+            "topic": "Chemistry"
+          },
+          "lastCorrect": null
+        }
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "practice:next",
+      "input": {
+        "exclude": [
+          80
+        ],
+        "workspaceId": 1
+      },
+      "note": "skipping the first",
+      "ok": true,
+      "output": {
+        "counts": {
+          "answeredToday": 6,
+          "correctToday": 3,
+          "retry": 6,
+          "toPractice": 11,
+          "unseen": 5
+        },
+        "mixKey": null,
+        "question": {
+          "attempts": 0,
+          "item": {
+            "id": 81,
+            "options": [
+              {
+                "key": "A",
+                "text": "Option A of 9"
+              },
+              {
+                "key": "B",
+                "text": "Option B of 9"
+              },
+              {
+                "key": "C",
+                "text": "Option C of 9"
+              },
+              {
+                "key": "D",
+                "text": "Option D of 9"
+              }
+            ],
+            "statement": "Invented question 9?",
+            "subtype": "multiple_choice",
+            "topic": "Biology"
+          },
+          "lastCorrect": null
+        }
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "practice:next",
+      "input": {
+        "filter": {
+          "materialId": 2
+        },
+        "workspaceId": 1
+      },
+      "note": "only the second material",
+      "ok": true,
+      "output": {
+        "counts": {
+          "answeredToday": 6,
+          "correctToday": 3,
+          "retry": 4,
+          "toPractice": 6,
+          "unseen": 2
+        },
+        "mixKey": null,
+        "question": {
+          "attempts": 0,
+          "item": {
+            "id": 81,
+            "options": [
+              {
+                "key": "A",
+                "text": "Option A of 9"
+              },
+              {
+                "key": "B",
+                "text": "Option B of 9"
+              },
+              {
+                "key": "C",
+                "text": "Option C of 9"
+              },
+              {
+                "key": "D",
+                "text": "Option D of 9"
+              }
+            ],
+            "statement": "Invented question 9?",
+            "subtype": "multiple_choice",
+            "topic": "Biology"
+          },
+          "lastCorrect": null
+        }
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "practice:next",
+      "input": {
+        "filter": {
+          "subtype": "true_false"
+        },
+        "workspaceId": 1
+      },
+      "note": "only true or false",
+      "ok": true,
+      "output": {
+        "counts": {
+          "answeredToday": 6,
+          "correctToday": 3,
+          "retry": 1,
+          "toPractice": 2,
+          "unseen": 1
+        },
+        "mixKey": null,
+        "question": {
+          "attempts": 0,
+          "item": {
+            "id": 82,
+            "options": [
+              {
+                "key": "A",
+                "text": "True"
+              },
+              {
+                "key": "B",
+                "text": "False"
+              }
+            ],
+            "statement": "Invented question 10?",
+            "subtype": "true_false",
+            "topic": "Physics"
+          },
+          "lastCorrect": null
+        }
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "practice:next",
+      "input": {
+        "filter": {
+          "topicId": 4
+        },
+        "workspaceId": 1
+      },
+      "note": "an empty topic has no question",
+      "ok": true,
+      "output": {
+        "counts": {
+          "answeredToday": 6,
+          "correctToday": 3,
+          "retry": 0,
+          "toPractice": 0,
+          "unseen": 0
+        },
+        "mixKey": null,
+        "question": null
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "practice:next",
+      "input": {
+        "mix": {
+          "afterKey": null,
+          "by": "topic"
+        },
+        "redo": true,
+        "workspaceId": 1
+      },
+      "note": "mixing by topic, turn 1",
+      "ok": true,
+      "output": {
+        "counts": {
+          "answeredToday": 6,
+          "correctToday": 3,
+          "retry": 6,
+          "toPractice": 11,
+          "unseen": 5
+        },
+        "mixKey": "t:1",
+        "question": {
+          "attempts": 0,
+          "item": {
+            "id": 81,
+            "options": [
+              {
+                "key": "A",
+                "text": "Option A of 9"
+              },
+              {
+                "key": "B",
+                "text": "Option B of 9"
+              },
+              {
+                "key": "C",
+                "text": "Option C of 9"
+              },
+              {
+                "key": "D",
+                "text": "Option D of 9"
+              }
+            ],
+            "statement": "Invented question 9?",
+            "subtype": "multiple_choice",
+            "topic": "Biology"
+          },
+          "lastCorrect": null
+        }
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "practice:next",
+      "input": {
+        "exclude": [
+          81
+        ],
+        "redo": true,
+        "workspaceId": 1
+      },
+      "note": "after 81 is excluded",
+      "ok": true,
+      "output": {
+        "counts": {
+          "answeredToday": 6,
+          "correctToday": 3,
+          "retry": 6,
+          "toPractice": 11,
+          "unseen": 5
+        },
+        "mixKey": null,
+        "question": {
+          "attempts": 0,
+          "item": {
+            "id": 80,
+            "options": [
+              {
+                "key": "A",
+                "text": "Option A of 8"
+              },
+              {
+                "key": "B",
+                "text": "Option B of 8"
+              },
+              {
+                "key": "C",
+                "text": "Option C of 8"
+              },
+              {
+                "key": "D",
+                "text": "Option D of 8"
+              }
+            ],
+            "statement": "Invented question 8?",
+            "subtype": "multiple_choice",
+            "topic": "Chemistry"
+          },
+          "lastCorrect": null
+        }
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "practice:next",
+      "input": {
+        "mix": {
+          "afterKey": "t:1",
+          "by": "topic"
+        },
+        "redo": true,
+        "workspaceId": 1
+      },
+      "note": "mixing by topic, turn 2",
+      "ok": true,
+      "output": {
+        "counts": {
+          "answeredToday": 6,
+          "correctToday": 3,
+          "retry": 6,
+          "toPractice": 11,
+          "unseen": 5
+        },
+        "mixKey": "t:2",
+        "question": {
+          "attempts": 0,
+          "item": {
+            "id": 82,
+            "options": [
+              {
+                "key": "A",
+                "text": "True"
+              },
+              {
+                "key": "B",
+                "text": "False"
+              }
+            ],
+            "statement": "Invented question 10?",
+            "subtype": "true_false",
+            "topic": "Physics"
+          },
+          "lastCorrect": null
+        }
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "practice:next",
+      "input": {
+        "exclude": [
+          82
+        ],
+        "redo": true,
+        "workspaceId": 1
+      },
+      "note": "after 82 is excluded",
+      "ok": true,
+      "output": {
+        "counts": {
+          "answeredToday": 6,
+          "correctToday": 3,
+          "retry": 6,
+          "toPractice": 11,
+          "unseen": 5
+        },
+        "mixKey": null,
+        "question": {
+          "attempts": 0,
+          "item": {
+            "id": 80,
+            "options": [
+              {
+                "key": "A",
+                "text": "Option A of 8"
+              },
+              {
+                "key": "B",
+                "text": "Option B of 8"
+              },
+              {
+                "key": "C",
+                "text": "Option C of 8"
+              },
+              {
+                "key": "D",
+                "text": "Option D of 8"
+              }
+            ],
+            "statement": "Invented question 8?",
+            "subtype": "multiple_choice",
+            "topic": "Chemistry"
+          },
+          "lastCorrect": null
+        }
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "practice:next",
+      "input": {
+        "mix": {
+          "afterKey": "t:2",
+          "by": "topic"
+        },
+        "redo": true,
+        "workspaceId": 1
+      },
+      "note": "mixing by topic, turn 3",
+      "ok": true,
+      "output": {
+        "counts": {
+          "answeredToday": 6,
+          "correctToday": 3,
+          "retry": 6,
+          "toPractice": 11,
+          "unseen": 5
+        },
+        "mixKey": "t:3",
+        "question": {
+          "attempts": 0,
+          "item": {
+            "id": 80,
+            "options": [
+              {
+                "key": "A",
+                "text": "Option A of 8"
+              },
+              {
+                "key": "B",
+                "text": "Option B of 8"
+              },
+              {
+                "key": "C",
+                "text": "Option C of 8"
+              },
+              {
+                "key": "D",
+                "text": "Option D of 8"
+              }
+            ],
+            "statement": "Invented question 8?",
+            "subtype": "multiple_choice",
+            "topic": "Chemistry"
+          },
+          "lastCorrect": null
+        }
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "practice:next",
+      "input": {
+        "exclude": [
+          80
+        ],
+        "redo": true,
+        "workspaceId": 1
+      },
+      "note": "after 80 is excluded",
+      "ok": true,
+      "output": {
+        "counts": {
+          "answeredToday": 6,
+          "correctToday": 3,
+          "retry": 6,
+          "toPractice": 11,
+          "unseen": 5
+        },
+        "mixKey": null,
+        "question": {
+          "attempts": 0,
+          "item": {
+            "id": 81,
+            "options": [
+              {
+                "key": "A",
+                "text": "Option A of 9"
+              },
+              {
+                "key": "B",
+                "text": "Option B of 9"
+              },
+              {
+                "key": "C",
+                "text": "Option C of 9"
+              },
+              {
+                "key": "D",
+                "text": "Option D of 9"
+              }
+            ],
+            "statement": "Invented question 9?",
+            "subtype": "multiple_choice",
+            "topic": "Biology"
+          },
+          "lastCorrect": null
+        }
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "practice:next",
+      "input": {
+        "mix": {
+          "afterKey": "t:3",
+          "by": "topic"
+        },
+        "redo": true,
+        "workspaceId": 1
+      },
+      "note": "mixing by topic, turn 4",
+      "ok": true,
+      "output": {
+        "counts": {
+          "answeredToday": 6,
+          "correctToday": 3,
+          "retry": 6,
+          "toPractice": 11,
+          "unseen": 5
+        },
+        "mixKey": "t:1",
+        "question": {
+          "attempts": 0,
+          "item": {
+            "id": 81,
+            "options": [
+              {
+                "key": "A",
+                "text": "Option A of 9"
+              },
+              {
+                "key": "B",
+                "text": "Option B of 9"
+              },
+              {
+                "key": "C",
+                "text": "Option C of 9"
+              },
+              {
+                "key": "D",
+                "text": "Option D of 9"
+              }
+            ],
+            "statement": "Invented question 9?",
+            "subtype": "multiple_choice",
+            "topic": "Biology"
+          },
+          "lastCorrect": null
+        }
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "practice:next",
+      "input": {
+        "exclude": [
+          81
+        ],
+        "redo": true,
+        "workspaceId": 1
+      },
+      "note": "after 81 is excluded",
+      "ok": true,
+      "output": {
+        "counts": {
+          "answeredToday": 6,
+          "correctToday": 3,
+          "retry": 6,
+          "toPractice": 11,
+          "unseen": 5
+        },
+        "mixKey": null,
+        "question": {
+          "attempts": 0,
+          "item": {
+            "id": 80,
+            "options": [
+              {
+                "key": "A",
+                "text": "Option A of 8"
+              },
+              {
+                "key": "B",
+                "text": "Option B of 8"
+              },
+              {
+                "key": "C",
+                "text": "Option C of 8"
+              },
+              {
+                "key": "D",
+                "text": "Option D of 8"
+              }
+            ],
+            "statement": "Invented question 8?",
+            "subtype": "multiple_choice",
+            "topic": "Chemistry"
+          },
+          "lastCorrect": null
+        }
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "practice:next",
+      "input": {
+        "mix": {
+          "afterKey": null,
+          "by": "material"
+        },
+        "redo": true,
+        "workspaceId": 1
+      },
+      "note": "mixing by material, turn 1",
+      "ok": true,
+      "output": {
+        "counts": {
+          "answeredToday": 6,
+          "correctToday": 3,
+          "retry": 6,
+          "toPractice": 11,
+          "unseen": 5
+        },
+        "mixKey": "m:1",
+        "question": {
+          "attempts": 0,
+          "item": {
+            "id": 80,
+            "options": [
+              {
+                "key": "A",
+                "text": "Option A of 8"
+              },
+              {
+                "key": "B",
+                "text": "Option B of 8"
+              },
+              {
+                "key": "C",
+                "text": "Option C of 8"
+              },
+              {
+                "key": "D",
+                "text": "Option D of 8"
+              }
+            ],
+            "statement": "Invented question 8?",
+            "subtype": "multiple_choice",
+            "topic": "Chemistry"
+          },
+          "lastCorrect": null
+        }
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "practice:next",
+      "input": {
+        "exclude": [
+          80
+        ],
+        "redo": true,
+        "workspaceId": 1
+      },
+      "note": "after 80 is excluded",
+      "ok": true,
+      "output": {
+        "counts": {
+          "answeredToday": 6,
+          "correctToday": 3,
+          "retry": 6,
+          "toPractice": 11,
+          "unseen": 5
+        },
+        "mixKey": null,
+        "question": {
+          "attempts": 0,
+          "item": {
+            "id": 81,
+            "options": [
+              {
+                "key": "A",
+                "text": "Option A of 9"
+              },
+              {
+                "key": "B",
+                "text": "Option B of 9"
+              },
+              {
+                "key": "C",
+                "text": "Option C of 9"
+              },
+              {
+                "key": "D",
+                "text": "Option D of 9"
+              }
+            ],
+            "statement": "Invented question 9?",
+            "subtype": "multiple_choice",
+            "topic": "Biology"
+          },
+          "lastCorrect": null
+        }
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "practice:next",
+      "input": {
+        "mix": {
+          "afterKey": "m:1",
+          "by": "material"
+        },
+        "redo": true,
+        "workspaceId": 1
+      },
+      "note": "mixing by material, turn 2",
+      "ok": true,
+      "output": {
+        "counts": {
+          "answeredToday": 6,
+          "correctToday": 3,
+          "retry": 6,
+          "toPractice": 11,
+          "unseen": 5
+        },
+        "mixKey": "m:2",
+        "question": {
+          "attempts": 0,
+          "item": {
+            "id": 81,
+            "options": [
+              {
+                "key": "A",
+                "text": "Option A of 9"
+              },
+              {
+                "key": "B",
+                "text": "Option B of 9"
+              },
+              {
+                "key": "C",
+                "text": "Option C of 9"
+              },
+              {
+                "key": "D",
+                "text": "Option D of 9"
+              }
+            ],
+            "statement": "Invented question 9?",
+            "subtype": "multiple_choice",
+            "topic": "Biology"
+          },
+          "lastCorrect": null
+        }
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "practice:next",
+      "input": {
+        "exclude": [
+          81
+        ],
+        "redo": true,
+        "workspaceId": 1
+      },
+      "note": "after 81 is excluded",
+      "ok": true,
+      "output": {
+        "counts": {
+          "answeredToday": 6,
+          "correctToday": 3,
+          "retry": 6,
+          "toPractice": 11,
+          "unseen": 5
+        },
+        "mixKey": null,
+        "question": {
+          "attempts": 0,
+          "item": {
+            "id": 80,
+            "options": [
+              {
+                "key": "A",
+                "text": "Option A of 8"
+              },
+              {
+                "key": "B",
+                "text": "Option B of 8"
+              },
+              {
+                "key": "C",
+                "text": "Option C of 8"
+              },
+              {
+                "key": "D",
+                "text": "Option D of 8"
+              }
+            ],
+            "statement": "Invented question 8?",
+            "subtype": "multiple_choice",
+            "topic": "Chemistry"
+          },
+          "lastCorrect": null
+        }
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "practice:next",
+      "input": {
+        "mix": {
+          "afterKey": "m:2",
+          "by": "material"
+        },
+        "redo": true,
+        "workspaceId": 1
+      },
+      "note": "mixing by material, turn 3",
+      "ok": true,
+      "output": {
+        "counts": {
+          "answeredToday": 6,
+          "correctToday": 3,
+          "retry": 6,
+          "toPractice": 11,
+          "unseen": 5
+        },
+        "mixKey": "m:1",
+        "question": {
+          "attempts": 0,
+          "item": {
+            "id": 80,
+            "options": [
+              {
+                "key": "A",
+                "text": "Option A of 8"
+              },
+              {
+                "key": "B",
+                "text": "Option B of 8"
+              },
+              {
+                "key": "C",
+                "text": "Option C of 8"
+              },
+              {
+                "key": "D",
+                "text": "Option D of 8"
+              }
+            ],
+            "statement": "Invented question 8?",
+            "subtype": "multiple_choice",
+            "topic": "Chemistry"
+          },
+          "lastCorrect": null
+        }
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "practice:next",
+      "input": {
+        "exclude": [
+          80
+        ],
+        "redo": true,
+        "workspaceId": 1
+      },
+      "note": "after 80 is excluded",
+      "ok": true,
+      "output": {
+        "counts": {
+          "answeredToday": 6,
+          "correctToday": 3,
+          "retry": 6,
+          "toPractice": 11,
+          "unseen": 5
+        },
+        "mixKey": null,
+        "question": {
+          "attempts": 0,
+          "item": {
+            "id": 81,
+            "options": [
+              {
+                "key": "A",
+                "text": "Option A of 9"
+              },
+              {
+                "key": "B",
+                "text": "Option B of 9"
+              },
+              {
+                "key": "C",
+                "text": "Option C of 9"
+              },
+              {
+                "key": "D",
+                "text": "Option D of 9"
+              }
+            ],
+            "statement": "Invented question 9?",
+            "subtype": "multiple_choice",
+            "topic": "Biology"
+          },
+          "lastCorrect": null
+        }
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "practice:next",
+      "input": {
+        "mix": {
+          "afterKey": "m:1",
+          "by": "material"
+        },
+        "redo": true,
+        "workspaceId": 1
+      },
+      "note": "mixing by material, turn 4",
+      "ok": true,
+      "output": {
+        "counts": {
+          "answeredToday": 6,
+          "correctToday": 3,
+          "retry": 6,
+          "toPractice": 11,
+          "unseen": 5
+        },
+        "mixKey": "m:2",
+        "question": {
+          "attempts": 0,
+          "item": {
+            "id": 81,
+            "options": [
+              {
+                "key": "A",
+                "text": "Option A of 9"
+              },
+              {
+                "key": "B",
+                "text": "Option B of 9"
+              },
+              {
+                "key": "C",
+                "text": "Option C of 9"
+              },
+              {
+                "key": "D",
+                "text": "Option D of 9"
+              }
+            ],
+            "statement": "Invented question 9?",
+            "subtype": "multiple_choice",
+            "topic": "Biology"
+          },
+          "lastCorrect": null
+        }
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "practice:next",
+      "input": {
+        "exclude": [
+          81
+        ],
+        "redo": true,
+        "workspaceId": 1
+      },
+      "note": "after 81 is excluded",
+      "ok": true,
+      "output": {
+        "counts": {
+          "answeredToday": 6,
+          "correctToday": 3,
+          "retry": 6,
+          "toPractice": 11,
+          "unseen": 5
+        },
+        "mixKey": null,
+        "question": {
+          "attempts": 0,
+          "item": {
+            "id": 80,
+            "options": [
+              {
+                "key": "A",
+                "text": "Option A of 8"
+              },
+              {
+                "key": "B",
+                "text": "Option B of 8"
+              },
+              {
+                "key": "C",
+                "text": "Option C of 8"
+              },
+              {
+                "key": "D",
+                "text": "Option D of 8"
+              }
+            ],
+            "statement": "Invented question 8?",
+            "subtype": "multiple_choice",
+            "topic": "Chemistry"
+          },
+          "lastCorrect": null
+        }
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "practice:counts",
+      "error": {
+        "code": "VALIDATION_ERROR",
+        "message": "Dados inválidos."
+      },
+      "input": {
+        "workspaceId": 0
+      },
+      "note": "a workspace id that is not valid",
+      "ok": false,
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "practice:next",
+      "error": {
+        "code": "VALIDATION_ERROR",
+        "message": "Dados inválidos."
+      },
+      "input": {
+        "exclude": [
+          0
+        ],
+        "workspaceId": 1
+      },
+      "note": "an excluded id that is not valid",
+      "ok": false,
+      "tzOffset": 0
+    }
+  ],
+  "settings": [
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "practice:settings",
+      "input": {
+        "workspaceId": 1
+      },
+      "note": "the defaults",
+      "ok": true,
+      "output": {
+        "defaults": {
+          "confidence": false,
+          "feedback": "immediate",
+          "interleave": false
+        },
+        "settings": {
+          "confidence": false,
+          "feedback": "immediate",
+          "interleave": false
+        }
+      },
+      "rows": {
+        "attemptCount": 87,
+        "attempts": [
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T14:40:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 87,
+            "itemId": 79,
+            "releaseAt": "2026-03-11T01:00:00.000Z",
+            "seconds": 6,
+            "seenAt": null
+          },
+          {
+            "answer": "C",
+            "answeredAt": "2026-03-10T14:00:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 86,
+            "itemId": 78,
+            "releaseAt": "2026-03-10T14:30:00.000Z",
+            "seconds": 5,
+            "seenAt": null
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T13:30:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 85,
+            "itemId": 77,
+            "releaseAt": null,
+            "seconds": 4,
+            "seenAt": null
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-09T14:50:00.000Z",
+            "confidence": 3,
+            "correct": 0,
+            "day": "2026-03-09",
+            "id": 84,
+            "itemId": 76,
+            "releaseAt": "2026-03-09T14:50:00.000Z",
+            "seconds": 10,
+            "seenAt": "2026-03-09T14:50:00.000Z"
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-08T14:50:00.000Z",
+            "confidence": 3,
+            "correct": 0,
+            "day": "2026-03-08",
+            "id": 83,
+            "itemId": 76,
+            "releaseAt": "2026-03-08T14:50:00.000Z",
+            "seconds": 10,
+            "seenAt": "2026-03-08T14:50:00.000Z"
+          },
+          {
+            "answer": "D",
+            "answeredAt": "2026-03-09T15:00:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-09",
+            "id": 82,
+            "itemId": 75,
+            "releaseAt": "2026-03-09T15:00:00.000Z",
+            "seconds": 9,
+            "seenAt": "2026-03-09T15:00:00.000Z"
+          }
+        ],
+        "kind": "practice",
+        "meta": [],
+        "pretestCount": 2
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:01:00.000Z",
+      "channel": "practice:saveSettings",
+      "error": {
+        "code": "VALIDATION_ERROR",
+        "message": "Dados inválidos."
+      },
+      "input": {
+        "feedback": "weekly",
+        "workspaceId": 1
+      },
+      "note": "a mode that does not exist",
+      "ok": false,
+      "rows": {
+        "attemptCount": 87,
+        "attempts": [
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T14:40:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 87,
+            "itemId": 79,
+            "releaseAt": "2026-03-11T01:00:00.000Z",
+            "seconds": 6,
+            "seenAt": null
+          },
+          {
+            "answer": "C",
+            "answeredAt": "2026-03-10T14:00:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 86,
+            "itemId": 78,
+            "releaseAt": "2026-03-10T14:30:00.000Z",
+            "seconds": 5,
+            "seenAt": null
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T13:30:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 85,
+            "itemId": 77,
+            "releaseAt": null,
+            "seconds": 4,
+            "seenAt": null
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-09T14:50:00.000Z",
+            "confidence": 3,
+            "correct": 0,
+            "day": "2026-03-09",
+            "id": 84,
+            "itemId": 76,
+            "releaseAt": "2026-03-09T14:50:00.000Z",
+            "seconds": 10,
+            "seenAt": "2026-03-09T14:50:00.000Z"
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-08T14:50:00.000Z",
+            "confidence": 3,
+            "correct": 0,
+            "day": "2026-03-08",
+            "id": 83,
+            "itemId": 76,
+            "releaseAt": "2026-03-08T14:50:00.000Z",
+            "seconds": 10,
+            "seenAt": "2026-03-08T14:50:00.000Z"
+          },
+          {
+            "answer": "D",
+            "answeredAt": "2026-03-09T15:00:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-09",
+            "id": 82,
+            "itemId": 75,
+            "releaseAt": "2026-03-09T15:00:00.000Z",
+            "seconds": 9,
+            "seenAt": "2026-03-09T15:00:00.000Z"
+          }
+        ],
+        "kind": "practice",
+        "meta": [],
+        "pretestCount": 2
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:02:00.000Z",
+      "channel": "practice:saveSettings",
+      "error": {
+        "code": "VALIDATION_ERROR",
+        "message": "Dados inválidos."
+      },
+      "input": {
+        "confidence": "yes",
+        "workspaceId": 1
+      },
+      "note": "a value that is not a boolean",
+      "ok": false,
+      "rows": {
+        "attemptCount": 87,
+        "attempts": [
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T14:40:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 87,
+            "itemId": 79,
+            "releaseAt": "2026-03-11T01:00:00.000Z",
+            "seconds": 6,
+            "seenAt": null
+          },
+          {
+            "answer": "C",
+            "answeredAt": "2026-03-10T14:00:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 86,
+            "itemId": 78,
+            "releaseAt": "2026-03-10T14:30:00.000Z",
+            "seconds": 5,
+            "seenAt": null
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T13:30:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 85,
+            "itemId": 77,
+            "releaseAt": null,
+            "seconds": 4,
+            "seenAt": null
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-09T14:50:00.000Z",
+            "confidence": 3,
+            "correct": 0,
+            "day": "2026-03-09",
+            "id": 84,
+            "itemId": 76,
+            "releaseAt": "2026-03-09T14:50:00.000Z",
+            "seconds": 10,
+            "seenAt": "2026-03-09T14:50:00.000Z"
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-08T14:50:00.000Z",
+            "confidence": 3,
+            "correct": 0,
+            "day": "2026-03-08",
+            "id": 83,
+            "itemId": 76,
+            "releaseAt": "2026-03-08T14:50:00.000Z",
+            "seconds": 10,
+            "seenAt": "2026-03-08T14:50:00.000Z"
+          },
+          {
+            "answer": "D",
+            "answeredAt": "2026-03-09T15:00:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-09",
+            "id": 82,
+            "itemId": 75,
+            "releaseAt": "2026-03-09T15:00:00.000Z",
+            "seconds": 9,
+            "seenAt": "2026-03-09T15:00:00.000Z"
+          }
+        ],
+        "kind": "practice",
+        "meta": [],
+        "pretestCount": 2
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:03:00.000Z",
+      "channel": "practice:saveSettings",
+      "input": {
+        "feedback": "block",
+        "workspaceId": 1
+      },
+      "note": "only the feedback",
+      "ok": true,
+      "output": {
+        "confidence": false,
+        "feedback": "block",
+        "interleave": false
+      },
+      "rows": {
+        "attemptCount": 87,
+        "attempts": [
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T14:40:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 87,
+            "itemId": 79,
+            "releaseAt": "2026-03-11T01:00:00.000Z",
+            "seconds": 6,
+            "seenAt": null
+          },
+          {
+            "answer": "C",
+            "answeredAt": "2026-03-10T14:00:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 86,
+            "itemId": 78,
+            "releaseAt": "2026-03-10T14:30:00.000Z",
+            "seconds": 5,
+            "seenAt": null
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T13:30:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 85,
+            "itemId": 77,
+            "releaseAt": null,
+            "seconds": 4,
+            "seenAt": null
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-09T14:50:00.000Z",
+            "confidence": 3,
+            "correct": 0,
+            "day": "2026-03-09",
+            "id": 84,
+            "itemId": 76,
+            "releaseAt": "2026-03-09T14:50:00.000Z",
+            "seconds": 10,
+            "seenAt": "2026-03-09T14:50:00.000Z"
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-08T14:50:00.000Z",
+            "confidence": 3,
+            "correct": 0,
+            "day": "2026-03-08",
+            "id": 83,
+            "itemId": 76,
+            "releaseAt": "2026-03-08T14:50:00.000Z",
+            "seconds": 10,
+            "seenAt": "2026-03-08T14:50:00.000Z"
+          },
+          {
+            "answer": "D",
+            "answeredAt": "2026-03-09T15:00:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-09",
+            "id": 82,
+            "itemId": 75,
+            "releaseAt": "2026-03-09T15:00:00.000Z",
+            "seconds": 9,
+            "seenAt": "2026-03-09T15:00:00.000Z"
+          }
+        ],
+        "kind": "practice",
+        "meta": [
+          {
+            "key": "practice.feedback",
+            "value": "block"
+          }
+        ],
+        "pretestCount": 2
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:04:00.000Z",
+      "channel": "practice:saveSettings",
+      "input": {
+        "confidence": true,
+        "interleave": true,
+        "workspaceId": 1
+      },
+      "note": "the two switches",
+      "ok": true,
+      "output": {
+        "confidence": true,
+        "feedback": "block",
+        "interleave": true
+      },
+      "rows": {
+        "attemptCount": 87,
+        "attempts": [
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T14:40:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 87,
+            "itemId": 79,
+            "releaseAt": "2026-03-11T01:00:00.000Z",
+            "seconds": 6,
+            "seenAt": null
+          },
+          {
+            "answer": "C",
+            "answeredAt": "2026-03-10T14:00:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 86,
+            "itemId": 78,
+            "releaseAt": "2026-03-10T14:30:00.000Z",
+            "seconds": 5,
+            "seenAt": null
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T13:30:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 85,
+            "itemId": 77,
+            "releaseAt": null,
+            "seconds": 4,
+            "seenAt": null
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-09T14:50:00.000Z",
+            "confidence": 3,
+            "correct": 0,
+            "day": "2026-03-09",
+            "id": 84,
+            "itemId": 76,
+            "releaseAt": "2026-03-09T14:50:00.000Z",
+            "seconds": 10,
+            "seenAt": "2026-03-09T14:50:00.000Z"
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-08T14:50:00.000Z",
+            "confidence": 3,
+            "correct": 0,
+            "day": "2026-03-08",
+            "id": 83,
+            "itemId": 76,
+            "releaseAt": "2026-03-08T14:50:00.000Z",
+            "seconds": 10,
+            "seenAt": "2026-03-08T14:50:00.000Z"
+          },
+          {
+            "answer": "D",
+            "answeredAt": "2026-03-09T15:00:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-09",
+            "id": 82,
+            "itemId": 75,
+            "releaseAt": "2026-03-09T15:00:00.000Z",
+            "seconds": 9,
+            "seenAt": "2026-03-09T15:00:00.000Z"
+          }
+        ],
+        "kind": "practice",
+        "meta": [
+          {
+            "key": "practice.confidence",
+            "value": "1"
+          },
+          {
+            "key": "practice.feedback",
+            "value": "block"
+          },
+          {
+            "key": "study.interleave",
+            "value": "1"
+          }
+        ],
+        "pretestCount": 2
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:05:00.000Z",
+      "channel": "practice:settings",
+      "input": {
+        "workspaceId": 1
+      },
+      "note": "what was saved",
+      "ok": true,
+      "output": {
+        "defaults": {
+          "confidence": false,
+          "feedback": "immediate",
+          "interleave": false
+        },
+        "settings": {
+          "confidence": true,
+          "feedback": "block",
+          "interleave": true
+        }
+      },
+      "rows": {
+        "attemptCount": 87,
+        "attempts": [
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T14:40:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 87,
+            "itemId": 79,
+            "releaseAt": "2026-03-11T01:00:00.000Z",
+            "seconds": 6,
+            "seenAt": null
+          },
+          {
+            "answer": "C",
+            "answeredAt": "2026-03-10T14:00:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 86,
+            "itemId": 78,
+            "releaseAt": "2026-03-10T14:30:00.000Z",
+            "seconds": 5,
+            "seenAt": null
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T13:30:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 85,
+            "itemId": 77,
+            "releaseAt": null,
+            "seconds": 4,
+            "seenAt": null
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-09T14:50:00.000Z",
+            "confidence": 3,
+            "correct": 0,
+            "day": "2026-03-09",
+            "id": 84,
+            "itemId": 76,
+            "releaseAt": "2026-03-09T14:50:00.000Z",
+            "seconds": 10,
+            "seenAt": "2026-03-09T14:50:00.000Z"
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-08T14:50:00.000Z",
+            "confidence": 3,
+            "correct": 0,
+            "day": "2026-03-08",
+            "id": 83,
+            "itemId": 76,
+            "releaseAt": "2026-03-08T14:50:00.000Z",
+            "seconds": 10,
+            "seenAt": "2026-03-08T14:50:00.000Z"
+          },
+          {
+            "answer": "D",
+            "answeredAt": "2026-03-09T15:00:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-09",
+            "id": 82,
+            "itemId": 75,
+            "releaseAt": "2026-03-09T15:00:00.000Z",
+            "seconds": 9,
+            "seenAt": "2026-03-09T15:00:00.000Z"
+          }
+        ],
+        "kind": "practice",
+        "meta": [
+          {
+            "key": "practice.confidence",
+            "value": "1"
+          },
+          {
+            "key": "practice.feedback",
+            "value": "block"
+          },
+          {
+            "key": "study.interleave",
+            "value": "1"
+          }
+        ],
+        "pretestCount": 2
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:06:00.000Z",
+      "channel": "practice:saveSettings",
+      "input": {
+        "confidence": false,
+        "feedback": "immediate",
+        "interleave": false,
+        "workspaceId": 1
+      },
+      "note": "back to the defaults",
+      "ok": true,
+      "output": {
+        "confidence": false,
+        "feedback": "immediate",
+        "interleave": false
+      },
+      "rows": {
+        "attemptCount": 87,
+        "attempts": [
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T14:40:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 87,
+            "itemId": 79,
+            "releaseAt": "2026-03-11T01:00:00.000Z",
+            "seconds": 6,
+            "seenAt": null
+          },
+          {
+            "answer": "C",
+            "answeredAt": "2026-03-10T14:00:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 86,
+            "itemId": 78,
+            "releaseAt": "2026-03-10T14:30:00.000Z",
+            "seconds": 5,
+            "seenAt": null
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T13:30:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 85,
+            "itemId": 77,
+            "releaseAt": null,
+            "seconds": 4,
+            "seenAt": null
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-09T14:50:00.000Z",
+            "confidence": 3,
+            "correct": 0,
+            "day": "2026-03-09",
+            "id": 84,
+            "itemId": 76,
+            "releaseAt": "2026-03-09T14:50:00.000Z",
+            "seconds": 10,
+            "seenAt": "2026-03-09T14:50:00.000Z"
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-08T14:50:00.000Z",
+            "confidence": 3,
+            "correct": 0,
+            "day": "2026-03-08",
+            "id": 83,
+            "itemId": 76,
+            "releaseAt": "2026-03-08T14:50:00.000Z",
+            "seconds": 10,
+            "seenAt": "2026-03-08T14:50:00.000Z"
+          },
+          {
+            "answer": "D",
+            "answeredAt": "2026-03-09T15:00:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-09",
+            "id": 82,
+            "itemId": 75,
+            "releaseAt": "2026-03-09T15:00:00.000Z",
+            "seconds": 9,
+            "seenAt": "2026-03-09T15:00:00.000Z"
+          }
+        ],
+        "kind": "practice",
+        "meta": [
+          {
+            "key": "practice.confidence",
+            "value": "0"
+          },
+          {
+            "key": "practice.feedback",
+            "value": "immediate"
+          },
+          {
+            "key": "study.interleave",
+            "value": "0"
+          }
+        ],
+        "pretestCount": 2
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:07:00.000Z",
+      "channel": "practice:saveSettings",
+      "input": {
+        "workspaceId": 1
+      },
+      "note": "nothing to change",
+      "ok": true,
+      "output": {
+        "confidence": false,
+        "feedback": "immediate",
+        "interleave": false
+      },
+      "rows": {
+        "attemptCount": 87,
+        "attempts": [
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T14:40:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 87,
+            "itemId": 79,
+            "releaseAt": "2026-03-11T01:00:00.000Z",
+            "seconds": 6,
+            "seenAt": null
+          },
+          {
+            "answer": "C",
+            "answeredAt": "2026-03-10T14:00:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 86,
+            "itemId": 78,
+            "releaseAt": "2026-03-10T14:30:00.000Z",
+            "seconds": 5,
+            "seenAt": null
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T13:30:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 85,
+            "itemId": 77,
+            "releaseAt": null,
+            "seconds": 4,
+            "seenAt": null
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-09T14:50:00.000Z",
+            "confidence": 3,
+            "correct": 0,
+            "day": "2026-03-09",
+            "id": 84,
+            "itemId": 76,
+            "releaseAt": "2026-03-09T14:50:00.000Z",
+            "seconds": 10,
+            "seenAt": "2026-03-09T14:50:00.000Z"
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-08T14:50:00.000Z",
+            "confidence": 3,
+            "correct": 0,
+            "day": "2026-03-08",
+            "id": 83,
+            "itemId": 76,
+            "releaseAt": "2026-03-08T14:50:00.000Z",
+            "seconds": 10,
+            "seenAt": "2026-03-08T14:50:00.000Z"
+          },
+          {
+            "answer": "D",
+            "answeredAt": "2026-03-09T15:00:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-09",
+            "id": 82,
+            "itemId": 75,
+            "releaseAt": "2026-03-09T15:00:00.000Z",
+            "seconds": 9,
+            "seenAt": "2026-03-09T15:00:00.000Z"
+          }
+        ],
+        "kind": "practice",
+        "meta": [
+          {
+            "key": "practice.confidence",
+            "value": "0"
+          },
+          {
+            "key": "practice.feedback",
+            "value": "immediate"
+          },
+          {
+            "key": "study.interleave",
+            "value": "0"
+          }
+        ],
+        "pretestCount": 2
+      },
+      "tzOffset": 0
+    }
+  ]
+}

@@ -1,0 +1,292 @@
+{
+  "channel": "practice:releaseBlock",
+  "contractVersion": 2,
+  "input": {
+    "invalid": [
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "missing-workspace",
+        "note": "workspaceId is needed",
+        "payload": {
+          "attemptIds": [
+            90,
+            91
+          ]
+        }
+      },
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "workspace-zero",
+        "note": "workspace ids start at 1",
+        "payload": {
+          "attemptIds": [
+            90,
+            91
+          ],
+          "workspaceId": 0
+        }
+      },
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "workspace-as-text",
+        "note": "workspaceId is a number",
+        "payload": {
+          "attemptIds": [
+            90,
+            91
+          ],
+          "workspaceId": "1"
+        }
+      },
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "extra-field",
+        "note": "unknown fields are rejected",
+        "payload": {
+          "attemptIds": [
+            90,
+            91
+          ],
+          "extra": 1,
+          "workspaceId": 1
+        }
+      },
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "empty-block",
+        "note": "at least one answer",
+        "payload": {
+          "attemptIds": [],
+          "workspaceId": 1
+        }
+      },
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "id-zero",
+        "note": "ids start at 1",
+        "payload": {
+          "attemptIds": [
+            0
+          ],
+          "workspaceId": 1
+        }
+      },
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "block-too-big",
+        "note": "at most 100 answers",
+        "payload": {
+          "attemptIds": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64,
+            65,
+            66,
+            67,
+            68,
+            69,
+            70,
+            71,
+            72,
+            73,
+            74,
+            75,
+            76,
+            77,
+            78,
+            79,
+            80,
+            81,
+            82,
+            83,
+            84,
+            85,
+            86,
+            87,
+            88,
+            89,
+            90,
+            91,
+            92,
+            93,
+            94,
+            95,
+            96,
+            97,
+            98,
+            99,
+            100,
+            101
+          ],
+          "workspaceId": 1
+        }
+      }
+    ],
+    "valid": [
+      {
+        "id": "scenario-1",
+        "payload": {
+          "attemptIds": [
+            90,
+            91
+          ],
+          "workspaceId": 1
+        }
+      }
+    ]
+  },
+  "output": {
+    "invalid": [
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "missing-entries",
+        "note": "entries is needed",
+        "payload": {}
+      }
+    ],
+    "valid": [
+      {
+        "id": "scenario-1",
+        "payload": {
+          "entries": [
+            {
+              "answer": "A",
+              "answeredAt": "2026-03-10T15:05:00.000Z",
+              "attemptId": 90,
+              "confidence": null,
+              "correct": false,
+              "correctKey": "D",
+              "explanation": "Because of reason 11.",
+              "itemId": 83,
+              "options": [
+                {
+                  "key": "A",
+                  "text": "Option A of 11",
+                  "why": "Not A."
+                },
+                {
+                  "key": "B",
+                  "text": "Option B of 11",
+                  "why": "Not B."
+                },
+                {
+                  "key": "C",
+                  "text": "Option C of 11",
+                  "why": "Not C."
+                },
+                {
+                  "key": "D",
+                  "text": "Option D of 11",
+                  "why": "This one is right."
+                }
+              ],
+              "pdfSource": null,
+              "quote": "Invented.",
+              "sourcePage": 2,
+              "sourceTitle": "Physics notes",
+              "statement": "Invented question 11?"
+            },
+            {
+              "answer": "A",
+              "answeredAt": "2026-03-10T15:06:00.000Z",
+              "attemptId": 91,
+              "confidence": 2,
+              "correct": true,
+              "correctKey": "A",
+              "explanation": "Because of reason 12.",
+              "itemId": 84,
+              "options": [
+                {
+                  "key": "A",
+                  "text": "Option A of 12",
+                  "why": "This one is right."
+                },
+                {
+                  "key": "B",
+                  "text": "Option B of 12",
+                  "why": "Not B."
+                },
+                {
+                  "key": "C",
+                  "text": "Option C of 12",
+                  "why": "Not C."
+                },
+                {
+                  "key": "D",
+                  "text": "Option D of 12",
+                  "why": "Not D."
+                }
+              ],
+              "pdfSource": null,
+              "quote": "Invented.",
+              "sourcePage": 3,
+              "sourceTitle": "Biology notes",
+              "statement": "Invented question 12?"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

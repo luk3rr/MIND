@@ -1,0 +1,81 @@
+{
+  "counts": {
+    "attempts": 87,
+    "pretestAttempts": 2,
+    "questions": 18,
+    "topics": 4
+  },
+  "draftQuestion": 85,
+  "files": {
+    "app.db": "34736fd9307e9ab871e91c5e3103b193280381e31c9bf116e5b4c8e43383a5cc",
+    "workspaces/study/workspace.db": "8f2aeb53fe2ae4042bc6a0c832b16a61889f04317da24158c2ef8470d7f44b52"
+  },
+  "materials": [
+    {
+      "id": 1,
+      "title": "Biology notes"
+    },
+    {
+      "id": 2,
+      "title": "Physics notes"
+    },
+    {
+      "id": 3,
+      "title": "Empty notes"
+    }
+  ],
+  "migrations": {
+    "app": [
+      "0000_init.sql"
+    ],
+    "workspace": [
+      "0000_init.sql",
+      "0001_chunk_index.sql",
+      "0002_chunk_fts.sql",
+      "0003_study_session.sql",
+      "0004_study_practices.sql",
+      "0005_item_runs_by_material.sql",
+      "0006_run_out_of_scope.sql",
+      "0007_material_analysis.sql",
+      "0008_item_images.sql"
+    ]
+  },
+  "now": "2026-03-10T15:00:00.000Z",
+  "questions": [
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80,
+    81,
+    82,
+    83,
+    84
+  ],
+  "topics": [
+    {
+      "id": 1,
+      "name": "Biology"
+    },
+    {
+      "id": 2,
+      "name": "Physics"
+    },
+    {
+      "id": 3,
+      "name": "Chemistry"
+    },
+    {
+      "id": 4,
+      "name": "Geology"
+    }
+  ],
+  "workspace": {
+    "folder": "study",
+    "id": 1,
+    "name": "Study workspace"
+  }
+}

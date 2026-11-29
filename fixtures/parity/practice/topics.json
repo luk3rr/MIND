@@ -1,0 +1,734 @@
+{
+  "run": [
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "topics:list",
+      "input": {
+        "workspaceId": 1
+      },
+      "note": "the topics",
+      "ok": true,
+      "output": {
+        "topics": [
+          {
+            "cards": 33,
+            "id": 1,
+            "name": "Biology",
+            "questions": 6
+          },
+          {
+            "cards": 0,
+            "id": 3,
+            "name": "Chemistry",
+            "questions": 4
+          },
+          {
+            "cards": 0,
+            "id": 4,
+            "name": "Geology",
+            "questions": 0
+          },
+          {
+            "cards": 33,
+            "id": 2,
+            "name": "Physics",
+            "questions": 6
+          }
+        ]
+      },
+      "rows": {
+        "itemTopics": [
+          {
+            "items": 40,
+            "topicId": 1
+          },
+          {
+            "items": 41,
+            "topicId": 2
+          },
+          {
+            "items": 5,
+            "topicId": 3
+          }
+        ],
+        "kind": "topics",
+        "topics": [
+          {
+            "id": 1,
+            "name": "Biology"
+          },
+          {
+            "id": 2,
+            "name": "Physics"
+          },
+          {
+            "id": 3,
+            "name": "Chemistry"
+          },
+          {
+            "id": 4,
+            "name": "Geology"
+          }
+        ]
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:01:00.000Z",
+      "channel": "topics:rename",
+      "error": {
+        "code": "VALIDATION_ERROR",
+        "message": "O nome do tópico não pode ser vazio."
+      },
+      "input": {
+        "name": "   ",
+        "topicId": 3,
+        "workspaceId": 1
+      },
+      "note": "an empty name",
+      "ok": false,
+      "rows": {
+        "itemTopics": [
+          {
+            "items": 40,
+            "topicId": 1
+          },
+          {
+            "items": 41,
+            "topicId": 2
+          },
+          {
+            "items": 5,
+            "topicId": 3
+          }
+        ],
+        "kind": "topics",
+        "topics": [
+          {
+            "id": 1,
+            "name": "Biology"
+          },
+          {
+            "id": 2,
+            "name": "Physics"
+          },
+          {
+            "id": 3,
+            "name": "Chemistry"
+          },
+          {
+            "id": 4,
+            "name": "Geology"
+          }
+        ]
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:01:00.000Z",
+      "channel": "topics:rename",
+      "error": {
+        "code": "VALIDATION_ERROR",
+        "message": "Já existe um tópico com esse nome. Use a mesclagem para juntá-los."
+      },
+      "input": {
+        "name": "biology",
+        "topicId": 3,
+        "workspaceId": 1
+      },
+      "note": "a name in use with other letters",
+      "ok": false,
+      "rows": {
+        "itemTopics": [
+          {
+            "items": 40,
+            "topicId": 1
+          },
+          {
+            "items": 41,
+            "topicId": 2
+          },
+          {
+            "items": 5,
+            "topicId": 3
+          }
+        ],
+        "kind": "topics",
+        "topics": [
+          {
+            "id": 1,
+            "name": "Biology"
+          },
+          {
+            "id": 2,
+            "name": "Physics"
+          },
+          {
+            "id": 3,
+            "name": "Chemistry"
+          },
+          {
+            "id": 4,
+            "name": "Geology"
+          }
+        ]
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:01:00.000Z",
+      "channel": "topics:rename",
+      "error": {
+        "code": "TOPIC_NOT_FOUND",
+        "message": "Não existe tópico com id 999."
+      },
+      "input": {
+        "name": "Anything",
+        "topicId": 999,
+        "workspaceId": 1
+      },
+      "note": "a topic that does not exist",
+      "ok": false,
+      "rows": {
+        "itemTopics": [
+          {
+            "items": 40,
+            "topicId": 1
+          },
+          {
+            "items": 41,
+            "topicId": 2
+          },
+          {
+            "items": 5,
+            "topicId": 3
+          }
+        ],
+        "kind": "topics",
+        "topics": [
+          {
+            "id": 1,
+            "name": "Biology"
+          },
+          {
+            "id": 2,
+            "name": "Physics"
+          },
+          {
+            "id": 3,
+            "name": "Chemistry"
+          },
+          {
+            "id": 4,
+            "name": "Geology"
+          }
+        ]
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:02:00.000Z",
+      "channel": "topics:rename",
+      "input": {
+        "name": "  Organic   Chemistry  ",
+        "topicId": 3,
+        "workspaceId": 1
+      },
+      "note": "spaces are collapsed",
+      "ok": true,
+      "output": {
+        "cards": 0,
+        "id": 3,
+        "name": "Organic Chemistry",
+        "questions": 4
+      },
+      "rows": {
+        "itemTopics": [
+          {
+            "items": 40,
+            "topicId": 1
+          },
+          {
+            "items": 41,
+            "topicId": 2
+          },
+          {
+            "items": 5,
+            "topicId": 3
+          }
+        ],
+        "kind": "topics",
+        "topics": [
+          {
+            "id": 1,
+            "name": "Biology"
+          },
+          {
+            "id": 2,
+            "name": "Physics"
+          },
+          {
+            "id": 3,
+            "name": "Organic Chemistry"
+          },
+          {
+            "id": 4,
+            "name": "Geology"
+          }
+        ]
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:03:00.000Z",
+      "channel": "topics:rename",
+      "input": {
+        "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "topicId": 3,
+        "workspaceId": 1
+      },
+      "note": "a very long name is cut",
+      "ok": true,
+      "output": {
+        "cards": 0,
+        "id": 3,
+        "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "questions": 4
+      },
+      "rows": {
+        "itemTopics": [
+          {
+            "items": 40,
+            "topicId": 1
+          },
+          {
+            "items": 41,
+            "topicId": 2
+          },
+          {
+            "items": 5,
+            "topicId": 3
+          }
+        ],
+        "kind": "topics",
+        "topics": [
+          {
+            "id": 1,
+            "name": "Biology"
+          },
+          {
+            "id": 2,
+            "name": "Physics"
+          },
+          {
+            "id": 3,
+            "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          },
+          {
+            "id": 4,
+            "name": "Geology"
+          }
+        ]
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:04:00.000Z",
+      "channel": "topics:rename",
+      "input": {
+        "name": "Chemistry",
+        "topicId": 3,
+        "workspaceId": 1
+      },
+      "note": "back to a short name",
+      "ok": true,
+      "output": {
+        "cards": 0,
+        "id": 3,
+        "name": "Chemistry",
+        "questions": 4
+      },
+      "rows": {
+        "itemTopics": [
+          {
+            "items": 40,
+            "topicId": 1
+          },
+          {
+            "items": 41,
+            "topicId": 2
+          },
+          {
+            "items": 5,
+            "topicId": 3
+          }
+        ],
+        "kind": "topics",
+        "topics": [
+          {
+            "id": 1,
+            "name": "Biology"
+          },
+          {
+            "id": 2,
+            "name": "Physics"
+          },
+          {
+            "id": 3,
+            "name": "Chemistry"
+          },
+          {
+            "id": 4,
+            "name": "Geology"
+          }
+        ]
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:05:00.000Z",
+      "channel": "topics:merge",
+      "error": {
+        "code": "VALIDATION_ERROR",
+        "message": "Escolha dois tópicos diferentes para mesclar."
+      },
+      "input": {
+        "sourceId": 3,
+        "targetId": 3,
+        "workspaceId": 1
+      },
+      "note": "merging a topic into itself",
+      "ok": false,
+      "rows": {
+        "itemTopics": [
+          {
+            "items": 40,
+            "topicId": 1
+          },
+          {
+            "items": 41,
+            "topicId": 2
+          },
+          {
+            "items": 5,
+            "topicId": 3
+          }
+        ],
+        "kind": "topics",
+        "topics": [
+          {
+            "id": 1,
+            "name": "Biology"
+          },
+          {
+            "id": 2,
+            "name": "Physics"
+          },
+          {
+            "id": 3,
+            "name": "Chemistry"
+          },
+          {
+            "id": 4,
+            "name": "Geology"
+          }
+        ]
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:05:00.000Z",
+      "channel": "topics:merge",
+      "error": {
+        "code": "TOPIC_NOT_FOUND",
+        "message": "Não existe tópico com id 999."
+      },
+      "input": {
+        "sourceId": 999,
+        "targetId": 1,
+        "workspaceId": 1
+      },
+      "note": "merging a topic that does not exist",
+      "ok": false,
+      "rows": {
+        "itemTopics": [
+          {
+            "items": 40,
+            "topicId": 1
+          },
+          {
+            "items": 41,
+            "topicId": 2
+          },
+          {
+            "items": 5,
+            "topicId": 3
+          }
+        ],
+        "kind": "topics",
+        "topics": [
+          {
+            "id": 1,
+            "name": "Biology"
+          },
+          {
+            "id": 2,
+            "name": "Physics"
+          },
+          {
+            "id": 3,
+            "name": "Chemistry"
+          },
+          {
+            "id": 4,
+            "name": "Geology"
+          }
+        ]
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:05:00.000Z",
+      "channel": "topics:merge",
+      "error": {
+        "code": "TOPIC_NOT_FOUND",
+        "message": "Não existe tópico com id 999."
+      },
+      "input": {
+        "sourceId": 1,
+        "targetId": 999,
+        "workspaceId": 1
+      },
+      "note": "merging into a topic that does not exist",
+      "ok": false,
+      "rows": {
+        "itemTopics": [
+          {
+            "items": 40,
+            "topicId": 1
+          },
+          {
+            "items": 41,
+            "topicId": 2
+          },
+          {
+            "items": 5,
+            "topicId": 3
+          }
+        ],
+        "kind": "topics",
+        "topics": [
+          {
+            "id": 1,
+            "name": "Biology"
+          },
+          {
+            "id": 2,
+            "name": "Physics"
+          },
+          {
+            "id": 3,
+            "name": "Chemistry"
+          },
+          {
+            "id": 4,
+            "name": "Geology"
+          }
+        ]
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:06:00.000Z",
+      "channel": "topics:merge",
+      "input": {
+        "sourceId": 3,
+        "targetId": 1,
+        "workspaceId": 1
+      },
+      "note": "merging into the first topic",
+      "ok": true,
+      "output": {
+        "cards": 33,
+        "id": 1,
+        "name": "Biology",
+        "questions": 10
+      },
+      "rows": {
+        "itemTopics": [
+          {
+            "items": 45,
+            "topicId": 1
+          },
+          {
+            "items": 41,
+            "topicId": 2
+          }
+        ],
+        "kind": "topics",
+        "topics": [
+          {
+            "id": 1,
+            "name": "Biology"
+          },
+          {
+            "id": 2,
+            "name": "Physics"
+          },
+          {
+            "id": 4,
+            "name": "Geology"
+          }
+        ]
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:07:00.000Z",
+      "channel": "topics:delete",
+      "error": {
+        "code": "TOPIC_NOT_FOUND",
+        "message": "Não existe tópico com id 999."
+      },
+      "input": {
+        "topicId": 999,
+        "workspaceId": 1
+      },
+      "note": "deleting a topic that does not exist",
+      "ok": false,
+      "rows": {
+        "itemTopics": [
+          {
+            "items": 45,
+            "topicId": 1
+          },
+          {
+            "items": 41,
+            "topicId": 2
+          }
+        ],
+        "kind": "topics",
+        "topics": [
+          {
+            "id": 1,
+            "name": "Biology"
+          },
+          {
+            "id": 2,
+            "name": "Physics"
+          },
+          {
+            "id": 4,
+            "name": "Geology"
+          }
+        ]
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:08:00.000Z",
+      "channel": "topics:delete",
+      "input": {
+        "topicId": 2,
+        "workspaceId": 1
+      },
+      "note": "deleting a topic with items",
+      "ok": true,
+      "output": {},
+      "rows": {
+        "itemTopics": [
+          {
+            "items": 41,
+            "topicId": null
+          },
+          {
+            "items": 45,
+            "topicId": 1
+          }
+        ],
+        "kind": "topics",
+        "topics": [
+          {
+            "id": 1,
+            "name": "Biology"
+          },
+          {
+            "id": 4,
+            "name": "Geology"
+          }
+        ]
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:09:00.000Z",
+      "channel": "topics:delete",
+      "input": {
+        "topicId": 4,
+        "workspaceId": 1
+      },
+      "note": "deleting an empty topic",
+      "ok": true,
+      "output": {},
+      "rows": {
+        "itemTopics": [
+          {
+            "items": 41,
+            "topicId": null
+          },
+          {
+            "items": 45,
+            "topicId": 1
+          }
+        ],
+        "kind": "topics",
+        "topics": [
+          {
+            "id": 1,
+            "name": "Biology"
+          }
+        ]
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:10:00.000Z",
+      "channel": "topics:list",
+      "input": {
+        "workspaceId": 1
+      },
+      "note": "the topics that are left",
+      "ok": true,
+      "output": {
+        "topics": [
+          {
+            "cards": 33,
+            "id": 1,
+            "name": "Biology",
+            "questions": 10
+          }
+        ]
+      },
+      "rows": {
+        "itemTopics": [
+          {
+            "items": 41,
+            "topicId": null
+          },
+          {
+            "items": 45,
+            "topicId": 1
+          }
+        ],
+        "kind": "topics",
+        "topics": [
+          {
+            "id": 1,
+            "name": "Biology"
+          }
+        ]
+      },
+      "tzOffset": 0
+    }
+  ]
+}

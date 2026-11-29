@@ -6,6 +6,7 @@
 
 package com.luk3rr.mind.data
 
+import androidx.sqlite.SQLITE_DATA_FLOAT
 import androidx.sqlite.SQLITE_DATA_INTEGER
 import androidx.sqlite.SQLITE_DATA_NULL
 import androidx.sqlite.SQLiteConnection
@@ -26,14 +27,21 @@ private const val SQLITE_OPEN_READ = 1
 
 /** Reads, from the database file a replay wrote, the rows a recorded step lists. */
 internal object ReplayRows {
-    /** The rows a step recorded, read again from the database file the replay wrote. */
-    fun read(file: File, shape: JsonElement): JsonElement {
+    /**
+     * The rows a step recorded, read again from the database files a replay wrote. A shape that names a `kind` asks for
+     * the rows of the practice, pre-test, notebook, topic or workspace scenarios.
+     */
+    fun read(dataDir: File, folder: String, shape: JsonElement): JsonElement {
+        val kind = (shape as? JsonObject)?.get("kind")?.jsonPrimitive?.content
+        if (kind == "workspaces") return WorkspaceRows.read(dataDir, shape.jsonObject)
         val connection = BundledSQLiteDriver().open(
-            file.absolutePath,
+            File(dataDir, "workspaces/$folder/workspace.db").absolutePath,
             SQLITE_OPEN_READ,
         )
         try {
             return when {
+                kind != null -> PracticeRows.read(connection, kind)
+
                 shape is JsonArray -> query(connection, "SELECT key, value FROM meta ORDER BY key")
 
                 "studySession" in shape.jsonObject -> sessionRows(connection)
@@ -90,24 +98,26 @@ internal object ReplayRows {
         }
     }
 
-    private fun query(connection: SQLiteConnection, sql: String): JsonArray = connection.prepare(sql).use { statement ->
-        buildJsonArray {
-            while (statement.step()) {
-                add(
-                    buildJsonObject {
-                        for (column in 0 until statement.getColumnCount()) {
-                            put(
-                                statement.getColumnName(column),
-                                when (statement.getColumnType(column)) {
-                                    SQLITE_DATA_NULL -> JsonNull
-                                    SQLITE_DATA_INTEGER -> JsonPrimitive(statement.getLong(column))
-                                    else -> JsonPrimitive(statement.getText(column))
-                                },
-                            )
-                        }
-                    },
-                )
+    internal fun query(connection: SQLiteConnection, sql: String): JsonArray =
+        connection.prepare(sql).use { statement ->
+            buildJsonArray {
+                while (statement.step()) {
+                    add(
+                        buildJsonObject {
+                            for (column in 0 until statement.getColumnCount()) {
+                                put(
+                                    statement.getColumnName(column),
+                                    when (statement.getColumnType(column)) {
+                                        SQLITE_DATA_NULL -> JsonNull
+                                        SQLITE_DATA_INTEGER -> JsonPrimitive(statement.getLong(column))
+                                        SQLITE_DATA_FLOAT -> JsonPrimitive(statement.getDouble(column))
+                                        else -> JsonPrimitive(statement.getText(column))
+                                    },
+                                )
+                            }
+                        },
+                    )
+                }
             }
         }
-    }
 }

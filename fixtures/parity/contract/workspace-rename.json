@@ -1,0 +1,82 @@
+{
+  "channel": "workspace:rename",
+  "contractVersion": 2,
+  "input": {
+    "invalid": [
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "extra-field",
+        "note": "unknown fields are rejected",
+        "payload": {
+          "extra": 1,
+          "id": 2,
+          "name": "  estatística  "
+        }
+      },
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "id-zero",
+        "note": "ids start at 1",
+        "payload": {
+          "id": 0,
+          "name": "x"
+        }
+      },
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "missing-name",
+        "note": "the name is needed",
+        "payload": {
+          "id": 1
+        }
+      }
+    ],
+    "valid": [
+      {
+        "id": "scenario-1",
+        "payload": {
+          "id": 2,
+          "name": "  estatística  "
+        }
+      },
+      {
+        "id": "scenario-2",
+        "payload": {
+          "id": 2,
+          "name": "Cálculo II"
+        }
+      }
+    ]
+  },
+  "output": {
+    "invalid": [
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "missing-id",
+        "note": "id is needed",
+        "payload": {
+          "createdAt": "2026-03-10T15:01:00.000Z",
+          "name": "estatística"
+        }
+      }
+    ],
+    "valid": [
+      {
+        "id": "scenario-1",
+        "payload": {
+          "createdAt": "2026-03-10T15:01:00.000Z",
+          "id": 2,
+          "name": "estatística"
+        }
+      },
+      {
+        "id": "scenario-2",
+        "payload": {
+          "createdAt": "2026-03-10T15:01:00.000Z",
+          "id": 2,
+          "name": "Cálculo II"
+        }
+      }
+    ]
+  }
+}

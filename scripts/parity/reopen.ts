@@ -17,7 +17,15 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { asc } from "drizzle-orm";
 import { openAppDatabase, openWorkspaceDatabase } from "../../src/core/db/databases.js";
-import { cardState, reviewLog } from "../../src/core/db/workspace-schema.js";
+import {
+  attempt,
+  cardState,
+  item,
+  pretestAttempt,
+  reviewLog,
+  topic,
+} from "../../src/core/db/workspace-schema.js";
+import { workspace as registry } from "../../src/core/db/app-schema.js";
 
 interface Expected {
   workspaceFolder: string;
@@ -36,6 +44,21 @@ interface Expected {
     durationMs: number | null;
     day: string;
   }[];
+  /** Written by the practice, pre-test, notebook, topic and workspace areas; every list is optional. */
+  attempts?: Record<string, unknown>[];
+  pretest?: Record<string, unknown>[];
+  topics?: { id: number; name: string }[];
+  /** Items by id with the topic they must have after a merge or a delete. */
+  itemTopics?: { id: number; topicId: number | null }[];
+  errorCards?: { originItemId: number; kind: string; status: string; origin: string }[];
+  workspaces?: { id: number; name: string; nameKey: string; createdAt: string }[];
+}
+
+/** Every wanted field must be in the row; the row may have others (ids the database chose, for instance). */
+function holds(row: object | undefined, want: Record<string, unknown>): boolean {
+  if (row === undefined) return false;
+  const got = row as Record<string, unknown>;
+  return Object.entries(want).every(([key, value]) => got[key] === value);
 }
 
 /** The problems found in one folder; empty means the Electron core opens it and reads what was written. */
@@ -89,10 +112,81 @@ export function checkFolder(folder: string): string[] {
         got.day === want.day;
       if (!same) problems.push(`review_log line of item ${want.itemId} differs or is missing`);
     }
+
+    problems.push(...checkAreas(workspace.db, expected));
   } finally {
     workspace.close();
   }
+  problems.push(...checkRegistry(folder, expected));
   return problems;
+}
+
+type WorkspaceDb = ReturnType<typeof openWorkspaceDatabase>["db"];
+
+/** The rows of the areas added after the study loop: practice, pre-test, topics and the notebook. */
+function checkAreas(db: WorkspaceDb, expected: Expected): string[] {
+  const problems: string[] = [];
+  const attempts = db.select().from(attempt).all();
+  for (const want of expected.attempts ?? []) {
+    const found = attempts.find(
+      (row) => row.itemId === want["itemId"] && row.answeredAt === want["answeredAt"],
+    );
+    if (!holds(found, want))
+      problems.push(`attempt of item ${String(want["itemId"])} differs or is missing`);
+  }
+  const rounds = db.select().from(pretestAttempt).all();
+  for (const want of expected.pretest ?? []) {
+    const found = rounds.find(
+      (row) => row.roundId === want["roundId"] && row.itemId === want["itemId"],
+    );
+    if (!holds(found, want))
+      problems.push(`pretest answer of item ${String(want["itemId"])} differs or is missing`);
+  }
+  const topics = db.select().from(topic).all();
+  for (const want of expected.topics ?? []) {
+    if (
+      !holds(
+        topics.find((row) => row.id === want.id),
+        want,
+      )
+    )
+      problems.push(`topic ${want.id} differs or is missing`);
+  }
+  const items = db.select().from(item).all();
+  for (const want of expected.itemTopics ?? []) {
+    if (items.find((row) => row.id === want.id)?.topicId !== want.topicId)
+      problems.push(`item ${want.id} is not in topic ${String(want.topicId)}`);
+  }
+  for (const want of expected.errorCards ?? []) {
+    const found = items.find((row) => row.originItemId === want.originItemId);
+    if (!holds(found, want))
+      problems.push(`the error card of question ${want.originItemId} differs or is missing`);
+  }
+  return problems;
+}
+
+/** The registry of workspaces in `app.db`, when the folder says what it must hold. */
+function checkRegistry(folder: string, expected: Expected): string[] {
+  if (!expected.workspaces) return [];
+  const app = openAppDatabase(join(folder, "app.db"));
+  try {
+    const rows = app.db.select().from(registry).all();
+    const problems: string[] = [];
+    for (const want of expected.workspaces) {
+      if (
+        !holds(
+          rows.find((row) => row.id === want.id),
+          want,
+        )
+      )
+        problems.push(`workspace ${want.id} differs or is missing`);
+    }
+    if (rows.length !== expected.workspaces.length)
+      problems.push(`the registry has ${rows.length} workspace(s)`);
+    return problems;
+  } finally {
+    app.close();
+  }
 }
 
 function main(): void {

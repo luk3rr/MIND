@@ -1,0 +1,281 @@
+{
+  "channel": "practice:answer",
+  "contractVersion": 2,
+  "input": {
+    "invalid": [
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "missing-workspace",
+        "note": "workspaceId is needed",
+        "payload": {
+          "answer": "A",
+          "itemId": 80,
+          "seconds": 12.5
+        }
+      },
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "workspace-zero",
+        "note": "workspace ids start at 1",
+        "payload": {
+          "answer": "A",
+          "itemId": 80,
+          "seconds": 12.5,
+          "workspaceId": 0
+        }
+      },
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "workspace-as-text",
+        "note": "workspaceId is a number",
+        "payload": {
+          "answer": "A",
+          "itemId": 80,
+          "seconds": 12.5,
+          "workspaceId": "1"
+        }
+      },
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "extra-field",
+        "note": "unknown fields are rejected",
+        "payload": {
+          "answer": "A",
+          "extra": 1,
+          "itemId": 80,
+          "seconds": 12.5,
+          "workspaceId": 1
+        }
+      },
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "item-zero",
+        "note": "ids start at 1",
+        "payload": {
+          "answer": "A",
+          "itemId": 0,
+          "workspaceId": 1
+        }
+      },
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "answer-too-long",
+        "note": "at most 8 characters",
+        "payload": {
+          "answer": "ABCDEFGHI",
+          "itemId": 1,
+          "workspaceId": 1
+        }
+      },
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "negative-seconds",
+        "note": "no negative time",
+        "payload": {
+          "answer": "A",
+          "itemId": 1,
+          "seconds": -1,
+          "workspaceId": 1
+        }
+      },
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "seconds-over-a-day",
+        "note": "at most a day",
+        "payload": {
+          "answer": "A",
+          "itemId": 1,
+          "seconds": 86401,
+          "workspaceId": 1
+        }
+      },
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "confidence-four",
+        "note": "confidence is 1 to 3",
+        "payload": {
+          "answer": "A",
+          "confidence": 4,
+          "itemId": 1,
+          "workspaceId": 1
+        }
+      },
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "confidence-zero",
+        "note": "confidence is 1 to 3",
+        "payload": {
+          "answer": "A",
+          "confidence": 0,
+          "itemId": 1,
+          "workspaceId": 1
+        }
+      },
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "missing-answer",
+        "note": "the answer is needed",
+        "payload": {
+          "itemId": 1,
+          "workspaceId": 1
+        }
+      }
+    ],
+    "valid": [
+      {
+        "id": "scenario-1",
+        "payload": {
+          "answer": "A",
+          "itemId": 80,
+          "seconds": 12.5,
+          "workspaceId": 1
+        }
+      },
+      {
+        "id": "scenario-2",
+        "payload": {
+          "answer": "A",
+          "itemId": 83,
+          "workspaceId": 1
+        }
+      },
+      {
+        "id": "scenario-3",
+        "payload": {
+          "answer": "B",
+          "confidence": 3,
+          "itemId": 80,
+          "workspaceId": 1
+        }
+      },
+      {
+        "id": "scenario-4",
+        "payload": {
+          "answer": "A",
+          "confidence": 1,
+          "itemId": 82,
+          "workspaceId": 1
+        }
+      }
+    ]
+  },
+  "output": {
+    "invalid": [
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "missing-attemptId",
+        "note": "attemptId is needed",
+        "payload": {
+          "feedback": {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:01:00.000Z",
+            "attemptId": 88,
+            "confidence": null,
+            "correct": true,
+            "correctKey": "A",
+            "explanation": "Because of reason 8.",
+            "itemId": 80,
+            "options": [
+              {
+                "key": "A",
+                "text": "Option A of 8",
+                "why": "This one is right."
+              },
+              {
+                "key": "B",
+                "text": "Option B of 8",
+                "why": "Not B."
+              },
+              {
+                "key": "C",
+                "text": "Option C of 8",
+                "why": "Not C."
+              },
+              {
+                "key": "D",
+                "text": "Option D of 8",
+                "why": "Not D."
+              }
+            ],
+            "pdfSource": null,
+            "quote": "Invented.",
+            "sourcePage": 4,
+            "sourceTitle": "Biology notes",
+            "statement": "Invented question 8?"
+          },
+          "releaseAt": "2026-03-10T15:01:00.000Z"
+        }
+      }
+    ],
+    "valid": [
+      {
+        "id": "scenario-1",
+        "payload": {
+          "attemptId": 88,
+          "feedback": {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:01:00.000Z",
+            "attemptId": 88,
+            "confidence": null,
+            "correct": true,
+            "correctKey": "A",
+            "explanation": "Because of reason 8.",
+            "itemId": 80,
+            "options": [
+              {
+                "key": "A",
+                "text": "Option A of 8",
+                "why": "This one is right."
+              },
+              {
+                "key": "B",
+                "text": "Option B of 8",
+                "why": "Not B."
+              },
+              {
+                "key": "C",
+                "text": "Option C of 8",
+                "why": "Not C."
+              },
+              {
+                "key": "D",
+                "text": "Option D of 8",
+                "why": "Not D."
+              }
+            ],
+            "pdfSource": null,
+            "quote": "Invented.",
+            "sourcePage": 4,
+            "sourceTitle": "Biology notes",
+            "statement": "Invented question 8?"
+          },
+          "releaseAt": "2026-03-10T15:01:00.000Z"
+        }
+      },
+      {
+        "id": "scenario-2",
+        "payload": {
+          "attemptId": 90,
+          "feedback": null,
+          "releaseAt": null
+        }
+      },
+      {
+        "id": "scenario-3",
+        "payload": {
+          "attemptId": 92,
+          "feedback": null,
+          "releaseAt": null
+        }
+      },
+      {
+        "id": "scenario-4",
+        "payload": {
+          "attemptId": 94,
+          "feedback": null,
+          "releaseAt": "2026-03-13T07:00:00.000Z"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,1144 @@
+{
+  "run": [
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "workspace:list",
+      "input": {},
+      "note": "the workspaces",
+      "ok": true,
+      "output": {
+        "workspaces": [
+          {
+            "createdAt": "2026-01-30T10:00:00.000Z",
+            "id": 1,
+            "name": "Study workspace"
+          }
+        ]
+      },
+      "rows": {
+        "folders": 1,
+        "kind": "workspaces",
+        "schema": null,
+        "schemaOf": null,
+        "workspaces": [
+          {
+            "createdAt": "2026-01-30T10:00:00.000Z",
+            "id": 1,
+            "name": "Study workspace",
+            "nameKey": "study workspace"
+          }
+        ]
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:01:00.000Z",
+      "channel": "workspace:create",
+      "input": {
+        "name": "  Estatística  "
+      },
+      "note": "a name with spaces around it",
+      "ok": true,
+      "output": {
+        "createdAt": "2026-03-10T15:01:00.000Z",
+        "id": 2,
+        "name": "Estatística"
+      },
+      "rows": {
+        "folders": 2,
+        "kind": "workspaces",
+        "schema": {
+          "hasFiles": true,
+          "migrations": [
+            {
+              "id": "0000_init.sql"
+            },
+            {
+              "id": "0001_chunk_index.sql"
+            },
+            {
+              "id": "0002_chunk_fts.sql"
+            },
+            {
+              "id": "0003_study_session.sql"
+            },
+            {
+              "id": "0004_study_practices.sql"
+            },
+            {
+              "id": "0005_item_runs_by_material.sql"
+            },
+            {
+              "id": "0006_run_out_of_scope.sql"
+            },
+            {
+              "id": "0007_material_analysis.sql"
+            },
+            {
+              "id": "0008_item_images.sql"
+            }
+          ],
+          "objects": [
+            {
+              "name": "ix_attempt_day",
+              "type": "index"
+            },
+            {
+              "name": "ix_attempt_item_answered",
+              "type": "index"
+            },
+            {
+              "name": "ix_attempt_pending",
+              "type": "index"
+            },
+            {
+              "name": "ix_card_state_due",
+              "type": "index"
+            },
+            {
+              "name": "ix_chunk_material_page",
+              "type": "index"
+            },
+            {
+              "name": "ix_item_origin_item_id",
+              "type": "index"
+            },
+            {
+              "name": "ix_pretest_attempt_item",
+              "type": "index"
+            },
+            {
+              "name": "ix_pretest_attempt_round",
+              "type": "index"
+            },
+            {
+              "name": "ix_review_log_day",
+              "type": "index"
+            },
+            {
+              "name": "ix_study_session_day",
+              "type": "index"
+            },
+            {
+              "name": "ix_study_session_source",
+              "type": "index"
+            },
+            {
+              "name": "topic_name_unique",
+              "type": "index"
+            },
+            {
+              "name": "_migrations",
+              "type": "table"
+            },
+            {
+              "name": "attempt",
+              "type": "table"
+            },
+            {
+              "name": "card_state",
+              "type": "table"
+            },
+            {
+              "name": "chat_message",
+              "type": "table"
+            },
+            {
+              "name": "chunk",
+              "type": "table"
+            },
+            {
+              "name": "chunk_embedding",
+              "type": "table"
+            },
+            {
+              "name": "chunk_fts",
+              "type": "table"
+            },
+            {
+              "name": "chunk_fts_config",
+              "type": "table"
+            },
+            {
+              "name": "chunk_fts_data",
+              "type": "table"
+            },
+            {
+              "name": "chunk_fts_docsize",
+              "type": "table"
+            },
+            {
+              "name": "chunk_fts_idx",
+              "type": "table"
+            },
+            {
+              "name": "generation_run",
+              "type": "table"
+            },
+            {
+              "name": "image",
+              "type": "table"
+            },
+            {
+              "name": "item",
+              "type": "table"
+            },
+            {
+              "name": "job",
+              "type": "table"
+            },
+            {
+              "name": "material",
+              "type": "table"
+            },
+            {
+              "name": "meta",
+              "type": "table"
+            },
+            {
+              "name": "pretest_attempt",
+              "type": "table"
+            },
+            {
+              "name": "review_log",
+              "type": "table"
+            },
+            {
+              "name": "study_session",
+              "type": "table"
+            },
+            {
+              "name": "topic",
+              "type": "table"
+            },
+            {
+              "name": "chunk_ad",
+              "type": "trigger"
+            },
+            {
+              "name": "chunk_ai",
+              "type": "trigger"
+            },
+            {
+              "name": "chunk_au",
+              "type": "trigger"
+            }
+          ]
+        },
+        "schemaOf": 2,
+        "workspaces": [
+          {
+            "createdAt": "2026-01-30T10:00:00.000Z",
+            "id": 1,
+            "name": "Study workspace",
+            "nameKey": "study workspace"
+          },
+          {
+            "createdAt": "2026-03-10T15:01:00.000Z",
+            "id": 2,
+            "name": "Estatística",
+            "nameKey": "estatística"
+          }
+        ]
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:02:00.000Z",
+      "channel": "workspace:create",
+      "error": {
+        "code": "VALIDATION_ERROR",
+        "message": "Já existe um workspace com esse nome."
+      },
+      "input": {
+        "name": "ESTATÍSTICA"
+      },
+      "note": "the same name in capitals",
+      "ok": false,
+      "rows": {
+        "folders": 2,
+        "kind": "workspaces",
+        "schema": null,
+        "schemaOf": null,
+        "workspaces": [
+          {
+            "createdAt": "2026-01-30T10:00:00.000Z",
+            "id": 1,
+            "name": "Study workspace",
+            "nameKey": "study workspace"
+          },
+          {
+            "createdAt": "2026-03-10T15:01:00.000Z",
+            "id": 2,
+            "name": "Estatística",
+            "nameKey": "estatística"
+          }
+        ]
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:03:00.000Z",
+      "channel": "workspace:create",
+      "input": {
+        "name": "Estatistica"
+      },
+      "note": "the same name without the accent",
+      "ok": true,
+      "output": {
+        "createdAt": "2026-03-10T15:03:00.000Z",
+        "id": 3,
+        "name": "Estatistica"
+      },
+      "rows": {
+        "folders": 3,
+        "kind": "workspaces",
+        "schema": {
+          "hasFiles": true,
+          "migrations": [
+            {
+              "id": "0000_init.sql"
+            },
+            {
+              "id": "0001_chunk_index.sql"
+            },
+            {
+              "id": "0002_chunk_fts.sql"
+            },
+            {
+              "id": "0003_study_session.sql"
+            },
+            {
+              "id": "0004_study_practices.sql"
+            },
+            {
+              "id": "0005_item_runs_by_material.sql"
+            },
+            {
+              "id": "0006_run_out_of_scope.sql"
+            },
+            {
+              "id": "0007_material_analysis.sql"
+            },
+            {
+              "id": "0008_item_images.sql"
+            }
+          ],
+          "objects": [
+            {
+              "name": "ix_attempt_day",
+              "type": "index"
+            },
+            {
+              "name": "ix_attempt_item_answered",
+              "type": "index"
+            },
+            {
+              "name": "ix_attempt_pending",
+              "type": "index"
+            },
+            {
+              "name": "ix_card_state_due",
+              "type": "index"
+            },
+            {
+              "name": "ix_chunk_material_page",
+              "type": "index"
+            },
+            {
+              "name": "ix_item_origin_item_id",
+              "type": "index"
+            },
+            {
+              "name": "ix_pretest_attempt_item",
+              "type": "index"
+            },
+            {
+              "name": "ix_pretest_attempt_round",
+              "type": "index"
+            },
+            {
+              "name": "ix_review_log_day",
+              "type": "index"
+            },
+            {
+              "name": "ix_study_session_day",
+              "type": "index"
+            },
+            {
+              "name": "ix_study_session_source",
+              "type": "index"
+            },
+            {
+              "name": "topic_name_unique",
+              "type": "index"
+            },
+            {
+              "name": "_migrations",
+              "type": "table"
+            },
+            {
+              "name": "attempt",
+              "type": "table"
+            },
+            {
+              "name": "card_state",
+              "type": "table"
+            },
+            {
+              "name": "chat_message",
+              "type": "table"
+            },
+            {
+              "name": "chunk",
+              "type": "table"
+            },
+            {
+              "name": "chunk_embedding",
+              "type": "table"
+            },
+            {
+              "name": "chunk_fts",
+              "type": "table"
+            },
+            {
+              "name": "chunk_fts_config",
+              "type": "table"
+            },
+            {
+              "name": "chunk_fts_data",
+              "type": "table"
+            },
+            {
+              "name": "chunk_fts_docsize",
+              "type": "table"
+            },
+            {
+              "name": "chunk_fts_idx",
+              "type": "table"
+            },
+            {
+              "name": "generation_run",
+              "type": "table"
+            },
+            {
+              "name": "image",
+              "type": "table"
+            },
+            {
+              "name": "item",
+              "type": "table"
+            },
+            {
+              "name": "job",
+              "type": "table"
+            },
+            {
+              "name": "material",
+              "type": "table"
+            },
+            {
+              "name": "meta",
+              "type": "table"
+            },
+            {
+              "name": "pretest_attempt",
+              "type": "table"
+            },
+            {
+              "name": "review_log",
+              "type": "table"
+            },
+            {
+              "name": "study_session",
+              "type": "table"
+            },
+            {
+              "name": "topic",
+              "type": "table"
+            },
+            {
+              "name": "chunk_ad",
+              "type": "trigger"
+            },
+            {
+              "name": "chunk_ai",
+              "type": "trigger"
+            },
+            {
+              "name": "chunk_au",
+              "type": "trigger"
+            }
+          ]
+        },
+        "schemaOf": 3,
+        "workspaces": [
+          {
+            "createdAt": "2026-01-30T10:00:00.000Z",
+            "id": 1,
+            "name": "Study workspace",
+            "nameKey": "study workspace"
+          },
+          {
+            "createdAt": "2026-03-10T15:01:00.000Z",
+            "id": 2,
+            "name": "Estatística",
+            "nameKey": "estatística"
+          },
+          {
+            "createdAt": "2026-03-10T15:03:00.000Z",
+            "id": 3,
+            "name": "Estatistica",
+            "nameKey": "estatistica"
+          }
+        ]
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:04:00.000Z",
+      "channel": "workspace:create",
+      "error": {
+        "code": "VALIDATION_ERROR",
+        "message": "O nome do workspace não pode ser vazio."
+      },
+      "input": {
+        "name": ""
+      },
+      "note": "an empty name",
+      "ok": false,
+      "rows": {
+        "folders": 3,
+        "kind": "workspaces",
+        "schema": null,
+        "schemaOf": null,
+        "workspaces": [
+          {
+            "createdAt": "2026-01-30T10:00:00.000Z",
+            "id": 1,
+            "name": "Study workspace",
+            "nameKey": "study workspace"
+          },
+          {
+            "createdAt": "2026-03-10T15:01:00.000Z",
+            "id": 2,
+            "name": "Estatística",
+            "nameKey": "estatística"
+          },
+          {
+            "createdAt": "2026-03-10T15:03:00.000Z",
+            "id": 3,
+            "name": "Estatistica",
+            "nameKey": "estatistica"
+          }
+        ]
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:04:00.000Z",
+      "channel": "workspace:create",
+      "error": {
+        "code": "VALIDATION_ERROR",
+        "message": "O nome pode ter no máximo 80 caracteres."
+      },
+      "input": {
+        "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "note": "a name of 81 characters",
+      "ok": false,
+      "rows": {
+        "folders": 3,
+        "kind": "workspaces",
+        "schema": null,
+        "schemaOf": null,
+        "workspaces": [
+          {
+            "createdAt": "2026-01-30T10:00:00.000Z",
+            "id": 1,
+            "name": "Study workspace",
+            "nameKey": "study workspace"
+          },
+          {
+            "createdAt": "2026-03-10T15:01:00.000Z",
+            "id": 2,
+            "name": "Estatística",
+            "nameKey": "estatística"
+          },
+          {
+            "createdAt": "2026-03-10T15:03:00.000Z",
+            "id": 3,
+            "name": "Estatistica",
+            "nameKey": "estatistica"
+          }
+        ]
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:04:00.000Z",
+      "channel": "workspace:create",
+      "error": {
+        "code": "VALIDATION_ERROR",
+        "message": "Dados inválidos."
+      },
+      "input": {
+        "name": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+      },
+      "note": "a name of 501 characters",
+      "ok": false,
+      "rows": {
+        "folders": 3,
+        "kind": "workspaces",
+        "schema": null,
+        "schemaOf": null,
+        "workspaces": [
+          {
+            "createdAt": "2026-01-30T10:00:00.000Z",
+            "id": 1,
+            "name": "Study workspace",
+            "nameKey": "study workspace"
+          },
+          {
+            "createdAt": "2026-03-10T15:01:00.000Z",
+            "id": 2,
+            "name": "Estatística",
+            "nameKey": "estatística"
+          },
+          {
+            "createdAt": "2026-03-10T15:03:00.000Z",
+            "id": 3,
+            "name": "Estatistica",
+            "nameKey": "estatistica"
+          }
+        ]
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:05:00.000Z",
+      "channel": "workspace:create",
+      "input": {
+        "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "note": "a name of 80 characters",
+      "ok": true,
+      "output": {
+        "createdAt": "2026-03-10T15:05:00.000Z",
+        "id": 4,
+        "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "rows": {
+        "folders": 4,
+        "kind": "workspaces",
+        "schema": null,
+        "schemaOf": null,
+        "workspaces": [
+          {
+            "createdAt": "2026-01-30T10:00:00.000Z",
+            "id": 1,
+            "name": "Study workspace",
+            "nameKey": "study workspace"
+          },
+          {
+            "createdAt": "2026-03-10T15:01:00.000Z",
+            "id": 2,
+            "name": "Estatística",
+            "nameKey": "estatística"
+          },
+          {
+            "createdAt": "2026-03-10T15:03:00.000Z",
+            "id": 3,
+            "name": "Estatistica",
+            "nameKey": "estatistica"
+          },
+          {
+            "createdAt": "2026-03-10T15:05:00.000Z",
+            "id": 4,
+            "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "nameKey": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          }
+        ]
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:06:00.000Z",
+      "channel": "workspace:create",
+      "input": {
+        "name": "Ｆｕｌｌ　Ｗｉｄｔｈ"
+      },
+      "note": "a name in full width letters",
+      "ok": true,
+      "output": {
+        "createdAt": "2026-03-10T15:06:00.000Z",
+        "id": 5,
+        "name": "Ｆｕｌｌ Ｗｉｄｔｈ"
+      },
+      "rows": {
+        "folders": 5,
+        "kind": "workspaces",
+        "schema": null,
+        "schemaOf": null,
+        "workspaces": [
+          {
+            "createdAt": "2026-01-30T10:00:00.000Z",
+            "id": 1,
+            "name": "Study workspace",
+            "nameKey": "study workspace"
+          },
+          {
+            "createdAt": "2026-03-10T15:01:00.000Z",
+            "id": 2,
+            "name": "Estatística",
+            "nameKey": "estatística"
+          },
+          {
+            "createdAt": "2026-03-10T15:03:00.000Z",
+            "id": 3,
+            "name": "Estatistica",
+            "nameKey": "estatistica"
+          },
+          {
+            "createdAt": "2026-03-10T15:05:00.000Z",
+            "id": 4,
+            "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "nameKey": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          },
+          {
+            "createdAt": "2026-03-10T15:06:00.000Z",
+            "id": 5,
+            "name": "Ｆｕｌｌ Ｗｉｄｔｈ",
+            "nameKey": "full width"
+          }
+        ]
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:07:00.000Z",
+      "channel": "workspace:create",
+      "error": {
+        "code": "VALIDATION_ERROR",
+        "message": "Já existe um workspace com esse nome."
+      },
+      "input": {
+        "name": "full width"
+      },
+      "note": "the same name in plain letters",
+      "ok": false,
+      "rows": {
+        "folders": 5,
+        "kind": "workspaces",
+        "schema": null,
+        "schemaOf": null,
+        "workspaces": [
+          {
+            "createdAt": "2026-01-30T10:00:00.000Z",
+            "id": 1,
+            "name": "Study workspace",
+            "nameKey": "study workspace"
+          },
+          {
+            "createdAt": "2026-03-10T15:01:00.000Z",
+            "id": 2,
+            "name": "Estatística",
+            "nameKey": "estatística"
+          },
+          {
+            "createdAt": "2026-03-10T15:03:00.000Z",
+            "id": 3,
+            "name": "Estatistica",
+            "nameKey": "estatistica"
+          },
+          {
+            "createdAt": "2026-03-10T15:05:00.000Z",
+            "id": 4,
+            "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "nameKey": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          },
+          {
+            "createdAt": "2026-03-10T15:06:00.000Z",
+            "id": 5,
+            "name": "Ｆｕｌｌ Ｗｉｄｔｈ",
+            "nameKey": "full width"
+          }
+        ]
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:08:00.000Z",
+      "channel": "workspace:rename",
+      "error": {
+        "code": "VALIDATION_ERROR",
+        "message": "Já existe um workspace com esse nome."
+      },
+      "input": {
+        "id": 2,
+        "name": "Study workspace"
+      },
+      "note": "a name that another workspace has",
+      "ok": false,
+      "rows": {
+        "folders": 5,
+        "kind": "workspaces",
+        "schema": null,
+        "schemaOf": null,
+        "workspaces": [
+          {
+            "createdAt": "2026-01-30T10:00:00.000Z",
+            "id": 1,
+            "name": "Study workspace",
+            "nameKey": "study workspace"
+          },
+          {
+            "createdAt": "2026-03-10T15:01:00.000Z",
+            "id": 2,
+            "name": "Estatística",
+            "nameKey": "estatística"
+          },
+          {
+            "createdAt": "2026-03-10T15:03:00.000Z",
+            "id": 3,
+            "name": "Estatistica",
+            "nameKey": "estatistica"
+          },
+          {
+            "createdAt": "2026-03-10T15:05:00.000Z",
+            "id": 4,
+            "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "nameKey": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          },
+          {
+            "createdAt": "2026-03-10T15:06:00.000Z",
+            "id": 5,
+            "name": "Ｆｕｌｌ Ｗｉｄｔｈ",
+            "nameKey": "full width"
+          }
+        ]
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:09:00.000Z",
+      "channel": "workspace:rename",
+      "input": {
+        "id": 2,
+        "name": "  estatística  "
+      },
+      "note": "the same name with other letters",
+      "ok": true,
+      "output": {
+        "createdAt": "2026-03-10T15:01:00.000Z",
+        "id": 2,
+        "name": "estatística"
+      },
+      "rows": {
+        "folders": 5,
+        "kind": "workspaces",
+        "schema": null,
+        "schemaOf": null,
+        "workspaces": [
+          {
+            "createdAt": "2026-01-30T10:00:00.000Z",
+            "id": 1,
+            "name": "Study workspace",
+            "nameKey": "study workspace"
+          },
+          {
+            "createdAt": "2026-03-10T15:01:00.000Z",
+            "id": 2,
+            "name": "estatística",
+            "nameKey": "estatística"
+          },
+          {
+            "createdAt": "2026-03-10T15:03:00.000Z",
+            "id": 3,
+            "name": "Estatistica",
+            "nameKey": "estatistica"
+          },
+          {
+            "createdAt": "2026-03-10T15:05:00.000Z",
+            "id": 4,
+            "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "nameKey": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          },
+          {
+            "createdAt": "2026-03-10T15:06:00.000Z",
+            "id": 5,
+            "name": "Ｆｕｌｌ Ｗｉｄｔｈ",
+            "nameKey": "full width"
+          }
+        ]
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:10:00.000Z",
+      "channel": "workspace:rename",
+      "input": {
+        "id": 2,
+        "name": "Cálculo II"
+      },
+      "note": "a new name",
+      "ok": true,
+      "output": {
+        "createdAt": "2026-03-10T15:01:00.000Z",
+        "id": 2,
+        "name": "Cálculo II"
+      },
+      "rows": {
+        "folders": 5,
+        "kind": "workspaces",
+        "schema": null,
+        "schemaOf": null,
+        "workspaces": [
+          {
+            "createdAt": "2026-01-30T10:00:00.000Z",
+            "id": 1,
+            "name": "Study workspace",
+            "nameKey": "study workspace"
+          },
+          {
+            "createdAt": "2026-03-10T15:01:00.000Z",
+            "id": 2,
+            "name": "Cálculo II",
+            "nameKey": "cálculo ii"
+          },
+          {
+            "createdAt": "2026-03-10T15:03:00.000Z",
+            "id": 3,
+            "name": "Estatistica",
+            "nameKey": "estatistica"
+          },
+          {
+            "createdAt": "2026-03-10T15:05:00.000Z",
+            "id": 4,
+            "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "nameKey": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          },
+          {
+            "createdAt": "2026-03-10T15:06:00.000Z",
+            "id": 5,
+            "name": "Ｆｕｌｌ Ｗｉｄｔｈ",
+            "nameKey": "full width"
+          }
+        ]
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:11:00.000Z",
+      "channel": "workspace:rename",
+      "error": {
+        "code": "WORKSPACE_NOT_FOUND",
+        "message": "Não existe workspace com id 999."
+      },
+      "input": {
+        "id": 999,
+        "name": "Nobody"
+      },
+      "note": "a workspace that does not exist",
+      "ok": false,
+      "rows": {
+        "folders": 5,
+        "kind": "workspaces",
+        "schema": null,
+        "schemaOf": null,
+        "workspaces": [
+          {
+            "createdAt": "2026-01-30T10:00:00.000Z",
+            "id": 1,
+            "name": "Study workspace",
+            "nameKey": "study workspace"
+          },
+          {
+            "createdAt": "2026-03-10T15:01:00.000Z",
+            "id": 2,
+            "name": "Cálculo II",
+            "nameKey": "cálculo ii"
+          },
+          {
+            "createdAt": "2026-03-10T15:03:00.000Z",
+            "id": 3,
+            "name": "Estatistica",
+            "nameKey": "estatistica"
+          },
+          {
+            "createdAt": "2026-03-10T15:05:00.000Z",
+            "id": 4,
+            "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "nameKey": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          },
+          {
+            "createdAt": "2026-03-10T15:06:00.000Z",
+            "id": 5,
+            "name": "Ｆｕｌｌ Ｗｉｄｔｈ",
+            "nameKey": "full width"
+          }
+        ]
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:12:00.000Z",
+      "channel": "workspace:delete",
+      "error": {
+        "code": "WORKSPACE_NOT_FOUND",
+        "message": "Não existe workspace com id 999."
+      },
+      "input": {
+        "id": 999
+      },
+      "note": "deleting a workspace that does not exist",
+      "ok": false,
+      "rows": {
+        "folders": 5,
+        "kind": "workspaces",
+        "schema": null,
+        "schemaOf": null,
+        "workspaces": [
+          {
+            "createdAt": "2026-01-30T10:00:00.000Z",
+            "id": 1,
+            "name": "Study workspace",
+            "nameKey": "study workspace"
+          },
+          {
+            "createdAt": "2026-03-10T15:01:00.000Z",
+            "id": 2,
+            "name": "Cálculo II",
+            "nameKey": "cálculo ii"
+          },
+          {
+            "createdAt": "2026-03-10T15:03:00.000Z",
+            "id": 3,
+            "name": "Estatistica",
+            "nameKey": "estatistica"
+          },
+          {
+            "createdAt": "2026-03-10T15:05:00.000Z",
+            "id": 4,
+            "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "nameKey": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          },
+          {
+            "createdAt": "2026-03-10T15:06:00.000Z",
+            "id": 5,
+            "name": "Ｆｕｌｌ Ｗｉｄｔｈ",
+            "nameKey": "full width"
+          }
+        ]
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:13:00.000Z",
+      "channel": "workspace:delete",
+      "input": {
+        "id": 3
+      },
+      "note": "deleting a workspace",
+      "ok": true,
+      "output": {},
+      "rows": {
+        "folders": 4,
+        "kind": "workspaces",
+        "schema": null,
+        "schemaOf": null,
+        "workspaces": [
+          {
+            "createdAt": "2026-01-30T10:00:00.000Z",
+            "id": 1,
+            "name": "Study workspace",
+            "nameKey": "study workspace"
+          },
+          {
+            "createdAt": "2026-03-10T15:01:00.000Z",
+            "id": 2,
+            "name": "Cálculo II",
+            "nameKey": "cálculo ii"
+          },
+          {
+            "createdAt": "2026-03-10T15:05:00.000Z",
+            "id": 4,
+            "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "nameKey": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          },
+          {
+            "createdAt": "2026-03-10T15:06:00.000Z",
+            "id": 5,
+            "name": "Ｆｕｌｌ Ｗｉｄｔｈ",
+            "nameKey": "full width"
+          }
+        ]
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:14:00.000Z",
+      "channel": "workspace:list",
+      "input": {},
+      "note": "the workspaces that are left",
+      "ok": true,
+      "output": {
+        "workspaces": [
+          {
+            "createdAt": "2026-03-10T15:01:00.000Z",
+            "id": 2,
+            "name": "Cálculo II"
+          },
+          {
+            "createdAt": "2026-03-10T15:06:00.000Z",
+            "id": 5,
+            "name": "Ｆｕｌｌ Ｗｉｄｔｈ"
+          },
+          {
+            "createdAt": "2026-01-30T10:00:00.000Z",
+            "id": 1,
+            "name": "Study workspace"
+          },
+          {
+            "createdAt": "2026-03-10T15:05:00.000Z",
+            "id": 4,
+            "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          }
+        ]
+      },
+      "rows": {
+        "folders": 4,
+        "kind": "workspaces",
+        "schema": null,
+        "schemaOf": null,
+        "workspaces": [
+          {
+            "createdAt": "2026-01-30T10:00:00.000Z",
+            "id": 1,
+            "name": "Study workspace",
+            "nameKey": "study workspace"
+          },
+          {
+            "createdAt": "2026-03-10T15:01:00.000Z",
+            "id": 2,
+            "name": "Cálculo II",
+            "nameKey": "cálculo ii"
+          },
+          {
+            "createdAt": "2026-03-10T15:05:00.000Z",
+            "id": 4,
+            "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "nameKey": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          },
+          {
+            "createdAt": "2026-03-10T15:06:00.000Z",
+            "id": 5,
+            "name": "Ｆｕｌｌ Ｗｉｄｔｈ",
+            "nameKey": "full width"
+          }
+        ]
+      },
+      "tzOffset": 0
+    }
+  ]
+}

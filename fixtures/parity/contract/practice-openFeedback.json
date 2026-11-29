@@ -1,0 +1,315 @@
+{
+  "channel": "practice:openFeedback",
+  "contractVersion": 2,
+  "input": {
+    "invalid": [
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "missing-workspace",
+        "note": "workspaceId is needed",
+        "payload": {
+          "limit": 1
+        }
+      },
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "workspace-zero",
+        "note": "workspace ids start at 1",
+        "payload": {
+          "limit": 1,
+          "workspaceId": 0
+        }
+      },
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "workspace-as-text",
+        "note": "workspaceId is a number",
+        "payload": {
+          "limit": 1,
+          "workspaceId": "1"
+        }
+      },
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "extra-field",
+        "note": "unknown fields are rejected",
+        "payload": {
+          "extra": 1,
+          "limit": 1,
+          "workspaceId": 1
+        }
+      },
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "limit-zero",
+        "note": "limit is 1 to 200",
+        "payload": {
+          "limit": 0,
+          "workspaceId": 1
+        }
+      },
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "limit-over",
+        "note": "limit is 1 to 200",
+        "payload": {
+          "limit": 201,
+          "workspaceId": 1
+        }
+      }
+    ],
+    "valid": [
+      {
+        "id": "scenario-1",
+        "payload": {
+          "limit": 1,
+          "workspaceId": 1
+        }
+      },
+      {
+        "id": "scenario-2",
+        "payload": {
+          "workspaceId": 1
+        }
+      }
+    ]
+  },
+  "output": {
+    "invalid": [
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "missing-entries",
+        "note": "entries is needed",
+        "payload": {
+          "remaining": 1
+        }
+      }
+    ],
+    "valid": [
+      {
+        "id": "scenario-1",
+        "payload": {
+          "entries": [
+            {
+              "answer": "A",
+              "answeredAt": "2026-03-08T15:00:00.000Z",
+              "attemptId": 78,
+              "confidence": 3,
+              "correct": false,
+              "correctKey": "B",
+              "explanation": "Because.",
+              "itemId": 37,
+              "options": [
+                {
+                  "key": "A",
+                  "text": "One",
+                  "why": "No."
+                },
+                {
+                  "key": "B",
+                  "text": "Two",
+                  "why": "Yes."
+                }
+              ],
+              "pdfSource": null,
+              "quote": "Invented.",
+              "sourcePage": 1,
+              "sourceTitle": "Biology notes",
+              "statement": "Question 1?"
+            }
+          ],
+          "remaining": 1
+        }
+      },
+      {
+        "id": "scenario-2",
+        "payload": {
+          "entries": [
+            {
+              "answer": "C",
+              "answeredAt": "2026-03-10T14:00:00.000Z",
+              "attemptId": 86,
+              "confidence": null,
+              "correct": true,
+              "correctKey": "C",
+              "explanation": "Because of reason 6.",
+              "itemId": 78,
+              "options": [
+                {
+                  "key": "A",
+                  "text": "Option A of 6",
+                  "why": "Not A."
+                },
+                {
+                  "key": "B",
+                  "text": "Option B of 6",
+                  "why": "Not B."
+                },
+                {
+                  "key": "C",
+                  "text": "Option C of 6",
+                  "why": "This one is right."
+                },
+                {
+                  "key": "D",
+                  "text": "Option D of 6",
+                  "why": "Not D."
+                }
+              ],
+              "pdfSource": null,
+              "quote": "Invented.",
+              "sourcePage": 2,
+              "sourceTitle": "Biology notes",
+              "statement": "Invented question 6?"
+            }
+          ],
+          "remaining": 0
+        }
+      },
+      {
+        "id": "scenario-3",
+        "payload": {
+          "entries": [
+            {
+              "answer": "B",
+              "answeredAt": "2026-03-10T13:30:00.000Z",
+              "attemptId": 85,
+              "confidence": null,
+              "correct": false,
+              "correctKey": "A",
+              "explanation": "Because of reason 5.",
+              "itemId": 77,
+              "options": [
+                {
+                  "key": "A",
+                  "text": "True",
+                  "why": "It holds."
+                },
+                {
+                  "key": "B",
+                  "text": "False",
+                  "why": "It does not."
+                }
+              ],
+              "pdfSource": null,
+              "quote": "Invented.",
+              "sourcePage": 1,
+              "sourceTitle": "Physics notes",
+              "statement": "Invented question 5?"
+            }
+          ],
+          "remaining": 0
+        }
+      },
+      {
+        "id": "scenario-4",
+        "payload": {
+          "entries": [
+            {
+              "answer": "B",
+              "answeredAt": "2026-03-10T14:40:00.000Z",
+              "attemptId": 87,
+              "confidence": null,
+              "correct": false,
+              "correctKey": "D",
+              "explanation": "Because of reason 7.",
+              "itemId": 79,
+              "options": [
+                {
+                  "key": "A",
+                  "text": "Option A of 7",
+                  "why": "Not A."
+                },
+                {
+                  "key": "B",
+                  "text": "Option B of 7",
+                  "why": "Not B."
+                },
+                {
+                  "key": "C",
+                  "text": "Option C of 7",
+                  "why": "Not C."
+                },
+                {
+                  "key": "D",
+                  "text": "Option D of 7",
+                  "why": "This one is right."
+                }
+              ],
+              "pdfSource": null,
+              "quote": "Invented.",
+              "sourcePage": 3,
+              "sourceTitle": "Physics notes",
+              "statement": "Invented question 7?"
+            },
+            {
+              "answer": "B",
+              "answeredAt": "2026-03-12T06:59:00.000Z",
+              "attemptId": 93,
+              "confidence": 1,
+              "correct": true,
+              "correctKey": "B",
+              "explanation": "Because of reason 9.",
+              "itemId": 81,
+              "options": [
+                {
+                  "key": "A",
+                  "text": "Option A of 9",
+                  "why": "Not A."
+                },
+                {
+                  "key": "B",
+                  "text": "Option B of 9",
+                  "why": "This one is right."
+                },
+                {
+                  "key": "C",
+                  "text": "Option C of 9",
+                  "why": "Not C."
+                },
+                {
+                  "key": "D",
+                  "text": "Option D of 9",
+                  "why": "Not D."
+                }
+              ],
+              "pdfSource": null,
+              "quote": "Invented.",
+              "sourcePage": 5,
+              "sourceTitle": "Physics notes",
+              "statement": "Invented question 9?"
+            },
+            {
+              "answer": "A",
+              "answeredAt": "2026-03-12T07:01:00.000Z",
+              "attemptId": 94,
+              "confidence": 1,
+              "correct": true,
+              "correctKey": "A",
+              "explanation": "Because of reason 10.",
+              "itemId": 82,
+              "options": [
+                {
+                  "key": "A",
+                  "text": "True",
+                  "why": "It holds."
+                },
+                {
+                  "key": "B",
+                  "text": "False",
+                  "why": "It does not."
+                }
+              ],
+              "pdfSource": null,
+              "quote": "Invented.",
+              "sourcePage": 1,
+              "sourceTitle": "Biology notes",
+              "statement": "Invented question 10?"
+            }
+          ],
+          "remaining": 0
+        }
+      }
+    ]
+  }
+}

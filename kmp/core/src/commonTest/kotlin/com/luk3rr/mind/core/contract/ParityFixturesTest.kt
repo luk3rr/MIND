@@ -49,6 +49,33 @@ class ParityFixturesTest {
             Channel("stats-overview", WorkspaceOnlyInput.serializer(), StatsOverview.serializer()),
             Channel("stats-calibration", StatsCalibrationInput.serializer(), Calibration.serializer()),
             Channel("stats-materials", WorkspaceOnlyInput.serializer(), MaterialStats.serializer()),
+            Channel("practice-next", PracticeNextInput.serializer(), PracticeNextOutput.serializer()),
+            Channel("practice-answer", PracticeAnswerInput.serializer(), PracticeAnswerOutput.serializer()),
+            Channel("practice-counts", PracticeCountsInput.serializer(), PracticeCounts.serializer()),
+            Channel("practice-facets", WorkspaceOnlyInput.serializer(), StudyFacets.serializer()),
+            Channel("practice-settings", WorkspaceOnlyInput.serializer(), PracticeSettingsPair.serializer()),
+            Channel(
+                "practice-saveSettings",
+                PracticeSaveSettingsInput.serializer(),
+                PracticeSettingsInfo.serializer(),
+            ),
+            Channel("practice-pendingCount", WorkspaceOnlyInput.serializer(), PendingCount.serializer()),
+            Channel("practice-openFeedback", OpenFeedbackInput.serializer(), OpenFeedbackOutput.serializer()),
+            Channel("practice-releaseBlock", ReleaseBlockInput.serializer(), ReleaseBlockOutput.serializer()),
+            Channel("practice-releaseAbandoned", WorkspaceOnlyInput.serializer(), ReleasedCount.serializer()),
+            Channel("pretest-start", PretestStartInput.serializer(), PretestRound.serializer()),
+            Channel("pretest-answer", PretestAnswerInput.serializer(), EmptyOutput.serializer()),
+            Channel("pretest-summary", PretestSummaryInput.serializer(), PretestSummary.serializer()),
+            Channel("pretest-history", PretestHistoryInput.serializer(), PretestHistory.serializer()),
+            Channel("errors-list", ErrorsListInput.serializer(), ErrorsList.serializer()),
+            Channel("errors-makeCard", MakeCardInput.serializer(), CardCreated.serializer()),
+            Channel("topics-list", WorkspaceOnlyInput.serializer(), TopicList.serializer()),
+            Channel("topics-rename", TopicRenameInput.serializer(), TopicInfo.serializer()),
+            Channel("topics-merge", TopicMergeInput.serializer(), TopicInfo.serializer()),
+            Channel("topics-delete", TopicDeleteInput.serializer(), EmptyOutput.serializer()),
+            Channel("workspace-create", WorkspaceCreateInput.serializer(), WorkspaceInfo.serializer()),
+            Channel("workspace-rename", WorkspaceRenameInput.serializer(), WorkspaceInfo.serializer()),
+            Channel("workspace-delete", WorkspaceDeleteInput.serializer(), EmptyOutput.serializer()),
         )
 
     private fun resource(path: String): String = readFixture(path)
@@ -122,6 +149,20 @@ class ParityFixturesTest {
         val output = assertIs<Result.Ok<StudyNextOutput>>(result).data
         val card = checkNotNull(output.card)
         assertEquals("1 min", card.previews.again)
+    }
+
+    @Test
+    fun everyChannelOfPracticeNotebookTopicsAndWorkspacesIsChecked() {
+        val files = channels.map { it.file }.toSet()
+        val expected =
+            listOf(
+                "practice-next", "practice-answer", "practice-counts", "practice-facets", "practice-settings",
+                "practice-saveSettings", "practice-pendingCount", "practice-openFeedback", "practice-releaseBlock",
+                "practice-releaseAbandoned", "pretest-start", "pretest-answer", "pretest-summary", "pretest-history",
+                "errors-list", "errors-makeCard", "topics-list", "topics-rename", "topics-merge", "topics-delete",
+                "workspace-create", "workspace-rename", "workspace-delete",
+            )
+        assertEquals(expected.toSet(), files.intersect(expected.toSet()))
     }
 
     @Test

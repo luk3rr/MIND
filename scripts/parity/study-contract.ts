@@ -129,6 +129,9 @@ const CHANNELS: ChannelName[] = [
 ];
 
 function commonRefusals(channel: string, valid: Record<string, unknown>): InvalidCase[] {
+  if (!("workspaceId" in valid)) {
+    return [invalid("extra-field", { ...valid, extra: 1 }, "unknown fields are rejected")];
+  }
   const rest = Object.fromEntries(Object.entries(valid).filter(([key]) => key !== "workspaceId"));
   return [
     invalid("missing-workspace", rest, "workspaceId is needed"),
@@ -140,8 +143,17 @@ function commonRefusals(channel: string, valid: Record<string, unknown>): Invali
 
 /** Valid and invalid payloads of the channels of the study loop, from the calls the scenarios recorded. */
 export function studyContractFixtures(scenarios: StudyScenarios): ChannelFixture[] {
+  return contractFixturesFor(scenarios, CHANNELS, REFUSED);
+}
+
+/** The same for any list of channels, with the inputs its own schemas must refuse. */
+export function contractFixturesFor(
+  scenarios: StudyScenarios,
+  channels: ChannelName[],
+  refused: Record<string, [string, Record<string, unknown>, string][]>,
+): ChannelFixture[] {
   const calls = recorded(scenarios);
-  return CHANNELS.map((channel) => {
+  return channels.map((channel) => {
     const own = calls.filter((call) => call.channel === channel);
     const accepted = own.filter((call) => call.ok);
     if (accepted.length === 0) throw new Error(`no scenario calls ${channel}`);
@@ -166,7 +178,7 @@ export function studyContractFixtures(scenarios: StudyScenarios): ChannelFixture
         valid: inputs.map((payload, index) => ({ id: `scenario-${index + 1}`, payload })),
         invalid: [
           ...commonRefusals(channel, first),
-          ...(REFUSED[channel] ?? []).map(([id, payload, note]) => invalid(id, payload, note)),
+          ...(refused[channel] ?? []).map(([id, payload, note]) => invalid(id, payload, note)),
         ],
       },
       output: {
@@ -175,4 +187,116 @@ export function studyContractFixtures(scenarios: StudyScenarios): ChannelFixture
       },
     };
   });
+}
+
+const WS = { workspaceId: 1 };
+
+/** Inputs the schemas of the practice, pre-test, notebook, topic and workspace channels must refuse. */
+const PRACTICE_REFUSED: Record<string, [string, Record<string, unknown>, string][]> = {
+  "practice:next": [
+    ["exclude-zero", { ...WS, exclude: [0] }, "ids start at 1"],
+    [
+      "exclude-too-many",
+      { ...WS, exclude: Array.from({ length: 1001 }, (_, i) => i + 1) },
+      "at most 1000 ids",
+    ],
+    ["mix-unknown", { ...WS, mix: { by: "year", afterKey: null } }, "mix by topic or material"],
+    ["redo-as-text", { ...WS, redo: "yes" }, "redo is a boolean"],
+  ],
+  "practice:answer": [
+    ["item-zero", { ...WS, itemId: 0, answer: "A" }, "ids start at 1"],
+    ["answer-too-long", { ...WS, itemId: 1, answer: "ABCDEFGHI" }, "at most 8 characters"],
+    ["negative-seconds", { ...WS, itemId: 1, answer: "A", seconds: -1 }, "no negative time"],
+    ["seconds-over-a-day", { ...WS, itemId: 1, answer: "A", seconds: 86_401 }, "at most a day"],
+    ["confidence-four", { ...WS, itemId: 1, answer: "A", confidence: 4 }, "confidence is 1 to 3"],
+    ["confidence-zero", { ...WS, itemId: 1, answer: "A", confidence: 0 }, "confidence is 1 to 3"],
+    ["missing-answer", { ...WS, itemId: 1 }, "the answer is needed"],
+  ],
+  "practice:counts": [["topic-zero", { ...WS, filter: { topicId: 0 } }, "ids start at 1"]],
+  "practice:saveSettings": [
+    ["unknown-mode", { ...WS, feedback: "weekly" }, "an unknown feedback mode"],
+    ["confidence-as-text", { ...WS, confidence: "yes" }, "confidence is a boolean"],
+    ["interleave-as-number", { ...WS, interleave: 1 }, "interleave is a boolean"],
+  ],
+  "practice:openFeedback": [
+    ["limit-zero", { ...WS, limit: 0 }, "limit is 1 to 200"],
+    ["limit-over", { ...WS, limit: 201 }, "limit is 1 to 200"],
+  ],
+  "practice:releaseBlock": [
+    ["empty-block", { ...WS, attemptIds: [] }, "at least one answer"],
+    ["id-zero", { ...WS, attemptIds: [0] }, "ids start at 1"],
+    [
+      "block-too-big",
+      { ...WS, attemptIds: Array.from({ length: 101 }, (_, i) => i + 1) },
+      "at most 100 answers",
+    ],
+  ],
+  "pretest:start": [
+    ["material-zero", { ...WS, materialId: 0, count: 3 }, "ids start at 1"],
+    ["count-as-text", { ...WS, materialId: 1, count: "3" }, "count is a number"],
+    ["count-fraction", { ...WS, materialId: 1, count: 2.5 }, "count is an integer"],
+  ],
+  "pretest:answer": [
+    ["empty-round", { ...WS, roundId: "", itemId: 1, answer: "A" }, "the round id is needed"],
+    ["round-too-long", { ...WS, roundId: "x".repeat(65), itemId: 1, answer: "A" }, "at most 64"],
+    ["confidence-four", { ...WS, roundId: "r", itemId: 1, answer: "A", confidence: 4 }, "1 to 3"],
+  ],
+  "pretest:summary": [["empty-round", { ...WS, roundId: "" }, "the round id is needed"]],
+  "pretest:history": [["material-zero", { ...WS, materialId: 0 }, "ids start at 1"]],
+  "errors:list": [["topic-zero", { ...WS, topicId: 0 }, "ids start at 1"]],
+  "errors:makeCard": [["question-zero", { ...WS, questionId: 0 }, "ids start at 1"]],
+  "topics:rename": [
+    ["topic-zero", { ...WS, topicId: 0, name: "x" }, "ids start at 1"],
+    ["name-too-long", { ...WS, topicId: 1, name: "x".repeat(201) }, "at most 200 characters"],
+    ["missing-name", { ...WS, topicId: 1 }, "the name is needed"],
+  ],
+  "topics:merge": [
+    ["source-zero", { ...WS, sourceId: 0, targetId: 1 }, "ids start at 1"],
+    ["missing-target", { ...WS, sourceId: 1 }, "the target is needed"],
+  ],
+  "topics:delete": [["topic-zero", { ...WS, topicId: 0 }, "ids start at 1"]],
+  "workspace:create": [
+    ["name-too-long", { name: "x".repeat(501) }, "at most 500 characters"],
+    ["missing-name", {}, "the name is needed"],
+    ["name-as-number", { name: 1 }, "the name is text"],
+  ],
+  "workspace:rename": [
+    ["id-zero", { id: 0, name: "x" }, "ids start at 1"],
+    ["missing-name", { id: 1 }, "the name is needed"],
+  ],
+  "workspace:delete": [
+    ["id-zero", { id: 0 }, "ids start at 1"],
+    ["missing-id", {}, "the id is needed"],
+  ],
+};
+
+const PRACTICE_CHANNELS: ChannelName[] = [
+  "practice:next",
+  "practice:answer",
+  "practice:counts",
+  "practice:facets",
+  "practice:settings",
+  "practice:saveSettings",
+  "practice:pendingCount",
+  "practice:openFeedback",
+  "practice:releaseBlock",
+  "practice:releaseAbandoned",
+  "pretest:start",
+  "pretest:answer",
+  "pretest:summary",
+  "pretest:history",
+  "errors:list",
+  "errors:makeCard",
+  "topics:list",
+  "topics:rename",
+  "topics:merge",
+  "topics:delete",
+  "workspace:create",
+  "workspace:rename",
+  "workspace:delete",
+];
+
+/** Valid and invalid payloads of the practice, pre-test, notebook, topic and workspace channels. */
+export function practiceContractFixtures(scenarios: StudyScenarios): ChannelFixture[] {
+  return contractFixturesFor(scenarios, PRACTICE_CHANNELS, PRACTICE_REFUSED);
 }

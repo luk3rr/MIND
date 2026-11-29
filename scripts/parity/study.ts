@@ -27,9 +27,9 @@ import { finalize } from "./sample.js";
 
 /** The clock of the scenarios, and the clock the history of the study workspace ends on. */
 export const STUDY_NOW = "2026-03-10T15:00:00.000Z";
-const FOLDER = "study";
-const MINUTE = 60_000;
-const DAY = 86_400_000;
+export const FOLDER = "study";
+export const MINUTE = 60_000;
+export const DAY = 86_400_000;
 const HISTORY_DAYS = 39;
 /** How often an answer is right at each confidence level (guess, think so, certain). */
 const CONFIDENCE_ACCURACY = [0.35, 0.65, 0.85];
@@ -52,7 +52,7 @@ export interface Clock {
 
 type Answer = { ok: true; data: unknown } | { ok: false; code: string; message: string };
 
-interface Session {
+export interface Session {
   core: ReturnType<typeof createCore>;
   folder: string;
   clock: Clock;
@@ -62,7 +62,7 @@ interface Session {
 }
 
 /** The real core and IPC handlers over a data folder, with a clock and a time zone the caller moves. */
-function openSession(dataDir: string, clock: Clock, folder: string = FOLDER): Session {
+export function openSession(dataDir: string, clock: Clock, folder: string = FOLDER): Session {
   const core = createCore({
     dataDir,
     env: {},
@@ -89,7 +89,7 @@ function openSession(dataDir: string, clock: Clock, folder: string = FOLDER): Se
   };
 }
 
-async function ok(
+export async function ok(
   session: Session,
   channel: string,
   input: Record<string, unknown>,
@@ -331,7 +331,7 @@ async function seed(dataDir: string): Promise<Seeded> {
   }
 }
 
-function sha256(path: string): string {
+export function sha256(path: string): string {
   return createHash("sha256").update(readFileSync(path)).digest("hex");
 }
 
@@ -341,7 +341,7 @@ export interface StudyBuild {
 }
 
 /** One recorded call: what the scenario sent, with which clock, and what the real handler answered. */
-interface Step {
+export interface Step {
   note?: string;
   at: string;
   tzOffset: number;
@@ -353,9 +353,9 @@ interface Step {
   rows?: unknown;
 }
 
-type Rows = (db: Database.Database) => unknown;
+export type Rows = (db: Database.Database) => unknown;
 
-async function record(
+export async function record(
   session: Session,
   at: string,
   tz: number,
@@ -424,18 +424,18 @@ const sessionRows: Rows = (db) => ({
 
 const settingsRows: Rows = (db) => db.prepare("SELECT key, value FROM meta ORDER BY key").all();
 
-function scalar(db: Database.Database, sql: string): number {
+export function scalar(db: Database.Database, sql: string): number {
   return (db.prepare(sql).get() as { n: number }).n;
 }
 
 /** A fresh copy of a built database folder to run a scenario on. */
-function fresh(source: string): string {
+export function fresh(source: string): string {
   const dataDir = mkdtempSync(join(tmpdir(), "mind-scenario-"));
   cpSync(source, dataDir, { recursive: true });
   return dataDir;
 }
 
-async function scenario(
+export async function scenario(
   source: string,
   tz: number,
   run: (session: Session, db: Database.Database) => Promise<Step[]>,
@@ -453,8 +453,8 @@ async function scenario(
   }
 }
 
-const T0 = STUDY_NOW;
-const at = (minutes: number, from: string = T0): string =>
+export const T0 = STUDY_NOW;
+export const at = (minutes: number, from: string = T0): string =>
   new Date(Date.parse(from) + minutes * MINUTE).toISOString();
 
 /** Reads from the built database to choose the ids a scenario works on. */

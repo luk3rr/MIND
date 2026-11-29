@@ -1,0 +1,1325 @@
+{
+  "run": [
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "errors:list",
+      "input": {
+        "workspaceId": 1
+      },
+      "note": "the notebook",
+      "ok": true,
+      "output": {
+        "counts": {
+          "failedCards": 14,
+          "fromQuestions": 0,
+          "total": 14
+        },
+        "entries": [
+          {
+            "failures": 2,
+            "fromQuestion": false,
+            "front": "Name the first law of thermodynamics. (3)",
+            "imageCount": 0,
+            "itemId": 3,
+            "lastErrorAt": "2026-03-10T13:02:00.000Z",
+            "pdfSource": null,
+            "sourcePage": 1,
+            "sourceTitle": "Biology notes",
+            "topic": "Biology"
+          },
+          {
+            "failures": 1,
+            "fromQuestion": false,
+            "front": "What does $\\Delta G < 0$ mean? (2)",
+            "imageCount": 0,
+            "itemId": 2,
+            "lastErrorAt": "2026-03-10T13:01:00.000Z",
+            "pdfSource": null,
+            "sourcePage": 1,
+            "sourceTitle": "Biology notes",
+            "topic": "Biology"
+          },
+          {
+            "failures": 1,
+            "fromQuestion": false,
+            "front": "Define osmosis. (1)",
+            "imageCount": 0,
+            "itemId": 1,
+            "lastErrorAt": "2026-03-10T13:00:00.000Z",
+            "pdfSource": null,
+            "sourcePage": 1,
+            "sourceTitle": "Biology notes",
+            "topic": "Biology"
+          },
+          {
+            "failures": 1,
+            "fromQuestion": false,
+            "front": "Name the first law of thermodynamics. (31)",
+            "imageCount": 0,
+            "itemId": 31,
+            "lastErrorAt": "2026-02-21T10:03:00.000Z",
+            "pdfSource": null,
+            "sourcePage": 1,
+            "sourceTitle": "Physics notes",
+            "topic": "Physics"
+          },
+          {
+            "failures": 3,
+            "fromQuestion": false,
+            "front": "What is the powerhouse of the cell? (16)",
+            "imageCount": 0,
+            "itemId": 16,
+            "lastErrorAt": "2026-02-16T10:02:00.000Z",
+            "pdfSource": null,
+            "sourcePage": 1,
+            "sourceTitle": "Biology notes",
+            "topic": "Biology"
+          },
+          {
+            "failures": 1,
+            "fromQuestion": false,
+            "front": "What is the powerhouse of the cell? (36)",
+            "imageCount": 0,
+            "itemId": 36,
+            "lastErrorAt": "2026-02-14T10:11:00.000Z",
+            "pdfSource": null,
+            "sourcePage": 1,
+            "sourceTitle": "Physics notes",
+            "topic": "Physics"
+          },
+          {
+            "failures": 1,
+            "fromQuestion": false,
+            "front": "What is the powerhouse of the cell? (32)",
+            "imageCount": 0,
+            "itemId": 32,
+            "lastErrorAt": "2026-02-11T10:03:00.000Z",
+            "pdfSource": null,
+            "sourcePage": 1,
+            "sourceTitle": "Physics notes",
+            "topic": "Physics"
+          },
+          {
+            "failures": 1,
+            "fromQuestion": false,
+            "front": "What does $\\Delta G < 0$ mean? (34)",
+            "imageCount": 0,
+            "itemId": 34,
+            "lastErrorAt": "2026-02-10T10:14:00.000Z",
+            "pdfSource": null,
+            "sourcePage": 1,
+            "sourceTitle": "Physics notes",
+            "topic": "Physics"
+          },
+          {
+            "failures": 1,
+            "fromQuestion": false,
+            "front": "What does $\\Delta G < 0$ mean? (10)",
+            "imageCount": 0,
+            "itemId": 10,
+            "lastErrorAt": "2026-02-08T10:07:00.000Z",
+            "pdfSource": null,
+            "sourcePage": 1,
+            "sourceTitle": "Biology notes",
+            "topic": "Biology"
+          },
+          {
+            "failures": 3,
+            "fromQuestion": false,
+            "front": "Define osmosis. (25)",
+            "imageCount": 0,
+            "itemId": 25,
+            "lastErrorAt": "2026-02-08T10:05:00.000Z",
+            "pdfSource": null,
+            "sourcePage": 1,
+            "sourceTitle": "Physics notes",
+            "topic": "Physics"
+          },
+          {
+            "failures": 2,
+            "fromQuestion": false,
+            "front": "What is the powerhouse of the cell? (28)",
+            "imageCount": 0,
+            "itemId": 28,
+            "lastErrorAt": "2026-02-08T10:00:00.000Z",
+            "pdfSource": null,
+            "sourcePage": 1,
+            "sourceTitle": "Physics notes",
+            "topic": "Physics"
+          },
+          {
+            "failures": 1,
+            "fromQuestion": false,
+            "front": "What does $\\Delta G < 0$ mean? (26)",
+            "imageCount": 0,
+            "itemId": 26,
+            "lastErrorAt": "2026-02-06T10:05:00.000Z",
+            "pdfSource": null,
+            "sourcePage": 1,
+            "sourceTitle": "Physics notes",
+            "topic": "Physics"
+          },
+          {
+            "failures": 1,
+            "fromQuestion": false,
+            "front": "Define osmosis. (17)",
+            "imageCount": 0,
+            "itemId": 17,
+            "lastErrorAt": "2026-02-03T10:10:00.000Z",
+            "pdfSource": null,
+            "sourcePage": 1,
+            "sourceTitle": "Biology notes",
+            "topic": "Biology"
+          },
+          {
+            "failures": 2,
+            "fromQuestion": false,
+            "front": "Name the first law of thermodynamics. (15)",
+            "imageCount": 0,
+            "itemId": 15,
+            "lastErrorAt": "2026-02-03T10:04:00.000Z",
+            "pdfSource": null,
+            "sourcePage": 1,
+            "sourceTitle": "Biology notes",
+            "topic": "Biology"
+          }
+        ],
+        "topics": [
+          {
+            "cards": 33,
+            "id": 1,
+            "name": "Biology",
+            "questions": 6
+          },
+          {
+            "cards": 0,
+            "id": 3,
+            "name": "Chemistry",
+            "questions": 4
+          },
+          {
+            "cards": 0,
+            "id": 4,
+            "name": "Geology",
+            "questions": 0
+          },
+          {
+            "cards": 33,
+            "id": 2,
+            "name": "Physics",
+            "questions": 6
+          }
+        ]
+      },
+      "rows": {
+        "cards": [],
+        "kind": "notebook",
+        "runs": []
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:01:00.000Z",
+      "channel": "errors:list",
+      "input": {
+        "topicId": 1,
+        "workspaceId": 1
+      },
+      "note": "only the first topic",
+      "ok": true,
+      "output": {
+        "counts": {
+          "failedCards": 14,
+          "fromQuestions": 0,
+          "total": 14
+        },
+        "entries": [
+          {
+            "failures": 2,
+            "fromQuestion": false,
+            "front": "Name the first law of thermodynamics. (3)",
+            "imageCount": 0,
+            "itemId": 3,
+            "lastErrorAt": "2026-03-10T13:02:00.000Z",
+            "pdfSource": null,
+            "sourcePage": 1,
+            "sourceTitle": "Biology notes",
+            "topic": "Biology"
+          },
+          {
+            "failures": 1,
+            "fromQuestion": false,
+            "front": "What does $\\Delta G < 0$ mean? (2)",
+            "imageCount": 0,
+            "itemId": 2,
+            "lastErrorAt": "2026-03-10T13:01:00.000Z",
+            "pdfSource": null,
+            "sourcePage": 1,
+            "sourceTitle": "Biology notes",
+            "topic": "Biology"
+          },
+          {
+            "failures": 1,
+            "fromQuestion": false,
+            "front": "Define osmosis. (1)",
+            "imageCount": 0,
+            "itemId": 1,
+            "lastErrorAt": "2026-03-10T13:00:00.000Z",
+            "pdfSource": null,
+            "sourcePage": 1,
+            "sourceTitle": "Biology notes",
+            "topic": "Biology"
+          },
+          {
+            "failures": 3,
+            "fromQuestion": false,
+            "front": "What is the powerhouse of the cell? (16)",
+            "imageCount": 0,
+            "itemId": 16,
+            "lastErrorAt": "2026-02-16T10:02:00.000Z",
+            "pdfSource": null,
+            "sourcePage": 1,
+            "sourceTitle": "Biology notes",
+            "topic": "Biology"
+          },
+          {
+            "failures": 1,
+            "fromQuestion": false,
+            "front": "What does $\\Delta G < 0$ mean? (10)",
+            "imageCount": 0,
+            "itemId": 10,
+            "lastErrorAt": "2026-02-08T10:07:00.000Z",
+            "pdfSource": null,
+            "sourcePage": 1,
+            "sourceTitle": "Biology notes",
+            "topic": "Biology"
+          },
+          {
+            "failures": 1,
+            "fromQuestion": false,
+            "front": "Define osmosis. (17)",
+            "imageCount": 0,
+            "itemId": 17,
+            "lastErrorAt": "2026-02-03T10:10:00.000Z",
+            "pdfSource": null,
+            "sourcePage": 1,
+            "sourceTitle": "Biology notes",
+            "topic": "Biology"
+          },
+          {
+            "failures": 2,
+            "fromQuestion": false,
+            "front": "Name the first law of thermodynamics. (15)",
+            "imageCount": 0,
+            "itemId": 15,
+            "lastErrorAt": "2026-02-03T10:04:00.000Z",
+            "pdfSource": null,
+            "sourcePage": 1,
+            "sourceTitle": "Biology notes",
+            "topic": "Biology"
+          }
+        ],
+        "topics": [
+          {
+            "cards": 33,
+            "id": 1,
+            "name": "Biology",
+            "questions": 6
+          },
+          {
+            "cards": 0,
+            "id": 3,
+            "name": "Chemistry",
+            "questions": 4
+          },
+          {
+            "cards": 0,
+            "id": 4,
+            "name": "Geology",
+            "questions": 0
+          },
+          {
+            "cards": 33,
+            "id": 2,
+            "name": "Physics",
+            "questions": 6
+          }
+        ]
+      },
+      "rows": {
+        "cards": [],
+        "kind": "notebook",
+        "runs": []
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:01:00.000Z",
+      "channel": "errors:list",
+      "input": {
+        "topicId": 999,
+        "workspaceId": 1
+      },
+      "note": "a topic that does not exist",
+      "ok": true,
+      "output": {
+        "counts": {
+          "failedCards": 14,
+          "fromQuestions": 0,
+          "total": 14
+        },
+        "entries": [],
+        "topics": [
+          {
+            "cards": 33,
+            "id": 1,
+            "name": "Biology",
+            "questions": 6
+          },
+          {
+            "cards": 0,
+            "id": 3,
+            "name": "Chemistry",
+            "questions": 4
+          },
+          {
+            "cards": 0,
+            "id": 4,
+            "name": "Geology",
+            "questions": 0
+          },
+          {
+            "cards": 33,
+            "id": 2,
+            "name": "Physics",
+            "questions": 6
+          }
+        ]
+      },
+      "rows": {
+        "cards": [],
+        "kind": "notebook",
+        "runs": []
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:02:00.000Z",
+      "channel": "errors:makeCard",
+      "error": {
+        "code": "ITEM_NOT_FOUND",
+        "message": "Não existe questão com id 99999."
+      },
+      "input": {
+        "questionId": 99999,
+        "workspaceId": 1
+      },
+      "note": "a question that does not exist",
+      "ok": false,
+      "rows": {
+        "cards": [],
+        "kind": "notebook",
+        "runs": []
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:02:00.000Z",
+      "channel": "errors:makeCard",
+      "error": {
+        "code": "ITEM_NOT_FOUND",
+        "message": "Não existe questão com id 1."
+      },
+      "input": {
+        "questionId": 1,
+        "workspaceId": 1
+      },
+      "note": "a card is not a question",
+      "ok": false,
+      "rows": {
+        "cards": [],
+        "kind": "notebook",
+        "runs": []
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:02:00.000Z",
+      "channel": "errors:makeCard",
+      "error": {
+        "code": "VALIDATION_ERROR",
+        "message": "Só questões aprovadas têm caderno de erros."
+      },
+      "input": {
+        "questionId": 85,
+        "workspaceId": 1
+      },
+      "note": "a question that is not approved",
+      "ok": false,
+      "rows": {
+        "cards": [],
+        "kind": "notebook",
+        "runs": []
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:02:00.000Z",
+      "channel": "errors:makeCard",
+      "error": {
+        "code": "VALIDATION_ERROR",
+        "message": "Só é possível virar card uma questão que você errou."
+      },
+      "input": {
+        "questionId": 74,
+        "workspaceId": 1
+      },
+      "note": "a question never missed",
+      "ok": false,
+      "rows": {
+        "cards": [],
+        "kind": "notebook",
+        "runs": []
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:03:00.000Z",
+      "channel": "errors:makeCard",
+      "input": {
+        "questionId": 73,
+        "workspaceId": 1
+      },
+      "note": "the card of a missed question",
+      "ok": true,
+      "output": {
+        "created": true,
+        "itemId": 87
+      },
+      "rows": {
+        "cards": [
+          {
+            "approvedAt": "2026-03-10T15:03:00.000Z",
+            "chunkId": null,
+            "createdAt": "2026-03-10T15:03:00.000Z",
+            "id": 87,
+            "kind": "card",
+            "origin": "error_note",
+            "originItemId": 73,
+            "payloadJson": "{\"front\":\"Invented question 1?\\n\\nA) Option A of 1\\nB) Option B of 1\\nC) Option C of 1\\nD) Option D of 1\",\"back\":\"Resposta: B) Option B of 1\\n\\nBecause of reason 1.\"}",
+            "quote": "Invented.",
+            "runId": 5,
+            "sourcePage": 2,
+            "sourceTitle": "Physics notes",
+            "status": "approved",
+            "subtype": "qa",
+            "topicId": 2
+          }
+        ],
+        "kind": "notebook",
+        "runs": [
+          {
+            "finishedAt": "2026-03-10T15:03:00.000Z",
+            "id": 5,
+            "kind": "notebook",
+            "materialId": 2,
+            "model": "-",
+            "requested": 0,
+            "status": "done",
+            "subtype": "error_note"
+          }
+        ]
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:04:00.000Z",
+      "channel": "errors:makeCard",
+      "input": {
+        "questionId": 73,
+        "workspaceId": 1
+      },
+      "note": "asking again gives the same card",
+      "ok": true,
+      "output": {
+        "created": false,
+        "itemId": 87
+      },
+      "rows": {
+        "cards": [
+          {
+            "approvedAt": "2026-03-10T15:03:00.000Z",
+            "chunkId": null,
+            "createdAt": "2026-03-10T15:03:00.000Z",
+            "id": 87,
+            "kind": "card",
+            "origin": "error_note",
+            "originItemId": 73,
+            "payloadJson": "{\"front\":\"Invented question 1?\\n\\nA) Option A of 1\\nB) Option B of 1\\nC) Option C of 1\\nD) Option D of 1\",\"back\":\"Resposta: B) Option B of 1\\n\\nBecause of reason 1.\"}",
+            "quote": "Invented.",
+            "runId": 5,
+            "sourcePage": 2,
+            "sourceTitle": "Physics notes",
+            "status": "approved",
+            "subtype": "qa",
+            "topicId": 2
+          }
+        ],
+        "kind": "notebook",
+        "runs": [
+          {
+            "finishedAt": "2026-03-10T15:03:00.000Z",
+            "id": 5,
+            "kind": "notebook",
+            "materialId": 2,
+            "model": "-",
+            "requested": 0,
+            "status": "done",
+            "subtype": "error_note"
+          }
+        ]
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:05:00.000Z",
+      "channel": "errors:makeCard",
+      "input": {
+        "questionId": 76,
+        "workspaceId": 1
+      },
+      "note": "a second missed question, same material",
+      "ok": true,
+      "output": {
+        "created": true,
+        "itemId": 88
+      },
+      "rows": {
+        "cards": [
+          {
+            "approvedAt": "2026-03-10T15:03:00.000Z",
+            "chunkId": null,
+            "createdAt": "2026-03-10T15:03:00.000Z",
+            "id": 87,
+            "kind": "card",
+            "origin": "error_note",
+            "originItemId": 73,
+            "payloadJson": "{\"front\":\"Invented question 1?\\n\\nA) Option A of 1\\nB) Option B of 1\\nC) Option C of 1\\nD) Option D of 1\",\"back\":\"Resposta: B) Option B of 1\\n\\nBecause of reason 1.\"}",
+            "quote": "Invented.",
+            "runId": 5,
+            "sourcePage": 2,
+            "sourceTitle": "Physics notes",
+            "status": "approved",
+            "subtype": "qa",
+            "topicId": 2
+          },
+          {
+            "approvedAt": "2026-03-10T15:05:00.000Z",
+            "chunkId": null,
+            "createdAt": "2026-03-10T15:05:00.000Z",
+            "id": 88,
+            "kind": "card",
+            "origin": "error_note",
+            "originItemId": 76,
+            "payloadJson": "{\"front\":\"Invented question 4?\\n\\nA) Option A of 4\\nB) Option B of 4\\nC) Option C of 4\\nD) Option D of 4\",\"back\":\"Resposta: A) Option A of 4\\n\\nBecause of reason 4.\"}",
+            "quote": "Invented.",
+            "runId": 6,
+            "sourcePage": 5,
+            "sourceTitle": "Biology notes",
+            "status": "approved",
+            "subtype": "qa",
+            "topicId": 2
+          }
+        ],
+        "kind": "notebook",
+        "runs": [
+          {
+            "finishedAt": "2026-03-10T15:03:00.000Z",
+            "id": 5,
+            "kind": "notebook",
+            "materialId": 2,
+            "model": "-",
+            "requested": 0,
+            "status": "done",
+            "subtype": "error_note"
+          },
+          {
+            "finishedAt": "2026-03-10T15:05:00.000Z",
+            "id": 6,
+            "kind": "notebook",
+            "materialId": 1,
+            "model": "-",
+            "requested": 0,
+            "status": "done",
+            "subtype": "error_note"
+          }
+        ]
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:06:00.000Z",
+      "channel": "errors:makeCard",
+      "input": {
+        "questionId": 38,
+        "workspaceId": 1
+      },
+      "note": "a missed question of the other material",
+      "ok": true,
+      "output": {
+        "created": true,
+        "itemId": 89
+      },
+      "rows": {
+        "cards": [
+          {
+            "approvedAt": "2026-03-10T15:03:00.000Z",
+            "chunkId": null,
+            "createdAt": "2026-03-10T15:03:00.000Z",
+            "id": 87,
+            "kind": "card",
+            "origin": "error_note",
+            "originItemId": 73,
+            "payloadJson": "{\"front\":\"Invented question 1?\\n\\nA) Option A of 1\\nB) Option B of 1\\nC) Option C of 1\\nD) Option D of 1\",\"back\":\"Resposta: B) Option B of 1\\n\\nBecause of reason 1.\"}",
+            "quote": "Invented.",
+            "runId": 5,
+            "sourcePage": 2,
+            "sourceTitle": "Physics notes",
+            "status": "approved",
+            "subtype": "qa",
+            "topicId": 2
+          },
+          {
+            "approvedAt": "2026-03-10T15:05:00.000Z",
+            "chunkId": null,
+            "createdAt": "2026-03-10T15:05:00.000Z",
+            "id": 88,
+            "kind": "card",
+            "origin": "error_note",
+            "originItemId": 76,
+            "payloadJson": "{\"front\":\"Invented question 4?\\n\\nA) Option A of 4\\nB) Option B of 4\\nC) Option C of 4\\nD) Option D of 4\",\"back\":\"Resposta: A) Option A of 4\\n\\nBecause of reason 4.\"}",
+            "quote": "Invented.",
+            "runId": 6,
+            "sourcePage": 5,
+            "sourceTitle": "Biology notes",
+            "status": "approved",
+            "subtype": "qa",
+            "topicId": 2
+          },
+          {
+            "approvedAt": "2026-03-10T15:06:00.000Z",
+            "chunkId": 2,
+            "createdAt": "2026-03-10T15:06:00.000Z",
+            "id": 89,
+            "kind": "card",
+            "origin": "error_note",
+            "originItemId": 38,
+            "payloadJson": "{\"front\":\"Question 2?\\n\\nA) One\\nB) Two\",\"back\":\"Resposta: B) Two\\n\\nBecause.\"}",
+            "quote": "Invented.",
+            "runId": 5,
+            "sourcePage": 1,
+            "sourceTitle": "Physics notes",
+            "status": "approved",
+            "subtype": "qa",
+            "topicId": 2
+          }
+        ],
+        "kind": "notebook",
+        "runs": [
+          {
+            "finishedAt": "2026-03-10T15:03:00.000Z",
+            "id": 5,
+            "kind": "notebook",
+            "materialId": 2,
+            "model": "-",
+            "requested": 0,
+            "status": "done",
+            "subtype": "error_note"
+          },
+          {
+            "finishedAt": "2026-03-10T15:05:00.000Z",
+            "id": 6,
+            "kind": "notebook",
+            "materialId": 1,
+            "model": "-",
+            "requested": 0,
+            "status": "done",
+            "subtype": "error_note"
+          }
+        ]
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:07:00.000Z",
+      "channel": "errors:list",
+      "input": {
+        "workspaceId": 1
+      },
+      "note": "the notebook with the new cards",
+      "ok": true,
+      "output": {
+        "counts": {
+          "failedCards": 14,
+          "fromQuestions": 3,
+          "total": 17
+        },
+        "entries": [
+          {
+            "failures": 0,
+            "fromQuestion": true,
+            "front": "Question 2?\n\nA) One\nB) Two",
+            "imageCount": 0,
+            "itemId": 89,
+            "lastErrorAt": "2026-03-10T15:06:00.000Z",
+            "pdfSource": null,
+            "sourcePage": 1,
+            "sourceTitle": "Physics notes",
+            "topic": "Physics"
+          },
+          {
+            "failures": 0,
+            "fromQuestion": true,
+            "front": "Invented question 4?\n\nA) Option A of 4\nB) Option B of 4\nC) Option C of 4\nD) Option D of 4",
+            "imageCount": 0,
+            "itemId": 88,
+            "lastErrorAt": "2026-03-10T15:05:00.000Z",
+            "pdfSource": null,
+            "sourcePage": 5,
+            "sourceTitle": "Biology notes",
+            "topic": "Physics"
+          },
+          {
+            "failures": 0,
+            "fromQuestion": true,
+            "front": "Invented question 1?\n\nA) Option A of 1\nB) Option B of 1\nC) Option C of 1\nD) Option D of 1",
+            "imageCount": 0,
+            "itemId": 87,
+            "lastErrorAt": "2026-03-10T15:03:00.000Z",
+            "pdfSource": null,
+            "sourcePage": 2,
+            "sourceTitle": "Physics notes",
+            "topic": "Physics"
+          },
+          {
+            "failures": 2,
+            "fromQuestion": false,
+            "front": "Name the first law of thermodynamics. (3)",
+            "imageCount": 0,
+            "itemId": 3,
+            "lastErrorAt": "2026-03-10T13:02:00.000Z",
+            "pdfSource": null,
+            "sourcePage": 1,
+            "sourceTitle": "Biology notes",
+            "topic": "Biology"
+          },
+          {
+            "failures": 1,
+            "fromQuestion": false,
+            "front": "What does $\\Delta G < 0$ mean? (2)",
+            "imageCount": 0,
+            "itemId": 2,
+            "lastErrorAt": "2026-03-10T13:01:00.000Z",
+            "pdfSource": null,
+            "sourcePage": 1,
+            "sourceTitle": "Biology notes",
+            "topic": "Biology"
+          },
+          {
+            "failures": 1,
+            "fromQuestion": false,
+            "front": "Define osmosis. (1)",
+            "imageCount": 0,
+            "itemId": 1,
+            "lastErrorAt": "2026-03-10T13:00:00.000Z",
+            "pdfSource": null,
+            "sourcePage": 1,
+            "sourceTitle": "Biology notes",
+            "topic": "Biology"
+          },
+          {
+            "failures": 1,
+            "fromQuestion": false,
+            "front": "Name the first law of thermodynamics. (31)",
+            "imageCount": 0,
+            "itemId": 31,
+            "lastErrorAt": "2026-02-21T10:03:00.000Z",
+            "pdfSource": null,
+            "sourcePage": 1,
+            "sourceTitle": "Physics notes",
+            "topic": "Physics"
+          },
+          {
+            "failures": 3,
+            "fromQuestion": false,
+            "front": "What is the powerhouse of the cell? (16)",
+            "imageCount": 0,
+            "itemId": 16,
+            "lastErrorAt": "2026-02-16T10:02:00.000Z",
+            "pdfSource": null,
+            "sourcePage": 1,
+            "sourceTitle": "Biology notes",
+            "topic": "Biology"
+          },
+          {
+            "failures": 1,
+            "fromQuestion": false,
+            "front": "What is the powerhouse of the cell? (36)",
+            "imageCount": 0,
+            "itemId": 36,
+            "lastErrorAt": "2026-02-14T10:11:00.000Z",
+            "pdfSource": null,
+            "sourcePage": 1,
+            "sourceTitle": "Physics notes",
+            "topic": "Physics"
+          },
+          {
+            "failures": 1,
+            "fromQuestion": false,
+            "front": "What is the powerhouse of the cell? (32)",
+            "imageCount": 0,
+            "itemId": 32,
+            "lastErrorAt": "2026-02-11T10:03:00.000Z",
+            "pdfSource": null,
+            "sourcePage": 1,
+            "sourceTitle": "Physics notes",
+            "topic": "Physics"
+          },
+          {
+            "failures": 1,
+            "fromQuestion": false,
+            "front": "What does $\\Delta G < 0$ mean? (34)",
+            "imageCount": 0,
+            "itemId": 34,
+            "lastErrorAt": "2026-02-10T10:14:00.000Z",
+            "pdfSource": null,
+            "sourcePage": 1,
+            "sourceTitle": "Physics notes",
+            "topic": "Physics"
+          },
+          {
+            "failures": 1,
+            "fromQuestion": false,
+            "front": "What does $\\Delta G < 0$ mean? (10)",
+            "imageCount": 0,
+            "itemId": 10,
+            "lastErrorAt": "2026-02-08T10:07:00.000Z",
+            "pdfSource": null,
+            "sourcePage": 1,
+            "sourceTitle": "Biology notes",
+            "topic": "Biology"
+          },
+          {
+            "failures": 3,
+            "fromQuestion": false,
+            "front": "Define osmosis. (25)",
+            "imageCount": 0,
+            "itemId": 25,
+            "lastErrorAt": "2026-02-08T10:05:00.000Z",
+            "pdfSource": null,
+            "sourcePage": 1,
+            "sourceTitle": "Physics notes",
+            "topic": "Physics"
+          },
+          {
+            "failures": 2,
+            "fromQuestion": false,
+            "front": "What is the powerhouse of the cell? (28)",
+            "imageCount": 0,
+            "itemId": 28,
+            "lastErrorAt": "2026-02-08T10:00:00.000Z",
+            "pdfSource": null,
+            "sourcePage": 1,
+            "sourceTitle": "Physics notes",
+            "topic": "Physics"
+          },
+          {
+            "failures": 1,
+            "fromQuestion": false,
+            "front": "What does $\\Delta G < 0$ mean? (26)",
+            "imageCount": 0,
+            "itemId": 26,
+            "lastErrorAt": "2026-02-06T10:05:00.000Z",
+            "pdfSource": null,
+            "sourcePage": 1,
+            "sourceTitle": "Physics notes",
+            "topic": "Physics"
+          },
+          {
+            "failures": 1,
+            "fromQuestion": false,
+            "front": "Define osmosis. (17)",
+            "imageCount": 0,
+            "itemId": 17,
+            "lastErrorAt": "2026-02-03T10:10:00.000Z",
+            "pdfSource": null,
+            "sourcePage": 1,
+            "sourceTitle": "Biology notes",
+            "topic": "Biology"
+          },
+          {
+            "failures": 2,
+            "fromQuestion": false,
+            "front": "Name the first law of thermodynamics. (15)",
+            "imageCount": 0,
+            "itemId": 15,
+            "lastErrorAt": "2026-02-03T10:04:00.000Z",
+            "pdfSource": null,
+            "sourcePage": 1,
+            "sourceTitle": "Biology notes",
+            "topic": "Biology"
+          }
+        ],
+        "topics": [
+          {
+            "cards": 33,
+            "id": 1,
+            "name": "Biology",
+            "questions": 6
+          },
+          {
+            "cards": 0,
+            "id": 3,
+            "name": "Chemistry",
+            "questions": 4
+          },
+          {
+            "cards": 0,
+            "id": 4,
+            "name": "Geology",
+            "questions": 0
+          },
+          {
+            "cards": 36,
+            "id": 2,
+            "name": "Physics",
+            "questions": 6
+          }
+        ]
+      },
+      "rows": {
+        "cards": [
+          {
+            "approvedAt": "2026-03-10T15:03:00.000Z",
+            "chunkId": null,
+            "createdAt": "2026-03-10T15:03:00.000Z",
+            "id": 87,
+            "kind": "card",
+            "origin": "error_note",
+            "originItemId": 73,
+            "payloadJson": "{\"front\":\"Invented question 1?\\n\\nA) Option A of 1\\nB) Option B of 1\\nC) Option C of 1\\nD) Option D of 1\",\"back\":\"Resposta: B) Option B of 1\\n\\nBecause of reason 1.\"}",
+            "quote": "Invented.",
+            "runId": 5,
+            "sourcePage": 2,
+            "sourceTitle": "Physics notes",
+            "status": "approved",
+            "subtype": "qa",
+            "topicId": 2
+          },
+          {
+            "approvedAt": "2026-03-10T15:05:00.000Z",
+            "chunkId": null,
+            "createdAt": "2026-03-10T15:05:00.000Z",
+            "id": 88,
+            "kind": "card",
+            "origin": "error_note",
+            "originItemId": 76,
+            "payloadJson": "{\"front\":\"Invented question 4?\\n\\nA) Option A of 4\\nB) Option B of 4\\nC) Option C of 4\\nD) Option D of 4\",\"back\":\"Resposta: A) Option A of 4\\n\\nBecause of reason 4.\"}",
+            "quote": "Invented.",
+            "runId": 6,
+            "sourcePage": 5,
+            "sourceTitle": "Biology notes",
+            "status": "approved",
+            "subtype": "qa",
+            "topicId": 2
+          },
+          {
+            "approvedAt": "2026-03-10T15:06:00.000Z",
+            "chunkId": 2,
+            "createdAt": "2026-03-10T15:06:00.000Z",
+            "id": 89,
+            "kind": "card",
+            "origin": "error_note",
+            "originItemId": 38,
+            "payloadJson": "{\"front\":\"Question 2?\\n\\nA) One\\nB) Two\",\"back\":\"Resposta: B) Two\\n\\nBecause.\"}",
+            "quote": "Invented.",
+            "runId": 5,
+            "sourcePage": 1,
+            "sourceTitle": "Physics notes",
+            "status": "approved",
+            "subtype": "qa",
+            "topicId": 2
+          }
+        ],
+        "kind": "notebook",
+        "runs": [
+          {
+            "finishedAt": "2026-03-10T15:03:00.000Z",
+            "id": 5,
+            "kind": "notebook",
+            "materialId": 2,
+            "model": "-",
+            "requested": 0,
+            "status": "done",
+            "subtype": "error_note"
+          },
+          {
+            "finishedAt": "2026-03-10T15:05:00.000Z",
+            "id": 6,
+            "kind": "notebook",
+            "materialId": 1,
+            "model": "-",
+            "requested": 0,
+            "status": "done",
+            "subtype": "error_note"
+          }
+        ]
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:08:00.000Z",
+      "channel": "errors:list",
+      "input": {
+        "topicId": 2,
+        "workspaceId": 1
+      },
+      "note": "the second topic",
+      "ok": true,
+      "output": {
+        "counts": {
+          "failedCards": 14,
+          "fromQuestions": 3,
+          "total": 17
+        },
+        "entries": [
+          {
+            "failures": 0,
+            "fromQuestion": true,
+            "front": "Question 2?\n\nA) One\nB) Two",
+            "imageCount": 0,
+            "itemId": 89,
+            "lastErrorAt": "2026-03-10T15:06:00.000Z",
+            "pdfSource": null,
+            "sourcePage": 1,
+            "sourceTitle": "Physics notes",
+            "topic": "Physics"
+          },
+          {
+            "failures": 0,
+            "fromQuestion": true,
+            "front": "Invented question 4?\n\nA) Option A of 4\nB) Option B of 4\nC) Option C of 4\nD) Option D of 4",
+            "imageCount": 0,
+            "itemId": 88,
+            "lastErrorAt": "2026-03-10T15:05:00.000Z",
+            "pdfSource": null,
+            "sourcePage": 5,
+            "sourceTitle": "Biology notes",
+            "topic": "Physics"
+          },
+          {
+            "failures": 0,
+            "fromQuestion": true,
+            "front": "Invented question 1?\n\nA) Option A of 1\nB) Option B of 1\nC) Option C of 1\nD) Option D of 1",
+            "imageCount": 0,
+            "itemId": 87,
+            "lastErrorAt": "2026-03-10T15:03:00.000Z",
+            "pdfSource": null,
+            "sourcePage": 2,
+            "sourceTitle": "Physics notes",
+            "topic": "Physics"
+          },
+          {
+            "failures": 1,
+            "fromQuestion": false,
+            "front": "Name the first law of thermodynamics. (31)",
+            "imageCount": 0,
+            "itemId": 31,
+            "lastErrorAt": "2026-02-21T10:03:00.000Z",
+            "pdfSource": null,
+            "sourcePage": 1,
+            "sourceTitle": "Physics notes",
+            "topic": "Physics"
+          },
+          {
+            "failures": 1,
+            "fromQuestion": false,
+            "front": "What is the powerhouse of the cell? (36)",
+            "imageCount": 0,
+            "itemId": 36,
+            "lastErrorAt": "2026-02-14T10:11:00.000Z",
+            "pdfSource": null,
+            "sourcePage": 1,
+            "sourceTitle": "Physics notes",
+            "topic": "Physics"
+          },
+          {
+            "failures": 1,
+            "fromQuestion": false,
+            "front": "What is the powerhouse of the cell? (32)",
+            "imageCount": 0,
+            "itemId": 32,
+            "lastErrorAt": "2026-02-11T10:03:00.000Z",
+            "pdfSource": null,
+            "sourcePage": 1,
+            "sourceTitle": "Physics notes",
+            "topic": "Physics"
+          },
+          {
+            "failures": 1,
+            "fromQuestion": false,
+            "front": "What does $\\Delta G < 0$ mean? (34)",
+            "imageCount": 0,
+            "itemId": 34,
+            "lastErrorAt": "2026-02-10T10:14:00.000Z",
+            "pdfSource": null,
+            "sourcePage": 1,
+            "sourceTitle": "Physics notes",
+            "topic": "Physics"
+          },
+          {
+            "failures": 3,
+            "fromQuestion": false,
+            "front": "Define osmosis. (25)",
+            "imageCount": 0,
+            "itemId": 25,
+            "lastErrorAt": "2026-02-08T10:05:00.000Z",
+            "pdfSource": null,
+            "sourcePage": 1,
+            "sourceTitle": "Physics notes",
+            "topic": "Physics"
+          },
+          {
+            "failures": 2,
+            "fromQuestion": false,
+            "front": "What is the powerhouse of the cell? (28)",
+            "imageCount": 0,
+            "itemId": 28,
+            "lastErrorAt": "2026-02-08T10:00:00.000Z",
+            "pdfSource": null,
+            "sourcePage": 1,
+            "sourceTitle": "Physics notes",
+            "topic": "Physics"
+          },
+          {
+            "failures": 1,
+            "fromQuestion": false,
+            "front": "What does $\\Delta G < 0$ mean? (26)",
+            "imageCount": 0,
+            "itemId": 26,
+            "lastErrorAt": "2026-02-06T10:05:00.000Z",
+            "pdfSource": null,
+            "sourcePage": 1,
+            "sourceTitle": "Physics notes",
+            "topic": "Physics"
+          }
+        ],
+        "topics": [
+          {
+            "cards": 33,
+            "id": 1,
+            "name": "Biology",
+            "questions": 6
+          },
+          {
+            "cards": 0,
+            "id": 3,
+            "name": "Chemistry",
+            "questions": 4
+          },
+          {
+            "cards": 0,
+            "id": 4,
+            "name": "Geology",
+            "questions": 0
+          },
+          {
+            "cards": 36,
+            "id": 2,
+            "name": "Physics",
+            "questions": 6
+          }
+        ]
+      },
+      "rows": {
+        "cards": [
+          {
+            "approvedAt": "2026-03-10T15:03:00.000Z",
+            "chunkId": null,
+            "createdAt": "2026-03-10T15:03:00.000Z",
+            "id": 87,
+            "kind": "card",
+            "origin": "error_note",
+            "originItemId": 73,
+            "payloadJson": "{\"front\":\"Invented question 1?\\n\\nA) Option A of 1\\nB) Option B of 1\\nC) Option C of 1\\nD) Option D of 1\",\"back\":\"Resposta: B) Option B of 1\\n\\nBecause of reason 1.\"}",
+            "quote": "Invented.",
+            "runId": 5,
+            "sourcePage": 2,
+            "sourceTitle": "Physics notes",
+            "status": "approved",
+            "subtype": "qa",
+            "topicId": 2
+          },
+          {
+            "approvedAt": "2026-03-10T15:05:00.000Z",
+            "chunkId": null,
+            "createdAt": "2026-03-10T15:05:00.000Z",
+            "id": 88,
+            "kind": "card",
+            "origin": "error_note",
+            "originItemId": 76,
+            "payloadJson": "{\"front\":\"Invented question 4?\\n\\nA) Option A of 4\\nB) Option B of 4\\nC) Option C of 4\\nD) Option D of 4\",\"back\":\"Resposta: A) Option A of 4\\n\\nBecause of reason 4.\"}",
+            "quote": "Invented.",
+            "runId": 6,
+            "sourcePage": 5,
+            "sourceTitle": "Biology notes",
+            "status": "approved",
+            "subtype": "qa",
+            "topicId": 2
+          },
+          {
+            "approvedAt": "2026-03-10T15:06:00.000Z",
+            "chunkId": 2,
+            "createdAt": "2026-03-10T15:06:00.000Z",
+            "id": 89,
+            "kind": "card",
+            "origin": "error_note",
+            "originItemId": 38,
+            "payloadJson": "{\"front\":\"Question 2?\\n\\nA) One\\nB) Two\",\"back\":\"Resposta: B) Two\\n\\nBecause.\"}",
+            "quote": "Invented.",
+            "runId": 5,
+            "sourcePage": 1,
+            "sourceTitle": "Physics notes",
+            "status": "approved",
+            "subtype": "qa",
+            "topicId": 2
+          }
+        ],
+        "kind": "notebook",
+        "runs": [
+          {
+            "finishedAt": "2026-03-10T15:03:00.000Z",
+            "id": 5,
+            "kind": "notebook",
+            "materialId": 2,
+            "model": "-",
+            "requested": 0,
+            "status": "done",
+            "subtype": "error_note"
+          },
+          {
+            "finishedAt": "2026-03-10T15:05:00.000Z",
+            "id": 6,
+            "kind": "notebook",
+            "materialId": 1,
+            "model": "-",
+            "requested": 0,
+            "status": "done",
+            "subtype": "error_note"
+          }
+        ]
+      },
+      "tzOffset": 0
+    }
+  ]
+}

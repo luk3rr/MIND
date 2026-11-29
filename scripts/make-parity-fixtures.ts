@@ -10,8 +10,10 @@ import { pathToFileURL } from "node:url";
 import { workspaceMigrations, appMigrations } from "../src/core/db/migrations.js";
 import { catalogMarkdown, channelCatalog, eventCatalog, readCatalogMap } from "./parity/catalog.js";
 import { contractFixtures, errorFixture } from "./parity/contract.js";
+import { practiceContractFixtures } from "./parity/study-contract.js";
 import { fsrsVectors } from "./parity/fsrs.js";
 import { writeJson } from "./parity/json.js";
+import { buildPractice } from "./parity/practice.js";
 import { buildSample } from "./parity/sample.js";
 import { buildStudy } from "./parity/study.js";
 
@@ -22,7 +24,7 @@ import { buildStudy } from "./parity/study.js";
  * files are frozen references and are never edited by hand.
  */
 export async function generateParityFixtures(outDir: string, root: string): Promise<void> {
-  for (const folder of ["fsrs", "contract", "migrations", "db", "catalog", "study"]) {
+  for (const folder of ["fsrs", "contract", "migrations", "db", "catalog", "study", "practice"]) {
     rmSync(join(outDir, folder), { recursive: true, force: true });
   }
   mkdirSync(outDir, { recursive: true });
@@ -45,7 +47,24 @@ export async function generateParityFixtures(outDir: string, root: string): Prom
     writeJson(join(outDir, "study", file), study.scenarios[key]);
   }
 
-  for (const fixture of contractFixtures(sample, study.scenarios)) {
+  const practice = await buildPractice(outDir, join(outDir, "db", "study"));
+  writeJson(join(outDir, "db", "practice", "manifest.json"), practice.manifest);
+  const practiceFiles: Record<string, string> = {
+    practice: "practice.json",
+    pretest: "pretest.json",
+    notebook: "notebook.json",
+    topics: "topics.json",
+    workspaces: "workspaces.json",
+  };
+  for (const [key, file] of Object.entries(practiceFiles)) {
+    writeJson(join(outDir, "practice", file), practice.scenarios[key]);
+  }
+
+  const practiceScenarios = practice.scenarios;
+  for (const fixture of [
+    ...contractFixtures(sample, study.scenarios),
+    ...practiceContractFixtures(practiceScenarios),
+  ]) {
     writeJson(join(outDir, "contract", `${fixture.channel.replace(":", "-")}.json`), fixture);
   }
   writeJson(join(outDir, "contract", "errors.json"), errorFixture());

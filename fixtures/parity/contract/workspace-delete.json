@@ -1,0 +1,48 @@
+{
+  "channel": "workspace:delete",
+  "contractVersion": 2,
+  "input": {
+    "invalid": [
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "extra-field",
+        "note": "unknown fields are rejected",
+        "payload": {
+          "extra": 1,
+          "id": 3
+        }
+      },
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "id-zero",
+        "note": "ids start at 1",
+        "payload": {
+          "id": 0
+        }
+      },
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "missing-id",
+        "note": "the id is needed",
+        "payload": {}
+      }
+    ],
+    "valid": [
+      {
+        "id": "scenario-1",
+        "payload": {
+          "id": 3
+        }
+      }
+    ]
+  },
+  "output": {
+    "invalid": [],
+    "valid": [
+      {
+        "id": "scenario-1",
+        "payload": {}
+      }
+    ]
+  }
+}

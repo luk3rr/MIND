@@ -202,10 +202,26 @@ interface Side {
 describe("contract fixtures", () => {
   const files = readdirSync(join(COMMITTED, "contract")).filter((name) => name !== "errors.json");
 
-  it("covers the channels of the skeleton and of the study loop", () => {
+  it("covers the channels of the skeleton, the study loop and the practice areas", () => {
     expect(files.sort()).toEqual(
       [
+        "errors-list",
+        "errors-makeCard",
         "items-list",
+        "practice-answer",
+        "practice-counts",
+        "practice-facets",
+        "practice-next",
+        "practice-openFeedback",
+        "practice-pendingCount",
+        "practice-releaseAbandoned",
+        "practice-releaseBlock",
+        "practice-saveSettings",
+        "practice-settings",
+        "pretest-answer",
+        "pretest-history",
+        "pretest-start",
+        "pretest-summary",
         "stats-calibration",
         "stats-materials",
         "stats-overview",
@@ -227,7 +243,14 @@ describe("contract fixtures", () => {
         "time-stats",
         "time-stop",
         "today-summary",
+        "topics-delete",
+        "topics-list",
+        "topics-merge",
+        "topics-rename",
+        "workspace-create",
+        "workspace-delete",
         "workspace-list",
+        "workspace-rename",
       ].map((name) => `${name}.json`),
     );
   });
@@ -392,6 +415,100 @@ describe("study scenarios", () => {
         id: string;
       }[];
       expect(applied.map((row) => row.id)).toEqual(studyManifest.migrations.workspace);
+    } finally {
+      db.close();
+    }
+  });
+});
+
+describe("practice, pre-test, notebook, topic and workspace scenarios", () => {
+  const names = ["practice", "pretest", "notebook", "topics", "workspaces"];
+  const manifest = read<{
+    workspace: { folder: string };
+    counts: Record<string, number>;
+    files: Record<string, string>;
+  }>("db", "practice", "manifest.json");
+
+  it("answers with what the output schema of the channel accepts, and with known error codes", () => {
+    for (const name of names) {
+      for (const call of calls(read<unknown>("practice", `${name}.json`))) {
+        if (call.ok) {
+          expect(
+            channels[call.channel].output.safeParse(call.output).success,
+            `${name} ${call.channel}`,
+          ).toBe(true);
+        } else {
+          expect(ERROR_CODES as readonly string[]).toContain(call.error?.code);
+        }
+      }
+    }
+  });
+
+  it("exercises every channel of these areas", () => {
+    const used = new Set(
+      names.flatMap((name) =>
+        calls(read<unknown>("practice", `${name}.json`)).map((call) => call.channel),
+      ),
+    );
+    for (const channel of [
+      "practice:next",
+      "practice:answer",
+      "practice:counts",
+      "practice:facets",
+      "practice:settings",
+      "practice:saveSettings",
+      "practice:pendingCount",
+      "practice:openFeedback",
+      "practice:releaseBlock",
+      "practice:releaseAbandoned",
+      "pretest:start",
+      "pretest:answer",
+      "pretest:summary",
+      "pretest:history",
+      "errors:list",
+      "errors:makeCard",
+      "topics:list",
+      "topics:rename",
+      "topics:merge",
+      "topics:delete",
+      "workspace:list",
+      "workspace:create",
+      "workspace:rename",
+      "workspace:delete",
+    ] as ChannelName[]) {
+      expect(used.has(channel), channel).toBe(true);
+    }
+  });
+
+  it("never leaves a random identifier in the files", () => {
+    for (const name of names) {
+      const text = readFileSync(join(COMMITTED, "practice", `${name}.json`), "utf8");
+      const found = text.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g);
+      for (const id of found ?? []) {
+        expect(id.startsWith("00000000-0000-4000-8000-") || id.startsWith("11111111-")).toBe(true);
+      }
+    }
+  });
+
+  it("keeps the hashes and the counts of the practice database", () => {
+    for (const [file, hash] of Object.entries(manifest.files)) {
+      const bytes = readFileSync(join(COMMITTED, "db", "practice", file));
+      expect(createHash("sha256").update(bytes).digest("hex")).toBe(hash);
+    }
+    const dir = temp();
+    const copy = join(dir, "workspace.db");
+    copyFileSync(
+      join(COMMITTED, "db", "practice", "workspaces", manifest.workspace.folder, "workspace.db"),
+      copy,
+    );
+    const db = new Database(copy, { readonly: true });
+    try {
+      const count = (sql: string): number => (db.prepare(sql).get() as { n: number }).n;
+      expect(count("SELECT COUNT(*) AS n FROM attempt")).toBe(manifest.counts["attempts"]);
+      expect(count("SELECT COUNT(*) AS n FROM pretest_attempt")).toBe(
+        manifest.counts["pretestAttempts"],
+      );
+      expect(count("SELECT COUNT(*) AS n FROM topic")).toBe(manifest.counts["topics"]);
     } finally {
       db.close();
     }

@@ -1,0 +1,1174 @@
+{
+  "rounds": [
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "pretest:start",
+      "error": {
+        "code": "VALIDATION_ERROR",
+        "message": "Use de 1 a 20 questões."
+      },
+      "input": {
+        "count": 0,
+        "materialId": 1,
+        "workspaceId": 1
+      },
+      "note": "no question",
+      "ok": false,
+      "rows": {
+        "attemptCount": 87,
+        "kind": "pretest",
+        "pretest": [
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-06T15:00:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-06",
+            "id": 1,
+            "itemId": 81,
+            "roundId": "00000000-0000-4000-8000-000000000001",
+            "seconds": 6
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-06T15:01:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-06",
+            "id": 2,
+            "itemId": 83,
+            "roundId": "00000000-0000-4000-8000-000000000001",
+            "seconds": 6
+          }
+        ]
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:01:00.000Z",
+      "channel": "pretest:start",
+      "error": {
+        "code": "VALIDATION_ERROR",
+        "message": "Use de 1 a 20 questões."
+      },
+      "input": {
+        "count": 21,
+        "materialId": 1,
+        "workspaceId": 1
+      },
+      "note": "too many questions",
+      "ok": false,
+      "rows": {
+        "attemptCount": 87,
+        "kind": "pretest",
+        "pretest": [
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-06T15:00:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-06",
+            "id": 1,
+            "itemId": 81,
+            "roundId": "00000000-0000-4000-8000-000000000001",
+            "seconds": 6
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-06T15:01:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-06",
+            "id": 2,
+            "itemId": 83,
+            "roundId": "00000000-0000-4000-8000-000000000001",
+            "seconds": 6
+          }
+        ]
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:02:00.000Z",
+      "channel": "pretest:start",
+      "error": {
+        "code": "MATERIAL_NOT_FOUND",
+        "message": "Não existe material com id 999."
+      },
+      "input": {
+        "count": 3,
+        "materialId": 999,
+        "workspaceId": 1
+      },
+      "note": "a material that does not exist",
+      "ok": false,
+      "rows": {
+        "attemptCount": 87,
+        "kind": "pretest",
+        "pretest": [
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-06T15:00:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-06",
+            "id": 1,
+            "itemId": 81,
+            "roundId": "00000000-0000-4000-8000-000000000001",
+            "seconds": 6
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-06T15:01:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-06",
+            "id": 2,
+            "itemId": 83,
+            "roundId": "00000000-0000-4000-8000-000000000001",
+            "seconds": 6
+          }
+        ]
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:03:00.000Z",
+      "channel": "pretest:start",
+      "error": {
+        "code": "VALIDATION_ERROR",
+        "message": "Este material não tem questões para um pré-teste."
+      },
+      "input": {
+        "count": 3,
+        "materialId": 3,
+        "workspaceId": 1
+      },
+      "note": "a material without questions",
+      "ok": false,
+      "rows": {
+        "attemptCount": 87,
+        "kind": "pretest",
+        "pretest": [
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-06T15:00:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-06",
+            "id": 1,
+            "itemId": 81,
+            "roundId": "00000000-0000-4000-8000-000000000001",
+            "seconds": 6
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-06T15:01:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-06",
+            "id": 2,
+            "itemId": 83,
+            "roundId": "00000000-0000-4000-8000-000000000001",
+            "seconds": 6
+          }
+        ]
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:04:00.000Z",
+      "channel": "pretest:start",
+      "input": {
+        "count": 4,
+        "materialId": 1,
+        "workspaceId": 1
+      },
+      "note": "a round of four",
+      "ok": true,
+      "output": {
+        "available": 3,
+        "questions": [
+          {
+            "id": 80,
+            "options": [
+              {
+                "key": "A",
+                "text": "Option A of 8"
+              },
+              {
+                "key": "B",
+                "text": "Option B of 8"
+              },
+              {
+                "key": "C",
+                "text": "Option C of 8"
+              },
+              {
+                "key": "D",
+                "text": "Option D of 8"
+              }
+            ],
+            "statement": "Invented question 8?",
+            "subtype": "multiple_choice",
+            "topic": "Chemistry"
+          },
+          {
+            "id": 82,
+            "options": [
+              {
+                "key": "A",
+                "text": "True"
+              },
+              {
+                "key": "B",
+                "text": "False"
+              }
+            ],
+            "statement": "Invented question 10?",
+            "subtype": "true_false",
+            "topic": "Physics"
+          },
+          {
+            "id": 84,
+            "options": [
+              {
+                "key": "A",
+                "text": "Option A of 12"
+              },
+              {
+                "key": "B",
+                "text": "Option B of 12"
+              },
+              {
+                "key": "C",
+                "text": "Option C of 12"
+              },
+              {
+                "key": "D",
+                "text": "Option D of 12"
+              }
+            ],
+            "statement": "Invented question 12?",
+            "subtype": "multiple_choice",
+            "topic": "Biology"
+          }
+        ],
+        "roundId": "00000000-0000-4000-8000-000000000002"
+      },
+      "rows": {
+        "attemptCount": 87,
+        "kind": "pretest",
+        "pretest": [
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-06T15:00:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-06",
+            "id": 1,
+            "itemId": 81,
+            "roundId": "00000000-0000-4000-8000-000000000001",
+            "seconds": 6
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-06T15:01:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-06",
+            "id": 2,
+            "itemId": 83,
+            "roundId": "00000000-0000-4000-8000-000000000001",
+            "seconds": 6
+          }
+        ]
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:05:00.000Z",
+      "channel": "pretest:answer",
+      "error": {
+        "code": "VALIDATION_ERROR",
+        "message": "Escolha uma das alternativas."
+      },
+      "input": {
+        "answer": "Z",
+        "itemId": 80,
+        "roundId": "00000000-0000-4000-8000-000000000002",
+        "workspaceId": 1
+      },
+      "note": "an option that does not exist",
+      "ok": false,
+      "rows": {
+        "attemptCount": 87,
+        "kind": "pretest",
+        "pretest": [
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-06T15:00:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-06",
+            "id": 1,
+            "itemId": 81,
+            "roundId": "00000000-0000-4000-8000-000000000001",
+            "seconds": 6
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-06T15:01:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-06",
+            "id": 2,
+            "itemId": 83,
+            "roundId": "00000000-0000-4000-8000-000000000001",
+            "seconds": 6
+          }
+        ]
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:05:00.000Z",
+      "channel": "pretest:answer",
+      "error": {
+        "code": "ITEM_NOT_FOUND",
+        "message": "Não existe questão com id 85."
+      },
+      "input": {
+        "answer": "A",
+        "itemId": 85,
+        "roundId": "00000000-0000-4000-8000-000000000002",
+        "workspaceId": 1
+      },
+      "note": "a question that is not approved",
+      "ok": false,
+      "rows": {
+        "attemptCount": 87,
+        "kind": "pretest",
+        "pretest": [
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-06T15:00:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-06",
+            "id": 1,
+            "itemId": 81,
+            "roundId": "00000000-0000-4000-8000-000000000001",
+            "seconds": 6
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-06T15:01:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-06",
+            "id": 2,
+            "itemId": 83,
+            "roundId": "00000000-0000-4000-8000-000000000001",
+            "seconds": 6
+          }
+        ]
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:05:00.000Z",
+      "channel": "pretest:answer",
+      "error": {
+        "code": "VALIDATION_ERROR",
+        "message": "Dados inválidos."
+      },
+      "input": {
+        "answer": "A",
+        "confidence": 4,
+        "itemId": 80,
+        "roundId": "00000000-0000-4000-8000-000000000002",
+        "workspaceId": 1
+      },
+      "note": "a confidence out of range",
+      "ok": false,
+      "rows": {
+        "attemptCount": 87,
+        "kind": "pretest",
+        "pretest": [
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-06T15:00:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-06",
+            "id": 1,
+            "itemId": 81,
+            "roundId": "00000000-0000-4000-8000-000000000001",
+            "seconds": 6
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-06T15:01:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-06",
+            "id": 2,
+            "itemId": 83,
+            "roundId": "00000000-0000-4000-8000-000000000001",
+            "seconds": 6
+          }
+        ]
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:06:00.000Z",
+      "channel": "pretest:answer",
+      "input": {
+        "answer": "A",
+        "itemId": 80,
+        "roundId": "00000000-0000-4000-8000-000000000002",
+        "seconds": 8,
+        "workspaceId": 1
+      },
+      "note": "the first answer",
+      "ok": true,
+      "output": {},
+      "rows": {
+        "attemptCount": 87,
+        "kind": "pretest",
+        "pretest": [
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-06T15:00:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-06",
+            "id": 1,
+            "itemId": 81,
+            "roundId": "00000000-0000-4000-8000-000000000001",
+            "seconds": 6
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-06T15:01:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-06",
+            "id": 2,
+            "itemId": 83,
+            "roundId": "00000000-0000-4000-8000-000000000001",
+            "seconds": 6
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:06:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 3,
+            "itemId": 80,
+            "roundId": "00000000-0000-4000-8000-000000000002",
+            "seconds": 8
+          }
+        ]
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:07:00.000Z",
+      "channel": "pretest:answer",
+      "input": {
+        "answer": "B",
+        "itemId": 82,
+        "roundId": "00000000-0000-4000-8000-000000000002",
+        "workspaceId": 1
+      },
+      "note": "the second answer",
+      "ok": true,
+      "output": {},
+      "rows": {
+        "attemptCount": 87,
+        "kind": "pretest",
+        "pretest": [
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-06T15:00:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-06",
+            "id": 1,
+            "itemId": 81,
+            "roundId": "00000000-0000-4000-8000-000000000001",
+            "seconds": 6
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-06T15:01:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-06",
+            "id": 2,
+            "itemId": 83,
+            "roundId": "00000000-0000-4000-8000-000000000001",
+            "seconds": 6
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:06:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 3,
+            "itemId": 80,
+            "roundId": "00000000-0000-4000-8000-000000000002",
+            "seconds": 8
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T15:07:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 4,
+            "itemId": 82,
+            "roundId": "00000000-0000-4000-8000-000000000002",
+            "seconds": null
+          }
+        ]
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:08:00.000Z",
+      "channel": "pretest:answer",
+      "input": {
+        "answer": "C",
+        "itemId": 84,
+        "roundId": "00000000-0000-4000-8000-000000000002",
+        "workspaceId": 1
+      },
+      "note": "the third answer",
+      "ok": true,
+      "output": {},
+      "rows": {
+        "attemptCount": 87,
+        "kind": "pretest",
+        "pretest": [
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-06T15:00:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-06",
+            "id": 1,
+            "itemId": 81,
+            "roundId": "00000000-0000-4000-8000-000000000001",
+            "seconds": 6
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-06T15:01:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-06",
+            "id": 2,
+            "itemId": 83,
+            "roundId": "00000000-0000-4000-8000-000000000001",
+            "seconds": 6
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:06:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 3,
+            "itemId": 80,
+            "roundId": "00000000-0000-4000-8000-000000000002",
+            "seconds": 8
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T15:07:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 4,
+            "itemId": 82,
+            "roundId": "00000000-0000-4000-8000-000000000002",
+            "seconds": null
+          },
+          {
+            "answer": "C",
+            "answeredAt": "2026-03-10T15:08:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 5,
+            "itemId": 84,
+            "roundId": "00000000-0000-4000-8000-000000000002",
+            "seconds": null
+          }
+        ]
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:09:00.000Z",
+      "channel": "pretest:summary",
+      "input": {
+        "roundId": "00000000-0000-4000-8000-000000000002",
+        "workspaceId": 1
+      },
+      "note": "the summary of the round",
+      "ok": true,
+      "output": {
+        "correct": 1,
+        "entries": [
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:06:00.000Z",
+            "attemptId": 3,
+            "confidence": null,
+            "correct": true,
+            "correctKey": "A",
+            "explanation": "Because of reason 8.",
+            "itemId": 80,
+            "options": [
+              {
+                "key": "A",
+                "text": "Option A of 8",
+                "why": "This one is right."
+              },
+              {
+                "key": "B",
+                "text": "Option B of 8",
+                "why": "Not B."
+              },
+              {
+                "key": "C",
+                "text": "Option C of 8",
+                "why": "Not C."
+              },
+              {
+                "key": "D",
+                "text": "Option D of 8",
+                "why": "Not D."
+              }
+            ],
+            "pdfSource": null,
+            "quote": "Invented.",
+            "sourcePage": 4,
+            "sourceTitle": "Biology notes",
+            "statement": "Invented question 8?"
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T15:07:00.000Z",
+            "attemptId": 4,
+            "confidence": null,
+            "correct": false,
+            "correctKey": "A",
+            "explanation": "Because of reason 10.",
+            "itemId": 82,
+            "options": [
+              {
+                "key": "A",
+                "text": "True",
+                "why": "It holds."
+              },
+              {
+                "key": "B",
+                "text": "False",
+                "why": "It does not."
+              }
+            ],
+            "pdfSource": null,
+            "quote": "Invented.",
+            "sourcePage": 1,
+            "sourceTitle": "Biology notes",
+            "statement": "Invented question 10?"
+          },
+          {
+            "answer": "C",
+            "answeredAt": "2026-03-10T15:08:00.000Z",
+            "attemptId": 5,
+            "confidence": null,
+            "correct": false,
+            "correctKey": "A",
+            "explanation": "Because of reason 12.",
+            "itemId": 84,
+            "options": [
+              {
+                "key": "A",
+                "text": "Option A of 12",
+                "why": "This one is right."
+              },
+              {
+                "key": "B",
+                "text": "Option B of 12",
+                "why": "Not B."
+              },
+              {
+                "key": "C",
+                "text": "Option C of 12",
+                "why": "Not C."
+              },
+              {
+                "key": "D",
+                "text": "Option D of 12",
+                "why": "Not D."
+              }
+            ],
+            "pdfSource": null,
+            "quote": "Invented.",
+            "sourcePage": 3,
+            "sourceTitle": "Biology notes",
+            "statement": "Invented question 12?"
+          }
+        ],
+        "total": 3
+      },
+      "rows": {
+        "attemptCount": 87,
+        "kind": "pretest",
+        "pretest": [
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-06T15:00:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-06",
+            "id": 1,
+            "itemId": 81,
+            "roundId": "00000000-0000-4000-8000-000000000001",
+            "seconds": 6
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-06T15:01:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-06",
+            "id": 2,
+            "itemId": 83,
+            "roundId": "00000000-0000-4000-8000-000000000001",
+            "seconds": 6
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:06:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 3,
+            "itemId": 80,
+            "roundId": "00000000-0000-4000-8000-000000000002",
+            "seconds": 8
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T15:07:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 4,
+            "itemId": 82,
+            "roundId": "00000000-0000-4000-8000-000000000002",
+            "seconds": null
+          },
+          {
+            "answer": "C",
+            "answeredAt": "2026-03-10T15:08:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 5,
+            "itemId": 84,
+            "roundId": "00000000-0000-4000-8000-000000000002",
+            "seconds": null
+          }
+        ]
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:09:00.000Z",
+      "channel": "pretest:summary",
+      "error": {
+        "code": "VALIDATION_ERROR",
+        "message": "Rodada não encontrada."
+      },
+      "input": {
+        "roundId": "not-a-round",
+        "workspaceId": 1
+      },
+      "note": "a round that has no answers",
+      "ok": false,
+      "rows": {
+        "attemptCount": 87,
+        "kind": "pretest",
+        "pretest": [
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-06T15:00:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-06",
+            "id": 1,
+            "itemId": 81,
+            "roundId": "00000000-0000-4000-8000-000000000001",
+            "seconds": 6
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-06T15:01:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-06",
+            "id": 2,
+            "itemId": 83,
+            "roundId": "00000000-0000-4000-8000-000000000001",
+            "seconds": 6
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:06:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 3,
+            "itemId": 80,
+            "roundId": "00000000-0000-4000-8000-000000000002",
+            "seconds": 8
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T15:07:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 4,
+            "itemId": 82,
+            "roundId": "00000000-0000-4000-8000-000000000002",
+            "seconds": null
+          },
+          {
+            "answer": "C",
+            "answeredAt": "2026-03-10T15:08:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 5,
+            "itemId": 84,
+            "roundId": "00000000-0000-4000-8000-000000000002",
+            "seconds": null
+          }
+        ]
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:10:00.000Z",
+      "channel": "pretest:history",
+      "input": {
+        "materialId": 1,
+        "workspaceId": 1
+      },
+      "note": "the rounds of the first material",
+      "ok": true,
+      "output": {
+        "rounds": [
+          {
+            "answeredAt": "2026-03-10T15:08:00.000Z",
+            "correct": 1,
+            "roundId": "00000000-0000-4000-8000-000000000002",
+            "total": 3
+          }
+        ]
+      },
+      "rows": {
+        "attemptCount": 87,
+        "kind": "pretest",
+        "pretest": [
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-06T15:00:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-06",
+            "id": 1,
+            "itemId": 81,
+            "roundId": "00000000-0000-4000-8000-000000000001",
+            "seconds": 6
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-06T15:01:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-06",
+            "id": 2,
+            "itemId": 83,
+            "roundId": "00000000-0000-4000-8000-000000000001",
+            "seconds": 6
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:06:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 3,
+            "itemId": 80,
+            "roundId": "00000000-0000-4000-8000-000000000002",
+            "seconds": 8
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T15:07:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 4,
+            "itemId": 82,
+            "roundId": "00000000-0000-4000-8000-000000000002",
+            "seconds": null
+          },
+          {
+            "answer": "C",
+            "answeredAt": "2026-03-10T15:08:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 5,
+            "itemId": 84,
+            "roundId": "00000000-0000-4000-8000-000000000002",
+            "seconds": null
+          }
+        ]
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:10:00.000Z",
+      "channel": "pretest:history",
+      "input": {
+        "materialId": 3,
+        "workspaceId": 1
+      },
+      "note": "a material with no rounds",
+      "ok": true,
+      "output": {
+        "rounds": []
+      },
+      "rows": {
+        "attemptCount": 87,
+        "kind": "pretest",
+        "pretest": [
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-06T15:00:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-06",
+            "id": 1,
+            "itemId": 81,
+            "roundId": "00000000-0000-4000-8000-000000000001",
+            "seconds": 6
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-06T15:01:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-06",
+            "id": 2,
+            "itemId": 83,
+            "roundId": "00000000-0000-4000-8000-000000000001",
+            "seconds": 6
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:06:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 3,
+            "itemId": 80,
+            "roundId": "00000000-0000-4000-8000-000000000002",
+            "seconds": 8
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T15:07:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 4,
+            "itemId": 82,
+            "roundId": "00000000-0000-4000-8000-000000000002",
+            "seconds": null
+          },
+          {
+            "answer": "C",
+            "answeredAt": "2026-03-10T15:08:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 5,
+            "itemId": 84,
+            "roundId": "00000000-0000-4000-8000-000000000002",
+            "seconds": null
+          }
+        ]
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:11:00.000Z",
+      "channel": "pretest:start",
+      "input": {
+        "count": 20,
+        "materialId": 1,
+        "workspaceId": 1
+      },
+      "note": "the questions already asked come last",
+      "ok": true,
+      "output": {
+        "available": 3,
+        "questions": [
+          {
+            "id": 80,
+            "options": [
+              {
+                "key": "A",
+                "text": "Option A of 8"
+              },
+              {
+                "key": "B",
+                "text": "Option B of 8"
+              },
+              {
+                "key": "C",
+                "text": "Option C of 8"
+              },
+              {
+                "key": "D",
+                "text": "Option D of 8"
+              }
+            ],
+            "statement": "Invented question 8?",
+            "subtype": "multiple_choice",
+            "topic": "Chemistry"
+          },
+          {
+            "id": 82,
+            "options": [
+              {
+                "key": "A",
+                "text": "True"
+              },
+              {
+                "key": "B",
+                "text": "False"
+              }
+            ],
+            "statement": "Invented question 10?",
+            "subtype": "true_false",
+            "topic": "Physics"
+          },
+          {
+            "id": 84,
+            "options": [
+              {
+                "key": "A",
+                "text": "Option A of 12"
+              },
+              {
+                "key": "B",
+                "text": "Option B of 12"
+              },
+              {
+                "key": "C",
+                "text": "Option C of 12"
+              },
+              {
+                "key": "D",
+                "text": "Option D of 12"
+              }
+            ],
+            "statement": "Invented question 12?",
+            "subtype": "multiple_choice",
+            "topic": "Biology"
+          }
+        ],
+        "roundId": "00000000-0000-4000-8000-000000000003"
+      },
+      "rows": {
+        "attemptCount": 87,
+        "kind": "pretest",
+        "pretest": [
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-06T15:00:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-06",
+            "id": 1,
+            "itemId": 81,
+            "roundId": "00000000-0000-4000-8000-000000000001",
+            "seconds": 6
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-06T15:01:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-06",
+            "id": 2,
+            "itemId": 83,
+            "roundId": "00000000-0000-4000-8000-000000000001",
+            "seconds": 6
+          },
+          {
+            "answer": "A",
+            "answeredAt": "2026-03-10T15:06:00.000Z",
+            "confidence": null,
+            "correct": 1,
+            "day": "2026-03-10",
+            "id": 3,
+            "itemId": 80,
+            "roundId": "00000000-0000-4000-8000-000000000002",
+            "seconds": 8
+          },
+          {
+            "answer": "B",
+            "answeredAt": "2026-03-10T15:07:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 4,
+            "itemId": 82,
+            "roundId": "00000000-0000-4000-8000-000000000002",
+            "seconds": null
+          },
+          {
+            "answer": "C",
+            "answeredAt": "2026-03-10T15:08:00.000Z",
+            "confidence": null,
+            "correct": 0,
+            "day": "2026-03-10",
+            "id": 5,
+            "itemId": 84,
+            "roundId": "00000000-0000-4000-8000-000000000002",
+            "seconds": null
+          }
+        ]
+      },
+      "tzOffset": 0
+    }
+  ]
+}

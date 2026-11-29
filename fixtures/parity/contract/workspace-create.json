@@ -1,0 +1,112 @@
+{
+  "channel": "workspace:create",
+  "contractVersion": 2,
+  "input": {
+    "invalid": [
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "extra-field",
+        "note": "unknown fields are rejected",
+        "payload": {
+          "extra": 1,
+          "name": "  Estatística  "
+        }
+      },
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "name-too-long",
+        "note": "at most 500 characters",
+        "payload": {
+          "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "missing-name",
+        "note": "the name is needed",
+        "payload": {}
+      },
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "name-as-number",
+        "note": "the name is text",
+        "payload": {
+          "name": 1
+        }
+      }
+    ],
+    "valid": [
+      {
+        "id": "scenario-1",
+        "payload": {
+          "name": "  Estatística  "
+        }
+      },
+      {
+        "id": "scenario-2",
+        "payload": {
+          "name": "Estatistica"
+        }
+      },
+      {
+        "id": "scenario-3",
+        "payload": {
+          "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      {
+        "id": "scenario-4",
+        "payload": {
+          "name": "Ｆｕｌｌ　Ｗｉｄｔｈ"
+        }
+      }
+    ]
+  },
+  "output": {
+    "invalid": [
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "missing-id",
+        "note": "id is needed",
+        "payload": {
+          "createdAt": "2026-03-10T15:01:00.000Z",
+          "name": "Estatística"
+        }
+      }
+    ],
+    "valid": [
+      {
+        "id": "scenario-1",
+        "payload": {
+          "createdAt": "2026-03-10T15:01:00.000Z",
+          "id": 2,
+          "name": "Estatística"
+        }
+      },
+      {
+        "id": "scenario-2",
+        "payload": {
+          "createdAt": "2026-03-10T15:03:00.000Z",
+          "id": 3,
+          "name": "Estatistica"
+        }
+      },
+      {
+        "id": "scenario-3",
+        "payload": {
+          "createdAt": "2026-03-10T15:05:00.000Z",
+          "id": 4,
+          "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      {
+        "id": "scenario-4",
+        "payload": {
+          "createdAt": "2026-03-10T15:06:00.000Z",
+          "id": 5,
+          "name": "Ｆｕｌｌ Ｗｉｄｔｈ"
+        }
+      }
+    ]
+  }
+}
