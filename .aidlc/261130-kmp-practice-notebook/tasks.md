@@ -136,14 +136,24 @@ Testes do Unit verdes; Spotless e detekt sem violações e cabeçalho em todo ar
 - **Testes novos:** 7 em `WorkspacesApiTest`, 5 em `WorkspaceFilesTest` (arquivos reais: pasta, banco, órfã, falha de pasta, transação do registro) e 1 de replay.
 - **Desvios:** (1) as operações ficaram em `CoreApi.workspaces` (interface `WorkspacesApi`) e não como três métodos soltos de `CoreApi`, por causa do limite de funções do detekt; (2) o `reopen.ts` confere que cada workspace do registro abre e está íntegro, sem exigir a pasta `files` (a cópia do banco de exemplo não a tem); (3) `ScenarioReplay` ganhou um terceiro bloco de canais (`manageChannel`).
 
-### UNIT-6 Telas de prática   Status: not started
+### UNIT-6 Telas de prática   Status: verified, aprovação visual do autor (2026-12-02)
 
-- [ ] T-6.1 `PraticarModel` e tela Praticar (questão, alternativas, confiança, anterior, pular, responder, respondida, registrada, fim do bloco) — FR-11, US-1 — teste: `compose.ui.test` por passo
-- [ ] T-6.2 Ajustes das práticas e tela Feedback pendente — FR-11, US-1 — teste: salvar válido e inválido; liberar o pendente
-- [ ] T-6.3 Pré-teste: diálogo de começo, rodada, resumo e histórico, a partir do material em Estatísticas — FR-11, US-2 — teste: fluxo completo com núcleo falso
-- [ ] T-6.4 Atividade de prática no cronômetro ao responder e navegar — FR-11 — teste: o núcleo falso recebe a atividade da fonte `practice`
-- [ ] T-6.5 Estados vazio, carregando, erro e somente leitura; dica de teclado só no desktop; atalhos A a D, Enter e 1 a 3 no desktop — FR-11, NFR-8 — teste: cada estado e a ausência da dica no tablet
-- [ ] T-6.6 Evidência visual: desktop e emulador, tema escuro e claro; aprovação do autor — NFR-8 — teste: capturas e aprovação registrada
+- [x] T-6.1 `PraticarModel` e tela Praticar (questão, alternativas, confiança, anterior, pular, responder, respondida, registrada, fim do bloco) — FR-11, US-1 — teste: `compose.ui.test` por passo
+- [x] T-6.2 Ajustes das práticas e tela Feedback pendente — FR-11, US-1 — teste: salvar válido e inválido; liberar o pendente
+- [x] T-6.3 Pré-teste: diálogo de começo, rodada, resumo e histórico, a partir do material em Estatísticas — FR-11, US-2 — teste: fluxo completo com núcleo falso
+- [x] T-6.4 Atividade de prática no cronômetro ao responder e navegar — FR-11 — teste: o núcleo falso recebe a atividade da fonte `practice`
+- [x] T-6.5 Estados vazio, carregando, erro e somente leitura; dica de teclado só no desktop; atalhos A a D, Enter e 1 a 3 no desktop — FR-11, NFR-8 — teste: cada estado e a ausência da dica no tablet
+- [x] T-6.6 Evidência visual: desktop e emulador, tema escuro e claro; aprovação do autor — NFR-8 — teste: capturas e aprovação registrada
+
+**Resumo do UNIT-6 (2026-12-02), aguardando a aprovação visual (T-6.6).** Comando aprovado completo, saída 0 (Electron: lint com cabeçalhos em 594 arquivos, formato, tipos, 1743 testes; `kmp/`: Spotless, detekt, `allTests` com 57 testes de interface, Kover, APK, testes instrumentados compilados; `reopen.ts` com seis cópias).
+
+- **Telas novas:** Praticar (questão, alternativas, confiança, anterior, pular, responder, correção, aviso de feedback registrado, fim do bloco, "Voltar às puladas", "Refazer certas", ajustes das práticas), Feedback pendente, Pré-teste (escolher quantas, rodada, resumo, histórico) a partir do progresso de cada material em Estatísticas, e o aviso de feedback pendente em Hoje; o menu tem a seção Praticar.
+- **Atividade:** cada questão mostrada e cada resposta registram atividade de prática no cronômetro.
+- **Teclado só no desktop (M-22):** A a D escolhem, Enter responde, 1 a 3 marcam a confiança, setas passam; a dica só aparece no desktop e no tablet todo botão existe.
+- **Código novo (`ui`):** `PraticarModel`, `PendenteModel`, `PretestModel`, `ShellModels` (modelos e sub-telas fora do layout), `PraticarScreen`, `PendenteScreen`, `PretestScreen`, `PracticeSettingsDialog`, `QuestionCard` (corpo da questão, confiança e correção).
+- **Testes:** 17 de interface novos (praticar nos três modos, confiança, ajustes, pular e voltar, falha ao gravar, teclado, tablet sem dica, somente leitura, atividade, pendente, pré-teste completo).
+- **Capturas:** `screenshots/unit6-*.png` (desktop escuro: pergunta, respondida, ajustes, registrada, fim do bloco, pendente, pré-teste em três passos) e `unit6-android-*.png` (tablet claro).
+- **Desvios:** (1) sem seleção de filtro de tópico ou material na tela (o núcleo aceita); entra como BL-25; (2) imagens da questão aparecem só como aviso, como no resto do app novo; (3) o botão de imagem da questão e o histórico do pré-teste a partir de Hoje não existem; (4) `PraticarModel` tem `@Suppress("TooManyFunctions")` por ser um estado com uma função por ação.
 
 ### UNIT-7 Telas de caderno, tópicos e workspaces   Status: not started
 
