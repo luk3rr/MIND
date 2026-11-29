@@ -1,7 +1,7 @@
 # AI-DLC State — kmp-practice-notebook
 
 - Intent: 261130-kmp-practice-notebook
-- Status: IN_PROGRESS
+- Status: COMPLETE (2026-12-02; pendências humanas: `git push` para a CI e medições no tablet real)
 - Profile: mvp   Depth: Standard   Tests: Standard
 - Project type: brownfield   Repos: ~/Projects/MIND
 - Switches: collaborators=off reviewers=off plan_approval=off walking_skeleton=off (a base da R2 e da R4 já existe) autonomy=autonomous (Units comuns sem checkpoint; falhas, mudanças de design e aprovações visuais seguem pedindo o autor; escolhido em 2026-11-30) iteration=unit-major
