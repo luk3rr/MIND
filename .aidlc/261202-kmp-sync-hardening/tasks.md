@@ -1,0 +1,32 @@
+# Tarefas — kmp-sync-hardening
+
+## 2.9 Plano de entrega
+
+Comando de verificação (o mesmo da R3; Windows pela CI; `pnpm` em `~/.local/share/pnpm/bin`; `nice -n 19`, `org.gradle.workers.max=4`):
+
+```bash
+pnpm lint && pnpm format:check && pnpm typecheck && pnpm test --coverage \
+  && (cd kmp && ./gradlew spotlessCheck detekt allTests koverVerify :androidApp:assembleDebug) \
+  && pnpm exec tsx scripts/parity/reopen.ts kmp/build/reopen
+```
+
+Condições: walking skeleton desligado; autonomia (falhas, mudanças de design e a aprovação visual do UNIT-2 pedem o autor); commits e pushes autorizados para a intent; nada de TypeScript novo; nunca incluir `.aidlc/261120-import-exam-questions/`.
+
+## UNIT-1 — Núcleo e dados (FR-1, FR-3, FR-4, FR-6)
+
+- [ ] T-1.1 `PairedDevice.problem` (mensagem e hora) em `SyncState`/`FileSyncState`; o motor grava em toda falha (manual, automática, por workspace) e apaga em sucesso. Teste: `SyncEngineTest`, `FileSyncState`. [FR-1]
+- [ ] T-1.2 `DeviceView.problem` no status. Teste: `SyncEngineTest`. [FR-1]
+- [ ] T-1.3 Limpeza de `sync-backups/` (as 5 mais novas) depois de aplicar e de `keepLocal`. Teste: `SnapshotStoreTest`. [FR-3]
+- [ ] T-1.4 `SyncSummary {cards, questions, attempts}` calculado do banco, em `LocalSyncState`, em `WorkspaceEntry` (opcional) e em `PendingConflict` (dois lados). Teste: `SnapshotStoreTest`, `SyncEngineTest`, medida de NFR-1. [FR-4, FR-5]
+- [ ] T-1.5 Espera pela troca: `Mutex` por workspace em `OpenWorkspaces`, preso por `CoreWorkspaceCatalog.closed`; abrir espera. Teste: abrir durante a troca. [FR-6]
+
+## UNIT-2 — Telas (FR-2, FR-5, NFR-3)
+
+- [ ] T-2.1 Faixa de problema no cartão do aparelho e aviso na Hoje. Teste: `SyncScreensTest`. [FR-2]
+- [ ] T-2.2 Contagens dos dois lados na tela de conflito. Teste: `SyncScreensTest`. [FR-5]
+- [ ] T-2.3 Capturas (desktop escuro, tablet claro) e aprovação visual do autor. [NFR-3]
+
+## UNIT-3 — Documentos, verificação e CI (NFR-2)
+
+- [ ] T-3.1 `docs/sync-protocol.md` (campo `summary`), README, matriz e retrospectiva; vetores existentes seguem passando. [NFR-2]
+- [ ] T-3.2 Verificação completa, `build-and-test.md`, CI verde, fechamento.
