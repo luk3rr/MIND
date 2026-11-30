@@ -1,7 +1,7 @@
 # AI-DLC State — kmp-lan-sync
 
 - Intent: 261201-kmp-lan-sync
-- Status: COMPLETE (2026-11-29; pendência humana: T-8.4, sincronizar com o tablet real; CI verde depois do push)
+- Status: COMPLETE (2026-11-29; pendência humana: T-8.4, sincronizar com o tablet real; CI verde em 2026-11-29 no commit 57650d9, depois de três falhas no Windows que eram do teste, não do app)
 - Profile: mvp   Depth: Standard   Tests: Standard
 - Project type: brownfield   Repos: ~/Projects/MIND
 - Switches: collaborators=off reviewers=off plan_approval=off walking_skeleton=off (a base da R2, R4 e R4b já existe) autonomy=autonomous (Units comuns sem checkpoint; falhas, mudanças de design e aprovações visuais seguem pedindo o autor) iteration=unit-major
