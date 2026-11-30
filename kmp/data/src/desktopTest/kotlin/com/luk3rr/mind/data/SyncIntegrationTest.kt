@@ -44,9 +44,10 @@ private const val QUICK_LIMIT_MS = 1_000L
 
 private fun test(block: suspend () -> Unit) = runBlocking { block() }
 
+/** Waits for [check] to hold; while the other device swaps the database a read may fail for a moment (Windows). */
 private suspend fun eventually(what: String, check: suspend () -> Boolean) {
     val until = System.currentTimeMillis() + WAIT_MS
-    while (!check()) {
+    while (!runCatching { check() }.getOrDefault(false)) {
         check(System.currentTimeMillis() < until) { "gave up waiting for: $what" }
         delay(50)
     }
