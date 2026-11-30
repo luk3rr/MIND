@@ -131,3 +131,10 @@ Do lado do autor, antes da R4: `git push` para a primeira execução da CI (`.gi
 - **Pendente do autor:** sincronizar de verdade com o tablet real pela rede local (T-8.4) e medir; `git push` para a CI (o Windows roda os testes de rede e de processos pela primeira vez).
 - **Próximo:** M1 já tem R3 e R4; falta o tablet real. R5 (leitor com caneta) depois do tablet; BL-25 (filtros na tela Praticar); R6 traz a ingestão e a geração.
 
+## Retrospectiva da intent kmp-sync-hardening (2026-11-30)
+
+- **Entregue:** as pontas da R3: o motivo de uma troca que falhou (manual ou automática) fica no aparelho e aparece na tela Dispositivos e na Hoje; as cópias de segurança ficam em no máximo 5 por workspace; a tela de conflito mostra cards, questões e tentativas dos dois lados (campo opcional no protocolo, versão 1 compatível); abrir um workspace durante a troca espera a troca terminar, o que fecha a corrida que quebrava a busca automática no Windows.
+- **Aprendido:** uma troca disparada pelo outro aparelho precisa deixar rastro: sem ele a falha de uma busca automática era invisível. Os testes que reabrem o banco em laço são tão perigosos para a troca quanto uma tela que o reabre.
+- **Pendente do autor:** o teste com o tablet real (T-8.4 da R3).
+- **Próximo:** R5 (leitor com caneta) depois do tablet; BL-25 (filtros na tela Praticar); R6 (ingestão e geração).
+

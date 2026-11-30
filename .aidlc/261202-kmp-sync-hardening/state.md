@@ -1,13 +1,13 @@
 # AI-DLC State — kmp-sync-hardening
 
 - Intent: 261202-kmp-sync-hardening
-- Status: IN_PROGRESS
+- Status: COMPLETE (2026-11-30)
 - Profile: mvp   Depth: Standard   Tests: Standard
 - Project type: brownfield   Repos: ~/Projects/MIND
 - Switches: collaborators=off reviewers=off plan_approval=off walking_skeleton=off autonomy=autonomous (Units comuns sem checkpoint; falhas, mudanças de design e aprovação visual seguem pedindo o autor) iteration=unit-major
 - Verification command: `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test --coverage && (cd kmp && ./gradlew spotlessCheck detekt allTests koverVerify :androidApp:assembleDebug) && pnpm exec tsx scripts/parity/reopen.ts kmp/build/reopen` (o mesmo da R3; a aprovar no gate do plano)
 - Language: chat=pt-BR files=pt-BR
-- Current: phase=construction; UNIT-3 (documentos, verificação final, CI)   Updated: 2026-11-30
+- Current: Construction fechada; sem pendência humana   Updated: 2026-11-30
 
 ## Route
 - [x] 0.1–0.3 Initialization
@@ -24,7 +24,7 @@
 |---|---|---|
 | UNIT-1 | R3 | verified (2026-11-29) |
 | UNIT-2 | UNIT-1 | verified, aprovação visual do autor (2026-11-30) |
-| UNIT-3 | UNIT-2 | pending |
+| UNIT-3 | UNIT-2 | verified (2026-11-30) |
 
 ## Assumptions
 - A1: guardar as 5 cópias de segurança mais novas por workspace (ajustável por constante).

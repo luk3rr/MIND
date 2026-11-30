@@ -60,7 +60,7 @@ All bodies are JSON (UTF-8) unless stated. Errors are `{ "code": "...", "message
 
 Error codes: `PROTOCOL_VERSION`, `NOT_PAIRED`, `SYNC_OFF`, `PAIR_REFUSED`, `SCHEMA_NEWER`, `WRITER_ACTIVE`, `SNAPSHOT_GONE`, `HASH_MISMATCH`, `FOLDER_NOT_CLAIMED`, `OFFER_INVALID`, `OFFER_EXPIRED`.
 
-`port` is where the caller's own server listens; the receiver combines it with the address the request came from to connect back. In `pair` it is optional (absent when the caller's server is not running); in `pull-request` it is required and `0` means "unknown", in which case the receiver does nothing.
+`summary` is optional, `{ cards, questions, attempts }` counted from the workspace, so the person can compare two versions in a conflict; a device that does not send it stays compatible and the screen falls back to the number of changes registered. `port` is where the caller's own server listens; the receiver combines it with the address the request came from to connect back. In `pair` it is optional (absent when the caller's server is not running); in `pull-request` it is required and `0` means "unknown", in which case the receiver does nothing.
 
 ## 7. Snapshot and manifest
 
@@ -85,7 +85,7 @@ The receiver must, in order, and leave the workspace unchanged if any step fails
 1. Check that the data folder is claimed by the app and that no other writer holds the workspace lock (`FOLDER_NOT_CLAIMED`, `WRITER_ACTIVE`).
 2. Write the bytes to a temporary file in the workspace folder and verify `dbSha256` (`HASH_MISMATCH`).
 3. Run `PRAGMA integrity_check` on it and read its schema revision. Newer than the app knows: refuse (`SCHEMA_NEWER`). Older: migrate it with the app migrations first.
-4. Copy the current `workspace.db` to `sync-backups/` inside the workspace.
+4. Copy the current `workspace.db` to `sync-backups/` inside the workspace and delete the oldest copies beyond the 5 newest.
 5. Replace `workspace.db` with the temporary file by an atomic rename.
 
 ## 10. Versioning

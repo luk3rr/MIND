@@ -32,5 +32,7 @@ Condições: walking skeleton desligado; autonomia (falhas, mudanças de design 
 
 ## UNIT-3 — Documentos, verificação e CI (NFR-2)
 
-- [ ] T-3.1 `docs/sync-protocol.md` (campo `summary`), README, matriz e retrospectiva; vetores existentes seguem passando. [NFR-2]
-- [ ] T-3.2 Verificação completa, `build-and-test.md`, CI verde, fechamento.
+- [x] T-3.1 `docs/sync-protocol.md` (campo `summary`), README, matriz e retrospectiva; vetores existentes seguem passando. [NFR-2]
+- [x] T-3.2 Verificação completa, `build-and-test.md`, CI verde, fechamento.
+
+**Resumo do UNIT-3 (2026-11-30).** `docs/sync-protocol.md` (campo `summary` opcional e a limpeza das cópias), `kmp/README.md`, backlog (BL-26, BL-27 e BL-30 feitas), retrospectiva no roadmap, `construction/build-and-test.md` e `verification/phase-check-construction.md`. Verificação verde.
