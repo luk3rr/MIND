@@ -71,6 +71,9 @@ interface CoreApi {
     /** Creating, renaming and removing workspaces. */
     val workspaces: WorkspacesApi
 
+    /** The library: materials, their chunks and the search. */
+    val library: LibraryApi
+
     /** Mirrors `workspace:list`. */
     suspend fun listWorkspaces(): Result<WorkspaceList>
 
@@ -128,6 +131,10 @@ class DefaultCoreApi(
         }
 
     override val workspaces: WorkspacesApi = registry
+
+    override val library: LibraryApi = LibraryApiImpl(stores) { workspaceId, storedPath ->
+        stores.folderOf(workspaceId)?.let { factory.deleteMaterialFolder(dataDir, it, storedPath) }
+    }
 
     /** The workspaces as synchronization sees them; closing one here also closes the store the core keeps open. */
     val syncCatalog: WorkspaceCatalog = CoreWorkspaceCatalog(factory, dataDir, stores, registry)

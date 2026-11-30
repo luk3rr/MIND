@@ -11,12 +11,14 @@ import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.fsrs.FsrsParameters
 import com.luk3rr.mind.core.fsrs.FsrsScheduler
 import com.luk3rr.mind.core.store.CardScheduleRow
+import com.luk3rr.mind.core.store.EmptyLibraryReads
 import com.luk3rr.mind.core.store.EmptyNotebookReads
 import com.luk3rr.mind.core.store.EmptyPracticeReads
 import com.luk3rr.mind.core.store.EmptyStatsReads
 import com.luk3rr.mind.core.store.EmptyStudyReads
 import com.luk3rr.mind.core.store.EmptyTimeReads
 import com.luk3rr.mind.core.store.ItemRow
+import com.luk3rr.mind.core.store.LibraryReads
 import com.luk3rr.mind.core.store.NotebookReads
 import com.luk3rr.mind.core.store.PracticeReads
 import com.luk3rr.mind.core.store.PretestReads
@@ -66,6 +68,7 @@ private class FakeStore(
     PretestReads by EmptyNotebookReads,
     NotebookReads by EmptyNotebookReads,
     TopicReads by EmptyNotebookReads,
+    LibraryReads by EmptyLibraryReads,
     TimeReads by EmptyTimeReads,
     StatsReads by EmptyStatsReads {
     override suspend fun appliedMigrations() = emptyList<String>()

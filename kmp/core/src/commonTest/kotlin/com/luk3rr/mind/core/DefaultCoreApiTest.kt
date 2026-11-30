@@ -13,6 +13,7 @@ import com.luk3rr.mind.core.contract.WorkspaceList
 import com.luk3rr.mind.core.store.AppStore
 import com.luk3rr.mind.core.store.AppWritableStore
 import com.luk3rr.mind.core.store.CardScheduleRow
+import com.luk3rr.mind.core.store.EmptyLibraryReads
 import com.luk3rr.mind.core.store.EmptyNotebookReads
 import com.luk3rr.mind.core.store.EmptyPracticeReads
 import com.luk3rr.mind.core.store.EmptyStatsReads
@@ -21,6 +22,7 @@ import com.luk3rr.mind.core.store.EmptyTimeReads
 import com.luk3rr.mind.core.store.FOLDER_NOT_CLAIMED
 import com.luk3rr.mind.core.store.ItemRow
 import com.luk3rr.mind.core.store.KnownMigrations
+import com.luk3rr.mind.core.store.LibraryReads
 import com.luk3rr.mind.core.store.NotebookReads
 import com.luk3rr.mind.core.store.PracticeReads
 import com.luk3rr.mind.core.store.PretestReads
@@ -91,6 +93,7 @@ private class FakeWorkspace(
     PretestReads by EmptyNotebookReads,
     NotebookReads by EmptyNotebookReads,
     TopicReads by EmptyNotebookReads,
+    LibraryReads by EmptyLibraryReads,
     TimeReads by EmptyTimeReads,
     StatsReads by EmptyStatsReads {
     var closed = false
@@ -121,7 +124,9 @@ private class FakeWritable(private val base: FakeWorkspace = FakeWorkspace()) :
     override fun close() = base.close()
 }
 
-private class RecordingWriter : WorkspaceWriter {
+private class RecordingWriter :
+    WorkspaceWriter,
+    com.luk3rr.mind.core.store.LibraryWriter by NoLibraryWriter {
     val states = mutableListOf<CardScheduleRow>()
 
     override fun insertAttempt(row: com.luk3rr.mind.core.store.NewAttempt): Long = 0L
@@ -413,4 +418,17 @@ class DefaultCoreApiTest {
         assertTrue(result.data.readOnly)
         assertEquals(listOf(WRITER_ACTIVE), result.warnings)
     }
+}
+
+/** A library writer for fakes that never touch materials. */
+private object NoLibraryWriter : com.luk3rr.mind.core.store.LibraryWriter {
+    override fun renameMaterial(id: Int, title: String) = Unit
+
+    override fun setSubject(id: Int, subject: String?) = Unit
+
+    override fun updateChunk(id: Int, role: String?, startsUnit: Int?) = Unit
+
+    override fun renumberUnits(materialId: Int) = Unit
+
+    override fun deleteMaterial(id: Int) = Unit
 }

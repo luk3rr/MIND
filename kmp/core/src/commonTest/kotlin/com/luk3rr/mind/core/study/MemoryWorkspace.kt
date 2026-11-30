@@ -12,6 +12,7 @@ import com.luk3rr.mind.core.store.CardFilter
 import com.luk3rr.mind.core.store.CardScheduleRow
 import com.luk3rr.mind.core.store.DayAttempts
 import com.luk3rr.mind.core.store.DayTotal
+import com.luk3rr.mind.core.store.EmptyLibraryReads
 import com.luk3rr.mind.core.store.EmptyStatsReads
 import com.luk3rr.mind.core.store.EmptyStudyReads
 import com.luk3rr.mind.core.store.ErrorCardRow
@@ -19,6 +20,8 @@ import com.luk3rr.mind.core.store.FacetCounts
 import com.luk3rr.mind.core.store.FailureTally
 import com.luk3rr.mind.core.store.ItemDetail
 import com.luk3rr.mind.core.store.ItemRow
+import com.luk3rr.mind.core.store.LibraryReads
+import com.luk3rr.mind.core.store.LibraryWriter
 import com.luk3rr.mind.core.store.MaterialTotal
 import com.luk3rr.mind.core.store.NewAttempt
 import com.luk3rr.mind.core.store.NewErrorCard
@@ -51,6 +54,7 @@ internal class MemoryWorkspace(
 ) : WritableWorkspaceStore,
     StudyReads by reads,
     StatsReads by stats,
+    LibraryReads by EmptyLibraryReads,
     PracticeReads,
     PretestReads,
     NotebookReads,
@@ -191,7 +195,9 @@ internal class MemoryWorkspace(
 
     override fun close() = Unit
 
-    private inner class Writer : WorkspaceWriter {
+    private inner class Writer :
+        WorkspaceWriter,
+        LibraryWriter by NoLibraryWriter {
         override fun saveCardState(row: CardScheduleRow, updatedAt: String) {
             states = states + (row.itemId to row)
             this@MemoryWorkspace.updatedAt = this@MemoryWorkspace.updatedAt + (row.itemId to updatedAt)
@@ -408,3 +414,16 @@ internal fun cardItem(id: Int, kind: String = "card", status: String = "approved
     sourcePage = 1,
     hasPdf = false,
 )
+
+/** A library writer for the in-memory workspace, which has no materials. */
+internal object NoLibraryWriter : LibraryWriter {
+    override fun renameMaterial(id: Int, title: String) = Unit
+
+    override fun setSubject(id: Int, subject: String?) = Unit
+
+    override fun updateChunk(id: Int, role: String?, startsUnit: Int?) = Unit
+
+    override fun renumberUnits(materialId: Int) = Unit
+
+    override fun deleteMaterial(id: Int) = Unit
+}

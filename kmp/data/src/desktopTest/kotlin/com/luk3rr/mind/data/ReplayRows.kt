@@ -34,12 +34,15 @@ internal object ReplayRows {
     fun read(dataDir: File, folder: String, shape: JsonElement): JsonElement {
         val kind = (shape as? JsonObject)?.get("kind")?.jsonPrimitive?.content
         if (kind == "workspaces") return WorkspaceRows.read(dataDir, shape.jsonObject)
+        val library = kind?.startsWith("library-") == true
         val connection = BundledSQLiteDriver().open(
             File(dataDir, "workspaces/$folder/workspace.db").absolutePath,
             SQLITE_OPEN_READ,
         )
         try {
             return when {
+                library -> LibraryRows.read(connection, shape.jsonObject)
+
                 kind != null -> PracticeRows.read(connection, kind)
 
                 shape is JsonArray -> query(connection, "SELECT key, value FROM meta ORDER BY key")

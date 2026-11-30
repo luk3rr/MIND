@@ -1,0 +1,78 @@
+/*
+ * Filename: LibraryApi.kt
+ * Created on: November 30, 2026
+ * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+ */
+
+package com.luk3rr.mind.core
+
+import com.luk3rr.mind.core.contract.ChunkInfo
+import com.luk3rr.mind.core.contract.ChunkLabelInput
+import com.luk3rr.mind.core.contract.ChunkPage
+import com.luk3rr.mind.core.contract.ChunksInput
+import com.luk3rr.mind.core.contract.EmptyOutput
+import com.luk3rr.mind.core.contract.MaterialIdInput
+import com.luk3rr.mind.core.contract.MaterialList
+import com.luk3rr.mind.core.contract.MaterialRenameInput
+import com.luk3rr.mind.core.contract.MaterialSubjectInput
+import com.luk3rr.mind.core.contract.MaterialView
+import com.luk3rr.mind.core.contract.Result
+import com.luk3rr.mind.core.contract.SearchInput
+import com.luk3rr.mind.core.contract.SearchOutput
+import com.luk3rr.mind.core.contract.WorkspaceOnlyInput
+import com.luk3rr.mind.core.library.LibraryService
+
+/** The library channels: `material:list`, `rename`, `setSubject`, `setChunkLabel`, `delete`, `chunks` and `search`. */
+interface LibraryApi {
+    suspend fun list(input: WorkspaceOnlyInput): Result<MaterialList>
+
+    suspend fun rename(input: MaterialRenameInput): Result<MaterialView>
+
+    suspend fun setSubject(input: MaterialSubjectInput): Result<MaterialView>
+
+    suspend fun setChunkLabel(input: ChunkLabelInput): Result<ChunkInfo>
+
+    suspend fun delete(input: MaterialIdInput): Result<EmptyOutput>
+
+    suspend fun chunks(input: ChunksInput): Result<ChunkPage>
+
+    suspend fun search(input: SearchInput): Result<SearchOutput>
+}
+
+/** The library channels over the open workspaces. */
+internal class LibraryApiImpl(
+    private val stores: OpenWorkspaces,
+    private val onFilesDeleted: suspend (workspaceId: Int, storedPath: String) -> Unit,
+) : LibraryApi {
+    private val library = LibraryService()
+
+    override suspend fun list(input: WorkspaceOnlyInput): Result<MaterialList> =
+        stores.reading(input.workspaceId) { Result.Ok(library.list(it)) }
+
+    override suspend fun rename(input: MaterialRenameInput): Result<MaterialView> =
+        stores.writing(input.workspaceId) { library.rename(it, input.id, input.title) }
+
+    override suspend fun setSubject(input: MaterialSubjectInput): Result<MaterialView> =
+        stores.writing(input.workspaceId) { library.setSubject(it, input.id, input.subject) }
+
+    override suspend fun setChunkLabel(input: ChunkLabelInput): Result<ChunkInfo> =
+        stores.writing(input.workspaceId) { library.setChunkLabel(it, input) }
+
+    override suspend fun delete(input: MaterialIdInput): Result<EmptyOutput> =
+        stores.writing(input.workspaceId) { store ->
+            val stored = store.material(input.id)?.storedPath
+            library.delete(store, input.id).also {
+                if (it is Result.Ok &&
+                    stored != null
+                ) {
+                    onFilesDeleted(input.workspaceId, stored)
+                }
+            }
+        }
+
+    override suspend fun chunks(input: ChunksInput): Result<ChunkPage> =
+        stores.reading(input.workspaceId) { library.chunks(it, input) }
+
+    override suspend fun search(input: SearchInput): Result<SearchOutput> =
+        stores.reading(input.workspaceId) { library.search(it, input) }
+}

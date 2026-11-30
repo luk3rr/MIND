@@ -25,7 +25,7 @@ private const val OLDER_DATABASE =
     "Este banco de dados é de uma versão mais antiga do MIND; abra-o no MIND atual para atualizá-lo."
 
 /** A workspace that is open; [writable] says whether its connection may write. */
-internal class Opened(var name: String, val store: WorkspaceStore, val writable: Boolean) {
+internal class Opened(var name: String, val store: WorkspaceStore, val writable: Boolean, val folder: String = "") {
     fun session(workspaceId: Int) = WorkspaceSession(workspaceId, name, readOnly = !writable)
 }
 
@@ -33,6 +33,7 @@ internal class Opened(var name: String, val store: WorkspaceStore, val writable:
  * The databases the core keeps open: `app.db` and the workspaces, each with the migrations checked. A file with a
  * migration id the app does not know, or lacking a known one, is refused without being changed.
  */
+@Suppress("TooManyFunctions") // one small function per way a workspace is opened, used or swapped
 internal class OpenWorkspaces(
     private val factory: StoreFactory,
     private val dataDir: String,
@@ -76,7 +77,7 @@ internal class OpenWorkspaces(
             }
         val problem = migrationProblem(workspace.appliedMigrations(), known.workspace)
         if (problem == null) {
-            val opened = Opened(row.name, workspace, writable)
+            val opened = Opened(row.name, workspace, writable, row.folder)
             open[row.id] = opened
             return Result.Ok(opened.session(row.id))
         }
@@ -110,6 +111,9 @@ internal class OpenWorkspaces(
      */
     suspend fun <T> swapping(workspaceId: Int, block: suspend () -> T): T =
         swaps.getOrPut(workspaceId) { Mutex() }.withLock { block() }
+
+    /** The folder of an open workspace, or `null` when it is not open. */
+    fun folderOf(workspaceId: Int): String? = open[workspaceId]?.folder
 
     /** The workspace was renamed: the session that is open shows the new name. */
     fun rename(workspaceId: Int, name: String) {

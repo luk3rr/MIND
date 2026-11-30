@@ -1,0 +1,113 @@
+/*
+ * Filename: store/LibraryStore.kt
+ * Created on: November 30, 2026
+ * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+ */
+
+package com.luk3rr.mind.core.store
+
+/** A job of the queue, as far as a material shows it. */
+data class JobRow(val state: String, val progress: Double, val errorCode: String?, val errorDetail: String?)
+
+/** A row of `material` with the jobs it points to and how many chunks it has. */
+data class MaterialRow(
+    val id: Int,
+    val title: String,
+    val kind: String,
+    val filename: String,
+    val storedPath: String,
+    val status: String,
+    val pageCount: Int?,
+    val charCount: Int?,
+    val ocrConfidence: Double?,
+    val jobId: Int?,
+    val errorCode: String?,
+    val errorDetail: String?,
+    val sourceUrl: String?,
+    val subjectUser: String?,
+    val subjectInferred: String?,
+    val analyzedAt: String?,
+    val createdAt: String,
+    val importJob: JobRow?,
+    val analysisJob: JobRow?,
+    val chunkCount: Int,
+)
+
+/** A row of `chunk`; [startsUnit] is 1, 0 or `null` as the table has it. */
+data class ChunkRow(
+    val id: Int,
+    val materialId: Int,
+    val ordinal: Int,
+    val page: Int?,
+    val section: String?,
+    val text: String,
+    val role: String?,
+    val startsUnit: Int?,
+    val unit: Int?,
+)
+
+/** A chunk found by the search, with the BM25 rank (lower is better). */
+data class SearchRow(
+    val chunkId: Int,
+    val materialId: Int,
+    val materialTitle: String,
+    val page: Int?,
+    val section: String?,
+    val text: String,
+    val rank: Double,
+)
+
+/** The reads of the library: materials, their chunks and the search. */
+interface LibraryReads {
+    /** Every material, newest first. */
+    suspend fun materials(): List<MaterialRow>
+
+    suspend fun material(id: Int): MaterialRow?
+
+    /** The chunks of a material in order; [role] is a role name, `none` for the ones with no role, or `null`. */
+    suspend fun chunks(materialId: Int, offset: Int, limit: Int, role: String?): List<ChunkRow>
+
+    suspend fun chunkCount(materialId: Int, role: String?): Int
+
+    /** How many chunks come before [chunkId] in its material; `null` when the chunk is not in that material. */
+    suspend fun chunkOffset(materialId: Int, chunkId: Int): Int?
+
+    suspend fun chunk(id: Int): ChunkRow?
+
+    /** BM25 over the chunks for an FTS5 [match] expression. */
+    suspend fun search(match: String, limit: Int): List<SearchRow>
+}
+
+/** The writes of the library. */
+interface LibraryWriter {
+    /** Sets the title and, with it, the title copied into the items that came from the material. */
+    fun renameMaterial(id: Int, title: String)
+
+    fun setSubject(id: Int, subject: String?)
+
+    /** Changes the role and/or whether the chunk opens a unit; a `null` leaves that column as it is. */
+    fun updateChunk(id: Int, role: String?, startsUnit: Int?)
+
+    /** Numbers the units of a material again from the chunks that open one (the first always does). */
+    fun renumberUnits(materialId: Int)
+
+    /** Deletes the material and, with it, its chunks. */
+    fun deleteMaterial(id: Int)
+}
+
+/** The library of a workspace that has nothing in it, for fakes. */
+object EmptyLibraryReads : LibraryReads {
+    override suspend fun materials() = emptyList<MaterialRow>()
+
+    override suspend fun material(id: Int): MaterialRow? = null
+
+    override suspend fun chunks(materialId: Int, offset: Int, limit: Int, role: String?) = emptyList<ChunkRow>()
+
+    override suspend fun chunkCount(materialId: Int, role: String?) = 0
+
+    override suspend fun chunkOffset(materialId: Int, chunkId: Int): Int? = null
+
+    override suspend fun chunk(id: Int): ChunkRow? = null
+
+    override suspend fun search(match: String, limit: Int) = emptyList<SearchRow>()
+}

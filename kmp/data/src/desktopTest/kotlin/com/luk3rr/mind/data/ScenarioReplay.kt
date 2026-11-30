@@ -13,12 +13,21 @@ import com.luk3rr.mind.core.DefaultCoreApi
 import com.luk3rr.mind.core.IdSource
 import com.luk3rr.mind.core.contract.Calibration
 import com.luk3rr.mind.core.contract.CardCreated
+import com.luk3rr.mind.core.contract.ChunkInfo
+import com.luk3rr.mind.core.contract.ChunkLabelInput
+import com.luk3rr.mind.core.contract.ChunkPage
+import com.luk3rr.mind.core.contract.ChunksInput
 import com.luk3rr.mind.core.contract.Contract
 import com.luk3rr.mind.core.contract.EmptyOutput
 import com.luk3rr.mind.core.contract.ErrorsList
 import com.luk3rr.mind.core.contract.ErrorsListInput
 import com.luk3rr.mind.core.contract.MakeCardInput
+import com.luk3rr.mind.core.contract.MaterialIdInput
+import com.luk3rr.mind.core.contract.MaterialList
+import com.luk3rr.mind.core.contract.MaterialRenameInput
 import com.luk3rr.mind.core.contract.MaterialStats
+import com.luk3rr.mind.core.contract.MaterialSubjectInput
+import com.luk3rr.mind.core.contract.MaterialView
 import com.luk3rr.mind.core.contract.OpenFeedbackInput
 import com.luk3rr.mind.core.contract.OpenFeedbackOutput
 import com.luk3rr.mind.core.contract.PendingCount
@@ -42,6 +51,8 @@ import com.luk3rr.mind.core.contract.ReleaseBlockInput
 import com.luk3rr.mind.core.contract.ReleaseBlockOutput
 import com.luk3rr.mind.core.contract.ReleasedCount
 import com.luk3rr.mind.core.contract.Result
+import com.luk3rr.mind.core.contract.SearchInput
+import com.luk3rr.mind.core.contract.SearchOutput
 import com.luk3rr.mind.core.contract.SessionList
 import com.luk3rr.mind.core.contract.StatsCalibrationInput
 import com.luk3rr.mind.core.contract.StatsOverview
@@ -149,6 +160,7 @@ class ScenarioReplay(val dir: File, private val workspaceFolder: String) {
         val channel = step.getValue("channel").jsonPrimitive.content
         return studyChannel(channel, input) ?: timeChannel(channel, input) ?: statsChannel(channel, input)
             ?: practiceChannel(channel, input) ?: examChannel(channel, input) ?: manageChannel(channel, input)
+            ?: libraryChannel(channel, input)
             ?: error("not implemented yet: $channel")
     }
 
@@ -244,6 +256,31 @@ class ScenarioReplay(val dir: File, private val workspaceFolder: String) {
 
         "workspace:delete" ->
             call(WorkspaceDeleteInput.serializer(), EmptyOutput.serializer(), input) { core.workspaces.delete(it) }
+
+        else -> null
+    }
+
+    private suspend fun libraryChannel(channel: String, input: JsonObject): Answer? = when (channel) {
+        "material:list" ->
+            call(WorkspaceOnlyInput.serializer(), MaterialList.serializer(), input) { core.library.list(it) }
+
+        "material:rename" ->
+            call(MaterialRenameInput.serializer(), MaterialView.serializer(), input) { core.library.rename(it) }
+
+        "material:setSubject" ->
+            call(MaterialSubjectInput.serializer(), MaterialView.serializer(), input) { core.library.setSubject(it) }
+
+        "material:setChunkLabel" ->
+            call(ChunkLabelInput.serializer(), ChunkInfo.serializer(), input) { core.library.setChunkLabel(it) }
+
+        "material:delete" ->
+            call(MaterialIdInput.serializer(), EmptyOutput.serializer(), input) { core.library.delete(it) }
+
+        "material:chunks" ->
+            call(ChunksInput.serializer(), ChunkPage.serializer(), input) { core.library.chunks(it) }
+
+        "material:search" ->
+            call(SearchInput.serializer(), SearchOutput.serializer(), input) { core.library.search(it) }
 
         else -> null
     }
@@ -368,6 +405,15 @@ class ScenarioReplay(val dir: File, private val workspaceFolder: String) {
                     "workspace:create",
                     "workspace:rename",
                     "workspace:delete",
+                ) +
+                setOf(
+                    "material:list",
+                    "material:rename",
+                    "material:setSubject",
+                    "material:setChunkLabel",
+                    "material:delete",
+                    "material:chunks",
+                    "material:search",
                 )
     }
 }

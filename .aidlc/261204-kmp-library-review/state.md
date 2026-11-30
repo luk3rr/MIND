@@ -17,6 +17,6 @@
 | Unit | Depende de | Status |
 |---|---|---|
 | UNIT-1 | R4b | verified (2026-11-30) |
-| UNIT-2 | UNIT-1 | pending |
+| UNIT-2 | UNIT-1 | verified (2026-11-30) |
 | UNIT-3 | UNIT-2 | pending |
 | UNIT-4 | UNIT-3 | pending |

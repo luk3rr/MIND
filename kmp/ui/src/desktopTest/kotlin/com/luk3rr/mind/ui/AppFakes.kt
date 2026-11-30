@@ -624,6 +624,7 @@ class ScriptedCore(
     override val notebook: NotebookApi = NoNotebook,
     override val topics: TopicsApi = NoTopics,
     override val workspaces: ScriptedWorkspaces = ScriptedWorkspaces(),
+    override val library: com.luk3rr.mind.core.LibraryApi = ScriptedLibrary(),
 ) : CoreApi {
     var claimed = 0
     private val workspace get() = workspaces.rows.first()
@@ -681,4 +682,24 @@ fun ComposeUiTest.show(
     onNodeWithText("Abrir").performClick()
     onNodeWithTag("open-1").performClick()
     waitForIdle()
+}
+
+/** A library with nothing in it; the screens of the library script their own. */
+class ScriptedLibrary : com.luk3rr.mind.core.LibraryApi {
+    private val unused = fail(ErrorCode.INTERNAL_ERROR, "not used")
+
+    override suspend fun list(input: WorkspaceOnlyInput) =
+        Result.Ok(com.luk3rr.mind.core.contract.MaterialList(emptyList()))
+
+    override suspend fun rename(input: com.luk3rr.mind.core.contract.MaterialRenameInput) = unused
+
+    override suspend fun setSubject(input: com.luk3rr.mind.core.contract.MaterialSubjectInput) = unused
+
+    override suspend fun setChunkLabel(input: com.luk3rr.mind.core.contract.ChunkLabelInput) = unused
+
+    override suspend fun delete(input: com.luk3rr.mind.core.contract.MaterialIdInput) = unused
+
+    override suspend fun chunks(input: com.luk3rr.mind.core.contract.ChunksInput) = unused
+
+    override suspend fun search(input: com.luk3rr.mind.core.contract.SearchInput) = unused
 }

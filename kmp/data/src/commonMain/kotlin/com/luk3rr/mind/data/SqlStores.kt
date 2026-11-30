@@ -26,6 +26,8 @@ import com.luk3rr.mind.core.store.FailureTally
 import com.luk3rr.mind.core.store.ItemDetail
 import com.luk3rr.mind.core.store.ItemRow
 import com.luk3rr.mind.core.store.LibraryCounts
+import com.luk3rr.mind.core.store.LibraryReads
+import com.luk3rr.mind.core.store.LibraryWriter
 import com.luk3rr.mind.core.store.MaterialFigures
 import com.luk3rr.mind.core.store.MaterialItem
 import com.luk3rr.mind.core.store.MaterialTotal
@@ -579,7 +581,8 @@ class SqlWorkspaceStore(private val driver: SqlDriver, private val lock: Mutex =
     PracticeReads by SqlPracticeReads(WorkspaceDatabase(driver), lock),
     PretestReads by SqlPretestReads(WorkspaceDatabase(driver), lock),
     NotebookReads by SqlNotebookReads(WorkspaceDatabase(driver), lock),
-    TopicReads by SqlTopicReads(WorkspaceDatabase(driver), lock) {
+    TopicReads by SqlTopicReads(WorkspaceDatabase(driver), lock),
+    LibraryReads by SqlLibraryReads(driver, lock) {
     internal val database = WorkspaceDatabase(driver)
 
     override suspend fun appliedMigrations(): List<String> = lock.withLock { driver.appliedMigrationIds() }
@@ -618,7 +621,7 @@ class SqlWritableWorkspaceStore private constructor(
 
     override suspend fun <T> write(block: WorkspaceWriter.() -> T): T = lock.withLock {
         reader.database.transactionWithResult {
-            SqlWorkspaceWriter(reader.database).block().also {
+            SqlWorkspaceWriter(reader.database, driver).block().also {
                 syncDevice()?.let(reader.database::bumpSyncVector)
             }
         }
@@ -627,8 +630,9 @@ class SqlWritableWorkspaceStore private constructor(
     override fun close() = driver.close()
 }
 
-private class SqlWorkspaceWriter(private val database: WorkspaceDatabase) :
+private class SqlWorkspaceWriter(private val database: WorkspaceDatabase, driver: SqlDriver) :
     WorkspaceWriter,
+    LibraryWriter by SqlLibraryWriter(driver),
     AttemptWriter by SqlAttemptWriter(database),
     PretestWriter by SqlPretestWriter(database),
     NotebookWriter by SqlNotebookWriter(database),

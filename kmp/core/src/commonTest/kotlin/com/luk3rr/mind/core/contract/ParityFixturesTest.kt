@@ -76,6 +76,13 @@ class ParityFixturesTest {
             Channel("workspace-create", WorkspaceCreateInput.serializer(), WorkspaceInfo.serializer()),
             Channel("workspace-rename", WorkspaceRenameInput.serializer(), WorkspaceInfo.serializer()),
             Channel("workspace-delete", WorkspaceDeleteInput.serializer(), EmptyOutput.serializer()),
+            Channel("material-list", WorkspaceOnlyInput.serializer(), MaterialList.serializer()),
+            Channel("material-rename", MaterialRenameInput.serializer(), MaterialView.serializer()),
+            Channel("material-setSubject", MaterialSubjectInput.serializer(), MaterialView.serializer()),
+            Channel("material-setChunkLabel", ChunkLabelInput.serializer(), ChunkInfo.serializer()),
+            Channel("material-delete", MaterialIdInput.serializer(), EmptyOutput.serializer()),
+            Channel("material-chunks", ChunksInput.serializer(), ChunkPage.serializer()),
+            Channel("material-search", SearchInput.serializer(), SearchOutput.serializer()),
         )
 
     private fun resource(path: String): String = readFixture(path)
@@ -161,6 +168,22 @@ class ParityFixturesTest {
                 "practice-releaseAbandoned", "pretest-start", "pretest-answer", "pretest-summary", "pretest-history",
                 "errors-list", "errors-makeCard", "topics-list", "topics-rename", "topics-merge", "topics-delete",
                 "workspace-create", "workspace-rename", "workspace-delete",
+            )
+        assertEquals(expected.toSet(), files.intersect(expected.toSet()))
+    }
+
+    @Test
+    fun everyChannelOfTheLibraryIsChecked() {
+        val files = channels.map { it.file }.toSet()
+        val expected =
+            listOf(
+                "material-list",
+                "material-rename",
+                "material-setSubject",
+                "material-setChunkLabel",
+                "material-delete",
+                "material-chunks",
+                "material-search",
             )
         assertEquals(expected.toSet(), files.intersect(expected.toSet()))
     }

@@ -88,6 +88,7 @@ private fun createWorkspaceDatabase(path: String, appliedAt: String) {
 }
 
 /** Opens the databases of a data folder with the bundled SQLite; they are read-only unless asked otherwise. */
+@Suppress("TooManyFunctions") // the port has one function per file operation of a data folder
 class BundledStoreFactory(private val syncDevice: () -> String? = { null }) : StoreFactory {
     override suspend fun openApp(dataDir: String): AppStore = SqlAppStore(readOnlyDriver("$dataDir/app.db"))
 
@@ -106,6 +107,12 @@ class BundledStoreFactory(private val syncDevice: () -> String? = { null }) : St
 
     override suspend fun deleteWorkspaceFolder(dataDir: String, folder: String): Boolean =
         deleteRecursively("$dataDir/workspaces/$folder")
+
+    override suspend fun deleteMaterialFolder(dataDir: String, folder: String, storedPath: String) {
+        val inside = storedPath.substringBeforeLast('/', "")
+        // Only a folder of its own inside the workspace folder; never the workspace folder itself or anything above it.
+        if (inside.isNotEmpty() && ".." !in inside.split('/')) deleteRecursively("$dataDir/workspaces/$folder/$inside")
+    }
 
     override suspend fun openWorkspace(dataDir: String, folder: String): WorkspaceStore =
         SqlWorkspaceStore(readOnlyDriver("$dataDir/workspaces/$folder/workspace.db"))

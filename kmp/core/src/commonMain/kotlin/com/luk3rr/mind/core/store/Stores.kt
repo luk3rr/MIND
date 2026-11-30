@@ -70,6 +70,7 @@ interface WorkspaceStore :
     PretestReads,
     NotebookReads,
     TopicReads,
+    LibraryReads,
     AutoCloseable {
     suspend fun appliedMigrations(): List<String>
 
@@ -90,7 +91,8 @@ interface WorkspaceWriter :
     AttemptWriter,
     PretestWriter,
     NotebookWriter,
-    TopicWriter {
+    TopicWriter,
+    LibraryWriter {
     /** Inserts the stored scheduling state of a card, or replaces the one it already has. */
     fun saveCardState(row: CardScheduleRow, updatedAt: String)
 
@@ -151,6 +153,12 @@ interface RegistryFiles {
 
     /** Removes `<dataDir>/workspaces/<folder>` with everything in it; `false` when it could not be removed. */
     suspend fun deleteWorkspaceFolder(dataDir: String, folder: String): Boolean
+
+    /**
+     * Removes the folder of a material's original file (the folder that holds [storedPath], a path inside the workspace
+     * folder) after the material was deleted. A path that is not inside a folder of its own is left alone.
+     */
+    suspend fun deleteMaterialFolder(dataDir: String, folder: String, storedPath: String) = Unit
 }
 
 /** A workspace database that may be written; reading goes through the same locked connection. */

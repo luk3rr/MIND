@@ -132,6 +132,8 @@ private class FakeCore(private val warnings: List<String> = emptyList()) : CoreA
 
     override val workspaces: com.luk3rr.mind.core.WorkspacesApi = ScriptedWorkspaces()
 
+    override val library: com.luk3rr.mind.core.LibraryApi get() = error("not used")
+
     private val workspace = WorkspaceInfo(1, "Sample workspace", "2026-03-10T15:00:00.000Z")
     private val item =
         ItemInfo(
