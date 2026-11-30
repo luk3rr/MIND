@@ -264,6 +264,8 @@ class TlsSyncTest {
         val pair = Pair().start()
         Socket("127.0.0.1", pair.port).close()
         pair.server.stop()
+        // the kernel may take a moment to drop the listener that was closed while a thread waited in accept
+        repeat(20) { if (runCatching { Socket("127.0.0.1", pair.port).close() }.isSuccess) Thread.sleep(50) }
         assertFailsWith<ConnectException> { Socket("127.0.0.1", pair.port) }
     }
 

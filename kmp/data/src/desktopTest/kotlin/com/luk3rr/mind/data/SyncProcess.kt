@@ -79,7 +79,9 @@ private class SyncCommands(private val device: Device) {
     }
 
     private suspend fun sync(): String {
-        val outcome = device.engine.syncNow().flatMap { it.workspaces.map { w -> w.action.name } }
+        val outcome = device.engine.syncNow().flatMap {
+            listOfNotNull(it.problem) + it.workspaces.map { w -> w.action.name + (w.message?.let { m -> ":$m" } ?: "") }
+        }
         return "OK ${outcome.joinToString(",")}"
     }
 

@@ -64,12 +64,12 @@ private class DeviceProcess(val dir: File, name: String) {
 
 private fun names(topics: String) = topics.split("|").map { it.substringAfter('=') }
 
-private fun waitFor(what: String, check: () -> Boolean) {
+private fun waitFor(what: String, why: () -> String = { "" }, check: () -> Boolean) {
     repeat(POLLS) {
         if (check()) return
         Thread.sleep(POLL_MS)
     }
-    error("gave up waiting for: $what")
+    error("gave up waiting for: $what. ${why()}")
 }
 
 /** Two devices as two processes with their own data folders, over real TLS on this machine. */
@@ -109,7 +109,9 @@ class TwoProcessSyncTest {
 
             b.ask("RENAME Geology Geology_from_b")
             assertEquals("ASKED_PEER", b.ask("SYNC"))
-            waitFor("a receives the change of b") { "Geology_from_b" in names(a.ask("TOPICS")) }
+            waitFor("a receives the change of b", { "a syncing by hand says: ${a.ask("SYNC")}" }) {
+                "Geology_from_b" in names(a.ask("TOPICS"))
+            }
             assertEquals(a.ask("TOPICS"), b.ask("TOPICS"))
 
             a.ask("RENAME Chemistry_from_a Chemistry_again_a")
