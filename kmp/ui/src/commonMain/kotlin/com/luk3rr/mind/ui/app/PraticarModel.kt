@@ -26,6 +26,7 @@ import com.luk3rr.mind.core.contract.PracticeSaveSettingsInput
 import com.luk3rr.mind.core.contract.PracticeSettingsInfo
 import com.luk3rr.mind.core.contract.ReleaseBlockInput
 import com.luk3rr.mind.core.contract.Result
+import com.luk3rr.mind.core.contract.StudyFacets
 import com.luk3rr.mind.core.contract.StudyFilter
 import com.luk3rr.mind.core.contract.TimeActivityInput
 import com.luk3rr.mind.core.contract.WorkspaceOnlyInput
@@ -46,6 +47,9 @@ data class DeckEntry(
     /** What happened when the person asked for the card of a mistake; shown under the correction. */
     val cardMessage: String? = null,
 )
+
+/** How the questions of the queue are mixed; [SETTING] follows the "alternate topics" practice of the workspace. */
+enum class MixChoice { SETTING, NONE, TOPIC, MATERIAL }
 
 private const val CARD_MADE = "Card criado. Ele já está na fila de estudo."
 private const val CARD_EXISTS = "Este erro já virou um card."
@@ -78,6 +82,16 @@ class PraticarModel(private val core: CoreApi, private val workspaceId: Int, pri
     var error: String? by mutableStateOf(null)
         private set
 
+    /** What the questions are restricted to; empty means every question. */
+    var filter: StudyFilter by mutableStateOf(StudyFilter())
+        private set
+
+    /** The topics, materials and types of the workspace with how many questions each holds. */
+    var facets: StudyFacets? by mutableStateOf(null)
+        private set
+    var mixChoice: MixChoice by mutableStateOf(MixChoice.SETTING)
+        private set
+
     /** The feedback of the block, once released: it replaces the questions on the screen. */
     var block: List<Feedback>? by mutableStateOf(null)
         private set
@@ -102,7 +116,27 @@ class PraticarModel(private val core: CoreApi, private val workspaceId: Int, pri
     suspend fun start() {
         core.practice.releaseAbandoned(WorkspaceOnlyInput(workspaceId))
         reloadSettings()
+        facets = (core.practice.facets(WorkspaceOnlyInput(workspaceId)) as? Result.Ok)?.data
         restart()
+    }
+
+    suspend fun setFilter(next: StudyFilter) {
+        if (next == filter) return
+        filter = next
+        restart()
+    }
+
+    suspend fun setMix(choice: MixChoice) {
+        if (choice == mixChoice) return
+        mixChoice = choice
+        restart()
+    }
+
+    private fun mixBy(): MixBy? = when (mixChoice) {
+        MixChoice.NONE -> null
+        MixChoice.TOPIC -> MixBy.TOPIC
+        MixChoice.MATERIAL -> MixBy.MATERIAL
+        MixChoice.SETTING -> MixBy.TOPIC.takeIf { settings?.interleave == true }
     }
 
     /** Saves the three practices; the message names what is wrong, `null` when all was saved. */
@@ -134,10 +168,11 @@ class PraticarModel(private val core: CoreApi, private val workspaceId: Int, pri
     }
 
     private suspend fun fetch(shown: List<DeckEntry>, from: Int) {
-        val mix = if (settings?.interleave == true) MixRequest(MixBy.TOPIC, shown.lastOrNull()?.mixKey) else null
+        val mix = mixBy()?.let { MixRequest(it, shown.lastOrNull()?.mixKey) }
         val input =
             PracticeNextInput(
                 workspaceId,
+                filter = filter.takeIf { it != StudyFilter() },
                 redo = redo.takeIf { it },
                 exclude = shown.map { it.question.item.id }.takeIf { it.isNotEmpty() },
                 mix = mix,
@@ -214,7 +249,6 @@ class PraticarModel(private val core: CoreApi, private val workspaceId: Int, pri
 
     /** The counts of the screen after an answer, so "hoje" and "para refazer" follow what was done. */
     private suspend fun refreshCounts() {
-        val filter = StudyFilter()
         counts = (core.practice.counts(PracticeCountsInput(workspaceId, filter)) as? Result.Ok)?.data ?: counts
     }
 

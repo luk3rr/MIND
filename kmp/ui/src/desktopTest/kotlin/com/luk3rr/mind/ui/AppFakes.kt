@@ -393,7 +393,12 @@ class ScriptedPractice(
         queue.size,
     )
 
+    /** Every request of a question, to see which filter and which mix the screen asked for. */
+    val requests = mutableListOf<PracticeNextInput>()
+    var facetsOf = StudyFacets(emptyList(), emptyList(), emptyList(), 0, 0)
+
     override suspend fun next(input: PracticeNextInput): Result<PracticeNextOutput> {
+        requests += input
         val id = queue.firstOrNull { it !in input.exclude.orEmpty() }
         val question = id?.let { PracticeQuestionInfo(questionOf(it), 0, null) }
         return Result.Ok(PracticeNextOutput(question, counts(), null))
@@ -412,8 +417,7 @@ class ScriptedPractice(
 
     override suspend fun counts(input: PracticeCountsInput) = Result.Ok(counts())
 
-    override suspend fun facets(input: WorkspaceOnlyInput) =
-        Result.Ok(StudyFacets(emptyList(), emptyList(), emptyList(), 0, 0))
+    override suspend fun facets(input: WorkspaceOnlyInput) = Result.Ok(facetsOf)
 
     override suspend fun settings(input: WorkspaceOnlyInput) =
         Result.Ok(PracticeSettingsPair(settings, PracticeSettingsInfo(FeedbackMode.IMMEDIATE, false, false)))

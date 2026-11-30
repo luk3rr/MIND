@@ -138,3 +138,8 @@ Do lado do autor, antes da R4: `git push` para a primeira execução da CI (`.gi
 - **Pendente do autor:** o teste com o tablet real (T-8.4 da R3).
 - **Próximo:** R5 (leitor com caneta) depois do tablet; BL-25 (filtros na tela Praticar); R6 (ingestão e geração).
 
+## Retrospectiva da intent kmp-practice-filters (2026-11-30)
+
+- **Entregue:** a tela Praticar escolhe tópico, material e tipo (com a quantidade de questões de cada) e a mistura (como nos ajustes, nenhuma, por tópico, por material); o filtro vale para as questões e para as contagens. Só modelo e interface, sem mudar o núcleo.
+- **Próximo:** sem o tablet, R6 (ingestão e geração) ou R5 sem a caneta.
+

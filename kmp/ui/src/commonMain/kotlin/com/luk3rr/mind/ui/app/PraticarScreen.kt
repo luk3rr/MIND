@@ -104,6 +104,7 @@ private fun Header(model: PraticarModel, onSettings: () -> Unit, onPending: () -
             modifier = Modifier.testTag("practice-counts"),
         )
     }
+    FilterRow(model, scope)
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Checkbox(model.redo, { scope.launch { model.toggleRedo() } }, Modifier.testTag("redo"))
         Text("Refazer certas")
