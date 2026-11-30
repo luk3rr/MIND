@@ -124,6 +124,8 @@ kotlin {
 // The copies the tests write are kept here, for the TypeScript core to open them (scripts/parity/reopen.ts).
 tasks.withType<Test>().configureEach {
     systemProperty("mind.reopenDir", rootProject.layout.buildDirectory.dir("reopen").get().asFile.absolutePath)
+    // The copies are written by the tests, so a result restored from the build cache would leave them missing.
+    outputs.cacheIf { false }
 }
 
 sqldelight {
