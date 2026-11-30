@@ -10,19 +10,23 @@ import com.luk3rr.mind.core.sync.PairedDevice
 import com.luk3rr.mind.core.sync.PeerAddress
 import com.luk3rr.mind.core.sync.PendingConflict
 import com.luk3rr.mind.core.sync.SyncJson
+import com.luk3rr.mind.core.sync.SyncProblem
 import com.luk3rr.mind.core.sync.SyncState
+import com.luk3rr.mind.core.sync.SyncSummary
 import com.luk3rr.mind.core.sync.VersionVector
 import com.luk3rr.mind.core.sync.toJson
 import com.luk3rr.mind.core.sync.versionVectorOf
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.int
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -52,6 +56,7 @@ private fun readDevice(json: JsonObject): PairedDevice {
         fingerprint = json.getValue("fingerprint").jsonPrimitive.content,
         address = if (host != null && port != null) PeerAddress(host, port) else null,
         lastSyncAtMs = json["lastSyncAtMs"]?.jsonPrimitive?.longOrNull,
+        problem = json.text("problem")?.let { SyncProblem(it, json["problemAtMs"]?.jsonPrimitive?.longOrNull ?: 0L) },
     )
 }
 
@@ -64,6 +69,10 @@ private fun writeDevice(device: PairedDevice) = buildJsonObject {
         put("port", it.port)
     }
     device.lastSyncAtMs?.let { put("lastSyncAtMs", it) }
+    device.problem?.let {
+        put("problem", it.message)
+        put("problemAtMs", it.atMs)
+    }
 }
 
 private fun readConflict(json: JsonObject) = PendingConflict(
@@ -73,7 +82,23 @@ private fun readConflict(json: JsonObject) = PendingConflict(
     localVector = json.text("localVector").vector(),
     remoteVector = json.text("remoteVector").vector(),
     detectedAtMs = json.getValue("detectedAtMs").jsonPrimitive.longOrNull ?: 0L,
+    localSummary = readSummary(json["localSummary"]),
+    remoteSummary = readSummary(json["remoteSummary"]),
 )
+
+private fun readSummary(element: JsonElement?): SyncSummary? = (element as? JsonObject)?.let {
+    SyncSummary(
+        it.getValue("cards").jsonPrimitive.int,
+        it.getValue("questions").jsonPrimitive.int,
+        it.getValue("attempts").jsonPrimitive.int,
+    )
+}
+
+private fun writeSummary(summary: SyncSummary) = buildJsonObject {
+    put("cards", summary.cards)
+    put("questions", summary.questions)
+    put("attempts", summary.attempts)
+}
 
 private fun writeConflict(conflict: PendingConflict) = buildJsonObject {
     put("deviceId", conflict.deviceId)
@@ -82,6 +107,8 @@ private fun writeConflict(conflict: PendingConflict) = buildJsonObject {
     put("localVector", conflict.localVector.toJson())
     put("remoteVector", conflict.remoteVector.toJson())
     put("detectedAtMs", conflict.detectedAtMs)
+    conflict.localSummary?.let { put("localSummary", writeSummary(it)) }
+    conflict.remoteSummary?.let { put("remoteSummary", writeSummary(it)) }
 }
 
 private fun parse(text: String?): Snapshot {

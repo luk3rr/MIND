@@ -22,7 +22,7 @@
 ## Units
 | Unit | Depende de | Status |
 |---|---|---|
-| UNIT-1 | R3 | pending |
+| UNIT-1 | R3 | verified (2026-11-29) |
 | UNIT-2 | UNIT-1 | pending |
 | UNIT-3 | UNIT-2 | pending |
 

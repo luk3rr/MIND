@@ -87,6 +87,8 @@ internal class SyncRunner(
                 mine.state.vector,
                 entry.vector,
                 nowMs(),
+                mine.state.summary,
+                entry.summary,
             ),
         )
         return SyncAction.CONFLICT

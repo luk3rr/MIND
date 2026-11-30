@@ -25,6 +25,15 @@ private const val WRITER_WAIT_MS = 1_000
 /** The steps of [SnapshotApplier.apply], in order; tests stop the process at one to prove nothing is left half done. */
 enum class ApplyStep { CLAIM, VERIFY, CHECK, BACKUP, REPLACE }
 
+/** How many safety copies a workspace keeps: the newest ones. */
+internal const val KEEP_BACKUPS = 5
+
+/** Deletes the oldest safety copies beyond [KEEP_BACKUPS]; one that cannot be deleted is left for the next time. */
+internal fun pruneBackups(folder: File?) {
+    val copies = folder?.listFiles { file -> file.name.startsWith("workspace-") && file.name.endsWith(".db") }.orEmpty()
+    copies.sortedWith(compareBy({ it.lastModified() }, { it.name })).dropLast(KEEP_BACKUPS).forEach { it.delete() }
+}
+
 /** Copies a database to a new file with `VACUUM INTO`: consistent, whatever the app is doing. */
 internal fun vacuumInto(source: String, target: String) {
     val connection = BundledSQLiteDriver().open(source, OPEN_READONLY)
@@ -118,6 +127,7 @@ internal class SnapshotApplier(
             onStep(ApplyStep.BACKUP)
             val backup = backupFile(workspaceDir)
             vacuumInto(live.path, backup.path)
+            pruneBackups(backup.parentFile)
             writer.execSQL("ROLLBACK")
             onStep(ApplyStep.REPLACE)
             writer.close()

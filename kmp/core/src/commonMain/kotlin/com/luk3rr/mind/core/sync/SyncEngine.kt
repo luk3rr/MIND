@@ -185,14 +185,31 @@ class SyncEngine(
 
     private suspend fun exchangeWith(device: PairedDevice): DeviceOutcome {
         val address = seen[device.deviceId] ?: device.address
-            ?: return DeviceOutcome(device.deviceId, device.name, emptyList(), "Device not found on the network.")
-        return try {
-            runner.exchange(device, address).also {
-                state.save(device.copy(address = address, lastSyncAtMs = nowMs()))
+        val outcome = if (address == null) {
+            DeviceOutcome(device.deviceId, device.name, emptyList(), "Device not found on the network.")
+        } else {
+            try {
+                runner.exchange(device, address)
+            } catch (@Suppress("TooGenericExceptionCaught") error: Exception) {
+                DeviceOutcome(device.deviceId, device.name, emptyList(), error.message ?: "Could not reach the device.")
             }
-        } catch (@Suppress("TooGenericExceptionCaught") error: Exception) {
-            DeviceOutcome(device.deviceId, device.name, emptyList(), error.message ?: "Could not reach the device.")
         }
+        remember(device, address, outcome)
+        return outcome
+    }
+
+    /** Keeps the address that worked and whether the exchange failed, for the screens to say so. */
+    private suspend fun remember(device: PairedDevice, address: PeerAddress?, outcome: DeviceOutcome) {
+        val failure = outcome.problem ?: outcome.workspaces.firstOrNull { it.action == SyncAction.FAILED }
+            ?.let { "${it.name}: ${it.message ?: "failed"}" }
+        val current = state.paired().firstOrNull { it.deviceId == device.deviceId } ?: return
+        state.save(
+            if (failure == null) {
+                current.copy(address = address ?: current.address, lastSyncAtMs = nowMs(), problem = null)
+            } else {
+                current.copy(problem = SyncProblem(failure, nowMs()))
+            },
+        )
     }
 
     private fun noteChanges(outcomes: List<DeviceOutcome>) {
@@ -237,7 +254,15 @@ class SyncEngine(
             val offered = runner.offered[device.deviceId].orEmpty().map {
                 RemoteView(it.syncId, it.name, state.isLinked(device.deviceId, it.syncId))
             }
-            DeviceView(device.deviceId, device.name, device.deviceId in seen, device.lastSyncAtMs, rows, offered)
+            DeviceView(
+                device.deviceId,
+                device.name,
+                device.deviceId in seen,
+                device.lastSyncAtMs,
+                device.problem,
+                rows,
+                offered,
+            )
         }
         val paired = state.paired().map { it.deviceId }.toSet()
         val around = nearby.values.filter {

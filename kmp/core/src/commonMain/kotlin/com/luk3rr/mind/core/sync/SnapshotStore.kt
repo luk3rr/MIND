@@ -7,7 +7,12 @@
 package com.luk3rr.mind.core.sync
 
 /** The sync state of one workspace folder: its identity across devices, its vector and its schema revision. */
-data class LocalSyncState(val syncId: String?, val vector: VersionVector, val schemaRevision: String)
+data class LocalSyncState(
+    val syncId: String?,
+    val vector: VersionVector,
+    val schemaRevision: String,
+    val summary: SyncSummary? = null,
+)
 
 /** What replacing a database left behind. */
 data class AppliedSnapshot(val backupPath: String)

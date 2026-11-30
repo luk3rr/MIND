@@ -61,7 +61,7 @@ private fun claimed(): File = copyFixtureDataDir("practice", FOLDER).also {
 private fun dbOf(dir: File) = File(dir, "workspaces/$FOLDER/workspace.db")
 
 private fun storeOf(dir: File, onStep: (ApplyStep) -> Unit = {}) =
-    FileSnapshotStore(dir.absolutePath, KNOWN, { NOW }, counter("id"), onStep)
+    FileSnapshotStore(dir.absolutePath, KNOWN, { NOW }, counter("id-${System.nanoTime()}"), onStep)
 
 private fun coreOf(dir: File, device: String) =
     DefaultCoreApi(BundledStoreFactory { device }, dir.absolutePath, KNOWN) { NOW }
@@ -246,6 +246,33 @@ class SnapshotStoreTest {
         val manifest = source.create(FOLDER, "Study")
         val bytes = bytesOf { sink -> runBlocking { source.readSnapshot(manifest.snapshotId, sink) } }
         return manifest to storeOf(to).openIncoming(FOLDER).fill(bytes)
+    }
+
+    @Test
+    fun onlyTheNewestSafetyCopiesAreKept() = runBlocking {
+        val pair = Pair2().linked()
+        val core = coreOf(pair.source, "dev-a")
+        var last = ""
+        repeat(KEEP_BACKUPS + 3) { round ->
+            renameFirstTopic(core, "Round $round")
+            val (manifest, incoming) = transfer(pair.source, pair.target)
+            last = storeOf(pair.target).apply(FOLDER, manifest, incoming).backupPath
+        }
+        core.close()
+        val backups = File(pair.target, "workspaces/$FOLDER/sync-backups").list().orEmpty()
+        assertEquals(KEEP_BACKUPS, backups.size)
+        assertTrue(File(last).isFile)
+    }
+
+    @Test
+    fun theSummaryCountsWhatTheWorkspaceHolds() = runBlocking {
+        val dir = claimed()
+        val summary = storeOf(dir).stateOf(FOLDER).summary
+        val driver = readOnlyDriver(dbOf(dir).path)
+        val expected = driver.summary()
+        driver.close()
+        assertEquals(expected, summary)
+        assertTrue(expected.cards + expected.questions > 0)
     }
 
     @Test

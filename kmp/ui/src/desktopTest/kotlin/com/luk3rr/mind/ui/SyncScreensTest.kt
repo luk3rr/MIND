@@ -32,6 +32,7 @@ import com.luk3rr.mind.core.sync.SyncAction
 import com.luk3rr.mind.core.sync.SyncApi
 import com.luk3rr.mind.core.sync.SyncErrorCode
 import com.luk3rr.mind.core.sync.SyncException
+import com.luk3rr.mind.core.sync.SyncProblem
 import com.luk3rr.mind.core.sync.SyncStatus
 import com.luk3rr.mind.core.sync.VersionVector
 import com.luk3rr.mind.core.sync.WorkspaceOutcome
@@ -60,11 +61,17 @@ internal val CONFLICT = PendingConflict(
     NOW,
 )
 
-internal fun device(online: Boolean = true, linked: Boolean = false, syncId: String? = "sync-1") = DeviceView(
+internal fun device(
+    online: Boolean = true,
+    linked: Boolean = false,
+    syncId: String? = "sync-1",
+    problem: SyncProblem? = null,
+) = DeviceView(
     deviceId = "tablet",
     name = "Tablet-Lucas",
     online = online,
     lastSyncAtMs = NOW,
+    problem = problem,
     workspaces = listOf(LinkView(1, "Biologia", syncId, linked)),
     available = listOf(RemoteView("sync-9", "Direito", false)),
 )

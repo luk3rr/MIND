@@ -14,11 +14,13 @@ Condições: walking skeleton desligado; autonomia (falhas, mudanças de design 
 
 ## UNIT-1 — Núcleo e dados (FR-1, FR-3, FR-4, FR-6)
 
-- [ ] T-1.1 `PairedDevice.problem` (mensagem e hora) em `SyncState`/`FileSyncState`; o motor grava em toda falha (manual, automática, por workspace) e apaga em sucesso. Teste: `SyncEngineTest`, `FileSyncState`. [FR-1]
-- [ ] T-1.2 `DeviceView.problem` no status. Teste: `SyncEngineTest`. [FR-1]
-- [ ] T-1.3 Limpeza de `sync-backups/` (as 5 mais novas) depois de aplicar e de `keepLocal`. Teste: `SnapshotStoreTest`. [FR-3]
-- [ ] T-1.4 `SyncSummary {cards, questions, attempts}` calculado do banco, em `LocalSyncState`, em `WorkspaceEntry` (opcional) e em `PendingConflict` (dois lados). Teste: `SnapshotStoreTest`, `SyncEngineTest`, medida de NFR-1. [FR-4, FR-5]
-- [ ] T-1.5 Espera pela troca: `Mutex` por workspace em `OpenWorkspaces`, preso por `CoreWorkspaceCatalog.closed`; abrir espera. Teste: abrir durante a troca. [FR-6]
+- [x] T-1.1 `PairedDevice.problem` (mensagem e hora) em `SyncState`/`FileSyncState`; o motor grava em toda falha (manual, automática, por workspace) e apaga em sucesso. Teste: `SyncEngineTest`, `FileSyncState`. [FR-1]
+- [x] T-1.2 `DeviceView.problem` no status. Teste: `SyncEngineTest`. [FR-1]
+- [x] T-1.3 Limpeza de `sync-backups/` (as 5 mais novas) depois de aplicar (`keepLocal` não cria cópia: quem a cria é o outro lado ao aplicar). Teste: `SnapshotStoreTest`. [FR-3]
+- [x] T-1.4 `SyncSummary {cards, questions, attempts}` calculado do banco, em `LocalSyncState`, em `WorkspaceEntry` (opcional) e em `PendingConflict` (dois lados). Teste: `SnapshotStoreTest`, `SyncEngineTest`, medida de NFR-1. [FR-4, FR-5]
+- [x] T-1.5 Espera pela troca: `Mutex` por workspace em `OpenWorkspaces`, preso por `CoreWorkspaceCatalog.closed`; abrir espera. Teste: abrir durante a troca. [FR-6]
+
+**Resumo do UNIT-1 (2026-11-29).** Arquivos: `core/.../sync/{SyncMessages,SyncState,SnapshotStore,SyncApi,SyncEngine,SyncHost,SyncRunner,CoreWorkspaceCatalog}.kt`, `OpenWorkspaces.kt`; `data/.../{SyncMeta,jvmShared/FileSnapshotStore,SnapshotApplier,FileSyncState}.kt`; testes novos em `SyncEngineTest` (4), `SwapWaitTest` (2), `SnapshotStoreTest` (2) e `FileSyncStateTest` (2). Verificação (comando aprovado, parte Kotlin e `reopen.ts`) verde. Desvio: `keepLocal` não gera cópia de segurança, então a limpeza roda só depois de aplicar.
 
 ## UNIT-2 — Telas (FR-2, FR-5, NFR-3)
 

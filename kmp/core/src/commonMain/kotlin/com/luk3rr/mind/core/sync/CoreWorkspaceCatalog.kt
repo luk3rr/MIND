@@ -37,15 +37,17 @@ internal class CoreWorkspaceCatalog(
         throw SyncException(SyncErrorCode.FOLDER_NOT_CLAIMED, "A workspace could not be created for \"$name\".")
     }
 
-    override suspend fun <T> closed(workspace: LocalWorkspace, block: suspend () -> T): T {
-        val open = stores[workspace.id]
-        stores.drop(workspace.id)
-        try {
-            return block()
-        } finally {
-            if (open != null) {
-                rows().firstOrNull { it.id == workspace.id }?.let { stores.openChecked(it, open.writable) }
+    override suspend fun <T> closed(workspace: LocalWorkspace, block: suspend () -> T): T =
+        stores.swapping(workspace.id) {
+            val open = stores[workspace.id]
+            stores.drop(workspace.id)
+            try {
+                block()
+            } finally {
+                if (open != null) {
+                    rows().firstOrNull { it.id == workspace.id }
+                        ?.let { stores.openChecked(it, open.writable, waitForSwap = false) }
+                }
             }
         }
-    }
 }

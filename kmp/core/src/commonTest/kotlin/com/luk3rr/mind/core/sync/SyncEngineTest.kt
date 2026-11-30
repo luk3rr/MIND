@@ -275,6 +275,50 @@ class SyncEngineTest {
     }
 
     @Test
+    fun `a failed exchange leaves its reason on the device until one works`() = runTest {
+        val pairing = Pairing(this).paired()
+        pairing.a.snapshots.write(pairing.wa.folder, "v1")
+        pairing.b.snapshots.applyFailure = SyncException(SyncErrorCode.FOLDER_NOT_CLAIMED, "not claimed")
+        pairing.b.engine.syncNow()
+        val problem = pairing.b.engine.status.value.devices.single().problem
+        assertEquals("Study: not claimed", problem?.message)
+        assertEquals(pairing.world.nowMs, problem?.atMs)
+        pairing.b.snapshots.applyFailure = null
+        pairing.b.engine.syncNow()
+        assertNull(pairing.b.engine.status.value.devices.single().problem)
+        assertEquals("v1", pairing.contentB())
+    }
+
+    @Test
+    fun `a failure of the exchange the other device asked for is not lost`() = runTest {
+        val pairing = Pairing(this).paired()
+        pairing.b.snapshots.write(pairing.wb.folder, "v1 from b")
+        pairing.a.snapshots.applyFailure = SyncException(SyncErrorCode.WRITER_ACTIVE, "busy")
+        pairing.b.engine.syncNow()
+        runCurrent()
+        assertEquals("Study: busy", pairing.a.engine.status.value.devices.single().problem?.message)
+    }
+
+    @Test
+    fun `a device that is not on the network has a problem too`() = runTest {
+        val pairing = Pairing(this).paired()
+        pairing.world.unreachable = true
+        pairing.b.engine.syncNow()
+        assertNotNull(pairing.b.engine.status.value.devices.single().problem)
+    }
+
+    @Test
+    fun `a conflict keeps how much each side had`() = runTest {
+        val pairing = Pairing(this).paired()
+        pairing.a.snapshots.write(pairing.wa.folder, "from a, longer")
+        pairing.b.snapshots.write(pairing.wb.folder, "from b")
+        pairing.b.engine.syncNow()
+        val conflict = pairing.b.engine.status.value.conflicts.single()
+        assertEquals(6, conflict.localSummary?.cards)
+        assertEquals(14, conflict.remoteSummary?.cards)
+    }
+
+    @Test
     fun `a device that cannot be reached is a problem of that device only`() = runTest {
         val pairing = Pairing(this).paired()
         pairing.world.unreachable = true

@@ -42,7 +42,7 @@ class FakeSnapshots(private val deviceId: String) : SnapshotStore {
 
     override suspend fun stateOf(folder: String): LocalSyncState {
         val workspace = workspaces.getValue(folder)
-        return LocalSyncState(workspace.syncId, workspace.vector, "0008")
+        return LocalSyncState(workspace.syncId, workspace.vector, "0008", SyncSummary(workspace.content.length, 0, 1))
     }
 
     override suspend fun enable(folder: String, syncId: String, deviceId: String) {

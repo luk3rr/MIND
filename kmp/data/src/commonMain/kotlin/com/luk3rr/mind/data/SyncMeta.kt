@@ -6,6 +6,9 @@
 
 package com.luk3rr.mind.data
 
+import app.cash.sqldelight.db.QueryResult
+import app.cash.sqldelight.db.SqlDriver
+import com.luk3rr.mind.core.sync.SyncSummary
 import com.luk3rr.mind.core.sync.VersionVector
 import com.luk3rr.mind.core.sync.toJson
 import com.luk3rr.mind.core.sync.versionVectorOf
@@ -37,3 +40,21 @@ internal fun WorkspaceDatabase.enableSync(syncId: String, device: String) {
 internal fun WorkspaceDatabase.keepLocalSync(remote: VersionVector, device: String) {
     metaQueries.upsert(META_SYNC_VECTOR, syncVector().merge(remote).bump(device).toJson())
 }
+
+/** How much the workspace holds: cards, questions and attempts, counted straight from the tables. */
+internal fun SqlDriver.summary(): SyncSummary = executeQuery(
+    null,
+    "SELECT (SELECT count(*) FROM item WHERE kind = 'card'), " +
+        "(SELECT count(*) FROM item WHERE kind = 'question'), (SELECT count(*) FROM attempt)",
+    { cursor ->
+        cursor.next()
+        QueryResult.Value(
+            SyncSummary(
+                checkNotNull(cursor.getLong(0)).toInt(),
+                checkNotNull(cursor.getLong(1)).toInt(),
+                checkNotNull(cursor.getLong(2)).toInt(),
+            ),
+        )
+    },
+    0,
+).value

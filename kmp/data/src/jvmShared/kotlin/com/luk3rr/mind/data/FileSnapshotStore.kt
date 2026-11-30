@@ -54,6 +54,7 @@ class FileSnapshotStore(
                 database.syncId(),
                 database.syncVector(),
                 driver.appliedMigrationIds().lastOrNull().orEmpty(),
+                driver.summary(),
             )
         } finally {
             driver.close()

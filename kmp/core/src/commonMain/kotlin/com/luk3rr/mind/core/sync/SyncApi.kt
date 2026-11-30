@@ -50,6 +50,8 @@ data class DeviceView(
     val name: String,
     val online: Boolean,
     val lastSyncAtMs: Long?,
+    /** Why the last exchange with this device failed; `null` when it worked. */
+    val problem: SyncProblem?,
     val workspaces: List<LinkView>,
     val available: List<RemoteView>,
 )

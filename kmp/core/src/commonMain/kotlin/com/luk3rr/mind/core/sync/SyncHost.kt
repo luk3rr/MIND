@@ -33,7 +33,13 @@ internal class SyncHost(
     override suspend fun hello(caller: String) = Hello(SYNC_PROTOCOL, identity.deviceId, identity.name, appVersion)
 
     override suspend fun workspaces(caller: String): List<WorkspaceEntry> = links.linkedTo(caller).map {
-        WorkspaceEntry(checkNotNull(it.state.syncId), it.workspace.name, it.state.schemaRevision, it.state.vector)
+        WorkspaceEntry(
+            checkNotNull(it.state.syncId),
+            it.workspace.name,
+            it.state.schemaRevision,
+            it.state.vector,
+            it.state.summary,
+        )
     }
 
     override suspend fun createSnapshot(caller: String, syncId: String): SnapshotManifest {

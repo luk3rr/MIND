@@ -6,13 +6,20 @@
 
 package com.luk3rr.mind.core.sync
 
-/** A device this one paired with. [address] is where it was last seen; [lastSyncAtMs] is epoch milliseconds. */
+/** Why the last exchange with a device failed, and when (epoch milliseconds). */
+data class SyncProblem(val message: String, val atMs: Long)
+
+/**
+ * A device this one paired with. [address] is where it was last seen; [lastSyncAtMs] is epoch milliseconds; [problem]
+ * is set while the last exchange failed and cleared by the next one that works.
+ */
 data class PairedDevice(
     val deviceId: String,
     val name: String,
     val fingerprint: String,
     val address: PeerAddress? = null,
     val lastSyncAtMs: Long? = null,
+    val problem: SyncProblem? = null,
 )
 
 /** Both sides changed a workspace since they last met; the person has not chosen yet. */
@@ -23,6 +30,8 @@ data class PendingConflict(
     val localVector: VersionVector,
     val remoteVector: VersionVector,
     val detectedAtMs: Long,
+    val localSummary: SyncSummary? = null,
+    val remoteSummary: SyncSummary? = null,
 )
 
 /**

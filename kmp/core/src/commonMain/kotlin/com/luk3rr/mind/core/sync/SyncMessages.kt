@@ -64,9 +64,19 @@ data class PairReply(val deviceId: String, val name: String, val proof: String)
 @Serializable
 data class Hello(val protocol: Int, val deviceId: String, val name: String, val appVersion: String)
 
+/** How much a workspace holds, for the person to compare two versions; optional in the protocol. */
+@Serializable
+data class SyncSummary(val cards: Int, val questions: Int, val attempts: Int)
+
 /** One workspace turned on for the caller, in the `GET /v1/workspaces` answer. */
 @Serializable
-data class WorkspaceEntry(val syncId: String, val name: String, val schemaRevision: String, val vector: VersionVector)
+data class WorkspaceEntry(
+    val syncId: String,
+    val name: String,
+    val schemaRevision: String,
+    val vector: VersionVector,
+    val summary: SyncSummary? = null,
+)
 
 /** An image file the snapshot refers to, named `<hash>.<ext>`. */
 @Serializable

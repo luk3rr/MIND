@@ -15,6 +15,8 @@ import com.luk3rr.mind.core.store.StoreFactory
 import com.luk3rr.mind.core.store.WorkspaceRow
 import com.luk3rr.mind.core.store.WorkspaceStore
 import com.luk3rr.mind.core.store.WritableWorkspaceStore
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 internal const val NOT_OPEN = "Abra o workspace antes de usar os itens."
 private const val NOT_CLAIMED = "Esta pasta ainda não foi marcada como cópia do app novo."
@@ -38,6 +40,7 @@ internal class OpenWorkspaces(
 ) {
     private var app: AppStore? = null
     private val open = mutableMapOf<Int, Opened>()
+    private val swaps = mutableMapOf<Int, Mutex>()
 
     operator fun get(workspaceId: Int): Opened? = open[workspaceId]
 
@@ -58,7 +61,12 @@ internal class OpenWorkspaces(
     fun appMigrationProblem(applied: List<String>) = migrationProblem(applied, known.app)
 
     /** Opens the workspace database, closing the one it replaces, and keeps it only when its migrations are known. */
-    suspend fun openChecked(row: WorkspaceRow, writable: Boolean): Result<WorkspaceSession> {
+    suspend fun openChecked(
+        row: WorkspaceRow,
+        writable: Boolean,
+        waitForSwap: Boolean = true,
+    ): Result<WorkspaceSession> {
+        if (waitForSwap) swaps[row.id]?.withLock { }
         open.remove(row.id)?.store?.close()
         val workspace =
             if (writable) {
@@ -95,6 +103,13 @@ internal class OpenWorkspaces(
             fail(ErrorCode.OPEN_FAILED, "Não foi possível gravar: ${error.message}")
         }
     }
+
+    /**
+     * Runs [block] while the database of the workspace is being replaced (a synchronization): opening it waits until
+     * the block ends, so nothing holds the file open while it is swapped.
+     */
+    suspend fun <T> swapping(workspaceId: Int, block: suspend () -> T): T =
+        swaps.getOrPut(workspaceId) { Mutex() }.withLock { block() }
 
     /** The workspace was renamed: the session that is open shows the new name. */
     fun rename(workspaceId: Int, name: String) {
