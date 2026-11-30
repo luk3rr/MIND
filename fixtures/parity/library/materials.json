@@ -1,0 +1,1724 @@
+[
+  {
+    "at": "2026-03-10T15:01:00.000Z",
+    "channel": "material:list",
+    "input": {
+      "workspaceId": 1
+    },
+    "note": "the materials, newest first",
+    "ok": true,
+    "output": {
+      "materials": [
+        {
+          "analysis": {
+            "analyzedAt": null,
+            "errorCode": "CANCELLED",
+            "errorDetail": "A análise foi cancelada.",
+            "progress": null,
+            "state": "failed"
+          },
+          "charCount": null,
+          "chunkCount": 0,
+          "createdAt": "2026-03-07T15:04:00.000Z",
+          "errorCode": null,
+          "errorDetail": null,
+          "filename": "Apostila cancelada.txt",
+          "id": 9,
+          "jobId": null,
+          "kind": "text",
+          "ocrConfidence": null,
+          "pageCount": null,
+          "pretestEligible": 0,
+          "progress": null,
+          "sourceUrl": null,
+          "status": "indexed",
+          "subject": {
+            "inferred": null,
+            "informed": null,
+            "source": "title",
+            "value": "Apostila cancelada"
+          },
+          "title": "Apostila cancelada"
+        },
+        {
+          "analysis": {
+            "analyzedAt": null,
+            "errorCode": "MONTHLY_LIMIT_REACHED",
+            "errorDetail": "Detalhe do erro.",
+            "progress": null,
+            "state": "paused"
+          },
+          "charCount": null,
+          "chunkCount": 0,
+          "createdAt": "2026-03-07T15:04:00.000Z",
+          "errorCode": null,
+          "errorDetail": null,
+          "filename": "Apostila pausada.txt",
+          "id": 8,
+          "jobId": null,
+          "kind": "text",
+          "ocrConfidence": null,
+          "pageCount": null,
+          "pretestEligible": 0,
+          "progress": null,
+          "sourceUrl": null,
+          "status": "indexed",
+          "subject": {
+            "inferred": null,
+            "informed": null,
+            "source": "title",
+            "value": "Apostila pausada"
+          },
+          "title": "Apostila pausada"
+        },
+        {
+          "analysis": {
+            "analyzedAt": null,
+            "errorCode": "INTERRUPTED",
+            "errorDetail": "Detalhe do erro.",
+            "progress": null,
+            "state": "failed"
+          },
+          "charCount": null,
+          "chunkCount": 1,
+          "createdAt": "2026-03-07T15:03:00.000Z",
+          "errorCode": null,
+          "errorDetail": null,
+          "filename": "apostila.txt",
+          "id": 7,
+          "jobId": null,
+          "kind": "text",
+          "ocrConfidence": null,
+          "pageCount": null,
+          "pretestEligible": 0,
+          "progress": null,
+          "sourceUrl": null,
+          "status": "indexed",
+          "subject": {
+            "inferred": null,
+            "informed": null,
+            "source": "title",
+            "value": "Apostila em análise"
+          },
+          "title": "Apostila em análise"
+        },
+        {
+          "analysis": {
+            "analyzedAt": null,
+            "errorCode": null,
+            "errorDetail": null,
+            "progress": null,
+            "state": "none"
+          },
+          "charCount": null,
+          "chunkCount": 0,
+          "createdAt": "2026-03-07T15:02:00.000Z",
+          "errorCode": "EXTRACTION_FAILED",
+          "errorDetail": "Não foi possível ler o arquivo.",
+          "filename": "quebrado.pdf",
+          "id": 6,
+          "jobId": null,
+          "kind": "pdf",
+          "ocrConfidence": null,
+          "pageCount": null,
+          "pretestEligible": 0,
+          "progress": null,
+          "sourceUrl": null,
+          "status": "failed",
+          "subject": {
+            "inferred": null,
+            "informed": null,
+            "source": "title",
+            "value": "Arquivo corrompido"
+          },
+          "title": "Arquivo corrompido"
+        },
+        {
+          "analysis": {
+            "analyzedAt": null,
+            "errorCode": null,
+            "errorDetail": null,
+            "progress": null,
+            "state": "none"
+          },
+          "charCount": 358,
+          "chunkCount": 6,
+          "createdAt": "2026-03-07T15:01:00.000Z",
+          "errorCode": null,
+          "errorDetail": null,
+          "filename": "geologia.md",
+          "id": 5,
+          "jobId": null,
+          "kind": "markdown",
+          "ocrConfidence": null,
+          "pageCount": null,
+          "pretestEligible": 0,
+          "progress": null,
+          "sourceUrl": null,
+          "status": "indexed",
+          "subject": {
+            "inferred": null,
+            "informed": "Geologia geral",
+            "source": "informed",
+            "value": "Geologia geral"
+          },
+          "title": "Notas de geologia"
+        },
+        {
+          "analysis": {
+            "analyzedAt": "2026-03-07T15:00:00.000Z",
+            "errorCode": null,
+            "errorDetail": null,
+            "progress": null,
+            "state": "done"
+          },
+          "charCount": 807,
+          "chunkCount": 12,
+          "createdAt": "2026-03-07T15:00:00.000Z",
+          "errorCode": null,
+          "errorDetail": null,
+          "filename": "biologia-celular.pdf",
+          "id": 4,
+          "jobId": null,
+          "kind": "pdf",
+          "ocrConfidence": null,
+          "pageCount": 12,
+          "pretestEligible": 0,
+          "progress": null,
+          "sourceUrl": null,
+          "status": "indexed",
+          "subject": {
+            "inferred": "Biologia",
+            "informed": null,
+            "source": "inferred",
+            "value": "Biologia"
+          },
+          "title": "Biologia celular"
+        },
+        {
+          "analysis": {
+            "analyzedAt": null,
+            "errorCode": null,
+            "errorDetail": null,
+            "progress": null,
+            "state": "none"
+          },
+          "charCount": null,
+          "chunkCount": 0,
+          "createdAt": "2026-03-05T15:00:00.000Z",
+          "errorCode": null,
+          "errorDetail": null,
+          "filename": "Empty notes.md",
+          "id": 3,
+          "jobId": null,
+          "kind": "text",
+          "ocrConfidence": null,
+          "pageCount": null,
+          "pretestEligible": 0,
+          "progress": null,
+          "sourceUrl": null,
+          "status": "indexed",
+          "subject": {
+            "inferred": null,
+            "informed": null,
+            "source": "title",
+            "value": "Empty notes"
+          },
+          "title": "Empty notes"
+        },
+        {
+          "analysis": {
+            "analyzedAt": null,
+            "errorCode": null,
+            "errorDetail": null,
+            "progress": null,
+            "state": "none"
+          },
+          "charCount": null,
+          "chunkCount": 1,
+          "createdAt": "2026-01-30T10:00:00.000Z",
+          "errorCode": null,
+          "errorDetail": null,
+          "filename": "Physics notes.md",
+          "id": 2,
+          "jobId": null,
+          "kind": "text",
+          "ocrConfidence": null,
+          "pageCount": null,
+          "pretestEligible": 2,
+          "progress": null,
+          "sourceUrl": null,
+          "status": "indexed",
+          "subject": {
+            "inferred": null,
+            "informed": null,
+            "source": "title",
+            "value": "Physics notes"
+          },
+          "title": "Physics notes"
+        },
+        {
+          "analysis": {
+            "analyzedAt": null,
+            "errorCode": null,
+            "errorDetail": null,
+            "progress": null,
+            "state": "none"
+          },
+          "charCount": null,
+          "chunkCount": 1,
+          "createdAt": "2026-01-30T10:00:00.000Z",
+          "errorCode": null,
+          "errorDetail": null,
+          "filename": "Biology notes.md",
+          "id": 1,
+          "jobId": null,
+          "kind": "text",
+          "ocrConfidence": null,
+          "pageCount": null,
+          "pretestEligible": 3,
+          "progress": null,
+          "sourceUrl": null,
+          "status": "indexed",
+          "subject": {
+            "inferred": null,
+            "informed": null,
+            "source": "title",
+            "value": "Biology notes"
+          },
+          "title": "Biology notes"
+        }
+      ]
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:02:00.000Z",
+    "channel": "material:rename",
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "message": "O nome do material não pode ser vazio."
+    },
+    "input": {
+      "id": 5,
+      "title": "   ",
+      "workspaceId": 1
+    },
+    "note": "an empty title",
+    "ok": false,
+    "rows": {
+      "chunkCount": 21,
+      "material": [
+        {
+          "analyzedAt": null,
+          "id": 1,
+          "subjectInferred": null,
+          "subjectUser": null,
+          "title": "Biology notes"
+        },
+        {
+          "analyzedAt": null,
+          "id": 2,
+          "subjectInferred": null,
+          "subjectUser": null,
+          "title": "Physics notes"
+        },
+        {
+          "analyzedAt": null,
+          "id": 3,
+          "subjectInferred": null,
+          "subjectUser": null,
+          "title": "Empty notes"
+        },
+        {
+          "analyzedAt": "2026-03-07T15:00:00.000Z",
+          "id": 4,
+          "subjectInferred": "Biologia",
+          "subjectUser": null,
+          "title": "Biologia celular"
+        },
+        {
+          "analyzedAt": null,
+          "id": 5,
+          "subjectInferred": null,
+          "subjectUser": "Geologia geral",
+          "title": "Notas de geologia"
+        },
+        {
+          "analyzedAt": null,
+          "id": 6,
+          "subjectInferred": null,
+          "subjectUser": null,
+          "title": "Arquivo corrompido"
+        },
+        {
+          "analyzedAt": null,
+          "id": 7,
+          "subjectInferred": null,
+          "subjectUser": null,
+          "title": "Apostila em análise"
+        },
+        {
+          "analyzedAt": null,
+          "id": 8,
+          "subjectInferred": null,
+          "subjectUser": null,
+          "title": "Apostila pausada"
+        },
+        {
+          "analyzedAt": null,
+          "id": 9,
+          "subjectInferred": null,
+          "subjectUser": null,
+          "title": "Apostila cancelada"
+        }
+      ],
+      "sourceTitles": [
+        {
+          "id": 1,
+          "sourceTitle": "Biology notes"
+        },
+        {
+          "id": 2,
+          "sourceTitle": "Biology notes"
+        },
+        {
+          "id": 3,
+          "sourceTitle": "Biology notes"
+        },
+        {
+          "id": 4,
+          "sourceTitle": "Biology notes"
+        },
+        {
+          "id": 5,
+          "sourceTitle": "Biology notes"
+        },
+        {
+          "id": 6,
+          "sourceTitle": "Biology notes"
+        },
+        {
+          "id": 7,
+          "sourceTitle": "Biology notes"
+        },
+        {
+          "id": 8,
+          "sourceTitle": "Biology notes"
+        }
+      ]
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:03:00.000Z",
+    "channel": "material:rename",
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "message": "O nome pode ter no máximo 200 caracteres."
+    },
+    "input": {
+      "id": 5,
+      "title": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "workspaceId": 1
+    },
+    "note": "a very long title",
+    "ok": false,
+    "rows": {
+      "chunkCount": 21,
+      "material": [
+        {
+          "analyzedAt": null,
+          "id": 1,
+          "subjectInferred": null,
+          "subjectUser": null,
+          "title": "Biology notes"
+        },
+        {
+          "analyzedAt": null,
+          "id": 2,
+          "subjectInferred": null,
+          "subjectUser": null,
+          "title": "Physics notes"
+        },
+        {
+          "analyzedAt": null,
+          "id": 3,
+          "subjectInferred": null,
+          "subjectUser": null,
+          "title": "Empty notes"
+        },
+        {
+          "analyzedAt": "2026-03-07T15:00:00.000Z",
+          "id": 4,
+          "subjectInferred": "Biologia",
+          "subjectUser": null,
+          "title": "Biologia celular"
+        },
+        {
+          "analyzedAt": null,
+          "id": 5,
+          "subjectInferred": null,
+          "subjectUser": "Geologia geral",
+          "title": "Notas de geologia"
+        },
+        {
+          "analyzedAt": null,
+          "id": 6,
+          "subjectInferred": null,
+          "subjectUser": null,
+          "title": "Arquivo corrompido"
+        },
+        {
+          "analyzedAt": null,
+          "id": 7,
+          "subjectInferred": null,
+          "subjectUser": null,
+          "title": "Apostila em análise"
+        },
+        {
+          "analyzedAt": null,
+          "id": 8,
+          "subjectInferred": null,
+          "subjectUser": null,
+          "title": "Apostila pausada"
+        },
+        {
+          "analyzedAt": null,
+          "id": 9,
+          "subjectInferred": null,
+          "subjectUser": null,
+          "title": "Apostila cancelada"
+        }
+      ],
+      "sourceTitles": [
+        {
+          "id": 1,
+          "sourceTitle": "Biology notes"
+        },
+        {
+          "id": 2,
+          "sourceTitle": "Biology notes"
+        },
+        {
+          "id": 3,
+          "sourceTitle": "Biology notes"
+        },
+        {
+          "id": 4,
+          "sourceTitle": "Biology notes"
+        },
+        {
+          "id": 5,
+          "sourceTitle": "Biology notes"
+        },
+        {
+          "id": 6,
+          "sourceTitle": "Biology notes"
+        },
+        {
+          "id": 7,
+          "sourceTitle": "Biology notes"
+        },
+        {
+          "id": 8,
+          "sourceTitle": "Biology notes"
+        }
+      ]
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:04:00.000Z",
+    "channel": "material:rename",
+    "error": {
+      "code": "MATERIAL_NOT_FOUND",
+      "message": "Não existe material com id 999."
+    },
+    "input": {
+      "id": 999,
+      "title": "Qualquer",
+      "workspaceId": 1
+    },
+    "note": "a material that does not exist",
+    "ok": false,
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:05:00.000Z",
+    "channel": "material:rename",
+    "input": {
+      "id": 4,
+      "title": "  Biologia   celular  II ",
+      "workspaceId": 1
+    },
+    "note": "spaces are collapsed and the titles of the items follow",
+    "ok": true,
+    "output": {
+      "analysis": {
+        "analyzedAt": "2026-03-07T15:00:00.000Z",
+        "errorCode": null,
+        "errorDetail": null,
+        "progress": null,
+        "state": "done"
+      },
+      "charCount": 807,
+      "chunkCount": 12,
+      "createdAt": "2026-03-07T15:00:00.000Z",
+      "errorCode": null,
+      "errorDetail": null,
+      "filename": "biologia-celular.pdf",
+      "id": 4,
+      "jobId": null,
+      "kind": "pdf",
+      "ocrConfidence": null,
+      "pageCount": 12,
+      "progress": null,
+      "sourceUrl": null,
+      "status": "indexed",
+      "subject": {
+        "inferred": "Biologia",
+        "informed": null,
+        "source": "inferred",
+        "value": "Biologia"
+      },
+      "title": "Biologia celular II"
+    },
+    "rows": {
+      "chunkCount": 21,
+      "material": [
+        {
+          "analyzedAt": null,
+          "id": 1,
+          "subjectInferred": null,
+          "subjectUser": null,
+          "title": "Biology notes"
+        },
+        {
+          "analyzedAt": null,
+          "id": 2,
+          "subjectInferred": null,
+          "subjectUser": null,
+          "title": "Physics notes"
+        },
+        {
+          "analyzedAt": null,
+          "id": 3,
+          "subjectInferred": null,
+          "subjectUser": null,
+          "title": "Empty notes"
+        },
+        {
+          "analyzedAt": "2026-03-07T15:00:00.000Z",
+          "id": 4,
+          "subjectInferred": "Biologia",
+          "subjectUser": null,
+          "title": "Biologia celular II"
+        },
+        {
+          "analyzedAt": null,
+          "id": 5,
+          "subjectInferred": null,
+          "subjectUser": "Geologia geral",
+          "title": "Notas de geologia"
+        },
+        {
+          "analyzedAt": null,
+          "id": 6,
+          "subjectInferred": null,
+          "subjectUser": null,
+          "title": "Arquivo corrompido"
+        },
+        {
+          "analyzedAt": null,
+          "id": 7,
+          "subjectInferred": null,
+          "subjectUser": null,
+          "title": "Apostila em análise"
+        },
+        {
+          "analyzedAt": null,
+          "id": 8,
+          "subjectInferred": null,
+          "subjectUser": null,
+          "title": "Apostila pausada"
+        },
+        {
+          "analyzedAt": null,
+          "id": 9,
+          "subjectInferred": null,
+          "subjectUser": null,
+          "title": "Apostila cancelada"
+        }
+      ],
+      "sourceTitles": [
+        {
+          "id": 1,
+          "sourceTitle": "Biology notes"
+        },
+        {
+          "id": 2,
+          "sourceTitle": "Biology notes"
+        },
+        {
+          "id": 3,
+          "sourceTitle": "Biology notes"
+        },
+        {
+          "id": 4,
+          "sourceTitle": "Biology notes"
+        },
+        {
+          "id": 5,
+          "sourceTitle": "Biology notes"
+        },
+        {
+          "id": 6,
+          "sourceTitle": "Biology notes"
+        },
+        {
+          "id": 7,
+          "sourceTitle": "Biology notes"
+        },
+        {
+          "id": 8,
+          "sourceTitle": "Biology notes"
+        }
+      ]
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:06:00.000Z",
+    "channel": "material:setSubject",
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "message": "Dados inválidos."
+    },
+    "input": {
+      "id": 5,
+      "subject": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "workspaceId": 1
+    },
+    "note": "a subject that is too long",
+    "ok": false,
+    "rows": {
+      "chunkCount": 21,
+      "material": [
+        {
+          "analyzedAt": null,
+          "id": 1,
+          "subjectInferred": null,
+          "subjectUser": null,
+          "title": "Biology notes"
+        },
+        {
+          "analyzedAt": null,
+          "id": 2,
+          "subjectInferred": null,
+          "subjectUser": null,
+          "title": "Physics notes"
+        },
+        {
+          "analyzedAt": null,
+          "id": 3,
+          "subjectInferred": null,
+          "subjectUser": null,
+          "title": "Empty notes"
+        },
+        {
+          "analyzedAt": "2026-03-07T15:00:00.000Z",
+          "id": 4,
+          "subjectInferred": "Biologia",
+          "subjectUser": null,
+          "title": "Biologia celular II"
+        },
+        {
+          "analyzedAt": null,
+          "id": 5,
+          "subjectInferred": null,
+          "subjectUser": "Geologia geral",
+          "title": "Notas de geologia"
+        },
+        {
+          "analyzedAt": null,
+          "id": 6,
+          "subjectInferred": null,
+          "subjectUser": null,
+          "title": "Arquivo corrompido"
+        },
+        {
+          "analyzedAt": null,
+          "id": 7,
+          "subjectInferred": null,
+          "subjectUser": null,
+          "title": "Apostila em análise"
+        },
+        {
+          "analyzedAt": null,
+          "id": 8,
+          "subjectInferred": null,
+          "subjectUser": null,
+          "title": "Apostila pausada"
+        },
+        {
+          "analyzedAt": null,
+          "id": 9,
+          "subjectInferred": null,
+          "subjectUser": null,
+          "title": "Apostila cancelada"
+        }
+      ],
+      "sourceTitles": [
+        {
+          "id": 1,
+          "sourceTitle": "Biology notes"
+        },
+        {
+          "id": 2,
+          "sourceTitle": "Biology notes"
+        },
+        {
+          "id": 3,
+          "sourceTitle": "Biology notes"
+        },
+        {
+          "id": 4,
+          "sourceTitle": "Biology notes"
+        },
+        {
+          "id": 5,
+          "sourceTitle": "Biology notes"
+        },
+        {
+          "id": 6,
+          "sourceTitle": "Biology notes"
+        },
+        {
+          "id": 7,
+          "sourceTitle": "Biology notes"
+        },
+        {
+          "id": 8,
+          "sourceTitle": "Biology notes"
+        }
+      ]
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:07:00.000Z",
+    "channel": "material:setSubject",
+    "input": {
+      "id": 4,
+      "subject": "  Citologia   geral ",
+      "workspaceId": 1
+    },
+    "note": "a subject the person names",
+    "ok": true,
+    "output": {
+      "analysis": {
+        "analyzedAt": "2026-03-07T15:00:00.000Z",
+        "errorCode": null,
+        "errorDetail": null,
+        "progress": null,
+        "state": "done"
+      },
+      "charCount": 807,
+      "chunkCount": 12,
+      "createdAt": "2026-03-07T15:00:00.000Z",
+      "errorCode": null,
+      "errorDetail": null,
+      "filename": "biologia-celular.pdf",
+      "id": 4,
+      "jobId": null,
+      "kind": "pdf",
+      "ocrConfidence": null,
+      "pageCount": 12,
+      "progress": null,
+      "sourceUrl": null,
+      "status": "indexed",
+      "subject": {
+        "inferred": "Biologia",
+        "informed": "Citologia geral",
+        "source": "informed",
+        "value": "Citologia geral"
+      },
+      "title": "Biologia celular II"
+    },
+    "rows": {
+      "chunkCount": 21,
+      "material": [
+        {
+          "analyzedAt": null,
+          "id": 1,
+          "subjectInferred": null,
+          "subjectUser": null,
+          "title": "Biology notes"
+        },
+        {
+          "analyzedAt": null,
+          "id": 2,
+          "subjectInferred": null,
+          "subjectUser": null,
+          "title": "Physics notes"
+        },
+        {
+          "analyzedAt": null,
+          "id": 3,
+          "subjectInferred": null,
+          "subjectUser": null,
+          "title": "Empty notes"
+        },
+        {
+          "analyzedAt": "2026-03-07T15:00:00.000Z",
+          "id": 4,
+          "subjectInferred": "Biologia",
+          "subjectUser": "Citologia geral",
+          "title": "Biologia celular II"
+        },
+        {
+          "analyzedAt": null,
+          "id": 5,
+          "subjectInferred": null,
+          "subjectUser": "Geologia geral",
+          "title": "Notas de geologia"
+        },
+        {
+          "analyzedAt": null,
+          "id": 6,
+          "subjectInferred": null,
+          "subjectUser": null,
+          "title": "Arquivo corrompido"
+        },
+        {
+          "analyzedAt": null,
+          "id": 7,
+          "subjectInferred": null,
+          "subjectUser": null,
+          "title": "Apostila em análise"
+        },
+        {
+          "analyzedAt": null,
+          "id": 8,
+          "subjectInferred": null,
+          "subjectUser": null,
+          "title": "Apostila pausada"
+        },
+        {
+          "analyzedAt": null,
+          "id": 9,
+          "subjectInferred": null,
+          "subjectUser": null,
+          "title": "Apostila cancelada"
+        }
+      ],
+      "sourceTitles": [
+        {
+          "id": 1,
+          "sourceTitle": "Biology notes"
+        },
+        {
+          "id": 2,
+          "sourceTitle": "Biology notes"
+        },
+        {
+          "id": 3,
+          "sourceTitle": "Biology notes"
+        },
+        {
+          "id": 4,
+          "sourceTitle": "Biology notes"
+        },
+        {
+          "id": 5,
+          "sourceTitle": "Biology notes"
+        },
+        {
+          "id": 6,
+          "sourceTitle": "Biology notes"
+        },
+        {
+          "id": 7,
+          "sourceTitle": "Biology notes"
+        },
+        {
+          "id": 8,
+          "sourceTitle": "Biology notes"
+        }
+      ]
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:08:00.000Z",
+    "channel": "material:setSubject",
+    "input": {
+      "id": 5,
+      "subject": "",
+      "workspaceId": 1
+    },
+    "note": "an empty subject goes back to the title",
+    "ok": true,
+    "output": {
+      "analysis": {
+        "analyzedAt": null,
+        "errorCode": null,
+        "errorDetail": null,
+        "progress": null,
+        "state": "none"
+      },
+      "charCount": 358,
+      "chunkCount": 6,
+      "createdAt": "2026-03-07T15:01:00.000Z",
+      "errorCode": null,
+      "errorDetail": null,
+      "filename": "geologia.md",
+      "id": 5,
+      "jobId": null,
+      "kind": "markdown",
+      "ocrConfidence": null,
+      "pageCount": null,
+      "progress": null,
+      "sourceUrl": null,
+      "status": "indexed",
+      "subject": {
+        "inferred": null,
+        "informed": null,
+        "source": "title",
+        "value": "Notas de geologia"
+      },
+      "title": "Notas de geologia"
+    },
+    "rows": {
+      "chunkCount": 21,
+      "material": [
+        {
+          "analyzedAt": null,
+          "id": 1,
+          "subjectInferred": null,
+          "subjectUser": null,
+          "title": "Biology notes"
+        },
+        {
+          "analyzedAt": null,
+          "id": 2,
+          "subjectInferred": null,
+          "subjectUser": null,
+          "title": "Physics notes"
+        },
+        {
+          "analyzedAt": null,
+          "id": 3,
+          "subjectInferred": null,
+          "subjectUser": null,
+          "title": "Empty notes"
+        },
+        {
+          "analyzedAt": "2026-03-07T15:00:00.000Z",
+          "id": 4,
+          "subjectInferred": "Biologia",
+          "subjectUser": "Citologia geral",
+          "title": "Biologia celular II"
+        },
+        {
+          "analyzedAt": null,
+          "id": 5,
+          "subjectInferred": null,
+          "subjectUser": null,
+          "title": "Notas de geologia"
+        },
+        {
+          "analyzedAt": null,
+          "id": 6,
+          "subjectInferred": null,
+          "subjectUser": null,
+          "title": "Arquivo corrompido"
+        },
+        {
+          "analyzedAt": null,
+          "id": 7,
+          "subjectInferred": null,
+          "subjectUser": null,
+          "title": "Apostila em análise"
+        },
+        {
+          "analyzedAt": null,
+          "id": 8,
+          "subjectInferred": null,
+          "subjectUser": null,
+          "title": "Apostila pausada"
+        },
+        {
+          "analyzedAt": null,
+          "id": 9,
+          "subjectInferred": null,
+          "subjectUser": null,
+          "title": "Apostila cancelada"
+        }
+      ],
+      "sourceTitles": [
+        {
+          "id": 1,
+          "sourceTitle": "Biology notes"
+        },
+        {
+          "id": 2,
+          "sourceTitle": "Biology notes"
+        },
+        {
+          "id": 3,
+          "sourceTitle": "Biology notes"
+        },
+        {
+          "id": 4,
+          "sourceTitle": "Biology notes"
+        },
+        {
+          "id": 5,
+          "sourceTitle": "Biology notes"
+        },
+        {
+          "id": 6,
+          "sourceTitle": "Biology notes"
+        },
+        {
+          "id": 7,
+          "sourceTitle": "Biology notes"
+        },
+        {
+          "id": 8,
+          "sourceTitle": "Biology notes"
+        }
+      ]
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:09:00.000Z",
+    "channel": "material:setSubject",
+    "input": {
+      "id": 4,
+      "subject": null,
+      "workspaceId": 1
+    },
+    "note": "null goes back to the inferred subject",
+    "ok": true,
+    "output": {
+      "analysis": {
+        "analyzedAt": "2026-03-07T15:00:00.000Z",
+        "errorCode": null,
+        "errorDetail": null,
+        "progress": null,
+        "state": "done"
+      },
+      "charCount": 807,
+      "chunkCount": 12,
+      "createdAt": "2026-03-07T15:00:00.000Z",
+      "errorCode": null,
+      "errorDetail": null,
+      "filename": "biologia-celular.pdf",
+      "id": 4,
+      "jobId": null,
+      "kind": "pdf",
+      "ocrConfidence": null,
+      "pageCount": 12,
+      "progress": null,
+      "sourceUrl": null,
+      "status": "indexed",
+      "subject": {
+        "inferred": "Biologia",
+        "informed": null,
+        "source": "inferred",
+        "value": "Biologia"
+      },
+      "title": "Biologia celular II"
+    },
+    "rows": {
+      "chunkCount": 21,
+      "material": [
+        {
+          "analyzedAt": null,
+          "id": 1,
+          "subjectInferred": null,
+          "subjectUser": null,
+          "title": "Biology notes"
+        },
+        {
+          "analyzedAt": null,
+          "id": 2,
+          "subjectInferred": null,
+          "subjectUser": null,
+          "title": "Physics notes"
+        },
+        {
+          "analyzedAt": null,
+          "id": 3,
+          "subjectInferred": null,
+          "subjectUser": null,
+          "title": "Empty notes"
+        },
+        {
+          "analyzedAt": "2026-03-07T15:00:00.000Z",
+          "id": 4,
+          "subjectInferred": "Biologia",
+          "subjectUser": null,
+          "title": "Biologia celular II"
+        },
+        {
+          "analyzedAt": null,
+          "id": 5,
+          "subjectInferred": null,
+          "subjectUser": null,
+          "title": "Notas de geologia"
+        },
+        {
+          "analyzedAt": null,
+          "id": 6,
+          "subjectInferred": null,
+          "subjectUser": null,
+          "title": "Arquivo corrompido"
+        },
+        {
+          "analyzedAt": null,
+          "id": 7,
+          "subjectInferred": null,
+          "subjectUser": null,
+          "title": "Apostila em análise"
+        },
+        {
+          "analyzedAt": null,
+          "id": 8,
+          "subjectInferred": null,
+          "subjectUser": null,
+          "title": "Apostila pausada"
+        },
+        {
+          "analyzedAt": null,
+          "id": 9,
+          "subjectInferred": null,
+          "subjectUser": null,
+          "title": "Apostila cancelada"
+        }
+      ],
+      "sourceTitles": [
+        {
+          "id": 1,
+          "sourceTitle": "Biology notes"
+        },
+        {
+          "id": 2,
+          "sourceTitle": "Biology notes"
+        },
+        {
+          "id": 3,
+          "sourceTitle": "Biology notes"
+        },
+        {
+          "id": 4,
+          "sourceTitle": "Biology notes"
+        },
+        {
+          "id": 5,
+          "sourceTitle": "Biology notes"
+        },
+        {
+          "id": 6,
+          "sourceTitle": "Biology notes"
+        },
+        {
+          "id": 7,
+          "sourceTitle": "Biology notes"
+        },
+        {
+          "id": 8,
+          "sourceTitle": "Biology notes"
+        }
+      ]
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:10:00.000Z",
+    "channel": "material:setSubject",
+    "error": {
+      "code": "MATERIAL_NOT_FOUND",
+      "message": "Não existe material com id 999."
+    },
+    "input": {
+      "id": 999,
+      "subject": "Nada",
+      "workspaceId": 1
+    },
+    "note": "a material that does not exist",
+    "ok": false,
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:11:00.000Z",
+    "channel": "material:delete",
+    "error": {
+      "code": "MATERIAL_NOT_FOUND",
+      "message": "Não existe material com id 999."
+    },
+    "input": {
+      "id": 999,
+      "workspaceId": 1
+    },
+    "note": "deleting a material that does not exist",
+    "ok": false,
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:12:00.000Z",
+    "channel": "material:delete",
+    "input": {
+      "id": 6,
+      "workspaceId": 1
+    },
+    "note": "deleting a material with no chunks",
+    "ok": true,
+    "output": {},
+    "rows": {
+      "chunkCount": 21,
+      "material": [
+        {
+          "analyzedAt": null,
+          "id": 1,
+          "subjectInferred": null,
+          "subjectUser": null,
+          "title": "Biology notes"
+        },
+        {
+          "analyzedAt": null,
+          "id": 2,
+          "subjectInferred": null,
+          "subjectUser": null,
+          "title": "Physics notes"
+        },
+        {
+          "analyzedAt": null,
+          "id": 3,
+          "subjectInferred": null,
+          "subjectUser": null,
+          "title": "Empty notes"
+        },
+        {
+          "analyzedAt": "2026-03-07T15:00:00.000Z",
+          "id": 4,
+          "subjectInferred": "Biologia",
+          "subjectUser": null,
+          "title": "Biologia celular II"
+        },
+        {
+          "analyzedAt": null,
+          "id": 5,
+          "subjectInferred": null,
+          "subjectUser": null,
+          "title": "Notas de geologia"
+        },
+        {
+          "analyzedAt": null,
+          "id": 7,
+          "subjectInferred": null,
+          "subjectUser": null,
+          "title": "Apostila em análise"
+        },
+        {
+          "analyzedAt": null,
+          "id": 8,
+          "subjectInferred": null,
+          "subjectUser": null,
+          "title": "Apostila pausada"
+        },
+        {
+          "analyzedAt": null,
+          "id": 9,
+          "subjectInferred": null,
+          "subjectUser": null,
+          "title": "Apostila cancelada"
+        }
+      ],
+      "sourceTitles": [
+        {
+          "id": 1,
+          "sourceTitle": "Biology notes"
+        },
+        {
+          "id": 2,
+          "sourceTitle": "Biology notes"
+        },
+        {
+          "id": 3,
+          "sourceTitle": "Biology notes"
+        },
+        {
+          "id": 4,
+          "sourceTitle": "Biology notes"
+        },
+        {
+          "id": 5,
+          "sourceTitle": "Biology notes"
+        },
+        {
+          "id": 6,
+          "sourceTitle": "Biology notes"
+        },
+        {
+          "id": 7,
+          "sourceTitle": "Biology notes"
+        },
+        {
+          "id": 8,
+          "sourceTitle": "Biology notes"
+        }
+      ]
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:13:00.000Z",
+    "channel": "material:delete",
+    "input": {
+      "id": 5,
+      "workspaceId": 1
+    },
+    "note": "deleting a material with chunks",
+    "ok": true,
+    "output": {},
+    "rows": {
+      "chunkCount": 15,
+      "material": [
+        {
+          "analyzedAt": null,
+          "id": 1,
+          "subjectInferred": null,
+          "subjectUser": null,
+          "title": "Biology notes"
+        },
+        {
+          "analyzedAt": null,
+          "id": 2,
+          "subjectInferred": null,
+          "subjectUser": null,
+          "title": "Physics notes"
+        },
+        {
+          "analyzedAt": null,
+          "id": 3,
+          "subjectInferred": null,
+          "subjectUser": null,
+          "title": "Empty notes"
+        },
+        {
+          "analyzedAt": "2026-03-07T15:00:00.000Z",
+          "id": 4,
+          "subjectInferred": "Biologia",
+          "subjectUser": null,
+          "title": "Biologia celular II"
+        },
+        {
+          "analyzedAt": null,
+          "id": 7,
+          "subjectInferred": null,
+          "subjectUser": null,
+          "title": "Apostila em análise"
+        },
+        {
+          "analyzedAt": null,
+          "id": 8,
+          "subjectInferred": null,
+          "subjectUser": null,
+          "title": "Apostila pausada"
+        },
+        {
+          "analyzedAt": null,
+          "id": 9,
+          "subjectInferred": null,
+          "subjectUser": null,
+          "title": "Apostila cancelada"
+        }
+      ],
+      "sourceTitles": [
+        {
+          "id": 1,
+          "sourceTitle": "Biology notes"
+        },
+        {
+          "id": 2,
+          "sourceTitle": "Biology notes"
+        },
+        {
+          "id": 3,
+          "sourceTitle": "Biology notes"
+        },
+        {
+          "id": 4,
+          "sourceTitle": "Biology notes"
+        },
+        {
+          "id": 5,
+          "sourceTitle": "Biology notes"
+        },
+        {
+          "id": 6,
+          "sourceTitle": "Biology notes"
+        },
+        {
+          "id": 7,
+          "sourceTitle": "Biology notes"
+        },
+        {
+          "id": 8,
+          "sourceTitle": "Biology notes"
+        }
+      ]
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:14:00.000Z",
+    "channel": "material:search",
+    "input": {
+      "query": "geologia",
+      "workspaceId": 1
+    },
+    "note": "nothing of the deleted material is found",
+    "ok": true,
+    "output": {
+      "hits": []
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:15:00.000Z",
+    "channel": "material:list",
+    "input": {
+      "workspaceId": 1
+    },
+    "note": "what is left",
+    "ok": true,
+    "output": {
+      "materials": [
+        {
+          "analysis": {
+            "analyzedAt": null,
+            "errorCode": "CANCELLED",
+            "errorDetail": "A análise foi cancelada.",
+            "progress": null,
+            "state": "failed"
+          },
+          "charCount": null,
+          "chunkCount": 0,
+          "createdAt": "2026-03-07T15:04:00.000Z",
+          "errorCode": null,
+          "errorDetail": null,
+          "filename": "Apostila cancelada.txt",
+          "id": 9,
+          "jobId": null,
+          "kind": "text",
+          "ocrConfidence": null,
+          "pageCount": null,
+          "pretestEligible": 0,
+          "progress": null,
+          "sourceUrl": null,
+          "status": "indexed",
+          "subject": {
+            "inferred": null,
+            "informed": null,
+            "source": "title",
+            "value": "Apostila cancelada"
+          },
+          "title": "Apostila cancelada"
+        },
+        {
+          "analysis": {
+            "analyzedAt": null,
+            "errorCode": "MONTHLY_LIMIT_REACHED",
+            "errorDetail": "Detalhe do erro.",
+            "progress": null,
+            "state": "paused"
+          },
+          "charCount": null,
+          "chunkCount": 0,
+          "createdAt": "2026-03-07T15:04:00.000Z",
+          "errorCode": null,
+          "errorDetail": null,
+          "filename": "Apostila pausada.txt",
+          "id": 8,
+          "jobId": null,
+          "kind": "text",
+          "ocrConfidence": null,
+          "pageCount": null,
+          "pretestEligible": 0,
+          "progress": null,
+          "sourceUrl": null,
+          "status": "indexed",
+          "subject": {
+            "inferred": null,
+            "informed": null,
+            "source": "title",
+            "value": "Apostila pausada"
+          },
+          "title": "Apostila pausada"
+        },
+        {
+          "analysis": {
+            "analyzedAt": null,
+            "errorCode": "INTERRUPTED",
+            "errorDetail": "Detalhe do erro.",
+            "progress": null,
+            "state": "failed"
+          },
+          "charCount": null,
+          "chunkCount": 1,
+          "createdAt": "2026-03-07T15:03:00.000Z",
+          "errorCode": null,
+          "errorDetail": null,
+          "filename": "apostila.txt",
+          "id": 7,
+          "jobId": null,
+          "kind": "text",
+          "ocrConfidence": null,
+          "pageCount": null,
+          "pretestEligible": 0,
+          "progress": null,
+          "sourceUrl": null,
+          "status": "indexed",
+          "subject": {
+            "inferred": null,
+            "informed": null,
+            "source": "title",
+            "value": "Apostila em análise"
+          },
+          "title": "Apostila em análise"
+        },
+        {
+          "analysis": {
+            "analyzedAt": "2026-03-07T15:00:00.000Z",
+            "errorCode": null,
+            "errorDetail": null,
+            "progress": null,
+            "state": "done"
+          },
+          "charCount": 807,
+          "chunkCount": 12,
+          "createdAt": "2026-03-07T15:00:00.000Z",
+          "errorCode": null,
+          "errorDetail": null,
+          "filename": "biologia-celular.pdf",
+          "id": 4,
+          "jobId": null,
+          "kind": "pdf",
+          "ocrConfidence": null,
+          "pageCount": 12,
+          "pretestEligible": 0,
+          "progress": null,
+          "sourceUrl": null,
+          "status": "indexed",
+          "subject": {
+            "inferred": "Biologia",
+            "informed": null,
+            "source": "inferred",
+            "value": "Biologia"
+          },
+          "title": "Biologia celular II"
+        },
+        {
+          "analysis": {
+            "analyzedAt": null,
+            "errorCode": null,
+            "errorDetail": null,
+            "progress": null,
+            "state": "none"
+          },
+          "charCount": null,
+          "chunkCount": 0,
+          "createdAt": "2026-03-05T15:00:00.000Z",
+          "errorCode": null,
+          "errorDetail": null,
+          "filename": "Empty notes.md",
+          "id": 3,
+          "jobId": null,
+          "kind": "text",
+          "ocrConfidence": null,
+          "pageCount": null,
+          "pretestEligible": 0,
+          "progress": null,
+          "sourceUrl": null,
+          "status": "indexed",
+          "subject": {
+            "inferred": null,
+            "informed": null,
+            "source": "title",
+            "value": "Empty notes"
+          },
+          "title": "Empty notes"
+        },
+        {
+          "analysis": {
+            "analyzedAt": null,
+            "errorCode": null,
+            "errorDetail": null,
+            "progress": null,
+            "state": "none"
+          },
+          "charCount": null,
+          "chunkCount": 1,
+          "createdAt": "2026-01-30T10:00:00.000Z",
+          "errorCode": null,
+          "errorDetail": null,
+          "filename": "Physics notes.md",
+          "id": 2,
+          "jobId": null,
+          "kind": "text",
+          "ocrConfidence": null,
+          "pageCount": null,
+          "pretestEligible": 2,
+          "progress": null,
+          "sourceUrl": null,
+          "status": "indexed",
+          "subject": {
+            "inferred": null,
+            "informed": null,
+            "source": "title",
+            "value": "Physics notes"
+          },
+          "title": "Physics notes"
+        },
+        {
+          "analysis": {
+            "analyzedAt": null,
+            "errorCode": null,
+            "errorDetail": null,
+            "progress": null,
+            "state": "none"
+          },
+          "charCount": null,
+          "chunkCount": 1,
+          "createdAt": "2026-01-30T10:00:00.000Z",
+          "errorCode": null,
+          "errorDetail": null,
+          "filename": "Biology notes.md",
+          "id": 1,
+          "jobId": null,
+          "kind": "text",
+          "ocrConfidence": null,
+          "pageCount": null,
+          "pretestEligible": 3,
+          "progress": null,
+          "sourceUrl": null,
+          "status": "indexed",
+          "subject": {
+            "inferred": null,
+            "informed": null,
+            "source": "title",
+            "value": "Biology notes"
+          },
+          "title": "Biology notes"
+        }
+      ]
+    },
+    "tzOffset": 0
+  }
+]

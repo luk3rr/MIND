@@ -300,3 +300,51 @@ const PRACTICE_CHANNELS: ChannelName[] = [
 export function practiceContractFixtures(scenarios: StudyScenarios): ChannelFixture[] {
   return contractFixturesFor(scenarios, PRACTICE_CHANNELS, PRACTICE_REFUSED);
 }
+
+/** Inputs the schemas of the library channels must refuse. */
+const LIBRARY_REFUSED: Record<string, [string, Record<string, unknown>, string][]> = {
+  "material:rename": [
+    ["id-zero", { ...WS, id: 0, title: "x" }, "ids start at 1"],
+    ["title-too-long", { ...WS, id: 1, title: "x".repeat(1001) }, "at most 1000 characters"],
+    ["missing-title", { ...WS, id: 1 }, "the title is needed"],
+  ],
+  "material:setSubject": [
+    ["id-zero", { ...WS, id: 0, subject: "x" }, "ids start at 1"],
+    ["subject-too-long", { ...WS, id: 1, subject: "x".repeat(201) }, "at most 200 characters"],
+    ["subject-missing", { ...WS, id: 1 }, "the subject may be null but is needed"],
+  ],
+  "material:setChunkLabel": [
+    ["chunk-zero", { ...WS, chunkId: 0, role: "concept" }, "ids start at 1"],
+    ["unknown-role", { ...WS, chunkId: 1, role: "poem" }, "an unknown role"],
+    ["starts-as-text", { ...WS, chunkId: 1, startsUnit: "yes" }, "startsUnit is a boolean"],
+  ],
+  "material:delete": [["id-zero", { ...WS, id: 0 }, "ids start at 1"]],
+  "material:chunks": [
+    ["material-zero", { ...WS, materialId: 0 }, "ids start at 1"],
+    ["limit-zero", { ...WS, materialId: 1, limit: 0 }, "limit is 1 to 200"],
+    ["limit-over", { ...WS, materialId: 1, limit: 201 }, "limit is 1 to 200"],
+    ["negative-offset", { ...WS, materialId: 1, offset: -1 }, "no negative offset"],
+    ["unknown-role", { ...WS, materialId: 1, role: "poem" }, "an unknown role"],
+  ],
+  "material:search": [
+    ["query-too-long", { ...WS, query: "x".repeat(501) }, "at most 500 characters"],
+    ["limit-zero", { ...WS, query: "a", limit: 0 }, "limit is 1 to 100"],
+    ["limit-over", { ...WS, query: "a", limit: 101 }, "limit is 1 to 100"],
+    ["missing-query", { ...WS }, "the query is needed"],
+  ],
+};
+
+const LIBRARY_CHANNELS: ChannelName[] = [
+  "material:list",
+  "material:rename",
+  "material:setSubject",
+  "material:setChunkLabel",
+  "material:delete",
+  "material:chunks",
+  "material:search",
+];
+
+/** Valid and invalid payloads of the library channels, from the calls the library scenarios recorded. */
+export function libraryContractFixtures(scenarios: StudyScenarios): ChannelFixture[] {
+  return contractFixturesFor(scenarios, LIBRARY_CHANNELS, LIBRARY_REFUSED);
+}

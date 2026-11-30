@@ -208,6 +208,13 @@ describe("contract fixtures", () => {
         "errors-list",
         "errors-makeCard",
         "items-list",
+        "material-chunks",
+        "material-delete",
+        "material-list",
+        "material-rename",
+        "material-search",
+        "material-setChunkLabel",
+        "material-setSubject",
         "practice-answer",
         "practice-counts",
         "practice-facets",
@@ -509,6 +516,70 @@ describe("practice, pre-test, notebook, topic and workspace scenarios", () => {
         manifest.counts["pretestAttempts"],
       );
       expect(count("SELECT COUNT(*) AS n FROM topic")).toBe(manifest.counts["topics"]);
+    } finally {
+      db.close();
+    }
+  });
+});
+
+describe("library scenarios", () => {
+  const names = ["materials", "chunks", "labels", "search"];
+  const manifest = read<{
+    workspace: { folder: string };
+    counts: Record<string, number>;
+    files: Record<string, string>;
+  }>("db", "library", "manifest.json");
+
+  it("answers with what the output schema accepts, and with known error codes", () => {
+    for (const name of names) {
+      for (const call of calls(read<unknown>("library", `${name}.json`))) {
+        if (call.ok) {
+          expect(
+            channels[call.channel].output.safeParse(call.output).success,
+            `${name} ${call.channel}`,
+          ).toBe(true);
+        } else {
+          expect(ERROR_CODES as readonly string[]).toContain(call.error?.code);
+        }
+      }
+    }
+  });
+
+  it("exercises every channel of the library", () => {
+    const used = new Set(
+      names.flatMap((name) =>
+        calls(read<unknown>("library", `${name}.json`)).map((call) => call.channel),
+      ),
+    );
+    for (const channel of [
+      "material:list",
+      "material:rename",
+      "material:setSubject",
+      "material:setChunkLabel",
+      "material:delete",
+      "material:chunks",
+      "material:search",
+    ] as ChannelName[]) {
+      expect(used.has(channel), channel).toBe(true);
+    }
+  });
+
+  it("keeps the hashes and the counts of the library database", () => {
+    for (const [file, hash] of Object.entries(manifest.files)) {
+      const bytes = readFileSync(join(COMMITTED, "db", "library", file));
+      expect(createHash("sha256").update(bytes).digest("hex")).toBe(hash);
+    }
+    const dir = temp();
+    const copy = join(dir, "workspace.db");
+    copyFileSync(
+      join(COMMITTED, "db", "library", "workspaces", manifest.workspace.folder, "workspace.db"),
+      copy,
+    );
+    const db = new Database(copy, { readonly: true });
+    try {
+      const count = (sql: string): number => (db.prepare(sql).get() as { n: number }).n;
+      expect(count("SELECT COUNT(*) AS n FROM material")).toBe(manifest.counts["materials"]);
+      expect(count("SELECT COUNT(*) AS n FROM chunk")).toBe(manifest.counts["chunks"]);
     } finally {
       db.close();
     }

@@ -1,0 +1,46 @@
+{
+  "counts": {
+    "chunks": 21,
+    "materials": 9
+  },
+  "files": {
+    "app.db": "8ce829eee93d5273aa28a4c36046acbd3a6e05e4e9f52eecfd549cbcc22196a8",
+    "workspaces/study/workspace.db": "56af3c713db6356a172d30b2a9ac9daab87194cf18262ff7afedb680a2407122"
+  },
+  "materials": {
+    "analyzed": 4,
+    "analyzing": 7,
+    "failed": 6,
+    "notes": 5
+  },
+  "migrations": {
+    "app": [
+      "0000_init.sql"
+    ],
+    "workspace": [
+      "0000_init.sql",
+      "0001_chunk_index.sql",
+      "0002_chunk_fts.sql",
+      "0003_study_session.sql",
+      "0004_study_practices.sql",
+      "0005_item_runs_by_material.sql",
+      "0006_run_out_of_scope.sql",
+      "0007_material_analysis.sql",
+      "0008_item_images.sql"
+    ]
+  },
+  "now": "2026-03-10T15:00:00.000Z",
+  "roles": [
+    "concept",
+    "example",
+    "exam_question",
+    "motivating_text",
+    "commentary",
+    "other"
+  ],
+  "workspace": {
+    "folder": "study",
+    "id": 1,
+    "name": "Study workspace"
+  }
+}

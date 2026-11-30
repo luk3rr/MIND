@@ -1,3 +1,22 @@
-# Tarefas — kmp-library-review
+# Tarefas — kmp-library-review (biblioteca)
 
-(plano detalhado depois da aprovação do escopo)
+Comando de verificação: o mesmo da R3 (`state.md`). Commits e pushes autorizados.
+
+## UNIT-1 — Fixtures de paridade (SM-1, SM-3)
+
+- [x] T-1.1 `scripts/parity/library.ts`: banco `db/library` (materiais analisado, em texto, com falha, em análise, pausado e cancelado; 12 + 6 + 1 trechos com FTS) e quatro cenários gravados pelos handlers reais (materiais, trechos, rótulos, busca).
+- [x] T-1.2 Fixtures de contrato dos 7 canais e `tests/parity-fixtures.test.ts` estendido. Teste: Vitest.
+
+## UNIT-2 — Núcleo Kotlin (SM-1, SM-3)
+
+- [ ] T-2.1 DTOs, interface `LibraryApi` e leituras/escritas (`MaterialReads`, `MaterialWriter`) em `core`; consultas SQLDelight em `data`.
+- [ ] T-2.2 `MaterialService` (lista, renomear com os títulos dos itens, disciplina, apagar, trechos paginados, rótulos com renumeração das unidades) e a busca BM25 sobre `chunk_fts`.
+- [ ] T-2.3 Replay dos quatro cenários contra a resposta e as linhas do TypeScript; `reopen.ts` estendido.
+
+## UNIT-3 — Tela Biblioteca (SM-4)
+
+- [ ] T-3.1 Tela Biblioteca (materiais, trechos, busca, rótulos), capturas e aprovação do autor.
+
+## UNIT-4 — Fechamento
+
+- [ ] T-4.1 Matriz, README, CI, retrospectiva.

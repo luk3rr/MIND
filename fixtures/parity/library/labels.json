@@ -1,0 +1,858 @@
+[
+  {
+    "at": "2026-03-10T15:01:00.000Z",
+    "channel": "material:chunks",
+    "input": {
+      "limit": 12,
+      "materialId": 4,
+      "workspaceId": 1
+    },
+    "note": "the chunks before any correction",
+    "ok": true,
+    "output": {
+      "chunks": [
+        {
+          "id": 3,
+          "materialId": 4,
+          "ordinal": 1,
+          "page": 1,
+          "role": "concept",
+          "section": "A célula",
+          "startsUnit": true,
+          "text": "A célula é a unidade básica da vida. Toda célula vem de outra célula.",
+          "unit": 1
+        },
+        {
+          "id": 4,
+          "materialId": 4,
+          "ordinal": 2,
+          "page": 1,
+          "role": "concept",
+          "section": "A célula",
+          "startsUnit": true,
+          "text": "A mitocôndria produz energia na forma de ATP por respiração celular.",
+          "unit": 2
+        },
+        {
+          "id": 5,
+          "materialId": 4,
+          "ordinal": 3,
+          "page": 2,
+          "role": "example",
+          "section": "A célula",
+          "startsUnit": false,
+          "text": "Exemplo: uma célula muscular tem muitas mitocôndrias porque gasta muita energia.",
+          "unit": 2
+        },
+        {
+          "id": 6,
+          "materialId": 4,
+          "ordinal": 4,
+          "page": 2,
+          "role": "exam_question",
+          "section": "A célula",
+          "startsUnit": true,
+          "text": "Questão 1. Qual organela produz ATP? (A) núcleo (B) mitocôndria (C) ribossomo",
+          "unit": 3
+        },
+        {
+          "id": 7,
+          "materialId": 4,
+          "ordinal": 5,
+          "page": 3,
+          "role": "concept",
+          "section": "A célula",
+          "startsUnit": true,
+          "text": "O núcleo guarda o material genético e controla a atividade da célula.",
+          "unit": 4
+        },
+        {
+          "id": 8,
+          "materialId": 4,
+          "ordinal": 6,
+          "page": 3,
+          "role": "concept",
+          "section": "A célula",
+          "startsUnit": true,
+          "text": "Os ribossomos montam proteínas a partir do RNA mensageiro.",
+          "unit": 5
+        },
+        {
+          "id": 9,
+          "materialId": 4,
+          "ordinal": 7,
+          "page": 4,
+          "role": "commentary",
+          "section": "Membrana e osmose",
+          "startsUnit": true,
+          "text": "Comentário: a membrana plasmática controla a entrada e a saída de substâncias.",
+          "unit": 6
+        },
+        {
+          "id": 10,
+          "materialId": 4,
+          "ordinal": 8,
+          "page": 4,
+          "role": "motivating_text",
+          "section": "Membrana e osmose",
+          "startsUnit": true,
+          "text": "Motivação: por que algumas células vivem anos e outras apenas dias?",
+          "unit": 7
+        },
+        {
+          "id": 11,
+          "materialId": 4,
+          "ordinal": 9,
+          "page": 5,
+          "role": "concept",
+          "section": "Membrana e osmose",
+          "startsUnit": true,
+          "text": "A osmose é a passagem de água por uma membrana semipermeável.",
+          "unit": 8
+        },
+        {
+          "id": 12,
+          "materialId": 4,
+          "ordinal": 10,
+          "page": 5,
+          "role": "example",
+          "section": "Membrana e osmose",
+          "startsUnit": false,
+          "text": "Exemplo: uma hemácia em água pura incha e pode estourar.",
+          "unit": 8
+        },
+        {
+          "id": 13,
+          "materialId": 4,
+          "ordinal": 11,
+          "page": 6,
+          "role": "exam_question",
+          "section": "Membrana e osmose",
+          "startsUnit": true,
+          "text": "Questão 2. O que acontece com uma hemácia em solução muito salgada?",
+          "unit": 9
+        },
+        {
+          "id": 14,
+          "materialId": 4,
+          "ordinal": 12,
+          "page": 6,
+          "role": "other",
+          "section": "Membrana e osmose",
+          "startsUnit": true,
+          "text": "Resumo do capítulo: célula, membrana, núcleo e organelas.",
+          "unit": 10
+        }
+      ],
+      "material": {
+        "analysis": {
+          "analyzedAt": "2026-03-07T15:00:00.000Z",
+          "errorCode": null,
+          "errorDetail": null,
+          "progress": null,
+          "state": "done"
+        },
+        "charCount": 807,
+        "chunkCount": 12,
+        "createdAt": "2026-03-07T15:00:00.000Z",
+        "errorCode": null,
+        "errorDetail": null,
+        "filename": "biologia-celular.pdf",
+        "id": 4,
+        "jobId": null,
+        "kind": "pdf",
+        "ocrConfidence": null,
+        "pageCount": 12,
+        "progress": null,
+        "sourceUrl": null,
+        "status": "indexed",
+        "subject": {
+          "inferred": "Biologia",
+          "informed": null,
+          "source": "inferred",
+          "value": "Biologia"
+        },
+        "title": "Biologia celular"
+      },
+      "nextOffset": null,
+      "offset": 0,
+      "previousOffset": null,
+      "total": 12
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:02:00.000Z",
+    "channel": "material:setChunkLabel",
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "message": "Trecho não encontrado."
+    },
+    "input": {
+      "chunkId": 999,
+      "role": "concept",
+      "workspaceId": 1
+    },
+    "note": "a chunk that does not exist",
+    "ok": false,
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:03:00.000Z",
+    "channel": "material:setChunkLabel",
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "message": "Informe o papel ou o início de unidade."
+    },
+    "input": {
+      "chunkId": 3,
+      "workspaceId": 1
+    },
+    "note": "no role and no unit given",
+    "ok": false,
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:04:00.000Z",
+    "channel": "material:setChunkLabel",
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "message": "Analise o material antes de corrigir os papéis."
+    },
+    "input": {
+      "chunkId": 16,
+      "role": "concept",
+      "workspaceId": 1
+    },
+    "note": "a chunk of a material never analyzed",
+    "ok": false,
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:05:00.000Z",
+    "channel": "material:setChunkLabel",
+    "input": {
+      "chunkId": 5,
+      "role": "concept",
+      "workspaceId": 1
+    },
+    "note": "another role",
+    "ok": true,
+    "output": {
+      "id": 5,
+      "materialId": 4,
+      "ordinal": 3,
+      "page": 2,
+      "role": "concept",
+      "section": "A célula",
+      "startsUnit": false,
+      "text": "Exemplo: uma célula muscular tem muitas mitocôndrias porque gasta muita energia.",
+      "unit": 2
+    },
+    "rows": {
+      "chunks": [
+        {
+          "id": 3,
+          "ordinal": 1,
+          "role": "concept",
+          "startsUnit": 1,
+          "unit": 1
+        },
+        {
+          "id": 4,
+          "ordinal": 2,
+          "role": "concept",
+          "startsUnit": 1,
+          "unit": 2
+        },
+        {
+          "id": 5,
+          "ordinal": 3,
+          "role": "concept",
+          "startsUnit": 0,
+          "unit": 2
+        },
+        {
+          "id": 6,
+          "ordinal": 4,
+          "role": "exam_question",
+          "startsUnit": 1,
+          "unit": 3
+        },
+        {
+          "id": 7,
+          "ordinal": 5,
+          "role": "concept",
+          "startsUnit": 1,
+          "unit": 4
+        },
+        {
+          "id": 8,
+          "ordinal": 6,
+          "role": "concept",
+          "startsUnit": 1,
+          "unit": 5
+        },
+        {
+          "id": 9,
+          "ordinal": 7,
+          "role": "commentary",
+          "startsUnit": 1,
+          "unit": 6
+        },
+        {
+          "id": 10,
+          "ordinal": 8,
+          "role": "motivating_text",
+          "startsUnit": 1,
+          "unit": 7
+        },
+        {
+          "id": 11,
+          "ordinal": 9,
+          "role": "concept",
+          "startsUnit": 1,
+          "unit": 8
+        },
+        {
+          "id": 12,
+          "ordinal": 10,
+          "role": "example",
+          "startsUnit": 0,
+          "unit": 8
+        },
+        {
+          "id": 13,
+          "ordinal": 11,
+          "role": "exam_question",
+          "startsUnit": 1,
+          "unit": 9
+        },
+        {
+          "id": 14,
+          "ordinal": 12,
+          "role": "other",
+          "startsUnit": 1,
+          "unit": 10
+        }
+      ]
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:06:00.000Z",
+    "channel": "material:setChunkLabel",
+    "input": {
+      "chunkId": 7,
+      "startsUnit": false,
+      "workspaceId": 1
+    },
+    "note": "a chunk stops opening a unit",
+    "ok": true,
+    "output": {
+      "id": 7,
+      "materialId": 4,
+      "ordinal": 5,
+      "page": 3,
+      "role": "concept",
+      "section": "A célula",
+      "startsUnit": false,
+      "text": "O núcleo guarda o material genético e controla a atividade da célula.",
+      "unit": 3
+    },
+    "rows": {
+      "chunks": [
+        {
+          "id": 3,
+          "ordinal": 1,
+          "role": "concept",
+          "startsUnit": 1,
+          "unit": 1
+        },
+        {
+          "id": 4,
+          "ordinal": 2,
+          "role": "concept",
+          "startsUnit": 1,
+          "unit": 2
+        },
+        {
+          "id": 5,
+          "ordinal": 3,
+          "role": "concept",
+          "startsUnit": 0,
+          "unit": 2
+        },
+        {
+          "id": 6,
+          "ordinal": 4,
+          "role": "exam_question",
+          "startsUnit": 1,
+          "unit": 3
+        },
+        {
+          "id": 7,
+          "ordinal": 5,
+          "role": "concept",
+          "startsUnit": 0,
+          "unit": 3
+        },
+        {
+          "id": 8,
+          "ordinal": 6,
+          "role": "concept",
+          "startsUnit": 1,
+          "unit": 4
+        },
+        {
+          "id": 9,
+          "ordinal": 7,
+          "role": "commentary",
+          "startsUnit": 1,
+          "unit": 5
+        },
+        {
+          "id": 10,
+          "ordinal": 8,
+          "role": "motivating_text",
+          "startsUnit": 1,
+          "unit": 6
+        },
+        {
+          "id": 11,
+          "ordinal": 9,
+          "role": "concept",
+          "startsUnit": 1,
+          "unit": 7
+        },
+        {
+          "id": 12,
+          "ordinal": 10,
+          "role": "example",
+          "startsUnit": 0,
+          "unit": 7
+        },
+        {
+          "id": 13,
+          "ordinal": 11,
+          "role": "exam_question",
+          "startsUnit": 1,
+          "unit": 8
+        },
+        {
+          "id": 14,
+          "ordinal": 12,
+          "role": "other",
+          "startsUnit": 1,
+          "unit": 9
+        }
+      ]
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:07:00.000Z",
+    "channel": "material:setChunkLabel",
+    "input": {
+      "chunkId": 3,
+      "startsUnit": false,
+      "workspaceId": 1
+    },
+    "note": "the first chunk always opens a unit",
+    "ok": true,
+    "output": {
+      "id": 3,
+      "materialId": 4,
+      "ordinal": 1,
+      "page": 1,
+      "role": "concept",
+      "section": "A célula",
+      "startsUnit": true,
+      "text": "A célula é a unidade básica da vida. Toda célula vem de outra célula.",
+      "unit": 1
+    },
+    "rows": {
+      "chunks": [
+        {
+          "id": 3,
+          "ordinal": 1,
+          "role": "concept",
+          "startsUnit": 1,
+          "unit": 1
+        },
+        {
+          "id": 4,
+          "ordinal": 2,
+          "role": "concept",
+          "startsUnit": 1,
+          "unit": 2
+        },
+        {
+          "id": 5,
+          "ordinal": 3,
+          "role": "concept",
+          "startsUnit": 0,
+          "unit": 2
+        },
+        {
+          "id": 6,
+          "ordinal": 4,
+          "role": "exam_question",
+          "startsUnit": 1,
+          "unit": 3
+        },
+        {
+          "id": 7,
+          "ordinal": 5,
+          "role": "concept",
+          "startsUnit": 0,
+          "unit": 3
+        },
+        {
+          "id": 8,
+          "ordinal": 6,
+          "role": "concept",
+          "startsUnit": 1,
+          "unit": 4
+        },
+        {
+          "id": 9,
+          "ordinal": 7,
+          "role": "commentary",
+          "startsUnit": 1,
+          "unit": 5
+        },
+        {
+          "id": 10,
+          "ordinal": 8,
+          "role": "motivating_text",
+          "startsUnit": 1,
+          "unit": 6
+        },
+        {
+          "id": 11,
+          "ordinal": 9,
+          "role": "concept",
+          "startsUnit": 1,
+          "unit": 7
+        },
+        {
+          "id": 12,
+          "ordinal": 10,
+          "role": "example",
+          "startsUnit": 0,
+          "unit": 7
+        },
+        {
+          "id": 13,
+          "ordinal": 11,
+          "role": "exam_question",
+          "startsUnit": 1,
+          "unit": 8
+        },
+        {
+          "id": 14,
+          "ordinal": 12,
+          "role": "other",
+          "startsUnit": 1,
+          "unit": 9
+        }
+      ]
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:08:00.000Z",
+    "channel": "material:setChunkLabel",
+    "input": {
+      "chunkId": 9,
+      "role": "other",
+      "startsUnit": true,
+      "workspaceId": 1
+    },
+    "note": "both at once",
+    "ok": true,
+    "output": {
+      "id": 9,
+      "materialId": 4,
+      "ordinal": 7,
+      "page": 4,
+      "role": "other",
+      "section": "Membrana e osmose",
+      "startsUnit": true,
+      "text": "Comentário: a membrana plasmática controla a entrada e a saída de substâncias.",
+      "unit": 5
+    },
+    "rows": {
+      "chunks": [
+        {
+          "id": 3,
+          "ordinal": 1,
+          "role": "concept",
+          "startsUnit": 1,
+          "unit": 1
+        },
+        {
+          "id": 4,
+          "ordinal": 2,
+          "role": "concept",
+          "startsUnit": 1,
+          "unit": 2
+        },
+        {
+          "id": 5,
+          "ordinal": 3,
+          "role": "concept",
+          "startsUnit": 0,
+          "unit": 2
+        },
+        {
+          "id": 6,
+          "ordinal": 4,
+          "role": "exam_question",
+          "startsUnit": 1,
+          "unit": 3
+        },
+        {
+          "id": 7,
+          "ordinal": 5,
+          "role": "concept",
+          "startsUnit": 0,
+          "unit": 3
+        },
+        {
+          "id": 8,
+          "ordinal": 6,
+          "role": "concept",
+          "startsUnit": 1,
+          "unit": 4
+        },
+        {
+          "id": 9,
+          "ordinal": 7,
+          "role": "other",
+          "startsUnit": 1,
+          "unit": 5
+        },
+        {
+          "id": 10,
+          "ordinal": 8,
+          "role": "motivating_text",
+          "startsUnit": 1,
+          "unit": 6
+        },
+        {
+          "id": 11,
+          "ordinal": 9,
+          "role": "concept",
+          "startsUnit": 1,
+          "unit": 7
+        },
+        {
+          "id": 12,
+          "ordinal": 10,
+          "role": "example",
+          "startsUnit": 0,
+          "unit": 7
+        },
+        {
+          "id": 13,
+          "ordinal": 11,
+          "role": "exam_question",
+          "startsUnit": 1,
+          "unit": 8
+        },
+        {
+          "id": 14,
+          "ordinal": 12,
+          "role": "other",
+          "startsUnit": 1,
+          "unit": 9
+        }
+      ]
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:09:00.000Z",
+    "channel": "material:chunks",
+    "input": {
+      "limit": 12,
+      "materialId": 4,
+      "workspaceId": 1
+    },
+    "note": "the chunks after the corrections",
+    "ok": true,
+    "output": {
+      "chunks": [
+        {
+          "id": 3,
+          "materialId": 4,
+          "ordinal": 1,
+          "page": 1,
+          "role": "concept",
+          "section": "A célula",
+          "startsUnit": true,
+          "text": "A célula é a unidade básica da vida. Toda célula vem de outra célula.",
+          "unit": 1
+        },
+        {
+          "id": 4,
+          "materialId": 4,
+          "ordinal": 2,
+          "page": 1,
+          "role": "concept",
+          "section": "A célula",
+          "startsUnit": true,
+          "text": "A mitocôndria produz energia na forma de ATP por respiração celular.",
+          "unit": 2
+        },
+        {
+          "id": 5,
+          "materialId": 4,
+          "ordinal": 3,
+          "page": 2,
+          "role": "concept",
+          "section": "A célula",
+          "startsUnit": false,
+          "text": "Exemplo: uma célula muscular tem muitas mitocôndrias porque gasta muita energia.",
+          "unit": 2
+        },
+        {
+          "id": 6,
+          "materialId": 4,
+          "ordinal": 4,
+          "page": 2,
+          "role": "exam_question",
+          "section": "A célula",
+          "startsUnit": true,
+          "text": "Questão 1. Qual organela produz ATP? (A) núcleo (B) mitocôndria (C) ribossomo",
+          "unit": 3
+        },
+        {
+          "id": 7,
+          "materialId": 4,
+          "ordinal": 5,
+          "page": 3,
+          "role": "concept",
+          "section": "A célula",
+          "startsUnit": false,
+          "text": "O núcleo guarda o material genético e controla a atividade da célula.",
+          "unit": 3
+        },
+        {
+          "id": 8,
+          "materialId": 4,
+          "ordinal": 6,
+          "page": 3,
+          "role": "concept",
+          "section": "A célula",
+          "startsUnit": true,
+          "text": "Os ribossomos montam proteínas a partir do RNA mensageiro.",
+          "unit": 4
+        },
+        {
+          "id": 9,
+          "materialId": 4,
+          "ordinal": 7,
+          "page": 4,
+          "role": "other",
+          "section": "Membrana e osmose",
+          "startsUnit": true,
+          "text": "Comentário: a membrana plasmática controla a entrada e a saída de substâncias.",
+          "unit": 5
+        },
+        {
+          "id": 10,
+          "materialId": 4,
+          "ordinal": 8,
+          "page": 4,
+          "role": "motivating_text",
+          "section": "Membrana e osmose",
+          "startsUnit": true,
+          "text": "Motivação: por que algumas células vivem anos e outras apenas dias?",
+          "unit": 6
+        },
+        {
+          "id": 11,
+          "materialId": 4,
+          "ordinal": 9,
+          "page": 5,
+          "role": "concept",
+          "section": "Membrana e osmose",
+          "startsUnit": true,
+          "text": "A osmose é a passagem de água por uma membrana semipermeável.",
+          "unit": 7
+        },
+        {
+          "id": 12,
+          "materialId": 4,
+          "ordinal": 10,
+          "page": 5,
+          "role": "example",
+          "section": "Membrana e osmose",
+          "startsUnit": false,
+          "text": "Exemplo: uma hemácia em água pura incha e pode estourar.",
+          "unit": 7
+        },
+        {
+          "id": 13,
+          "materialId": 4,
+          "ordinal": 11,
+          "page": 6,
+          "role": "exam_question",
+          "section": "Membrana e osmose",
+          "startsUnit": true,
+          "text": "Questão 2. O que acontece com uma hemácia em solução muito salgada?",
+          "unit": 8
+        },
+        {
+          "id": 14,
+          "materialId": 4,
+          "ordinal": 12,
+          "page": 6,
+          "role": "other",
+          "section": "Membrana e osmose",
+          "startsUnit": true,
+          "text": "Resumo do capítulo: célula, membrana, núcleo e organelas.",
+          "unit": 9
+        }
+      ],
+      "material": {
+        "analysis": {
+          "analyzedAt": "2026-03-07T15:00:00.000Z",
+          "errorCode": null,
+          "errorDetail": null,
+          "progress": null,
+          "state": "done"
+        },
+        "charCount": 807,
+        "chunkCount": 12,
+        "createdAt": "2026-03-07T15:00:00.000Z",
+        "errorCode": null,
+        "errorDetail": null,
+        "filename": "biologia-celular.pdf",
+        "id": 4,
+        "jobId": null,
+        "kind": "pdf",
+        "ocrConfidence": null,
+        "pageCount": 12,
+        "progress": null,
+        "sourceUrl": null,
+        "status": "indexed",
+        "subject": {
+          "inferred": "Biologia",
+          "informed": null,
+          "source": "inferred",
+          "value": "Biologia"
+        },
+        "title": "Biologia celular"
+      },
+      "nextOffset": null,
+      "offset": 0,
+      "previousOffset": null,
+      "total": 12
+    },
+    "tzOffset": 0
+  }
+]

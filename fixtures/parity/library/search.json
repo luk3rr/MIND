@@ -1,0 +1,491 @@
+[
+  {
+    "at": "2026-03-10T15:01:00.000Z",
+    "channel": "material:search",
+    "input": {
+      "query": "mitocôndria",
+      "workspaceId": 1
+    },
+    "note": "one term",
+    "ok": true,
+    "output": {
+      "hits": [
+        {
+          "chunkId": 4,
+          "materialId": 4,
+          "materialTitle": "Biologia celular",
+          "page": 1,
+          "score": 1.9528031279441216,
+          "section": "A célula",
+          "text": "A mitocôndria produz energia na forma de ATP por respiração celular."
+        },
+        {
+          "chunkId": 6,
+          "materialId": 4,
+          "materialTitle": "Biologia celular",
+          "page": 2,
+          "score": 1.8779846014528512,
+          "section": "A célula",
+          "text": "Questão 1. Qual organela produz ATP? (A) núcleo (B) mitocôndria (C) ribossomo"
+        }
+      ]
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:02:00.000Z",
+    "channel": "material:search",
+    "input": {
+      "query": "mitocondria",
+      "workspaceId": 1
+    },
+    "note": "the same term without the accent",
+    "ok": true,
+    "output": {
+      "hits": [
+        {
+          "chunkId": 4,
+          "materialId": 4,
+          "materialTitle": "Biologia celular",
+          "page": 1,
+          "score": 1.9528031279441216,
+          "section": "A célula",
+          "text": "A mitocôndria produz energia na forma de ATP por respiração celular."
+        },
+        {
+          "chunkId": 6,
+          "materialId": 4,
+          "materialTitle": "Biologia celular",
+          "page": 2,
+          "score": 1.8779846014528512,
+          "section": "A célula",
+          "text": "Questão 1. Qual organela produz ATP? (A) núcleo (B) mitocôndria (C) ribossomo"
+        }
+      ]
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:03:00.000Z",
+    "channel": "material:search",
+    "input": {
+      "query": "célula energia",
+      "workspaceId": 1
+    },
+    "note": "two terms joined by OR",
+    "ok": true,
+    "output": {
+      "hits": [
+        {
+          "chunkId": 5,
+          "materialId": 4,
+          "materialTitle": "Biologia celular",
+          "page": 2,
+          "score": 3.2439365414202825,
+          "section": "A célula",
+          "text": "Exemplo: uma célula muscular tem muitas mitocôndrias porque gasta muita energia."
+        },
+        {
+          "chunkId": 4,
+          "materialId": 4,
+          "materialTitle": "Biologia celular",
+          "page": 1,
+          "score": 1.9528031279441216,
+          "section": "A célula",
+          "text": "A mitocôndria produz energia na forma de ATP por respiração celular."
+        },
+        {
+          "chunkId": 3,
+          "materialId": 4,
+          "materialTitle": "Biologia celular",
+          "page": 1,
+          "score": 1.9525460355533653,
+          "section": "A célula",
+          "text": "A célula é a unidade básica da vida. Toda célula vem de outra célula."
+        },
+        {
+          "chunkId": 14,
+          "materialId": 4,
+          "materialTitle": "Biologia celular",
+          "page": 6,
+          "score": 1.4663961966796522,
+          "section": "Membrana e osmose",
+          "text": "Resumo do capítulo: célula, membrana, núcleo e organelas."
+        },
+        {
+          "chunkId": 7,
+          "materialId": 4,
+          "materialTitle": "Biologia celular",
+          "page": 3,
+          "score": 1.241665703128098,
+          "section": "A célula",
+          "text": "O núcleo guarda o material genético e controla a atividade da célula."
+        }
+      ]
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:04:00.000Z",
+    "channel": "material:search",
+    "input": {
+      "limit": 2,
+      "query": "célula",
+      "workspaceId": 1
+    },
+    "note": "a limit",
+    "ok": true,
+    "output": {
+      "hits": [
+        {
+          "chunkId": 3,
+          "materialId": 4,
+          "materialTitle": "Biologia celular",
+          "page": 1,
+          "score": 1.9525460355533653,
+          "section": "A célula",
+          "text": "A célula é a unidade básica da vida. Toda célula vem de outra célula."
+        },
+        {
+          "chunkId": 14,
+          "materialId": 4,
+          "materialTitle": "Biologia celular",
+          "page": 6,
+          "score": 1.4663961966796522,
+          "section": "Membrana e osmose",
+          "text": "Resumo do capítulo: célula, membrana, núcleo e organelas."
+        }
+      ]
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:05:00.000Z",
+    "channel": "material:search",
+    "input": {
+      "query": "membrana semipermeável",
+      "workspaceId": 1
+    },
+    "note": "terms from two chunks",
+    "ok": true,
+    "output": {
+      "hits": [
+        {
+          "chunkId": 11,
+          "materialId": 4,
+          "materialTitle": "Biologia celular",
+          "page": 5,
+          "score": 4.068856157826568,
+          "section": "Membrana e osmose",
+          "text": "A osmose é a passagem de água por uma membrana semipermeável."
+        },
+        {
+          "chunkId": 14,
+          "materialId": 4,
+          "materialTitle": "Biologia celular",
+          "page": 6,
+          "score": 1.7977459932453888,
+          "section": "Membrana e osmose",
+          "text": "Resumo do capítulo: célula, membrana, núcleo e organelas."
+        },
+        {
+          "chunkId": 9,
+          "materialId": 4,
+          "materialTitle": "Biologia celular",
+          "page": 4,
+          "score": 1.5222349511019644,
+          "section": "Membrana e osmose",
+          "text": "Comentário: a membrana plasmática controla a entrada e a saída de substâncias."
+        }
+      ]
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:06:00.000Z",
+    "channel": "material:search",
+    "input": {
+      "query": "magma",
+      "workspaceId": 1
+    },
+    "note": "a term of another material",
+    "ok": true,
+    "output": {
+      "hits": [
+        {
+          "chunkId": 15,
+          "materialId": 5,
+          "materialTitle": "Notas de geologia",
+          "page": null,
+          "score": 2.2178831790679707,
+          "section": null,
+          "text": "As rochas ígneas nascem do resfriamento do magma."
+        },
+        {
+          "chunkId": 20,
+          "materialId": 5,
+          "materialTitle": "Notas de geologia",
+          "page": null,
+          "score": 1.8779846014528512,
+          "section": null,
+          "text": "Um vulcão é uma abertura por onde o magma chega à superfície."
+        }
+      ]
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:07:00.000Z",
+    "channel": "material:search",
+    "input": {
+      "query": "   ",
+      "workspaceId": 1
+    },
+    "note": "a blank query",
+    "ok": true,
+    "output": {
+      "hits": []
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:08:00.000Z",
+    "channel": "material:search",
+    "input": {
+      "query": "?!...",
+      "workspaceId": 1
+    },
+    "note": "only punctuation",
+    "ok": true,
+    "output": {
+      "hits": []
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:09:00.000Z",
+    "channel": "material:search",
+    "input": {
+      "query": "inexistente",
+      "workspaceId": 1
+    },
+    "note": "no hits",
+    "ok": true,
+    "output": {
+      "hits": []
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:10:00.000Z",
+    "channel": "material:search",
+    "input": {
+      "query": "rochas \"ígneas\" OR",
+      "workspaceId": 1
+    },
+    "note": "quotes and operators are only text",
+    "ok": true,
+    "output": {
+      "hits": [
+        {
+          "chunkId": 15,
+          "materialId": 5,
+          "materialTitle": "Notas de geologia",
+          "page": null,
+          "score": 4.289826553142007,
+          "section": null,
+          "text": "As rochas ígneas nascem do resfriamento do magma."
+        },
+        {
+          "chunkId": 17,
+          "materialId": 5,
+          "materialTitle": "Notas de geologia",
+          "page": null,
+          "score": 1.7080694125853062,
+          "section": null,
+          "text": "As rochas metamórficas vêm da transformação de outras rochas por calor e pressão."
+        },
+        {
+          "chunkId": 16,
+          "materialId": 5,
+          "materialTitle": "Notas de geologia",
+          "page": null,
+          "score": 1.4029172958155995,
+          "section": null,
+          "text": "As rochas sedimentares se formam pelo acúmulo de sedimentos."
+        },
+        {
+          "chunkId": 18,
+          "materialId": 5,
+          "materialTitle": "Notas de geologia",
+          "page": null,
+          "score": 1.3447062378772574,
+          "section": null,
+          "text": "O ciclo das rochas liga os três tipos entre si."
+        }
+      ]
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:11:00.000Z",
+    "channel": "material:search",
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "message": "Dados inválidos."
+    },
+    "input": {
+      "query": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "workspaceId": 1
+    },
+    "note": "a query that is too long",
+    "ok": false,
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:12:00.000Z",
+    "channel": "material:search",
+    "input": {
+      "query": "A",
+      "workspaceId": 1
+    },
+    "note": "a one letter term",
+    "ok": true,
+    "output": {
+      "hits": [
+        {
+          "chunkId": 9,
+          "materialId": 4,
+          "materialTitle": "Biologia celular",
+          "page": 4,
+          "score": 0.4110628276701891,
+          "section": "Membrana e osmose",
+          "text": "Comentário: a membrana plasmática controla a entrada e a saída de substâncias."
+        },
+        {
+          "chunkId": 11,
+          "materialId": 4,
+          "materialTitle": "Biologia celular",
+          "page": 5,
+          "score": 0.3643538928804649,
+          "section": "Membrana e osmose",
+          "text": "A osmose é a passagem de água por uma membrana semipermeável."
+        },
+        {
+          "chunkId": 3,
+          "materialId": 4,
+          "materialTitle": "Biologia celular",
+          "page": 1,
+          "score": 0.3362885950590787,
+          "section": "A célula",
+          "text": "A célula é a unidade básica da vida. Toda célula vem de outra célula."
+        },
+        {
+          "chunkId": 8,
+          "materialId": 4,
+          "materialTitle": "Biologia celular",
+          "page": 3,
+          "score": 0.2834883587070406,
+          "section": "A célula",
+          "text": "Os ribossomos montam proteínas a partir do RNA mensageiro."
+        },
+        {
+          "chunkId": 4,
+          "materialId": 4,
+          "materialTitle": "Biologia celular",
+          "page": 1,
+          "score": 0.26090012101916926,
+          "section": "A célula",
+          "text": "A mitocôndria produz energia na forma de ATP por respiração celular."
+        },
+        {
+          "chunkId": 19,
+          "materialId": 5,
+          "materialTitle": "Notas de geologia",
+          "page": null,
+          "score": 0.26090012101916926,
+          "section": null,
+          "text": "A erosão desgasta o relevo e leva sedimentos para as bacias."
+        },
+        {
+          "chunkId": 6,
+          "materialId": 4,
+          "materialTitle": "Biologia celular",
+          "page": 2,
+          "score": 0.2509041504388687,
+          "section": "A célula",
+          "text": "Questão 1. Qual organela produz ATP? (A) núcleo (B) mitocôndria (C) ribossomo"
+        },
+        {
+          "chunkId": 7,
+          "materialId": 4,
+          "materialTitle": "Biologia celular",
+          "page": 3,
+          "score": 0.2509041504388687,
+          "section": "A célula",
+          "text": "O núcleo guarda o material genético e controla a atividade da célula."
+        },
+        {
+          "chunkId": 20,
+          "materialId": 5,
+          "materialTitle": "Notas de geologia",
+          "page": null,
+          "score": 0.2509041504388687,
+          "section": null,
+          "text": "Um vulcão é uma abertura por onde o magma chega à superfície."
+        }
+      ]
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:13:00.000Z",
+    "channel": "material:search",
+    "input": {
+      "limit": 100,
+      "query": "ATP",
+      "workspaceId": 1
+    },
+    "note": "the largest limit",
+    "ok": true,
+    "output": {
+      "hits": [
+        {
+          "chunkId": 4,
+          "materialId": 4,
+          "materialTitle": "Biologia celular",
+          "page": 1,
+          "score": 1.9528031279441216,
+          "section": "A célula",
+          "text": "A mitocôndria produz energia na forma de ATP por respiração celular."
+        },
+        {
+          "chunkId": 6,
+          "materialId": 4,
+          "materialTitle": "Biologia celular",
+          "page": 2,
+          "score": 1.8779846014528512,
+          "section": "A célula",
+          "text": "Questão 1. Qual organela produz ATP? (A) núcleo (B) mitocôndria (C) ribossomo"
+        }
+      ]
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:14:00.000Z",
+    "channel": "material:search",
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "message": "Dados inválidos."
+    },
+    "input": {
+      "limit": 101,
+      "query": "ATP",
+      "workspaceId": 1
+    },
+    "note": "a limit that is too large",
+    "ok": false,
+    "tzOffset": 0
+  }
+]

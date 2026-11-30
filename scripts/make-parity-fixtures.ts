@@ -10,9 +10,10 @@ import { pathToFileURL } from "node:url";
 import { workspaceMigrations, appMigrations } from "../src/core/db/migrations.js";
 import { catalogMarkdown, channelCatalog, eventCatalog, readCatalogMap } from "./parity/catalog.js";
 import { contractFixtures, errorFixture } from "./parity/contract.js";
-import { practiceContractFixtures } from "./parity/study-contract.js";
+import { libraryContractFixtures, practiceContractFixtures } from "./parity/study-contract.js";
 import { fsrsVectors } from "./parity/fsrs.js";
 import { writeJson } from "./parity/json.js";
+import { buildLibrary } from "./parity/library.js";
 import { buildPractice } from "./parity/practice.js";
 import { buildSample } from "./parity/sample.js";
 import { buildStudy } from "./parity/study.js";
@@ -24,7 +25,16 @@ import { buildStudy } from "./parity/study.js";
  * files are frozen references and are never edited by hand.
  */
 export async function generateParityFixtures(outDir: string, root: string): Promise<void> {
-  for (const folder of ["fsrs", "contract", "migrations", "db", "catalog", "study", "practice"]) {
+  for (const folder of [
+    "fsrs",
+    "contract",
+    "migrations",
+    "db",
+    "catalog",
+    "study",
+    "practice",
+    "library",
+  ]) {
     rmSync(join(outDir, folder), { recursive: true, force: true });
   }
   mkdirSync(outDir, { recursive: true });
@@ -60,10 +70,17 @@ export async function generateParityFixtures(outDir: string, root: string): Prom
     writeJson(join(outDir, "practice", file), practice.scenarios[key]);
   }
 
+  const library = await buildLibrary(outDir, join(outDir, "db", "practice"));
+  writeJson(join(outDir, "db", "library", "manifest.json"), library.manifest);
+  for (const [key, steps] of Object.entries(library.scenarios)) {
+    writeJson(join(outDir, "library", `${key}.json`), steps);
+  }
+
   const practiceScenarios = practice.scenarios;
   for (const fixture of [
     ...contractFixtures(sample, study.scenarios),
     ...practiceContractFixtures(practiceScenarios),
+    ...libraryContractFixtures(library.scenarios),
   ]) {
     writeJson(join(outDir, "contract", `${fixture.channel.replace(":", "-")}.json`), fixture);
   }

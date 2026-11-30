@@ -1,0 +1,1135 @@
+[
+  {
+    "at": "2026-03-10T15:01:00.000Z",
+    "channel": "material:chunks",
+    "input": {
+      "materialId": 4,
+      "workspaceId": 1
+    },
+    "note": "the first page with the default size",
+    "ok": true,
+    "output": {
+      "chunks": [
+        {
+          "id": 3,
+          "materialId": 4,
+          "ordinal": 1,
+          "page": 1,
+          "role": "concept",
+          "section": "A célula",
+          "startsUnit": true,
+          "text": "A célula é a unidade básica da vida. Toda célula vem de outra célula.",
+          "unit": 1
+        },
+        {
+          "id": 4,
+          "materialId": 4,
+          "ordinal": 2,
+          "page": 1,
+          "role": "concept",
+          "section": "A célula",
+          "startsUnit": true,
+          "text": "A mitocôndria produz energia na forma de ATP por respiração celular.",
+          "unit": 2
+        },
+        {
+          "id": 5,
+          "materialId": 4,
+          "ordinal": 3,
+          "page": 2,
+          "role": "example",
+          "section": "A célula",
+          "startsUnit": false,
+          "text": "Exemplo: uma célula muscular tem muitas mitocôndrias porque gasta muita energia.",
+          "unit": 2
+        },
+        {
+          "id": 6,
+          "materialId": 4,
+          "ordinal": 4,
+          "page": 2,
+          "role": "exam_question",
+          "section": "A célula",
+          "startsUnit": true,
+          "text": "Questão 1. Qual organela produz ATP? (A) núcleo (B) mitocôndria (C) ribossomo",
+          "unit": 3
+        },
+        {
+          "id": 7,
+          "materialId": 4,
+          "ordinal": 5,
+          "page": 3,
+          "role": "concept",
+          "section": "A célula",
+          "startsUnit": true,
+          "text": "O núcleo guarda o material genético e controla a atividade da célula.",
+          "unit": 4
+        },
+        {
+          "id": 8,
+          "materialId": 4,
+          "ordinal": 6,
+          "page": 3,
+          "role": "concept",
+          "section": "A célula",
+          "startsUnit": true,
+          "text": "Os ribossomos montam proteínas a partir do RNA mensageiro.",
+          "unit": 5
+        },
+        {
+          "id": 9,
+          "materialId": 4,
+          "ordinal": 7,
+          "page": 4,
+          "role": "commentary",
+          "section": "Membrana e osmose",
+          "startsUnit": true,
+          "text": "Comentário: a membrana plasmática controla a entrada e a saída de substâncias.",
+          "unit": 6
+        },
+        {
+          "id": 10,
+          "materialId": 4,
+          "ordinal": 8,
+          "page": 4,
+          "role": "motivating_text",
+          "section": "Membrana e osmose",
+          "startsUnit": true,
+          "text": "Motivação: por que algumas células vivem anos e outras apenas dias?",
+          "unit": 7
+        },
+        {
+          "id": 11,
+          "materialId": 4,
+          "ordinal": 9,
+          "page": 5,
+          "role": "concept",
+          "section": "Membrana e osmose",
+          "startsUnit": true,
+          "text": "A osmose é a passagem de água por uma membrana semipermeável.",
+          "unit": 8
+        },
+        {
+          "id": 12,
+          "materialId": 4,
+          "ordinal": 10,
+          "page": 5,
+          "role": "example",
+          "section": "Membrana e osmose",
+          "startsUnit": false,
+          "text": "Exemplo: uma hemácia em água pura incha e pode estourar.",
+          "unit": 8
+        },
+        {
+          "id": 13,
+          "materialId": 4,
+          "ordinal": 11,
+          "page": 6,
+          "role": "exam_question",
+          "section": "Membrana e osmose",
+          "startsUnit": true,
+          "text": "Questão 2. O que acontece com uma hemácia em solução muito salgada?",
+          "unit": 9
+        },
+        {
+          "id": 14,
+          "materialId": 4,
+          "ordinal": 12,
+          "page": 6,
+          "role": "other",
+          "section": "Membrana e osmose",
+          "startsUnit": true,
+          "text": "Resumo do capítulo: célula, membrana, núcleo e organelas.",
+          "unit": 10
+        }
+      ],
+      "material": {
+        "analysis": {
+          "analyzedAt": "2026-03-07T15:00:00.000Z",
+          "errorCode": null,
+          "errorDetail": null,
+          "progress": null,
+          "state": "done"
+        },
+        "charCount": 807,
+        "chunkCount": 12,
+        "createdAt": "2026-03-07T15:00:00.000Z",
+        "errorCode": null,
+        "errorDetail": null,
+        "filename": "biologia-celular.pdf",
+        "id": 4,
+        "jobId": null,
+        "kind": "pdf",
+        "ocrConfidence": null,
+        "pageCount": 12,
+        "progress": null,
+        "sourceUrl": null,
+        "status": "indexed",
+        "subject": {
+          "inferred": "Biologia",
+          "informed": null,
+          "source": "inferred",
+          "value": "Biologia"
+        },
+        "title": "Biologia celular"
+      },
+      "nextOffset": null,
+      "offset": 0,
+      "previousOffset": null,
+      "total": 12
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:02:00.000Z",
+    "channel": "material:chunks",
+    "input": {
+      "limit": 5,
+      "materialId": 4,
+      "workspaceId": 1
+    },
+    "note": "five chunks",
+    "ok": true,
+    "output": {
+      "chunks": [
+        {
+          "id": 3,
+          "materialId": 4,
+          "ordinal": 1,
+          "page": 1,
+          "role": "concept",
+          "section": "A célula",
+          "startsUnit": true,
+          "text": "A célula é a unidade básica da vida. Toda célula vem de outra célula.",
+          "unit": 1
+        },
+        {
+          "id": 4,
+          "materialId": 4,
+          "ordinal": 2,
+          "page": 1,
+          "role": "concept",
+          "section": "A célula",
+          "startsUnit": true,
+          "text": "A mitocôndria produz energia na forma de ATP por respiração celular.",
+          "unit": 2
+        },
+        {
+          "id": 5,
+          "materialId": 4,
+          "ordinal": 3,
+          "page": 2,
+          "role": "example",
+          "section": "A célula",
+          "startsUnit": false,
+          "text": "Exemplo: uma célula muscular tem muitas mitocôndrias porque gasta muita energia.",
+          "unit": 2
+        },
+        {
+          "id": 6,
+          "materialId": 4,
+          "ordinal": 4,
+          "page": 2,
+          "role": "exam_question",
+          "section": "A célula",
+          "startsUnit": true,
+          "text": "Questão 1. Qual organela produz ATP? (A) núcleo (B) mitocôndria (C) ribossomo",
+          "unit": 3
+        },
+        {
+          "id": 7,
+          "materialId": 4,
+          "ordinal": 5,
+          "page": 3,
+          "role": "concept",
+          "section": "A célula",
+          "startsUnit": true,
+          "text": "O núcleo guarda o material genético e controla a atividade da célula.",
+          "unit": 4
+        }
+      ],
+      "material": {
+        "analysis": {
+          "analyzedAt": "2026-03-07T15:00:00.000Z",
+          "errorCode": null,
+          "errorDetail": null,
+          "progress": null,
+          "state": "done"
+        },
+        "charCount": 807,
+        "chunkCount": 12,
+        "createdAt": "2026-03-07T15:00:00.000Z",
+        "errorCode": null,
+        "errorDetail": null,
+        "filename": "biologia-celular.pdf",
+        "id": 4,
+        "jobId": null,
+        "kind": "pdf",
+        "ocrConfidence": null,
+        "pageCount": 12,
+        "progress": null,
+        "sourceUrl": null,
+        "status": "indexed",
+        "subject": {
+          "inferred": "Biologia",
+          "informed": null,
+          "source": "inferred",
+          "value": "Biologia"
+        },
+        "title": "Biologia celular"
+      },
+      "nextOffset": 5,
+      "offset": 0,
+      "previousOffset": null,
+      "total": 12
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:03:00.000Z",
+    "channel": "material:chunks",
+    "input": {
+      "limit": 5,
+      "materialId": 4,
+      "offset": 5,
+      "workspaceId": 1
+    },
+    "note": "the next five",
+    "ok": true,
+    "output": {
+      "chunks": [
+        {
+          "id": 8,
+          "materialId": 4,
+          "ordinal": 6,
+          "page": 3,
+          "role": "concept",
+          "section": "A célula",
+          "startsUnit": true,
+          "text": "Os ribossomos montam proteínas a partir do RNA mensageiro.",
+          "unit": 5
+        },
+        {
+          "id": 9,
+          "materialId": 4,
+          "ordinal": 7,
+          "page": 4,
+          "role": "commentary",
+          "section": "Membrana e osmose",
+          "startsUnit": true,
+          "text": "Comentário: a membrana plasmática controla a entrada e a saída de substâncias.",
+          "unit": 6
+        },
+        {
+          "id": 10,
+          "materialId": 4,
+          "ordinal": 8,
+          "page": 4,
+          "role": "motivating_text",
+          "section": "Membrana e osmose",
+          "startsUnit": true,
+          "text": "Motivação: por que algumas células vivem anos e outras apenas dias?",
+          "unit": 7
+        },
+        {
+          "id": 11,
+          "materialId": 4,
+          "ordinal": 9,
+          "page": 5,
+          "role": "concept",
+          "section": "Membrana e osmose",
+          "startsUnit": true,
+          "text": "A osmose é a passagem de água por uma membrana semipermeável.",
+          "unit": 8
+        },
+        {
+          "id": 12,
+          "materialId": 4,
+          "ordinal": 10,
+          "page": 5,
+          "role": "example",
+          "section": "Membrana e osmose",
+          "startsUnit": false,
+          "text": "Exemplo: uma hemácia em água pura incha e pode estourar.",
+          "unit": 8
+        }
+      ],
+      "material": {
+        "analysis": {
+          "analyzedAt": "2026-03-07T15:00:00.000Z",
+          "errorCode": null,
+          "errorDetail": null,
+          "progress": null,
+          "state": "done"
+        },
+        "charCount": 807,
+        "chunkCount": 12,
+        "createdAt": "2026-03-07T15:00:00.000Z",
+        "errorCode": null,
+        "errorDetail": null,
+        "filename": "biologia-celular.pdf",
+        "id": 4,
+        "jobId": null,
+        "kind": "pdf",
+        "ocrConfidence": null,
+        "pageCount": 12,
+        "progress": null,
+        "sourceUrl": null,
+        "status": "indexed",
+        "subject": {
+          "inferred": "Biologia",
+          "informed": null,
+          "source": "inferred",
+          "value": "Biologia"
+        },
+        "title": "Biologia celular"
+      },
+      "nextOffset": 10,
+      "offset": 5,
+      "previousOffset": 0,
+      "total": 12
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:04:00.000Z",
+    "channel": "material:chunks",
+    "input": {
+      "limit": 5,
+      "materialId": 4,
+      "offset": 10,
+      "workspaceId": 1
+    },
+    "note": "the last page, shorter",
+    "ok": true,
+    "output": {
+      "chunks": [
+        {
+          "id": 13,
+          "materialId": 4,
+          "ordinal": 11,
+          "page": 6,
+          "role": "exam_question",
+          "section": "Membrana e osmose",
+          "startsUnit": true,
+          "text": "Questão 2. O que acontece com uma hemácia em solução muito salgada?",
+          "unit": 9
+        },
+        {
+          "id": 14,
+          "materialId": 4,
+          "ordinal": 12,
+          "page": 6,
+          "role": "other",
+          "section": "Membrana e osmose",
+          "startsUnit": true,
+          "text": "Resumo do capítulo: célula, membrana, núcleo e organelas.",
+          "unit": 10
+        }
+      ],
+      "material": {
+        "analysis": {
+          "analyzedAt": "2026-03-07T15:00:00.000Z",
+          "errorCode": null,
+          "errorDetail": null,
+          "progress": null,
+          "state": "done"
+        },
+        "charCount": 807,
+        "chunkCount": 12,
+        "createdAt": "2026-03-07T15:00:00.000Z",
+        "errorCode": null,
+        "errorDetail": null,
+        "filename": "biologia-celular.pdf",
+        "id": 4,
+        "jobId": null,
+        "kind": "pdf",
+        "ocrConfidence": null,
+        "pageCount": 12,
+        "progress": null,
+        "sourceUrl": null,
+        "status": "indexed",
+        "subject": {
+          "inferred": "Biologia",
+          "informed": null,
+          "source": "inferred",
+          "value": "Biologia"
+        },
+        "title": "Biologia celular"
+      },
+      "nextOffset": null,
+      "offset": 10,
+      "previousOffset": 5,
+      "total": 12
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:05:00.000Z",
+    "channel": "material:chunks",
+    "input": {
+      "limit": 5,
+      "materialId": 4,
+      "offset": 99,
+      "workspaceId": 1
+    },
+    "note": "an offset past the end",
+    "ok": true,
+    "output": {
+      "chunks": [],
+      "material": {
+        "analysis": {
+          "analyzedAt": "2026-03-07T15:00:00.000Z",
+          "errorCode": null,
+          "errorDetail": null,
+          "progress": null,
+          "state": "done"
+        },
+        "charCount": 807,
+        "chunkCount": 12,
+        "createdAt": "2026-03-07T15:00:00.000Z",
+        "errorCode": null,
+        "errorDetail": null,
+        "filename": "biologia-celular.pdf",
+        "id": 4,
+        "jobId": null,
+        "kind": "pdf",
+        "ocrConfidence": null,
+        "pageCount": 12,
+        "progress": null,
+        "sourceUrl": null,
+        "status": "indexed",
+        "subject": {
+          "inferred": "Biologia",
+          "informed": null,
+          "source": "inferred",
+          "value": "Biologia"
+        },
+        "title": "Biologia celular"
+      },
+      "nextOffset": null,
+      "offset": 99,
+      "previousOffset": 94,
+      "total": 12
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:06:00.000Z",
+    "channel": "material:chunks",
+    "input": {
+      "chunkId": 9,
+      "limit": 5,
+      "materialId": 4,
+      "workspaceId": 1
+    },
+    "note": "the page that holds a chunk",
+    "ok": true,
+    "output": {
+      "chunks": [
+        {
+          "id": 8,
+          "materialId": 4,
+          "ordinal": 6,
+          "page": 3,
+          "role": "concept",
+          "section": "A célula",
+          "startsUnit": true,
+          "text": "Os ribossomos montam proteínas a partir do RNA mensageiro.",
+          "unit": 5
+        },
+        {
+          "id": 9,
+          "materialId": 4,
+          "ordinal": 7,
+          "page": 4,
+          "role": "commentary",
+          "section": "Membrana e osmose",
+          "startsUnit": true,
+          "text": "Comentário: a membrana plasmática controla a entrada e a saída de substâncias.",
+          "unit": 6
+        },
+        {
+          "id": 10,
+          "materialId": 4,
+          "ordinal": 8,
+          "page": 4,
+          "role": "motivating_text",
+          "section": "Membrana e osmose",
+          "startsUnit": true,
+          "text": "Motivação: por que algumas células vivem anos e outras apenas dias?",
+          "unit": 7
+        },
+        {
+          "id": 11,
+          "materialId": 4,
+          "ordinal": 9,
+          "page": 5,
+          "role": "concept",
+          "section": "Membrana e osmose",
+          "startsUnit": true,
+          "text": "A osmose é a passagem de água por uma membrana semipermeável.",
+          "unit": 8
+        },
+        {
+          "id": 12,
+          "materialId": 4,
+          "ordinal": 10,
+          "page": 5,
+          "role": "example",
+          "section": "Membrana e osmose",
+          "startsUnit": false,
+          "text": "Exemplo: uma hemácia em água pura incha e pode estourar.",
+          "unit": 8
+        }
+      ],
+      "material": {
+        "analysis": {
+          "analyzedAt": "2026-03-07T15:00:00.000Z",
+          "errorCode": null,
+          "errorDetail": null,
+          "progress": null,
+          "state": "done"
+        },
+        "charCount": 807,
+        "chunkCount": 12,
+        "createdAt": "2026-03-07T15:00:00.000Z",
+        "errorCode": null,
+        "errorDetail": null,
+        "filename": "biologia-celular.pdf",
+        "id": 4,
+        "jobId": null,
+        "kind": "pdf",
+        "ocrConfidence": null,
+        "pageCount": 12,
+        "progress": null,
+        "sourceUrl": null,
+        "status": "indexed",
+        "subject": {
+          "inferred": "Biologia",
+          "informed": null,
+          "source": "inferred",
+          "value": "Biologia"
+        },
+        "title": "Biologia celular"
+      },
+      "nextOffset": 10,
+      "offset": 5,
+      "previousOffset": 0,
+      "total": 12
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:07:00.000Z",
+    "channel": "material:chunks",
+    "input": {
+      "chunkId": 1,
+      "limit": 5,
+      "materialId": 4,
+      "workspaceId": 1
+    },
+    "note": "a chunk of another material",
+    "ok": true,
+    "output": {
+      "chunks": [
+        {
+          "id": 3,
+          "materialId": 4,
+          "ordinal": 1,
+          "page": 1,
+          "role": "concept",
+          "section": "A célula",
+          "startsUnit": true,
+          "text": "A célula é a unidade básica da vida. Toda célula vem de outra célula.",
+          "unit": 1
+        },
+        {
+          "id": 4,
+          "materialId": 4,
+          "ordinal": 2,
+          "page": 1,
+          "role": "concept",
+          "section": "A célula",
+          "startsUnit": true,
+          "text": "A mitocôndria produz energia na forma de ATP por respiração celular.",
+          "unit": 2
+        },
+        {
+          "id": 5,
+          "materialId": 4,
+          "ordinal": 3,
+          "page": 2,
+          "role": "example",
+          "section": "A célula",
+          "startsUnit": false,
+          "text": "Exemplo: uma célula muscular tem muitas mitocôndrias porque gasta muita energia.",
+          "unit": 2
+        },
+        {
+          "id": 6,
+          "materialId": 4,
+          "ordinal": 4,
+          "page": 2,
+          "role": "exam_question",
+          "section": "A célula",
+          "startsUnit": true,
+          "text": "Questão 1. Qual organela produz ATP? (A) núcleo (B) mitocôndria (C) ribossomo",
+          "unit": 3
+        },
+        {
+          "id": 7,
+          "materialId": 4,
+          "ordinal": 5,
+          "page": 3,
+          "role": "concept",
+          "section": "A célula",
+          "startsUnit": true,
+          "text": "O núcleo guarda o material genético e controla a atividade da célula.",
+          "unit": 4
+        }
+      ],
+      "material": {
+        "analysis": {
+          "analyzedAt": "2026-03-07T15:00:00.000Z",
+          "errorCode": null,
+          "errorDetail": null,
+          "progress": null,
+          "state": "done"
+        },
+        "charCount": 807,
+        "chunkCount": 12,
+        "createdAt": "2026-03-07T15:00:00.000Z",
+        "errorCode": null,
+        "errorDetail": null,
+        "filename": "biologia-celular.pdf",
+        "id": 4,
+        "jobId": null,
+        "kind": "pdf",
+        "ocrConfidence": null,
+        "pageCount": 12,
+        "progress": null,
+        "sourceUrl": null,
+        "status": "indexed",
+        "subject": {
+          "inferred": "Biologia",
+          "informed": null,
+          "source": "inferred",
+          "value": "Biologia"
+        },
+        "title": "Biologia celular"
+      },
+      "nextOffset": 5,
+      "offset": 0,
+      "previousOffset": null,
+      "total": 12
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:08:00.000Z",
+    "channel": "material:chunks",
+    "input": {
+      "materialId": 4,
+      "role": "concept",
+      "workspaceId": 1
+    },
+    "note": "only the concepts",
+    "ok": true,
+    "output": {
+      "chunks": [
+        {
+          "id": 3,
+          "materialId": 4,
+          "ordinal": 1,
+          "page": 1,
+          "role": "concept",
+          "section": "A célula",
+          "startsUnit": true,
+          "text": "A célula é a unidade básica da vida. Toda célula vem de outra célula.",
+          "unit": 1
+        },
+        {
+          "id": 4,
+          "materialId": 4,
+          "ordinal": 2,
+          "page": 1,
+          "role": "concept",
+          "section": "A célula",
+          "startsUnit": true,
+          "text": "A mitocôndria produz energia na forma de ATP por respiração celular.",
+          "unit": 2
+        },
+        {
+          "id": 7,
+          "materialId": 4,
+          "ordinal": 5,
+          "page": 3,
+          "role": "concept",
+          "section": "A célula",
+          "startsUnit": true,
+          "text": "O núcleo guarda o material genético e controla a atividade da célula.",
+          "unit": 4
+        },
+        {
+          "id": 8,
+          "materialId": 4,
+          "ordinal": 6,
+          "page": 3,
+          "role": "concept",
+          "section": "A célula",
+          "startsUnit": true,
+          "text": "Os ribossomos montam proteínas a partir do RNA mensageiro.",
+          "unit": 5
+        },
+        {
+          "id": 11,
+          "materialId": 4,
+          "ordinal": 9,
+          "page": 5,
+          "role": "concept",
+          "section": "Membrana e osmose",
+          "startsUnit": true,
+          "text": "A osmose é a passagem de água por uma membrana semipermeável.",
+          "unit": 8
+        }
+      ],
+      "material": {
+        "analysis": {
+          "analyzedAt": "2026-03-07T15:00:00.000Z",
+          "errorCode": null,
+          "errorDetail": null,
+          "progress": null,
+          "state": "done"
+        },
+        "charCount": 807,
+        "chunkCount": 12,
+        "createdAt": "2026-03-07T15:00:00.000Z",
+        "errorCode": null,
+        "errorDetail": null,
+        "filename": "biologia-celular.pdf",
+        "id": 4,
+        "jobId": null,
+        "kind": "pdf",
+        "ocrConfidence": null,
+        "pageCount": 12,
+        "progress": null,
+        "sourceUrl": null,
+        "status": "indexed",
+        "subject": {
+          "inferred": "Biologia",
+          "informed": null,
+          "source": "inferred",
+          "value": "Biologia"
+        },
+        "title": "Biologia celular"
+      },
+      "nextOffset": null,
+      "offset": 0,
+      "previousOffset": null,
+      "total": 5
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:09:00.000Z",
+    "channel": "material:chunks",
+    "input": {
+      "limit": 1,
+      "materialId": 4,
+      "role": "exam_question",
+      "workspaceId": 1
+    },
+    "note": "exam questions one at a time",
+    "ok": true,
+    "output": {
+      "chunks": [
+        {
+          "id": 6,
+          "materialId": 4,
+          "ordinal": 4,
+          "page": 2,
+          "role": "exam_question",
+          "section": "A célula",
+          "startsUnit": true,
+          "text": "Questão 1. Qual organela produz ATP? (A) núcleo (B) mitocôndria (C) ribossomo",
+          "unit": 3
+        }
+      ],
+      "material": {
+        "analysis": {
+          "analyzedAt": "2026-03-07T15:00:00.000Z",
+          "errorCode": null,
+          "errorDetail": null,
+          "progress": null,
+          "state": "done"
+        },
+        "charCount": 807,
+        "chunkCount": 12,
+        "createdAt": "2026-03-07T15:00:00.000Z",
+        "errorCode": null,
+        "errorDetail": null,
+        "filename": "biologia-celular.pdf",
+        "id": 4,
+        "jobId": null,
+        "kind": "pdf",
+        "ocrConfidence": null,
+        "pageCount": 12,
+        "progress": null,
+        "sourceUrl": null,
+        "status": "indexed",
+        "subject": {
+          "inferred": "Biologia",
+          "informed": null,
+          "source": "inferred",
+          "value": "Biologia"
+        },
+        "title": "Biologia celular"
+      },
+      "nextOffset": 1,
+      "offset": 0,
+      "previousOffset": null,
+      "total": 2
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:10:00.000Z",
+    "channel": "material:chunks",
+    "input": {
+      "materialId": 5,
+      "role": "none",
+      "workspaceId": 1
+    },
+    "note": "the chunks with no role",
+    "ok": true,
+    "output": {
+      "chunks": [
+        {
+          "id": 15,
+          "materialId": 5,
+          "ordinal": 1,
+          "page": null,
+          "role": null,
+          "section": null,
+          "startsUnit": null,
+          "text": "As rochas ígneas nascem do resfriamento do magma.",
+          "unit": null
+        },
+        {
+          "id": 16,
+          "materialId": 5,
+          "ordinal": 2,
+          "page": null,
+          "role": null,
+          "section": null,
+          "startsUnit": null,
+          "text": "As rochas sedimentares se formam pelo acúmulo de sedimentos.",
+          "unit": null
+        },
+        {
+          "id": 17,
+          "materialId": 5,
+          "ordinal": 3,
+          "page": null,
+          "role": null,
+          "section": null,
+          "startsUnit": null,
+          "text": "As rochas metamórficas vêm da transformação de outras rochas por calor e pressão.",
+          "unit": null
+        },
+        {
+          "id": 18,
+          "materialId": 5,
+          "ordinal": 4,
+          "page": null,
+          "role": null,
+          "section": null,
+          "startsUnit": null,
+          "text": "O ciclo das rochas liga os três tipos entre si.",
+          "unit": null
+        },
+        {
+          "id": 19,
+          "materialId": 5,
+          "ordinal": 5,
+          "page": null,
+          "role": null,
+          "section": null,
+          "startsUnit": null,
+          "text": "A erosão desgasta o relevo e leva sedimentos para as bacias.",
+          "unit": null
+        },
+        {
+          "id": 20,
+          "materialId": 5,
+          "ordinal": 6,
+          "page": null,
+          "role": null,
+          "section": null,
+          "startsUnit": null,
+          "text": "Um vulcão é uma abertura por onde o magma chega à superfície.",
+          "unit": null
+        }
+      ],
+      "material": {
+        "analysis": {
+          "analyzedAt": null,
+          "errorCode": null,
+          "errorDetail": null,
+          "progress": null,
+          "state": "none"
+        },
+        "charCount": 358,
+        "chunkCount": 6,
+        "createdAt": "2026-03-07T15:01:00.000Z",
+        "errorCode": null,
+        "errorDetail": null,
+        "filename": "geologia.md",
+        "id": 5,
+        "jobId": null,
+        "kind": "markdown",
+        "ocrConfidence": null,
+        "pageCount": null,
+        "progress": null,
+        "sourceUrl": null,
+        "status": "indexed",
+        "subject": {
+          "inferred": null,
+          "informed": "Geologia geral",
+          "source": "informed",
+          "value": "Geologia geral"
+        },
+        "title": "Notas de geologia"
+      },
+      "nextOffset": null,
+      "offset": 0,
+      "previousOffset": null,
+      "total": 6
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:11:00.000Z",
+    "channel": "material:chunks",
+    "input": {
+      "materialId": 7,
+      "workspaceId": 1
+    },
+    "note": "a material being analyzed",
+    "ok": true,
+    "output": {
+      "chunks": [
+        {
+          "id": 21,
+          "materialId": 7,
+          "ordinal": 1,
+          "page": 1,
+          "role": null,
+          "section": null,
+          "startsUnit": null,
+          "text": "Texto da apostila em análise.",
+          "unit": null
+        }
+      ],
+      "material": {
+        "analysis": {
+          "analyzedAt": null,
+          "errorCode": "INTERRUPTED",
+          "errorDetail": "Detalhe do erro.",
+          "progress": null,
+          "state": "failed"
+        },
+        "charCount": null,
+        "chunkCount": 1,
+        "createdAt": "2026-03-07T15:03:00.000Z",
+        "errorCode": null,
+        "errorDetail": null,
+        "filename": "apostila.txt",
+        "id": 7,
+        "jobId": null,
+        "kind": "text",
+        "ocrConfidence": null,
+        "pageCount": null,
+        "progress": null,
+        "sourceUrl": null,
+        "status": "indexed",
+        "subject": {
+          "inferred": null,
+          "informed": null,
+          "source": "title",
+          "value": "Apostila em análise"
+        },
+        "title": "Apostila em análise"
+      },
+      "nextOffset": null,
+      "offset": 0,
+      "previousOffset": null,
+      "total": 1
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:12:00.000Z",
+    "channel": "material:chunks",
+    "input": {
+      "materialId": 6,
+      "workspaceId": 1
+    },
+    "note": "a material with no chunks",
+    "ok": true,
+    "output": {
+      "chunks": [],
+      "material": {
+        "analysis": {
+          "analyzedAt": null,
+          "errorCode": null,
+          "errorDetail": null,
+          "progress": null,
+          "state": "none"
+        },
+        "charCount": null,
+        "chunkCount": 0,
+        "createdAt": "2026-03-07T15:02:00.000Z",
+        "errorCode": "EXTRACTION_FAILED",
+        "errorDetail": "Não foi possível ler o arquivo.",
+        "filename": "quebrado.pdf",
+        "id": 6,
+        "jobId": null,
+        "kind": "pdf",
+        "ocrConfidence": null,
+        "pageCount": null,
+        "progress": null,
+        "sourceUrl": null,
+        "status": "failed",
+        "subject": {
+          "inferred": null,
+          "informed": null,
+          "source": "title",
+          "value": "Arquivo corrompido"
+        },
+        "title": "Arquivo corrompido"
+      },
+      "nextOffset": null,
+      "offset": 0,
+      "previousOffset": null,
+      "total": 0
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:13:00.000Z",
+    "channel": "material:chunks",
+    "error": {
+      "code": "MATERIAL_NOT_FOUND",
+      "message": "Não existe material com id 999."
+    },
+    "input": {
+      "materialId": 999,
+      "workspaceId": 1
+    },
+    "note": "a material that does not exist",
+    "ok": false,
+    "tzOffset": 0
+  }
+]
