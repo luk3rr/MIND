@@ -70,10 +70,24 @@ internal fun File.copyTo(sink: ByteSink) {
     }
 }
 
-/** Moves a file over another in one step. */
+private const val MOVE_ATTEMPTS = 20
+private const val MOVE_WAIT_MS = 100L
+
+/**
+ * Moves a file over another in one step. Windows refuses while anything still has the target open (a connection that
+ * is closing, a virus scanner), so a refusal is retried for a couple of seconds before it is reported.
+ */
 internal fun File.replaceAtomically(target: File) {
     target.absoluteFile.parentFile?.mkdirs()
-    Files.move(toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
+    for (attempt in 1..MOVE_ATTEMPTS) {
+        try {
+            Files.move(toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
+            return
+        } catch (error: java.io.IOException) {
+            if (attempt == MOVE_ATTEMPTS) throw error
+            Thread.sleep(MOVE_WAIT_MS)
+        }
+    }
 }
 
 /** A download into a temporary file. */

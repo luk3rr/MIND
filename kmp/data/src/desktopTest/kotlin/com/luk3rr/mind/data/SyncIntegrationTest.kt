@@ -90,7 +90,8 @@ class SyncIntegrationTest {
 
         b.rename("Geology", "Geology from b")
         assertEquals(SyncAction.ASKED_PEER, b.engine.syncNow().single().workspaces.single().action)
-        eventually("a receives the change of b") { "Geology from b" in a.topics() }
+        eventually("a receives the change of b") { a.vector() == b.vector() }
+        assertTrue("Geology from b" in a.topics())
         assertEquals(a.vector(), b.vector())
 
         assertEquals(SyncAction.NOTHING, b.engine.syncNow().single().workspaces.single().action)
