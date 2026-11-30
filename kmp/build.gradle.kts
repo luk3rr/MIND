@@ -63,3 +63,13 @@ kover {
         }
     }
 }
+
+// A failing test says why in the log (the CI has no other way to show it).
+subprojects {
+    tasks.withType<Test>().configureEach {
+        testLogging {
+            events("failed")
+            exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+        }
+    }
+}
