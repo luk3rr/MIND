@@ -43,6 +43,7 @@ fun main(args: Array<String>) {
 }
 
 private class SyncCommands(private val device: Device) {
+    @Suppress("CyclomaticComplexMethod") // one branch per command of the helper process
     suspend fun run(words: List<String>): String = when (words[0]) {
         "ENABLE" -> enable(true)
         "DISABLE" -> enable(false)
