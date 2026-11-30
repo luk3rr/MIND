@@ -34,6 +34,7 @@ import com.luk3rr.mind.core.sync.SyncErrorCode
 import com.luk3rr.mind.core.sync.SyncException
 import com.luk3rr.mind.core.sync.SyncProblem
 import com.luk3rr.mind.core.sync.SyncStatus
+import com.luk3rr.mind.core.sync.SyncSummary
 import com.luk3rr.mind.core.sync.VersionVector
 import com.luk3rr.mind.core.sync.WorkspaceOutcome
 import com.luk3rr.mind.core.sync.toText
@@ -389,6 +390,32 @@ class SyncScreensTest {
         waitForIdle()
         assertTrue(sync.calls.none { it.startsWith("resolve") })
         onNodeWithTag("sync-pair-new").assertIsDisplayed()
+    }
+
+    @Test
+    fun aFailedExchangeIsShownOnTheDeviceAndOnToday() = runComposeUiTest {
+        val problem = SyncProblem("Biologia: o outro aparelho está ocupado", NOW)
+        val sync = ScriptedSync(status(devices = listOf(device(problem = problem))))
+        open(sync)
+        onNodeWithTag("sync-problem-notice").assertIsDisplayed()
+        onNodeWithTag("sync-problem-open").performClick()
+        waitForIdle()
+        onNodeWithTag("device-problem-tablet").performScrollTo().assertIsDisplayed()
+        onNodeWithText("A última troca falhou às 15:00: Biologia: o outro aparelho está ocupado").assertIsDisplayed()
+    }
+
+    @Test
+    fun theConflictShowsWhatEachSideHolds() = runComposeUiTest {
+        val withCounts = CONFLICT.copy(
+            localSummary = SyncSummary(120, 30, 340),
+            remoteSummary = SyncSummary(118, 30, 352),
+        )
+        val sync = ScriptedSync(status(conflicts = listOf(withCounts)))
+        open(sync)
+        goToDevices()
+        onNodeWithTag("conflict-open-sync-1").performScrollTo().performClick()
+        onNodeWithText("120 cards · 30 questões · 340 tentativas").assertIsDisplayed()
+        onNodeWithText("118 cards · 30 questões · 352 tentativas").assertIsDisplayed()
     }
 
     @Test

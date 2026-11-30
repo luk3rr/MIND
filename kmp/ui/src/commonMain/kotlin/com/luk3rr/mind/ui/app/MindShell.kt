@@ -203,10 +203,10 @@ private fun Banners(model: AppModel) {
 }
 
 @Composable
-internal fun Notice(text: String, color: Color) {
+internal fun Notice(text: String, color: Color, modifier: Modifier = Modifier) {
     Text(
         text,
-        Modifier.fillMaxWidth()
+        modifier.fillMaxWidth()
             .border(1.dp, color, RoundedCornerShape(8.dp))
             .padding(horizontal = 12.dp, vertical = 8.dp),
         color = color,

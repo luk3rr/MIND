@@ -150,6 +150,13 @@ private fun Device(
                 (if (device.online) "● online" else "○ offline") + " · $last",
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            device.problem?.let {
+                Notice(
+                    "A última troca falhou às ${clockOf(it.atMs, tzOffset)}: ${it.message}",
+                    MaterialTheme.colorScheme.error,
+                    Modifier.testTag("device-problem-${device.deviceId}"),
+                )
+            }
             device.workspaces.forEach { link ->
                 LabeledCheck(
                     "Enviar e receber \"${link.name}\"",

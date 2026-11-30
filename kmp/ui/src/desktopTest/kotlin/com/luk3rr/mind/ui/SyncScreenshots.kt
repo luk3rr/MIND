@@ -28,6 +28,8 @@ import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.sync.LastExchange
 import com.luk3rr.mind.core.sync.NearbyView
 import com.luk3rr.mind.core.sync.PeerAddress
+import com.luk3rr.mind.core.sync.SyncProblem
+import com.luk3rr.mind.core.sync.SyncSummary
 import com.luk3rr.mind.core.sync.toText
 import com.luk3rr.mind.ui.app.ConflictScreen
 import com.luk3rr.mind.ui.app.DispositivosScreen
@@ -111,6 +113,34 @@ class SyncScreenshots {
         "sync-3-conflito-aviso",
         { DispositivosScreen(it, { 0 }) },
         status(conflicts = listOf(CONFLICT), last = LastExchange("Tablet-Lucas", NOW, listOf("Biologia"))),
+    )
+
+    @Test
+    fun devicesWithProblem() = both(
+        "sync-6-problema",
+        { DispositivosScreen(it, { 0 }) },
+        status(
+            devices = listOf(
+                device(
+                    linked = true,
+                    problem = SyncProblem("Biologia: outro programa está gravando neste workspace", NOW),
+                ),
+            ),
+        ),
+    )
+
+    @Test
+    fun conflictWithCounts() = both(
+        "sync-7-conflito-contagens",
+        {
+            ConflictScreen(
+                it,
+                CONFLICT.copy(localSummary = SyncSummary(120, 30, 340), remoteSummary = SyncSummary(118, 30, 352)),
+            ) {
+                0
+            }
+        },
+        status(conflicts = listOf(CONFLICT)),
     )
 
     @Test

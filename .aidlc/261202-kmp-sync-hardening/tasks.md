@@ -24,9 +24,11 @@ Condições: walking skeleton desligado; autonomia (falhas, mudanças de design 
 
 ## UNIT-2 — Telas (FR-2, FR-5, NFR-3)
 
-- [ ] T-2.1 Faixa de problema no cartão do aparelho e aviso na Hoje. Teste: `SyncScreensTest`. [FR-2]
-- [ ] T-2.2 Contagens dos dois lados na tela de conflito. Teste: `SyncScreensTest`. [FR-5]
-- [ ] T-2.3 Capturas (desktop escuro, tablet claro) e aprovação visual do autor. [NFR-3]
+- [x] T-2.1 Faixa de problema no cartão do aparelho e aviso na Hoje. Teste: `SyncScreensTest`. [FR-2]
+- [x] T-2.2 Contagens dos dois lados na tela de conflito. Teste: `SyncScreensTest`. [FR-5]
+- [x] T-2.3 Capturas (desktop escuro, tablet claro) e aprovação visual do autor. [NFR-3]
+
+**Resumo do UNIT-2 (2026-11-30).** Arquivos: `ui/.../app/{DispositivosScreen,HojeScreen,ConflictScreen,MindShell}.kt`; testes `SyncScreensTest` (+2) e capturas `SyncScreenshots` (+2). Aprovado visualmente pelo autor em 2026-11-30 (`screenshots/sync-6` e `sync-7`, desktop escuro e tablet claro). Verificação verde.
 
 ## UNIT-3 — Documentos, verificação e CI (NFR-2)
 

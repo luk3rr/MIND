@@ -162,6 +162,22 @@ private fun SyncNotice(sync: SyncModel, tzOffset: (Long) -> Int, onOpen: () -> U
             }
         }
     }
+    status.devices.firstOrNull { it.problem != null }?.let { device ->
+        Card(Modifier.fillMaxWidth()) {
+            Row(
+                Modifier.padding(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    "A sincronização com ${device.name} falhou: ${device.problem?.message}",
+                    Modifier.weight(1f).testTag("sync-problem-notice"),
+                    color = MaterialTheme.colorScheme.error,
+                )
+                OutlinedButton(onClick = onOpen, modifier = Modifier.testTag("sync-problem-open")) { Text("Ver") }
+            }
+        }
+    }
     status.conflicts.firstOrNull()?.let {
         Card(Modifier.fillMaxWidth()) {
             Row(

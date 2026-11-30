@@ -28,6 +28,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.sync.KeepVersion
 import com.luk3rr.mind.core.sync.PendingConflict
+import com.luk3rr.mind.core.sync.SyncSummary
 import kotlinx.coroutines.launch
 
 private val TOUCH_TARGET = 48.dp
@@ -56,14 +57,14 @@ fun ConflictScreen(model: SyncModel, conflict: PendingConflict, tzOffset: (Long)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Version(
                 "${status.deviceName} (este)",
-                conflict.localVector.counters.values.sum(),
+                countsText(conflict.localSummary, conflict.localVector.counters.values.sum()),
                 "Manter esta versão",
                 "keep-local",
                 Modifier.weight(1f),
             ) { scope.launch { model.resolve(conflict, KeepVersion.LOCAL) } }
             Version(
                 other,
-                conflict.remoteVector.counters.values.sum(),
+                countsText(conflict.remoteSummary, conflict.remoteVector.counters.values.sum()),
                 "Manter a de $other",
                 "keep-remote",
                 Modifier.weight(1f),
@@ -80,12 +81,24 @@ fun ConflictScreen(model: SyncModel, conflict: PendingConflict, tzOffset: (Long)
 }
 
 @Composable
-private fun Version(device: String, changes: Long, label: String, tag: String, modifier: Modifier, onKeep: () -> Unit) {
+private fun Version(
+    device: String,
+    counts: String,
+    label: String,
+    tag: String,
+    modifier: Modifier,
+    onKeep: () -> Unit,
+) {
     Card(modifier) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(device, style = MaterialTheme.typography.titleMedium)
-            Text("$changes alterações registradas", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(counts, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Button(onKeep, Modifier.heightIn(min = TOUCH_TARGET).testTag(tag)) { Text(label) }
         }
     }
 }
+
+/** What a side holds, when it said so; otherwise only how many changes it registered. */
+private fun countsText(summary: SyncSummary?, changes: Long): String = summary
+    ?.let { "${it.cards} cards · ${it.questions} questões · ${it.attempts} tentativas" }
+    ?: "$changes alterações registradas"
