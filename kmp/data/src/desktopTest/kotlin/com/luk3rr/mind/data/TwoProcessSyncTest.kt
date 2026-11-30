@@ -109,8 +109,9 @@ class TwoProcessSyncTest {
 
             b.ask("RENAME Geology Geology_from_b")
             assertEquals("ASKED_PEER", b.ask("SYNC"))
+            // polling the topics would open the workspace over and over, and Windows will not swap an open file
             waitFor("a receives the change of b", { "a syncing by hand says: ${a.ask("SYNC")}" }) {
-                "Geology_from_b" in names(a.ask("TOPICS"))
+                a.ask("VECTOR") == b.ask("VECTOR")
             }
             assertEquals(a.ask("TOPICS"), b.ask("TOPICS"))
 

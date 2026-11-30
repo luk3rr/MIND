@@ -22,7 +22,7 @@ import kotlin.system.exitProcess
  * per line from the standard input and answers with one line (`OK ...` or `ERROR ...`); `QUIT` ends it.
  *
  *     ENABLE | DISABLE | SYNCID | INVITE | PAIR <code> <host:port> | LINK <device> <syncId> | RENAME <from> <to>
- *     | SYNC | RESOLVE <device> <syncId> LOCAL|REMOTE | TOPICS | CONFLICTS | QUIT
+ *     | SYNC | RESOLVE <device> <syncId> LOCAL|REMOTE | TOPICS | VECTOR | CONFLICTS | QUIT
  */
 fun main(args: Array<String>) {
     val device = Device(File(args[0]), args[1], CoroutineScope(SupervisorJob() + Dispatchers.Default))
@@ -54,6 +54,7 @@ private class SyncCommands(private val device: Device) {
         "SYNC" -> sync()
         "RESOLVE" -> resolve(words[1], words[2], KeepVersion.valueOf(words[3]))
         "TOPICS" -> topics()
+        "VECTOR" -> "OK ${device.vector().counters.toSortedMap()}"
         "CONFLICTS" -> "OK ${device.engine.status.value.conflicts.size}"
         else -> "OK"
     }
