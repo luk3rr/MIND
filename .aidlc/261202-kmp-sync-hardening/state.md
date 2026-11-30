@@ -7,7 +7,7 @@
 - Switches: collaborators=off reviewers=off plan_approval=off walking_skeleton=off autonomy=autonomous (Units comuns sem checkpoint; falhas, mudanças de design e aprovação visual seguem pedindo o autor) iteration=unit-major
 - Verification command: `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test --coverage && (cd kmp && ./gradlew spotlessCheck detekt allTests koverVerify :androidApp:assembleDebug) && pnpm exec tsx scripts/parity/reopen.ts kmp/build/reopen` (o mesmo da R3; a aprovar no gate do plano)
 - Language: chat=pt-BR files=pt-BR
-- Current: phase=inception, plano consolidado aguardando o autor   Updated: 2026-11-29
+- Current: phase=construction; UNIT-1 verificado e commitado; UNIT-2 implementado e verificado (comando verde) mas SEM commit, esperando a aprovação visual do autor (capturas em screenshots/sync-6 e sync-7). O autor pausou em 2026-11-29 e retoma outro dia.   Updated: 2026-11-29
 
 ## Route
 - [x] 0.1–0.3 Initialization
@@ -23,7 +23,7 @@
 | Unit | Depende de | Status |
 |---|---|---|
 | UNIT-1 | R3 | verified (2026-11-29) |
-| UNIT-2 | UNIT-1 | pending |
+| UNIT-2 | UNIT-1 | implementado e verificado; aguardando aprovação visual (código no working tree, sem commit) |
 | UNIT-3 | UNIT-2 | pending |
 
 ## Assumptions
