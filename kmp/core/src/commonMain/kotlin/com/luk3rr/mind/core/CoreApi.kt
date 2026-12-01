@@ -80,6 +80,9 @@ interface CoreApi {
     /** Items written by hand. */
     val authoring: AuthoringApi
 
+    /** The pictures of items. */
+    val images: ImageApi
+
     /** Mirrors `workspace:list`. */
     suspend fun listWorkspaces(): Result<WorkspaceList>
 
@@ -144,6 +147,9 @@ class DefaultCoreApi(
 
     override val review: ReviewApi = ReviewApiImpl(stores, nowMs)
     override val authoring: AuthoringApi = AuthoringApiImpl(stores, normalizer, nowMs)
+    override val images: ImageApi = ImageApiImpl(stores) { workspaceId, fileName ->
+        stores.folderOf(workspaceId)?.let { factory.readImageFile(dataDir, it, fileName) }
+    }
 
     /** The workspaces as synchronization sees them; closing one here also closes the store the core keeps open. */
     val syncCatalog: WorkspaceCatalog = CoreWorkspaceCatalog(factory, dataDir, stores, registry)

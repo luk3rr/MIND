@@ -163,3 +163,10 @@ Do lado do autor, antes da R4: `git push` para a primeira execução da CI (`.gi
 - **Aprendido:** a normalização do trecho (NFKC, aspas, hífens, ligaduras) precisou do normalizador injetado do app; o cenário gravado passou a registrar origem, fonte e execução do item, para a paridade cobrir o que a revisão não via.
 - **Fora, de propósito:** imagens (R6c) e importar planilhas.
 - **Próximo:** imagens (R6c) ou, com decisões do autor sobre provedor, chave e consentimento, as fatias com rede e IA da R6.
+
+## Retrospectiva da intent kmp-images (2026-12-01)
+
+- **Entregue:** `image:get` igual ao TypeScript (data URL, tipo verificado, erro de imagem ausente), a leitura do arquivo da imagem sem aceitar caminho, e as imagens dos itens nas telas Estudar, Praticar (questão e correção) e Revisão, com a descrição quando a imagem falta.
+- **Aprendido:** a decodificação é por plataforma (Skia no desktop, `BitmapFactory` no Android); a fixture do banco passou a trazer um arquivo de imagem real e o manifesto lista os arquivos que os testes copiam.
+- **Fora, de propósito:** anexar (`image:put`), `image:stats`, `image:sweep` e editar as imagens de um item, que são a próxima fatia da R6c.
+- **Próximo:** anexar e editar imagens, ou as fatias com rede e IA da R6 (decisões do autor).

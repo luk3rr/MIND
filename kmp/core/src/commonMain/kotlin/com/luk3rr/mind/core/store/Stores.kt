@@ -73,6 +73,7 @@ interface WorkspaceStore :
     LibraryReads,
     ReviewReads,
     AuthoringReads,
+    ImageReads,
     AutoCloseable {
     suspend fun appliedMigrations(): List<String>
 
@@ -163,6 +164,9 @@ interface RegistryFiles {
      * folder) after the material was deleted. A path that is not inside a folder of its own is left alone.
      */
     suspend fun deleteMaterialFolder(dataDir: String, folder: String, storedPath: String) = Unit
+
+    /** The bytes of a stored picture file (`files/images/<name>`), or `null` when there is none. */
+    suspend fun readImageFile(dataDir: String, folder: String, fileName: String): ByteArray? = null
 }
 
 /** A workspace database that may be written; reading goes through the same locked connection. */

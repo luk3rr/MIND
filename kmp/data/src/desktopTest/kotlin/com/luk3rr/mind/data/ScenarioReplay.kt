@@ -26,6 +26,8 @@ import com.luk3rr.mind.core.contract.DiscardedFlag
 import com.luk3rr.mind.core.contract.EmptyOutput
 import com.luk3rr.mind.core.contract.ErrorsList
 import com.luk3rr.mind.core.contract.ErrorsListInput
+import com.luk3rr.mind.core.contract.ImageData
+import com.luk3rr.mind.core.contract.ImageGetInput
 import com.luk3rr.mind.core.contract.MakeCardInput
 import com.luk3rr.mind.core.contract.MaterialIdInput
 import com.luk3rr.mind.core.contract.MaterialList
@@ -179,6 +181,7 @@ class ScenarioReplay(val dir: File, private val workspaceFolder: String) {
         return studyChannel(channel, input) ?: timeChannel(channel, input) ?: statsChannel(channel, input)
             ?: practiceChannel(channel, input) ?: examChannel(channel, input) ?: manageChannel(channel, input)
             ?: libraryChannel(channel, input) ?: reviewChannel(channel, input)
+            ?: authoringChannel(channel, input)
             ?: error("not implemented yet: $channel")
     }
 
@@ -303,7 +306,9 @@ class ScenarioReplay(val dir: File, private val workspaceFolder: String) {
         else -> null
     }
 
-    private suspend fun reviewChannel(channel: String, input: JsonObject): Answer? = when (channel) {
+    private suspend fun authoringChannel(channel: String, input: JsonObject): Answer? = when (channel) {
+        "image:get" -> call(ImageGetInput.serializer(), ImageData.serializer(), input) { core.images.get(it) }
+
         "items:create" ->
             call(CreateItemInput.serializer(), CreatedItem.serializer(), input) { core.authoring.create(it) }
 
@@ -312,6 +317,10 @@ class ScenarioReplay(val dir: File, private val workspaceFolder: String) {
                 core.authoring.resolveSource(it)
             }
 
+        else -> null
+    }
+
+    private suspend fun reviewChannel(channel: String, input: JsonObject): Answer? = when (channel) {
         "generation:list" ->
             call(WorkspaceOnlyInput.serializer(), RunList.serializer(), input) { core.review.generations(it) }
 
@@ -472,7 +481,7 @@ class ScenarioReplay(val dir: File, private val workspaceFolder: String) {
                     "material:search",
                 ) +
                 setOf(
-                    "items:create", "source:resolve",
+                    "items:create", "source:resolve", "image:get",
                     "generation:list", "review:list", "review:get", "review:approve", "review:discard",
                     "review:approveAll",
                     "review:edit", "review:discardApproved", "review:restore", "items:bulk",

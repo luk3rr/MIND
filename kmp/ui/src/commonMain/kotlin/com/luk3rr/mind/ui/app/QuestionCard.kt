@@ -41,12 +41,7 @@ val CONFIDENCE_LABELS = listOf("Chute", "Acho que sim", "Certeza")
 fun QuestionBody(view: QuestionView, chosen: String?, enabled: Boolean, onChoose: (String) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         CardMarkdown(view.statement)
-        if (view.hasImages) {
-            Text(
-                "Esta questão tem imagens que o app novo ainda não mostra.",
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+        Pictures(view.images, "statement")
         view.options.forEach { option ->
             val selected = option.key == chosen
             val color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
@@ -60,7 +55,10 @@ fun QuestionBody(view: QuestionView, chosen: String?, enabled: Boolean, onChoose
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(option.key, style = MaterialTheme.typography.titleMedium)
-                CardMarkdown(option.text, Modifier.weight(1f))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    CardMarkdown(option.text)
+                    Pictures(view.images, "option.${option.key}")
+                }
             }
         }
     }
@@ -94,6 +92,7 @@ fun FeedbackCard(feedback: Feedback, modifier: Modifier = Modifier) {
     Card(modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             CardMarkdown(feedback.statement)
+            Pictures(feedback.images, "statement")
             Text(
                 if (feedback.correct) "Resposta correta!" else "Resposta errada.",
                 color = if (feedback.correct) RatingColors.good else RatingColors.again,
@@ -108,6 +107,7 @@ fun FeedbackCard(feedback: Feedback, modifier: Modifier = Modifier) {
                         else -> " "
                     }
                 Text("$mark ${option.key}) ${option.text}", style = MaterialTheme.typography.bodyMedium)
+                Pictures(feedback.images, "option.${option.key}")
                 if (option.why.isNotBlank()) {
                     Text(
                         option.why,
@@ -119,6 +119,7 @@ fun FeedbackCard(feedback: Feedback, modifier: Modifier = Modifier) {
             if (feedback.explanation.isNotBlank()) {
                 HorizontalDivider()
                 CardMarkdown(feedback.explanation)
+                Pictures(feedback.images, "explanation")
             }
             if (feedback.sourceTitle.isNotBlank()) {
                 Text(

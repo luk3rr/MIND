@@ -14,6 +14,8 @@ internal actual fun fileExists(path: String): Boolean = File(path).isFile
 
 internal actual fun readTextOrNull(path: String): String? = File(path).takeIf { it.isFile }?.readText()
 
+internal actual fun readBytesOrNull(path: String): ByteArray? = File(path).takeIf { it.isFile }?.readBytes()
+
 internal actual fun isProcessAlive(pid: Int): Boolean = ProcessHandle.of(pid.toLong()).map { it.isAlive }.orElse(false)
 
 internal actual fun writeTextAtomically(path: String, text: String) {

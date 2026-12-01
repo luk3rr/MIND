@@ -6,6 +6,8 @@
 
 package com.luk3rr.mind.data
 
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
 import java.io.File
 import java.nio.file.Files
 import java.security.MessageDigest
@@ -32,7 +34,10 @@ fun copySampleDataDir(): File {
 fun copyFixtureDataDir(set: String, folder: String): File {
     val dir = Files.createTempDirectory("mind-$set-").toFile()
     dir.deleteOnExit()
-    for (path in listOf("app.db", "workspaces/$folder/workspace.db")) {
+    // Every file the manifest lists: the two databases and, when there are any, the picture files.
+    val manifest = Json.parseToJsonElement(fixtureText("db/$set/manifest.json")).jsonObject
+    val listed = manifest["files"]?.jsonObject?.keys ?: emptySet()
+    for (path in listed.ifEmpty { setOf("app.db", "workspaces/$folder/workspace.db") }) {
         val target = File(dir, path)
         target.parentFile.mkdirs()
         val source =

@@ -4,12 +4,13 @@
  * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
  */
 
-import { cpSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import Database from "better-sqlite3";
 import { appMigrations, workspaceMigrations } from "../../src/core/db/migrations.js";
-import { generationRun, item } from "../../src/core/db/workspace-schema.js";
+import { generationRun, image, item } from "../../src/core/db/workspace-schema.js";
 import { finalize } from "./sample.js";
 import { DAY, FOLDER, MINUTE, STUDY_NOW, openSession, record, scenario, sha256 } from "./study.js";
 import type { Rows, Step } from "./study.js";
@@ -57,6 +58,13 @@ const question = (statement: string, keys: string[], answer: string, extra: obje
   ...extra,
 });
 
+/** A 32 by 32 picture of two colours: the one picture the review database stores. */
+const PICTURE = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAQ0lEQVR42u3UMREAIAwDQIRVCYoRgRdwUAaO68APGXP5KW1GrCzRR5rbfgMAACgHvB449QEAAOoBnhAAAMATAgB8D9hd+WCIq5kpzwAAAABJRU5ErkJggg==",
+  "base64",
+);
+export const PICTURE_HASH = createHash("sha256").update(PICTURE).digest("hex");
+
 /** Adds, to a copy of the library workspace, two generations of drafts (cards and questions) and an empty one. */
 function seedReview(dataDir: string): ReviewSeeded {
   const session = openSession(dataDir, { ms: Date.parse(STUDY_NOW) - DAY, tz: 0 });
@@ -82,6 +90,21 @@ function seedReview(dataDir: string): ReviewSeeded {
         })
         .returning()
         .get();
+    const imagesDir = join(dataDir, "workspaces", FOLDER, "files", "images");
+    mkdirSync(imagesDir, { recursive: true });
+    writeFileSync(join(imagesDir, `${PICTURE_HASH}.png`), PICTURE);
+    db.insert(image)
+      .values({
+        hash: PICTURE_HASH,
+        ext: "png",
+        mime: "image/png",
+        bytes: PICTURE.length,
+        width: 32,
+        height: 32,
+        animated: false,
+        createdAt: stamp,
+      })
+      .run();
     const cardRun = makeRun("card", "qa", 4, { discardedReview: 1 });
     const questionRun = makeRun("question", "multiple_choice", 4);
     const emptyRun = makeRun("card", "qa", 5);
@@ -185,7 +208,7 @@ function seedReview(dataDir: string): ReviewSeeded {
         "question",
         "multiple_choice",
         question("Questão com imagem", ["A", "B"], "A", {
-          images: { statement: [{ hash: "a".repeat(64) }] },
+          images: { statement: [{ hash: PICTURE_HASH, alt: "Xadrez vermelho e azul" }] },
         }),
       ),
       approvedMc: add(
@@ -352,6 +375,22 @@ function decidingScenario(source: string, ids: ReviewSeeded): Promise<Step[]> {
 }
 
 const sourceCard = (front: string) => ({ kind: "card", subtype: "qa", front, back: "b" });
+
+function imagesScenario(source: string, ids: ReviewSeeded): Promise<Step[]> {
+  return run(
+    source,
+    async (call) => {
+      await call("image:get", { ...w, hash: PICTURE_HASH }, "a stored picture");
+      await call("image:get", { ...w, hash: "b".repeat(64) }, "a picture that is not stored");
+      await call(
+        "review:get",
+        { ...w, itemId: ids.questions.draftPicture },
+        "an item that points to the stored picture",
+      );
+    },
+    ids,
+  );
+}
 
 function authoringScenario(source: string, ids: ReviewSeeded): Promise<Step[]> {
   return run(
@@ -840,6 +879,11 @@ export async function buildReview(outDir: string, libraryDir: string): Promise<R
       () => undefined,
     );
     finalize(join(work, "app.db"), join(stage, "app.db"), () => undefined);
+    cpSync(
+      join(work, "workspaces", FOLDER, "files"),
+      join(stage, "workspaces", REVIEW_FOLDER, "files"),
+      { recursive: true },
+    );
     for (const leftover of ["workspace.db-wal", "workspace.db-shm"]) {
       rmSync(join(stage, "workspaces", REVIEW_FOLDER, leftover), { force: true });
     }
@@ -864,6 +908,7 @@ export async function buildReview(outDir: string, libraryDir: string): Promise<R
       editing: await editingScenario(target, seeded),
       bulk: await bulkScenario(target, seeded),
       authoring: await authoringScenario(target, seeded),
+      images: await imagesScenario(target, seeded),
     };
     return {
       manifest: {
@@ -879,6 +924,9 @@ export async function buildReview(outDir: string, libraryDir: string): Promise<R
           "app.db": sha256(join(target, "app.db")),
           [`workspaces/${REVIEW_FOLDER}/workspace.db`]: sha256(
             join(target, "workspaces", REVIEW_FOLDER, "workspace.db"),
+          ),
+          [`workspaces/${REVIEW_FOLDER}/files/images/${PICTURE_HASH}.png`]: sha256(
+            join(target, "workspaces", REVIEW_FOLDER, "files", "images", `${PICTURE_HASH}.png`),
           ),
         },
       },

@@ -165,9 +165,11 @@ private fun Card(
                 )
             }
             CardMarkdown(card.front.joinToString("") { it.text })
+            Pictures(card.images, "front")
             if (revealed) {
                 androidx.compose.material3.HorizontalDivider()
                 CardMarkdown(card.back.joinToString("") { it.text })
+                Pictures(card.images, "back")
             }
         }
     }

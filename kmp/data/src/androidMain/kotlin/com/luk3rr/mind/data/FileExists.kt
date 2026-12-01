@@ -14,6 +14,8 @@ internal actual fun fileExists(path: String): Boolean = File(path).isFile
 
 internal actual fun readTextOrNull(path: String): String? = File(path).takeIf { it.isFile }?.readText()
 
+internal actual fun readBytesOrNull(path: String): ByteArray? = File(path).takeIf { it.isFile }?.readBytes()
+
 /** Android cannot see the processes of other apps, so a lock is never taken as active there. */
 internal actual fun isProcessAlive(pid: Int): Boolean = false
 

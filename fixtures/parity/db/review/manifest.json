@@ -5,7 +5,8 @@
   },
   "files": {
     "app.db": "3a08377ab02153ad94f4896fa19f671e505e384ffef5ae796ffb03067fd08f76",
-    "workspaces/study/workspace.db": "a327787bc71a360f8b6944e81523ed08291108fa5cefa2a36a1399887efcd55b"
+    "workspaces/study/files/images/6212b4dab3983e681884e2a84fe0b04784b6155268d515f0b7e0eb35767adc2b.png": "6212b4dab3983e681884e2a84fe0b04784b6155268d515f0b7e0eb35767adc2b",
+    "workspaces/study/workspace.db": "8564eb7009d4ae0c622cddb6839455457a1c0f45147cb1e481818a257c4aa48c"
   },
   "migrations": {
     "app": [

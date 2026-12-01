@@ -264,8 +264,15 @@ private fun ItemCard(
                     modifier = Modifier.testTag("item-status-${item.id}"),
                 )
             }
+            val question = item.kind == "question"
             Text(item.front, style = MaterialTheme.typography.titleSmall)
-            if (item.kind == "question") Options(item) else Text(item.back)
+            Pictures(item.images, if (question) "statement" else "front")
+            if (question) {
+                Options(item)
+            } else {
+                Text(item.back)
+                Pictures(item.images, "back")
+            }
             val where = listOfNotNull(item.sourceTitle.ifEmpty { null }, item.sourcePage?.let { "página $it" })
             if (where.isNotEmpty()) {
                 Text(
@@ -287,9 +294,11 @@ private fun Options(item: ReviewItem) {
             "${it.key}) ${it.text}" + if (right) "  ✓ correta" else "",
             color = if (right) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
         )
+        Pictures(item.images, "option.${it.key}", Modifier.padding(start = 16.dp))
         Text(it.why, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 16.dp))
     }
     if (item.back.isNotBlank()) Text("Comentário: ${item.back}")
+    Pictures(item.images, "explanation")
 }
 
 @Composable

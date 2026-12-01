@@ -4,6 +4,8 @@
  * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
  */
 
+@file:Suppress("TooManyFunctions") // one small function per thing the store factory opens or reads
+
 package com.luk3rr.mind.data
 
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
@@ -18,6 +20,8 @@ import com.luk3rr.mind.core.store.WritableWorkspaceStore
 
 /** The text of a file, or `null` when it does not exist; the platform modules implement it. */
 internal expect fun readTextOrNull(path: String): String?
+
+internal expect fun readBytesOrNull(path: String): ByteArray?
 
 /** Whether a process is running (`false` where the platform cannot tell). */
 internal expect fun isProcessAlive(pid: Int): Boolean
@@ -113,6 +117,14 @@ class BundledStoreFactory(private val syncDevice: () -> String? = { null }) : St
         // Only a folder of its own inside the workspace folder; never the workspace folder itself or anything above it.
         if (inside.isNotEmpty() && ".." !in inside.split('/')) deleteRecursively("$dataDir/workspaces/$folder/$inside")
     }
+
+    override suspend fun readImageFile(dataDir: String, folder: String, fileName: String): ByteArray? =
+        // Only a plain file name inside the images folder of the workspace.
+        if ('/' in fileName || '\\' in fileName || ".." in fileName) {
+            null
+        } else {
+            readBytesOrNull("$dataDir/workspaces/$folder/files/images/$fileName")
+        }
 
     override suspend fun openWorkspace(dataDir: String, folder: String): WorkspaceStore =
         SqlWorkspaceStore(readOnlyDriver("$dataDir/workspaces/$folder/workspace.db"))

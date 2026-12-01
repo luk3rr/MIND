@@ -395,6 +395,10 @@ const REVIEW_REFUSED: Record<string, [string, Record<string, unknown>, string][]
   ],
   "review:discardApproved": [["item-zero", { ...WS, itemId: 0 }, "ids start at 1"]],
   "review:restore": [["item-zero", { ...WS, itemId: 0 }, "ids start at 1"]],
+  "image:get": [
+    ["hash-short", { ...WS, hash: "abc" }, "a hash is 64 hex characters"],
+    ["hash-upper", { ...WS, hash: "A".repeat(64) }, "lower-case hex only"],
+  ],
   "items:create": [
     [
       "origin-import",
@@ -443,6 +447,7 @@ const REVIEW_REFUSED: Record<string, [string, Record<string, unknown>, string][]
 };
 
 const REVIEW_CHANNELS: ChannelName[] = [
+  "image:get",
   "items:create",
   "source:resolve",
   "generation:list",

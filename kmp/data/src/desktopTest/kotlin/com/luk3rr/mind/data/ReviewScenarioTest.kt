@@ -37,6 +37,11 @@ class ReviewScenarioTest {
     }
 
     @Test
+    fun aStoredPictureIsReadLikeTheTypeScriptCoreDoes() {
+        replay("images", "review", "study", reviewScenario("images")).close()
+    }
+
+    @Test
     fun bulkActionsChangeTheSameItemsLikeTheTypeScriptCoreDoes() {
         keepForTheElectronCore("review-bulk", replay("bulk", "review", "study", reviewScenario("bulk")))
     }

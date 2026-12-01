@@ -71,13 +71,16 @@ fun MindShell(
     LaunchedEffect(model.readOnly, workspace.id) {
         if (!model.readOnly) core.time.runTicker(workspace.id)
     }
+    val pictures = remember(core, workspace.id) { PictureLoader(core, workspace.id) }
     val content: @Composable (Modifier) -> Unit = { modifier ->
-        Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Banners(model)
-            WorkspaceSwitcher(model, scope)
-            SectionContent(section, {
-                section = it
-            }, models, canWrite = !model.readOnly, tzOffset, keyboardHints, scanQr)
+        androidx.compose.runtime.CompositionLocalProvider(LocalPictures provides pictures) {
+            Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Banners(model)
+                WorkspaceSwitcher(model, scope)
+                SectionContent(section, {
+                    section = it
+                }, models, canWrite = !model.readOnly, tzOffset, keyboardHints, scanQr)
+            }
         }
     }
     BoxWithConstraints(Modifier.fillMaxSize()) {

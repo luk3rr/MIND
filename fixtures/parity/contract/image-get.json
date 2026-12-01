@@ -1,0 +1,98 @@
+{
+  "channel": "image:get",
+  "contractVersion": 2,
+  "input": {
+    "invalid": [
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "missing-workspace",
+        "note": "workspaceId is needed",
+        "payload": {
+          "hash": "6212b4dab3983e681884e2a84fe0b04784b6155268d515f0b7e0eb35767adc2b"
+        }
+      },
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "workspace-zero",
+        "note": "workspace ids start at 1",
+        "payload": {
+          "hash": "6212b4dab3983e681884e2a84fe0b04784b6155268d515f0b7e0eb35767adc2b",
+          "workspaceId": 0
+        }
+      },
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "workspace-as-text",
+        "note": "workspaceId is a number",
+        "payload": {
+          "hash": "6212b4dab3983e681884e2a84fe0b04784b6155268d515f0b7e0eb35767adc2b",
+          "workspaceId": "1"
+        }
+      },
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "extra-field",
+        "note": "unknown fields are rejected",
+        "payload": {
+          "extra": 1,
+          "hash": "6212b4dab3983e681884e2a84fe0b04784b6155268d515f0b7e0eb35767adc2b",
+          "workspaceId": 1
+        }
+      },
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "hash-short",
+        "note": "a hash is 64 hex characters",
+        "payload": {
+          "hash": "abc",
+          "workspaceId": 1
+        }
+      },
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "hash-upper",
+        "note": "lower-case hex only",
+        "payload": {
+          "hash": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "workspaceId": 1
+        }
+      }
+    ],
+    "valid": [
+      {
+        "id": "scenario-1",
+        "payload": {
+          "hash": "6212b4dab3983e681884e2a84fe0b04784b6155268d515f0b7e0eb35767adc2b",
+          "workspaceId": 1
+        }
+      }
+    ]
+  },
+  "output": {
+    "invalid": [
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "missing-dataUrl",
+        "note": "dataUrl is needed",
+        "payload": {
+          "bytes": 124,
+          "height": 32,
+          "mime": "image/png",
+          "width": 32
+        }
+      }
+    ],
+    "valid": [
+      {
+        "id": "scenario-1",
+        "payload": {
+          "bytes": 124,
+          "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAQ0lEQVR42u3UMREAIAwDQIRVCYoRgRdwUAaO68APGXP5KW1GrCzRR5rbfgMAACgHvB449QEAAOoBnhAAAMATAgB8D9hd+WCIq5kpzwAAAABJRU5ErkJggg==",
+          "height": 32,
+          "mime": "image/png",
+          "width": 32
+        }
+      }
+    ]
+  }
+}

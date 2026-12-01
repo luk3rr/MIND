@@ -26,7 +26,7 @@ Fontes: as áreas vêm do codekb (`.aidlc/codekb/MIND/`); os canais vêm de `fix
 | 11 | Tempo de estudo e metas | `src/core/time/` | 12 | R4 | Pronto (R4, 1ª metade): cronômetro, pausa por inatividade e por perda de foco, metas, sessões, tela Tempo; o evento `time:changed` virou um fluxo na API |
 | 12 | Leitor de PDF e recorte | `src/core/reader/` | 9 | R5 | Prova de conceito no UNIT-8 (PDF e caneta no tablet) |
 | 13 | Criação manual, ajuda do modelo e importação | `src/core/authoring/`, `src/core/importing/`, `src/core/assist/` | 8 | R6 | Não iniciado |
-| 14 | Imagens | `src/core/images/` | 4 | R6 (renderização na R4) | Não iniciado |
+| 14 | Imagens | `src/core/images/` | 4 | R6 (renderização na R4) | Parcial (kmp-images): `image:get` igual ao TypeScript e as imagens dos itens nas telas Estudar, Praticar e Revisão; anexar (`image:put`), `image:stats`, `image:sweep` e editar as imagens do item, não |
 | 15 | Chat com citações | `src/core/chat/` | 3 | R7 | Não iniciado |
 | 16 | Configurações, consentimento e custos | `src/core/settings/`, `src/core/llm/` | 7 | R6 (chave e consentimento nunca sincronizam: garantido na R3, que só troca o `workspace.db`) | Não iniciado (as configurações do agendador já são lidas da tabela `meta`) |
 | 17 | Atualização automática | `src/core/update/` | 5 | R8 | Não iniciado; a R8 decide como o app novo é distribuído e atualizado |
