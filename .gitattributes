@@ -1,0 +1,3 @@
+# Picture fixtures are compared by hash: never convert their line endings.
+fixtures/parity/images/files/** -text
+src/core/images/fixtures/** -text
