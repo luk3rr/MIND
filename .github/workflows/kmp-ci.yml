@@ -15,6 +15,7 @@ on:
       - "fixtures/parity/**"
       - "fixtures/sync/**"
       - "docs/sync-protocol.md"
+      - ".gitattributes"
       - "scripts/make-parity-fixtures.ts"
       - "scripts/parity/**"
       - ".github/workflows/kmp-ci.yml"
