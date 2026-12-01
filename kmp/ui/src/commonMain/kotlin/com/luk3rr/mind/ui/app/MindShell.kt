@@ -147,19 +147,25 @@ private fun SectionContent(
 
         Section.BIBLIOTECA -> BibliotecaScreen(models.biblioteca, canWrite)
 
+        Section.REVISAO -> RevisaoScreen(models.revisao, canWrite)
+
         Section.TEMPO -> TempoScreen(models.time, models.nowMs, canWrite)
 
         Section.DISPOSITIVOS -> models.sync?.let { SyncContent(it, tzOffset, scanQr) }
 
-        Section.ESTATISTICAS -> {
-            val pretest = models.pretest
-            val material = models.pretestMaterial
-            if (pretest != null && material != null) {
-                PretestScreen(pretest, material.title, tzOffset, canWrite, onBack = models::closePretest)
-            } else {
-                EstatisticasScreen(models.stats, models.topics, canWrite, onPretest = models::openPretest)
-            }
-        }
+        Section.ESTATISTICAS -> EstatisticasSection(models, canWrite, tzOffset)
+    }
+}
+
+/** The statistics, or the pre-test of a material when that screen is open over them. */
+@Composable
+private fun EstatisticasSection(models: ShellModels, canWrite: Boolean, tzOffset: (Long) -> Int) {
+    val pretest = models.pretest
+    val material = models.pretestMaterial
+    if (pretest != null && material != null) {
+        PretestScreen(pretest, material.title, tzOffset, canWrite, onBack = models::closePretest)
+    } else {
+        EstatisticasScreen(models.stats, models.topics, canWrite, onPretest = models::openPretest)
     }
 }
 

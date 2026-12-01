@@ -120,6 +120,10 @@ enum class ItemStatus {
     DISCARDED,
 }
 
+/** `generation:list` output: the generations that can be reviewed, newest first. */
+@Serializable
+data class RunList(val runs: List<RunView>)
+
 /** `review:list` input. */
 @Serializable
 data class ReviewListInput(val workspaceId: Int, val runId: Int, val status: ItemStatus? = null) {

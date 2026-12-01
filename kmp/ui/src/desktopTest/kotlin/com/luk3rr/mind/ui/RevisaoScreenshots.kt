@@ -1,0 +1,73 @@
+/*
+ * Filename: RevisaoScreenshots.kt
+ * Created on: November 30, 2026
+ * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+ */
+
+package com.luk3rr.mind.ui
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toAwtImage
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.runComposeUiTest
+import androidx.compose.ui.unit.dp
+import com.luk3rr.mind.ui.app.RevisaoModel
+import com.luk3rr.mind.ui.app.RevisaoScreen
+import com.luk3rr.mind.ui.theme.MindTheme
+import kotlinx.coroutines.runBlocking
+import java.io.File
+import javax.imageio.ImageIO
+import kotlin.test.Test
+
+/** Pictures of the review screens; written only when `MIND_SCREENSHOTS` names a folder. */
+@OptIn(ExperimentalTestApi::class)
+class RevisaoScreenshots {
+    private val folder: File? = System.getenv("MIND_SCREENSHOTS")?.takeIf { it.isNotBlank() }?.let(::File)
+
+    private fun shoot(name: String, dark: Boolean, width: Int, prepare: suspend (RevisaoModel) -> Unit) {
+        val target = folder ?: return
+        runComposeUiTest {
+            val model = RevisaoModel(ScriptedCore(ScriptedStudy(cards(1)), review = review()), 1)
+            runBlocking {
+                model.load()
+                prepare(model)
+            }
+            setContent {
+                MindTheme(darkTheme = dark) {
+                    Surface(Modifier.width(width.dp).height(1000.dp), color = MaterialTheme.colorScheme.background) {
+                        Box(Modifier.fillMaxSize().padding(24.dp)) { RevisaoScreen(model, canWrite = true) }
+                    }
+                }
+            }
+            waitForIdle()
+            target.mkdirs()
+            ImageIO.write(onRoot().captureToImage().toAwtImage(), "png", File(target, "$name.png"))
+        }
+    }
+
+    @Test
+    fun screens() {
+        for ((suffix, dark, width) in listOf(
+            Triple("desktop-escuro", true, 1000),
+            Triple("tablet-claro", false, 800),
+        )) {
+            shoot("revisao-1-geracoes-$suffix", dark, width) {}
+            shoot("revisao-2-rascunhos-$suffix", dark, width) { it.open(it.runs.first { run -> run.id == 1 }) }
+            shoot("revisao-3-lote-$suffix", dark, width) {
+                it.open(it.runs.first { run -> run.id == 1 })
+                it.toggle(1)
+                it.toggle(3)
+            }
+            shoot("revisao-4-questao-$suffix", dark, width) { it.open(it.runs.first { run -> run.id == 2 }) }
+        }
+    }
+}

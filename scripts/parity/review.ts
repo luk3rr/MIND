@@ -245,6 +245,7 @@ function readingScenario(source: string, ids: ReviewSeeded): Promise<Step[]> {
   return run(
     source,
     async (call, id) => {
+      await call("generation:list", w, "the generations a person can review, newest first");
       await call("review:list", { ...w, runId: 999 }, "a generation that does not exist");
       await call("review:list", { ...w, runId: id.cardRun }, "every item of the card generation");
       await call("review:list", { ...w, runId: id.cardRun, status: "draft" }, "only the drafts");

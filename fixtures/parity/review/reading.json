@@ -1,6 +1,259 @@
 [
   {
     "at": "2026-03-10T15:01:00.000Z",
+    "channel": "generation:list",
+    "input": {
+      "workspaceId": 1
+    },
+    "note": "the generations a person can review, newest first",
+    "ok": true,
+    "output": {
+      "runs": [
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "costUsd": 0,
+          "createdAt": "2026-03-08T15:00:00.000Z",
+          "discardLog": [
+            {
+              "front": "Repetido",
+              "reason": "duplicate"
+            }
+          ],
+          "discardedDuplicate": 0,
+          "discardedInvalid": 0,
+          "discardedNoSource": 0,
+          "discardedOutOfScope": 0,
+          "discardedReview": 0,
+          "discardedUnsupported": 0,
+          "errorCode": null,
+          "errorDetail": null,
+          "finishedAt": "2026-03-08T15:00:00.000Z",
+          "generated": 6,
+          "id": 7,
+          "jobId": null,
+          "kind": "card",
+          "materialId": 5,
+          "model": "modelo-de-teste",
+          "pageFrom": null,
+          "pageTo": null,
+          "pending": 0,
+          "progress": null,
+          "requested": 6,
+          "rounds": 1,
+          "status": "done",
+          "subtype": "qa",
+          "topicId": null,
+          "withAnalysis": false
+        },
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "costUsd": 0,
+          "createdAt": "2026-03-08T15:00:00.000Z",
+          "discardLog": [
+            {
+              "front": "Repetido",
+              "reason": "duplicate"
+            }
+          ],
+          "discardedDuplicate": 0,
+          "discardedInvalid": 0,
+          "discardedNoSource": 0,
+          "discardedOutOfScope": 0,
+          "discardedReview": 0,
+          "discardedUnsupported": 0,
+          "errorCode": null,
+          "errorDetail": null,
+          "finishedAt": "2026-03-08T15:00:00.000Z",
+          "generated": 6,
+          "id": 6,
+          "jobId": null,
+          "kind": "question",
+          "materialId": 4,
+          "model": "modelo-de-teste",
+          "pageFrom": null,
+          "pageTo": null,
+          "pending": 4,
+          "progress": null,
+          "requested": 6,
+          "rounds": 1,
+          "status": "done",
+          "subtype": "multiple_choice",
+          "topicId": null,
+          "withAnalysis": false
+        },
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "costUsd": 0,
+          "createdAt": "2026-03-08T15:00:00.000Z",
+          "discardLog": [
+            {
+              "front": "Repetido",
+              "reason": "duplicate"
+            }
+          ],
+          "discardedDuplicate": 0,
+          "discardedInvalid": 0,
+          "discardedNoSource": 0,
+          "discardedOutOfScope": 0,
+          "discardedReview": 1,
+          "discardedUnsupported": 0,
+          "errorCode": null,
+          "errorDetail": null,
+          "finishedAt": "2026-03-08T15:00:00.000Z",
+          "generated": 6,
+          "id": 5,
+          "jobId": null,
+          "kind": "card",
+          "materialId": 4,
+          "model": "modelo-de-teste",
+          "pageFrom": null,
+          "pageTo": null,
+          "pending": 5,
+          "progress": null,
+          "requested": 6,
+          "rounds": 1,
+          "status": "done",
+          "subtype": "qa",
+          "topicId": null,
+          "withAnalysis": false
+        },
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "costUsd": 0,
+          "createdAt": "2026-03-05T15:00:00.000Z",
+          "discardLog": [],
+          "discardedDuplicate": 0,
+          "discardedInvalid": 0,
+          "discardedNoSource": 0,
+          "discardedOutOfScope": 0,
+          "discardedReview": 0,
+          "discardedUnsupported": 0,
+          "errorCode": null,
+          "errorDetail": null,
+          "finishedAt": null,
+          "generated": 0,
+          "id": 4,
+          "jobId": null,
+          "kind": "question",
+          "materialId": 2,
+          "model": "-",
+          "pageFrom": null,
+          "pageTo": null,
+          "pending": 1,
+          "progress": null,
+          "requested": 0,
+          "rounds": 1,
+          "status": "done",
+          "subtype": "multiple_choice",
+          "topicId": null,
+          "withAnalysis": false
+        },
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "costUsd": 0,
+          "createdAt": "2026-03-05T15:00:00.000Z",
+          "discardLog": [],
+          "discardedDuplicate": 0,
+          "discardedInvalid": 0,
+          "discardedNoSource": 0,
+          "discardedOutOfScope": 0,
+          "discardedReview": 0,
+          "discardedUnsupported": 0,
+          "errorCode": null,
+          "errorDetail": null,
+          "finishedAt": null,
+          "generated": 0,
+          "id": 3,
+          "jobId": null,
+          "kind": "question",
+          "materialId": 1,
+          "model": "-",
+          "pageFrom": null,
+          "pageTo": null,
+          "pending": 0,
+          "progress": null,
+          "requested": 0,
+          "rounds": 1,
+          "status": "done",
+          "subtype": "multiple_choice",
+          "topicId": null,
+          "withAnalysis": false
+        },
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "costUsd": 0,
+          "createdAt": "2026-01-30T10:00:00.000Z",
+          "discardLog": [],
+          "discardedDuplicate": 0,
+          "discardedInvalid": 0,
+          "discardedNoSource": 0,
+          "discardedOutOfScope": 0,
+          "discardedReview": 0,
+          "discardedUnsupported": 0,
+          "errorCode": null,
+          "errorDetail": null,
+          "finishedAt": null,
+          "generated": 0,
+          "id": 2,
+          "jobId": null,
+          "kind": "card",
+          "materialId": 2,
+          "model": "-",
+          "pageFrom": null,
+          "pageTo": null,
+          "pending": 0,
+          "progress": null,
+          "requested": 0,
+          "rounds": 1,
+          "status": "done",
+          "subtype": "qa",
+          "topicId": null,
+          "withAnalysis": false
+        },
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "costUsd": 0,
+          "createdAt": "2026-01-30T10:00:00.000Z",
+          "discardLog": [],
+          "discardedDuplicate": 0,
+          "discardedInvalid": 0,
+          "discardedNoSource": 0,
+          "discardedOutOfScope": 0,
+          "discardedReview": 0,
+          "discardedUnsupported": 0,
+          "errorCode": null,
+          "errorDetail": null,
+          "finishedAt": null,
+          "generated": 0,
+          "id": 1,
+          "jobId": null,
+          "kind": "card",
+          "materialId": 1,
+          "model": "-",
+          "pageFrom": null,
+          "pageTo": null,
+          "pending": 1,
+          "progress": null,
+          "requested": 0,
+          "rounds": 1,
+          "status": "done",
+          "subtype": "qa",
+          "topicId": null,
+          "withAnalysis": false
+        }
+      ]
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:02:00.000Z",
     "channel": "review:list",
     "error": {
       "code": "RUN_NOT_FOUND",
@@ -15,7 +268,7 @@
     "tzOffset": 0
   },
   {
-    "at": "2026-03-10T15:02:00.000Z",
+    "at": "2026-03-10T15:03:00.000Z",
     "channel": "review:list",
     "input": {
       "runId": 5,
@@ -276,7 +529,7 @@
     "tzOffset": 0
   },
   {
-    "at": "2026-03-10T15:03:00.000Z",
+    "at": "2026-03-10T15:04:00.000Z",
     "channel": "review:list",
     "input": {
       "runId": 5,
@@ -460,7 +713,7 @@
     "tzOffset": 0
   },
   {
-    "at": "2026-03-10T15:04:00.000Z",
+    "at": "2026-03-10T15:05:00.000Z",
     "channel": "review:list",
     "input": {
       "runId": 6,
@@ -565,7 +818,7 @@
     "tzOffset": 0
   },
   {
-    "at": "2026-03-10T15:05:00.000Z",
+    "at": "2026-03-10T15:06:00.000Z",
     "channel": "review:list",
     "input": {
       "runId": 6,
@@ -622,7 +875,7 @@
     "tzOffset": 0
   },
   {
-    "at": "2026-03-10T15:06:00.000Z",
+    "at": "2026-03-10T15:07:00.000Z",
     "channel": "review:list",
     "input": {
       "runId": 7,
@@ -678,7 +931,7 @@
     "tzOffset": 0
   },
   {
-    "at": "2026-03-10T15:07:00.000Z",
+    "at": "2026-03-10T15:08:00.000Z",
     "channel": "review:get",
     "error": {
       "code": "ITEM_NOT_FOUND",
@@ -693,7 +946,7 @@
     "tzOffset": 0
   },
   {
-    "at": "2026-03-10T15:08:00.000Z",
+    "at": "2026-03-10T15:09:00.000Z",
     "channel": "review:get",
     "input": {
       "itemId": 88,
@@ -733,7 +986,7 @@
     "tzOffset": 0
   },
   {
-    "at": "2026-03-10T15:09:00.000Z",
+    "at": "2026-03-10T15:10:00.000Z",
     "channel": "review:get",
     "input": {
       "itemId": 98,
@@ -785,7 +1038,7 @@
     "tzOffset": 0
   },
   {
-    "at": "2026-03-10T15:10:00.000Z",
+    "at": "2026-03-10T15:11:00.000Z",
     "channel": "review:get",
     "input": {
       "itemId": 95,
@@ -821,7 +1074,7 @@
     "tzOffset": 0
   },
   {
-    "at": "2026-03-10T15:11:00.000Z",
+    "at": "2026-03-10T15:12:00.000Z",
     "channel": "review:get",
     "input": {
       "itemId": 99,

@@ -403,6 +403,7 @@ const REVIEW_REFUSED: Record<string, [string, Record<string, unknown>, string][]
 };
 
 const REVIEW_CHANNELS: ChannelName[] = [
+  "generation:list",
   "review:list",
   "review:get",
   "review:approve",

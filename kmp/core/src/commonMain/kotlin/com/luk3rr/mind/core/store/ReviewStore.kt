@@ -65,6 +65,9 @@ data class ReviewRow(
 interface ReviewReads {
     suspend fun run(id: Int): RunRow?
 
+    /** The newest runs the person can review (not the ones the notebook, reader or import made), newest first. */
+    suspend fun reviewableRuns(limit: Int): List<RunRow>
+
     /** The items of a run by id; [status] and [runId] narrow them, [limit] and [offset] page them. */
     suspend fun reviewItems(runId: Int?, status: String?, limit: Int, offset: Int): List<ReviewRow>
 
@@ -96,6 +99,8 @@ interface ReviewWriter {
 
 object EmptyReviewReads : ReviewReads {
     override suspend fun run(id: Int): RunRow? = null
+
+    override suspend fun reviewableRuns(limit: Int) = emptyList<RunRow>()
 
     override suspend fun reviewItems(runId: Int?, status: String?, limit: Int, offset: Int) = emptyList<ReviewRow>()
 

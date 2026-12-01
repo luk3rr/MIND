@@ -20,10 +20,15 @@ import com.luk3rr.mind.core.contract.ReviewList
 import com.luk3rr.mind.core.contract.ReviewListInput
 import com.luk3rr.mind.core.contract.ReviewResult
 import com.luk3rr.mind.core.contract.ReviewRunInput
+import com.luk3rr.mind.core.contract.RunList
+import com.luk3rr.mind.core.contract.WorkspaceOnlyInput
 import com.luk3rr.mind.core.review.ReviewService
 
 /** The review channels: `review:*` and `items:bulk`. */
 interface ReviewApi {
+    /** `generation:list`: the generations that can be reviewed. */
+    suspend fun generations(input: WorkspaceOnlyInput): Result<RunList>
+
     suspend fun list(input: ReviewListInput): Result<ReviewList>
 
     suspend fun get(input: ReviewItemInput): Result<ReviewDetail>
@@ -46,6 +51,9 @@ interface ReviewApi {
 /** The review channels over the open workspaces. */
 internal class ReviewApiImpl(private val stores: OpenWorkspaces, nowMs: () -> Long) : ReviewApi {
     private val review = ReviewService(nowMs)
+
+    override suspend fun generations(input: WorkspaceOnlyInput) =
+        stores.reading(input.workspaceId) { Result.Ok(review.runs(it)) }
 
     override suspend fun list(input: ReviewListInput) = stores.reading(input.workspaceId) { review.list(it, input) }
 

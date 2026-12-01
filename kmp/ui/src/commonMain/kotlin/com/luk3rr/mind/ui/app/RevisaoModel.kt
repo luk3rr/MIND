@@ -1,0 +1,232 @@
+/*
+ * Filename: RevisaoModel.kt
+ * Created on: November 30, 2026
+ * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+ */
+
+package com.luk3rr.mind.ui.app
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.luk3rr.mind.core.CoreApi
+import com.luk3rr.mind.core.contract.BulkAction
+import com.luk3rr.mind.core.contract.BulkInput
+import com.luk3rr.mind.core.contract.FeedbackOption
+import com.luk3rr.mind.core.contract.ItemStatus
+import com.luk3rr.mind.core.contract.Result
+import com.luk3rr.mind.core.contract.ReviewDetail
+import com.luk3rr.mind.core.contract.ReviewEditInput
+import com.luk3rr.mind.core.contract.ReviewIdsInput
+import com.luk3rr.mind.core.contract.ReviewItem
+import com.luk3rr.mind.core.contract.ReviewItemInput
+import com.luk3rr.mind.core.contract.ReviewList
+import com.luk3rr.mind.core.contract.ReviewListInput
+import com.luk3rr.mind.core.contract.ReviewResult
+import com.luk3rr.mind.core.contract.ReviewRunInput
+import com.luk3rr.mind.core.contract.RunView
+import com.luk3rr.mind.core.contract.WorkspaceOnlyInput
+
+/** Which screen of the review is showing. */
+sealed interface ReviewView {
+    data object Runs : ReviewView
+
+    data class Items(val run: RunView) : ReviewView
+}
+
+/** What the person is told when a change is refused: the fields' messages, else the general one. */
+private fun Result.Fail.text(): String = error.fields?.joinToString(" ") { it.message } ?: error.message
+
+private fun plural(count: Int, one: String, many: String) = if (count == 1) "1 $one" else "$count $many"
+
+/** What a review step did, in a sentence: "2 aprovados, 1 ignorado." */
+internal fun resultText(result: ReviewResult): String {
+    val parts = listOfNotNull(
+        result.approved.takeIf { it > 0 }?.let { plural(it, "aprovado", "aprovados") },
+        result.discarded.takeIf { it > 0 }?.let { plural(it, "descartado", "descartados") },
+        result.skipped.takeIf { it > 0 }?.let { plural(it, "ignorado", "ignorados") },
+    )
+    return if (parts.isEmpty()) "Nada mudou." else parts.joinToString(", ") + "."
+}
+
+/** The review of what a generation left: the generations, their items and what the person decides about them. */
+@Suppress("TooManyFunctions") // one small function per thing the person can do in the review
+class RevisaoModel(private val core: CoreApi, private val workspaceId: Int) {
+    var runs: List<RunView> by mutableStateOf(emptyList())
+        private set
+    var loaded by mutableStateOf(false)
+        private set
+    var error: String? by mutableStateOf(null)
+        private set
+    var notice: String? by mutableStateOf(null)
+        private set
+    var view: ReviewView by mutableStateOf(ReviewView.Runs)
+        private set
+    var list: ReviewList? by mutableStateOf(null)
+        private set
+
+    /** The status the items are filtered by; `null` shows them all. */
+    var filter: ItemStatus? by mutableStateOf(ItemStatus.DRAFT)
+        private set
+    var selected: Set<Int> by mutableStateOf(emptySet())
+        private set
+
+    /** The item whose source text is open, with that text. */
+    var source: ReviewDetail? by mutableStateOf(null)
+        private set
+
+    suspend fun load() {
+        when (val result = core.review.generations(WorkspaceOnlyInput(workspaceId))) {
+            is Result.Ok -> {
+                runs = result.data.runs
+                error = null
+            }
+
+            is Result.Fail -> error = result.error.message
+        }
+        loaded = true
+    }
+
+    suspend fun open(run: RunView) {
+        filter = ItemStatus.DRAFT
+        selected = emptySet()
+        notice = null
+        reload(run.id)
+    }
+
+    private suspend fun reload(runId: Int) {
+        when (val result = core.review.list(ReviewListInput(workspaceId, runId, filter))) {
+            is Result.Ok -> {
+                list = result.data
+                view = ReviewView.Items(result.data.run)
+                selected = selected.intersect(result.data.items.map { it.id }.toSet())
+                error = null
+            }
+
+            is Result.Fail -> error = result.error.message
+        }
+    }
+
+    private suspend fun refresh() {
+        val shown = view as? ReviewView.Items ?: return
+        reload(shown.run.id)
+    }
+
+    suspend fun filterBy(status: ItemStatus?) {
+        filter = status
+        selected = emptySet()
+        refresh()
+    }
+
+    fun toggle(id: Int) {
+        selected = if (id in selected) selected - id else selected + id
+    }
+
+    fun selectAll() {
+        selected = list?.items?.map { it.id }?.toSet().orEmpty()
+    }
+
+    fun clearSelection() {
+        selected = emptySet()
+    }
+
+    suspend fun approve(id: Int) = decide { core.review.approve(ReviewIdsInput(workspaceId, listOf(id))) }
+
+    suspend fun discard(id: Int) = decide { core.review.discard(ReviewIdsInput(workspaceId, listOf(id))) }
+
+    suspend fun approveAll() {
+        val shown = view as? ReviewView.Items ?: return
+        decide { core.review.approveAll(ReviewRunInput(workspaceId, shown.run.id)) }
+    }
+
+    private suspend fun decide(block: suspend () -> Result<ReviewResult>) {
+        when (val result = block()) {
+            is Result.Ok -> {
+                notice = resultText(result.data)
+                afterChange()
+            }
+
+            is Result.Fail -> error = result.text()
+        }
+    }
+
+    suspend fun discardApproved(id: Int) {
+        when (val result = core.review.discardApproved(ReviewItemInput(workspaceId, id))) {
+            is Result.Ok -> afterChange()
+            is Result.Fail -> error = result.text()
+        }
+    }
+
+    suspend fun restore(id: Int) {
+        when (val result = core.review.restore(ReviewItemInput(workspaceId, id))) {
+            is Result.Ok -> afterChange()
+            is Result.Fail -> error = result.text()
+        }
+    }
+
+    /** Applies [action] to the selected items; the topic is used by [BulkAction.TOPIC] only. */
+    suspend fun bulk(action: BulkAction, topic: String? = null) {
+        val ids = selected.toList()
+        if (ids.isEmpty()) return
+        when (val result = core.review.bulk(BulkInput(workspaceId, ids, action, topic))) {
+            is Result.Ok -> {
+                notice = plural(result.data.changed, "item mudou", "itens mudaram") +
+                    if (result.data.skipped > 0) ", ${plural(result.data.skipped, "ignorado", "ignorados")}." else "."
+                selected = emptySet()
+                afterChange()
+            }
+
+            is Result.Fail -> error = result.text()
+        }
+    }
+
+    /** Saves the edited text; the message says why it was refused, `null` when it was saved. */
+    @Suppress("LongParameterList")
+    suspend fun edit(
+        item: ReviewItem,
+        front: String,
+        back: String,
+        topic: String,
+        options: List<FeedbackOption>?,
+        answer: String?,
+    ): String? {
+        val input = try {
+            ReviewEditInput(workspaceId, item.id, front, back, topic.ifBlank { null }, options, answer)
+        } catch (_: IllegalArgumentException) {
+            return "Algum campo passou do tamanho máximo."
+        }
+        return when (val result = core.review.edit(input)) {
+            is Result.Ok -> {
+                afterChange()
+                null
+            }
+
+            is Result.Fail -> result.text()
+        }
+    }
+
+    suspend fun showSource(item: ReviewItem) {
+        when (val result = core.review.get(ReviewItemInput(workspaceId, item.id))) {
+            is Result.Ok -> source = result.data
+            is Result.Fail -> error = result.text()
+        }
+    }
+
+    fun closeSource() {
+        source = null
+    }
+
+    private suspend fun afterChange() {
+        error = null
+        refresh()
+        load()
+    }
+
+    fun back() {
+        view = ReviewView.Runs
+        list = null
+        selected = emptySet()
+        source = null
+        notice = null
+    }
+}

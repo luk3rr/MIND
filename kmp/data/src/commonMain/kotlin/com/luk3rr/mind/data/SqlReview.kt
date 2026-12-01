@@ -93,6 +93,14 @@ internal class SqlReviewReads(private val driver: SqlDriver, private val lock: M
         driver.rows(RUN_COLUMNS + "WHERE r.id = ?", listOf(id), ::runOf).firstOrNull()
     }
 
+    override suspend fun reviewableRuns(limit: Int): List<RunRow> = lock.withLock {
+        driver.rows(
+            RUN_COLUMNS + "WHERE r.kind NOT IN ('notebook', 'manual', 'reader', 'import') ORDER BY r.id DESC LIMIT ?",
+            listOf(limit),
+            ::runOf,
+        )
+    }
+
     override suspend fun reviewItems(runId: Int?, status: String?, limit: Int, offset: Int): List<ReviewRow> =
         lock.withLock {
             val clauses = listOfNotNull(runId?.let { "i.run_id = ?" }, status?.let { "i.status = ?" })

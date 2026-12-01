@@ -207,6 +207,7 @@ describe("contract fixtures", () => {
       [
         "errors-list",
         "errors-makeCard",
+        "generation-list",
         "items-bulk",
         "items-list",
         "material-chunks",

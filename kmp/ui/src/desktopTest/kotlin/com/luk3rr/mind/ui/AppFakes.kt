@@ -807,6 +807,8 @@ class ScriptedLibrary(
 object NoReview : com.luk3rr.mind.core.ReviewApi {
     private val unused: Nothing get() = error("not used")
 
+    override suspend fun generations(input: com.luk3rr.mind.core.contract.WorkspaceOnlyInput) = unused
+
     override suspend fun list(input: com.luk3rr.mind.core.contract.ReviewListInput) = unused
 
     override suspend fun get(input: com.luk3rr.mind.core.contract.ReviewItemInput) = unused

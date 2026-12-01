@@ -83,6 +83,7 @@ class ParityFixturesTest {
             Channel("material-delete", MaterialIdInput.serializer(), EmptyOutput.serializer()),
             Channel("material-chunks", ChunksInput.serializer(), ChunkPage.serializer()),
             Channel("material-search", SearchInput.serializer(), SearchOutput.serializer()),
+            Channel("generation-list", WorkspaceOnlyInput.serializer(), RunList.serializer()),
             Channel("review-list", ReviewListInput.serializer(), ReviewList.serializer()),
             Channel("review-get", ReviewItemInput.serializer(), ReviewDetail.serializer()),
             Channel("review-approve", ReviewIdsInput.serializer(), ReviewResult.serializer()),
@@ -202,7 +203,8 @@ class ParityFixturesTest {
         val files = channels.map { it.file }.toSet()
         val expected =
             listOf(
-                "review-list", "review-get", "review-approve", "review-discard", "review-approveAll", "review-edit",
+                "generation-list", "review-list", "review-get", "review-approve", "review-discard",
+                "review-approveAll", "review-edit",
                 "review-discardApproved", "review-restore", "items-bulk",
             )
         assertEquals(expected.toSet(), files.intersect(expected.toSet()))

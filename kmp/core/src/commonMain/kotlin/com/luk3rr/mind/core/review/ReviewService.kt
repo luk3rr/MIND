@@ -24,6 +24,7 @@ import com.luk3rr.mind.core.contract.ReviewItem
 import com.luk3rr.mind.core.contract.ReviewList
 import com.luk3rr.mind.core.contract.ReviewListInput
 import com.luk3rr.mind.core.contract.ReviewResult
+import com.luk3rr.mind.core.contract.RunList
 import com.luk3rr.mind.core.contract.RunView
 import com.luk3rr.mind.core.contract.fail
 import com.luk3rr.mind.core.fsrs.Iso
@@ -44,6 +45,7 @@ import kotlinx.serialization.json.jsonObject
 
 private const val LIST_LIMIT = 200
 private const val ALL_DRAFTS = 10_000
+private const val RUNS_LISTED = 500
 private const val IMAGES_UNSUPPORTED = "Editar as imagens do item ainda não é possível neste app."
 private val ACTIVE_RUN = setOf("queued", "running")
 
@@ -134,6 +136,8 @@ internal class ReviewService(private val nowMs: () -> Long) {
             ),
         )
     }
+
+    suspend fun runs(store: WorkspaceStore): RunList = RunList(store.reviewableRuns(RUNS_LISTED).map(::runViewOf))
 
     suspend fun get(store: WorkspaceStore, itemId: Int): Result<ReviewDetail> {
         val row = store.reviewItem(itemId) ?: return itemNotFound(itemId)

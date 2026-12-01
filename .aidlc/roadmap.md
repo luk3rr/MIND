@@ -149,3 +149,10 @@ Do lado do autor, antes da R4: `git push` para a primeira execução da CI (`.gi
 - **Aprendido:** o estado da análise é calculado do job, e um job em execução vira "interrompido" quando o núcleo do TypeScript abre, então a fixture grava os estados que a pessoa vê direto; SQL direto sobre o FTS5 foi mais simples que declarar a tabela virtual no SQLDelight; a revisão arrasta imagens, origem no PDF e validação das cargas, por isso a fatia foi dividida em três.
 - **Próximo:** a revisão (`review:*` e `items:bulk`), depois a criação manual (`items:create`, `source:resolve`), depois as fatias com rede e IA da R6.
 
+
+## Retrospectiva da intent kmp-review (2026-11-30)
+
+- **Entregue:** a revisão no app novo: 9 canais (`review:list`, `get`, `approve`, `discard`, `approveAll`, `edit`, `discardApproved`, `restore` e `items:bulk`) mais `generation:list`, com as mesmas respostas e linhas do TypeScript (inclusive os contadores da geração e o texto gravado do item), a tela Revisão com filtro, lote, edição e trecho de origem, e o Electron reabrindo o que o Kotlin grava. Os cenários novos entraram só em `scripts/parity/`.
+- **Aprendido:** a tela precisava escolher a geração, então a leitura `generation:list` entrou na intent (um cenário a mais no TypeScript); a edição devolve o JSON com as chaves na ordem do TypeScript para o texto gravado ser idêntico; o detekt pediu separar a validação da edição do serviço (`ReviewEdit.kt`).
+- **Fora, de propósito:** editar imagens do item (R6c; a edição recusa `images`), criar item à mão (`items:create`) e `source:resolve`, que são a próxima intent.
+- **Próximo:** a criação manual, depois as fatias com rede e IA da R6 (precisam de decisões do autor sobre provedor, chave e consentimento).

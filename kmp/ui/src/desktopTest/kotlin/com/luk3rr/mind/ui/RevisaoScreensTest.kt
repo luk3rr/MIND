@@ -1,0 +1,196 @@
+/*
+ * Filename: RevisaoScreensTest.kt
+ * Created on: November 30, 2026
+ * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+ */
+
+package com.luk3rr.mind.ui
+
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.runComposeUiTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+@Suppress("TooManyFunctions")
+@OptIn(ExperimentalTestApi::class)
+class RevisaoScreensTest {
+    private fun androidx.compose.ui.test.ComposeUiTest.open(
+        review: ScriptedReview,
+        readOnly: Boolean = false,
+        runId: Int? = null,
+    ) {
+        show(ScriptedCore(ScriptedStudy(cards(1)), readOnly = readOnly, review = review))
+        onNodeWithText("Revisão").performClick()
+        waitForIdle()
+        if (runId != null) {
+            onNodeWithTag("open-run-$runId").performClick()
+            waitForIdle()
+        }
+    }
+
+    @Test
+    fun theGenerationsAreListedNewestFirstWithWhatIsLeftToReview() = runComposeUiTest {
+        open(review())
+        onNodeWithText("Geração 3 · Cards · pergunta e resposta").assertIsDisplayed()
+        onNodeWithTag("pending-1").assertTextContains("3 para revisar")
+        onNodeWithTag("pending-3").assertTextContains("Nada a revisar")
+        onNodeWithText("Parou antes do fim", substring = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun noGenerationsSaysWhereTheyComeFrom() = runComposeUiTest {
+        open(ScriptedReview())
+        onNodeWithTag("review-empty").assertIsDisplayed()
+    }
+
+    @Test
+    fun openingAGenerationShowsOnlyTheDraftsWithTheCountsOfEachStatus() = runComposeUiTest {
+        open(review(), runId = 1)
+        onNodeWithText("O que é uma célula?").assertIsDisplayed()
+        onNodeWithText("Já aprovado.").assertDoesNotExist()
+        onNodeWithText("Rascunhos (3)").assertIsDisplayed()
+        onNodeWithText("Aprovados (1)").assertIsDisplayed()
+        onNodeWithText("Descartados (1)").assertIsDisplayed()
+    }
+
+    @Test
+    fun theFilterShowsTheApprovedAndTheDiscarded() = runComposeUiTest {
+        open(review(), runId = 1)
+        onNodeWithTag("status-approved").performClick()
+        waitForIdle()
+        onNodeWithText("Já aprovado.").assertIsDisplayed()
+        onNodeWithTag("status-all").performClick()
+        waitForIdle()
+        onNodeWithText("Já descartado.").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun approvingAndDiscardingOneItemMovesItOutOfTheDrafts() = runComposeUiTest {
+        val review = review()
+        open(review, runId = 1)
+        onNodeWithTag("approve-1").performClick()
+        waitForIdle()
+        onNodeWithTag("review-notice").assertTextContains("1 aprovado.")
+        onNodeWithTag("discard-2").performClick()
+        waitForIdle()
+        onNodeWithText("Rascunhos (1)").assertIsDisplayed()
+        assertEquals(listOf("approved:1", "discarded:2"), review.calls)
+    }
+
+    @Test
+    fun approvingAllTheDraftsAsksForTheWholeGeneration() = runComposeUiTest {
+        val review = review()
+        open(review, runId = 1)
+        onNodeWithTag("approve-all").assertTextContains("Aprovar os 3 rascunhos")
+        onNodeWithTag("approve-all").performClick()
+        waitForIdle()
+        onNodeWithTag("no-items").assertIsDisplayed()
+        assertTrue("approveAll:1" in review.calls)
+    }
+
+    @Test
+    fun anApprovedItemCanBeDiscardedAndADiscardedOneRestored() = runComposeUiTest {
+        val review = review()
+        open(review, runId = 1)
+        onNodeWithTag("status-all").performClick()
+        waitForIdle()
+        onNodeWithTag("discard-approved-4").performScrollTo().performClick()
+        waitForIdle()
+        onNodeWithTag("restore-5").performScrollTo().performClick()
+        waitForIdle()
+        assertEquals(listOf("discardApproved:4", "restore:5"), review.calls)
+    }
+
+    @Test
+    fun theSelectionRunsABulkActionOnTheChosenItems() = runComposeUiTest {
+        val review = review()
+        open(review, runId = 1)
+        onNodeWithTag("select-1").performClick()
+        onNodeWithTag("select-2").performClick()
+        onNodeWithTag("selected-count").assertTextContains("2 selecionados")
+        onNodeWithTag("bulk-approve").performClick()
+        waitForIdle()
+        onNodeWithTag("review-notice").assertTextContains("2 itens mudaram.")
+        assertEquals(listOf("bulk:approve:1,2:null"), review.calls)
+    }
+
+    @Test
+    fun theBulkTopicTakesTheNameTheTextHolds() = runComposeUiTest {
+        val review = review()
+        open(review, runId = 1)
+        onNodeWithTag("select-all").performClick()
+        onNodeWithTag("bulk-topic").performClick()
+        onNodeWithTag("bulk-topic-text").performTextReplacement("Mitocôndria")
+        onNodeWithTag("bulk-topic-confirm").performClick()
+        waitForIdle()
+        assertEquals(listOf("bulk:topic:1,2,3:Mitocôndria"), review.calls)
+    }
+
+    @Test
+    fun editingSavesTheTextAndTheTopicAndARefusalStaysInTheDialog() = runComposeUiTest {
+        val review = review()
+        open(review, runId = 1)
+        onNodeWithTag("edit-1").performClick()
+        onNodeWithTag("edit-front").performTextReplacement("   ")
+        onNodeWithTag("edit-save").performClick()
+        waitForIdle()
+        onNodeWithTag("edit-error").assertTextContains("A frente do card não pode ficar vazia.")
+        onNodeWithTag("edit-front").performTextReplacement("O que é uma célula viva?")
+        onNodeWithTag("edit-topic").performTextReplacement("Biologia")
+        onNodeWithTag("edit-save").performClick()
+        waitForIdle()
+        onNodeWithText("O que é uma célula viva?").assertIsDisplayed()
+        onNodeWithText("editado", substring = true).assertIsDisplayed()
+        assertTrue(review.calls.last().startsWith("edit:1:O que é uma célula viva?:A unidade básica da vida.:Biologia"))
+    }
+
+    @Test
+    fun aQuestionShowsItsOptionsAndTheRightOneAndEditsTheAnswer() = runComposeUiTest {
+        val review = review()
+        open(review, runId = 2)
+        onNodeWithText("A) Mitocôndria  ✓ correta").assertIsDisplayed()
+        onNodeWithTag("edit-6").performClick()
+        onNodeWithTag("edit-answer-B").performScrollTo().performClick()
+        waitForIdle()
+        onNodeWithTag("edit-save").performClick()
+        waitForIdle()
+        assertTrue(review.calls.last().endsWith(":B"))
+    }
+
+    @Test
+    fun theSourceOfAnItemOpensWithItsText() = runComposeUiTest {
+        open(review(), runId = 1)
+        onNodeWithTag("source-1").performClick()
+        waitForIdle()
+        onNodeWithTag("source-text").assertTextContains("A mitocôndria produz energia.", substring = true)
+        onNodeWithTag("source-quote").assertIsDisplayed()
+        onNodeWithTag("source-close").performClick()
+        waitForIdle()
+        onNodeWithTag("source-text").assertDoesNotExist()
+    }
+
+    @Test
+    fun readOnlyShowsTheItemsWithoutTheWaysToChangeThem() = runComposeUiTest {
+        open(review(), readOnly = true, runId = 1)
+        onNodeWithText("O que é uma célula?").assertIsDisplayed()
+        onNodeWithTag("approve-1").assertDoesNotExist()
+        onNodeWithTag("select-1").assertDoesNotExist()
+        onNodeWithTag("approve-all").assertDoesNotExist()
+    }
+
+    @Test
+    fun theWayBackLeavesTheGenerationAndTheMenuLeavesItToo() = runComposeUiTest {
+        open(review(), runId = 1)
+        onNodeWithTag("review-back").performClick()
+        waitForIdle()
+        onNodeWithTag("open-run-1").assertIsDisplayed()
+    }
+}

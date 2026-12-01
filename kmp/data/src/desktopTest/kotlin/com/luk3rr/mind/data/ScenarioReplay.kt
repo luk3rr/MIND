@@ -64,6 +64,7 @@ import com.luk3rr.mind.core.contract.ReviewList
 import com.luk3rr.mind.core.contract.ReviewListInput
 import com.luk3rr.mind.core.contract.ReviewResult
 import com.luk3rr.mind.core.contract.ReviewRunInput
+import com.luk3rr.mind.core.contract.RunList
 import com.luk3rr.mind.core.contract.SearchInput
 import com.luk3rr.mind.core.contract.SearchOutput
 import com.luk3rr.mind.core.contract.SessionList
@@ -299,6 +300,9 @@ class ScenarioReplay(val dir: File, private val workspaceFolder: String) {
     }
 
     private suspend fun reviewChannel(channel: String, input: JsonObject): Answer? = when (channel) {
+        "generation:list" ->
+            call(WorkspaceOnlyInput.serializer(), RunList.serializer(), input) { core.review.generations(it) }
+
         "review:list" -> call(ReviewListInput.serializer(), ReviewList.serializer(), input) { core.review.list(it) }
 
         "review:get" -> call(ReviewItemInput.serializer(), ReviewDetail.serializer(), input) { core.review.get(it) }
@@ -456,7 +460,8 @@ class ScenarioReplay(val dir: File, private val workspaceFolder: String) {
                     "material:search",
                 ) +
                 setOf(
-                    "review:list", "review:get", "review:approve", "review:discard", "review:approveAll",
+                    "generation:list", "review:list", "review:get", "review:approve", "review:discard",
+                    "review:approveAll",
                     "review:edit", "review:discardApproved", "review:restore", "items:bulk",
                 )
     }

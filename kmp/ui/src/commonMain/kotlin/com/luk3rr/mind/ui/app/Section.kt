@@ -13,6 +13,7 @@ enum class Section(val label: String) {
     PRATICAR("Praticar"),
     CADERNO("Caderno"),
     BIBLIOTECA("Biblioteca"),
+    REVISAO("Revisão"),
     TEMPO("Tempo"),
     ESTATISTICAS("Estatísticas"),
     DISPOSITIVOS("Dispositivos"),
