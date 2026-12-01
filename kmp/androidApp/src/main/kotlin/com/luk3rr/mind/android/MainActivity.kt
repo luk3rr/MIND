@@ -10,6 +10,7 @@ import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
 import com.luk3rr.mind.data.MindCore
@@ -19,6 +20,8 @@ import com.luk3rr.mind.ui.App
 import com.luk3rr.mind.ui.AppTab
 import com.luk3rr.mind.ui.app.MindApp
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
     private var scanning: CompletableDeferred<String?>? = null
@@ -40,6 +43,21 @@ class MainActivity : ComponentActivity() {
         return answer.await()
     }
 
+    private var picking: CompletableDeferred<android.net.Uri?>? = null
+    private val picker = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        picking?.complete(uri)
+        picking = null
+    }
+
+    /** Opens the file chooser of the device and reads the picture the person chose; `null` when they give up. */
+    private suspend fun pickImage(): ByteArray? {
+        val answer = CompletableDeferred<android.net.Uri?>()
+        picking = answer
+        picker.launch("image/*")
+        val uri = answer.await() ?: return null
+        return withContext(Dispatchers.IO) { contentResolver.openInputStream(uri)?.use { it.readBytes() } }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val tab = AppTab.entries.firstOrNull { it.name.equals(intent.getStringExtra("tab"), ignoreCase = true) }
@@ -59,6 +77,7 @@ class MainActivity : ComponentActivity() {
                         MindSync.open(dir, core, NsdDiscovery(this), Build.MODEL, System::currentTimeMillis, "kmp")
                     },
                     scanQr = ::scanQr,
+                    pickImage = ::pickImage,
                 )
             }
         }

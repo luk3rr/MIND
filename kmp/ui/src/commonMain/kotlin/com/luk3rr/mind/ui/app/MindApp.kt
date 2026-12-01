@@ -49,22 +49,25 @@ fun MindApp(
     keyboardHints: Boolean = true,
     openSync: ((String, CoreApi) -> SyncApi?)? = null,
     scanQr: (suspend () -> String?)? = null,
+    pickImage: (suspend () -> ByteArray?)? = null,
 ) {
     val model = remember { AppModel(openCore, defaultDataDir, protectedFolders, openSync) }
     val scope = rememberCoroutineScope()
-    MindTheme {
-        Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-            when (val stage = model.stage) {
-                Stage.Folder -> FolderScreen(model) { scope.launch { model.openFolder() } }
+    androidx.compose.runtime.CompositionLocalProvider(LocalImagePicker provides pickImage) {
+        MindTheme {
+            Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                when (val stage = model.stage) {
+                    Stage.Folder -> FolderScreen(model) { scope.launch { model.openFolder() } }
 
-                is Stage.Workspaces ->
-                    if (model.syncOpen && model.sync != null) {
-                        SyncStandalone(model, tzOffset, scanQr) { scope.launch { model.backToWorkspaces() } }
-                    } else {
-                        WorkspacesScreen(model, stage) { workspace -> scope.launch { model.open(workspace) } }
-                    }
+                    is Stage.Workspaces ->
+                        if (model.syncOpen && model.sync != null) {
+                            SyncStandalone(model, tzOffset, scanQr) { scope.launch { model.backToWorkspaces() } }
+                        } else {
+                            WorkspacesScreen(model, stage) { workspace -> scope.launch { model.open(workspace) } }
+                        }
 
-                is Stage.Inside -> MindShell(model, stage.workspace, nowMs, tzOffset, keyboardHints, scanQr)
+                    is Stage.Inside -> MindShell(model, stage.workspace, nowMs, tzOffset, keyboardHints, scanQr)
+                }
             }
         }
     }

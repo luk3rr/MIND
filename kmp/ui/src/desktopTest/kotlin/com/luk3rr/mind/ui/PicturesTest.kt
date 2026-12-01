@@ -16,7 +16,15 @@ import com.luk3rr.mind.core.ImageApi
 import com.luk3rr.mind.core.contract.ErrorCode
 import com.luk3rr.mind.core.contract.ImageData
 import com.luk3rr.mind.core.contract.ImageGetInput
+import com.luk3rr.mind.core.contract.ImagePutInput
+import com.luk3rr.mind.core.contract.ImagePutOutput
+import com.luk3rr.mind.core.contract.ImageRef
+import com.luk3rr.mind.core.contract.ImageStats
+import com.luk3rr.mind.core.contract.ImageSweepInput
+import com.luk3rr.mind.core.contract.ImageSweepOutput
 import com.luk3rr.mind.core.contract.Result
+import com.luk3rr.mind.core.contract.StoredImageInfo
+import com.luk3rr.mind.core.contract.WorkspaceOnlyInput
 import com.luk3rr.mind.core.contract.fail
 import com.luk3rr.mind.ui.app.LocalPictures
 import com.luk3rr.mind.ui.app.PictureLoader
@@ -43,8 +51,30 @@ internal fun png(): ByteArray {
     return checkNotNull(surface.makeImageSnapshot().encodeToData(EncodedImageFormat.PNG)).bytes
 }
 
-internal class ScriptedImages : ImageApi {
+internal class ScriptedImages(var stats: ImageStats = ImageStats(3, 3_000_000L, 1, 1_000_000L)) : ImageApi {
     val asked = mutableListOf<String>()
+    val put = mutableListOf<ImagePutInput>()
+    var sweeps = 0
+
+    override suspend fun put(input: ImagePutInput): Result<ImagePutOutput> {
+        put += input
+        val info = StoredImageInfo("image/png", input.bytes.size, 160, 90, false)
+        return when {
+            input.bytes.isEmpty() -> fail(ErrorCode.IMAGE_UNSUPPORTED, "Este formato de imagem não é aceito.")
+            input.bytes.size > 1000 && !input.confirmLarge -> Result.Ok(ImagePutOutput(false, null, info, "LARGE_FILE"))
+            else -> Result.Ok(ImagePutOutput(true, ImageRef(THERE), info, null))
+        }
+    }
+
+    override suspend fun stats(input: WorkspaceOnlyInput): Result<ImageStats> = Result.Ok(stats)
+
+    override suspend fun sweep(input: ImageSweepInput): Result<ImageSweepOutput> {
+        sweeps += 1
+        val freed = stats.unusedBytes
+        val removed = stats.unusedCount
+        stats = ImageStats(stats.count - removed, stats.bytes - freed, 0, 0L)
+        return Result.Ok(ImageSweepOutput(removed, freed))
+    }
 
     override suspend fun get(input: ImageGetInput): Result<ImageData> {
         asked += input.hash

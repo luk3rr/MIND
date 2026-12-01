@@ -22,6 +22,7 @@ import com.luk3rr.mind.core.contract.ReviewResult
 import com.luk3rr.mind.core.contract.ReviewRunInput
 import com.luk3rr.mind.core.contract.RunList
 import com.luk3rr.mind.core.contract.WorkspaceOnlyInput
+import com.luk3rr.mind.core.images.ImageService
 import com.luk3rr.mind.core.review.ReviewService
 
 /** The review channels: `review:*` and `items:bulk`. */
@@ -49,8 +50,9 @@ interface ReviewApi {
 }
 
 /** The review channels over the open workspaces. */
-internal class ReviewApiImpl(private val stores: OpenWorkspaces, nowMs: () -> Long) : ReviewApi {
-    private val review = ReviewService(nowMs)
+internal class ReviewApiImpl(private val stores: OpenWorkspaces, nowMs: () -> Long, pictures: ImageService) :
+    ReviewApi {
+    private val review = ReviewService(nowMs, pictures)
 
     override suspend fun generations(input: WorkspaceOnlyInput) =
         stores.reading(input.workspaceId) { Result.Ok(review.runs(it)) }

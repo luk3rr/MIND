@@ -1,0 +1,116 @@
+[
+  {
+    "file": "animated.gif",
+    "probe": {
+      "info": {
+        "animated": true,
+        "ext": "gif",
+        "format": "gif",
+        "height": 1,
+        "mime": "image/gif",
+        "width": 1
+      },
+      "ok": true
+    },
+    "sha256": "b4e316bbc0522008977c7fc9c99e0e3ae950a2390f862a41715b3d32cab0b25f"
+  },
+  {
+    "file": "huge-pixels.png",
+    "probe": {
+      "failure": "too_large",
+      "ok": false
+    },
+    "sha256": "0b4a65cc84ecd768ba9d4eb849d9463811e9753f8eaa14588fa420f56f6c81e7"
+  },
+  {
+    "file": "lossless.webp",
+    "probe": {
+      "info": {
+        "animated": false,
+        "ext": "webp",
+        "format": "webp",
+        "height": 1,
+        "mime": "image/webp",
+        "width": 1
+      },
+      "ok": true
+    },
+    "sha256": "86be52bdb7547413cafb3ed175a806a798c65de98b40849e0b974c47d187de65"
+  },
+  {
+    "file": "lossy.webp",
+    "probe": {
+      "info": {
+        "animated": false,
+        "ext": "webp",
+        "format": "webp",
+        "height": 1,
+        "mime": "image/webp",
+        "width": 1
+      },
+      "ok": true
+    },
+    "sha256": "c90cff659645a312a28804965f3dbc34061338f7234ff5d6ddb2c57e9eadec15"
+  },
+  {
+    "file": "photo.jpg",
+    "probe": {
+      "info": {
+        "animated": false,
+        "ext": "jpg",
+        "format": "jpeg",
+        "height": 12,
+        "mime": "image/jpeg",
+        "width": 16
+      },
+      "ok": true
+    },
+    "sha256": "206d42145326406afd67be5403f275b1141c1ba853f22cc1be6787da53bee399"
+  },
+  {
+    "file": "square.png",
+    "probe": {
+      "info": {
+        "animated": false,
+        "ext": "png",
+        "format": "png",
+        "height": 12,
+        "mime": "image/png",
+        "width": 16
+      },
+      "ok": true
+    },
+    "sha256": "fc7d2823b458c4e7d7668881b7a00e32c8fe35be25e5e36c37bb6de837408ce0"
+  },
+  {
+    "file": "still.gif",
+    "probe": {
+      "info": {
+        "animated": false,
+        "ext": "gif",
+        "format": "gif",
+        "height": 1,
+        "mime": "image/gif",
+        "width": 1
+      },
+      "ok": true
+    },
+    "sha256": "6c63cc5063ac82d8bbc925f9a31adf3a87f1510c021e0fde51854d60484b5019"
+  },
+  {
+    "file": "truncated.png",
+    "probe": {
+      "failure": "corrupt",
+      "ok": false
+    },
+    "sha256": "9beece2a1abf2818257477fcb76354e3d676bc17048a4dc4715f25c230c6a2e2"
+  },
+  {
+    "file": "vector.svg",
+    "probe": {
+      "failure": "unsupported",
+      "ok": false
+    },
+    "sha256": "e0451c2cf70cb9eefa390359b2a22657a54089efe6ae5ba8cc4dca3f26e2e4e7"
+  }
+]

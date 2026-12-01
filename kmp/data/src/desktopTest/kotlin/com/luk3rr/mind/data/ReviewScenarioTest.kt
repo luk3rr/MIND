@@ -37,8 +37,13 @@ class ReviewScenarioTest {
     }
 
     @Test
-    fun aStoredPictureIsReadLikeTheTypeScriptCoreDoes() {
-        replay("images", "review", "study", reviewScenario("images")).close()
+    fun aStoredPictureIsReadCountedAndSweptLikeTheTypeScriptCoreDoes() {
+        keepForTheElectronCore("review-images", replay("images", "review", "study", reviewScenario("images")))
+    }
+
+    @Test
+    fun picturesOnItemsAreCheckedAndKeptLikeTheTypeScriptCoreDoes() {
+        keepForTheElectronCore("review-pictures", replay("pictures", "review", "study", reviewScenario("pictures")))
     }
 
     @Test

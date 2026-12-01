@@ -25,3 +25,34 @@ data class ImageGetInput(val workspaceId: Int, val hash: String) {
 /** `image:get` answer: the picture as a data URL, with the type the core verified. */
 @Serializable
 data class ImageData(val dataUrl: String, val mime: String, val bytes: Int, val width: Int, val height: Int)
+
+/** What the core verified about a stored picture. */
+@Serializable
+data class StoredImageInfo(val mime: String, val bytes: Int, val width: Int, val height: Int, val animated: Boolean)
+
+/** A reference an item keeps to a picture. */
+@Serializable
+data class ImageRef(val hash: String, val source: String? = null, val alt: String? = null)
+
+/** `image:put` input: the bytes of a picture the app read or received; a file of 20 MB or more needs [confirmLarge]. */
+class ImagePutInput(val workspaceId: Int, val bytes: ByteArray, val confirmLarge: Boolean = false)
+
+/** `image:put` answer: stored, or the warning that a large file waits for a yes. */
+@Serializable
+data class ImagePutOutput(val stored: Boolean, val ref: ImageRef?, val info: StoredImageInfo?, val warning: String?)
+
+/** `image:stats` answer. */
+@Serializable
+data class ImageStats(val count: Int, val bytes: Long, val unusedCount: Int, val unusedBytes: Long)
+
+/** `image:sweep` input; [now] removes every unused picture, otherwise the recent ones are kept. */
+@Serializable
+data class ImageSweepInput(val workspaceId: Int, val now: Boolean? = null) {
+    init {
+        require(workspaceId >= 1) { "workspaceId starts at 1" }
+    }
+}
+
+/** `image:sweep` answer. */
+@Serializable
+data class ImageSweepOutput(val removed: Int, val freedBytes: Long)

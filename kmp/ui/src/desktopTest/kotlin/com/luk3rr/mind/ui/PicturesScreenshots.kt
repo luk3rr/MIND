@@ -23,7 +23,11 @@ import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.contract.QuestionOption
 import com.luk3rr.mind.core.contract.QuestionView
+import com.luk3rr.mind.ui.app.BibliotecaModel
+import com.luk3rr.mind.ui.app.BibliotecaScreen
+import com.luk3rr.mind.ui.app.LocalImagePicker
 import com.luk3rr.mind.ui.app.LocalPictures
+import com.luk3rr.mind.ui.app.NovoItemForm
 import com.luk3rr.mind.ui.app.NovoItemModel
 import com.luk3rr.mind.ui.app.PictureLoader
 import com.luk3rr.mind.ui.app.QuestionBody
@@ -61,7 +65,10 @@ class PicturesScreenshots {
         runComposeUiTest {
             val core = ScriptedCore(ScriptedStudy(cards(1)), images = ScriptedImages())
             setContent {
-                CompositionLocalProvider(LocalPictures provides PictureLoader(core, 1)) {
+                CompositionLocalProvider(
+                    LocalPictures provides PictureLoader(core, 1),
+                    LocalImagePicker provides { null },
+                ) {
                     MindTheme(darkTheme = dark) {
                         Surface(Modifier.width(width.dp).height(900.dp), color = MaterialTheme.colorScheme.background) {
                             Box(Modifier.fillMaxSize().padding(24.dp)) { content() }
@@ -94,6 +101,27 @@ class PicturesScreenshots {
                     enabled = true,
                     onChoose = {},
                 )
+            }
+            shoot("imagens-3-novo-item-$suffix", dark, width) {
+                val core = ScriptedCore(ScriptedStudy(cards(1)), library = library(), images = ScriptedImages())
+                val novo = NovoItemModel(core, 1)
+                runBlocking {
+                    novo.start()
+                    novo.front = ""
+                    novo.back = "Resposta"
+                    novo.images = cardImages
+                }
+                NovoItemForm(novo)
+            }
+            shoot("imagens-4-biblioteca-$suffix", dark, width) {
+                val one = ScriptedLibrary(materials = mutableListOf(material(1, "Biologia celular", chunks = 4)))
+                val core = ScriptedCore(ScriptedStudy(cards(1)), library = one, images = ScriptedImages())
+                val model = BibliotecaModel(core, 1)
+                runBlocking {
+                    model.load()
+                    model.loadImageStats()
+                }
+                BibliotecaScreen(model, canWrite = true)
             }
             shoot("imagens-2-revisao-$suffix", dark, width) {
                 val review = review()

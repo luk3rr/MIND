@@ -209,6 +209,8 @@ describe("contract fixtures", () => {
         "errors-makeCard",
         "generation-list",
         "image-get",
+        "image-stats",
+        "image-sweep",
         "items-bulk",
         "items-create",
         "items-list",
@@ -600,7 +602,7 @@ describe("library scenarios", () => {
 });
 
 describe("review scenarios", () => {
-  const names = ["reading", "deciding", "editing", "bulk", "authoring", "images"];
+  const names = ["reading", "deciding", "editing", "bulk", "authoring", "images", "pictures"];
   const manifest = read<{
     workspace: { folder: string };
     counts: Record<string, number>;
@@ -641,6 +643,8 @@ describe("review scenarios", () => {
       "items:create",
       "source:resolve",
       "image:get",
+      "image:stats",
+      "image:sweep",
     ] as ChannelName[]) {
       expect(used.has(channel), channel).toBe(true);
     }

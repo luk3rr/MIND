@@ -170,3 +170,10 @@ Do lado do autor, antes da R4: `git push` para a primeira execução da CI (`.gi
 - **Aprendido:** a decodificação é por plataforma (Skia no desktop, `BitmapFactory` no Android); a fixture do banco passou a trazer um arquivo de imagem real e o manifesto lista os arquivos que os testes copiam.
 - **Fora, de propósito:** anexar (`image:put`), `image:stats`, `image:sweep` e editar as imagens de um item, que são a próxima fatia da R6c.
 - **Próximo:** anexar e editar imagens, ou as fatias com rede e IA da R6 (decisões do autor).
+
+## Retrospectiva da intent kmp-images-write (2026-12-02)
+
+- **Entregue:** a leitura do cabeçalho das imagens (PNG, JPEG, GIF, WebP) igual ao TypeScript nos arquivos de teste, `image:put`, `stats` e `sweep`, imagens em `review:edit` e `items:create` (recusa de imagem não guardada, varredura das que sobram), o seletor de arquivo do sistema no desktop e no Android, o editor de imagens por campo e o espaço e a limpeza na Biblioteca.
+- **Aprendido:** o JSON gravado das fixtures guarda as chaves em ordem alfabética, então o cenário passa `images` nessa ordem para o texto gravado bater; cada referência sai na ordem do esquema (hash, source, alt); a imagem precisa de peso na linha para o botão "Tirar" não ficar sem espaço.
+- **Fora, de propósito:** recortar e girar a imagem (o campo `source` guarda o original, mas o editor ainda não o usa).
+- **Próximo:** as fatias com rede e IA da R6 (decisões do autor) ou o leitor da R5 sem a calibração fina da caneta.

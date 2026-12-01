@@ -11,6 +11,7 @@ import com.luk3rr.mind.core.contract.CardDraft
 import com.luk3rr.mind.core.contract.CreateItemInput
 import com.luk3rr.mind.core.contract.CreatedItem
 import com.luk3rr.mind.core.contract.ErrorCode
+import com.luk3rr.mind.core.contract.FieldError
 import com.luk3rr.mind.core.contract.ItemDraft
 import com.luk3rr.mind.core.contract.QuestionDraft
 import com.luk3rr.mind.core.contract.ResolveSourceInput
@@ -19,6 +20,8 @@ import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.SourceMatch
 import com.luk3rr.mind.core.contract.fail
 import com.luk3rr.mind.core.fsrs.Iso
+import com.luk3rr.mind.core.images.ImageService
+import com.luk3rr.mind.core.images.hashesOf
 import com.luk3rr.mind.core.review.invalid
 import com.luk3rr.mind.core.store.NewItem
 import com.luk3rr.mind.core.store.WorkspaceStore
@@ -26,11 +29,16 @@ import com.luk3rr.mind.core.store.WritableWorkspaceStore
 import com.luk3rr.mind.core.text.trimJs
 import com.luk3rr.mind.core.topics.cleanTopic
 import com.luk3rr.mind.core.workspaces.TextNormalizer
+import kotlinx.serialization.json.JsonObject
 
-private const val IMAGES_UNSUPPORTED = "Anexar imagens ao item ainda não é possível neste app."
+private const val IMAGE_GONE = "A imagem não foi encontrada. Anexe-a de novo."
 
 /** Creates items written by hand and places the text taken from a material in one of its chunks. */
-internal class AuthoringService(private val normalizer: TextNormalizer, private val nowMs: () -> Long) {
+internal class AuthoringService(
+    private val normalizer: TextNormalizer,
+    private val nowMs: () -> Long,
+    private val pictures: ImageService,
+) {
     private fun norm(text: String) = normalizeForQuote(text, normalizer)
 
     suspend fun resolve(store: WorkspaceStore, input: ResolveSourceInput): Result<ResolvedSource> {
@@ -69,8 +77,12 @@ internal class AuthoringService(private val normalizer: TextNormalizer, private 
     suspend fun create(store: WritableWorkspaceStore, input: CreateItemInput): Result<CreatedItem> {
         val draft = input.draft
         val problem = draftProblem(draft, ::norm)
-        if (problem != null) return invalid(problem.field, problem.message)
-        if (draft.images != null) return invalid("images", IMAGES_UNSUPPORTED)
+        val refused = if (problem != null) {
+            invalid(problem.field, problem.message)
+        } else {
+            missingPicture(store, input.workspaceId, draft.images as? JsonObject)
+        }
+        if (refused != null) return refused
         val source = input.source?.let {
             when (
                 val resolved = resolve(
@@ -94,6 +106,17 @@ internal class AuthoringService(private val normalizer: TextNormalizer, private 
             insertItem(itemOf(draft, payload, runId, topicId, input, source, now))
         }
         return Result.Ok(CreatedItem(id, name != null && existing == null, source?.chunkId != null))
+    }
+
+    /** Every picture an item points to must be stored; otherwise the field at fault is named. */
+    private suspend fun missingPicture(store: WorkspaceStore, workspaceId: Int, images: JsonObject?): Result.Fail? {
+        for ((field, refs) in images.orEmpty()) {
+            val gone = pictures.missing(workspaceId, store, hashesOf(JsonObject(mapOf(field to refs))))
+            if (gone.isNotEmpty()) {
+                return fail(ErrorCode.IMAGE_NOT_FOUND, IMAGE_GONE, listOf(FieldError("images.$field", IMAGE_GONE)))
+            }
+        }
+        return null
     }
 
     private fun itemOf(

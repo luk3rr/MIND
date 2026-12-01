@@ -168,26 +168,13 @@
         "id": "scenario-3",
         "payload": {
           "draft": {
-            "answer": "A",
-            "explanation": "A mitocôndria faz a respiração celular.",
-            "kind": "question",
-            "options": [
-              {
-                "key": "A",
-                "text": "Mitocôndria",
-                "why": "Produz ATP."
-              },
-              {
-                "key": "B",
-                "text": "Ribossomo",
-                "why": "Faz proteínas."
-              }
-            ],
-            "statement": "Qual organela produz energia?",
-            "subtype": "multiple_choice"
+            "back": "b",
+            "front": "Comparar A e B",
+            "kind": "card",
+            "subtype": "compare"
           },
           "origin": "manual",
-          "topic": "Mitocôndria",
+          "topic": null,
           "workspaceId": 1
         }
       },
@@ -195,10 +182,43 @@
         "id": "scenario-4",
         "payload": {
           "draft": {
-            "back": "b",
-            "front": "Comparar A e B",
-            "kind": "card",
-            "subtype": "compare"
+            "answer": "A",
+            "explanation": "",
+            "images": {
+              "explanation": [
+                {
+                  "alt": "Xadrez",
+                  "hash": "6212b4dab3983e681884e2a84fe0b04784b6155268d515f0b7e0eb35767adc2b"
+                }
+              ],
+              "option.A": [
+                {
+                  "alt": "Xadrez",
+                  "hash": "6212b4dab3983e681884e2a84fe0b04784b6155268d515f0b7e0eb35767adc2b"
+                }
+              ],
+              "statement": [
+                {
+                  "alt": "Xadrez",
+                  "hash": "6212b4dab3983e681884e2a84fe0b04784b6155268d515f0b7e0eb35767adc2b"
+                }
+              ]
+            },
+            "kind": "question",
+            "options": [
+              {
+                "key": "A",
+                "text": "",
+                "why": "a"
+              },
+              {
+                "key": "B",
+                "text": "outra",
+                "why": "b"
+              }
+            ],
+            "statement": "Qual figura?",
+            "subtype": "multiple_choice"
           },
           "origin": "manual",
           "topic": null,
@@ -239,15 +259,15 @@
       {
         "id": "scenario-3",
         "payload": {
-          "itemId": 104,
+          "itemId": 106,
           "sourceLinked": false,
-          "topicCreated": true
+          "topicCreated": false
         }
       },
       {
         "id": "scenario-4",
         "payload": {
-          "itemId": 106,
+          "itemId": 102,
           "sourceLinked": false,
           "topicCreated": false
         }

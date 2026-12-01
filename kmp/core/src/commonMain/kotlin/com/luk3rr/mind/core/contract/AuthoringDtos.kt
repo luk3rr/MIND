@@ -8,6 +8,7 @@
 
 package com.luk3rr.mind.core.contract
 
+import com.luk3rr.mind.core.images.validImages
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -50,8 +51,7 @@ enum class QuestionSubtype {
 }
 
 /**
- * An item written by hand. [images] exists only so a request that carries pictures is understood: the multiplatform
- * app cannot attach them yet and refuses the draft.
+ * An item written by hand; [images] are the pictures of its fields, already stored with `image:put`.
  */
 @OptIn(ExperimentalSerializationApi::class)
 @Serializable
@@ -70,6 +70,7 @@ data class CardDraft(
 ) : ItemDraft {
     init {
         require(front.length <= MAX_TEXT && back.length <= MAX_TEXT) { "text is at most $MAX_TEXT characters" }
+        require(validImages(images)) { "images are not valid" }
     }
 }
 
@@ -93,6 +94,7 @@ data class QuestionDraft(
             },
         ) { "option too long" }
         require(answer.length <= MAX_KEY) { "answer is at most $MAX_KEY characters" }
+        require(validImages(images)) { "images are not valid" }
         require(explanation.length <= MAX_OPTION_TEXT) { "explanation is at most $MAX_OPTION_TEXT characters" }
     }
 }

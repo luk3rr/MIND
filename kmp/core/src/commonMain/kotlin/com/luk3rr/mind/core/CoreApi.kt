@@ -20,6 +20,7 @@ import com.luk3rr.mind.core.contract.WorkspaceInfo
 import com.luk3rr.mind.core.contract.WorkspaceList
 import com.luk3rr.mind.core.contract.WorkspaceRenameInput
 import com.luk3rr.mind.core.contract.fail
+import com.luk3rr.mind.core.images.ImageService
 import com.luk3rr.mind.core.store.AppStore
 import com.luk3rr.mind.core.store.FOLDER_NOT_CLAIMED
 import com.luk3rr.mind.core.store.FolderGuard
@@ -145,11 +146,13 @@ class DefaultCoreApi(
         stores.folderOf(workspaceId)?.let { factory.deleteMaterialFolder(dataDir, it, storedPath) }
     }
 
-    override val review: ReviewApi = ReviewApiImpl(stores, nowMs)
-    override val authoring: AuthoringApi = AuthoringApiImpl(stores, normalizer, nowMs)
-    override val images: ImageApi = ImageApiImpl(stores) { workspaceId, fileName ->
-        stores.folderOf(workspaceId)?.let { factory.readImageFile(dataDir, it, fileName) }
-    }
+    private val pictures = ImageService(
+        { workspaceId -> stores.folderOf(workspaceId)?.let { factory.imageFiles(dataDir, it) } },
+        nowMs,
+    )
+    override val review: ReviewApi = ReviewApiImpl(stores, nowMs, pictures)
+    override val authoring: AuthoringApi = AuthoringApiImpl(stores, normalizer, nowMs, pictures)
+    override val images: ImageApi = ImageApiImpl(stores, pictures)
 
     /** The workspaces as synchronization sees them; closing one here also closes the store the core keeps open. */
     val syncCatalog: WorkspaceCatalog = CoreWorkspaceCatalog(factory, dataDir, stores, registry)

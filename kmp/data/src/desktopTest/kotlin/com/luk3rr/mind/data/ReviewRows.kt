@@ -35,5 +35,12 @@ internal object ReviewRows {
             ),
         )
         put("topics", ReplayRows.query(connection, "SELECT id, name FROM topic ORDER BY id"))
+        put(
+            "images",
+            ReplayRows.query(
+                connection,
+                "SELECT hash, ext, mime, bytes, width, height, animated FROM image ORDER BY hash",
+            ),
+        )
     }
 }

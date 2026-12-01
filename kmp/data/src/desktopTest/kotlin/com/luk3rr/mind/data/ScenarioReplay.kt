@@ -28,6 +28,9 @@ import com.luk3rr.mind.core.contract.ErrorsList
 import com.luk3rr.mind.core.contract.ErrorsListInput
 import com.luk3rr.mind.core.contract.ImageData
 import com.luk3rr.mind.core.contract.ImageGetInput
+import com.luk3rr.mind.core.contract.ImageStats
+import com.luk3rr.mind.core.contract.ImageSweepInput
+import com.luk3rr.mind.core.contract.ImageSweepOutput
 import com.luk3rr.mind.core.contract.MakeCardInput
 import com.luk3rr.mind.core.contract.MaterialIdInput
 import com.luk3rr.mind.core.contract.MaterialList
@@ -149,10 +152,10 @@ data class Answer(val ok: Boolean, val output: JsonElement?, val code: String?, 
  */
 @Suppress("TooManyFunctions")
 class ScenarioReplay(val dir: File, private val workspaceFolder: String) {
-    private var nowMs = 0L
+    internal var nowMs = 0L
     private var tz = 0
     private var issued = 0
-    private val core =
+    internal val core =
         DefaultCoreApi(
             BundledStoreFactory(),
             dir.absolutePath,
@@ -308,6 +311,12 @@ class ScenarioReplay(val dir: File, private val workspaceFolder: String) {
 
     private suspend fun authoringChannel(channel: String, input: JsonObject): Answer? = when (channel) {
         "image:get" -> call(ImageGetInput.serializer(), ImageData.serializer(), input) { core.images.get(it) }
+
+        "image:stats" ->
+            call(WorkspaceOnlyInput.serializer(), ImageStats.serializer(), input) { core.images.stats(it) }
+
+        "image:sweep" ->
+            call(ImageSweepInput.serializer(), ImageSweepOutput.serializer(), input) { core.images.sweep(it) }
 
         "items:create" ->
             call(CreateItemInput.serializer(), CreatedItem.serializer(), input) { core.authoring.create(it) }
@@ -481,7 +490,7 @@ class ScenarioReplay(val dir: File, private val workspaceFolder: String) {
                     "material:search",
                 ) +
                 setOf(
-                    "items:create", "source:resolve", "image:get",
+                    "items:create", "source:resolve", "image:get", "image:stats", "image:sweep",
                     "generation:list", "review:list", "review:get", "review:approve", "review:discard",
                     "review:approveAll",
                     "review:edit", "review:discardApproved", "review:restore", "items:bulk",

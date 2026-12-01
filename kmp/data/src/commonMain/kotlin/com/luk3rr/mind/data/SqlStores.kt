@@ -26,6 +26,7 @@ import com.luk3rr.mind.core.store.ErrorCardRow
 import com.luk3rr.mind.core.store.FacetCounts
 import com.luk3rr.mind.core.store.FailureTally
 import com.luk3rr.mind.core.store.ImageReads
+import com.luk3rr.mind.core.store.ImageWriter
 import com.luk3rr.mind.core.store.ItemDetail
 import com.luk3rr.mind.core.store.ItemRow
 import com.luk3rr.mind.core.store.LibraryCounts
@@ -643,6 +644,7 @@ private class SqlWorkspaceWriter(private val database: WorkspaceDatabase, driver
     LibraryWriter by SqlLibraryWriter(driver),
     ReviewWriter by SqlReviewWriter(driver),
     AuthoringWriter by SqlAuthoringWriter(driver),
+    ImageWriter by SqlImageWriter(driver),
     AttemptWriter by SqlAttemptWriter(database),
     PretestWriter by SqlPretestWriter(database),
     NotebookWriter by SqlNotebookWriter(database),

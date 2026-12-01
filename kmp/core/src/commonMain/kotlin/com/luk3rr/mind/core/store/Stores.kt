@@ -97,7 +97,8 @@ interface WorkspaceWriter :
     TopicWriter,
     LibraryWriter,
     ReviewWriter,
-    AuthoringWriter {
+    AuthoringWriter,
+    ImageWriter {
     /** Inserts the stored scheduling state of a card, or replaces the one it already has. */
     fun saveCardState(row: CardScheduleRow, updatedAt: String)
 
@@ -165,8 +166,8 @@ interface RegistryFiles {
      */
     suspend fun deleteMaterialFolder(dataDir: String, folder: String, storedPath: String) = Unit
 
-    /** The bytes of a stored picture file (`files/images/<name>`), or `null` when there is none. */
-    suspend fun readImageFile(dataDir: String, folder: String, fileName: String): ByteArray? = null
+    /** The pictures folder of a workspace, or `null` for stores that keep no files. */
+    fun imageFiles(dataDir: String, folder: String): ImageFiles? = null
 }
 
 /** A workspace database that may be written; reading goes through the same locked connection. */

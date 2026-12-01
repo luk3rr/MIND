@@ -28,6 +28,9 @@ import com.luk3rr.mind.core.contract.RunList
 import com.luk3rr.mind.core.contract.RunView
 import com.luk3rr.mind.core.contract.fail
 import com.luk3rr.mind.core.fsrs.Iso
+import com.luk3rr.mind.core.images.ImageService
+import com.luk3rr.mind.core.images.cleanImages
+import com.luk3rr.mind.core.images.hashesOf
 import com.luk3rr.mind.core.store.ReviewRow
 import com.luk3rr.mind.core.store.ReviewWriter
 import com.luk3rr.mind.core.store.RunRow
@@ -46,7 +49,7 @@ import kotlinx.serialization.json.jsonObject
 private const val LIST_LIMIT = 200
 private const val ALL_DRAFTS = 10_000
 private const val RUNS_LISTED = 500
-private const val IMAGES_UNSUPPORTED = "Editar as imagens do item ainda não é possível neste app."
+private const val IMAGE_GONE = "A imagem não foi encontrada. Anexe-a de novo."
 private val ACTIVE_RUN = setOf("queued", "running")
 
 private fun runViewOf(row: RunRow): RunView = RunView(
@@ -119,7 +122,7 @@ private fun itemOf(row: ReviewRow): ReviewItem {
 private class Decision(val approve: List<ReviewRow>, val discard: List<ReviewRow>, val skipped: Int)
 
 /** Review of the items a generation left: list, approve, discard, edit, restore and bulk actions. */
-internal class ReviewService(private val nowMs: () -> Long) {
+internal class ReviewService(private val nowMs: () -> Long, private val pictures: ImageService) {
     suspend fun list(store: WorkspaceStore, input: ReviewListInput): Result<ReviewList> {
         val run = store.run(input.runId)
             ?: return fail(ErrorCode.RUN_NOT_FOUND, "Não existe geração com id ${input.runId}.")
@@ -228,7 +231,6 @@ internal class ReviewService(private val nowMs: () -> Long) {
         return when {
             row == null -> itemNotFound(input.itemId)
             row.status == "discarded" -> invalid(null, "Itens descartados não podem ser editados.")
-            input.images != null -> invalid("images", IMAGES_UNSUPPORTED)
             else -> edit(store, row, input)
         }
     }
@@ -238,6 +240,11 @@ internal class ReviewService(private val nowMs: () -> Long) {
         row: ReviewRow,
         input: ReviewEditInput,
     ): Result<ReviewItem> {
+        val changedImages = input.images != null
+        val wanted = cleanImages(input.images as? JsonObject)
+        if (wanted != null && pictures.missing(input.workspaceId, store, hashesOf(wanted)).isNotEmpty()) {
+            return fail(ErrorCode.IMAGE_NOT_FOUND, IMAGE_GONE)
+        }
         val next = when (val edited = editedPayload(row, input)) {
             is Result.Fail -> return edited
             is Result.Ok -> edited.data
@@ -249,6 +256,8 @@ internal class ReviewService(private val nowMs: () -> Long) {
             val topicId = name?.let { existing ?: insertTopic(it) }
             updateItem(row.id, if (changed) next.toString() else null, topicId)
         }
+        // Pictures taken out of the item (or replaced) may now be unused; recent ones are kept.
+        if (changedImages) pictures.sweep(input.workspaceId, store)
         return Result.Ok(itemOf(checkNotNull(store.reviewItem(row.id))))
     }
 }

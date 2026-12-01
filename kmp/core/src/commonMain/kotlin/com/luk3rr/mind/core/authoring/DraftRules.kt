@@ -12,6 +12,8 @@ import com.luk3rr.mind.core.contract.FieldError
 import com.luk3rr.mind.core.contract.ItemDraft
 import com.luk3rr.mind.core.contract.QuestionDraft
 import com.luk3rr.mind.core.contract.QuestionSubtype
+import com.luk3rr.mind.core.images.cleanImages
+import com.luk3rr.mind.core.images.textOrImage
 import com.luk3rr.mind.core.review.cardProblemField
 import com.luk3rr.mind.core.text.trimJs
 import kotlinx.serialization.json.JsonArray
@@ -28,15 +30,28 @@ private fun fail(field: String, message: String) = FieldError(field, message)
 
 /** The first rule a draft breaks, with the field at fault, or `null` when it can be stored. */
 internal fun draftProblem(draft: ItemDraft, normalize: (String) -> String): FieldError? = when (draft) {
-    is CardDraft -> cardProblemField(draft.subtype.name.lowercase(), draft.front, draft.back)
+    is CardDraft -> cardProblemField(
+        draft.subtype.name.lowercase(),
+        draft.front,
+        draft.back,
+        draft.images as? JsonObject,
+    )
+
     is QuestionDraft -> questionProblem(draft, normalize)
 }
 
 private fun questionProblem(draft: QuestionDraft, normalize: (String) -> String): FieldError? = when {
-    trimJs(draft.statement).isEmpty() -> fail("statement", "O enunciado da questão não pode ficar vazio.")
+    trimJs(textOrImage(draft.statement, draft.images as? JsonObject, "statement")).isEmpty() ->
+        fail("statement", "O enunciado da questão não pode ficar vazio.")
+
     draft.subtype == QuestionSubtype.CERTO_ERRADO -> verdictProblem(draft)
+
     else -> optionsProblem(draft, normalize)
-} ?: if (trimJs(draft.explanation).isEmpty()) fail("explanation", "A explicação não pode ficar vazia.") else null
+} ?: if (trimJs(textOrImage(draft.explanation, draft.images as? JsonObject, "explanation")).isEmpty()) {
+    fail("explanation", "A explicação não pode ficar vazia.")
+} else {
+    null
+}
 
 private fun verdictProblem(draft: QuestionDraft): FieldError? = when {
     draft.options.isNotEmpty() -> fail("options", "Certo ou errado não tem alternativas.")
@@ -53,11 +68,19 @@ private fun optionsProblem(draft: QuestionDraft, normalize: (String) -> String):
         return fail("options", "As alternativas devem ter as letras A, B, C... em ordem.")
     }
     val seen = mutableSetOf<String>()
+    val images = draft.images as? JsonObject
     options.forEachIndexed { index, option ->
+        val field = "option.${option.key}"
+        val pictures = (images?.get(field) ?: JsonArray(emptyList())).toString()
         val message = when {
-            trimJs(option.text).isEmpty() -> "O texto da alternativa não pode ficar vazio." to "text"
+            trimJs(textOrImage(option.text, images, field)).isEmpty() ->
+                "O texto da alternativa não pode ficar vazio." to "text"
+
             trimJs(option.why).isEmpty() -> "Informe o motivo desta alternativa." to "why"
-            !seen.add(normalize(option.text)) -> "Duas alternativas não podem ser iguais." to "text"
+
+            !seen.add(normalize(option.text) + "|" + if (pictures == "[]") "" else pictures) ->
+                "Duas alternativas não podem ser iguais." to "text"
+
             else -> null
         }
         if (message != null) return fail("options.$index.${message.second}", message.first)
@@ -70,12 +93,17 @@ private fun optionsProblem(draft: QuestionDraft, normalize: (String) -> String):
 }
 
 /** What is stored in `item.payload_json` for a draft that passed [draftProblem]. */
-internal fun payloadOf(draft: ItemDraft): JsonObject = when (draft) {
-    is CardDraft -> JsonObject(
-        mapOf("front" to JsonPrimitive(trimJs(draft.front)), "back" to JsonPrimitive(trimJs(draft.back))),
-    )
+internal fun payloadOf(draft: ItemDraft): JsonObject {
+    val images = cleanImages(draft.images as? JsonObject)
+    val extra = if (images == null) emptyMap() else mapOf("images" to images)
+    return JsonObject(textPayload(draft) + extra)
+}
 
-    is QuestionDraft -> JsonObject(
+private fun textPayload(draft: ItemDraft): Map<String, kotlinx.serialization.json.JsonElement> = when (draft) {
+    is CardDraft ->
+        mapOf("front" to JsonPrimitive(trimJs(draft.front)), "back" to JsonPrimitive(trimJs(draft.back)))
+
+    is QuestionDraft ->
         mapOf(
             "statement" to JsonPrimitive(trimJs(draft.statement)),
             "options" to JsonArray(
@@ -91,6 +119,5 @@ internal fun payloadOf(draft: ItemDraft): JsonObject = when (draft) {
             ),
             "answer" to JsonPrimitive(draft.answer),
             "explanation" to JsonPrimitive(trimJs(draft.explanation)),
-        ),
-    )
+        )
 }

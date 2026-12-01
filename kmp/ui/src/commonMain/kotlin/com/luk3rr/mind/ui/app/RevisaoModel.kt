@@ -26,6 +26,10 @@ import com.luk3rr.mind.core.contract.ReviewResult
 import com.luk3rr.mind.core.contract.ReviewRunInput
 import com.luk3rr.mind.core.contract.RunView
 import com.luk3rr.mind.core.contract.WorkspaceOnlyInput
+import kotlinx.serialization.json.JsonObject
+
+/** The texts of an edit: the front and back (or statement and comment) and the topic. */
+class EditedText(val front: String, val back: String, val topic: String)
 
 /** Which screen of the review is showing. */
 sealed interface ReviewView {
@@ -181,17 +185,24 @@ class RevisaoModel(private val core: CoreApi, private val workspaceId: Int) {
     }
 
     /** Saves the edited text; the message says why it was refused, `null` when it was saved. */
-    @Suppress("LongParameterList")
     suspend fun edit(
         item: ReviewItem,
-        front: String,
-        back: String,
-        topic: String,
+        text: EditedText,
         options: List<FeedbackOption>?,
         answer: String?,
+        images: JsonObject?,
     ): String? {
         val input = try {
-            ReviewEditInput(workspaceId, item.id, front, back, topic.ifBlank { null }, options, answer)
+            ReviewEditInput(
+                workspaceId,
+                item.id,
+                text.front,
+                text.back,
+                text.topic.ifBlank { null },
+                options,
+                answer,
+                images,
+            )
         } catch (_: IllegalArgumentException) {
             return "Algum campo passou do tamanho máximo."
         }

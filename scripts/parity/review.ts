@@ -6,6 +6,7 @@
 
 import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
+import { crc32, deflateSync } from "node:zlib";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import Database from "better-sqlite3";
@@ -44,6 +45,9 @@ const reviewRows: Rows = (db) => ({
     )
     .all(),
   topics: db.prepare("SELECT id, name FROM topic ORDER BY id").all(),
+  images: db
+    .prepare("SELECT hash, ext, mime, bytes, width, height, animated FROM image ORDER BY hash")
+    .all(),
 });
 
 const question = (statement: string, keys: string[], answer: string, extra: object = {}) => ({
@@ -64,6 +68,34 @@ const PICTURE = Buffer.from(
   "base64",
 );
 export const PICTURE_HASH = createHash("sha256").update(PICTURE).digest("hex");
+
+/** A plain PNG of one colour, made here so the second picture is a real file too. */
+function solidPng(size: number, [r, g, b]: [number, number, number]): Buffer {
+  const chunk = (type: string, data: Buffer) => {
+    const head = Buffer.alloc(4);
+    head.writeUInt32BE(data.length);
+    const body = Buffer.concat([Buffer.from(type, "latin1"), data]);
+    const tail = Buffer.alloc(4);
+    tail.writeUInt32BE(crc32(body));
+    return Buffer.concat([head, body, tail]);
+  };
+  const header = Buffer.alloc(13);
+  header.writeUInt32BE(size, 0);
+  header.writeUInt32BE(size, 4);
+  header.set([8, 2, 0, 0, 0], 8);
+  const row = Buffer.concat([Buffer.from([0]), Buffer.from(Array(size).fill([r, g, b]).flat())]);
+  const raw = Buffer.concat(Array(size).fill(row));
+  return Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    chunk("IHDR", header),
+    chunk("IDAT", deflateSync(raw)),
+    chunk("IEND", Buffer.alloc(0)),
+  ]);
+}
+
+/** A second picture file with no row in `image`: `image:stats` gives it one. */
+const SPARE = solidPng(16, [40, 160, 80]);
+export const SPARE_HASH = createHash("sha256").update(SPARE).digest("hex");
 
 /** Adds, to a copy of the library workspace, two generations of drafts (cards and questions) and an empty one. */
 function seedReview(dataDir: string): ReviewSeeded {
@@ -93,6 +125,7 @@ function seedReview(dataDir: string): ReviewSeeded {
     const imagesDir = join(dataDir, "workspaces", FOLDER, "files", "images");
     mkdirSync(imagesDir, { recursive: true });
     writeFileSync(join(imagesDir, `${PICTURE_HASH}.png`), PICTURE);
+    writeFileSync(join(imagesDir, `${SPARE_HASH}.png`), SPARE);
     db.insert(image)
       .values({
         hash: PICTURE_HASH,
@@ -386,6 +419,153 @@ function imagesScenario(source: string, ids: ReviewSeeded): Promise<Step[]> {
         "review:get",
         { ...w, itemId: ids.questions.draftPicture },
         "an item that points to the stored picture",
+      );
+      await call("image:stats", w, "a file with no row gets one, and nothing is used twice", true);
+      await call("image:sweep", w, "nothing old enough to remove", true);
+      await call(
+        "image:sweep",
+        { ...w, now: true },
+        "removing every unused picture right now",
+        true,
+      );
+    },
+    ids,
+  );
+}
+
+function picturesScenario(source: string, ids: ReviewSeeded): Promise<Step[]> {
+  return run(
+    source,
+    async (call) => {
+      const ref = { hash: PICTURE_HASH, alt: "Xadrez" };
+      const card = (name: string) => ids.cards[name] as number;
+      const asked = (name: string) => ids.questions[name] as number;
+      const edit = (
+        itemId: number,
+        front: string,
+        back: string,
+        extra: object,
+        note: string,
+        rows = false,
+      ) => call("review:edit", { ...w, itemId, front, back, topic: null, ...extra }, note, rows);
+      await edit(
+        card("draftQa"),
+        "O que é?",
+        "Uma célula.",
+        { images: { front: [ref] } },
+        "a picture on the front",
+        true,
+      );
+      await edit(
+        card("draftQa"),
+        "O que é?",
+        "Uma célula.",
+        { images: { front: [{ hash: "c".repeat(64) }] } },
+        "a picture that is not stored",
+      );
+      await edit(
+        card("draftQa"),
+        "",
+        "Uma célula.",
+        { images: { front: [ref] } },
+        "a front that is only a picture",
+        true,
+      );
+      await edit(
+        card("draftQa"),
+        "",
+        "Uma célula.",
+        { images: {} },
+        "taking the picture out leaves an empty front",
+      );
+      await edit(
+        card("draftQa"),
+        "Voltou",
+        "Uma célula.",
+        { images: {} },
+        "taking every picture out",
+        true,
+      );
+      await edit(
+        card("draftTopic"),
+        "Onde nasce a energia?",
+        "Na mitocôndria.",
+        {},
+        "no change to the pictures keeps them",
+        true,
+      );
+      await edit(
+        asked("draftPicture"),
+        "Questão com imagem",
+        "Comentário",
+        {},
+        "a question keeps its picture",
+        true,
+      );
+      await edit(
+        asked("draftMc"),
+        "Questão A",
+        "Comentário de Questão A",
+        {
+          options: [
+            { key: "A", text: "", why: "a" },
+            { key: "B", text: "", why: "b" },
+            { key: "C", text: "c", why: "c" },
+            { key: "D", text: "d", why: "d" },
+          ],
+          images: { "option.A": [ref], "option.B": [{ hash: SPARE_HASH }] },
+        },
+        "options that are only pictures",
+        true,
+      );
+      await edit(
+        asked("draftMc"),
+        "Questão A",
+        "Comentário de Questão A",
+        {
+          options: [
+            { key: "A", text: "", why: "a" },
+            { key: "B", text: "", why: "b" },
+            { key: "C", text: "c", why: "c" },
+            { key: "D", text: "d", why: "d" },
+          ],
+          images: { "option.A": [ref], "option.B": [ref] },
+        },
+        "two options with the same picture",
+      );
+      const create = (draft: object, note: string, rows = false) =>
+        call("items:create", { ...w, draft, topic: null, origin: "manual" }, note, rows);
+      await create(
+        { kind: "card", subtype: "qa", front: "", back: "Resposta", images: { front: [ref] } },
+        "a card whose front is a picture",
+        true,
+      );
+      await create(
+        {
+          kind: "card",
+          subtype: "qa",
+          front: "a",
+          back: "b",
+          images: { back: [{ hash: "d".repeat(64) }] },
+        },
+        "a card with a picture that is not stored",
+      );
+      await create(
+        {
+          kind: "question",
+          subtype: "multiple_choice",
+          statement: "Qual figura?",
+          options: [
+            { key: "A", text: "", why: "a" },
+            { key: "B", text: "outra", why: "b" },
+          ],
+          answer: "A",
+          explanation: "",
+          // keys in alphabetical order: the recorded input is stored sorted, and the order is kept as given
+          images: { explanation: [ref], "option.A": [ref], statement: [ref] },
+        },
+        "a question with pictures on the statement, an option and the comment",
+        true,
       );
     },
     ids,
@@ -909,6 +1089,7 @@ export async function buildReview(outDir: string, libraryDir: string): Promise<R
       bulk: await bulkScenario(target, seeded),
       authoring: await authoringScenario(target, seeded),
       images: await imagesScenario(target, seeded),
+      pictures: await picturesScenario(target, seeded),
     };
     return {
       manifest: {
@@ -927,6 +1108,9 @@ export async function buildReview(outDir: string, libraryDir: string): Promise<R
           ),
           [`workspaces/${REVIEW_FOLDER}/files/images/${PICTURE_HASH}.png`]: sha256(
             join(target, "workspaces", REVIEW_FOLDER, "files", "images", `${PICTURE_HASH}.png`),
+          ),
+          [`workspaces/${REVIEW_FOLDER}/files/images/${SPARE_HASH}.png`]: sha256(
+            join(target, "workspaces", REVIEW_FOLDER, "files", "images", `${SPARE_HASH}.png`),
           ),
         },
       },

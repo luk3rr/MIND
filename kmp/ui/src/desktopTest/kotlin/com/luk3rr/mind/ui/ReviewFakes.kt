@@ -130,6 +130,7 @@ class ScriptedReview(
             edited = true,
             options = input.options ?: items[index].options,
             answer = input.answer ?: items[index].answer,
+            images = (input.images as? kotlinx.serialization.json.JsonObject) ?: items[index].images,
         )
         return Result.Ok(items[index])
     }

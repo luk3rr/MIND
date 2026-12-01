@@ -14,6 +14,8 @@ import com.luk3rr.mind.core.contract.ChunkLabelInput
 import com.luk3rr.mind.core.contract.ChunkPage
 import com.luk3rr.mind.core.contract.ChunkRole
 import com.luk3rr.mind.core.contract.ChunksInput
+import com.luk3rr.mind.core.contract.ImageStats
+import com.luk3rr.mind.core.contract.ImageSweepInput
 import com.luk3rr.mind.core.contract.MaterialIdInput
 import com.luk3rr.mind.core.contract.MaterialRenameInput
 import com.luk3rr.mind.core.contract.MaterialSubjectInput
@@ -22,6 +24,15 @@ import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.SearchHit
 import com.luk3rr.mind.core.contract.SearchInput
 import com.luk3rr.mind.core.contract.WorkspaceOnlyInput
+
+private const val MEGABYTE = 1024.0 * 1024.0
+private const val TENTH = 10
+
+/** "1,5 MB": a size in megabytes with one decimal. */
+internal fun megabytes(bytes: Long): String {
+    val tenths = Math.round(bytes / MEGABYTE * TENTH)
+    return "${tenths / TENTH},${tenths % TENTH} MB"
+}
 
 /** Which screen of the library is showing. */
 sealed interface LibraryView {
@@ -52,6 +63,37 @@ class BibliotecaModel(private val core: CoreApi, private val workspaceId: Int) {
     var hits: List<SearchHit> by mutableStateOf(emptyList())
         private set
     var query by mutableStateOf("")
+
+    /** What the pictures of the workspace take, or `null` before it is counted. */
+    var imageStats: ImageStats? by mutableStateOf(null)
+        private set
+
+    /** What the last cleaning of pictures did, to tell the person. */
+    var sweepNotice: String? by mutableStateOf(null)
+        private set
+
+    suspend fun loadImageStats() {
+        when (val result = core.images.stats(WorkspaceOnlyInput(workspaceId))) {
+            is Result.Ok -> imageStats = result.data
+            is Result.Fail -> error = result.error.message
+        }
+    }
+
+    /** Removes every picture that no item points to. */
+    suspend fun sweepImages() {
+        when (val result = core.images.sweep(ImageSweepInput(workspaceId, now = true))) {
+            is Result.Ok -> {
+                sweepNotice = if (result.data.removed == 0) {
+                    "Nenhuma imagem sem uso."
+                } else {
+                    "${result.data.removed} imagens removidas, ${megabytes(result.data.freedBytes)} liberados."
+                }
+                loadImageStats()
+            }
+
+            is Result.Fail -> error = result.error.message
+        }
+    }
 
     suspend fun load() {
         when (val result = core.library.list(WorkspaceOnlyInput(workspaceId))) {

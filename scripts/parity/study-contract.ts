@@ -399,6 +399,7 @@ const REVIEW_REFUSED: Record<string, [string, Record<string, unknown>, string][]
     ["hash-short", { ...WS, hash: "abc" }, "a hash is 64 hex characters"],
     ["hash-upper", { ...WS, hash: "A".repeat(64) }, "lower-case hex only"],
   ],
+  "image:sweep": [["now-text", { ...WS, now: "yes" }, "now is a boolean"]],
   "items:create": [
     [
       "origin-import",
@@ -448,6 +449,8 @@ const REVIEW_REFUSED: Record<string, [string, Record<string, unknown>, string][]
 
 const REVIEW_CHANNELS: ChannelName[] = [
   "image:get",
+  "image:stats",
+  "image:sweep",
   "items:create",
   "source:resolve",
   "generation:list",

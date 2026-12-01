@@ -4,6 +4,8 @@
  * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
  */
 
+@file:Suppress("TooManyFunctions") // one small function per file operation the platform provides
+
 package com.luk3rr.mind.data
 
 import java.io.File
@@ -15,6 +17,33 @@ internal actual fun fileExists(path: String): Boolean = File(path).isFile
 internal actual fun readTextOrNull(path: String): String? = File(path).takeIf { it.isFile }?.readText()
 
 internal actual fun readBytesOrNull(path: String): ByteArray? = File(path).takeIf { it.isFile }?.readBytes()
+
+internal actual fun writeBytesAtomically(path: String, bytes: ByteArray) {
+    val target = File(path)
+    target.absoluteFile.parentFile?.mkdirs()
+    // Written beside the target and renamed, so a crash never leaves half a picture under its hash.
+    val partial = File(target.absolutePath + "." + ProcessHandle.current().pid() + ".tmp")
+    try {
+        partial.writeBytes(bytes)
+        java.nio.file.Files.move(
+            partial.toPath(),
+            target.toPath(),
+            java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+        )
+    } finally {
+        partial.delete()
+    }
+}
+
+internal actual fun deleteFile(path: String) {
+    File(path).delete()
+}
+
+internal actual fun listFiles(path: String): List<Triple<String, Long, Long>> =
+    File(path).listFiles { file -> file.isFile }.orEmpty().map { Triple(it.name, it.length(), it.lastModified()) }
+
+internal actual fun sha256Hex(bytes: ByteArray): String =
+    java.security.MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
 
 internal actual fun isProcessAlive(pid: Int): Boolean = ProcessHandle.of(pid.toLong()).map { it.isAlive }.orElse(false)
 

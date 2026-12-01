@@ -27,6 +27,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.CoreApi
 import com.luk3rr.mind.core.contract.ImageGetInput
+import com.luk3rr.mind.core.contract.ImagePutInput
 import com.luk3rr.mind.core.contract.Result
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -55,6 +56,13 @@ internal fun picturesOf(images: JsonObject?, field: String): List<PictureRef> =
 class PictureLoader(private val core: CoreApi, private val workspaceId: Int) {
     private val cache = mutableMapOf<String, ImageBitmap?>()
 
+    /** Stores the bytes of a picture the person chose and says what came of it. */
+    suspend fun attach(bytes: ByteArray, confirmLarge: Boolean = false): Attached =
+        when (val result = core.images.put(ImagePutInput(workspaceId, bytes, confirmLarge))) {
+            is Result.Fail -> Attached.Failed(result.error.message)
+            is Result.Ok -> result.data.ref?.let { Attached.Stored(it.hash) } ?: Attached.Large
+        }
+
     suspend fun load(hash: String): ImageBitmap? {
         if (hash in cache) return cache[hash]
         val bitmap = (core.images.get(ImageGetInput(workspaceId, hash)) as? Result.Ok)?.data?.let {
@@ -63,6 +71,16 @@ class PictureLoader(private val core: CoreApi, private val workspaceId: Int) {
         cache[hash] = bitmap
         return bitmap
     }
+}
+
+/** What attaching a picture came to. */
+sealed interface Attached {
+    data class Stored(val hash: String) : Attached
+
+    /** The file is large and nothing was written until the person agrees. */
+    data object Large : Attached
+
+    data class Failed(val message: String) : Attached
 }
 
 /** The loader of the open workspace; `null` outside the shell (previews). */

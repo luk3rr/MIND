@@ -26,6 +26,7 @@ import com.luk3rr.mind.core.contract.ResolvedSource
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.SourceMatch
 import com.luk3rr.mind.core.contract.WorkspaceOnlyInput
+import kotlinx.serialization.json.JsonObject
 
 private const val MAX_OPTIONS = 5
 private const val MIN_OPTIONS = 2
@@ -55,6 +56,9 @@ class NovoItemModel(private val core: CoreApi, private val workspaceId: Int) {
     var page by mutableStateOf("")
     var quote by mutableStateOf("")
     var materialId: Int? by mutableStateOf(null)
+
+    /** The pictures of the item by field, already stored; empty when it has none. */
+    var images: JsonObject by mutableStateOf(JsonObject(emptyMap()))
     val options = mutableStateListOf(FeedbackOption("A", "", ""), FeedbackOption("B", "", ""))
     var materials: List<MaterialView> by mutableStateOf(emptyList())
         private set
@@ -91,6 +95,7 @@ class NovoItemModel(private val core: CoreApi, private val workspaceId: Int) {
         page = ""
         quote = ""
         materialId = null
+        images = JsonObject(emptyMap())
         options.clear()
         options.addAll(listOf(FeedbackOption("A", "", ""), FeedbackOption("B", "", "")))
         match = null
@@ -157,9 +162,10 @@ class NovoItemModel(private val core: CoreApi, private val workspaceId: Int) {
             if (questionSubtype == QuestionSubtype.CERTO_ERRADO) emptyList() else options.toList(),
             answer,
             explanation,
+            images.takeIf { it.isNotEmpty() },
         )
     } else {
-        CardDraft(cardSubtype, front, back)
+        CardDraft(cardSubtype, front, back, images.takeIf { it.isNotEmpty() })
     }
 
     /** Saves the item (born approved); `true` when it was saved, otherwise [problem] says why not. */

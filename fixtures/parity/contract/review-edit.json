@@ -182,16 +182,6 @@
       {
         "id": "scenario-2",
         "payload": {
-          "back": "Na mitocôndria.",
-          "front": "Onde nasce a energia?",
-          "itemId": 89,
-          "topic": "",
-          "workspaceId": 1
-        }
-      },
-      {
-        "id": "scenario-3",
-        "payload": {
           "answer": "D",
           "back": "Novo comentário",
           "front": "Questão reescrita",
@@ -223,11 +213,64 @@
         }
       },
       {
+        "id": "scenario-3",
+        "payload": {
+          "back": "Uma célula.",
+          "front": "O que é?",
+          "images": {
+            "front": [
+              {
+                "alt": "Xadrez",
+                "hash": "6212b4dab3983e681884e2a84fe0b04784b6155268d515f0b7e0eb35767adc2b"
+              }
+            ]
+          },
+          "itemId": 88,
+          "topic": null,
+          "workspaceId": 1
+        }
+      },
+      {
         "id": "scenario-4",
         "payload": {
-          "back": "Comentário",
-          "front": "Aprovada e editada",
-          "itemId": 100,
+          "back": "Comentário de Questão A",
+          "front": "Questão A",
+          "images": {
+            "option.A": [
+              {
+                "alt": "Xadrez",
+                "hash": "6212b4dab3983e681884e2a84fe0b04784b6155268d515f0b7e0eb35767adc2b"
+              }
+            ],
+            "option.B": [
+              {
+                "hash": "85e5369d4559a2b97634b3dd3b6b0d0b6b37dda49400ff5791afb6af7b8d5494"
+              }
+            ]
+          },
+          "itemId": 96,
+          "options": [
+            {
+              "key": "A",
+              "text": "",
+              "why": "a"
+            },
+            {
+              "key": "B",
+              "text": "",
+              "why": "b"
+            },
+            {
+              "key": "C",
+              "text": "c",
+              "why": "c"
+            },
+            {
+              "key": "D",
+              "text": "d",
+              "why": "d"
+            }
+          ],
           "topic": null,
           "workspaceId": 1
         }
@@ -302,13 +345,49 @@
         "payload": {
           "answer": null,
           "approvedAt": null,
-          "back": "Na mitocôndria.",
+          "back": "Falso. Pela membrana.",
           "chunkId": 3,
           "createdAt": "2026-03-08T15:00:00.000Z",
-          "edited": false,
-          "front": "Onde nasce a energia?",
-          "id": 89,
+          "edited": true,
+          "front": "A osmose move água.",
+          "id": 91,
           "images": {},
+          "kind": "card",
+          "options": [],
+          "origin": "generated",
+          "pdfSource": {
+            "materialId": 4,
+            "page": 1,
+            "quote": "A célula é a unidade básica da vida."
+          },
+          "quote": "A célula é a unidade básica da vida.",
+          "runId": 5,
+          "sourcePage": 1,
+          "sourceTitle": "Biologia celular",
+          "status": "draft",
+          "subtype": "true_false",
+          "topic": null
+        }
+      },
+      {
+        "id": "scenario-3",
+        "payload": {
+          "answer": null,
+          "approvedAt": null,
+          "back": "Uma célula.",
+          "chunkId": 3,
+          "createdAt": "2026-03-08T15:00:00.000Z",
+          "edited": true,
+          "front": "O que é?",
+          "id": 88,
+          "images": {
+            "front": [
+              {
+                "alt": "Xadrez",
+                "hash": "6212b4dab3983e681884e2a84fe0b04784b6155268d515f0b7e0eb35767adc2b"
+              }
+            ]
+          },
           "kind": "card",
           "options": [],
           "origin": "generated",
@@ -327,38 +406,50 @@
         }
       },
       {
-        "id": "scenario-3",
+        "id": "scenario-4",
         "payload": {
-          "answer": "D",
+          "answer": "B",
           "approvedAt": null,
-          "back": "Novo comentário",
+          "back": "Comentário de Questão A",
           "chunkId": 3,
           "createdAt": "2026-03-08T15:00:00.000Z",
           "edited": true,
-          "front": "Questão reescrita",
+          "front": "Questão A",
           "id": 96,
-          "images": {},
+          "images": {
+            "option.A": [
+              {
+                "alt": "Xadrez",
+                "hash": "6212b4dab3983e681884e2a84fe0b04784b6155268d515f0b7e0eb35767adc2b"
+              }
+            ],
+            "option.B": [
+              {
+                "hash": "85e5369d4559a2b97634b3dd3b6b0d0b6b37dda49400ff5791afb6af7b8d5494"
+              }
+            ]
+          },
           "kind": "question",
           "options": [
             {
               "key": "A",
-              "text": "Nova A",
-              "why": "Por quê A"
+              "text": "",
+              "why": "a"
             },
             {
               "key": "B",
-              "text": "Nova B",
-              "why": "Por quê B"
+              "text": "",
+              "why": "b"
             },
             {
               "key": "C",
-              "text": "Nova C",
-              "why": "Por quê C"
+              "text": "c",
+              "why": "c"
             },
             {
               "key": "D",
-              "text": "Nova D",
-              "why": "Por quê D"
+              "text": "d",
+              "why": "d"
             }
           ],
           "origin": "generated",
@@ -372,56 +463,6 @@
           "sourcePage": 1,
           "sourceTitle": "Biologia celular",
           "status": "draft",
-          "subtype": "multiple_choice",
-          "topic": "Citologia"
-        }
-      },
-      {
-        "id": "scenario-4",
-        "payload": {
-          "answer": "C",
-          "approvedAt": "2026-03-08T15:00:00.000Z",
-          "back": "Comentário",
-          "chunkId": 3,
-          "createdAt": "2026-03-08T15:00:00.000Z",
-          "edited": true,
-          "front": "Aprovada e editada",
-          "id": 100,
-          "images": {},
-          "kind": "question",
-          "options": [
-            {
-              "key": "A",
-              "text": "Alternativa A de Questão aprovada",
-              "why": "Porque A."
-            },
-            {
-              "key": "B",
-              "text": "Alternativa B de Questão aprovada",
-              "why": "Porque B."
-            },
-            {
-              "key": "C",
-              "text": "Alternativa C de Questão aprovada",
-              "why": "Porque C."
-            },
-            {
-              "key": "D",
-              "text": "Alternativa D de Questão aprovada",
-              "why": "Porque D."
-            }
-          ],
-          "origin": "generated",
-          "pdfSource": {
-            "materialId": 4,
-            "page": 1,
-            "quote": "A célula é a unidade básica da vida."
-          },
-          "quote": "A célula é a unidade básica da vida.",
-          "runId": 6,
-          "sourcePage": 1,
-          "sourceTitle": "Biologia celular",
-          "status": "approved",
           "subtype": "multiple_choice",
           "topic": null
         }

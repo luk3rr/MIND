@@ -89,5 +89,908 @@
       "sourceText": "A célula é a unidade básica da vida. Toda célula vem de outra célula."
     },
     "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:04:00.000Z",
+    "channel": "image:stats",
+    "input": {
+      "workspaceId": 1
+    },
+    "note": "a file with no row gets one, and nothing is used twice",
+    "ok": true,
+    "output": {
+      "bytes": 203,
+      "count": 2,
+      "unusedBytes": 79,
+      "unusedCount": 1
+    },
+    "rows": {
+      "images": [
+        {
+          "animated": 0,
+          "bytes": 124,
+          "ext": "png",
+          "hash": "6212b4dab3983e681884e2a84fe0b04784b6155268d515f0b7e0eb35767adc2b",
+          "height": 32,
+          "mime": "image/png",
+          "width": 32
+        },
+        {
+          "animated": 0,
+          "bytes": 79,
+          "ext": "png",
+          "hash": "85e5369d4559a2b97634b3dd3b6b0d0b6b37dda49400ff5791afb6af7b8d5494",
+          "height": 16,
+          "mime": "image/png",
+          "width": 16
+        }
+      ],
+      "items": [
+        {
+          "approvedAt": null,
+          "chunkId": 3,
+          "edited": 0,
+          "id": 88,
+          "kind": "card",
+          "origin": "generated",
+          "payloadJson": "{\"front\":\"O que é uma célula?\",\"back\":\"A unidade básica da vida.\"}",
+          "quote": "A célula é a unidade básica da vida.",
+          "runId": 5,
+          "sourcePage": 1,
+          "sourceTitle": "Biologia celular",
+          "status": "draft",
+          "subtype": "qa",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "chunkId": 3,
+          "edited": 0,
+          "id": 89,
+          "kind": "card",
+          "origin": "generated",
+          "payloadJson": "{\"front\":\"Onde nasce a energia?\",\"back\":\"Na mitocôndria.\"}",
+          "quote": "A célula é a unidade básica da vida.",
+          "runId": 5,
+          "sourcePage": 1,
+          "sourceTitle": "Biologia celular",
+          "status": "draft",
+          "subtype": "qa",
+          "topicId": 1
+        },
+        {
+          "approvedAt": null,
+          "chunkId": 3,
+          "edited": 0,
+          "id": 90,
+          "kind": "card",
+          "origin": "generated",
+          "payloadJson": "{\"front\":\"A {{c1::mitocôndria}} produz ATP.\",\"back\":\"\"}",
+          "quote": "A célula é a unidade básica da vida.",
+          "runId": 5,
+          "sourcePage": 1,
+          "sourceTitle": "Biologia celular",
+          "status": "draft",
+          "subtype": "cloze",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "chunkId": 3,
+          "edited": 0,
+          "id": 91,
+          "kind": "card",
+          "origin": "generated",
+          "payloadJson": "{\"front\":\"A osmose move água.\",\"back\":\"Verdadeiro. Pela membrana.\"}",
+          "quote": "A célula é a unidade básica da vida.",
+          "runId": 5,
+          "sourcePage": 1,
+          "sourceTitle": "Biologia celular",
+          "status": "draft",
+          "subtype": "true_false",
+          "topicId": null
+        },
+        {
+          "approvedAt": "2026-03-08T15:00:00.000Z",
+          "chunkId": 3,
+          "edited": 0,
+          "id": 92,
+          "kind": "card",
+          "origin": "generated",
+          "payloadJson": "{\"front\":\"Qual organela guarda o DNA?\",\"back\":\"O núcleo.\"}",
+          "quote": "A célula é a unidade básica da vida.",
+          "runId": 5,
+          "sourcePage": 1,
+          "sourceTitle": "Biologia celular",
+          "status": "approved",
+          "subtype": "qa",
+          "topicId": null
+        },
+        {
+          "approvedAt": "2026-03-08T15:00:00.000Z",
+          "chunkId": 3,
+          "edited": 0,
+          "id": 93,
+          "kind": "card",
+          "origin": "generated",
+          "payloadJson": "{\"front\":\"O que são ribossomos?\",\"back\":\"Montam proteínas.\"}",
+          "quote": "A célula é a unidade básica da vida.",
+          "runId": 5,
+          "sourcePage": 1,
+          "sourceTitle": "Biologia celular",
+          "status": "discarded",
+          "subtype": "qa",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "chunkId": 3,
+          "edited": 0,
+          "id": 94,
+          "kind": "card",
+          "origin": "generated",
+          "payloadJson": "{\"front\":\"O que é a membrana?\",\"back\":\"Controla a entrada.\"}",
+          "quote": "A célula é a unidade básica da vida.",
+          "runId": 5,
+          "sourcePage": 1,
+          "sourceTitle": "Biologia celular",
+          "status": "discarded",
+          "subtype": "qa",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "chunkId": null,
+          "edited": 0,
+          "id": 95,
+          "kind": "card",
+          "origin": "generated",
+          "payloadJson": "{\"front\":\"Sem origem?\",\"back\":\"Sem trecho.\"}",
+          "quote": "",
+          "runId": 5,
+          "sourcePage": null,
+          "sourceTitle": "",
+          "status": "draft",
+          "subtype": "qa",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "chunkId": 3,
+          "edited": 0,
+          "id": 96,
+          "kind": "question",
+          "origin": "generated",
+          "payloadJson": "{\"statement\":\"Questão A\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão A\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão A\",\"why\":\"Porque B.\"},{\"key\":\"C\",\"text\":\"Alternativa C de Questão A\",\"why\":\"Porque C.\"},{\"key\":\"D\",\"text\":\"Alternativa D de Questão A\",\"why\":\"Porque D.\"}],\"answer\":\"B\",\"explanation\":\"Comentário de Questão A\"}",
+          "quote": "A célula é a unidade básica da vida.",
+          "runId": 6,
+          "sourcePage": 1,
+          "sourceTitle": "Biologia celular",
+          "status": "draft",
+          "subtype": "multiple_choice",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "chunkId": 3,
+          "edited": 0,
+          "id": 97,
+          "kind": "question",
+          "origin": "generated",
+          "payloadJson": "{\"statement\":\"A osmose depende de membrana.\",\"options\":[{\"key\":\"C\",\"text\":\"Certo\",\"why\":\"Depende.\"},{\"key\":\"E\",\"text\":\"Errado\",\"why\":\"Não depende.\"}],\"answer\":\"C\",\"explanation\":\"Comentário certo ou errado.\"}",
+          "quote": "A célula é a unidade básica da vida.",
+          "runId": 6,
+          "sourcePage": 1,
+          "sourceTitle": "Biologia celular",
+          "status": "draft",
+          "subtype": "certo_errado",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "chunkId": 15,
+          "edited": 0,
+          "id": 98,
+          "kind": "question",
+          "origin": "generated",
+          "payloadJson": "{\"statement\":\"Questão de notas\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão de notas\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão de notas\",\"why\":\"Porque B.\"},{\"key\":\"C\",\"text\":\"Alternativa C de Questão de notas\",\"why\":\"Porque C.\"}],\"answer\":\"A\",\"explanation\":\"Comentário de Questão de notas\"}",
+          "quote": "A célula é a unidade básica da vida.",
+          "runId": 6,
+          "sourcePage": null,
+          "sourceTitle": "Notas de geologia",
+          "status": "draft",
+          "subtype": "multiple_choice",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "chunkId": 3,
+          "edited": 0,
+          "id": 99,
+          "kind": "question",
+          "origin": "generated",
+          "payloadJson": "{\"statement\":\"Questão com imagem\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão com imagem\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão com imagem\",\"why\":\"Porque B.\"}],\"answer\":\"A\",\"explanation\":\"Comentário de Questão com imagem\",\"images\":{\"statement\":[{\"hash\":\"6212b4dab3983e681884e2a84fe0b04784b6155268d515f0b7e0eb35767adc2b\",\"alt\":\"Xadrez vermelho e azul\"}]}}",
+          "quote": "A célula é a unidade básica da vida.",
+          "runId": 6,
+          "sourcePage": 1,
+          "sourceTitle": "Biologia celular",
+          "status": "draft",
+          "subtype": "multiple_choice",
+          "topicId": null
+        },
+        {
+          "approvedAt": "2026-03-08T15:00:00.000Z",
+          "chunkId": 3,
+          "edited": 0,
+          "id": 100,
+          "kind": "question",
+          "origin": "generated",
+          "payloadJson": "{\"statement\":\"Questão aprovada\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão aprovada\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão aprovada\",\"why\":\"Porque B.\"},{\"key\":\"C\",\"text\":\"Alternativa C de Questão aprovada\",\"why\":\"Porque C.\"},{\"key\":\"D\",\"text\":\"Alternativa D de Questão aprovada\",\"why\":\"Porque D.\"}],\"answer\":\"C\",\"explanation\":\"Comentário de Questão aprovada\"}",
+          "quote": "A célula é a unidade básica da vida.",
+          "runId": 6,
+          "sourcePage": 1,
+          "sourceTitle": "Biologia celular",
+          "status": "approved",
+          "subtype": "multiple_choice",
+          "topicId": null
+        }
+      ],
+      "kind": "review",
+      "runs": [
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "discardedReview": 1,
+          "id": 5,
+          "kind": "card",
+          "materialId": 4,
+          "model": "modelo-de-teste",
+          "status": "done",
+          "subtype": "qa"
+        },
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "discardedReview": 0,
+          "id": 6,
+          "kind": "question",
+          "materialId": 4,
+          "model": "modelo-de-teste",
+          "status": "done",
+          "subtype": "multiple_choice"
+        },
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "discardedReview": 0,
+          "id": 7,
+          "kind": "card",
+          "materialId": 5,
+          "model": "modelo-de-teste",
+          "status": "done",
+          "subtype": "qa"
+        }
+      ],
+      "topics": [
+        {
+          "id": 1,
+          "name": "Biology"
+        },
+        {
+          "id": 2,
+          "name": "Physics"
+        },
+        {
+          "id": 3,
+          "name": "Chemistry"
+        },
+        {
+          "id": 4,
+          "name": "Geology"
+        }
+      ]
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:05:00.000Z",
+    "channel": "image:sweep",
+    "input": {
+      "workspaceId": 1
+    },
+    "note": "nothing old enough to remove",
+    "ok": true,
+    "output": {
+      "freedBytes": 0,
+      "removed": 0
+    },
+    "rows": {
+      "images": [
+        {
+          "animated": 0,
+          "bytes": 124,
+          "ext": "png",
+          "hash": "6212b4dab3983e681884e2a84fe0b04784b6155268d515f0b7e0eb35767adc2b",
+          "height": 32,
+          "mime": "image/png",
+          "width": 32
+        },
+        {
+          "animated": 0,
+          "bytes": 79,
+          "ext": "png",
+          "hash": "85e5369d4559a2b97634b3dd3b6b0d0b6b37dda49400ff5791afb6af7b8d5494",
+          "height": 16,
+          "mime": "image/png",
+          "width": 16
+        }
+      ],
+      "items": [
+        {
+          "approvedAt": null,
+          "chunkId": 3,
+          "edited": 0,
+          "id": 88,
+          "kind": "card",
+          "origin": "generated",
+          "payloadJson": "{\"front\":\"O que é uma célula?\",\"back\":\"A unidade básica da vida.\"}",
+          "quote": "A célula é a unidade básica da vida.",
+          "runId": 5,
+          "sourcePage": 1,
+          "sourceTitle": "Biologia celular",
+          "status": "draft",
+          "subtype": "qa",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "chunkId": 3,
+          "edited": 0,
+          "id": 89,
+          "kind": "card",
+          "origin": "generated",
+          "payloadJson": "{\"front\":\"Onde nasce a energia?\",\"back\":\"Na mitocôndria.\"}",
+          "quote": "A célula é a unidade básica da vida.",
+          "runId": 5,
+          "sourcePage": 1,
+          "sourceTitle": "Biologia celular",
+          "status": "draft",
+          "subtype": "qa",
+          "topicId": 1
+        },
+        {
+          "approvedAt": null,
+          "chunkId": 3,
+          "edited": 0,
+          "id": 90,
+          "kind": "card",
+          "origin": "generated",
+          "payloadJson": "{\"front\":\"A {{c1::mitocôndria}} produz ATP.\",\"back\":\"\"}",
+          "quote": "A célula é a unidade básica da vida.",
+          "runId": 5,
+          "sourcePage": 1,
+          "sourceTitle": "Biologia celular",
+          "status": "draft",
+          "subtype": "cloze",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "chunkId": 3,
+          "edited": 0,
+          "id": 91,
+          "kind": "card",
+          "origin": "generated",
+          "payloadJson": "{\"front\":\"A osmose move água.\",\"back\":\"Verdadeiro. Pela membrana.\"}",
+          "quote": "A célula é a unidade básica da vida.",
+          "runId": 5,
+          "sourcePage": 1,
+          "sourceTitle": "Biologia celular",
+          "status": "draft",
+          "subtype": "true_false",
+          "topicId": null
+        },
+        {
+          "approvedAt": "2026-03-08T15:00:00.000Z",
+          "chunkId": 3,
+          "edited": 0,
+          "id": 92,
+          "kind": "card",
+          "origin": "generated",
+          "payloadJson": "{\"front\":\"Qual organela guarda o DNA?\",\"back\":\"O núcleo.\"}",
+          "quote": "A célula é a unidade básica da vida.",
+          "runId": 5,
+          "sourcePage": 1,
+          "sourceTitle": "Biologia celular",
+          "status": "approved",
+          "subtype": "qa",
+          "topicId": null
+        },
+        {
+          "approvedAt": "2026-03-08T15:00:00.000Z",
+          "chunkId": 3,
+          "edited": 0,
+          "id": 93,
+          "kind": "card",
+          "origin": "generated",
+          "payloadJson": "{\"front\":\"O que são ribossomos?\",\"back\":\"Montam proteínas.\"}",
+          "quote": "A célula é a unidade básica da vida.",
+          "runId": 5,
+          "sourcePage": 1,
+          "sourceTitle": "Biologia celular",
+          "status": "discarded",
+          "subtype": "qa",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "chunkId": 3,
+          "edited": 0,
+          "id": 94,
+          "kind": "card",
+          "origin": "generated",
+          "payloadJson": "{\"front\":\"O que é a membrana?\",\"back\":\"Controla a entrada.\"}",
+          "quote": "A célula é a unidade básica da vida.",
+          "runId": 5,
+          "sourcePage": 1,
+          "sourceTitle": "Biologia celular",
+          "status": "discarded",
+          "subtype": "qa",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "chunkId": null,
+          "edited": 0,
+          "id": 95,
+          "kind": "card",
+          "origin": "generated",
+          "payloadJson": "{\"front\":\"Sem origem?\",\"back\":\"Sem trecho.\"}",
+          "quote": "",
+          "runId": 5,
+          "sourcePage": null,
+          "sourceTitle": "",
+          "status": "draft",
+          "subtype": "qa",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "chunkId": 3,
+          "edited": 0,
+          "id": 96,
+          "kind": "question",
+          "origin": "generated",
+          "payloadJson": "{\"statement\":\"Questão A\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão A\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão A\",\"why\":\"Porque B.\"},{\"key\":\"C\",\"text\":\"Alternativa C de Questão A\",\"why\":\"Porque C.\"},{\"key\":\"D\",\"text\":\"Alternativa D de Questão A\",\"why\":\"Porque D.\"}],\"answer\":\"B\",\"explanation\":\"Comentário de Questão A\"}",
+          "quote": "A célula é a unidade básica da vida.",
+          "runId": 6,
+          "sourcePage": 1,
+          "sourceTitle": "Biologia celular",
+          "status": "draft",
+          "subtype": "multiple_choice",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "chunkId": 3,
+          "edited": 0,
+          "id": 97,
+          "kind": "question",
+          "origin": "generated",
+          "payloadJson": "{\"statement\":\"A osmose depende de membrana.\",\"options\":[{\"key\":\"C\",\"text\":\"Certo\",\"why\":\"Depende.\"},{\"key\":\"E\",\"text\":\"Errado\",\"why\":\"Não depende.\"}],\"answer\":\"C\",\"explanation\":\"Comentário certo ou errado.\"}",
+          "quote": "A célula é a unidade básica da vida.",
+          "runId": 6,
+          "sourcePage": 1,
+          "sourceTitle": "Biologia celular",
+          "status": "draft",
+          "subtype": "certo_errado",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "chunkId": 15,
+          "edited": 0,
+          "id": 98,
+          "kind": "question",
+          "origin": "generated",
+          "payloadJson": "{\"statement\":\"Questão de notas\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão de notas\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão de notas\",\"why\":\"Porque B.\"},{\"key\":\"C\",\"text\":\"Alternativa C de Questão de notas\",\"why\":\"Porque C.\"}],\"answer\":\"A\",\"explanation\":\"Comentário de Questão de notas\"}",
+          "quote": "A célula é a unidade básica da vida.",
+          "runId": 6,
+          "sourcePage": null,
+          "sourceTitle": "Notas de geologia",
+          "status": "draft",
+          "subtype": "multiple_choice",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "chunkId": 3,
+          "edited": 0,
+          "id": 99,
+          "kind": "question",
+          "origin": "generated",
+          "payloadJson": "{\"statement\":\"Questão com imagem\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão com imagem\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão com imagem\",\"why\":\"Porque B.\"}],\"answer\":\"A\",\"explanation\":\"Comentário de Questão com imagem\",\"images\":{\"statement\":[{\"hash\":\"6212b4dab3983e681884e2a84fe0b04784b6155268d515f0b7e0eb35767adc2b\",\"alt\":\"Xadrez vermelho e azul\"}]}}",
+          "quote": "A célula é a unidade básica da vida.",
+          "runId": 6,
+          "sourcePage": 1,
+          "sourceTitle": "Biologia celular",
+          "status": "draft",
+          "subtype": "multiple_choice",
+          "topicId": null
+        },
+        {
+          "approvedAt": "2026-03-08T15:00:00.000Z",
+          "chunkId": 3,
+          "edited": 0,
+          "id": 100,
+          "kind": "question",
+          "origin": "generated",
+          "payloadJson": "{\"statement\":\"Questão aprovada\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão aprovada\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão aprovada\",\"why\":\"Porque B.\"},{\"key\":\"C\",\"text\":\"Alternativa C de Questão aprovada\",\"why\":\"Porque C.\"},{\"key\":\"D\",\"text\":\"Alternativa D de Questão aprovada\",\"why\":\"Porque D.\"}],\"answer\":\"C\",\"explanation\":\"Comentário de Questão aprovada\"}",
+          "quote": "A célula é a unidade básica da vida.",
+          "runId": 6,
+          "sourcePage": 1,
+          "sourceTitle": "Biologia celular",
+          "status": "approved",
+          "subtype": "multiple_choice",
+          "topicId": null
+        }
+      ],
+      "kind": "review",
+      "runs": [
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "discardedReview": 1,
+          "id": 5,
+          "kind": "card",
+          "materialId": 4,
+          "model": "modelo-de-teste",
+          "status": "done",
+          "subtype": "qa"
+        },
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "discardedReview": 0,
+          "id": 6,
+          "kind": "question",
+          "materialId": 4,
+          "model": "modelo-de-teste",
+          "status": "done",
+          "subtype": "multiple_choice"
+        },
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "discardedReview": 0,
+          "id": 7,
+          "kind": "card",
+          "materialId": 5,
+          "model": "modelo-de-teste",
+          "status": "done",
+          "subtype": "qa"
+        }
+      ],
+      "topics": [
+        {
+          "id": 1,
+          "name": "Biology"
+        },
+        {
+          "id": 2,
+          "name": "Physics"
+        },
+        {
+          "id": 3,
+          "name": "Chemistry"
+        },
+        {
+          "id": 4,
+          "name": "Geology"
+        }
+      ]
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:06:00.000Z",
+    "channel": "image:sweep",
+    "input": {
+      "now": true,
+      "workspaceId": 1
+    },
+    "note": "removing every unused picture right now",
+    "ok": true,
+    "output": {
+      "freedBytes": 0,
+      "removed": 0
+    },
+    "rows": {
+      "images": [
+        {
+          "animated": 0,
+          "bytes": 124,
+          "ext": "png",
+          "hash": "6212b4dab3983e681884e2a84fe0b04784b6155268d515f0b7e0eb35767adc2b",
+          "height": 32,
+          "mime": "image/png",
+          "width": 32
+        },
+        {
+          "animated": 0,
+          "bytes": 79,
+          "ext": "png",
+          "hash": "85e5369d4559a2b97634b3dd3b6b0d0b6b37dda49400ff5791afb6af7b8d5494",
+          "height": 16,
+          "mime": "image/png",
+          "width": 16
+        }
+      ],
+      "items": [
+        {
+          "approvedAt": null,
+          "chunkId": 3,
+          "edited": 0,
+          "id": 88,
+          "kind": "card",
+          "origin": "generated",
+          "payloadJson": "{\"front\":\"O que é uma célula?\",\"back\":\"A unidade básica da vida.\"}",
+          "quote": "A célula é a unidade básica da vida.",
+          "runId": 5,
+          "sourcePage": 1,
+          "sourceTitle": "Biologia celular",
+          "status": "draft",
+          "subtype": "qa",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "chunkId": 3,
+          "edited": 0,
+          "id": 89,
+          "kind": "card",
+          "origin": "generated",
+          "payloadJson": "{\"front\":\"Onde nasce a energia?\",\"back\":\"Na mitocôndria.\"}",
+          "quote": "A célula é a unidade básica da vida.",
+          "runId": 5,
+          "sourcePage": 1,
+          "sourceTitle": "Biologia celular",
+          "status": "draft",
+          "subtype": "qa",
+          "topicId": 1
+        },
+        {
+          "approvedAt": null,
+          "chunkId": 3,
+          "edited": 0,
+          "id": 90,
+          "kind": "card",
+          "origin": "generated",
+          "payloadJson": "{\"front\":\"A {{c1::mitocôndria}} produz ATP.\",\"back\":\"\"}",
+          "quote": "A célula é a unidade básica da vida.",
+          "runId": 5,
+          "sourcePage": 1,
+          "sourceTitle": "Biologia celular",
+          "status": "draft",
+          "subtype": "cloze",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "chunkId": 3,
+          "edited": 0,
+          "id": 91,
+          "kind": "card",
+          "origin": "generated",
+          "payloadJson": "{\"front\":\"A osmose move água.\",\"back\":\"Verdadeiro. Pela membrana.\"}",
+          "quote": "A célula é a unidade básica da vida.",
+          "runId": 5,
+          "sourcePage": 1,
+          "sourceTitle": "Biologia celular",
+          "status": "draft",
+          "subtype": "true_false",
+          "topicId": null
+        },
+        {
+          "approvedAt": "2026-03-08T15:00:00.000Z",
+          "chunkId": 3,
+          "edited": 0,
+          "id": 92,
+          "kind": "card",
+          "origin": "generated",
+          "payloadJson": "{\"front\":\"Qual organela guarda o DNA?\",\"back\":\"O núcleo.\"}",
+          "quote": "A célula é a unidade básica da vida.",
+          "runId": 5,
+          "sourcePage": 1,
+          "sourceTitle": "Biologia celular",
+          "status": "approved",
+          "subtype": "qa",
+          "topicId": null
+        },
+        {
+          "approvedAt": "2026-03-08T15:00:00.000Z",
+          "chunkId": 3,
+          "edited": 0,
+          "id": 93,
+          "kind": "card",
+          "origin": "generated",
+          "payloadJson": "{\"front\":\"O que são ribossomos?\",\"back\":\"Montam proteínas.\"}",
+          "quote": "A célula é a unidade básica da vida.",
+          "runId": 5,
+          "sourcePage": 1,
+          "sourceTitle": "Biologia celular",
+          "status": "discarded",
+          "subtype": "qa",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "chunkId": 3,
+          "edited": 0,
+          "id": 94,
+          "kind": "card",
+          "origin": "generated",
+          "payloadJson": "{\"front\":\"O que é a membrana?\",\"back\":\"Controla a entrada.\"}",
+          "quote": "A célula é a unidade básica da vida.",
+          "runId": 5,
+          "sourcePage": 1,
+          "sourceTitle": "Biologia celular",
+          "status": "discarded",
+          "subtype": "qa",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "chunkId": null,
+          "edited": 0,
+          "id": 95,
+          "kind": "card",
+          "origin": "generated",
+          "payloadJson": "{\"front\":\"Sem origem?\",\"back\":\"Sem trecho.\"}",
+          "quote": "",
+          "runId": 5,
+          "sourcePage": null,
+          "sourceTitle": "",
+          "status": "draft",
+          "subtype": "qa",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "chunkId": 3,
+          "edited": 0,
+          "id": 96,
+          "kind": "question",
+          "origin": "generated",
+          "payloadJson": "{\"statement\":\"Questão A\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão A\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão A\",\"why\":\"Porque B.\"},{\"key\":\"C\",\"text\":\"Alternativa C de Questão A\",\"why\":\"Porque C.\"},{\"key\":\"D\",\"text\":\"Alternativa D de Questão A\",\"why\":\"Porque D.\"}],\"answer\":\"B\",\"explanation\":\"Comentário de Questão A\"}",
+          "quote": "A célula é a unidade básica da vida.",
+          "runId": 6,
+          "sourcePage": 1,
+          "sourceTitle": "Biologia celular",
+          "status": "draft",
+          "subtype": "multiple_choice",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "chunkId": 3,
+          "edited": 0,
+          "id": 97,
+          "kind": "question",
+          "origin": "generated",
+          "payloadJson": "{\"statement\":\"A osmose depende de membrana.\",\"options\":[{\"key\":\"C\",\"text\":\"Certo\",\"why\":\"Depende.\"},{\"key\":\"E\",\"text\":\"Errado\",\"why\":\"Não depende.\"}],\"answer\":\"C\",\"explanation\":\"Comentário certo ou errado.\"}",
+          "quote": "A célula é a unidade básica da vida.",
+          "runId": 6,
+          "sourcePage": 1,
+          "sourceTitle": "Biologia celular",
+          "status": "draft",
+          "subtype": "certo_errado",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "chunkId": 15,
+          "edited": 0,
+          "id": 98,
+          "kind": "question",
+          "origin": "generated",
+          "payloadJson": "{\"statement\":\"Questão de notas\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão de notas\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão de notas\",\"why\":\"Porque B.\"},{\"key\":\"C\",\"text\":\"Alternativa C de Questão de notas\",\"why\":\"Porque C.\"}],\"answer\":\"A\",\"explanation\":\"Comentário de Questão de notas\"}",
+          "quote": "A célula é a unidade básica da vida.",
+          "runId": 6,
+          "sourcePage": null,
+          "sourceTitle": "Notas de geologia",
+          "status": "draft",
+          "subtype": "multiple_choice",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "chunkId": 3,
+          "edited": 0,
+          "id": 99,
+          "kind": "question",
+          "origin": "generated",
+          "payloadJson": "{\"statement\":\"Questão com imagem\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão com imagem\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão com imagem\",\"why\":\"Porque B.\"}],\"answer\":\"A\",\"explanation\":\"Comentário de Questão com imagem\",\"images\":{\"statement\":[{\"hash\":\"6212b4dab3983e681884e2a84fe0b04784b6155268d515f0b7e0eb35767adc2b\",\"alt\":\"Xadrez vermelho e azul\"}]}}",
+          "quote": "A célula é a unidade básica da vida.",
+          "runId": 6,
+          "sourcePage": 1,
+          "sourceTitle": "Biologia celular",
+          "status": "draft",
+          "subtype": "multiple_choice",
+          "topicId": null
+        },
+        {
+          "approvedAt": "2026-03-08T15:00:00.000Z",
+          "chunkId": 3,
+          "edited": 0,
+          "id": 100,
+          "kind": "question",
+          "origin": "generated",
+          "payloadJson": "{\"statement\":\"Questão aprovada\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão aprovada\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão aprovada\",\"why\":\"Porque B.\"},{\"key\":\"C\",\"text\":\"Alternativa C de Questão aprovada\",\"why\":\"Porque C.\"},{\"key\":\"D\",\"text\":\"Alternativa D de Questão aprovada\",\"why\":\"Porque D.\"}],\"answer\":\"C\",\"explanation\":\"Comentário de Questão aprovada\"}",
+          "quote": "A célula é a unidade básica da vida.",
+          "runId": 6,
+          "sourcePage": 1,
+          "sourceTitle": "Biologia celular",
+          "status": "approved",
+          "subtype": "multiple_choice",
+          "topicId": null
+        }
+      ],
+      "kind": "review",
+      "runs": [
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "discardedReview": 1,
+          "id": 5,
+          "kind": "card",
+          "materialId": 4,
+          "model": "modelo-de-teste",
+          "status": "done",
+          "subtype": "qa"
+        },
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "discardedReview": 0,
+          "id": 6,
+          "kind": "question",
+          "materialId": 4,
+          "model": "modelo-de-teste",
+          "status": "done",
+          "subtype": "multiple_choice"
+        },
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "discardedReview": 0,
+          "id": 7,
+          "kind": "card",
+          "materialId": 5,
+          "model": "modelo-de-teste",
+          "status": "done",
+          "subtype": "qa"
+        }
+      ],
+      "topics": [
+        {
+          "id": 1,
+          "name": "Biology"
+        },
+        {
+          "id": 2,
+          "name": "Physics"
+        },
+        {
+          "id": 3,
+          "name": "Chemistry"
+        },
+        {
+          "id": 4,
+          "name": "Geology"
+        }
+      ]
+    },
+    "tzOffset": 0
   }
 ]

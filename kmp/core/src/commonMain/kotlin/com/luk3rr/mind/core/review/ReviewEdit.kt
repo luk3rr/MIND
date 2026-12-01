@@ -14,6 +14,9 @@ import com.luk3rr.mind.core.contract.FieldError
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.ReviewEditInput
 import com.luk3rr.mind.core.contract.fail
+import com.luk3rr.mind.core.images.cleanImages
+import com.luk3rr.mind.core.images.hasImages
+import com.luk3rr.mind.core.images.textOrImage
 import com.luk3rr.mind.core.store.ReviewRow
 import com.luk3rr.mind.core.text.trimJs
 import kotlinx.serialization.json.Json
@@ -54,17 +57,10 @@ internal fun payloadProblem(subtype: String, front: String, back: String): Strin
 }
 
 /** The field and message for a card's malformed text, or `null` when it is fine. */
-internal fun cardProblemField(subtype: String, front: String, back: String): FieldError? =
-    payloadProblem(subtype, front, back)?.let {
+internal fun cardProblemField(subtype: String, front: String, back: String, images: JsonObject? = null): FieldError? =
+    payloadProblem(subtype, textOrImage(front, images, "front"), textOrImage(back, images, "back"))?.let {
         FieldError(if (it in FRONT_PROBLEMS) "front" else "back", PROBLEM_MESSAGES[it] ?: "Texto inválido.")
     }
-
-/** True when [field] of the item carries at least one picture. */
-private fun JsonObject?.hasImages(field: String): Boolean = (this?.get(field) as? JsonArray)?.isNotEmpty() == true
-
-/** The text a rule that asks for "something in the field" should see: the text, or a stand-in for a picture. */
-private fun textOrImage(text: String, images: JsonObject?, field: String) =
-    if (trimJs(text).isEmpty() && images.hasImages(field)) "[imagem]" else text
 
 /** The problem with the edited text of an item, as a `field` and a message, or `null` when it is fine. */
 private fun textProblem(row: ReviewRow, input: ReviewEditInput, images: JsonObject?): Result.Fail? {
@@ -88,13 +84,17 @@ private fun textProblem(row: ReviewRow, input: ReviewEditInput, images: JsonObje
  */
 internal fun editedPayload(row: ReviewRow, input: ReviewEditInput): Result<JsonObject> {
     val old = parse(row.payloadJson)
-    val images = old["images"] as? JsonObject
+    val changedImages = input.images != null
+    val images = if (changedImages) cleanImages(input.images as? JsonObject) else old["images"] as? JsonObject
     val question = row.kind == "question"
     val problem = textProblem(row, input, images) ?: if (question) choicesProblem(row, old, input, images) else null
     if (problem != null) return problem
     val next = old.toMutableMap()
     next[if (question) "statement" else "front"] = JsonPrimitive(trimJs(input.front))
     next[if (question) "explanation" else "back"] = JsonPrimitive(trimJs(input.back))
+    if (changedImages) {
+        if (images != null) next["images"] = images else next.remove("images")
+    }
     if (question) applyChoices(row.subtype, next, input)
     return Result.Ok(JsonObject(next))
 }

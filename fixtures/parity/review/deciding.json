@@ -19,6 +19,17 @@
       "skipped": 2
     },
     "rows": {
+      "images": [
+        {
+          "animated": 0,
+          "bytes": 124,
+          "ext": "png",
+          "hash": "6212b4dab3983e681884e2a84fe0b04784b6155268d515f0b7e0eb35767adc2b",
+          "height": 32,
+          "mime": "image/png",
+          "width": 32
+        }
+      ],
       "items": [
         {
           "approvedAt": "2026-03-10T15:01:00.000Z",
@@ -305,6 +316,17 @@
       "skipped": 2
     },
     "rows": {
+      "images": [
+        {
+          "animated": 0,
+          "bytes": 124,
+          "ext": "png",
+          "hash": "6212b4dab3983e681884e2a84fe0b04784b6155268d515f0b7e0eb35767adc2b",
+          "height": 32,
+          "mime": "image/png",
+          "width": 32
+        }
+      ],
       "items": [
         {
           "approvedAt": "2026-03-10T15:01:00.000Z",
@@ -587,6 +609,17 @@
       "skipped": 0
     },
     "rows": {
+      "images": [
+        {
+          "animated": 0,
+          "bytes": 124,
+          "ext": "png",
+          "hash": "6212b4dab3983e681884e2a84fe0b04784b6155268d515f0b7e0eb35767adc2b",
+          "height": 32,
+          "mime": "image/png",
+          "width": 32
+        }
+      ],
       "items": [
         {
           "approvedAt": "2026-03-10T15:01:00.000Z",
@@ -869,6 +902,17 @@
       "skipped": 0
     },
     "rows": {
+      "images": [
+        {
+          "animated": 0,
+          "bytes": 124,
+          "ext": "png",
+          "hash": "6212b4dab3983e681884e2a84fe0b04784b6155268d515f0b7e0eb35767adc2b",
+          "height": 32,
+          "mime": "image/png",
+          "width": 32
+        }
+      ],
       "items": [
         {
           "approvedAt": "2026-03-10T15:01:00.000Z",
@@ -1180,6 +1224,17 @@
       "discarded": true
     },
     "rows": {
+      "images": [
+        {
+          "animated": 0,
+          "bytes": 124,
+          "ext": "png",
+          "hash": "6212b4dab3983e681884e2a84fe0b04784b6155268d515f0b7e0eb35767adc2b",
+          "height": 32,
+          "mime": "image/png",
+          "width": 32
+        }
+      ],
       "items": [
         {
           "approvedAt": "2026-03-10T15:01:00.000Z",
@@ -1460,6 +1515,17 @@
       "discarded": true
     },
     "rows": {
+      "images": [
+        {
+          "animated": 0,
+          "bytes": 124,
+          "ext": "png",
+          "hash": "6212b4dab3983e681884e2a84fe0b04784b6155268d515f0b7e0eb35767adc2b",
+          "height": 32,
+          "mime": "image/png",
+          "width": 32
+        }
+      ],
       "items": [
         {
           "approvedAt": "2026-03-10T15:01:00.000Z",
@@ -1755,6 +1821,17 @@
       "status": null
     },
     "rows": {
+      "images": [
+        {
+          "animated": 0,
+          "bytes": 124,
+          "ext": "png",
+          "hash": "6212b4dab3983e681884e2a84fe0b04784b6155268d515f0b7e0eb35767adc2b",
+          "height": 32,
+          "mime": "image/png",
+          "width": 32
+        }
+      ],
       "items": [
         {
           "approvedAt": "2026-03-10T15:01:00.000Z",
@@ -2035,6 +2112,17 @@
       "status": "approved"
     },
     "rows": {
+      "images": [
+        {
+          "animated": 0,
+          "bytes": 124,
+          "ext": "png",
+          "hash": "6212b4dab3983e681884e2a84fe0b04784b6155268d515f0b7e0eb35767adc2b",
+          "height": 32,
+          "mime": "image/png",
+          "width": 32
+        }
+      ],
       "items": [
         {
           "approvedAt": "2026-03-10T15:01:00.000Z",
@@ -2315,6 +2403,17 @@
       "status": "draft"
     },
     "rows": {
+      "images": [
+        {
+          "animated": 0,
+          "bytes": 124,
+          "ext": "png",
+          "hash": "6212b4dab3983e681884e2a84fe0b04784b6155268d515f0b7e0eb35767adc2b",
+          "height": 32,
+          "mime": "image/png",
+          "width": 32
+        }
+      ],
       "items": [
         {
           "approvedAt": "2026-03-10T15:01:00.000Z",

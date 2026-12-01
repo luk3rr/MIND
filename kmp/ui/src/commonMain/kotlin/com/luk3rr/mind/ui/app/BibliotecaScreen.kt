@@ -4,6 +4,8 @@
  * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
  */
 
+@file:Suppress("TooManyFunctions") // one small composable per part of the library
+
 package com.luk3rr.mind.ui.app
 
 import androidx.compose.foundation.layout.Arrangement
@@ -119,6 +121,7 @@ private fun Materials(model: BibliotecaModel, canWrite: Boolean) {
             }
         }
         model.materials.forEach { MaterialCard(it, model, canWrite, scope) { chosen -> action = chosen } }
+        if (canWrite) ImagesCard(model, scope)
     }
     action?.let { MaterialDialog(it, model) { action = null } }
 }
@@ -261,4 +264,28 @@ private fun MaterialDialog(action: Action, model: BibliotecaModel, onClose: () -
         },
         dismissButton = { TextButton(onClose) { Text("Cancelar") } },
     )
+}
+
+/** How much room the pictures of the items take, and a way to remove the ones nothing points to. */
+@Composable
+private fun ImagesCard(model: BibliotecaModel, scope: CoroutineScope) {
+    LaunchedEffect(model) { model.loadImageStats() }
+    val stats = model.imageStats ?: return
+    Card(Modifier.fillMaxWidth().testTag("images-card")) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text("Imagens dos itens", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "${stats.count} imagens (${megabytes(stats.bytes)}) · ${stats.unusedCount} sem uso " +
+                    "(${megabytes(stats.unusedBytes)})",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.testTag("images-stats"),
+            )
+            model.sweepNotice?.let { Text(it, modifier = Modifier.testTag("images-notice")) }
+            OutlinedButton(
+                { scope.launch { model.sweepImages() } },
+                Modifier.heightIn(min = TOUCH_TARGET).testTag("images-sweep"),
+                enabled = stats.unusedCount > 0,
+            ) { Text("Remover imagens sem uso") }
+        }
+    }
 }

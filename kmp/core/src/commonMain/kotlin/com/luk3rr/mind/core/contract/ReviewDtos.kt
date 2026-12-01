@@ -8,6 +8,7 @@
 
 package com.luk3rr.mind.core.contract
 
+import com.luk3rr.mind.core.images.validImages
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.UseSerializers
@@ -165,8 +166,8 @@ data class ReviewRunInput(val workspaceId: Int, val runId: Int) {
 data class ReviewResult(val approved: Int, val discarded: Int, val skipped: Int)
 
 /**
- * `review:edit` input. [images] exists only so a request from a client that sends it is understood: the multiplatform
- * app cannot change pictures yet and refuses it.
+ * `review:edit` input. [images] are the pictures of the whole item and are sent only when they changed; `null` keeps
+ * the current ones.
  */
 @Serializable
 data class ReviewEditInput(
@@ -192,6 +193,7 @@ data class ReviewEditInput(
         ) { "option too long" }
         require(options.orEmpty().all { it.why.length <= MAX_OPTION_TEXT }) { "why is too long" }
         require(answer == null || answer.length <= MAX_KEY) { "answer is at most $MAX_KEY characters" }
+        require(validImages(images)) { "images are not valid" }
     }
 }
 

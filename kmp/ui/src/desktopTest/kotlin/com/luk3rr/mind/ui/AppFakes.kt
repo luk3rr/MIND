@@ -839,6 +839,14 @@ object NoAuthoring : com.luk3rr.mind.core.AuthoringApi {
 
 /** Pictures that are never there. */
 object NoImages : com.luk3rr.mind.core.ImageApi {
+    override suspend fun put(input: com.luk3rr.mind.core.contract.ImagePutInput) = error("not used")
+
+    override suspend fun stats(input: WorkspaceOnlyInput) =
+        Result.Ok(com.luk3rr.mind.core.contract.ImageStats(0, 0L, 0, 0L))
+
+    override suspend fun sweep(input: com.luk3rr.mind.core.contract.ImageSweepInput) =
+        Result.Ok(com.luk3rr.mind.core.contract.ImageSweepOutput(0, 0L))
+
     override suspend fun get(input: com.luk3rr.mind.core.contract.ImageGetInput) = com.luk3rr.mind.core.contract.fail(
         com.luk3rr.mind.core.contract.ErrorCode.IMAGE_NOT_FOUND,
         "A imagem não foi encontrada.",

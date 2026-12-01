@@ -13,6 +13,7 @@ import androidx.sqlite.execSQL
 import com.luk3rr.mind.core.store.AppStore
 import com.luk3rr.mind.core.store.AppWritableStore
 import com.luk3rr.mind.core.store.FOLDER_MARKER_FILE
+import com.luk3rr.mind.core.store.ImageFiles
 import com.luk3rr.mind.core.store.StoreFactory
 import com.luk3rr.mind.core.store.WRITER_LOCK_FILE
 import com.luk3rr.mind.core.store.WorkspaceStore
@@ -22,6 +23,15 @@ import com.luk3rr.mind.core.store.WritableWorkspaceStore
 internal expect fun readTextOrNull(path: String): String?
 
 internal expect fun readBytesOrNull(path: String): ByteArray?
+
+internal expect fun writeBytesAtomically(path: String, bytes: ByteArray)
+
+internal expect fun deleteFile(path: String)
+
+/** The files of a folder as name, size and last change in milliseconds; empty when the folder is not there. */
+internal expect fun listFiles(path: String): List<Triple<String, Long, Long>>
+
+internal expect fun sha256Hex(bytes: ByteArray): String
 
 /** Whether a process is running (`false` where the platform cannot tell). */
 internal expect fun isProcessAlive(pid: Int): Boolean
@@ -118,13 +128,8 @@ class BundledStoreFactory(private val syncDevice: () -> String? = { null }) : St
         if (inside.isNotEmpty() && ".." !in inside.split('/')) deleteRecursively("$dataDir/workspaces/$folder/$inside")
     }
 
-    override suspend fun readImageFile(dataDir: String, folder: String, fileName: String): ByteArray? =
-        // Only a plain file name inside the images folder of the workspace.
-        if ('/' in fileName || '\\' in fileName || ".." in fileName) {
-            null
-        } else {
-            readBytesOrNull("$dataDir/workspaces/$folder/files/images/$fileName")
-        }
+    override fun imageFiles(dataDir: String, folder: String): ImageFiles =
+        FolderImageFiles("$dataDir/workspaces/$folder/files/images")
 
     override suspend fun openWorkspace(dataDir: String, folder: String): WorkspaceStore =
         SqlWorkspaceStore(readOnlyDriver("$dataDir/workspaces/$folder/workspace.db"))

@@ -52,6 +52,17 @@
     "note": "an empty front",
     "ok": false,
     "rows": {
+      "images": [
+        {
+          "animated": 0,
+          "bytes": 124,
+          "ext": "png",
+          "hash": "6212b4dab3983e681884e2a84fe0b04784b6155268d515f0b7e0eb35767adc2b",
+          "height": 32,
+          "mime": "image/png",
+          "width": 32
+        }
+      ],
       "items": [
         {
           "approvedAt": null,
@@ -336,6 +347,17 @@
     "note": "an empty back",
     "ok": false,
     "rows": {
+      "images": [
+        {
+          "animated": 0,
+          "bytes": 124,
+          "ext": "png",
+          "hash": "6212b4dab3983e681884e2a84fe0b04784b6155268d515f0b7e0eb35767adc2b",
+          "height": 32,
+          "mime": "image/png",
+          "width": 32
+        }
+      ],
       "items": [
         {
           "approvedAt": null,
@@ -620,6 +642,17 @@
     "note": "a cloze without a gap",
     "ok": false,
     "rows": {
+      "images": [
+        {
+          "animated": 0,
+          "bytes": 124,
+          "ext": "png",
+          "hash": "6212b4dab3983e681884e2a84fe0b04784b6155268d515f0b7e0eb35767adc2b",
+          "height": 32,
+          "mime": "image/png",
+          "width": 32
+        }
+      ],
       "items": [
         {
           "approvedAt": null,
@@ -904,6 +937,17 @@
     "note": "a true or false without a verdict",
     "ok": false,
     "rows": {
+      "images": [
+        {
+          "animated": 0,
+          "bytes": 124,
+          "ext": "png",
+          "hash": "6212b4dab3983e681884e2a84fe0b04784b6155268d515f0b7e0eb35767adc2b",
+          "height": 32,
+          "mime": "image/png",
+          "width": 32
+        }
+      ],
       "items": [
         {
           "approvedAt": null,
@@ -1210,6 +1254,17 @@
       "topic": null
     },
     "rows": {
+      "images": [
+        {
+          "animated": 0,
+          "bytes": 124,
+          "ext": "png",
+          "hash": "6212b4dab3983e681884e2a84fe0b04784b6155268d515f0b7e0eb35767adc2b",
+          "height": 32,
+          "mime": "image/png",
+          "width": 32
+        }
+      ],
       "items": [
         {
           "approvedAt": null,
@@ -1516,6 +1571,17 @@
       "topic": "Citologia"
     },
     "rows": {
+      "images": [
+        {
+          "animated": 0,
+          "bytes": 124,
+          "ext": "png",
+          "hash": "6212b4dab3983e681884e2a84fe0b04784b6155268d515f0b7e0eb35767adc2b",
+          "height": 32,
+          "mime": "image/png",
+          "width": 32
+        }
+      ],
       "items": [
         {
           "approvedAt": null,
@@ -1826,6 +1892,17 @@
       "topic": "Citologia"
     },
     "rows": {
+      "images": [
+        {
+          "animated": 0,
+          "bytes": 124,
+          "ext": "png",
+          "hash": "6212b4dab3983e681884e2a84fe0b04784b6155268d515f0b7e0eb35767adc2b",
+          "height": 32,
+          "mime": "image/png",
+          "width": 32
+        }
+      ],
       "items": [
         {
           "approvedAt": null,
@@ -2136,6 +2213,17 @@
       "topic": null
     },
     "rows": {
+      "images": [
+        {
+          "animated": 0,
+          "bytes": 124,
+          "ext": "png",
+          "hash": "6212b4dab3983e681884e2a84fe0b04784b6155268d515f0b7e0eb35767adc2b",
+          "height": 32,
+          "mime": "image/png",
+          "width": 32
+        }
+      ],
       "items": [
         {
           "approvedAt": null,
@@ -2446,6 +2534,17 @@
       "topic": null
     },
     "rows": {
+      "images": [
+        {
+          "animated": 0,
+          "bytes": 124,
+          "ext": "png",
+          "hash": "6212b4dab3983e681884e2a84fe0b04784b6155268d515f0b7e0eb35767adc2b",
+          "height": 32,
+          "mime": "image/png",
+          "width": 32
+        }
+      ],
       "items": [
         {
           "approvedAt": null,
@@ -2756,6 +2855,17 @@
     "note": "options with other letters",
     "ok": false,
     "rows": {
+      "images": [
+        {
+          "animated": 0,
+          "bytes": 124,
+          "ext": "png",
+          "hash": "6212b4dab3983e681884e2a84fe0b04784b6155268d515f0b7e0eb35767adc2b",
+          "height": 32,
+          "mime": "image/png",
+          "width": 32
+        }
+      ],
       "items": [
         {
           "approvedAt": null,
@@ -3066,6 +3176,17 @@
     "note": "an empty option",
     "ok": false,
     "rows": {
+      "images": [
+        {
+          "animated": 0,
+          "bytes": 124,
+          "ext": "png",
+          "hash": "6212b4dab3983e681884e2a84fe0b04784b6155268d515f0b7e0eb35767adc2b",
+          "height": 32,
+          "mime": "image/png",
+          "width": 32
+        }
+      ],
       "items": [
         {
           "approvedAt": null,
@@ -3376,6 +3497,17 @@
     "note": "two equal options",
     "ok": false,
     "rows": {
+      "images": [
+        {
+          "animated": 0,
+          "bytes": 124,
+          "ext": "png",
+          "hash": "6212b4dab3983e681884e2a84fe0b04784b6155268d515f0b7e0eb35767adc2b",
+          "height": 32,
+          "mime": "image/png",
+          "width": 32
+        }
+      ],
       "items": [
         {
           "approvedAt": null,
@@ -3686,6 +3818,17 @@
     "note": "an empty justification",
     "ok": false,
     "rows": {
+      "images": [
+        {
+          "animated": 0,
+          "bytes": 124,
+          "ext": "png",
+          "hash": "6212b4dab3983e681884e2a84fe0b04784b6155268d515f0b7e0eb35767adc2b",
+          "height": 32,
+          "mime": "image/png",
+          "width": 32
+        }
+      ],
       "items": [
         {
           "approvedAt": null,
@@ -3975,6 +4118,17 @@
     "note": "an answer that is not an option",
     "ok": false,
     "rows": {
+      "images": [
+        {
+          "animated": 0,
+          "bytes": 124,
+          "ext": "png",
+          "hash": "6212b4dab3983e681884e2a84fe0b04784b6155268d515f0b7e0eb35767adc2b",
+          "height": 32,
+          "mime": "image/png",
+          "width": 32
+        }
+      ],
       "items": [
         {
           "approvedAt": null,
@@ -4329,6 +4483,17 @@
       "topic": "Citologia"
     },
     "rows": {
+      "images": [
+        {
+          "animated": 0,
+          "bytes": 124,
+          "ext": "png",
+          "hash": "6212b4dab3983e681884e2a84fe0b04784b6155268d515f0b7e0eb35767adc2b",
+          "height": 32,
+          "mime": "image/png",
+          "width": 32
+        }
+      ],
       "items": [
         {
           "approvedAt": null,
@@ -4663,6 +4828,17 @@
       "topic": null
     },
     "rows": {
+      "images": [
+        {
+          "animated": 0,
+          "bytes": 124,
+          "ext": "png",
+          "hash": "6212b4dab3983e681884e2a84fe0b04784b6155268d515f0b7e0eb35767adc2b",
+          "height": 32,
+          "mime": "image/png",
+          "width": 32
+        }
+      ],
       "items": [
         {
           "approvedAt": null,
@@ -4991,6 +5167,17 @@
       "topic": null
     },
     "rows": {
+      "images": [
+        {
+          "animated": 0,
+          "bytes": 124,
+          "ext": "png",
+          "hash": "6212b4dab3983e681884e2a84fe0b04784b6155268d515f0b7e0eb35767adc2b",
+          "height": 32,
+          "mime": "image/png",
+          "width": 32
+        }
+      ],
       "items": [
         {
           "approvedAt": null,
@@ -5322,6 +5509,17 @@
       "topic": null
     },
     "rows": {
+      "images": [
+        {
+          "animated": 0,
+          "bytes": 124,
+          "ext": "png",
+          "hash": "6212b4dab3983e681884e2a84fe0b04784b6155268d515f0b7e0eb35767adc2b",
+          "height": 32,
+          "mime": "image/png",
+          "width": 32
+        }
+      ],
       "items": [
         {
           "approvedAt": null,

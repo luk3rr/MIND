@@ -38,51 +38,76 @@ import kotlinx.coroutines.launch
 
 private val TOUCH_TARGET = 48.dp
 
-/** Edits the text of an item, its topic and, for a question, its options and the right answer. */
+/** What the person has typed in the edit dialog of one item. */
+private class EditState(item: ReviewItem) {
+    var front by mutableStateOf(item.front)
+    var back by mutableStateOf(item.back)
+    var topic by mutableStateOf(item.topic.orEmpty())
+    var answer by mutableStateOf(item.answer.orEmpty())
+    val options = mutableStateListOf<FeedbackOption>().apply { addAll(item.options) }
+    var images by mutableStateOf(item.images)
+    var imagesChanged by mutableStateOf(false)
+    var problem: String? by mutableStateOf(null)
+}
+
+/** The fields of the edit dialog: the texts, the pictures of each field, the topic and the options of a question. */
 @Composable
-internal fun EditDialog(item: ReviewItem, model: RevisaoModel, onClose: () -> Unit) {
-    val scope = rememberCoroutineScope()
+private fun EditFields(item: ReviewItem, state: EditState) {
     val question = item.kind == "question"
     // True/false statements always read Certo/Errado: only the verdict can change.
     val optionsEditable = question && item.subtype != "certo_errado"
-    var front by remember(item.id) { mutableStateOf(item.front) }
-    var back by remember(item.id) { mutableStateOf(item.back) }
-    var topic by remember(item.id) { mutableStateOf(item.topic.orEmpty()) }
-    var answer by remember(item.id) { mutableStateOf(item.answer.orEmpty()) }
-    val options = remember(item.id) { mutableStateListOf<FeedbackOption>().apply { addAll(item.options) } }
-    var problem: String? by remember(item.id) { mutableStateOf(null) }
+    val frontField = if (question) "statement" else "front"
+    val backField = if (question) "explanation" else "back"
+    Field(if (question) "Enunciado" else "Frente", state.front, "edit-front") { state.front = it }
+    PictureEditor(state.images, frontField, if (question) "enunciado" else "frente") {
+        state.images = it
+        state.imagesChanged = true
+    }
+    Field(if (question) "Comentário" else "Verso", state.back, "edit-back") { state.back = it }
+    PictureEditor(state.images, backField, if (question) "comentário" else "verso") {
+        state.images = it
+        state.imagesChanged = true
+    }
+    Field("Tópico", state.topic, "edit-topic", singleLine = true) { state.topic = it }
+    if (question) {
+        QuestionFields(state.options, optionsEditable, state.answer, { state.answer = it }) { key ->
+            PictureEditor(state.images, "option.$key", "alternativa $key") {
+                state.images = it
+                state.imagesChanged = true
+            }
+        }
+    }
+    state.problem?.let {
+        Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("edit-error"))
+    }
+}
+
+/** Edits the text and the pictures of an item, its topic and, for a question, its options and the right answer. */
+@Composable
+internal fun EditDialog(item: ReviewItem, model: RevisaoModel, onClose: () -> Unit) {
+    val scope = rememberCoroutineScope()
+    val state = remember(item.id) { EditState(item) }
+    val optionsEditable = item.kind == "question" && item.subtype != "certo_errado"
     AlertDialog(
         onDismissRequest = onClose,
         title = { Text("Editar item") },
         text = {
-            Column(
-                Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Field(if (question) "Enunciado" else "Frente", front, "edit-front") { front = it }
-                Field(if (question) "Comentário" else "Verso", back, "edit-back") { back = it }
-                Field("Tópico", topic, "edit-topic", singleLine = true) { topic = it }
-                if (question) {
-                    QuestionFields(options, optionsEditable, answer) { answer = it }
-                }
-                problem?.let {
-                    Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("edit-error"))
-                }
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                EditFields(item, state)
             }
         },
         confirmButton = {
             Button(
                 {
                     scope.launch {
-                        problem = model.edit(
+                        state.problem = model.edit(
                             item,
-                            front,
-                            back,
-                            topic,
-                            if (optionsEditable) options.toList() else null,
-                            if (question) answer else null,
+                            EditedText(state.front, state.back, state.topic),
+                            if (optionsEditable) state.options.toList() else null,
+                            if (item.kind == "question") state.answer else null,
+                            if (state.imagesChanged) state.images else null,
                         )
-                        if (problem == null) onClose()
+                        if (state.problem == null) onClose()
                     }
                 },
                 Modifier.testTag("edit-save"),
@@ -163,6 +188,7 @@ private fun QuestionFields(
     editable: Boolean,
     answer: String,
     onAnswer: (String) -> Unit,
+    pictures: @Composable (String) -> Unit,
 ) {
     options.forEachIndexed { index, option ->
         if (editable) {
@@ -175,6 +201,7 @@ private fun QuestionFields(
         } else {
             Text("${option.key}) ${option.text}")
         }
+        pictures(option.key)
     }
     Text("Resposta correta")
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

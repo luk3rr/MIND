@@ -4,10 +4,12 @@
  * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
  */
 
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { copyFileSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { workspaceMigrations, appMigrations } from "../src/core/db/migrations.js";
+import { probeImage } from "../src/core/images/probe.js";
 import { catalogMarkdown, channelCatalog, eventCatalog, readCatalogMap } from "./parity/catalog.js";
 import { contractFixtures, errorFixture } from "./parity/contract.js";
 import {
@@ -40,6 +42,7 @@ export async function generateParityFixtures(outDir: string, root: string): Prom
     "practice",
     "library",
     "review",
+    "images",
   ]) {
     rmSync(join(outDir, folder), { recursive: true, force: true });
   }
@@ -88,6 +91,8 @@ export async function generateParityFixtures(outDir: string, root: string): Prom
     writeJson(join(outDir, "review", `${key}.json`), steps);
   }
 
+  writeProbeVectors(root, outDir);
+
   const practiceScenarios = practice.scenarios;
   for (const fixture of [
     ...contractFixtures(sample, study.scenarios),
@@ -113,6 +118,25 @@ export async function generateParityFixtures(outDir: string, root: string): Prom
     join(outDir, "catalog", "channel-catalog.md"),
     catalogMarkdown(catalog, events, map),
   );
+}
+
+/** What `probeImage` says about each picture file of the tests, so the multiplatform probe can be held to it. */
+function writeProbeVectors(root: string, outDir: string): void {
+  const source = join(root, "src", "core", "images", "fixtures");
+  const target = join(outDir, "images");
+  mkdirSync(join(target, "files"), { recursive: true });
+  const vectors = readdirSync(source)
+    .sort()
+    .map((name) => {
+      const bytes = readFileSync(join(source, name));
+      copyFileSync(join(source, name), join(target, "files", name));
+      return {
+        file: name,
+        sha256: createHash("sha256").update(bytes).digest("hex"),
+        probe: probeImage(bytes),
+      };
+    });
+  writeJson(join(target, "probe.json"), vectors);
 }
 
 /** `--items N --out DIR` writes only a large sample workspace (for performance tests), not the fixtures. */

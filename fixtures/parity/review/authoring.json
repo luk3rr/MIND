@@ -520,6 +520,17 @@
       "topicCreated": true
     },
     "rows": {
+      "images": [
+        {
+          "animated": 0,
+          "bytes": 124,
+          "ext": "png",
+          "hash": "6212b4dab3983e681884e2a84fe0b04784b6155268d515f0b7e0eb35767adc2b",
+          "height": 32,
+          "mime": "image/png",
+          "width": 32
+        }
+      ],
       "items": [
         {
           "approvedAt": null,
@@ -845,6 +856,17 @@
       "topicCreated": false
     },
     "rows": {
+      "images": [
+        {
+          "animated": 0,
+          "bytes": 124,
+          "ext": "png",
+          "hash": "6212b4dab3983e681884e2a84fe0b04784b6155268d515f0b7e0eb35767adc2b",
+          "height": 32,
+          "mime": "image/png",
+          "width": 32
+        }
+      ],
       "items": [
         {
           "approvedAt": null,
@@ -1197,6 +1219,17 @@
       "topicCreated": false
     },
     "rows": {
+      "images": [
+        {
+          "animated": 0,
+          "bytes": 124,
+          "ext": "png",
+          "hash": "6212b4dab3983e681884e2a84fe0b04784b6155268d515f0b7e0eb35767adc2b",
+          "height": 32,
+          "mime": "image/png",
+          "width": 32
+        }
+      ],
       "items": [
         {
           "approvedAt": null,
@@ -1611,6 +1644,17 @@
       "topicCreated": true
     },
     "rows": {
+      "images": [
+        {
+          "animated": 0,
+          "bytes": 124,
+          "ext": "png",
+          "hash": "6212b4dab3983e681884e2a84fe0b04784b6155268d515f0b7e0eb35767adc2b",
+          "height": 32,
+          "mime": "image/png",
+          "width": 32
+        }
+      ],
       "items": [
         {
           "approvedAt": null,
@@ -2007,6 +2051,17 @@
       "topicCreated": false
     },
     "rows": {
+      "images": [
+        {
+          "animated": 0,
+          "bytes": 124,
+          "ext": "png",
+          "hash": "6212b4dab3983e681884e2a84fe0b04784b6155268d515f0b7e0eb35767adc2b",
+          "height": 32,
+          "mime": "image/png",
+          "width": 32
+        }
+      ],
       "items": [
         {
           "approvedAt": null,
@@ -2428,6 +2483,17 @@
       "topicCreated": false
     },
     "rows": {
+      "images": [
+        {
+          "animated": 0,
+          "bytes": 124,
+          "ext": "png",
+          "hash": "6212b4dab3983e681884e2a84fe0b04784b6155268d515f0b7e0eb35767adc2b",
+          "height": 32,
+          "mime": "image/png",
+          "width": 32
+        }
+      ],
       "items": [
         {
           "approvedAt": null,
