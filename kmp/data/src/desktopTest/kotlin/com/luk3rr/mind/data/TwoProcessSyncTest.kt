@@ -111,7 +111,9 @@ class TwoProcessSyncTest {
             assertEquals("ASKED_PEER", b.ask("SYNC"))
             // polling the topics would open the workspace over and over, and Windows will not swap an open file
             waitFor("a receives the change of b", { "a syncing by hand says: ${a.ask("SYNC")}" }) {
-                a.ask("VECTOR") == b.ask("VECTOR")
+                // a read can meet the swap of the file on Windows; the next try sees the new one
+                val first = runCatching { a.ask("VECTOR") }.getOrNull()
+                first != null && first == runCatching { b.ask("VECTOR") }.getOrNull()
             }
             assertEquals(a.ask("TOPICS"), b.ask("TOPICS"))
 
