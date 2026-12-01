@@ -626,6 +626,7 @@ class ScriptedCore(
     override val workspaces: ScriptedWorkspaces = ScriptedWorkspaces(),
     override val library: ScriptedLibrary = ScriptedLibrary(),
     override val review: com.luk3rr.mind.core.ReviewApi = NoReview,
+    override val authoring: com.luk3rr.mind.core.AuthoringApi = NoAuthoring,
 ) : CoreApi {
     var claimed = 0
     private val workspace get() = workspaces.rows.first()
@@ -826,4 +827,11 @@ object NoReview : com.luk3rr.mind.core.ReviewApi {
     override suspend fun restore(input: com.luk3rr.mind.core.contract.ReviewItemInput) = unused
 
     override suspend fun bulk(input: com.luk3rr.mind.core.contract.BulkInput) = unused
+}
+
+/** Authoring nobody is expected to use. */
+object NoAuthoring : com.luk3rr.mind.core.AuthoringApi {
+    override suspend fun create(input: com.luk3rr.mind.core.contract.CreateItemInput) = error("not used")
+
+    override suspend fun resolveSource(input: com.luk3rr.mind.core.contract.ResolveSourceInput) = error("not used")
 }

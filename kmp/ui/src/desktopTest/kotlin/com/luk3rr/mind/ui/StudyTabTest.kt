@@ -136,6 +136,8 @@ private class FakeCore(private val warnings: List<String> = emptyList()) : CoreA
 
     override val review: com.luk3rr.mind.core.ReviewApi get() = error("not used")
 
+    override val authoring: com.luk3rr.mind.core.AuthoringApi get() = error("not used")
+
     private val workspace = WorkspaceInfo(1, "Sample workspace", "2026-03-10T15:00:00.000Z")
     private val item =
         ItemInfo(

@@ -30,13 +30,15 @@ const reviewRows: Rows = (db) => ({
   kind: "review",
   items: db
     .prepare(
-      `SELECT id, status, edited, topic_id AS topicId, approved_at AS approvedAt, payload_json AS payloadJson
-         FROM item WHERE run_id IN (SELECT id FROM generation_run WHERE id >= 5) ORDER BY id`,
+      `SELECT id, run_id AS runId, kind, subtype, status, edited, topic_id AS topicId, approved_at AS approvedAt,
+         payload_json AS payloadJson, chunk_id AS chunkId, source_title AS sourceTitle, source_page AS sourcePage,
+         quote, origin FROM item WHERE run_id IN (SELECT id FROM generation_run WHERE id >= 5) ORDER BY id`,
     )
     .all(),
   runs: db
     .prepare(
-      `SELECT id, approved, approved_unedited AS approvedUnedited, discarded_review AS discardedReview
+      `SELECT id, kind, subtype, material_id AS materialId, model, status, approved,
+         approved_unedited AS approvedUnedited, discarded_review AS discardedReview
          FROM generation_run WHERE id >= 5 ORDER BY id`,
     )
     .all(),
@@ -342,6 +344,195 @@ function decidingScenario(source: string, ids: ReviewSeeded): Promise<Step[]> {
         "review:restore",
         { ...w, itemId: c.discardedWasDraft },
         "one that had been a draft",
+        true,
+      );
+    },
+    ids,
+  );
+}
+
+const sourceCard = (front: string) => ({ kind: "card", subtype: "qa", front, back: "b" });
+
+function authoringScenario(source: string, ids: ReviewSeeded): Promise<Step[]> {
+  return run(
+    source,
+    async (call) => {
+      const mc = (over: Record<string, unknown> = {}) => ({
+        kind: "question",
+        subtype: "multiple_choice",
+        statement: "Qual organela produz energia?",
+        options: [
+          { key: "A", text: "Mitocôndria", why: "Produz ATP." },
+          { key: "B", text: "Ribossomo", why: "Faz proteínas." },
+        ],
+        answer: "A",
+        explanation: "A mitocôndria faz a respiração celular.",
+        ...over,
+      });
+      const bad = (draft: Record<string, unknown>, note: string) =>
+        call("items:create", { ...w, draft, topic: null, origin: "manual" }, note);
+      await call(
+        "source:resolve",
+        { ...w, materialId: 99999, page: 1, text: "x" },
+        "a material that does not exist",
+      );
+      await call(
+        "source:resolve",
+        { ...w, materialId: 4, page: 1, text: "  a MITOCÔNDRIA   produz energia na forma de ATP " },
+        "the whole text, with other spacing and case",
+      );
+      await call(
+        "source:resolve",
+        {
+          ...w,
+          materialId: 4,
+          page: 1,
+          text: "A mitocôndria produz energia na forma de ATP e também troca de cor.",
+        },
+        "only the beginning is in the chunk",
+      );
+      await call(
+        "source:resolve",
+        { ...w, materialId: 4, page: 1, text: "Nada disto está no material." },
+        "text that is not in the material",
+      );
+      await call(
+        "source:resolve",
+        { ...w, materialId: 4, page: 3, text: "A mitocôndria produz energia na forma de ATP" },
+        "the text is on another page",
+      );
+      await call(
+        "source:resolve",
+        {
+          ...w,
+          materialId: 5,
+          page: null,
+          text: "As rochas ígneas nascem do resfriamento do magma.",
+        },
+        "a material without pages",
+      );
+      await bad(sourceCard("   "), "an empty front");
+      await bad({ ...sourceCard("a"), back: "" }, "an empty back");
+      await bad({ ...sourceCard("sem lacuna"), subtype: "cloze", back: "" }, "a cloze with no gap");
+      await bad(
+        { ...sourceCard("Afirmação"), subtype: "true_false", back: "Talvez" },
+        "no verdict",
+      );
+      await bad(mc({ statement: " " }), "an empty statement");
+      await bad(mc({ options: [{ key: "A", text: "x", why: "y" }] }), "one option only");
+      await bad(
+        mc({
+          options: [
+            { key: "A", text: "x", why: "y" },
+            { key: "C", text: "z", why: "w" },
+          ],
+        }),
+        "letters out of order",
+      );
+      await bad(
+        mc({
+          options: [
+            { key: "A", text: "Igual", why: "y" },
+            { key: "B", text: " igual ", why: "w" },
+          ],
+        }),
+        "two equal options",
+      );
+      await bad(
+        mc({
+          options: [
+            { key: "A", text: "x", why: " " },
+            { key: "B", text: "z", why: "w" },
+          ],
+        }),
+        "an option with no reason",
+      );
+      await bad(mc({ answer: "D" }), "an answer that is not an option");
+      await bad(mc({ explanation: "" }), "an empty explanation");
+      await bad({ ...mc(), subtype: "certo_errado" }, "certo ou errado with alternatives");
+      await bad(
+        { ...mc({ options: [], answer: "X" }), subtype: "certo_errado" },
+        "certo ou errado with a wrong verdict",
+      );
+      await call(
+        "items:create",
+        {
+          ...w,
+          draft: sourceCard("O que é uma célula?"),
+          topic: " Citologia  básica ",
+          origin: "manual",
+        },
+        "a card with a new topic",
+        true,
+      );
+      await call(
+        "items:create",
+        {
+          ...w,
+          draft: { ...sourceCard("Onde nasce a energia?"), back: " Na mitocôndria. " },
+          topic: "biology",
+          origin: "manual",
+          source: { materialId: 4, page: 1, quote: "A mitocôndria produz energia na forma de ATP" },
+        },
+        "a card with a source and a topic that exists",
+        true,
+      );
+      await call(
+        "items:create",
+        {
+          ...w,
+          draft: sourceCard("Fonte que não casa"),
+          topic: null,
+          origin: "reader",
+          source: { materialId: 4, page: 2, quote: "Texto que não está nesta página" },
+        },
+        "a source the material does not have",
+        true,
+      );
+      await call(
+        "items:create",
+        {
+          ...w,
+          draft: sourceCard("Material inexistente"),
+          topic: null,
+          origin: "manual",
+          source: { materialId: 99999, page: 1, quote: "x" },
+        },
+        "a source of a material that does not exist",
+      );
+      await call(
+        "items:create",
+        { ...w, draft: mc(), topic: "Mitocôndria", origin: "manual" },
+        "a multiple choice question",
+        true,
+      );
+      await call(
+        "items:create",
+        {
+          ...w,
+          draft: {
+            kind: "question",
+            subtype: "certo_errado",
+            statement: "A célula é a unidade da vida.",
+            options: [],
+            answer: "C",
+            explanation: "Sim.",
+          },
+          topic: null,
+          origin: "reader",
+        },
+        "a certo ou errado question",
+        true,
+      );
+      await call(
+        "items:create",
+        {
+          ...w,
+          draft: { ...sourceCard("Comparar A e B"), subtype: "compare" },
+          topic: null,
+          origin: "manual",
+        },
+        "a comparison card",
         true,
       );
     },
@@ -672,6 +863,7 @@ export async function buildReview(outDir: string, libraryDir: string): Promise<R
       deciding: await decidingScenario(target, seeded),
       editing: await editingScenario(target, seeded),
       bulk: await bulkScenario(target, seeded),
+      authoring: await authoringScenario(target, seeded),
     };
     return {
       manifest: {

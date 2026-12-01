@@ -7,7 +7,7 @@
 package com.luk3rr.mind.core.text
 
 /** The characters `\s` matches in JavaScript: the ASCII spaces, the no-break and Unicode spaces and the BOM. */
-private fun isJsSpace(c: Char): Boolean = when (c) {
+internal fun isJsSpace(c: Char): Boolean = when (c) {
     ' ', '\t', '\n', '\u000B', '\u000C', '\r', ' ', ' ', ' ', ' ', ' ', ' ',
     '　', '﻿',
     -> true

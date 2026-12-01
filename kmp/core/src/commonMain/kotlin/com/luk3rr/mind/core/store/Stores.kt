@@ -72,6 +72,7 @@ interface WorkspaceStore :
     TopicReads,
     LibraryReads,
     ReviewReads,
+    AuthoringReads,
     AutoCloseable {
     suspend fun appliedMigrations(): List<String>
 
@@ -94,7 +95,8 @@ interface WorkspaceWriter :
     NotebookWriter,
     TopicWriter,
     LibraryWriter,
-    ReviewWriter {
+    ReviewWriter,
+    AuthoringWriter {
     /** Inserts the stored scheduling state of a card, or replaces the one it already has. */
     fun saveCardState(row: CardScheduleRow, updatedAt: String)
 

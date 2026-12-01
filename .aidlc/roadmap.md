@@ -156,3 +156,10 @@ Do lado do autor, antes da R4: `git push` para a primeira execução da CI (`.gi
 - **Aprendido:** a tela precisava escolher a geração, então a leitura `generation:list` entrou na intent (um cenário a mais no TypeScript); a edição devolve o JSON com as chaves na ordem do TypeScript para o texto gravado ser idêntico; o detekt pediu separar a validação da edição do serviço (`ReviewEdit.kt`).
 - **Fora, de propósito:** editar imagens do item (R6c; a edição recusa `images`), criar item à mão (`items:create`) e `source:resolve`, que são a próxima intent.
 - **Próximo:** a criação manual, depois as fatias com rede e IA da R6 (precisam de decisões do autor sobre provedor, chave e consentimento).
+
+## Retrospectiva da intent kmp-authoring (2026-12-01)
+
+- **Entregue:** `items:create` e `source:resolve` iguais ao TypeScript (mensagens, linhas do item e da execução sintética, a busca do trecho inteiro ou só do começo) e o formulário "Novo item" na Revisão; o Electron reabre o que o Kotlin grava.
+- **Aprendido:** a normalização do trecho (NFKC, aspas, hífens, ligaduras) precisou do normalizador injetado do app; o cenário gravado passou a registrar origem, fonte e execução do item, para a paridade cobrir o que a revisão não via.
+- **Fora, de propósito:** imagens (R6c) e importar planilhas.
+- **Próximo:** imagens (R6c) ou, com decisões do autor sobre provedor, chave e consentimento, as fatias com rede e IA da R6.

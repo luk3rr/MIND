@@ -31,6 +31,7 @@ class ShellModels(
     val caderno = CadernoModel(core, workspaceId)
     val biblioteca = BibliotecaModel(core, workspaceId)
     val revisao = RevisaoModel(core, workspaceId)
+    val novoItem = NovoItemModel(core, workspaceId)
     val topics = TopicsModel(core, workspaceId)
 
     /** The pending feedback, while that screen is open over the Practice section. */

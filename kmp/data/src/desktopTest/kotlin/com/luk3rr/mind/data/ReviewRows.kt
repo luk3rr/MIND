@@ -19,8 +19,9 @@ internal object ReviewRows {
             "items",
             ReplayRows.query(
                 connection,
-                "SELECT id, status, edited, topic_id AS topicId, approved_at AS approvedAt, " +
-                    "payload_json AS payloadJson FROM item " +
+                "SELECT id, run_id AS runId, kind, subtype, status, edited, topic_id AS topicId, " +
+                    "approved_at AS approvedAt, payload_json AS payloadJson, chunk_id AS chunkId, " +
+                    "source_title AS sourceTitle, source_page AS sourcePage, quote, origin FROM item " +
                     "WHERE run_id IN (SELECT id FROM generation_run WHERE id >= 5) ORDER BY id",
             ),
         )
@@ -28,7 +29,8 @@ internal object ReviewRows {
             "runs",
             ReplayRows.query(
                 connection,
-                "SELECT id, approved, approved_unedited AS approvedUnedited, discarded_review AS discardedReview " +
+                "SELECT id, kind, subtype, material_id AS materialId, model, status, approved, " +
+                    "approved_unedited AS approvedUnedited, discarded_review AS discardedReview " +
                     "FROM generation_run WHERE id >= 5 ORDER BY id",
             ),
         )

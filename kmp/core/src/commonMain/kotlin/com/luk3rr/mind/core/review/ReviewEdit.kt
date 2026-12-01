@@ -53,6 +53,12 @@ internal fun payloadProblem(subtype: String, front: String, back: String): Strin
     else -> null
 }
 
+/** The field and message for a card's malformed text, or `null` when it is fine. */
+internal fun cardProblemField(subtype: String, front: String, back: String): FieldError? =
+    payloadProblem(subtype, front, back)?.let {
+        FieldError(if (it in FRONT_PROBLEMS) "front" else "back", PROBLEM_MESSAGES[it] ?: "Texto inválido.")
+    }
+
 /** True when [field] of the item carries at least one picture. */
 private fun JsonObject?.hasImages(field: String): Boolean = (this?.get(field) as? JsonArray)?.isNotEmpty() == true
 

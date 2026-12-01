@@ -82,16 +82,16 @@ internal fun statusLabel(status: String) = when (status) {
 
 /** The review: the generations, and for each one the items to approve, discard, edit and move in bulk. */
 @Composable
-fun RevisaoScreen(model: RevisaoModel, canWrite: Boolean) {
+fun RevisaoScreen(model: RevisaoModel, novo: NovoItemModel, canWrite: Boolean) {
     LaunchedEffect(model) { if (!model.loaded) model.load() }
     when (val view = model.view) {
-        ReviewView.Runs -> Runs(model)
+        ReviewView.Runs -> Runs(model, novo, canWrite)
         is ReviewView.Items -> Items(model, view.run, canWrite)
     }
 }
 
 @Composable
-private fun Runs(model: RevisaoModel) {
+private fun Runs(model: RevisaoModel, novo: NovoItemModel, canWrite: Boolean) {
     val scope = rememberCoroutineScope()
     Column(
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
@@ -103,6 +103,13 @@ private fun Runs(model: RevisaoModel) {
             modifier = Modifier.testTag(SCREEN_TITLE_TAG),
         )
         model.error?.let { Notice(it, MaterialTheme.colorScheme.error) }
+        novo.created?.let { Notice(it, MaterialTheme.colorScheme.primary, Modifier.testTag("novo-created")) }
+        if (canWrite) {
+            Button(
+                { scope.launch { novo.start() } },
+                Modifier.heightIn(min = TOUCH_TARGET).testTag("novo-open"),
+            ) { Text("Novo item") }
+        }
         if (model.loaded && model.runs.isEmpty()) {
             Card(Modifier.fillMaxWidth()) {
                 Text(
@@ -113,6 +120,7 @@ private fun Runs(model: RevisaoModel) {
         }
         model.runs.forEach { run -> RunCard(run) { scope.launch { model.open(run) } } }
     }
+    if (novo.open) NovoItemDialog(novo)
 }
 
 @Composable

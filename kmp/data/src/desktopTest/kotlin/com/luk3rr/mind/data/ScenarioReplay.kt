@@ -20,6 +20,8 @@ import com.luk3rr.mind.core.contract.ChunkLabelInput
 import com.luk3rr.mind.core.contract.ChunkPage
 import com.luk3rr.mind.core.contract.ChunksInput
 import com.luk3rr.mind.core.contract.Contract
+import com.luk3rr.mind.core.contract.CreateItemInput
+import com.luk3rr.mind.core.contract.CreatedItem
 import com.luk3rr.mind.core.contract.DiscardedFlag
 import com.luk3rr.mind.core.contract.EmptyOutput
 import com.luk3rr.mind.core.contract.ErrorsList
@@ -53,6 +55,8 @@ import com.luk3rr.mind.core.contract.PretestSummaryInput
 import com.luk3rr.mind.core.contract.ReleaseBlockInput
 import com.luk3rr.mind.core.contract.ReleaseBlockOutput
 import com.luk3rr.mind.core.contract.ReleasedCount
+import com.luk3rr.mind.core.contract.ResolveSourceInput
+import com.luk3rr.mind.core.contract.ResolvedSource
 import com.luk3rr.mind.core.contract.RestoredStatus
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.ReviewDetail
@@ -300,6 +304,14 @@ class ScenarioReplay(val dir: File, private val workspaceFolder: String) {
     }
 
     private suspend fun reviewChannel(channel: String, input: JsonObject): Answer? = when (channel) {
+        "items:create" ->
+            call(CreateItemInput.serializer(), CreatedItem.serializer(), input) { core.authoring.create(it) }
+
+        "source:resolve" ->
+            call(ResolveSourceInput.serializer(), ResolvedSource.serializer(), input) {
+                core.authoring.resolveSource(it)
+            }
+
         "generation:list" ->
             call(WorkspaceOnlyInput.serializer(), RunList.serializer(), input) { core.review.generations(it) }
 
@@ -460,6 +472,7 @@ class ScenarioReplay(val dir: File, private val workspaceFolder: String) {
                     "material:search",
                 ) +
                 setOf(
+                    "items:create", "source:resolve",
                     "generation:list", "review:list", "review:get", "review:approve", "review:discard",
                     "review:approveAll",
                     "review:edit", "review:discardApproved", "review:restore", "items:bulk",

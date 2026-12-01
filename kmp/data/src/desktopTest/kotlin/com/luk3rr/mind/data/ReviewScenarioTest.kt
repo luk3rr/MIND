@@ -32,6 +32,11 @@ class ReviewScenarioTest {
     }
 
     @Test
+    fun itemsWrittenByHandAndSourcesPlacedLikeTheTypeScriptCoreDoes() {
+        keepForTheElectronCore("review-authoring", replay("authoring", "review", "study", reviewScenario("authoring")))
+    }
+
+    @Test
     fun bulkActionsChangeTheSameItemsLikeTheTypeScriptCoreDoes() {
         keepForTheElectronCore("review-bulk", replay("bulk", "review", "study", reviewScenario("bulk")))
     }

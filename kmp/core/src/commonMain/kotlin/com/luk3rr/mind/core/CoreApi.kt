@@ -77,6 +77,9 @@ interface CoreApi {
     /** The review of generated items. */
     val review: ReviewApi
 
+    /** Items written by hand. */
+    val authoring: AuthoringApi
+
     /** Mirrors `workspace:list`. */
     suspend fun listWorkspaces(): Result<WorkspaceList>
 
@@ -140,6 +143,7 @@ class DefaultCoreApi(
     }
 
     override val review: ReviewApi = ReviewApiImpl(stores, nowMs)
+    override val authoring: AuthoringApi = AuthoringApiImpl(stores, normalizer, nowMs)
 
     /** The workspaces as synchronization sees them; closing one here also closes the store the core keeps open. */
     val syncCatalog: WorkspaceCatalog = CoreWorkspaceCatalog(factory, dataDir, stores, registry)

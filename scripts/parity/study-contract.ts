@@ -395,6 +395,46 @@ const REVIEW_REFUSED: Record<string, [string, Record<string, unknown>, string][]
   ],
   "review:discardApproved": [["item-zero", { ...WS, itemId: 0 }, "ids start at 1"]],
   "review:restore": [["item-zero", { ...WS, itemId: 0 }, "ids start at 1"]],
+  "items:create": [
+    [
+      "origin-import",
+      { ...WS, draft: { kind: "card", subtype: "qa", front: "a", back: "b" }, origin: "import" },
+      "import is not a manual origin",
+    ],
+    [
+      "unknown-kind",
+      { ...WS, draft: { kind: "note" }, origin: "manual" },
+      "an unknown kind of item",
+    ],
+    [
+      "front-too-long",
+      {
+        ...WS,
+        draft: { kind: "card", subtype: "qa", front: "x".repeat(5001), back: "b" },
+        origin: "manual",
+      },
+      "at most 5000 characters",
+    ],
+    [
+      "quote-empty",
+      {
+        ...WS,
+        draft: { kind: "card", subtype: "qa", front: "a", back: "b" },
+        origin: "manual",
+        source: { materialId: 1, page: 1, quote: "" },
+      },
+      "a quote is needed",
+    ],
+  ],
+  "source:resolve": [
+    ["text-empty", { ...WS, materialId: 1, page: 1, text: "" }, "the text is needed"],
+    ["page-zero", { ...WS, materialId: 1, page: 0, text: "a" }, "pages start at 1"],
+    [
+      "text-too-long",
+      { ...WS, materialId: 1, page: 1, text: "x".repeat(8001) },
+      "at most 8000 characters",
+    ],
+  ],
   "items:bulk": [
     ["no-ids", { ...WS, ids: [], action: "approve" }, "at least one id"],
     ["unknown-action", { ...WS, ids: [1], action: "burn" }, "an unknown action"],
@@ -403,6 +443,8 @@ const REVIEW_REFUSED: Record<string, [string, Record<string, unknown>, string][]
 };
 
 const REVIEW_CHANNELS: ChannelName[] = [
+  "items:create",
+  "source:resolve",
   "generation:list",
   "review:list",
   "review:get",
