@@ -1,0 +1,250 @@
+{
+  "channel": "review:get",
+  "contractVersion": 2,
+  "input": {
+    "invalid": [
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "missing-workspace",
+        "note": "workspaceId is needed",
+        "payload": {
+          "itemId": 88
+        }
+      },
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "workspace-zero",
+        "note": "workspace ids start at 1",
+        "payload": {
+          "itemId": 88,
+          "workspaceId": 0
+        }
+      },
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "workspace-as-text",
+        "note": "workspaceId is a number",
+        "payload": {
+          "itemId": 88,
+          "workspaceId": "1"
+        }
+      },
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "extra-field",
+        "note": "unknown fields are rejected",
+        "payload": {
+          "extra": 1,
+          "itemId": 88,
+          "workspaceId": 1
+        }
+      },
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "item-zero",
+        "note": "ids start at 1",
+        "payload": {
+          "itemId": 0,
+          "workspaceId": 1
+        }
+      }
+    ],
+    "valid": [
+      {
+        "id": "scenario-1",
+        "payload": {
+          "itemId": 88,
+          "workspaceId": 1
+        }
+      },
+      {
+        "id": "scenario-2",
+        "payload": {
+          "itemId": 98,
+          "workspaceId": 1
+        }
+      },
+      {
+        "id": "scenario-3",
+        "payload": {
+          "itemId": 95,
+          "workspaceId": 1
+        }
+      },
+      {
+        "id": "scenario-4",
+        "payload": {
+          "itemId": 99,
+          "workspaceId": 1
+        }
+      }
+    ]
+  },
+  "output": {
+    "invalid": [
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "missing-item",
+        "note": "item is needed",
+        "payload": {
+          "sourceText": "A célula é a unidade básica da vida. Toda célula vem de outra célula."
+        }
+      }
+    ],
+    "valid": [
+      {
+        "id": "scenario-1",
+        "payload": {
+          "item": {
+            "answer": null,
+            "approvedAt": null,
+            "back": "A unidade básica da vida.",
+            "chunkId": 3,
+            "createdAt": "2026-03-08T15:00:00.000Z",
+            "edited": false,
+            "front": "O que é uma célula?",
+            "id": 88,
+            "images": {},
+            "kind": "card",
+            "options": [],
+            "origin": "generated",
+            "pdfSource": {
+              "materialId": 4,
+              "page": 1,
+              "quote": "A célula é a unidade básica da vida."
+            },
+            "quote": "A célula é a unidade básica da vida.",
+            "runId": 5,
+            "sourcePage": 1,
+            "sourceTitle": "Biologia celular",
+            "status": "draft",
+            "subtype": "qa",
+            "topic": null
+          },
+          "sourceText": "A célula é a unidade básica da vida. Toda célula vem de outra célula."
+        }
+      },
+      {
+        "id": "scenario-2",
+        "payload": {
+          "item": {
+            "answer": "A",
+            "approvedAt": null,
+            "back": "Comentário de Questão de notas",
+            "chunkId": 15,
+            "createdAt": "2026-03-08T15:00:00.000Z",
+            "edited": false,
+            "front": "Questão de notas",
+            "id": 98,
+            "images": {},
+            "kind": "question",
+            "options": [
+              {
+                "key": "A",
+                "text": "Alternativa A de Questão de notas",
+                "why": "Porque A."
+              },
+              {
+                "key": "B",
+                "text": "Alternativa B de Questão de notas",
+                "why": "Porque B."
+              },
+              {
+                "key": "C",
+                "text": "Alternativa C de Questão de notas",
+                "why": "Porque C."
+              }
+            ],
+            "origin": "generated",
+            "pdfSource": null,
+            "quote": "A célula é a unidade básica da vida.",
+            "runId": 6,
+            "sourcePage": null,
+            "sourceTitle": "Notas de geologia",
+            "status": "draft",
+            "subtype": "multiple_choice",
+            "topic": null
+          },
+          "sourceText": "As rochas ígneas nascem do resfriamento do magma."
+        }
+      },
+      {
+        "id": "scenario-3",
+        "payload": {
+          "item": {
+            "answer": null,
+            "approvedAt": null,
+            "back": "Sem trecho.",
+            "chunkId": null,
+            "createdAt": "2026-03-08T15:00:00.000Z",
+            "edited": false,
+            "front": "Sem origem?",
+            "id": 95,
+            "images": {},
+            "kind": "card",
+            "options": [],
+            "origin": "generated",
+            "pdfSource": null,
+            "quote": "",
+            "runId": 5,
+            "sourcePage": null,
+            "sourceTitle": "",
+            "status": "draft",
+            "subtype": "qa",
+            "topic": null
+          },
+          "sourceText": null
+        }
+      },
+      {
+        "id": "scenario-4",
+        "payload": {
+          "item": {
+            "answer": "A",
+            "approvedAt": null,
+            "back": "Comentário de Questão com imagem",
+            "chunkId": 3,
+            "createdAt": "2026-03-08T15:00:00.000Z",
+            "edited": false,
+            "front": "Questão com imagem",
+            "id": 99,
+            "images": {
+              "statement": [
+                {
+                  "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              ]
+            },
+            "kind": "question",
+            "options": [
+              {
+                "key": "A",
+                "text": "Alternativa A de Questão com imagem",
+                "why": "Porque A."
+              },
+              {
+                "key": "B",
+                "text": "Alternativa B de Questão com imagem",
+                "why": "Porque B."
+              }
+            ],
+            "origin": "generated",
+            "pdfSource": {
+              "materialId": 4,
+              "page": 1,
+              "quote": "A célula é a unidade básica da vida."
+            },
+            "quote": "A célula é a unidade básica da vida.",
+            "runId": 6,
+            "sourcePage": 1,
+            "sourceTitle": "Biologia celular",
+            "status": "draft",
+            "subtype": "multiple_choice",
+            "topic": null
+          },
+          "sourceText": "A célula é a unidade básica da vida. Toda célula vem de outra célula."
+        }
+      }
+    ]
+  }
+}

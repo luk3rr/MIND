@@ -1,0 +1,3453 @@
+[
+  {
+    "at": "2026-03-10T15:01:00.000Z",
+    "channel": "review:edit",
+    "error": {
+      "code": "ITEM_NOT_FOUND",
+      "message": "Não existe item com id 99999."
+    },
+    "input": {
+      "back": "b",
+      "front": "a",
+      "itemId": 99999,
+      "topic": null,
+      "workspaceId": 1
+    },
+    "note": "an item that does not exist",
+    "ok": false,
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:02:00.000Z",
+    "channel": "review:edit",
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "message": "Itens descartados não podem ser editados."
+    },
+    "input": {
+      "back": "b",
+      "front": "a",
+      "itemId": 94,
+      "topic": null,
+      "workspaceId": 1
+    },
+    "note": "a discarded item",
+    "ok": false,
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:03:00.000Z",
+    "channel": "review:edit",
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "message": "A frente do card não pode ficar vazia."
+    },
+    "input": {
+      "back": "b",
+      "front": "   ",
+      "itemId": 88,
+      "topic": null,
+      "workspaceId": 1
+    },
+    "note": "an empty front",
+    "ok": false,
+    "rows": {
+      "items": [
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 88,
+          "payloadJson": "{\"front\":\"O que é uma célula?\",\"back\":\"A unidade básica da vida.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 89,
+          "payloadJson": "{\"front\":\"Onde nasce a energia?\",\"back\":\"Na mitocôndria.\"}",
+          "status": "draft",
+          "topicId": 1
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 90,
+          "payloadJson": "{\"front\":\"A {{c1::mitocôndria}} produz ATP.\",\"back\":\"\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 91,
+          "payloadJson": "{\"front\":\"A osmose move água.\",\"back\":\"Verdadeiro. Pela membrana.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": "2026-03-08T15:00:00.000Z",
+          "edited": 0,
+          "id": 92,
+          "payloadJson": "{\"front\":\"Qual organela guarda o DNA?\",\"back\":\"O núcleo.\"}",
+          "status": "approved",
+          "topicId": null
+        },
+        {
+          "approvedAt": "2026-03-08T15:00:00.000Z",
+          "edited": 0,
+          "id": 93,
+          "payloadJson": "{\"front\":\"O que são ribossomos?\",\"back\":\"Montam proteínas.\"}",
+          "status": "discarded",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 94,
+          "payloadJson": "{\"front\":\"O que é a membrana?\",\"back\":\"Controla a entrada.\"}",
+          "status": "discarded",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 95,
+          "payloadJson": "{\"front\":\"Sem origem?\",\"back\":\"Sem trecho.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 96,
+          "payloadJson": "{\"statement\":\"Questão A\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão A\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão A\",\"why\":\"Porque B.\"},{\"key\":\"C\",\"text\":\"Alternativa C de Questão A\",\"why\":\"Porque C.\"},{\"key\":\"D\",\"text\":\"Alternativa D de Questão A\",\"why\":\"Porque D.\"}],\"answer\":\"B\",\"explanation\":\"Comentário de Questão A\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 97,
+          "payloadJson": "{\"statement\":\"A osmose depende de membrana.\",\"options\":[{\"key\":\"C\",\"text\":\"Certo\",\"why\":\"Depende.\"},{\"key\":\"E\",\"text\":\"Errado\",\"why\":\"Não depende.\"}],\"answer\":\"C\",\"explanation\":\"Comentário certo ou errado.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 98,
+          "payloadJson": "{\"statement\":\"Questão de notas\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão de notas\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão de notas\",\"why\":\"Porque B.\"},{\"key\":\"C\",\"text\":\"Alternativa C de Questão de notas\",\"why\":\"Porque C.\"}],\"answer\":\"A\",\"explanation\":\"Comentário de Questão de notas\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 99,
+          "payloadJson": "{\"statement\":\"Questão com imagem\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão com imagem\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão com imagem\",\"why\":\"Porque B.\"}],\"answer\":\"A\",\"explanation\":\"Comentário de Questão com imagem\",\"images\":{\"statement\":[{\"hash\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}]}}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": "2026-03-08T15:00:00.000Z",
+          "edited": 0,
+          "id": 100,
+          "payloadJson": "{\"statement\":\"Questão aprovada\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão aprovada\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão aprovada\",\"why\":\"Porque B.\"},{\"key\":\"C\",\"text\":\"Alternativa C de Questão aprovada\",\"why\":\"Porque C.\"},{\"key\":\"D\",\"text\":\"Alternativa D de Questão aprovada\",\"why\":\"Porque D.\"}],\"answer\":\"C\",\"explanation\":\"Comentário de Questão aprovada\"}",
+          "status": "approved",
+          "topicId": null
+        }
+      ],
+      "kind": "review",
+      "runs": [
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "discardedReview": 1,
+          "id": 5
+        },
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "discardedReview": 0,
+          "id": 6
+        },
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "discardedReview": 0,
+          "id": 7
+        }
+      ],
+      "topics": [
+        {
+          "id": 1,
+          "name": "Biology"
+        },
+        {
+          "id": 2,
+          "name": "Physics"
+        },
+        {
+          "id": 3,
+          "name": "Chemistry"
+        },
+        {
+          "id": 4,
+          "name": "Geology"
+        }
+      ]
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:04:00.000Z",
+    "channel": "review:edit",
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "message": "O verso do card não pode ficar vazio."
+    },
+    "input": {
+      "back": " ",
+      "front": "a",
+      "itemId": 88,
+      "topic": null,
+      "workspaceId": 1
+    },
+    "note": "an empty back",
+    "ok": false,
+    "rows": {
+      "items": [
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 88,
+          "payloadJson": "{\"front\":\"O que é uma célula?\",\"back\":\"A unidade básica da vida.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 89,
+          "payloadJson": "{\"front\":\"Onde nasce a energia?\",\"back\":\"Na mitocôndria.\"}",
+          "status": "draft",
+          "topicId": 1
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 90,
+          "payloadJson": "{\"front\":\"A {{c1::mitocôndria}} produz ATP.\",\"back\":\"\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 91,
+          "payloadJson": "{\"front\":\"A osmose move água.\",\"back\":\"Verdadeiro. Pela membrana.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": "2026-03-08T15:00:00.000Z",
+          "edited": 0,
+          "id": 92,
+          "payloadJson": "{\"front\":\"Qual organela guarda o DNA?\",\"back\":\"O núcleo.\"}",
+          "status": "approved",
+          "topicId": null
+        },
+        {
+          "approvedAt": "2026-03-08T15:00:00.000Z",
+          "edited": 0,
+          "id": 93,
+          "payloadJson": "{\"front\":\"O que são ribossomos?\",\"back\":\"Montam proteínas.\"}",
+          "status": "discarded",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 94,
+          "payloadJson": "{\"front\":\"O que é a membrana?\",\"back\":\"Controla a entrada.\"}",
+          "status": "discarded",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 95,
+          "payloadJson": "{\"front\":\"Sem origem?\",\"back\":\"Sem trecho.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 96,
+          "payloadJson": "{\"statement\":\"Questão A\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão A\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão A\",\"why\":\"Porque B.\"},{\"key\":\"C\",\"text\":\"Alternativa C de Questão A\",\"why\":\"Porque C.\"},{\"key\":\"D\",\"text\":\"Alternativa D de Questão A\",\"why\":\"Porque D.\"}],\"answer\":\"B\",\"explanation\":\"Comentário de Questão A\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 97,
+          "payloadJson": "{\"statement\":\"A osmose depende de membrana.\",\"options\":[{\"key\":\"C\",\"text\":\"Certo\",\"why\":\"Depende.\"},{\"key\":\"E\",\"text\":\"Errado\",\"why\":\"Não depende.\"}],\"answer\":\"C\",\"explanation\":\"Comentário certo ou errado.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 98,
+          "payloadJson": "{\"statement\":\"Questão de notas\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão de notas\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão de notas\",\"why\":\"Porque B.\"},{\"key\":\"C\",\"text\":\"Alternativa C de Questão de notas\",\"why\":\"Porque C.\"}],\"answer\":\"A\",\"explanation\":\"Comentário de Questão de notas\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 99,
+          "payloadJson": "{\"statement\":\"Questão com imagem\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão com imagem\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão com imagem\",\"why\":\"Porque B.\"}],\"answer\":\"A\",\"explanation\":\"Comentário de Questão com imagem\",\"images\":{\"statement\":[{\"hash\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}]}}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": "2026-03-08T15:00:00.000Z",
+          "edited": 0,
+          "id": 100,
+          "payloadJson": "{\"statement\":\"Questão aprovada\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão aprovada\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão aprovada\",\"why\":\"Porque B.\"},{\"key\":\"C\",\"text\":\"Alternativa C de Questão aprovada\",\"why\":\"Porque C.\"},{\"key\":\"D\",\"text\":\"Alternativa D de Questão aprovada\",\"why\":\"Porque D.\"}],\"answer\":\"C\",\"explanation\":\"Comentário de Questão aprovada\"}",
+          "status": "approved",
+          "topicId": null
+        }
+      ],
+      "kind": "review",
+      "runs": [
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "discardedReview": 1,
+          "id": 5
+        },
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "discardedReview": 0,
+          "id": 6
+        },
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "discardedReview": 0,
+          "id": 7
+        }
+      ],
+      "topics": [
+        {
+          "id": 1,
+          "name": "Biology"
+        },
+        {
+          "id": 2,
+          "name": "Physics"
+        },
+        {
+          "id": 3,
+          "name": "Chemistry"
+        },
+        {
+          "id": 4,
+          "name": "Geology"
+        }
+      ]
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:05:00.000Z",
+    "channel": "review:edit",
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "message": "Um card de lacuna precisa de {{c1::termo}} na frente."
+    },
+    "input": {
+      "back": "",
+      "front": "Sem lacuna",
+      "itemId": 90,
+      "topic": null,
+      "workspaceId": 1
+    },
+    "note": "a cloze without a gap",
+    "ok": false,
+    "rows": {
+      "items": [
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 88,
+          "payloadJson": "{\"front\":\"O que é uma célula?\",\"back\":\"A unidade básica da vida.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 89,
+          "payloadJson": "{\"front\":\"Onde nasce a energia?\",\"back\":\"Na mitocôndria.\"}",
+          "status": "draft",
+          "topicId": 1
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 90,
+          "payloadJson": "{\"front\":\"A {{c1::mitocôndria}} produz ATP.\",\"back\":\"\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 91,
+          "payloadJson": "{\"front\":\"A osmose move água.\",\"back\":\"Verdadeiro. Pela membrana.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": "2026-03-08T15:00:00.000Z",
+          "edited": 0,
+          "id": 92,
+          "payloadJson": "{\"front\":\"Qual organela guarda o DNA?\",\"back\":\"O núcleo.\"}",
+          "status": "approved",
+          "topicId": null
+        },
+        {
+          "approvedAt": "2026-03-08T15:00:00.000Z",
+          "edited": 0,
+          "id": 93,
+          "payloadJson": "{\"front\":\"O que são ribossomos?\",\"back\":\"Montam proteínas.\"}",
+          "status": "discarded",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 94,
+          "payloadJson": "{\"front\":\"O que é a membrana?\",\"back\":\"Controla a entrada.\"}",
+          "status": "discarded",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 95,
+          "payloadJson": "{\"front\":\"Sem origem?\",\"back\":\"Sem trecho.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 96,
+          "payloadJson": "{\"statement\":\"Questão A\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão A\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão A\",\"why\":\"Porque B.\"},{\"key\":\"C\",\"text\":\"Alternativa C de Questão A\",\"why\":\"Porque C.\"},{\"key\":\"D\",\"text\":\"Alternativa D de Questão A\",\"why\":\"Porque D.\"}],\"answer\":\"B\",\"explanation\":\"Comentário de Questão A\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 97,
+          "payloadJson": "{\"statement\":\"A osmose depende de membrana.\",\"options\":[{\"key\":\"C\",\"text\":\"Certo\",\"why\":\"Depende.\"},{\"key\":\"E\",\"text\":\"Errado\",\"why\":\"Não depende.\"}],\"answer\":\"C\",\"explanation\":\"Comentário certo ou errado.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 98,
+          "payloadJson": "{\"statement\":\"Questão de notas\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão de notas\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão de notas\",\"why\":\"Porque B.\"},{\"key\":\"C\",\"text\":\"Alternativa C de Questão de notas\",\"why\":\"Porque C.\"}],\"answer\":\"A\",\"explanation\":\"Comentário de Questão de notas\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 99,
+          "payloadJson": "{\"statement\":\"Questão com imagem\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão com imagem\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão com imagem\",\"why\":\"Porque B.\"}],\"answer\":\"A\",\"explanation\":\"Comentário de Questão com imagem\",\"images\":{\"statement\":[{\"hash\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}]}}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": "2026-03-08T15:00:00.000Z",
+          "edited": 0,
+          "id": 100,
+          "payloadJson": "{\"statement\":\"Questão aprovada\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão aprovada\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão aprovada\",\"why\":\"Porque B.\"},{\"key\":\"C\",\"text\":\"Alternativa C de Questão aprovada\",\"why\":\"Porque C.\"},{\"key\":\"D\",\"text\":\"Alternativa D de Questão aprovada\",\"why\":\"Porque D.\"}],\"answer\":\"C\",\"explanation\":\"Comentário de Questão aprovada\"}",
+          "status": "approved",
+          "topicId": null
+        }
+      ],
+      "kind": "review",
+      "runs": [
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "discardedReview": 1,
+          "id": 5
+        },
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "discardedReview": 0,
+          "id": 6
+        },
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "discardedReview": 0,
+          "id": 7
+        }
+      ],
+      "topics": [
+        {
+          "id": 1,
+          "name": "Biology"
+        },
+        {
+          "id": 2,
+          "name": "Physics"
+        },
+        {
+          "id": 3,
+          "name": "Chemistry"
+        },
+        {
+          "id": 4,
+          "name": "Geology"
+        }
+      ]
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:06:00.000Z",
+    "channel": "review:edit",
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "message": "O verso deve começar por Verdadeiro ou Falso."
+    },
+    "input": {
+      "back": "Talvez",
+      "front": "Afirmação",
+      "itemId": 91,
+      "topic": null,
+      "workspaceId": 1
+    },
+    "note": "a true or false without a verdict",
+    "ok": false,
+    "rows": {
+      "items": [
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 88,
+          "payloadJson": "{\"front\":\"O que é uma célula?\",\"back\":\"A unidade básica da vida.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 89,
+          "payloadJson": "{\"front\":\"Onde nasce a energia?\",\"back\":\"Na mitocôndria.\"}",
+          "status": "draft",
+          "topicId": 1
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 90,
+          "payloadJson": "{\"front\":\"A {{c1::mitocôndria}} produz ATP.\",\"back\":\"\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 91,
+          "payloadJson": "{\"front\":\"A osmose move água.\",\"back\":\"Verdadeiro. Pela membrana.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": "2026-03-08T15:00:00.000Z",
+          "edited": 0,
+          "id": 92,
+          "payloadJson": "{\"front\":\"Qual organela guarda o DNA?\",\"back\":\"O núcleo.\"}",
+          "status": "approved",
+          "topicId": null
+        },
+        {
+          "approvedAt": "2026-03-08T15:00:00.000Z",
+          "edited": 0,
+          "id": 93,
+          "payloadJson": "{\"front\":\"O que são ribossomos?\",\"back\":\"Montam proteínas.\"}",
+          "status": "discarded",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 94,
+          "payloadJson": "{\"front\":\"O que é a membrana?\",\"back\":\"Controla a entrada.\"}",
+          "status": "discarded",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 95,
+          "payloadJson": "{\"front\":\"Sem origem?\",\"back\":\"Sem trecho.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 96,
+          "payloadJson": "{\"statement\":\"Questão A\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão A\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão A\",\"why\":\"Porque B.\"},{\"key\":\"C\",\"text\":\"Alternativa C de Questão A\",\"why\":\"Porque C.\"},{\"key\":\"D\",\"text\":\"Alternativa D de Questão A\",\"why\":\"Porque D.\"}],\"answer\":\"B\",\"explanation\":\"Comentário de Questão A\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 97,
+          "payloadJson": "{\"statement\":\"A osmose depende de membrana.\",\"options\":[{\"key\":\"C\",\"text\":\"Certo\",\"why\":\"Depende.\"},{\"key\":\"E\",\"text\":\"Errado\",\"why\":\"Não depende.\"}],\"answer\":\"C\",\"explanation\":\"Comentário certo ou errado.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 98,
+          "payloadJson": "{\"statement\":\"Questão de notas\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão de notas\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão de notas\",\"why\":\"Porque B.\"},{\"key\":\"C\",\"text\":\"Alternativa C de Questão de notas\",\"why\":\"Porque C.\"}],\"answer\":\"A\",\"explanation\":\"Comentário de Questão de notas\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 99,
+          "payloadJson": "{\"statement\":\"Questão com imagem\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão com imagem\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão com imagem\",\"why\":\"Porque B.\"}],\"answer\":\"A\",\"explanation\":\"Comentário de Questão com imagem\",\"images\":{\"statement\":[{\"hash\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}]}}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": "2026-03-08T15:00:00.000Z",
+          "edited": 0,
+          "id": 100,
+          "payloadJson": "{\"statement\":\"Questão aprovada\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão aprovada\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão aprovada\",\"why\":\"Porque B.\"},{\"key\":\"C\",\"text\":\"Alternativa C de Questão aprovada\",\"why\":\"Porque C.\"},{\"key\":\"D\",\"text\":\"Alternativa D de Questão aprovada\",\"why\":\"Porque D.\"}],\"answer\":\"C\",\"explanation\":\"Comentário de Questão aprovada\"}",
+          "status": "approved",
+          "topicId": null
+        }
+      ],
+      "kind": "review",
+      "runs": [
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "discardedReview": 1,
+          "id": 5
+        },
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "discardedReview": 0,
+          "id": 6
+        },
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "discardedReview": 0,
+          "id": 7
+        }
+      ],
+      "topics": [
+        {
+          "id": 1,
+          "name": "Biology"
+        },
+        {
+          "id": 2,
+          "name": "Physics"
+        },
+        {
+          "id": 3,
+          "name": "Chemistry"
+        },
+        {
+          "id": 4,
+          "name": "Geology"
+        }
+      ]
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:07:00.000Z",
+    "channel": "review:edit",
+    "input": {
+      "back": "A unidade básica da vida.",
+      "front": "O que é uma célula?",
+      "itemId": 88,
+      "topic": null,
+      "workspaceId": 1
+    },
+    "note": "nothing changed",
+    "ok": true,
+    "output": {
+      "answer": null,
+      "approvedAt": null,
+      "back": "A unidade básica da vida.",
+      "chunkId": 3,
+      "createdAt": "2026-03-08T15:00:00.000Z",
+      "edited": false,
+      "front": "O que é uma célula?",
+      "id": 88,
+      "images": {},
+      "kind": "card",
+      "options": [],
+      "origin": "generated",
+      "pdfSource": {
+        "materialId": 4,
+        "page": 1,
+        "quote": "A célula é a unidade básica da vida."
+      },
+      "quote": "A célula é a unidade básica da vida.",
+      "runId": 5,
+      "sourcePage": 1,
+      "sourceTitle": "Biologia celular",
+      "status": "draft",
+      "subtype": "qa",
+      "topic": null
+    },
+    "rows": {
+      "items": [
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 88,
+          "payloadJson": "{\"front\":\"O que é uma célula?\",\"back\":\"A unidade básica da vida.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 89,
+          "payloadJson": "{\"front\":\"Onde nasce a energia?\",\"back\":\"Na mitocôndria.\"}",
+          "status": "draft",
+          "topicId": 1
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 90,
+          "payloadJson": "{\"front\":\"A {{c1::mitocôndria}} produz ATP.\",\"back\":\"\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 91,
+          "payloadJson": "{\"front\":\"A osmose move água.\",\"back\":\"Verdadeiro. Pela membrana.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": "2026-03-08T15:00:00.000Z",
+          "edited": 0,
+          "id": 92,
+          "payloadJson": "{\"front\":\"Qual organela guarda o DNA?\",\"back\":\"O núcleo.\"}",
+          "status": "approved",
+          "topicId": null
+        },
+        {
+          "approvedAt": "2026-03-08T15:00:00.000Z",
+          "edited": 0,
+          "id": 93,
+          "payloadJson": "{\"front\":\"O que são ribossomos?\",\"back\":\"Montam proteínas.\"}",
+          "status": "discarded",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 94,
+          "payloadJson": "{\"front\":\"O que é a membrana?\",\"back\":\"Controla a entrada.\"}",
+          "status": "discarded",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 95,
+          "payloadJson": "{\"front\":\"Sem origem?\",\"back\":\"Sem trecho.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 96,
+          "payloadJson": "{\"statement\":\"Questão A\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão A\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão A\",\"why\":\"Porque B.\"},{\"key\":\"C\",\"text\":\"Alternativa C de Questão A\",\"why\":\"Porque C.\"},{\"key\":\"D\",\"text\":\"Alternativa D de Questão A\",\"why\":\"Porque D.\"}],\"answer\":\"B\",\"explanation\":\"Comentário de Questão A\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 97,
+          "payloadJson": "{\"statement\":\"A osmose depende de membrana.\",\"options\":[{\"key\":\"C\",\"text\":\"Certo\",\"why\":\"Depende.\"},{\"key\":\"E\",\"text\":\"Errado\",\"why\":\"Não depende.\"}],\"answer\":\"C\",\"explanation\":\"Comentário certo ou errado.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 98,
+          "payloadJson": "{\"statement\":\"Questão de notas\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão de notas\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão de notas\",\"why\":\"Porque B.\"},{\"key\":\"C\",\"text\":\"Alternativa C de Questão de notas\",\"why\":\"Porque C.\"}],\"answer\":\"A\",\"explanation\":\"Comentário de Questão de notas\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 99,
+          "payloadJson": "{\"statement\":\"Questão com imagem\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão com imagem\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão com imagem\",\"why\":\"Porque B.\"}],\"answer\":\"A\",\"explanation\":\"Comentário de Questão com imagem\",\"images\":{\"statement\":[{\"hash\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}]}}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": "2026-03-08T15:00:00.000Z",
+          "edited": 0,
+          "id": 100,
+          "payloadJson": "{\"statement\":\"Questão aprovada\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão aprovada\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão aprovada\",\"why\":\"Porque B.\"},{\"key\":\"C\",\"text\":\"Alternativa C de Questão aprovada\",\"why\":\"Porque C.\"},{\"key\":\"D\",\"text\":\"Alternativa D de Questão aprovada\",\"why\":\"Porque D.\"}],\"answer\":\"C\",\"explanation\":\"Comentário de Questão aprovada\"}",
+          "status": "approved",
+          "topicId": null
+        }
+      ],
+      "kind": "review",
+      "runs": [
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "discardedReview": 1,
+          "id": 5
+        },
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "discardedReview": 0,
+          "id": 6
+        },
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "discardedReview": 0,
+          "id": 7
+        }
+      ],
+      "topics": [
+        {
+          "id": 1,
+          "name": "Biology"
+        },
+        {
+          "id": 2,
+          "name": "Physics"
+        },
+        {
+          "id": 3,
+          "name": "Chemistry"
+        },
+        {
+          "id": 4,
+          "name": "Geology"
+        }
+      ]
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:08:00.000Z",
+    "channel": "review:edit",
+    "input": {
+      "back": " A unidade da vida. ",
+      "front": "  O que é   uma célula viva?  ",
+      "itemId": 88,
+      "topic": "  Citologia  ",
+      "workspaceId": 1
+    },
+    "note": "new text and a new topic",
+    "ok": true,
+    "output": {
+      "answer": null,
+      "approvedAt": null,
+      "back": "A unidade da vida.",
+      "chunkId": 3,
+      "createdAt": "2026-03-08T15:00:00.000Z",
+      "edited": true,
+      "front": "O que é   uma célula viva?",
+      "id": 88,
+      "images": {},
+      "kind": "card",
+      "options": [],
+      "origin": "generated",
+      "pdfSource": {
+        "materialId": 4,
+        "page": 1,
+        "quote": "A célula é a unidade básica da vida."
+      },
+      "quote": "A célula é a unidade básica da vida.",
+      "runId": 5,
+      "sourcePage": 1,
+      "sourceTitle": "Biologia celular",
+      "status": "draft",
+      "subtype": "qa",
+      "topic": "Citologia"
+    },
+    "rows": {
+      "items": [
+        {
+          "approvedAt": null,
+          "edited": 1,
+          "id": 88,
+          "payloadJson": "{\"front\":\"O que é   uma célula viva?\",\"back\":\"A unidade da vida.\"}",
+          "status": "draft",
+          "topicId": 5
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 89,
+          "payloadJson": "{\"front\":\"Onde nasce a energia?\",\"back\":\"Na mitocôndria.\"}",
+          "status": "draft",
+          "topicId": 1
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 90,
+          "payloadJson": "{\"front\":\"A {{c1::mitocôndria}} produz ATP.\",\"back\":\"\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 91,
+          "payloadJson": "{\"front\":\"A osmose move água.\",\"back\":\"Verdadeiro. Pela membrana.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": "2026-03-08T15:00:00.000Z",
+          "edited": 0,
+          "id": 92,
+          "payloadJson": "{\"front\":\"Qual organela guarda o DNA?\",\"back\":\"O núcleo.\"}",
+          "status": "approved",
+          "topicId": null
+        },
+        {
+          "approvedAt": "2026-03-08T15:00:00.000Z",
+          "edited": 0,
+          "id": 93,
+          "payloadJson": "{\"front\":\"O que são ribossomos?\",\"back\":\"Montam proteínas.\"}",
+          "status": "discarded",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 94,
+          "payloadJson": "{\"front\":\"O que é a membrana?\",\"back\":\"Controla a entrada.\"}",
+          "status": "discarded",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 95,
+          "payloadJson": "{\"front\":\"Sem origem?\",\"back\":\"Sem trecho.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 96,
+          "payloadJson": "{\"statement\":\"Questão A\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão A\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão A\",\"why\":\"Porque B.\"},{\"key\":\"C\",\"text\":\"Alternativa C de Questão A\",\"why\":\"Porque C.\"},{\"key\":\"D\",\"text\":\"Alternativa D de Questão A\",\"why\":\"Porque D.\"}],\"answer\":\"B\",\"explanation\":\"Comentário de Questão A\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 97,
+          "payloadJson": "{\"statement\":\"A osmose depende de membrana.\",\"options\":[{\"key\":\"C\",\"text\":\"Certo\",\"why\":\"Depende.\"},{\"key\":\"E\",\"text\":\"Errado\",\"why\":\"Não depende.\"}],\"answer\":\"C\",\"explanation\":\"Comentário certo ou errado.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 98,
+          "payloadJson": "{\"statement\":\"Questão de notas\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão de notas\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão de notas\",\"why\":\"Porque B.\"},{\"key\":\"C\",\"text\":\"Alternativa C de Questão de notas\",\"why\":\"Porque C.\"}],\"answer\":\"A\",\"explanation\":\"Comentário de Questão de notas\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 99,
+          "payloadJson": "{\"statement\":\"Questão com imagem\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão com imagem\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão com imagem\",\"why\":\"Porque B.\"}],\"answer\":\"A\",\"explanation\":\"Comentário de Questão com imagem\",\"images\":{\"statement\":[{\"hash\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}]}}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": "2026-03-08T15:00:00.000Z",
+          "edited": 0,
+          "id": 100,
+          "payloadJson": "{\"statement\":\"Questão aprovada\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão aprovada\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão aprovada\",\"why\":\"Porque B.\"},{\"key\":\"C\",\"text\":\"Alternativa C de Questão aprovada\",\"why\":\"Porque C.\"},{\"key\":\"D\",\"text\":\"Alternativa D de Questão aprovada\",\"why\":\"Porque D.\"}],\"answer\":\"C\",\"explanation\":\"Comentário de Questão aprovada\"}",
+          "status": "approved",
+          "topicId": null
+        }
+      ],
+      "kind": "review",
+      "runs": [
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "discardedReview": 1,
+          "id": 5
+        },
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "discardedReview": 0,
+          "id": 6
+        },
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "discardedReview": 0,
+          "id": 7
+        }
+      ],
+      "topics": [
+        {
+          "id": 1,
+          "name": "Biology"
+        },
+        {
+          "id": 2,
+          "name": "Physics"
+        },
+        {
+          "id": 3,
+          "name": "Chemistry"
+        },
+        {
+          "id": 4,
+          "name": "Geology"
+        },
+        {
+          "id": 5,
+          "name": "Citologia"
+        }
+      ]
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:09:00.000Z",
+    "channel": "review:edit",
+    "input": {
+      "back": "Na mitocôndria.",
+      "front": "Onde nasce a energia?",
+      "itemId": 89,
+      "topic": "citologia",
+      "workspaceId": 1
+    },
+    "note": "a topic that exists with other letters",
+    "ok": true,
+    "output": {
+      "answer": null,
+      "approvedAt": null,
+      "back": "Na mitocôndria.",
+      "chunkId": 3,
+      "createdAt": "2026-03-08T15:00:00.000Z",
+      "edited": false,
+      "front": "Onde nasce a energia?",
+      "id": 89,
+      "images": {},
+      "kind": "card",
+      "options": [],
+      "origin": "generated",
+      "pdfSource": {
+        "materialId": 4,
+        "page": 1,
+        "quote": "A célula é a unidade básica da vida."
+      },
+      "quote": "A célula é a unidade básica da vida.",
+      "runId": 5,
+      "sourcePage": 1,
+      "sourceTitle": "Biologia celular",
+      "status": "draft",
+      "subtype": "qa",
+      "topic": "Citologia"
+    },
+    "rows": {
+      "items": [
+        {
+          "approvedAt": null,
+          "edited": 1,
+          "id": 88,
+          "payloadJson": "{\"front\":\"O que é   uma célula viva?\",\"back\":\"A unidade da vida.\"}",
+          "status": "draft",
+          "topicId": 5
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 89,
+          "payloadJson": "{\"front\":\"Onde nasce a energia?\",\"back\":\"Na mitocôndria.\"}",
+          "status": "draft",
+          "topicId": 5
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 90,
+          "payloadJson": "{\"front\":\"A {{c1::mitocôndria}} produz ATP.\",\"back\":\"\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 91,
+          "payloadJson": "{\"front\":\"A osmose move água.\",\"back\":\"Verdadeiro. Pela membrana.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": "2026-03-08T15:00:00.000Z",
+          "edited": 0,
+          "id": 92,
+          "payloadJson": "{\"front\":\"Qual organela guarda o DNA?\",\"back\":\"O núcleo.\"}",
+          "status": "approved",
+          "topicId": null
+        },
+        {
+          "approvedAt": "2026-03-08T15:00:00.000Z",
+          "edited": 0,
+          "id": 93,
+          "payloadJson": "{\"front\":\"O que são ribossomos?\",\"back\":\"Montam proteínas.\"}",
+          "status": "discarded",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 94,
+          "payloadJson": "{\"front\":\"O que é a membrana?\",\"back\":\"Controla a entrada.\"}",
+          "status": "discarded",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 95,
+          "payloadJson": "{\"front\":\"Sem origem?\",\"back\":\"Sem trecho.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 96,
+          "payloadJson": "{\"statement\":\"Questão A\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão A\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão A\",\"why\":\"Porque B.\"},{\"key\":\"C\",\"text\":\"Alternativa C de Questão A\",\"why\":\"Porque C.\"},{\"key\":\"D\",\"text\":\"Alternativa D de Questão A\",\"why\":\"Porque D.\"}],\"answer\":\"B\",\"explanation\":\"Comentário de Questão A\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 97,
+          "payloadJson": "{\"statement\":\"A osmose depende de membrana.\",\"options\":[{\"key\":\"C\",\"text\":\"Certo\",\"why\":\"Depende.\"},{\"key\":\"E\",\"text\":\"Errado\",\"why\":\"Não depende.\"}],\"answer\":\"C\",\"explanation\":\"Comentário certo ou errado.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 98,
+          "payloadJson": "{\"statement\":\"Questão de notas\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão de notas\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão de notas\",\"why\":\"Porque B.\"},{\"key\":\"C\",\"text\":\"Alternativa C de Questão de notas\",\"why\":\"Porque C.\"}],\"answer\":\"A\",\"explanation\":\"Comentário de Questão de notas\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 99,
+          "payloadJson": "{\"statement\":\"Questão com imagem\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão com imagem\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão com imagem\",\"why\":\"Porque B.\"}],\"answer\":\"A\",\"explanation\":\"Comentário de Questão com imagem\",\"images\":{\"statement\":[{\"hash\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}]}}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": "2026-03-08T15:00:00.000Z",
+          "edited": 0,
+          "id": 100,
+          "payloadJson": "{\"statement\":\"Questão aprovada\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão aprovada\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão aprovada\",\"why\":\"Porque B.\"},{\"key\":\"C\",\"text\":\"Alternativa C de Questão aprovada\",\"why\":\"Porque C.\"},{\"key\":\"D\",\"text\":\"Alternativa D de Questão aprovada\",\"why\":\"Porque D.\"}],\"answer\":\"C\",\"explanation\":\"Comentário de Questão aprovada\"}",
+          "status": "approved",
+          "topicId": null
+        }
+      ],
+      "kind": "review",
+      "runs": [
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "discardedReview": 1,
+          "id": 5
+        },
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "discardedReview": 0,
+          "id": 6
+        },
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "discardedReview": 0,
+          "id": 7
+        }
+      ],
+      "topics": [
+        {
+          "id": 1,
+          "name": "Biology"
+        },
+        {
+          "id": 2,
+          "name": "Physics"
+        },
+        {
+          "id": 3,
+          "name": "Chemistry"
+        },
+        {
+          "id": 4,
+          "name": "Geology"
+        },
+        {
+          "id": 5,
+          "name": "Citologia"
+        }
+      ]
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:10:00.000Z",
+    "channel": "review:edit",
+    "input": {
+      "back": "Na mitocôndria.",
+      "front": "Onde nasce a energia?",
+      "itemId": 89,
+      "topic": "",
+      "workspaceId": 1
+    },
+    "note": "an empty topic removes it",
+    "ok": true,
+    "output": {
+      "answer": null,
+      "approvedAt": null,
+      "back": "Na mitocôndria.",
+      "chunkId": 3,
+      "createdAt": "2026-03-08T15:00:00.000Z",
+      "edited": false,
+      "front": "Onde nasce a energia?",
+      "id": 89,
+      "images": {},
+      "kind": "card",
+      "options": [],
+      "origin": "generated",
+      "pdfSource": {
+        "materialId": 4,
+        "page": 1,
+        "quote": "A célula é a unidade básica da vida."
+      },
+      "quote": "A célula é a unidade básica da vida.",
+      "runId": 5,
+      "sourcePage": 1,
+      "sourceTitle": "Biologia celular",
+      "status": "draft",
+      "subtype": "qa",
+      "topic": null
+    },
+    "rows": {
+      "items": [
+        {
+          "approvedAt": null,
+          "edited": 1,
+          "id": 88,
+          "payloadJson": "{\"front\":\"O que é   uma célula viva?\",\"back\":\"A unidade da vida.\"}",
+          "status": "draft",
+          "topicId": 5
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 89,
+          "payloadJson": "{\"front\":\"Onde nasce a energia?\",\"back\":\"Na mitocôndria.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 90,
+          "payloadJson": "{\"front\":\"A {{c1::mitocôndria}} produz ATP.\",\"back\":\"\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 91,
+          "payloadJson": "{\"front\":\"A osmose move água.\",\"back\":\"Verdadeiro. Pela membrana.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": "2026-03-08T15:00:00.000Z",
+          "edited": 0,
+          "id": 92,
+          "payloadJson": "{\"front\":\"Qual organela guarda o DNA?\",\"back\":\"O núcleo.\"}",
+          "status": "approved",
+          "topicId": null
+        },
+        {
+          "approvedAt": "2026-03-08T15:00:00.000Z",
+          "edited": 0,
+          "id": 93,
+          "payloadJson": "{\"front\":\"O que são ribossomos?\",\"back\":\"Montam proteínas.\"}",
+          "status": "discarded",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 94,
+          "payloadJson": "{\"front\":\"O que é a membrana?\",\"back\":\"Controla a entrada.\"}",
+          "status": "discarded",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 95,
+          "payloadJson": "{\"front\":\"Sem origem?\",\"back\":\"Sem trecho.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 96,
+          "payloadJson": "{\"statement\":\"Questão A\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão A\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão A\",\"why\":\"Porque B.\"},{\"key\":\"C\",\"text\":\"Alternativa C de Questão A\",\"why\":\"Porque C.\"},{\"key\":\"D\",\"text\":\"Alternativa D de Questão A\",\"why\":\"Porque D.\"}],\"answer\":\"B\",\"explanation\":\"Comentário de Questão A\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 97,
+          "payloadJson": "{\"statement\":\"A osmose depende de membrana.\",\"options\":[{\"key\":\"C\",\"text\":\"Certo\",\"why\":\"Depende.\"},{\"key\":\"E\",\"text\":\"Errado\",\"why\":\"Não depende.\"}],\"answer\":\"C\",\"explanation\":\"Comentário certo ou errado.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 98,
+          "payloadJson": "{\"statement\":\"Questão de notas\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão de notas\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão de notas\",\"why\":\"Porque B.\"},{\"key\":\"C\",\"text\":\"Alternativa C de Questão de notas\",\"why\":\"Porque C.\"}],\"answer\":\"A\",\"explanation\":\"Comentário de Questão de notas\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 99,
+          "payloadJson": "{\"statement\":\"Questão com imagem\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão com imagem\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão com imagem\",\"why\":\"Porque B.\"}],\"answer\":\"A\",\"explanation\":\"Comentário de Questão com imagem\",\"images\":{\"statement\":[{\"hash\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}]}}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": "2026-03-08T15:00:00.000Z",
+          "edited": 0,
+          "id": 100,
+          "payloadJson": "{\"statement\":\"Questão aprovada\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão aprovada\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão aprovada\",\"why\":\"Porque B.\"},{\"key\":\"C\",\"text\":\"Alternativa C de Questão aprovada\",\"why\":\"Porque C.\"},{\"key\":\"D\",\"text\":\"Alternativa D de Questão aprovada\",\"why\":\"Porque D.\"}],\"answer\":\"C\",\"explanation\":\"Comentário de Questão aprovada\"}",
+          "status": "approved",
+          "topicId": null
+        }
+      ],
+      "kind": "review",
+      "runs": [
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "discardedReview": 1,
+          "id": 5
+        },
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "discardedReview": 0,
+          "id": 6
+        },
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "discardedReview": 0,
+          "id": 7
+        }
+      ],
+      "topics": [
+        {
+          "id": 1,
+          "name": "Biology"
+        },
+        {
+          "id": 2,
+          "name": "Physics"
+        },
+        {
+          "id": 3,
+          "name": "Chemistry"
+        },
+        {
+          "id": 4,
+          "name": "Geology"
+        },
+        {
+          "id": 5,
+          "name": "Citologia"
+        }
+      ]
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:11:00.000Z",
+    "channel": "review:edit",
+    "input": {
+      "back": "Falso. Pela membrana.",
+      "front": "A osmose move água.",
+      "itemId": 91,
+      "topic": null,
+      "workspaceId": 1
+    },
+    "note": "a verdict that changes",
+    "ok": true,
+    "output": {
+      "answer": null,
+      "approvedAt": null,
+      "back": "Falso. Pela membrana.",
+      "chunkId": 3,
+      "createdAt": "2026-03-08T15:00:00.000Z",
+      "edited": true,
+      "front": "A osmose move água.",
+      "id": 91,
+      "images": {},
+      "kind": "card",
+      "options": [],
+      "origin": "generated",
+      "pdfSource": {
+        "materialId": 4,
+        "page": 1,
+        "quote": "A célula é a unidade básica da vida."
+      },
+      "quote": "A célula é a unidade básica da vida.",
+      "runId": 5,
+      "sourcePage": 1,
+      "sourceTitle": "Biologia celular",
+      "status": "draft",
+      "subtype": "true_false",
+      "topic": null
+    },
+    "rows": {
+      "items": [
+        {
+          "approvedAt": null,
+          "edited": 1,
+          "id": 88,
+          "payloadJson": "{\"front\":\"O que é   uma célula viva?\",\"back\":\"A unidade da vida.\"}",
+          "status": "draft",
+          "topicId": 5
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 89,
+          "payloadJson": "{\"front\":\"Onde nasce a energia?\",\"back\":\"Na mitocôndria.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 90,
+          "payloadJson": "{\"front\":\"A {{c1::mitocôndria}} produz ATP.\",\"back\":\"\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 1,
+          "id": 91,
+          "payloadJson": "{\"front\":\"A osmose move água.\",\"back\":\"Falso. Pela membrana.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": "2026-03-08T15:00:00.000Z",
+          "edited": 0,
+          "id": 92,
+          "payloadJson": "{\"front\":\"Qual organela guarda o DNA?\",\"back\":\"O núcleo.\"}",
+          "status": "approved",
+          "topicId": null
+        },
+        {
+          "approvedAt": "2026-03-08T15:00:00.000Z",
+          "edited": 0,
+          "id": 93,
+          "payloadJson": "{\"front\":\"O que são ribossomos?\",\"back\":\"Montam proteínas.\"}",
+          "status": "discarded",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 94,
+          "payloadJson": "{\"front\":\"O que é a membrana?\",\"back\":\"Controla a entrada.\"}",
+          "status": "discarded",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 95,
+          "payloadJson": "{\"front\":\"Sem origem?\",\"back\":\"Sem trecho.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 96,
+          "payloadJson": "{\"statement\":\"Questão A\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão A\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão A\",\"why\":\"Porque B.\"},{\"key\":\"C\",\"text\":\"Alternativa C de Questão A\",\"why\":\"Porque C.\"},{\"key\":\"D\",\"text\":\"Alternativa D de Questão A\",\"why\":\"Porque D.\"}],\"answer\":\"B\",\"explanation\":\"Comentário de Questão A\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 97,
+          "payloadJson": "{\"statement\":\"A osmose depende de membrana.\",\"options\":[{\"key\":\"C\",\"text\":\"Certo\",\"why\":\"Depende.\"},{\"key\":\"E\",\"text\":\"Errado\",\"why\":\"Não depende.\"}],\"answer\":\"C\",\"explanation\":\"Comentário certo ou errado.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 98,
+          "payloadJson": "{\"statement\":\"Questão de notas\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão de notas\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão de notas\",\"why\":\"Porque B.\"},{\"key\":\"C\",\"text\":\"Alternativa C de Questão de notas\",\"why\":\"Porque C.\"}],\"answer\":\"A\",\"explanation\":\"Comentário de Questão de notas\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 99,
+          "payloadJson": "{\"statement\":\"Questão com imagem\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão com imagem\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão com imagem\",\"why\":\"Porque B.\"}],\"answer\":\"A\",\"explanation\":\"Comentário de Questão com imagem\",\"images\":{\"statement\":[{\"hash\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}]}}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": "2026-03-08T15:00:00.000Z",
+          "edited": 0,
+          "id": 100,
+          "payloadJson": "{\"statement\":\"Questão aprovada\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão aprovada\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão aprovada\",\"why\":\"Porque B.\"},{\"key\":\"C\",\"text\":\"Alternativa C de Questão aprovada\",\"why\":\"Porque C.\"},{\"key\":\"D\",\"text\":\"Alternativa D de Questão aprovada\",\"why\":\"Porque D.\"}],\"answer\":\"C\",\"explanation\":\"Comentário de Questão aprovada\"}",
+          "status": "approved",
+          "topicId": null
+        }
+      ],
+      "kind": "review",
+      "runs": [
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "discardedReview": 1,
+          "id": 5
+        },
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "discardedReview": 0,
+          "id": 6
+        },
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "discardedReview": 0,
+          "id": 7
+        }
+      ],
+      "topics": [
+        {
+          "id": 1,
+          "name": "Biology"
+        },
+        {
+          "id": 2,
+          "name": "Physics"
+        },
+        {
+          "id": 3,
+          "name": "Chemistry"
+        },
+        {
+          "id": 4,
+          "name": "Geology"
+        },
+        {
+          "id": 5,
+          "name": "Citologia"
+        }
+      ]
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:12:00.000Z",
+    "channel": "review:edit",
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "message": "As alternativas devem manter as mesmas letras."
+    },
+    "input": {
+      "back": "Comentário",
+      "front": "Questão A",
+      "itemId": 96,
+      "options": [
+        {
+          "key": "A",
+          "text": "Nova A",
+          "why": "Por quê A"
+        },
+        {
+          "key": "B",
+          "text": "Nova B",
+          "why": "Por quê B"
+        },
+        {
+          "key": "D",
+          "text": "Nova D",
+          "why": "Por quê D"
+        },
+        {
+          "key": "C",
+          "text": "Nova C",
+          "why": "Por quê C"
+        }
+      ],
+      "topic": null,
+      "workspaceId": 1
+    },
+    "note": "options with other letters",
+    "ok": false,
+    "rows": {
+      "items": [
+        {
+          "approvedAt": null,
+          "edited": 1,
+          "id": 88,
+          "payloadJson": "{\"front\":\"O que é   uma célula viva?\",\"back\":\"A unidade da vida.\"}",
+          "status": "draft",
+          "topicId": 5
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 89,
+          "payloadJson": "{\"front\":\"Onde nasce a energia?\",\"back\":\"Na mitocôndria.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 90,
+          "payloadJson": "{\"front\":\"A {{c1::mitocôndria}} produz ATP.\",\"back\":\"\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 1,
+          "id": 91,
+          "payloadJson": "{\"front\":\"A osmose move água.\",\"back\":\"Falso. Pela membrana.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": "2026-03-08T15:00:00.000Z",
+          "edited": 0,
+          "id": 92,
+          "payloadJson": "{\"front\":\"Qual organela guarda o DNA?\",\"back\":\"O núcleo.\"}",
+          "status": "approved",
+          "topicId": null
+        },
+        {
+          "approvedAt": "2026-03-08T15:00:00.000Z",
+          "edited": 0,
+          "id": 93,
+          "payloadJson": "{\"front\":\"O que são ribossomos?\",\"back\":\"Montam proteínas.\"}",
+          "status": "discarded",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 94,
+          "payloadJson": "{\"front\":\"O que é a membrana?\",\"back\":\"Controla a entrada.\"}",
+          "status": "discarded",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 95,
+          "payloadJson": "{\"front\":\"Sem origem?\",\"back\":\"Sem trecho.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 96,
+          "payloadJson": "{\"statement\":\"Questão A\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão A\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão A\",\"why\":\"Porque B.\"},{\"key\":\"C\",\"text\":\"Alternativa C de Questão A\",\"why\":\"Porque C.\"},{\"key\":\"D\",\"text\":\"Alternativa D de Questão A\",\"why\":\"Porque D.\"}],\"answer\":\"B\",\"explanation\":\"Comentário de Questão A\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 97,
+          "payloadJson": "{\"statement\":\"A osmose depende de membrana.\",\"options\":[{\"key\":\"C\",\"text\":\"Certo\",\"why\":\"Depende.\"},{\"key\":\"E\",\"text\":\"Errado\",\"why\":\"Não depende.\"}],\"answer\":\"C\",\"explanation\":\"Comentário certo ou errado.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 98,
+          "payloadJson": "{\"statement\":\"Questão de notas\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão de notas\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão de notas\",\"why\":\"Porque B.\"},{\"key\":\"C\",\"text\":\"Alternativa C de Questão de notas\",\"why\":\"Porque C.\"}],\"answer\":\"A\",\"explanation\":\"Comentário de Questão de notas\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 99,
+          "payloadJson": "{\"statement\":\"Questão com imagem\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão com imagem\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão com imagem\",\"why\":\"Porque B.\"}],\"answer\":\"A\",\"explanation\":\"Comentário de Questão com imagem\",\"images\":{\"statement\":[{\"hash\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}]}}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": "2026-03-08T15:00:00.000Z",
+          "edited": 0,
+          "id": 100,
+          "payloadJson": "{\"statement\":\"Questão aprovada\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão aprovada\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão aprovada\",\"why\":\"Porque B.\"},{\"key\":\"C\",\"text\":\"Alternativa C de Questão aprovada\",\"why\":\"Porque C.\"},{\"key\":\"D\",\"text\":\"Alternativa D de Questão aprovada\",\"why\":\"Porque D.\"}],\"answer\":\"C\",\"explanation\":\"Comentário de Questão aprovada\"}",
+          "status": "approved",
+          "topicId": null
+        }
+      ],
+      "kind": "review",
+      "runs": [
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "discardedReview": 1,
+          "id": 5
+        },
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "discardedReview": 0,
+          "id": 6
+        },
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "discardedReview": 0,
+          "id": 7
+        }
+      ],
+      "topics": [
+        {
+          "id": 1,
+          "name": "Biology"
+        },
+        {
+          "id": 2,
+          "name": "Physics"
+        },
+        {
+          "id": 3,
+          "name": "Chemistry"
+        },
+        {
+          "id": 4,
+          "name": "Geology"
+        },
+        {
+          "id": 5,
+          "name": "Citologia"
+        }
+      ]
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:13:00.000Z",
+    "channel": "review:edit",
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "message": "O texto da alternativa não pode ficar vazio."
+    },
+    "input": {
+      "back": "Comentário",
+      "front": "Questão A",
+      "itemId": 96,
+      "options": [
+        {
+          "key": "A",
+          "text": "x",
+          "why": "Por quê A"
+        },
+        {
+          "key": "B",
+          "text": "",
+          "why": "Por quê B"
+        },
+        {
+          "key": "C",
+          "text": "z",
+          "why": "Por quê C"
+        },
+        {
+          "key": "D",
+          "text": "w",
+          "why": "Por quê D"
+        }
+      ],
+      "topic": null,
+      "workspaceId": 1
+    },
+    "note": "an empty option",
+    "ok": false,
+    "rows": {
+      "items": [
+        {
+          "approvedAt": null,
+          "edited": 1,
+          "id": 88,
+          "payloadJson": "{\"front\":\"O que é   uma célula viva?\",\"back\":\"A unidade da vida.\"}",
+          "status": "draft",
+          "topicId": 5
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 89,
+          "payloadJson": "{\"front\":\"Onde nasce a energia?\",\"back\":\"Na mitocôndria.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 90,
+          "payloadJson": "{\"front\":\"A {{c1::mitocôndria}} produz ATP.\",\"back\":\"\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 1,
+          "id": 91,
+          "payloadJson": "{\"front\":\"A osmose move água.\",\"back\":\"Falso. Pela membrana.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": "2026-03-08T15:00:00.000Z",
+          "edited": 0,
+          "id": 92,
+          "payloadJson": "{\"front\":\"Qual organela guarda o DNA?\",\"back\":\"O núcleo.\"}",
+          "status": "approved",
+          "topicId": null
+        },
+        {
+          "approvedAt": "2026-03-08T15:00:00.000Z",
+          "edited": 0,
+          "id": 93,
+          "payloadJson": "{\"front\":\"O que são ribossomos?\",\"back\":\"Montam proteínas.\"}",
+          "status": "discarded",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 94,
+          "payloadJson": "{\"front\":\"O que é a membrana?\",\"back\":\"Controla a entrada.\"}",
+          "status": "discarded",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 95,
+          "payloadJson": "{\"front\":\"Sem origem?\",\"back\":\"Sem trecho.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 96,
+          "payloadJson": "{\"statement\":\"Questão A\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão A\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão A\",\"why\":\"Porque B.\"},{\"key\":\"C\",\"text\":\"Alternativa C de Questão A\",\"why\":\"Porque C.\"},{\"key\":\"D\",\"text\":\"Alternativa D de Questão A\",\"why\":\"Porque D.\"}],\"answer\":\"B\",\"explanation\":\"Comentário de Questão A\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 97,
+          "payloadJson": "{\"statement\":\"A osmose depende de membrana.\",\"options\":[{\"key\":\"C\",\"text\":\"Certo\",\"why\":\"Depende.\"},{\"key\":\"E\",\"text\":\"Errado\",\"why\":\"Não depende.\"}],\"answer\":\"C\",\"explanation\":\"Comentário certo ou errado.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 98,
+          "payloadJson": "{\"statement\":\"Questão de notas\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão de notas\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão de notas\",\"why\":\"Porque B.\"},{\"key\":\"C\",\"text\":\"Alternativa C de Questão de notas\",\"why\":\"Porque C.\"}],\"answer\":\"A\",\"explanation\":\"Comentário de Questão de notas\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 99,
+          "payloadJson": "{\"statement\":\"Questão com imagem\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão com imagem\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão com imagem\",\"why\":\"Porque B.\"}],\"answer\":\"A\",\"explanation\":\"Comentário de Questão com imagem\",\"images\":{\"statement\":[{\"hash\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}]}}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": "2026-03-08T15:00:00.000Z",
+          "edited": 0,
+          "id": 100,
+          "payloadJson": "{\"statement\":\"Questão aprovada\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão aprovada\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão aprovada\",\"why\":\"Porque B.\"},{\"key\":\"C\",\"text\":\"Alternativa C de Questão aprovada\",\"why\":\"Porque C.\"},{\"key\":\"D\",\"text\":\"Alternativa D de Questão aprovada\",\"why\":\"Porque D.\"}],\"answer\":\"C\",\"explanation\":\"Comentário de Questão aprovada\"}",
+          "status": "approved",
+          "topicId": null
+        }
+      ],
+      "kind": "review",
+      "runs": [
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "discardedReview": 1,
+          "id": 5
+        },
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "discardedReview": 0,
+          "id": 6
+        },
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "discardedReview": 0,
+          "id": 7
+        }
+      ],
+      "topics": [
+        {
+          "id": 1,
+          "name": "Biology"
+        },
+        {
+          "id": 2,
+          "name": "Physics"
+        },
+        {
+          "id": 3,
+          "name": "Chemistry"
+        },
+        {
+          "id": 4,
+          "name": "Geology"
+        },
+        {
+          "id": 5,
+          "name": "Citologia"
+        }
+      ]
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:14:00.000Z",
+    "channel": "review:edit",
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "message": "Duas alternativas não podem ser iguais."
+    },
+    "input": {
+      "back": "Comentário",
+      "front": "Questão A",
+      "itemId": 96,
+      "options": [
+        {
+          "key": "A",
+          "text": "x",
+          "why": "Por quê A"
+        },
+        {
+          "key": "B",
+          "text": "X ",
+          "why": "Por quê B"
+        },
+        {
+          "key": "C",
+          "text": "z",
+          "why": "Por quê C"
+        },
+        {
+          "key": "D",
+          "text": "w",
+          "why": "Por quê D"
+        }
+      ],
+      "topic": null,
+      "workspaceId": 1
+    },
+    "note": "two equal options",
+    "ok": false,
+    "rows": {
+      "items": [
+        {
+          "approvedAt": null,
+          "edited": 1,
+          "id": 88,
+          "payloadJson": "{\"front\":\"O que é   uma célula viva?\",\"back\":\"A unidade da vida.\"}",
+          "status": "draft",
+          "topicId": 5
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 89,
+          "payloadJson": "{\"front\":\"Onde nasce a energia?\",\"back\":\"Na mitocôndria.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 90,
+          "payloadJson": "{\"front\":\"A {{c1::mitocôndria}} produz ATP.\",\"back\":\"\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 1,
+          "id": 91,
+          "payloadJson": "{\"front\":\"A osmose move água.\",\"back\":\"Falso. Pela membrana.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": "2026-03-08T15:00:00.000Z",
+          "edited": 0,
+          "id": 92,
+          "payloadJson": "{\"front\":\"Qual organela guarda o DNA?\",\"back\":\"O núcleo.\"}",
+          "status": "approved",
+          "topicId": null
+        },
+        {
+          "approvedAt": "2026-03-08T15:00:00.000Z",
+          "edited": 0,
+          "id": 93,
+          "payloadJson": "{\"front\":\"O que são ribossomos?\",\"back\":\"Montam proteínas.\"}",
+          "status": "discarded",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 94,
+          "payloadJson": "{\"front\":\"O que é a membrana?\",\"back\":\"Controla a entrada.\"}",
+          "status": "discarded",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 95,
+          "payloadJson": "{\"front\":\"Sem origem?\",\"back\":\"Sem trecho.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 96,
+          "payloadJson": "{\"statement\":\"Questão A\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão A\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão A\",\"why\":\"Porque B.\"},{\"key\":\"C\",\"text\":\"Alternativa C de Questão A\",\"why\":\"Porque C.\"},{\"key\":\"D\",\"text\":\"Alternativa D de Questão A\",\"why\":\"Porque D.\"}],\"answer\":\"B\",\"explanation\":\"Comentário de Questão A\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 97,
+          "payloadJson": "{\"statement\":\"A osmose depende de membrana.\",\"options\":[{\"key\":\"C\",\"text\":\"Certo\",\"why\":\"Depende.\"},{\"key\":\"E\",\"text\":\"Errado\",\"why\":\"Não depende.\"}],\"answer\":\"C\",\"explanation\":\"Comentário certo ou errado.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 98,
+          "payloadJson": "{\"statement\":\"Questão de notas\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão de notas\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão de notas\",\"why\":\"Porque B.\"},{\"key\":\"C\",\"text\":\"Alternativa C de Questão de notas\",\"why\":\"Porque C.\"}],\"answer\":\"A\",\"explanation\":\"Comentário de Questão de notas\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 99,
+          "payloadJson": "{\"statement\":\"Questão com imagem\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão com imagem\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão com imagem\",\"why\":\"Porque B.\"}],\"answer\":\"A\",\"explanation\":\"Comentário de Questão com imagem\",\"images\":{\"statement\":[{\"hash\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}]}}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": "2026-03-08T15:00:00.000Z",
+          "edited": 0,
+          "id": 100,
+          "payloadJson": "{\"statement\":\"Questão aprovada\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão aprovada\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão aprovada\",\"why\":\"Porque B.\"},{\"key\":\"C\",\"text\":\"Alternativa C de Questão aprovada\",\"why\":\"Porque C.\"},{\"key\":\"D\",\"text\":\"Alternativa D de Questão aprovada\",\"why\":\"Porque D.\"}],\"answer\":\"C\",\"explanation\":\"Comentário de Questão aprovada\"}",
+          "status": "approved",
+          "topicId": null
+        }
+      ],
+      "kind": "review",
+      "runs": [
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "discardedReview": 1,
+          "id": 5
+        },
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "discardedReview": 0,
+          "id": 6
+        },
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "discardedReview": 0,
+          "id": 7
+        }
+      ],
+      "topics": [
+        {
+          "id": 1,
+          "name": "Biology"
+        },
+        {
+          "id": 2,
+          "name": "Physics"
+        },
+        {
+          "id": 3,
+          "name": "Chemistry"
+        },
+        {
+          "id": 4,
+          "name": "Geology"
+        },
+        {
+          "id": 5,
+          "name": "Citologia"
+        }
+      ]
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:15:00.000Z",
+    "channel": "review:edit",
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "message": "A justificativa não pode ficar vazia."
+    },
+    "input": {
+      "back": "Comentário",
+      "front": "Questão A",
+      "itemId": 96,
+      "options": [
+        {
+          "key": "A",
+          "text": "x",
+          "why": " "
+        },
+        {
+          "key": "B",
+          "text": "Nova B",
+          "why": "Por quê B"
+        },
+        {
+          "key": "C",
+          "text": "Nova C",
+          "why": "Por quê C"
+        },
+        {
+          "key": "D",
+          "text": "Nova D",
+          "why": "Por quê D"
+        }
+      ],
+      "topic": null,
+      "workspaceId": 1
+    },
+    "note": "an empty justification",
+    "ok": false,
+    "rows": {
+      "items": [
+        {
+          "approvedAt": null,
+          "edited": 1,
+          "id": 88,
+          "payloadJson": "{\"front\":\"O que é   uma célula viva?\",\"back\":\"A unidade da vida.\"}",
+          "status": "draft",
+          "topicId": 5
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 89,
+          "payloadJson": "{\"front\":\"Onde nasce a energia?\",\"back\":\"Na mitocôndria.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 90,
+          "payloadJson": "{\"front\":\"A {{c1::mitocôndria}} produz ATP.\",\"back\":\"\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 1,
+          "id": 91,
+          "payloadJson": "{\"front\":\"A osmose move água.\",\"back\":\"Falso. Pela membrana.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": "2026-03-08T15:00:00.000Z",
+          "edited": 0,
+          "id": 92,
+          "payloadJson": "{\"front\":\"Qual organela guarda o DNA?\",\"back\":\"O núcleo.\"}",
+          "status": "approved",
+          "topicId": null
+        },
+        {
+          "approvedAt": "2026-03-08T15:00:00.000Z",
+          "edited": 0,
+          "id": 93,
+          "payloadJson": "{\"front\":\"O que são ribossomos?\",\"back\":\"Montam proteínas.\"}",
+          "status": "discarded",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 94,
+          "payloadJson": "{\"front\":\"O que é a membrana?\",\"back\":\"Controla a entrada.\"}",
+          "status": "discarded",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 95,
+          "payloadJson": "{\"front\":\"Sem origem?\",\"back\":\"Sem trecho.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 96,
+          "payloadJson": "{\"statement\":\"Questão A\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão A\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão A\",\"why\":\"Porque B.\"},{\"key\":\"C\",\"text\":\"Alternativa C de Questão A\",\"why\":\"Porque C.\"},{\"key\":\"D\",\"text\":\"Alternativa D de Questão A\",\"why\":\"Porque D.\"}],\"answer\":\"B\",\"explanation\":\"Comentário de Questão A\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 97,
+          "payloadJson": "{\"statement\":\"A osmose depende de membrana.\",\"options\":[{\"key\":\"C\",\"text\":\"Certo\",\"why\":\"Depende.\"},{\"key\":\"E\",\"text\":\"Errado\",\"why\":\"Não depende.\"}],\"answer\":\"C\",\"explanation\":\"Comentário certo ou errado.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 98,
+          "payloadJson": "{\"statement\":\"Questão de notas\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão de notas\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão de notas\",\"why\":\"Porque B.\"},{\"key\":\"C\",\"text\":\"Alternativa C de Questão de notas\",\"why\":\"Porque C.\"}],\"answer\":\"A\",\"explanation\":\"Comentário de Questão de notas\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 99,
+          "payloadJson": "{\"statement\":\"Questão com imagem\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão com imagem\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão com imagem\",\"why\":\"Porque B.\"}],\"answer\":\"A\",\"explanation\":\"Comentário de Questão com imagem\",\"images\":{\"statement\":[{\"hash\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}]}}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": "2026-03-08T15:00:00.000Z",
+          "edited": 0,
+          "id": 100,
+          "payloadJson": "{\"statement\":\"Questão aprovada\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão aprovada\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão aprovada\",\"why\":\"Porque B.\"},{\"key\":\"C\",\"text\":\"Alternativa C de Questão aprovada\",\"why\":\"Porque C.\"},{\"key\":\"D\",\"text\":\"Alternativa D de Questão aprovada\",\"why\":\"Porque D.\"}],\"answer\":\"C\",\"explanation\":\"Comentário de Questão aprovada\"}",
+          "status": "approved",
+          "topicId": null
+        }
+      ],
+      "kind": "review",
+      "runs": [
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "discardedReview": 1,
+          "id": 5
+        },
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "discardedReview": 0,
+          "id": 6
+        },
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "discardedReview": 0,
+          "id": 7
+        }
+      ],
+      "topics": [
+        {
+          "id": 1,
+          "name": "Biology"
+        },
+        {
+          "id": 2,
+          "name": "Physics"
+        },
+        {
+          "id": 3,
+          "name": "Chemistry"
+        },
+        {
+          "id": 4,
+          "name": "Geology"
+        },
+        {
+          "id": 5,
+          "name": "Citologia"
+        }
+      ]
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:16:00.000Z",
+    "channel": "review:edit",
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "message": "Escolha uma das alternativas como correta."
+    },
+    "input": {
+      "answer": "Z",
+      "back": "Comentário",
+      "front": "Questão A",
+      "itemId": 96,
+      "topic": null,
+      "workspaceId": 1
+    },
+    "note": "an answer that is not an option",
+    "ok": false,
+    "rows": {
+      "items": [
+        {
+          "approvedAt": null,
+          "edited": 1,
+          "id": 88,
+          "payloadJson": "{\"front\":\"O que é   uma célula viva?\",\"back\":\"A unidade da vida.\"}",
+          "status": "draft",
+          "topicId": 5
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 89,
+          "payloadJson": "{\"front\":\"Onde nasce a energia?\",\"back\":\"Na mitocôndria.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 90,
+          "payloadJson": "{\"front\":\"A {{c1::mitocôndria}} produz ATP.\",\"back\":\"\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 1,
+          "id": 91,
+          "payloadJson": "{\"front\":\"A osmose move água.\",\"back\":\"Falso. Pela membrana.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": "2026-03-08T15:00:00.000Z",
+          "edited": 0,
+          "id": 92,
+          "payloadJson": "{\"front\":\"Qual organela guarda o DNA?\",\"back\":\"O núcleo.\"}",
+          "status": "approved",
+          "topicId": null
+        },
+        {
+          "approvedAt": "2026-03-08T15:00:00.000Z",
+          "edited": 0,
+          "id": 93,
+          "payloadJson": "{\"front\":\"O que são ribossomos?\",\"back\":\"Montam proteínas.\"}",
+          "status": "discarded",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 94,
+          "payloadJson": "{\"front\":\"O que é a membrana?\",\"back\":\"Controla a entrada.\"}",
+          "status": "discarded",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 95,
+          "payloadJson": "{\"front\":\"Sem origem?\",\"back\":\"Sem trecho.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 96,
+          "payloadJson": "{\"statement\":\"Questão A\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão A\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão A\",\"why\":\"Porque B.\"},{\"key\":\"C\",\"text\":\"Alternativa C de Questão A\",\"why\":\"Porque C.\"},{\"key\":\"D\",\"text\":\"Alternativa D de Questão A\",\"why\":\"Porque D.\"}],\"answer\":\"B\",\"explanation\":\"Comentário de Questão A\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 97,
+          "payloadJson": "{\"statement\":\"A osmose depende de membrana.\",\"options\":[{\"key\":\"C\",\"text\":\"Certo\",\"why\":\"Depende.\"},{\"key\":\"E\",\"text\":\"Errado\",\"why\":\"Não depende.\"}],\"answer\":\"C\",\"explanation\":\"Comentário certo ou errado.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 98,
+          "payloadJson": "{\"statement\":\"Questão de notas\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão de notas\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão de notas\",\"why\":\"Porque B.\"},{\"key\":\"C\",\"text\":\"Alternativa C de Questão de notas\",\"why\":\"Porque C.\"}],\"answer\":\"A\",\"explanation\":\"Comentário de Questão de notas\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 99,
+          "payloadJson": "{\"statement\":\"Questão com imagem\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão com imagem\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão com imagem\",\"why\":\"Porque B.\"}],\"answer\":\"A\",\"explanation\":\"Comentário de Questão com imagem\",\"images\":{\"statement\":[{\"hash\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}]}}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": "2026-03-08T15:00:00.000Z",
+          "edited": 0,
+          "id": 100,
+          "payloadJson": "{\"statement\":\"Questão aprovada\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão aprovada\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão aprovada\",\"why\":\"Porque B.\"},{\"key\":\"C\",\"text\":\"Alternativa C de Questão aprovada\",\"why\":\"Porque C.\"},{\"key\":\"D\",\"text\":\"Alternativa D de Questão aprovada\",\"why\":\"Porque D.\"}],\"answer\":\"C\",\"explanation\":\"Comentário de Questão aprovada\"}",
+          "status": "approved",
+          "topicId": null
+        }
+      ],
+      "kind": "review",
+      "runs": [
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "discardedReview": 1,
+          "id": 5
+        },
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "discardedReview": 0,
+          "id": 6
+        },
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "discardedReview": 0,
+          "id": 7
+        }
+      ],
+      "topics": [
+        {
+          "id": 1,
+          "name": "Biology"
+        },
+        {
+          "id": 2,
+          "name": "Physics"
+        },
+        {
+          "id": 3,
+          "name": "Chemistry"
+        },
+        {
+          "id": 4,
+          "name": "Geology"
+        },
+        {
+          "id": 5,
+          "name": "Citologia"
+        }
+      ]
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:17:00.000Z",
+    "channel": "review:edit",
+    "input": {
+      "answer": "D",
+      "back": "Novo comentário",
+      "front": "Questão reescrita",
+      "itemId": 96,
+      "options": [
+        {
+          "key": "A",
+          "text": "Nova A",
+          "why": "Por quê A"
+        },
+        {
+          "key": "B",
+          "text": "Nova B",
+          "why": "Por quê B"
+        },
+        {
+          "key": "C",
+          "text": "Nova C",
+          "why": "Por quê C"
+        },
+        {
+          "key": "D",
+          "text": "Nova D",
+          "why": "Por quê D"
+        }
+      ],
+      "topic": "Citologia",
+      "workspaceId": 1
+    },
+    "note": "everything rewritten",
+    "ok": true,
+    "output": {
+      "answer": "D",
+      "approvedAt": null,
+      "back": "Novo comentário",
+      "chunkId": 3,
+      "createdAt": "2026-03-08T15:00:00.000Z",
+      "edited": true,
+      "front": "Questão reescrita",
+      "id": 96,
+      "images": {},
+      "kind": "question",
+      "options": [
+        {
+          "key": "A",
+          "text": "Nova A",
+          "why": "Por quê A"
+        },
+        {
+          "key": "B",
+          "text": "Nova B",
+          "why": "Por quê B"
+        },
+        {
+          "key": "C",
+          "text": "Nova C",
+          "why": "Por quê C"
+        },
+        {
+          "key": "D",
+          "text": "Nova D",
+          "why": "Por quê D"
+        }
+      ],
+      "origin": "generated",
+      "pdfSource": {
+        "materialId": 4,
+        "page": 1,
+        "quote": "A célula é a unidade básica da vida."
+      },
+      "quote": "A célula é a unidade básica da vida.",
+      "runId": 6,
+      "sourcePage": 1,
+      "sourceTitle": "Biologia celular",
+      "status": "draft",
+      "subtype": "multiple_choice",
+      "topic": "Citologia"
+    },
+    "rows": {
+      "items": [
+        {
+          "approvedAt": null,
+          "edited": 1,
+          "id": 88,
+          "payloadJson": "{\"front\":\"O que é   uma célula viva?\",\"back\":\"A unidade da vida.\"}",
+          "status": "draft",
+          "topicId": 5
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 89,
+          "payloadJson": "{\"front\":\"Onde nasce a energia?\",\"back\":\"Na mitocôndria.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 90,
+          "payloadJson": "{\"front\":\"A {{c1::mitocôndria}} produz ATP.\",\"back\":\"\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 1,
+          "id": 91,
+          "payloadJson": "{\"front\":\"A osmose move água.\",\"back\":\"Falso. Pela membrana.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": "2026-03-08T15:00:00.000Z",
+          "edited": 0,
+          "id": 92,
+          "payloadJson": "{\"front\":\"Qual organela guarda o DNA?\",\"back\":\"O núcleo.\"}",
+          "status": "approved",
+          "topicId": null
+        },
+        {
+          "approvedAt": "2026-03-08T15:00:00.000Z",
+          "edited": 0,
+          "id": 93,
+          "payloadJson": "{\"front\":\"O que são ribossomos?\",\"back\":\"Montam proteínas.\"}",
+          "status": "discarded",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 94,
+          "payloadJson": "{\"front\":\"O que é a membrana?\",\"back\":\"Controla a entrada.\"}",
+          "status": "discarded",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 95,
+          "payloadJson": "{\"front\":\"Sem origem?\",\"back\":\"Sem trecho.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 1,
+          "id": 96,
+          "payloadJson": "{\"statement\":\"Questão reescrita\",\"options\":[{\"key\":\"A\",\"text\":\"Nova A\",\"why\":\"Por quê A\"},{\"key\":\"B\",\"text\":\"Nova B\",\"why\":\"Por quê B\"},{\"key\":\"C\",\"text\":\"Nova C\",\"why\":\"Por quê C\"},{\"key\":\"D\",\"text\":\"Nova D\",\"why\":\"Por quê D\"}],\"answer\":\"D\",\"explanation\":\"Novo comentário\"}",
+          "status": "draft",
+          "topicId": 5
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 97,
+          "payloadJson": "{\"statement\":\"A osmose depende de membrana.\",\"options\":[{\"key\":\"C\",\"text\":\"Certo\",\"why\":\"Depende.\"},{\"key\":\"E\",\"text\":\"Errado\",\"why\":\"Não depende.\"}],\"answer\":\"C\",\"explanation\":\"Comentário certo ou errado.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 98,
+          "payloadJson": "{\"statement\":\"Questão de notas\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão de notas\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão de notas\",\"why\":\"Porque B.\"},{\"key\":\"C\",\"text\":\"Alternativa C de Questão de notas\",\"why\":\"Porque C.\"}],\"answer\":\"A\",\"explanation\":\"Comentário de Questão de notas\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 99,
+          "payloadJson": "{\"statement\":\"Questão com imagem\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão com imagem\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão com imagem\",\"why\":\"Porque B.\"}],\"answer\":\"A\",\"explanation\":\"Comentário de Questão com imagem\",\"images\":{\"statement\":[{\"hash\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}]}}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": "2026-03-08T15:00:00.000Z",
+          "edited": 0,
+          "id": 100,
+          "payloadJson": "{\"statement\":\"Questão aprovada\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão aprovada\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão aprovada\",\"why\":\"Porque B.\"},{\"key\":\"C\",\"text\":\"Alternativa C de Questão aprovada\",\"why\":\"Porque C.\"},{\"key\":\"D\",\"text\":\"Alternativa D de Questão aprovada\",\"why\":\"Porque D.\"}],\"answer\":\"C\",\"explanation\":\"Comentário de Questão aprovada\"}",
+          "status": "approved",
+          "topicId": null
+        }
+      ],
+      "kind": "review",
+      "runs": [
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "discardedReview": 1,
+          "id": 5
+        },
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "discardedReview": 0,
+          "id": 6
+        },
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "discardedReview": 0,
+          "id": 7
+        }
+      ],
+      "topics": [
+        {
+          "id": 1,
+          "name": "Biology"
+        },
+        {
+          "id": 2,
+          "name": "Physics"
+        },
+        {
+          "id": 3,
+          "name": "Chemistry"
+        },
+        {
+          "id": 4,
+          "name": "Geology"
+        },
+        {
+          "id": 5,
+          "name": "Citologia"
+        }
+      ]
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:18:00.000Z",
+    "channel": "review:edit",
+    "input": {
+      "answer": "E",
+      "back": "Comentário certo ou errado.",
+      "front": "A osmose depende de membrana.",
+      "itemId": 97,
+      "options": [
+        {
+          "key": "C",
+          "text": "Mudou",
+          "why": "x"
+        },
+        {
+          "key": "E",
+          "text": "Mudou",
+          "why": "y"
+        }
+      ],
+      "topic": null,
+      "workspaceId": 1
+    },
+    "note": "true or false options do not change, the verdict does",
+    "ok": true,
+    "output": {
+      "answer": "E",
+      "approvedAt": null,
+      "back": "Comentário certo ou errado.",
+      "chunkId": 3,
+      "createdAt": "2026-03-08T15:00:00.000Z",
+      "edited": true,
+      "front": "A osmose depende de membrana.",
+      "id": 97,
+      "images": {},
+      "kind": "question",
+      "options": [
+        {
+          "key": "C",
+          "text": "Certo",
+          "why": "Depende."
+        },
+        {
+          "key": "E",
+          "text": "Errado",
+          "why": "Não depende."
+        }
+      ],
+      "origin": "generated",
+      "pdfSource": {
+        "materialId": 4,
+        "page": 1,
+        "quote": "A célula é a unidade básica da vida."
+      },
+      "quote": "A célula é a unidade básica da vida.",
+      "runId": 6,
+      "sourcePage": 1,
+      "sourceTitle": "Biologia celular",
+      "status": "draft",
+      "subtype": "certo_errado",
+      "topic": null
+    },
+    "rows": {
+      "items": [
+        {
+          "approvedAt": null,
+          "edited": 1,
+          "id": 88,
+          "payloadJson": "{\"front\":\"O que é   uma célula viva?\",\"back\":\"A unidade da vida.\"}",
+          "status": "draft",
+          "topicId": 5
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 89,
+          "payloadJson": "{\"front\":\"Onde nasce a energia?\",\"back\":\"Na mitocôndria.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 90,
+          "payloadJson": "{\"front\":\"A {{c1::mitocôndria}} produz ATP.\",\"back\":\"\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 1,
+          "id": 91,
+          "payloadJson": "{\"front\":\"A osmose move água.\",\"back\":\"Falso. Pela membrana.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": "2026-03-08T15:00:00.000Z",
+          "edited": 0,
+          "id": 92,
+          "payloadJson": "{\"front\":\"Qual organela guarda o DNA?\",\"back\":\"O núcleo.\"}",
+          "status": "approved",
+          "topicId": null
+        },
+        {
+          "approvedAt": "2026-03-08T15:00:00.000Z",
+          "edited": 0,
+          "id": 93,
+          "payloadJson": "{\"front\":\"O que são ribossomos?\",\"back\":\"Montam proteínas.\"}",
+          "status": "discarded",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 94,
+          "payloadJson": "{\"front\":\"O que é a membrana?\",\"back\":\"Controla a entrada.\"}",
+          "status": "discarded",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 95,
+          "payloadJson": "{\"front\":\"Sem origem?\",\"back\":\"Sem trecho.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 1,
+          "id": 96,
+          "payloadJson": "{\"statement\":\"Questão reescrita\",\"options\":[{\"key\":\"A\",\"text\":\"Nova A\",\"why\":\"Por quê A\"},{\"key\":\"B\",\"text\":\"Nova B\",\"why\":\"Por quê B\"},{\"key\":\"C\",\"text\":\"Nova C\",\"why\":\"Por quê C\"},{\"key\":\"D\",\"text\":\"Nova D\",\"why\":\"Por quê D\"}],\"answer\":\"D\",\"explanation\":\"Novo comentário\"}",
+          "status": "draft",
+          "topicId": 5
+        },
+        {
+          "approvedAt": null,
+          "edited": 1,
+          "id": 97,
+          "payloadJson": "{\"statement\":\"A osmose depende de membrana.\",\"options\":[{\"key\":\"C\",\"text\":\"Certo\",\"why\":\"Depende.\"},{\"key\":\"E\",\"text\":\"Errado\",\"why\":\"Não depende.\"}],\"answer\":\"E\",\"explanation\":\"Comentário certo ou errado.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 98,
+          "payloadJson": "{\"statement\":\"Questão de notas\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão de notas\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão de notas\",\"why\":\"Porque B.\"},{\"key\":\"C\",\"text\":\"Alternativa C de Questão de notas\",\"why\":\"Porque C.\"}],\"answer\":\"A\",\"explanation\":\"Comentário de Questão de notas\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 99,
+          "payloadJson": "{\"statement\":\"Questão com imagem\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão com imagem\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão com imagem\",\"why\":\"Porque B.\"}],\"answer\":\"A\",\"explanation\":\"Comentário de Questão com imagem\",\"images\":{\"statement\":[{\"hash\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}]}}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": "2026-03-08T15:00:00.000Z",
+          "edited": 0,
+          "id": 100,
+          "payloadJson": "{\"statement\":\"Questão aprovada\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão aprovada\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão aprovada\",\"why\":\"Porque B.\"},{\"key\":\"C\",\"text\":\"Alternativa C de Questão aprovada\",\"why\":\"Porque C.\"},{\"key\":\"D\",\"text\":\"Alternativa D de Questão aprovada\",\"why\":\"Porque D.\"}],\"answer\":\"C\",\"explanation\":\"Comentário de Questão aprovada\"}",
+          "status": "approved",
+          "topicId": null
+        }
+      ],
+      "kind": "review",
+      "runs": [
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "discardedReview": 1,
+          "id": 5
+        },
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "discardedReview": 0,
+          "id": 6
+        },
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "discardedReview": 0,
+          "id": 7
+        }
+      ],
+      "topics": [
+        {
+          "id": 1,
+          "name": "Biology"
+        },
+        {
+          "id": 2,
+          "name": "Physics"
+        },
+        {
+          "id": 3,
+          "name": "Chemistry"
+        },
+        {
+          "id": 4,
+          "name": "Geology"
+        },
+        {
+          "id": 5,
+          "name": "Citologia"
+        }
+      ]
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:19:00.000Z",
+    "channel": "review:edit",
+    "input": {
+      "back": "Comentário",
+      "front": "",
+      "itemId": 99,
+      "topic": null,
+      "workspaceId": 1
+    },
+    "note": "a statement that is only a picture",
+    "ok": true,
+    "output": {
+      "answer": "A",
+      "approvedAt": null,
+      "back": "Comentário",
+      "chunkId": 3,
+      "createdAt": "2026-03-08T15:00:00.000Z",
+      "edited": true,
+      "front": "",
+      "id": 99,
+      "images": {
+        "statement": [
+          {
+            "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ]
+      },
+      "kind": "question",
+      "options": [
+        {
+          "key": "A",
+          "text": "Alternativa A de Questão com imagem",
+          "why": "Porque A."
+        },
+        {
+          "key": "B",
+          "text": "Alternativa B de Questão com imagem",
+          "why": "Porque B."
+        }
+      ],
+      "origin": "generated",
+      "pdfSource": {
+        "materialId": 4,
+        "page": 1,
+        "quote": "A célula é a unidade básica da vida."
+      },
+      "quote": "A célula é a unidade básica da vida.",
+      "runId": 6,
+      "sourcePage": 1,
+      "sourceTitle": "Biologia celular",
+      "status": "draft",
+      "subtype": "multiple_choice",
+      "topic": null
+    },
+    "rows": {
+      "items": [
+        {
+          "approvedAt": null,
+          "edited": 1,
+          "id": 88,
+          "payloadJson": "{\"front\":\"O que é   uma célula viva?\",\"back\":\"A unidade da vida.\"}",
+          "status": "draft",
+          "topicId": 5
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 89,
+          "payloadJson": "{\"front\":\"Onde nasce a energia?\",\"back\":\"Na mitocôndria.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 90,
+          "payloadJson": "{\"front\":\"A {{c1::mitocôndria}} produz ATP.\",\"back\":\"\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 1,
+          "id": 91,
+          "payloadJson": "{\"front\":\"A osmose move água.\",\"back\":\"Falso. Pela membrana.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": "2026-03-08T15:00:00.000Z",
+          "edited": 0,
+          "id": 92,
+          "payloadJson": "{\"front\":\"Qual organela guarda o DNA?\",\"back\":\"O núcleo.\"}",
+          "status": "approved",
+          "topicId": null
+        },
+        {
+          "approvedAt": "2026-03-08T15:00:00.000Z",
+          "edited": 0,
+          "id": 93,
+          "payloadJson": "{\"front\":\"O que são ribossomos?\",\"back\":\"Montam proteínas.\"}",
+          "status": "discarded",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 94,
+          "payloadJson": "{\"front\":\"O que é a membrana?\",\"back\":\"Controla a entrada.\"}",
+          "status": "discarded",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 95,
+          "payloadJson": "{\"front\":\"Sem origem?\",\"back\":\"Sem trecho.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 1,
+          "id": 96,
+          "payloadJson": "{\"statement\":\"Questão reescrita\",\"options\":[{\"key\":\"A\",\"text\":\"Nova A\",\"why\":\"Por quê A\"},{\"key\":\"B\",\"text\":\"Nova B\",\"why\":\"Por quê B\"},{\"key\":\"C\",\"text\":\"Nova C\",\"why\":\"Por quê C\"},{\"key\":\"D\",\"text\":\"Nova D\",\"why\":\"Por quê D\"}],\"answer\":\"D\",\"explanation\":\"Novo comentário\"}",
+          "status": "draft",
+          "topicId": 5
+        },
+        {
+          "approvedAt": null,
+          "edited": 1,
+          "id": 97,
+          "payloadJson": "{\"statement\":\"A osmose depende de membrana.\",\"options\":[{\"key\":\"C\",\"text\":\"Certo\",\"why\":\"Depende.\"},{\"key\":\"E\",\"text\":\"Errado\",\"why\":\"Não depende.\"}],\"answer\":\"E\",\"explanation\":\"Comentário certo ou errado.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 98,
+          "payloadJson": "{\"statement\":\"Questão de notas\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão de notas\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão de notas\",\"why\":\"Porque B.\"},{\"key\":\"C\",\"text\":\"Alternativa C de Questão de notas\",\"why\":\"Porque C.\"}],\"answer\":\"A\",\"explanation\":\"Comentário de Questão de notas\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 1,
+          "id": 99,
+          "payloadJson": "{\"statement\":\"\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão com imagem\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão com imagem\",\"why\":\"Porque B.\"}],\"answer\":\"A\",\"explanation\":\"Comentário\",\"images\":{\"statement\":[{\"hash\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}]}}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": "2026-03-08T15:00:00.000Z",
+          "edited": 0,
+          "id": 100,
+          "payloadJson": "{\"statement\":\"Questão aprovada\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão aprovada\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão aprovada\",\"why\":\"Porque B.\"},{\"key\":\"C\",\"text\":\"Alternativa C de Questão aprovada\",\"why\":\"Porque C.\"},{\"key\":\"D\",\"text\":\"Alternativa D de Questão aprovada\",\"why\":\"Porque D.\"}],\"answer\":\"C\",\"explanation\":\"Comentário de Questão aprovada\"}",
+          "status": "approved",
+          "topicId": null
+        }
+      ],
+      "kind": "review",
+      "runs": [
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "discardedReview": 1,
+          "id": 5
+        },
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "discardedReview": 0,
+          "id": 6
+        },
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "discardedReview": 0,
+          "id": 7
+        }
+      ],
+      "topics": [
+        {
+          "id": 1,
+          "name": "Biology"
+        },
+        {
+          "id": 2,
+          "name": "Physics"
+        },
+        {
+          "id": 3,
+          "name": "Chemistry"
+        },
+        {
+          "id": 4,
+          "name": "Geology"
+        },
+        {
+          "id": 5,
+          "name": "Citologia"
+        }
+      ]
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-10T15:20:00.000Z",
+    "channel": "review:edit",
+    "input": {
+      "back": "Comentário",
+      "front": "Aprovada e editada",
+      "itemId": 100,
+      "topic": null,
+      "workspaceId": 1
+    },
+    "note": "an approved item",
+    "ok": true,
+    "output": {
+      "answer": "C",
+      "approvedAt": "2026-03-08T15:00:00.000Z",
+      "back": "Comentário",
+      "chunkId": 3,
+      "createdAt": "2026-03-08T15:00:00.000Z",
+      "edited": true,
+      "front": "Aprovada e editada",
+      "id": 100,
+      "images": {},
+      "kind": "question",
+      "options": [
+        {
+          "key": "A",
+          "text": "Alternativa A de Questão aprovada",
+          "why": "Porque A."
+        },
+        {
+          "key": "B",
+          "text": "Alternativa B de Questão aprovada",
+          "why": "Porque B."
+        },
+        {
+          "key": "C",
+          "text": "Alternativa C de Questão aprovada",
+          "why": "Porque C."
+        },
+        {
+          "key": "D",
+          "text": "Alternativa D de Questão aprovada",
+          "why": "Porque D."
+        }
+      ],
+      "origin": "generated",
+      "pdfSource": {
+        "materialId": 4,
+        "page": 1,
+        "quote": "A célula é a unidade básica da vida."
+      },
+      "quote": "A célula é a unidade básica da vida.",
+      "runId": 6,
+      "sourcePage": 1,
+      "sourceTitle": "Biologia celular",
+      "status": "approved",
+      "subtype": "multiple_choice",
+      "topic": null
+    },
+    "rows": {
+      "items": [
+        {
+          "approvedAt": null,
+          "edited": 1,
+          "id": 88,
+          "payloadJson": "{\"front\":\"O que é   uma célula viva?\",\"back\":\"A unidade da vida.\"}",
+          "status": "draft",
+          "topicId": 5
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 89,
+          "payloadJson": "{\"front\":\"Onde nasce a energia?\",\"back\":\"Na mitocôndria.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 90,
+          "payloadJson": "{\"front\":\"A {{c1::mitocôndria}} produz ATP.\",\"back\":\"\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 1,
+          "id": 91,
+          "payloadJson": "{\"front\":\"A osmose move água.\",\"back\":\"Falso. Pela membrana.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": "2026-03-08T15:00:00.000Z",
+          "edited": 0,
+          "id": 92,
+          "payloadJson": "{\"front\":\"Qual organela guarda o DNA?\",\"back\":\"O núcleo.\"}",
+          "status": "approved",
+          "topicId": null
+        },
+        {
+          "approvedAt": "2026-03-08T15:00:00.000Z",
+          "edited": 0,
+          "id": 93,
+          "payloadJson": "{\"front\":\"O que são ribossomos?\",\"back\":\"Montam proteínas.\"}",
+          "status": "discarded",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 94,
+          "payloadJson": "{\"front\":\"O que é a membrana?\",\"back\":\"Controla a entrada.\"}",
+          "status": "discarded",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 95,
+          "payloadJson": "{\"front\":\"Sem origem?\",\"back\":\"Sem trecho.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 1,
+          "id": 96,
+          "payloadJson": "{\"statement\":\"Questão reescrita\",\"options\":[{\"key\":\"A\",\"text\":\"Nova A\",\"why\":\"Por quê A\"},{\"key\":\"B\",\"text\":\"Nova B\",\"why\":\"Por quê B\"},{\"key\":\"C\",\"text\":\"Nova C\",\"why\":\"Por quê C\"},{\"key\":\"D\",\"text\":\"Nova D\",\"why\":\"Por quê D\"}],\"answer\":\"D\",\"explanation\":\"Novo comentário\"}",
+          "status": "draft",
+          "topicId": 5
+        },
+        {
+          "approvedAt": null,
+          "edited": 1,
+          "id": 97,
+          "payloadJson": "{\"statement\":\"A osmose depende de membrana.\",\"options\":[{\"key\":\"C\",\"text\":\"Certo\",\"why\":\"Depende.\"},{\"key\":\"E\",\"text\":\"Errado\",\"why\":\"Não depende.\"}],\"answer\":\"E\",\"explanation\":\"Comentário certo ou errado.\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 0,
+          "id": 98,
+          "payloadJson": "{\"statement\":\"Questão de notas\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão de notas\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão de notas\",\"why\":\"Porque B.\"},{\"key\":\"C\",\"text\":\"Alternativa C de Questão de notas\",\"why\":\"Porque C.\"}],\"answer\":\"A\",\"explanation\":\"Comentário de Questão de notas\"}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": null,
+          "edited": 1,
+          "id": 99,
+          "payloadJson": "{\"statement\":\"\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão com imagem\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão com imagem\",\"why\":\"Porque B.\"}],\"answer\":\"A\",\"explanation\":\"Comentário\",\"images\":{\"statement\":[{\"hash\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}]}}",
+          "status": "draft",
+          "topicId": null
+        },
+        {
+          "approvedAt": "2026-03-08T15:00:00.000Z",
+          "edited": 1,
+          "id": 100,
+          "payloadJson": "{\"statement\":\"Aprovada e editada\",\"options\":[{\"key\":\"A\",\"text\":\"Alternativa A de Questão aprovada\",\"why\":\"Porque A.\"},{\"key\":\"B\",\"text\":\"Alternativa B de Questão aprovada\",\"why\":\"Porque B.\"},{\"key\":\"C\",\"text\":\"Alternativa C de Questão aprovada\",\"why\":\"Porque C.\"},{\"key\":\"D\",\"text\":\"Alternativa D de Questão aprovada\",\"why\":\"Porque D.\"}],\"answer\":\"C\",\"explanation\":\"Comentário\"}",
+          "status": "approved",
+          "topicId": null
+        }
+      ],
+      "kind": "review",
+      "runs": [
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "discardedReview": 1,
+          "id": 5
+        },
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "discardedReview": 0,
+          "id": 6
+        },
+        {
+          "approved": 0,
+          "approvedUnedited": 0,
+          "discardedReview": 0,
+          "id": 7
+        }
+      ],
+      "topics": [
+        {
+          "id": 1,
+          "name": "Biology"
+        },
+        {
+          "id": 2,
+          "name": "Physics"
+        },
+        {
+          "id": 3,
+          "name": "Chemistry"
+        },
+        {
+          "id": 4,
+          "name": "Geology"
+        },
+        {
+          "id": 5,
+          "name": "Citologia"
+        }
+      ]
+    },
+    "tzOffset": 0
+  }
+]

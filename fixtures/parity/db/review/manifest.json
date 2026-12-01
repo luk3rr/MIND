@@ -1,0 +1,54 @@
+{
+  "counts": {
+    "items": 100,
+    "runs": 7
+  },
+  "files": {
+    "app.db": "3a08377ab02153ad94f4896fa19f671e505e384ffef5ae796ffb03067fd08f76",
+    "workspaces/study/workspace.db": "a327787bc71a360f8b6944e81523ed08291108fa5cefa2a36a1399887efcd55b"
+  },
+  "migrations": {
+    "app": [
+      "0000_init.sql"
+    ],
+    "workspace": [
+      "0000_init.sql",
+      "0001_chunk_index.sql",
+      "0002_chunk_fts.sql",
+      "0003_study_session.sql",
+      "0004_study_practices.sql",
+      "0005_item_runs_by_material.sql",
+      "0006_run_out_of_scope.sql",
+      "0007_material_analysis.sql",
+      "0008_item_images.sql"
+    ]
+  },
+  "now": "2026-03-10T15:00:00.000Z",
+  "seeded": {
+    "cardRun": 5,
+    "cards": {
+      "approvedQa": 92,
+      "discardedWasApproved": 93,
+      "discardedWasDraft": 94,
+      "draftCloze": 90,
+      "draftQa": 88,
+      "draftTopic": 89,
+      "draftTrueFalse": 91,
+      "noSource": 95
+    },
+    "emptyRun": 7,
+    "questionRun": 6,
+    "questions": {
+      "approvedMc": 100,
+      "draftCertoErrado": 97,
+      "draftMc": 96,
+      "draftNotes": 98,
+      "draftPicture": 99
+    }
+  },
+  "workspace": {
+    "folder": "study",
+    "id": 1,
+    "name": "Study workspace"
+  }
+}

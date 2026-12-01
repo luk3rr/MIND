@@ -207,6 +207,7 @@ describe("contract fixtures", () => {
       [
         "errors-list",
         "errors-makeCard",
+        "items-bulk",
         "items-list",
         "material-chunks",
         "material-delete",
@@ -229,6 +230,14 @@ describe("contract fixtures", () => {
         "pretest-history",
         "pretest-start",
         "pretest-summary",
+        "review-approve",
+        "review-approveAll",
+        "review-discard",
+        "review-discardApproved",
+        "review-edit",
+        "review-get",
+        "review-list",
+        "review-restore",
         "stats-calibration",
         "stats-materials",
         "stats-overview",
@@ -580,6 +589,72 @@ describe("library scenarios", () => {
       const count = (sql: string): number => (db.prepare(sql).get() as { n: number }).n;
       expect(count("SELECT COUNT(*) AS n FROM material")).toBe(manifest.counts["materials"]);
       expect(count("SELECT COUNT(*) AS n FROM chunk")).toBe(manifest.counts["chunks"]);
+    } finally {
+      db.close();
+    }
+  });
+});
+
+describe("review scenarios", () => {
+  const names = ["reading", "deciding", "editing", "bulk"];
+  const manifest = read<{
+    workspace: { folder: string };
+    counts: Record<string, number>;
+    files: Record<string, string>;
+  }>("db", "review", "manifest.json");
+
+  it("answers with what the output schema accepts, and with known error codes", () => {
+    for (const name of names) {
+      for (const call of calls(read<unknown>("review", `${name}.json`))) {
+        if (call.ok) {
+          expect(
+            channels[call.channel].output.safeParse(call.output).success,
+            `${name} ${call.channel}`,
+          ).toBe(true);
+        } else {
+          expect(ERROR_CODES as readonly string[]).toContain(call.error?.code);
+        }
+      }
+    }
+  });
+
+  it("exercises every channel of the review", () => {
+    const used = new Set(
+      names.flatMap((name) =>
+        calls(read<unknown>("review", `${name}.json`)).map((call) => call.channel),
+      ),
+    );
+    for (const channel of [
+      "review:list",
+      "review:get",
+      "review:approve",
+      "review:discard",
+      "review:approveAll",
+      "review:edit",
+      "review:discardApproved",
+      "review:restore",
+      "items:bulk",
+    ] as ChannelName[]) {
+      expect(used.has(channel), channel).toBe(true);
+    }
+  });
+
+  it("keeps the hashes and the counts of the review database", () => {
+    for (const [file, hash] of Object.entries(manifest.files)) {
+      const bytes = readFileSync(join(COMMITTED, "db", "review", file));
+      expect(createHash("sha256").update(bytes).digest("hex")).toBe(hash);
+    }
+    const dir = temp();
+    const copy = join(dir, "workspace.db");
+    copyFileSync(
+      join(COMMITTED, "db", "review", "workspaces", manifest.workspace.folder, "workspace.db"),
+      copy,
+    );
+    const db = new Database(copy, { readonly: true });
+    try {
+      const count = (sql: string): number => (db.prepare(sql).get() as { n: number }).n;
+      expect(count("SELECT COUNT(*) AS n FROM item")).toBe(manifest.counts["items"]);
+      expect(count("SELECT COUNT(*) AS n FROM generation_run")).toBe(manifest.counts["runs"]);
     } finally {
       db.close();
     }

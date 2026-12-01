@@ -348,3 +348,73 @@ const LIBRARY_CHANNELS: ChannelName[] = [
 export function libraryContractFixtures(scenarios: StudyScenarios): ChannelFixture[] {
   return contractFixturesFor(scenarios, LIBRARY_CHANNELS, LIBRARY_REFUSED);
 }
+
+/** Inputs the schemas of the review channels must refuse. */
+const REVIEW_REFUSED: Record<string, [string, Record<string, unknown>, string][]> = {
+  "review:list": [
+    ["run-zero", { ...WS, runId: 0 }, "ids start at 1"],
+    ["unknown-status", { ...WS, runId: 1, status: "old" }, "an unknown status"],
+  ],
+  "review:get": [["item-zero", { ...WS, itemId: 0 }, "ids start at 1"]],
+  "review:approve": [
+    ["no-ids", { ...WS, ids: [] }, "at least one id"],
+    ["id-zero", { ...WS, ids: [0] }, "ids start at 1"],
+    ["too-many", { ...WS, ids: Array.from({ length: 1001 }, (_, i) => i + 1) }, "at most 1000 ids"],
+  ],
+  "review:discard": [["no-ids", { ...WS, ids: [] }, "at least one id"]],
+  "review:approveAll": [["run-zero", { ...WS, runId: 0 }, "ids start at 1"]],
+  "review:edit": [
+    ["item-zero", { ...WS, itemId: 0, front: "a", back: "b", topic: null }, "ids start at 1"],
+    [
+      "front-too-long",
+      { ...WS, itemId: 1, front: "x".repeat(5001), back: "b", topic: null },
+      "at most 5000",
+    ],
+    [
+      "topic-too-long",
+      { ...WS, itemId: 1, front: "a", back: "b", topic: "x".repeat(201) },
+      "at most 200",
+    ],
+    [
+      "topic-missing",
+      { ...WS, itemId: 1, front: "a", back: "b" },
+      "the topic may be null but is needed",
+    ],
+    [
+      "too-many-options",
+      {
+        ...WS,
+        itemId: 1,
+        front: "a",
+        back: "b",
+        topic: null,
+        options: Array.from({ length: 11 }, () => ({ key: "A", text: "x", why: "y" })),
+      },
+      "at most 10 options",
+    ],
+  ],
+  "review:discardApproved": [["item-zero", { ...WS, itemId: 0 }, "ids start at 1"]],
+  "review:restore": [["item-zero", { ...WS, itemId: 0 }, "ids start at 1"]],
+  "items:bulk": [
+    ["no-ids", { ...WS, ids: [], action: "approve" }, "at least one id"],
+    ["unknown-action", { ...WS, ids: [1], action: "burn" }, "an unknown action"],
+    ["topic-too-long", { ...WS, ids: [1], action: "topic", topic: "x".repeat(201) }, "at most 200"],
+  ],
+};
+
+const REVIEW_CHANNELS: ChannelName[] = [
+  "review:list",
+  "review:get",
+  "review:approve",
+  "review:discard",
+  "review:approveAll",
+  "review:edit",
+  "review:discardApproved",
+  "review:restore",
+  "items:bulk",
+];
+
+/** Valid and invalid payloads of the review channels, from the calls the review scenarios recorded. */
+export function reviewContractFixtures(scenarios: StudyScenarios): ChannelFixture[] {
+  return contractFixturesFor(scenarios, REVIEW_CHANNELS, REVIEW_REFUSED);
+}

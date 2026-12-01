@@ -10,11 +10,16 @@ import { pathToFileURL } from "node:url";
 import { workspaceMigrations, appMigrations } from "../src/core/db/migrations.js";
 import { catalogMarkdown, channelCatalog, eventCatalog, readCatalogMap } from "./parity/catalog.js";
 import { contractFixtures, errorFixture } from "./parity/contract.js";
-import { libraryContractFixtures, practiceContractFixtures } from "./parity/study-contract.js";
+import {
+  libraryContractFixtures,
+  practiceContractFixtures,
+  reviewContractFixtures,
+} from "./parity/study-contract.js";
 import { fsrsVectors } from "./parity/fsrs.js";
 import { writeJson } from "./parity/json.js";
 import { buildLibrary } from "./parity/library.js";
 import { buildPractice } from "./parity/practice.js";
+import { buildReview } from "./parity/review.js";
 import { buildSample } from "./parity/sample.js";
 import { buildStudy } from "./parity/study.js";
 
@@ -34,6 +39,7 @@ export async function generateParityFixtures(outDir: string, root: string): Prom
     "study",
     "practice",
     "library",
+    "review",
   ]) {
     rmSync(join(outDir, folder), { recursive: true, force: true });
   }
@@ -76,11 +82,18 @@ export async function generateParityFixtures(outDir: string, root: string): Prom
     writeJson(join(outDir, "library", `${key}.json`), steps);
   }
 
+  const review = await buildReview(outDir, join(outDir, "db", "library"));
+  writeJson(join(outDir, "db", "review", "manifest.json"), review.manifest);
+  for (const [key, steps] of Object.entries(review.scenarios)) {
+    writeJson(join(outDir, "review", `${key}.json`), steps);
+  }
+
   const practiceScenarios = practice.scenarios;
   for (const fixture of [
     ...contractFixtures(sample, study.scenarios),
     ...practiceContractFixtures(practiceScenarios),
     ...libraryContractFixtures(library.scenarios),
+    ...reviewContractFixtures(review.scenarios),
   ]) {
     writeJson(join(outDir, "contract", `${fixture.channel.replace(":", "-")}.json`), fixture);
   }
