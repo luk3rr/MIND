@@ -167,7 +167,7 @@ async function files(): Promise<Record<string, Buffer>> {
     "not-a-sheet.xlsx": Buffer.from("isto não é uma planilha", "utf8"),
     "wrong.txt": Buffer.from("subtipo,frente,verso\n", "utf8"),
     "bundle.zip": zip([
-      { name: "dados/cartoes.csv", data: text(bundleCsv), deflate: true },
+      { name: "dados/cartoes.csv", data: text(bundleCsv) },
       { name: "imagens/xadrez.png", data: PICTURE_PNG },
       { name: "imagens/leia.txt", data: Buffer.from("não é imagem") },
       { name: "__MACOSX/dados/._cartoes.csv", data: Buffer.from("ruído") },
