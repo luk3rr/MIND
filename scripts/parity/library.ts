@@ -53,6 +53,7 @@ export interface LibrarySeeded {
 
 /** What the material rows hold after a write step. */
 const materialRows: Rows = (db) => ({
+  kind: "library-materials",
   material: db
     .prepare(
       `SELECT id, title, subject_user AS subjectUser, subject_inferred AS subjectInferred, analyzed_at AS analyzedAt
@@ -68,6 +69,8 @@ const materialRows: Rows = (db) => ({
 const chunkRows =
   (materialId: number): Rows =>
   (db) => ({
+    kind: "library-chunks",
+    materialId,
     chunks: db
       .prepare(
         `SELECT id, ordinal, role, starts_unit AS startsUnit, unit FROM chunk

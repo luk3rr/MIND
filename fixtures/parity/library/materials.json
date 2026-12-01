@@ -308,6 +308,7 @@
     "ok": false,
     "rows": {
       "chunkCount": 21,
+      "kind": "library-materials",
       "material": [
         {
           "analyzedAt": null,
@@ -426,6 +427,7 @@
     "ok": false,
     "rows": {
       "chunkCount": 21,
+      "kind": "library-materials",
       "material": [
         {
           "analyzedAt": null,
@@ -586,6 +588,7 @@
     },
     "rows": {
       "chunkCount": 21,
+      "kind": "library-materials",
       "material": [
         {
           "analyzedAt": null,
@@ -704,6 +707,7 @@
     "ok": false,
     "rows": {
       "chunkCount": 21,
+      "kind": "library-materials",
       "material": [
         {
           "analyzedAt": null,
@@ -848,6 +852,7 @@
     },
     "rows": {
       "chunkCount": 21,
+      "kind": "library-materials",
       "material": [
         {
           "analyzedAt": null,
@@ -992,6 +997,7 @@
     },
     "rows": {
       "chunkCount": 21,
+      "kind": "library-materials",
       "material": [
         {
           "analyzedAt": null,
@@ -1136,6 +1142,7 @@
     },
     "rows": {
       "chunkCount": 21,
+      "kind": "library-materials",
       "material": [
         {
           "analyzedAt": null,
@@ -1281,6 +1288,7 @@
     "output": {},
     "rows": {
       "chunkCount": 21,
+      "kind": "library-materials",
       "material": [
         {
           "analyzedAt": null,
@@ -1388,6 +1396,7 @@
     "output": {},
     "rows": {
       "chunkCount": 15,
+      "kind": "library-materials",
       "material": [
         {
           "analyzedAt": null,
