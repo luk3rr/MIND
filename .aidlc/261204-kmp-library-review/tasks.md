@@ -17,8 +17,10 @@ Comando de verificação: o mesmo da R3 (`state.md`). Commits e pushes autorizad
 
 ## UNIT-3 — Tela Biblioteca (SM-4)
 
-- [ ] T-3.1 Tela Biblioteca (materiais, trechos, busca, rótulos), capturas e aprovação do autor.
+- [x] T-3.1 Tela Biblioteca (materiais, trechos, busca, rótulos), capturas e aprovação do autor.
 
 ## UNIT-4 — Fechamento
 
-- [ ] T-4.1 Matriz, README, CI, retrospectiva.
+- [x] T-4.1 Matriz, README, CI, retrospectiva.
+
+**Resumo do UNIT-3 (2026-11-30).** `ui/.../app/{BibliotecaModel,BibliotecaScreen,TrechosScreen}.kt`, seção Biblioteca no menu, `LibraryScreensTest` (11) e `LibraryScreenshots`. Aprovada visualmente pelo autor em 2026-11-30. **UNIT-4:** matriz de paridade, README, retrospectiva e este fechamento. Comando de verificação aprovado verde.

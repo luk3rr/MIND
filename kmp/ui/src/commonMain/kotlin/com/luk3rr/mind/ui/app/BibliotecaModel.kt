@@ -1,0 +1,167 @@
+/*
+ * Filename: BibliotecaModel.kt
+ * Created on: November 30, 2026
+ * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+ */
+
+package com.luk3rr.mind.ui.app
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.luk3rr.mind.core.CoreApi
+import com.luk3rr.mind.core.contract.ChunkLabelInput
+import com.luk3rr.mind.core.contract.ChunkPage
+import com.luk3rr.mind.core.contract.ChunkRole
+import com.luk3rr.mind.core.contract.ChunksInput
+import com.luk3rr.mind.core.contract.MaterialIdInput
+import com.luk3rr.mind.core.contract.MaterialRenameInput
+import com.luk3rr.mind.core.contract.MaterialSubjectInput
+import com.luk3rr.mind.core.contract.MaterialView
+import com.luk3rr.mind.core.contract.Result
+import com.luk3rr.mind.core.contract.SearchHit
+import com.luk3rr.mind.core.contract.SearchInput
+import com.luk3rr.mind.core.contract.WorkspaceOnlyInput
+
+/** Which screen of the library is showing. */
+sealed interface LibraryView {
+    data object Materials : LibraryView
+
+    /** The chunks of a material; [role] is a role name, `none` or `null` for all. */
+    data class Chunks(val material: MaterialView, val role: String?) : LibraryView
+
+    data class Results(val query: String) : LibraryView
+}
+
+/** What the person is told when a change is refused: the fields' messages, else the general one. */
+private fun <T> Result.Fail.message(): String = error.fields?.joinToString(" ") { it.message } ?: error.message
+
+/** The library of a workspace: the materials, their chunks (with the roles) and the search. */
+@Suppress("TooManyFunctions") // one small function per thing the person can do in the library
+class BibliotecaModel(private val core: CoreApi, private val workspaceId: Int) {
+    var materials: List<MaterialView> by mutableStateOf(emptyList())
+        private set
+    var loaded by mutableStateOf(false)
+        private set
+    var error: String? by mutableStateOf(null)
+        private set
+    var view: LibraryView by mutableStateOf(LibraryView.Materials)
+        private set
+    var page: ChunkPage? by mutableStateOf(null)
+        private set
+    var hits: List<SearchHit> by mutableStateOf(emptyList())
+        private set
+    var query by mutableStateOf("")
+
+    suspend fun load() {
+        when (val result = core.library.list(WorkspaceOnlyInput(workspaceId))) {
+            is Result.Ok -> {
+                materials = result.data.materials
+                error = null
+            }
+
+            is Result.Fail -> error = result.error.message
+        }
+        loaded = true
+    }
+
+    /** Renames a material; the message says why it was refused, `null` when it was renamed. */
+    suspend fun rename(id: Int, title: String): String? = change {
+        core.library.rename(MaterialRenameInput(workspaceId, id, title))
+    }
+
+    suspend fun setSubject(id: Int, subject: String): String? = change {
+        core.library.setSubject(MaterialSubjectInput(workspaceId, id, subject))
+    }
+
+    suspend fun delete(id: Int): String? {
+        val result = core.library.delete(MaterialIdInput(workspaceId, id))
+        return when (result) {
+            is Result.Fail -> result.message<Unit>()
+
+            is Result.Ok -> {
+                if ((view as? LibraryView.Chunks)?.material?.id == id) back()
+                load()
+                null
+            }
+        }
+    }
+
+    private suspend fun <T> change(block: suspend () -> Result<T>): String? = when (val result = block()) {
+        is Result.Fail -> result.message<T>()
+
+        is Result.Ok -> {
+            load()
+            val shown = view as? LibraryView.Chunks
+            if (shown !=
+                null
+            ) {
+                materials.firstOrNull { it.id == shown.material.id }?.let { view = shown.copy(material = it) }
+            }
+            null
+        }
+    }
+
+    /** Shows the chunks of a material, from [offset] or around [chunkId]. */
+    suspend fun openChunks(material: MaterialView, role: String? = null, offset: Int = 0, chunkId: Int? = null) {
+        val input = ChunksInput(workspaceId, material.id, offset = offset, chunkId = chunkId, role = role)
+        when (val result = core.library.chunks(input)) {
+            is Result.Ok -> {
+                page = result.data
+                view = LibraryView.Chunks(result.data.material, role)
+                error = null
+            }
+
+            is Result.Fail -> error = result.error.message
+        }
+    }
+
+    suspend fun goTo(offset: Int) {
+        val shown = view as? LibraryView.Chunks ?: return
+        openChunks(shown.material, shown.role, offset)
+    }
+
+    suspend fun filterRole(role: String?) {
+        val shown = view as? LibraryView.Chunks ?: return
+        openChunks(shown.material, role, 0)
+    }
+
+    /** Corrects the role and/or the start of a unit of a chunk; the message says why it was refused. */
+    suspend fun label(chunkId: Int, role: ChunkRole?, startsUnit: Boolean?): String? {
+        val result = core.library.setChunkLabel(ChunkLabelInput(workspaceId, chunkId, role, startsUnit))
+        return when (result) {
+            is Result.Fail -> result.message<Unit>()
+
+            is Result.Ok -> {
+                val shown = view as? LibraryView.Chunks
+                if (shown != null) openChunks(shown.material, shown.role, page?.offset ?: 0)
+                null
+            }
+        }
+    }
+
+    suspend fun search() {
+        val text = query.trim()
+        if (text.isEmpty()) return
+        when (val result = core.library.search(SearchInput(workspaceId, text))) {
+            is Result.Ok -> {
+                hits = result.data.hits
+                view = LibraryView.Results(text)
+                error = null
+            }
+
+            is Result.Fail -> error = result.error.message
+        }
+    }
+
+    /** Opens the chunk of a search hit in its material, on the page that holds it. */
+    suspend fun openHit(hit: SearchHit) {
+        val material = materials.firstOrNull { it.id == hit.materialId } ?: return
+        openChunks(material, null, 0, hit.chunkId)
+    }
+
+    fun back() {
+        view = LibraryView.Materials
+        page = null
+    }
+}

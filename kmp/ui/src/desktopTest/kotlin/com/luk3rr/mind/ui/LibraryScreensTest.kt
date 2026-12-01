@@ -1,0 +1,202 @@
+/*
+ * Filename: LibraryScreensTest.kt
+ * Created on: November 30, 2026
+ * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+ */
+
+package com.luk3rr.mind.ui
+
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.runComposeUiTest
+import com.luk3rr.mind.core.contract.AnalysisInfo
+import com.luk3rr.mind.core.contract.AnalysisState
+import com.luk3rr.mind.core.contract.ChunkInfo
+import com.luk3rr.mind.core.contract.ChunkRole
+import com.luk3rr.mind.core.contract.MaterialView
+import com.luk3rr.mind.core.contract.SearchHit
+import com.luk3rr.mind.core.contract.SubjectInfo
+import com.luk3rr.mind.core.contract.SubjectSource
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+internal fun material(
+    id: Int,
+    title: String,
+    state: AnalysisState = AnalysisState.NONE,
+    status: String = "indexed",
+    chunks: Int = 4,
+    pretest: Int? = null,
+) = MaterialView(
+    id, title, "pdf", "$title.pdf", status, null, null, null, null, null, null, "2026-03-10T15:00:00.000Z", null,
+    SubjectInfo(title, SubjectSource.TITLE, null, null),
+    AnalysisInfo(state, null, null, null, null),
+    null, chunks, pretest,
+)
+
+internal fun chunk(id: Int, ordinal: Int, role: ChunkRole? = ChunkRole.CONCEPT, starts: Boolean? = true) =
+    ChunkInfo(id, 1, ordinal, ordinal, "Seção", "Texto do trecho $ordinal", role, starts, ordinal)
+
+internal fun library() = ScriptedLibrary(
+    materials = mutableListOf(
+        material(1, "Biologia celular", AnalysisState.DONE, pretest = 3),
+        material(2, "Notas de geologia", chunks = 1),
+        material(3, "Arquivo corrompido", status = "failed", chunks = 0),
+    ),
+    chunks = mutableMapOf(
+        1 to mutableListOf(
+            chunk(11, 1),
+            chunk(12, 2, ChunkRole.EXAMPLE, false),
+            chunk(13, 3, ChunkRole.EXAM_QUESTION),
+            chunk(14, 4, null, null),
+            chunk(15, 5),
+        ),
+        2 to mutableListOf(chunk(21, 1, null, null)),
+    ),
+    hits = listOf(SearchHit(13, 1, "Biologia celular", 3, "A célula", "Texto do trecho 3", 1.9)),
+)
+
+@Suppress("TooManyFunctions")
+@OptIn(ExperimentalTestApi::class)
+class LibraryScreensTest {
+    private fun androidx.compose.ui.test.ComposeUiTest.open(library: ScriptedLibrary, readOnly: Boolean = false) {
+        show(ScriptedCore(ScriptedStudy(cards(1)), readOnly = readOnly, library = library))
+        onNodeWithText("Biblioteca").performClick()
+        waitForIdle()
+    }
+
+    @Test
+    fun theMenuHasTheLibraryAndItListsTheMaterialsWithWhereEachIs() = runComposeUiTest {
+        open(library())
+        onNodeWithText("Biologia celular").assertIsDisplayed()
+        onNodeWithText("PDF · 4 trechos · Pronto").assertIsDisplayed()
+        onNodeWithText("Disciplina: Biologia celular · Analisado").assertIsDisplayed()
+        onNodeWithText("3 questões novas para o pré-teste").assertIsDisplayed()
+        onNodeWithText("PDF · 0 trechos · Falhou: não foi possível ler o arquivo").assertIsDisplayed()
+    }
+
+    @Test
+    fun aLibraryWithNothingSaysWhereTheMaterialsComeFrom() = runComposeUiTest {
+        open(ScriptedLibrary())
+        onNodeWithTag("library-empty").assertIsDisplayed()
+    }
+
+    @Test
+    fun renamingNeedsAName() = runComposeUiTest {
+        val library = library()
+        open(library)
+        onNodeWithTag("rename-2").performScrollTo().performClick()
+        onNodeWithTag("material-text").performTextReplacement("  ")
+        onNodeWithTag("material-confirm").performClick()
+        waitForIdle()
+        onNodeWithText("Informe um nome.").assertIsDisplayed()
+        onNodeWithTag("material-text").performTextReplacement("Geologia geral")
+        onNodeWithTag("material-confirm").performClick()
+        waitForIdle()
+        onNodeWithText("Geologia geral").assertIsDisplayed()
+        assertTrue("rename:2:Geologia geral" in library.calls)
+    }
+
+    @Test
+    fun theSubjectIsNamedByThePerson() = runComposeUiTest {
+        val library = library()
+        open(library)
+        onNodeWithTag("subject-2").performScrollTo().performClick()
+        onNodeWithTag("material-text").performTextReplacement("Geologia")
+        onNodeWithTag("material-confirm").performClick()
+        waitForIdle()
+        onNodeWithText("Disciplina: Geologia · Não analisado").assertIsDisplayed()
+    }
+
+    @Test
+    fun deletingAsksFirstAndRemovesTheMaterial() = runComposeUiTest {
+        val library = library()
+        open(library)
+        onNodeWithTag("delete-material-2").performScrollTo().performClick()
+        assertTrue(library.calls.none { it.startsWith("delete") })
+        onNodeWithTag("material-confirm").performClick()
+        waitForIdle()
+        assertEquals(listOf(1, 3), library.materials.map { it.id })
+    }
+
+    @Test
+    fun withoutPermissionToWriteTheChangesAreOff() = runComposeUiTest {
+        open(library(), readOnly = true)
+        onNodeWithTag("rename-1").performScrollTo().assertIsNotEnabled()
+        onNodeWithTag("delete-material-1").performScrollTo().assertIsNotEnabled()
+    }
+
+    @Test
+    fun theChunksOpenInPagesAndTheRoleFilterNarrowsThem() = runComposeUiTest {
+        val library = library()
+        open(library)
+        onNodeWithTag("chunks-1").performScrollTo().performClick()
+        waitForIdle()
+        onNodeWithText("5 trechos · mostrando 1 a 2").assertIsDisplayed()
+        onNodeWithTag("chunks-next").performScrollTo().performClick()
+        waitForIdle()
+        onNodeWithText("5 trechos · mostrando 3 a 4").assertIsDisplayed()
+        onNodeWithTag("role-filter-concept").performScrollTo().performClick()
+        waitForIdle()
+        onNodeWithText("2 trechos · mostrando 1 a 2").assertIsDisplayed()
+        assertTrue(library.calls.any { it.endsWith(":concept") })
+    }
+
+    @Test
+    fun aMaterialThatWasNotAnalyzedCannotHaveItsRolesCorrected() = runComposeUiTest {
+        open(library())
+        onNodeWithTag("chunks-2").performScrollTo().performClick()
+        waitForIdle()
+        onNodeWithTag("not-analyzed").assertIsDisplayed()
+        onNodeWithTag("role-21").performScrollTo().assertIsNotEnabled()
+    }
+
+    @Test
+    fun theRoleAndTheStartOfAUnitAreCorrectedChunkByChunk() = runComposeUiTest {
+        val library = library()
+        open(library)
+        onNodeWithTag("chunks-1").performScrollTo().performClick()
+        waitForIdle()
+        onNodeWithTag("role-11").performScrollTo().performClick()
+        onNodeWithTag("role-11-example").performClick()
+        waitForIdle()
+        onNodeWithTag("unit-12").performScrollTo().performClick()
+        waitForIdle()
+        assertTrue("label:11:EXAMPLE:null" in library.calls)
+        assertTrue("label:12:null:true" in library.calls)
+        onNodeWithTag("role-11").assertTextContains("Papel: Exemplo")
+    }
+
+    @Test
+    fun theSearchShowsTheHitsAndOpensTheChunkInItsMaterial() = runComposeUiTest {
+        val library = library()
+        open(library)
+        onNodeWithTag("library-query").performTextReplacement("célula")
+        onNodeWithTag("library-search").performClick()
+        waitForIdle()
+        onNodeWithText("Resultados para \"célula\"").assertIsDisplayed()
+        onNodeWithText("Biologia celular · página 3 · A célula").assertIsDisplayed()
+        onNodeWithTag("open-hit-13").performScrollTo().performClick()
+        waitForIdle()
+        onNodeWithText("5 trechos · mostrando 3 a 4").assertIsDisplayed()
+        assertTrue(library.calls.any { it == "chunks:1:0:13:null" })
+    }
+
+    @Test
+    fun aSearchWithNoHitsSaysSo() = runComposeUiTest {
+        val library = library().also { it.hits = emptyList() }
+        open(library)
+        onNodeWithTag("library-query").performTextReplacement("nada")
+        onNodeWithTag("library-search").performClick()
+        waitForIdle()
+        onNodeWithTag("no-hits").assertIsDisplayed()
+    }
+}

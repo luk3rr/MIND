@@ -46,7 +46,7 @@ sincronização está ligada (veja abaixo); o Android declara apenas a permissã
 
 ## Telas (R4, 1ª metade)
 
-Praticar tem filtros por tópico, material e tipo e a escolha de como misturar os grupos (os filtros valem para a sessão). Hoje, Estudar (teclado no desktop: espaço mostra a resposta, 1 a 4 avaliam), Praticar (A a D, Enter e setas no
+A Biblioteca lista os materiais, busca nos trechos, mostra os trechos em páginas e corrige o papel e o início de unidade de cada um (os materiais vêm da cópia da pasta de dados; importar arquivos ainda é do app atual). Praticar tem filtros por tópico, material e tipo e a escolha de como misturar os grupos (os filtros valem para a sessão). Hoje, Estudar (teclado no desktop: espaço mostra a resposta, 1 a 4 avaliam), Praticar (A a D, Enter e setas no
 desktop), Caderno, Tempo e Estatísticas (com os tópicos e o pré-teste de cada material), mais a gestão de
 workspaces (criar, renomear e excluir digitando o nome). Menu lateral a partir de 840 dp e barra inferior abaixo
 disso. As dicas de teclado só aparecem no desktop; no tablet todo botão existe.

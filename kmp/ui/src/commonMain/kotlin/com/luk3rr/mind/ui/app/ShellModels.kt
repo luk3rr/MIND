@@ -29,6 +29,7 @@ class ShellModels(
     val time = TimeModel(core, workspaceId, nowMs)
     val stats = StatsModel(core, workspaceId)
     val caderno = CadernoModel(core, workspaceId)
+    val biblioteca = BibliotecaModel(core, workspaceId)
     val topics = TopicsModel(core, workspaceId)
 
     /** The pending feedback, while that screen is open over the Practice section. */
@@ -58,6 +59,7 @@ class ShellModels(
     fun closeSubScreens() {
         pendente = null
         sync?.back()
+        biblioteca.back()
         closePretest()
     }
 

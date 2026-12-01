@@ -14,9 +14,9 @@ Fontes: as áreas vêm do codekb (`.aidlc/codekb/MIND/`); os canais vêm de `fix
 | # | Área | Código atual | Canais | Destino | Situação no app novo |
 |---|---|---|---|---|---|
 | 1 | Workspaces e backup | `src/core/workspaces/` | 8 | R4 (backup e exportação na R8) | Parcial: lista, abre, cria, renomeia e apaga, com o esquema do banco criado igual ao do TypeScript, e o Electron abre o que o app novo cria (R4b); backup e exportação, não |
-| 2 | Ingestão de materiais e OCR | `src/core/ingestion/` | 5 | R6 | Não iniciado |
-| 3 | Análise e rótulos de trechos | `src/core/analysis/` | 4 | R6 | Não iniciado |
-| 4 | Busca (BM25 e embeddings) | `src/core/retrieval/` | 4 | R6 (FTS5 já provado) | Só a base: FTS5 e WAL provados no SQLite empacotado |
+| 2 | Ingestão de materiais e OCR | `src/core/ingestion/` | 5 | R6 | Parcial (kmp-library-review): lista, renomear, disciplina, trechos e apagar iguais ao TypeScript, com a tela Biblioteca; importar arquivos e URLs, analisar e abrir o original, não |
+| 3 | Análise e rótulos de trechos | `src/core/analysis/` | 4 | R6 | Parcial (kmp-library-review): corrigir o papel e o início de unidade de um trecho e o estado da análise; a análise com o modelo, não |
+| 4 | Busca (BM25 e embeddings) | `src/core/retrieval/` | 4 | R6 | Parcial (kmp-library-review): a busca BM25 (`material:search`) com a mesma ordem e a mesma pontuação do TypeScript; embeddings, não |
 | 5 | Geração e verificação de fonte | `src/core/generation/`, `src/core/verification/` | 7 | R6 | Não iniciado |
 | 6 | Revisão e aprovação | `src/core/review/` | 14 | R6 (tópicos na R4) | Parcial: `items:list` (R2) e os tópicos (listar, renomear, mesclar, excluir, R4b); aprovar, descartar e editar itens, não |
 | 7 | Estudo (FSRS) | `src/core/study/`, `src/core/today/` | 6 | R4 | Pronto (R4, 1ª metade): fila diária, notas e desfazer gravando na cópia dos dados, ajustes e tela Hoje, reproduzidos contra as respostas do TypeScript; falta só a medição no tablet real |

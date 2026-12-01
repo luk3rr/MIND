@@ -145,6 +145,8 @@ private fun SectionContent(
                 onStudy = { onSection(Section.ESTUDAR) },
             )
 
+        Section.BIBLIOTECA -> BibliotecaScreen(models.biblioteca, canWrite)
+
         Section.TEMPO -> TempoScreen(models.time, models.nowMs, canWrite)
 
         Section.DISPOSITIVOS -> models.sync?.let { SyncContent(it, tzOffset, scanQr) }

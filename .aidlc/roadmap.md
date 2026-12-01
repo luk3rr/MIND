@@ -143,3 +143,9 @@ Do lado do autor, antes da R4: `git push` para a primeira execução da CI (`.gi
 - **Entregue:** a tela Praticar escolhe tópico, material e tipo (com a quantidade de questões de cada) e a mistura (como nos ajustes, nenhuma, por tópico, por material); o filtro vale para as questões e para as contagens. Só modelo e interface, sem mudar o núcleo.
 - **Próximo:** sem o tablet, R6 (ingestão e geração) ou R5 sem a caneta.
 
+## Retrospectiva da intent kmp-library-review (2026-11-30)
+
+- **Entregue:** a biblioteca no app novo: 7 canais (`material:list`, `rename`, `setSubject`, `setChunkLabel`, `delete`, `chunks`, `search`) com as mesmas respostas e linhas do TypeScript, a busca BM25 com a mesma ordem e pontuação, a tela Biblioteca e o Electron reabrindo o que o Kotlin grava. Os cenários novos entraram só em `scripts/parity/`.
+- **Aprendido:** o estado da análise é calculado do job, e um job em execução vira "interrompido" quando o núcleo do TypeScript abre, então a fixture grava os estados que a pessoa vê direto; SQL direto sobre o FTS5 foi mais simples que declarar a tabela virtual no SQLDelight; a revisão arrasta imagens, origem no PDF e validação das cargas, por isso a fatia foi dividida em três.
+- **Próximo:** a revisão (`review:*` e `items:bulk`), depois a criação manual (`items:create`, `source:resolve`), depois as fatias com rede e IA da R6.
+

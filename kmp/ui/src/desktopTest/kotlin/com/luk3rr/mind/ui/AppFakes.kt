@@ -624,7 +624,7 @@ class ScriptedCore(
     override val notebook: NotebookApi = NoNotebook,
     override val topics: TopicsApi = NoTopics,
     override val workspaces: ScriptedWorkspaces = ScriptedWorkspaces(),
-    override val library: com.luk3rr.mind.core.LibraryApi = ScriptedLibrary(),
+    override val library: ScriptedLibrary = ScriptedLibrary(),
 ) : CoreApi {
     var claimed = 0
     private val workspace get() = workspaces.rows.first()
@@ -684,22 +684,120 @@ fun ComposeUiTest.show(
     waitForIdle()
 }
 
-/** A library with nothing in it; the screens of the library script their own. */
-class ScriptedLibrary : com.luk3rr.mind.core.LibraryApi {
-    private val unused = fail(ErrorCode.INTERNAL_ERROR, "not used")
+/** A small library that answers from lists and remembers what it was asked; its pages hold two chunks. */
+class ScriptedLibrary(
+    val materials: MutableList<com.luk3rr.mind.core.contract.MaterialView> = mutableListOf(),
+    val chunks: MutableMap<Int, MutableList<com.luk3rr.mind.core.contract.ChunkInfo>> = mutableMapOf(),
+    var hits: List<com.luk3rr.mind.core.contract.SearchHit> = emptyList(),
+) : com.luk3rr.mind.core.LibraryApi {
+    val calls = mutableListOf<String>()
+    private val size = 2
 
     override suspend fun list(input: WorkspaceOnlyInput) =
-        Result.Ok(com.luk3rr.mind.core.contract.MaterialList(emptyList()))
+        Result.Ok(com.luk3rr.mind.core.contract.MaterialList(materials.toList()))
 
-    override suspend fun rename(input: com.luk3rr.mind.core.contract.MaterialRenameInput) = unused
+    override suspend fun rename(
+        input: com.luk3rr.mind.core.contract.MaterialRenameInput,
+    ): Result<com.luk3rr.mind.core.contract.MaterialView> {
+        calls += "rename:${input.id}:${input.title}"
+        if (input.title.isBlank()) {
+            return fail(
+                ErrorCode.VALIDATION_ERROR,
+                "O nome do material não pode ser vazio.",
+                listOf(com.luk3rr.mind.core.contract.FieldError("title", "Informe um nome.")),
+            )
+        }
+        return update(input.id) { it.copy(title = input.title.trim()) }
+    }
 
-    override suspend fun setSubject(input: com.luk3rr.mind.core.contract.MaterialSubjectInput) = unused
+    override suspend fun setSubject(
+        input: com.luk3rr.mind.core.contract.MaterialSubjectInput,
+    ): Result<com.luk3rr.mind.core.contract.MaterialView> {
+        calls += "subject:${input.id}:${input.subject}"
+        val informed = input.subject?.trim()?.ifEmpty { null }
+        return update(input.id) {
+            it.copy(
+                subject = com.luk3rr.mind.core.contract.SubjectInfo(
+                    informed ?: it.title,
+                    if (informed !=
+                        null
+                    ) {
+                        com.luk3rr.mind.core.contract.SubjectSource.INFORMED
+                    } else {
+                        com.luk3rr.mind.core.contract.SubjectSource.TITLE
+                    },
+                    informed,
+                    null,
+                ),
+            )
+        }
+    }
 
-    override suspend fun setChunkLabel(input: com.luk3rr.mind.core.contract.ChunkLabelInput) = unused
+    private fun update(
+        id: Int,
+        change: (com.luk3rr.mind.core.contract.MaterialView) -> com.luk3rr.mind.core.contract.MaterialView,
+    ): Result<com.luk3rr.mind.core.contract.MaterialView> {
+        val index = materials.indexOfFirst { it.id == id }
+        if (index < 0) return fail(ErrorCode.MATERIAL_NOT_FOUND, "Não existe material com id $id.")
+        materials[index] = change(materials[index])
+        return Result.Ok(materials[index])
+    }
 
-    override suspend fun delete(input: com.luk3rr.mind.core.contract.MaterialIdInput) = unused
+    override suspend fun delete(input: com.luk3rr.mind.core.contract.MaterialIdInput): Result<EmptyOutput> {
+        calls += "delete:${input.id}"
+        materials.removeAll { it.id == input.id }
+        return Result.Ok(EmptyOutput())
+    }
 
-    override suspend fun chunks(input: com.luk3rr.mind.core.contract.ChunksInput) = unused
+    override suspend fun chunks(
+        input: com.luk3rr.mind.core.contract.ChunksInput,
+    ): Result<com.luk3rr.mind.core.contract.ChunkPage> {
+        calls += "chunks:${input.materialId}:${input.offset}:${input.chunkId}:${input.role}"
+        val material =
+            materials.firstOrNull { it.id == input.materialId }
+                ?: return fail(ErrorCode.MATERIAL_NOT_FOUND, "Não existe material com id ${input.materialId}.")
+        val all = chunks[input.materialId].orEmpty().filter {
+            when (input.role) {
+                null -> true
+                "none" -> it.role == null
+                else -> it.role?.wire == input.role
+            }
+        }
+        var start = input.offset ?: 0
+        input.chunkId?.let { id -> all.indexOfFirst { it.id == id }.takeIf { it >= 0 }?.let { start = it - it % size } }
+        return Result.Ok(
+            com.luk3rr.mind.core.contract.ChunkPage(
+                material,
+                all.drop(start).take(size),
+                all.size,
+                start,
+                if (start > 0) maxOf(start - size, 0) else null,
+                if (start + size < all.size) start + size else null,
+            ),
+        )
+    }
 
-    override suspend fun search(input: com.luk3rr.mind.core.contract.SearchInput) = unused
+    override suspend fun setChunkLabel(
+        input: com.luk3rr.mind.core.contract.ChunkLabelInput,
+    ): Result<com.luk3rr.mind.core.contract.ChunkInfo> {
+        calls += "label:${input.chunkId}:${input.role}:${input.startsUnit}"
+        for (list in chunks.values) {
+            val index = list.indexOfFirst { it.id == input.chunkId }
+            if (index >= 0) {
+                list[index] = list[index].copy(
+                    role = input.role ?: list[index].role,
+                    startsUnit = input.startsUnit ?: list[index].startsUnit,
+                )
+                return Result.Ok(list[index])
+            }
+        }
+        return fail(ErrorCode.VALIDATION_ERROR, "Trecho não encontrado.")
+    }
+
+    override suspend fun search(
+        input: com.luk3rr.mind.core.contract.SearchInput,
+    ): Result<com.luk3rr.mind.core.contract.SearchOutput> {
+        calls += "search:${input.query}"
+        return Result.Ok(com.luk3rr.mind.core.contract.SearchOutput(hits))
+    }
 }

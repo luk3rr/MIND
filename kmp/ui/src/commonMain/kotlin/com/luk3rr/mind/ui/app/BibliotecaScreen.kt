@@ -1,0 +1,264 @@
+/*
+ * Filename: BibliotecaScreen.kt
+ * Created on: November 30, 2026
+ * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+ */
+
+package com.luk3rr.mind.ui.app
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
+import com.luk3rr.mind.core.contract.AnalysisState
+import com.luk3rr.mind.core.contract.MaterialView
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
+
+private val TOUCH_TARGET = 48.dp
+private const val PERCENT = 100
+
+/** The kind of a material, as the person knows it. */
+internal fun kindLabel(kind: String) = when (kind) {
+    "pdf" -> "PDF"
+    "docx" -> "Word"
+    "markdown" -> "Markdown"
+    "text" -> "Texto"
+    "web" -> "Página da web"
+    else -> kind
+}
+
+/** "1 trecho", "4 trechos". */
+internal fun chunksText(count: Int) = if (count == 1) "1 trecho" else "$count trechos"
+
+/** Where a material is: ready, still importing or failed. */
+internal fun statusLabel(material: MaterialView) = when (material.status) {
+    "indexed" -> "Pronto"
+    "failed" -> "Falhou: ${material.errorDetail ?: "não foi possível ler o arquivo"}"
+    else -> "Importando" + (material.progress?.let { " (${(it * PERCENT).toInt()}%)" } ?: "")
+}
+
+internal fun analysisLabel(material: MaterialView): String = when (material.analysis.state) {
+    AnalysisState.NONE -> "Não analisado"
+
+    AnalysisState.ANALYZING ->
+        "Analisando" +
+            (material.analysis.progress?.let { " (${(it * PERCENT).toInt()}%)" } ?: "")
+
+    AnalysisState.DONE -> "Analisado"
+
+    AnalysisState.FAILED -> "A análise falhou"
+
+    AnalysisState.PAUSED -> "Análise pausada (limite do mês)"
+}
+
+/** What the person is doing to a material. */
+private sealed interface Action {
+    data class Rename(val material: MaterialView) : Action
+
+    data class Subject(val material: MaterialView) : Action
+
+    data class Delete(val material: MaterialView) : Action
+}
+
+/** The library: the materials of the workspace, a search over their text and the way into their chunks. */
+@Composable
+fun BibliotecaScreen(model: BibliotecaModel, canWrite: Boolean) {
+    LaunchedEffect(model) { if (!model.loaded) model.load() }
+    when (val view = model.view) {
+        LibraryView.Materials -> Materials(model, canWrite)
+        is LibraryView.Chunks -> TrechosScreen(model, view, canWrite)
+        is LibraryView.Results -> ResultsScreen(model, view)
+    }
+}
+
+@Composable
+private fun Materials(model: BibliotecaModel, canWrite: Boolean) {
+    val scope = rememberCoroutineScope()
+    var action: Action? by remember { mutableStateOf(null) }
+    Column(
+        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(
+            "Biblioteca",
+            style = MaterialTheme.typography.headlineMedium,
+            modifier = Modifier.testTag(SCREEN_TITLE_TAG),
+        )
+        model.error?.let { Notice(it, MaterialTheme.colorScheme.error) }
+        SearchBox(model, scope)
+        if (model.loaded && model.materials.isEmpty()) {
+            Card(Modifier.fillMaxWidth()) {
+                Text(
+                    "Nenhum material ainda. Os materiais vêm do app atual; copie a pasta de dados para este app.",
+                    Modifier.padding(24.dp).testTag("library-empty"),
+                )
+            }
+        }
+        model.materials.forEach { MaterialCard(it, model, canWrite, scope) { chosen -> action = chosen } }
+    }
+    action?.let { MaterialDialog(it, model) { action = null } }
+}
+
+@Composable
+internal fun SearchBox(model: BibliotecaModel, scope: CoroutineScope) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        OutlinedTextField(
+            model.query,
+            { model.query = it },
+            Modifier.weight(1f).testTag("library-query"),
+            label = { Text("Buscar nos materiais") },
+            singleLine = true,
+        )
+        Button(
+            { scope.launch { model.search() } },
+            Modifier.heightIn(min = TOUCH_TARGET).testTag("library-search"),
+            enabled = model.query.isNotBlank(),
+        ) { Text("Buscar") }
+    }
+}
+
+@Composable
+private fun MaterialCard(
+    material: MaterialView,
+    model: BibliotecaModel,
+    canWrite: Boolean,
+    scope: CoroutineScope,
+    onAction: (Action) -> Unit,
+) {
+    Card(Modifier.fillMaxWidth().testTag("material-${material.id}")) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(material.title, style = MaterialTheme.typography.titleMedium)
+            Text(
+                "${kindLabel(material.kind)} · ${chunksText(material.chunkCount)} · ${statusLabel(material)}",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                "Disciplina: ${material.subject.value} · ${analysisLabel(material)}",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            material.pretestEligible?.takeIf { it > 0 }?.let {
+                Text("$it questões novas para o pré-teste", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(
+                    { scope.launch { model.openChunks(material) } },
+                    Modifier.heightIn(min = TOUCH_TARGET).testTag("chunks-${material.id}"),
+                    enabled = material.chunkCount > 0,
+                ) { Text("Ver trechos") }
+                OutlinedButton(
+                    { onAction(Action.Rename(material)) },
+                    Modifier.heightIn(min = TOUCH_TARGET).testTag("rename-${material.id}"),
+                    enabled = canWrite,
+                ) { Text("Renomear") }
+                OutlinedButton(
+                    { onAction(Action.Subject(material)) },
+                    Modifier.heightIn(min = TOUCH_TARGET).testTag("subject-${material.id}"),
+                    enabled = canWrite,
+                ) { Text("Disciplina") }
+                OutlinedButton(
+                    { onAction(Action.Delete(material)) },
+                    Modifier.heightIn(min = TOUCH_TARGET).testTag("delete-material-${material.id}"),
+                    enabled = canWrite,
+                ) { Text("Apagar") }
+            }
+        }
+    }
+}
+
+/** What a dialog says and starts with, for each thing the person can do to a material. */
+private class Spec(val title: String, val initial: String, val label: String?, val note: String, val confirm: String)
+
+private fun specOf(action: Action): Spec = when (action) {
+    is Action.Rename -> Spec("Renomear material", action.material.title, "Nome", "", "Salvar")
+
+    is Action.Subject ->
+        Spec(
+            "Disciplina do material",
+            action.material.subject.informed.orEmpty(),
+            "Disciplina",
+            "Deixe vazio para voltar à disciplina que a análise encontrou " +
+                "(${action.material.subject.inferred ?: "nenhuma"}).",
+            "Salvar",
+        )
+
+    is Action.Delete ->
+        Spec(
+            "Apagar material",
+            "",
+            null,
+            "Apagar \"${action.material.title}\" remove o material e seus ${chunksText(action.material.chunkCount)}. " +
+                "Os cards e as questões que vieram dele continuam, e isso não pode ser desfeito.",
+            "Apagar",
+        )
+}
+
+private suspend fun submit(action: Action, model: BibliotecaModel, text: String): String? = when (action) {
+    is Action.Rename -> model.rename(action.material.id, text)
+    is Action.Subject -> model.setSubject(action.material.id, text)
+    is Action.Delete -> model.delete(action.material.id)
+}
+
+@Composable
+private fun MaterialDialog(action: Action, model: BibliotecaModel, onClose: () -> Unit) {
+    val scope = rememberCoroutineScope()
+    val spec = specOf(action)
+    var text by remember(action) { mutableStateOf(spec.initial) }
+    var problem: String? by remember(action) { mutableStateOf(null) }
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text(spec.title) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (spec.note.isNotEmpty()) Text(spec.note)
+                spec.label?.let {
+                    OutlinedTextField(
+                        text,
+                        { text = it },
+                        Modifier.fillMaxWidth().testTag("material-text"),
+                        label = { Text(it) },
+                        singleLine = true,
+                    )
+                }
+                problem?.let {
+                    Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("material-error"))
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                {
+                    scope.launch {
+                        problem = submit(action, model, text)
+                        if (problem == null) onClose()
+                    }
+                },
+                Modifier.testTag("material-confirm"),
+            ) { Text(spec.confirm) }
+        },
+        dismissButton = { TextButton(onClose) { Text("Cancelar") } },
+    )
+}
