@@ -21,6 +21,8 @@ import com.luk3rr.mind.core.contract.WorkspaceList
 import com.luk3rr.mind.core.contract.WorkspaceRenameInput
 import com.luk3rr.mind.core.contract.fail
 import com.luk3rr.mind.core.images.ImageService
+import com.luk3rr.mind.core.importing.ImportFormats
+import com.luk3rr.mind.core.importing.ImportService
 import com.luk3rr.mind.core.store.AppStore
 import com.luk3rr.mind.core.store.FOLDER_NOT_CLAIMED
 import com.luk3rr.mind.core.store.FolderGuard
@@ -84,6 +86,9 @@ interface CoreApi {
     /** The pictures of items. */
     val images: ImageApi
 
+    /** The import of spreadsheets of items. */
+    val imports: ImportApi
+
     /** Mirrors `workspace:list`. */
     suspend fun listWorkspaces(): Result<WorkspaceList>
 
@@ -117,6 +122,7 @@ class DefaultCoreApi(
     tzOffset: TzOffset = UTC,
     ids: IdSource = RandomIds,
     normalizer: TextNormalizer = TextNormalizer.None,
+    formats: ImportFormats = ImportFormats.None,
     nowMs: Clock,
 ) : CoreApi,
     AutoCloseable {
@@ -153,6 +159,8 @@ class DefaultCoreApi(
     override val review: ReviewApi = ReviewApiImpl(stores, nowMs, pictures)
     override val authoring: AuthoringApi = AuthoringApiImpl(stores, normalizer, nowMs, pictures)
     override val images: ImageApi = ImageApiImpl(stores, pictures)
+    override val imports: ImportApi =
+        ImportApiImpl(stores, ImportService(normalizer, nowMs, ids, formats, pictures))
 
     /** The workspaces as synchronization sees them; closing one here also closes the store the core keeps open. */
     val syncCatalog: WorkspaceCatalog = CoreWorkspaceCatalog(factory, dataDir, stores, registry)

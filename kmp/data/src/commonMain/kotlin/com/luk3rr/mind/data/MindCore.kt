@@ -34,6 +34,7 @@ object MindCore {
         known,
         tzOffset,
         normalizer = TextNormalizer(::nfkc),
+        formats = importFormats(),
         nowMs = nowMs,
     )
 

@@ -52,7 +52,10 @@ function hashes(dir: string): Record<string, string> {
       const path = join(current, entry);
       if (statSync(path).isDirectory()) walk(path);
       else if (relative(dir, path).includes("/") && !/-(shm|wal)$/.test(path)) {
-        result[relative(dir, path)] = createHash("sha256").update(readFileSync(path)).digest("hex");
+        // A spreadsheet written by the library carries the time it was made, so only its presence is compared.
+        result[relative(dir, path)] = path.endsWith(".xlsx")
+          ? "spreadsheet"
+          : createHash("sha256").update(readFileSync(path)).digest("hex");
       }
     }
   };

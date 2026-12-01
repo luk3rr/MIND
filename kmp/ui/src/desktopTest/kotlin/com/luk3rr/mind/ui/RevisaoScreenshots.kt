@@ -20,6 +20,7 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.unit.dp
+import com.luk3rr.mind.ui.app.ImportModel
 import com.luk3rr.mind.ui.app.NovoItemForm
 import com.luk3rr.mind.ui.app.NovoItemModel
 import com.luk3rr.mind.ui.app.RevisaoModel
@@ -59,7 +60,9 @@ class RevisaoScreenshots {
             setContent {
                 MindTheme(darkTheme = dark) {
                     Surface(Modifier.width(width.dp).height(1000.dp), color = MaterialTheme.colorScheme.background) {
-                        Box(Modifier.fillMaxSize().padding(24.dp)) { RevisaoScreen(model, novo, canWrite = true) }
+                        Box(Modifier.fillMaxSize().padding(24.dp)) {
+                            RevisaoScreen(model, novo, ImportModel(core, 1), canWrite = true)
+                        }
                     }
                 }
             }

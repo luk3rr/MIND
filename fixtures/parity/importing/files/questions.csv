@@ -1,0 +1,12 @@
+subtipo,enunciado,alternativa_a,alternativa_b,alternativa_c,alternativa_d,alternativa_e,motivo_a,motivo_b,motivo_c,motivo_d,motivo_e,gabarito,explicacao,topico
+multipla_escolha,Qual organela produz energia?,Mitocôndria,Ribossomo,Lisossomo,,,Produz ATP.,Faz proteínas.,Digere.,,,A,Respiração celular.,Biologia
+,Qual a função do núcleo?,Guardar o DNA,Fazer ATP,,,,Guarda.,Não faz.,,,,a,Controla a célula.,
+certo_errado,A célula é a unidade da vida.,,,,,,,,,,,CERTO,É sim.,Biologia
+certo_errado,O núcleo faz respiração.,,,,,,,,,,,errado,Não faz.,
+multipla_escolha,Pulando letras,Um,,Três,,,a,,c,,,A,Explicação,
+multipla_escolha,Resposta fora,Um,Dois,,,,a,b,,,,D,Explicação,
+multipla_escolha,Repetidas,Igual,igual,,,,a,b,,,,A,Explicação,
+multipla_escolha,Sem motivo,Um,Dois,,,,a,,,,,A,Explicação,
+outro,Subtipo ruim,Um,Dois,,,,a,b,,,,A,Explicação,
+multipla_escolha,Sem explicação,Um,Dois,,,,a,b,,,,A,,
+certo_errado,Qual a função do núcleo?,,,,,,,,,,,C,Repetida de outra linha do arquivo.,

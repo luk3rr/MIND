@@ -74,6 +74,7 @@ interface WorkspaceStore :
     ReviewReads,
     AuthoringReads,
     ImageReads,
+    ImportReads,
     AutoCloseable {
     suspend fun appliedMigrations(): List<String>
 

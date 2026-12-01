@@ -1,0 +1,8 @@
+subtipo,frente,verso,topico
+pergunta_resposta,Qual é a capital da França?,Paris.,Geografia
+lacuna,A capital da Itália é {{c1::Roma}}.,,Geografia
+comparar,Compare mitose e meiose,Mitose gera células iguais.,
+verdadeiro_falso,O sol é uma estrela,Verdadeiro. É uma estrela.,Astronomia
+pergunta_resposta,Qual é a capital da França?,Paris de novo.,Geografia
+pergunta_resposta,O que é uma célula?,Repetida do workspace.,Biology
+,Sem subtipo,Vale como pergunta e resposta,  Tópico   com  espaços 

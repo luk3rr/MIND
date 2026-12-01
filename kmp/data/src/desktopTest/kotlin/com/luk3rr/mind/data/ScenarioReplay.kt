@@ -162,6 +162,7 @@ class ScenarioReplay(val dir: File, private val workspaceFolder: String) {
             KNOWN_MIGRATIONS,
             { tz },
             normalizer = TextNormalizer(::nfkc),
+            formats = importFormats(),
             ids = IdSource { "00000000-0000-4000-8000-" + (++issued).toString().padStart(UUID_TAIL, '0') },
         ) { nowMs }
 

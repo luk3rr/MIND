@@ -32,6 +32,7 @@ class ShellModels(
     val biblioteca = BibliotecaModel(core, workspaceId)
     val revisao = RevisaoModel(core, workspaceId)
     val novoItem = NovoItemModel(core, workspaceId)
+    val importer = ImportModel(core, workspaceId)
     val topics = TopicsModel(core, workspaceId)
 
     /** The pending feedback, while that screen is open over the Practice section. */
@@ -63,6 +64,7 @@ class ShellModels(
         sync?.back()
         biblioteca.back()
         revisao.back()
+        importer.abandon()
         closePretest()
     }
 

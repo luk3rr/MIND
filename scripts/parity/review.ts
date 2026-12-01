@@ -63,11 +63,11 @@ const question = (statement: string, keys: string[], answer: string, extra: obje
 });
 
 /** A 32 by 32 picture of two colours: the one picture the review database stores. */
-const PICTURE = Buffer.from(
+export const PICTURE_PNG = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAQ0lEQVR42u3UMREAIAwDQIRVCYoRgRdwUAaO68APGXP5KW1GrCzRR5rbfgMAACgHvB449QEAAOoBnhAAAMATAgB8D9hd+WCIq5kpzwAAAABJRU5ErkJggg==",
   "base64",
 );
-export const PICTURE_HASH = createHash("sha256").update(PICTURE).digest("hex");
+export const PICTURE_HASH = createHash("sha256").update(PICTURE_PNG).digest("hex");
 
 /** A plain PNG of one colour, made here so the second picture is a real file too. */
 function solidPng(size: number, [r, g, b]: [number, number, number]): Buffer {
@@ -124,14 +124,14 @@ function seedReview(dataDir: string): ReviewSeeded {
         .get();
     const imagesDir = join(dataDir, "workspaces", FOLDER, "files", "images");
     mkdirSync(imagesDir, { recursive: true });
-    writeFileSync(join(imagesDir, `${PICTURE_HASH}.png`), PICTURE);
+    writeFileSync(join(imagesDir, `${PICTURE_HASH}.png`), PICTURE_PNG);
     writeFileSync(join(imagesDir, `${SPARE_HASH}.png`), SPARE);
     db.insert(image)
       .values({
         hash: PICTURE_HASH,
         ext: "png",
         mime: "image/png",
-        bytes: PICTURE.length,
+        bytes: PICTURE_PNG.length,
         width: 32,
         height: 32,
         animated: false,

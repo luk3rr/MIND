@@ -25,6 +25,7 @@ import com.luk3rr.mind.core.contract.QuestionOption
 import com.luk3rr.mind.core.contract.QuestionView
 import com.luk3rr.mind.ui.app.BibliotecaModel
 import com.luk3rr.mind.ui.app.BibliotecaScreen
+import com.luk3rr.mind.ui.app.ImportModel
 import com.luk3rr.mind.ui.app.LocalImagePicker
 import com.luk3rr.mind.ui.app.LocalPictures
 import com.luk3rr.mind.ui.app.NovoItemForm
@@ -132,7 +133,7 @@ class PicturesScreenshots {
                     model.load()
                     model.open(model.runs.first { it.id == 1 })
                 }
-                RevisaoScreen(model, NovoItemModel(core, 1), canWrite = true)
+                RevisaoScreen(model, NovoItemModel(core, 1), ImportModel(core, 1), canWrite = true)
             }
         }
     }

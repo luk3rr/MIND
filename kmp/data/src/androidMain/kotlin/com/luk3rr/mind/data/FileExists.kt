@@ -18,6 +18,8 @@ internal actual fun readTextOrNull(path: String): String? = File(path).takeIf { 
 
 internal actual fun readBytesOrNull(path: String): ByteArray? = File(path).takeIf { it.isFile }?.readBytes()
 
+internal actual fun importFormats(): com.luk3rr.mind.core.importing.ImportFormats = JvmImportFormats
+
 internal actual fun writeBytesAtomically(path: String, bytes: ByteArray) {
     val target = File(path)
     target.absoluteFile.parentFile?.mkdirs()

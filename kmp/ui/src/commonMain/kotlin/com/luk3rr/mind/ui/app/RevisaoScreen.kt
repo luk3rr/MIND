@@ -82,16 +82,20 @@ internal fun statusLabel(status: String) = when (status) {
 
 /** The review: the generations, and for each one the items to approve, discard, edit and move in bulk. */
 @Composable
-fun RevisaoScreen(model: RevisaoModel, novo: NovoItemModel, canWrite: Boolean) {
+fun RevisaoScreen(model: RevisaoModel, novo: NovoItemModel, importer: ImportModel, canWrite: Boolean) {
     LaunchedEffect(model) { if (!model.loaded) model.load() }
+    if (importer.active) {
+        ImportScreen(importer)
+        return
+    }
     when (val view = model.view) {
-        ReviewView.Runs -> Runs(model, novo, canWrite)
+        ReviewView.Runs -> Runs(model, novo, importer, canWrite)
         is ReviewView.Items -> Items(model, view.run, canWrite)
     }
 }
 
 @Composable
-private fun Runs(model: RevisaoModel, novo: NovoItemModel, canWrite: Boolean) {
+private fun Runs(model: RevisaoModel, novo: NovoItemModel, importer: ImportModel, canWrite: Boolean) {
     val scope = rememberCoroutineScope()
     Column(
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
@@ -109,6 +113,12 @@ private fun Runs(model: RevisaoModel, novo: NovoItemModel, canWrite: Boolean) {
                 { scope.launch { novo.start() } },
                 Modifier.heightIn(min = TOUCH_TARGET).testTag("novo-open"),
             ) { Text("Novo item") }
+            if (LocalFileChooser.current != null) {
+                OutlinedButton(
+                    importer::open,
+                    Modifier.heightIn(min = TOUCH_TARGET).testTag("import-open"),
+                ) { Text("Importar planilha") }
+            }
         }
         if (model.loaded && model.runs.isEmpty()) {
             Card(Modifier.fillMaxWidth()) {

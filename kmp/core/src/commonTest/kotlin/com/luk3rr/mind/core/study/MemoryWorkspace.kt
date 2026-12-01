@@ -73,6 +73,9 @@ internal class MemoryWorkspace(
     )
 
     var intervals: List<Interval> = emptyList()
+
+    /** The items written by hand or imported. */
+    val authored = mutableListOf<com.luk3rr.mind.core.store.NewItem>()
     var topics: Map<Int, String> = emptyMap()
     var materials: Map<Int, String> = emptyMap()
     var itemTopics: Map<Int, Int> = emptyMap()
@@ -203,6 +206,13 @@ internal class MemoryWorkspace(
         WorkspaceWriter,
         LibraryWriter by NoLibraryWriter,
         ReviewWriter by NoReviewWriter {
+        override fun insertAuthoredRun(origin: String, materialId: Int?, finishedAt: String): Int = 1
+
+        override fun insertItem(item: com.luk3rr.mind.core.store.NewItem): Int {
+            authored += item
+            return authored.size
+        }
+
         override fun saveCardState(row: CardScheduleRow, updatedAt: String) {
             states = states + (row.itemId to row)
             this@MemoryWorkspace.updatedAt = this@MemoryWorkspace.updatedAt + (row.itemId to updatedAt)

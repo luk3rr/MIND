@@ -24,6 +24,9 @@ internal expect fun readTextOrNull(path: String): String?
 
 internal expect fun readBytesOrNull(path: String): ByteArray?
 
+/** The zip and `.xlsx` formats of the import, which the platform provides. */
+internal expect fun importFormats(): com.luk3rr.mind.core.importing.ImportFormats
+
 internal expect fun writeBytesAtomically(path: String, bytes: ByteArray)
 
 internal expect fun deleteFile(path: String)

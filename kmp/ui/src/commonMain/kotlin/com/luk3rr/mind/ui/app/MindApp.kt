@@ -50,10 +50,16 @@ fun MindApp(
     openSync: ((String, CoreApi) -> SyncApi?)? = null,
     scanQr: (suspend () -> String?)? = null,
     pickImage: (suspend () -> ByteArray?)? = null,
+    pickFile: FileChooser? = null,
+    saveFile: FileSaver? = null,
 ) {
     val model = remember { AppModel(openCore, defaultDataDir, protectedFolders, openSync) }
     val scope = rememberCoroutineScope()
-    androidx.compose.runtime.CompositionLocalProvider(LocalImagePicker provides pickImage) {
+    androidx.compose.runtime.CompositionLocalProvider(
+        LocalImagePicker provides pickImage,
+        LocalFileChooser provides pickFile,
+        LocalFileSaver provides saveFile,
+    ) {
         MindTheme {
             Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                 when (val stage = model.stage) {

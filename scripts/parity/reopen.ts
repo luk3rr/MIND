@@ -26,6 +26,8 @@ import {
   topic,
 } from "../../src/core/db/workspace-schema.js";
 import { workspace as registry } from "../../src/core/db/app-schema.js";
+import { readTable } from "../../src/core/importing/read.js";
+import { columnsOf, examplesOf } from "../../src/core/importing/templates.js";
 
 interface Expected {
   workspaceFolder: string;
@@ -206,7 +208,30 @@ function checkWorkspaceFile(folder: string, row: { id: number; folder: string })
   }
 }
 
-function main(): void {
+/** The templates the multiplatform app wrote must read back, with the code of the Electron app, as the examples they hold. */
+async function checkTemplates(root: string): Promise<string[]> {
+  const folder = join(root, "import-files");
+  if (!existsSync(folder)) return [];
+  const problems: string[] = [];
+  for (const [file, kind] of [
+    ["template-cards.xlsx", "card"],
+    ["template-questions.xlsx", "question"],
+  ] as const) {
+    try {
+      const { table, format } = await readTable(join(folder, file));
+      const wanted = [columnsOf(kind), ...examplesOf(kind)];
+      const got = [table.header, ...table.rows.map((row) => row.cells)];
+      if (format !== "xlsx") problems.push(`${file}: not read as xlsx`);
+      if (JSON.stringify(got) !== JSON.stringify(wanted))
+        problems.push(`${file}: the cells differ from the template`);
+    } catch (error) {
+      problems.push(`${file}: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  }
+  return problems;
+}
+
+async function main(): Promise<void> {
   const root = resolve(process.argv[2] ?? "kmp/build/reopen");
   if (!existsSync(root)) {
     console.error(`No such directory: ${root}. Run the Gradle tests of kmp/ first.`);
@@ -226,8 +251,11 @@ function main(): void {
     for (const problem of problems) console.log(`     - ${problem}`);
     if (problems.length > 0) failed = true;
   }
-  process.exit(failed ? 1 : 0);
+  const templates = await checkTemplates(root);
+  console.log(`${templates.length === 0 ? "ok  " : "FAIL"} ${join(root, "import-files")}`);
+  for (const problem of templates) console.log(`     - ${problem}`);
+  process.exit(failed || templates.length > 0 ? 1 : 0);
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === resolve(new URL(import.meta.url).pathname))
-  main();
+  void main();

@@ -150,7 +150,7 @@ private fun SectionContent(
 
         Section.BIBLIOTECA -> BibliotecaScreen(models.biblioteca, canWrite)
 
-        Section.REVISAO -> RevisaoScreen(models.revisao, models.novoItem, canWrite)
+        Section.REVISAO -> RevisaoScreen(models.revisao, models.novoItem, models.importer, canWrite)
 
         Section.TEMPO -> TempoScreen(models.time, models.nowMs, canWrite)
 

@@ -19,6 +19,7 @@ import com.luk3rr.mind.data.NsdDiscovery
 import com.luk3rr.mind.ui.App
 import com.luk3rr.mind.ui.AppTab
 import com.luk3rr.mind.ui.app.MindApp
+import com.luk3rr.mind.ui.app.PickedFile
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -58,6 +59,44 @@ class MainActivity : ComponentActivity() {
         return withContext(Dispatchers.IO) { contentResolver.openInputStream(uri)?.use { it.readBytes() } }
     }
 
+    private var choosing: CompletableDeferred<android.net.Uri?>? = null
+    private val chooser = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        choosing?.complete(uri)
+        choosing = null
+    }
+
+    /** Opens the file chooser of the device and reads the file the person chose; `null` when they give up. */
+    private suspend fun pickFile(extensions: List<String>): PickedFile? {
+        val answer = CompletableDeferred<android.net.Uri?>()
+        choosing = answer
+        chooser.launch("*/*")
+        val uri = answer.await() ?: return null
+        return withContext(Dispatchers.IO) {
+            val name = contentResolver.query(uri, null, null, null, null)?.use { cursor ->
+                val column = cursor.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
+                if (cursor.moveToFirst() && column >= 0) cursor.getString(column) else null
+            } ?: uri.lastPathSegment.orEmpty()
+            contentResolver.openInputStream(uri)?.use { PickedFile(name, it.readBytes()) }
+                ?.takeIf { it.name.substringAfterLast('.', "").lowercase() in extensions }
+        }
+    }
+
+    private var saving: CompletableDeferred<android.net.Uri?>? = null
+    private val saver = registerForActivityResult(ActivityResultContracts.CreateDocument("*/*")) { uri ->
+        saving?.complete(uri)
+        saving = null
+    }
+
+    /** Asks where to save a file and writes the bytes there; `false` when the person gives up. */
+    private suspend fun saveFile(suggestedName: String, bytes: ByteArray): Boolean {
+        val answer = CompletableDeferred<android.net.Uri?>()
+        saving = answer
+        saver.launch(suggestedName)
+        val uri = answer.await() ?: return false
+        withContext(Dispatchers.IO) { contentResolver.openOutputStream(uri)?.use { it.write(bytes) } }
+        return true
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val tab = AppTab.entries.firstOrNull { it.name.equals(intent.getStringExtra("tab"), ignoreCase = true) }
@@ -78,6 +117,8 @@ class MainActivity : ComponentActivity() {
                     },
                     scanQr = ::scanQr,
                     pickImage = ::pickImage,
+                    pickFile = ::pickFile,
+                    saveFile = ::saveFile,
                 )
             }
         }

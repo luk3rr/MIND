@@ -177,3 +177,10 @@ Do lado do autor, antes da R4: `git push` para a primeira execução da CI (`.gi
 - **Aprendido:** o JSON gravado das fixtures guarda as chaves em ordem alfabética, então o cenário passa `images` nessa ordem para o texto gravado bater; cada referência sai na ordem do esquema (hash, source, alt); a imagem precisa de peso na linha para o botão "Tirar" não ficar sem espaço.
 - **Fora, de propósito:** recortar e girar a imagem (o campo `source` guarda o original, mas o editor ainda não o usa).
 - **Próximo:** as fatias com rede e IA da R6 (decisões do autor) ou o leitor da R5 sem a calibração fina da caneta.
+
+## Retrospectiva da intent kmp-import-sheets (2026-12-02)
+
+- **Entregue:** importar planilhas de cards e questões (CSV, XLSX e .zip com imagens) com prévia, paginação, repetidas, tópicos novos, confirmação e templates, iguais ao TypeScript nos 21 arquivos de teste; a tela Importar e os seletores de arquivo do desktop e do Android; o template escrito aqui é lido pelo código do Electron.
+- **Aprendido:** o separador do CSV é adivinhado como no Papa Parse, e um arquivo curto com a última linha vazia cai na vírgula (o TypeScript faz igual); o XLSX foi lido e escrito à mão sobre `java.util.zip` (sem Apache POI), com os números escritos como o JavaScript os escreve; os arquivos de imagem das fixtures precisam de `-text` no `.gitattributes`.
+- **Fora, de propósito:** `assist:*` (ajuda do modelo) e `selection:*`, que dependem do cliente do modelo.
+- **Próximo:** backup e exportação do workspace, depois configurações, chave e consentimento (OpenRouter) e o cliente do modelo.

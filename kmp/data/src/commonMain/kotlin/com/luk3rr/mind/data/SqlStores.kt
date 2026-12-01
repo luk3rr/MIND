@@ -27,6 +27,7 @@ import com.luk3rr.mind.core.store.FacetCounts
 import com.luk3rr.mind.core.store.FailureTally
 import com.luk3rr.mind.core.store.ImageReads
 import com.luk3rr.mind.core.store.ImageWriter
+import com.luk3rr.mind.core.store.ImportReads
 import com.luk3rr.mind.core.store.ItemDetail
 import com.luk3rr.mind.core.store.ItemRow
 import com.luk3rr.mind.core.store.LibraryCounts
@@ -591,7 +592,8 @@ class SqlWorkspaceStore(private val driver: SqlDriver, private val lock: Mutex =
     LibraryReads by SqlLibraryReads(driver, lock),
     ReviewReads by SqlReviewReads(driver, lock),
     AuthoringReads by SqlAuthoringReads(driver, lock),
-    ImageReads by SqlImageReads(driver, lock) {
+    ImageReads by SqlImageReads(driver, lock),
+    ImportReads by SqlImportReads(driver, lock) {
     internal val database = WorkspaceDatabase(driver)
 
     override suspend fun appliedMigrations(): List<String> = lock.withLock { driver.appliedMigrationIds() }

@@ -1,0 +1,3 @@
+﻿subtipo;frente;verso;topico
+pergunta_resposta;Qual é a capital da França?;Paris.;Geografia
+cloze;A capital da França é {{c1::Paris}}.;;Geografia

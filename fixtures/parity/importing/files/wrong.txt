@@ -1,0 +1,1 @@
+subtipo,frente,verso

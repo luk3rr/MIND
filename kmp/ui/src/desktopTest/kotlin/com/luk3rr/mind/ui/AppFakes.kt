@@ -628,6 +628,7 @@ class ScriptedCore(
     override val review: com.luk3rr.mind.core.ReviewApi = NoReview,
     override val authoring: com.luk3rr.mind.core.AuthoringApi = NoAuthoring,
     override val images: com.luk3rr.mind.core.ImageApi = NoImages,
+    override val imports: com.luk3rr.mind.core.ImportApi = ScriptedImport(),
 ) : CoreApi {
     var claimed = 0
     private val workspace get() = workspaces.rows.first()
@@ -667,6 +668,8 @@ fun ComposeUiTest.show(
     keyboardHints: Boolean = true,
     sync: SyncApi? = null,
     scanQr: (suspend () -> String?)? = null,
+    pickFile: com.luk3rr.mind.ui.app.FileChooser? = null,
+    saveFile: com.luk3rr.mind.ui.app.FileSaver? = null,
 ) {
     setContent {
         Box(Modifier.width(width.dp).fillMaxHeight()) {
@@ -679,6 +682,8 @@ fun ComposeUiTest.show(
                 keyboardHints,
                 openSync = sync?.let { api -> { _: String, _: CoreApi -> api } },
                 scanQr = scanQr,
+                pickFile = pickFile,
+                saveFile = saveFile,
             )
         }
     }
