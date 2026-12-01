@@ -42,7 +42,7 @@ private fun SqlPreparedStatement.bind(index: Int, value: Any?) {
 }
 
 /** Runs a query with plain SQL and maps every row. */
-private fun <T> SqlDriver.rows(sql: String, params: List<Any?> = emptyList(), map: (SqlCursor) -> T): List<T> =
+internal fun <T> SqlDriver.rows(sql: String, params: List<Any?> = emptyList(), map: (SqlCursor) -> T): List<T> =
     executeQuery(
         null,
         sql,
@@ -55,12 +55,12 @@ private fun <T> SqlDriver.rows(sql: String, params: List<Any?> = emptyList(), ma
         { params.forEachIndexed { index, value -> bind(index, value) } },
     ).value
 
-private fun SqlDriver.run(sql: String, params: List<Any?> = emptyList()) {
+internal fun SqlDriver.run(sql: String, params: List<Any?> = emptyList()) {
     execute(null, sql, params.size) { params.forEachIndexed { index, value -> bind(index, value) } }
 }
 
 /** Reads the columns of a row one after the other, so the order of the query is written only once. */
-private class Columns(private val cursor: SqlCursor) {
+internal class Columns(private val cursor: SqlCursor) {
     private var next = 0
 
     fun int(): Int? = cursor.getLong(next++)?.toInt()

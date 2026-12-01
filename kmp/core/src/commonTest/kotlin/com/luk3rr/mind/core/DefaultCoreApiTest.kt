@@ -16,6 +16,7 @@ import com.luk3rr.mind.core.store.CardScheduleRow
 import com.luk3rr.mind.core.store.EmptyLibraryReads
 import com.luk3rr.mind.core.store.EmptyNotebookReads
 import com.luk3rr.mind.core.store.EmptyPracticeReads
+import com.luk3rr.mind.core.store.EmptyReviewReads
 import com.luk3rr.mind.core.store.EmptyStatsReads
 import com.luk3rr.mind.core.store.EmptyStudyReads
 import com.luk3rr.mind.core.store.EmptyTimeReads
@@ -26,6 +27,7 @@ import com.luk3rr.mind.core.store.LibraryReads
 import com.luk3rr.mind.core.store.NotebookReads
 import com.luk3rr.mind.core.store.PracticeReads
 import com.luk3rr.mind.core.store.PretestReads
+import com.luk3rr.mind.core.store.ReviewReads
 import com.luk3rr.mind.core.store.StatsReads
 import com.luk3rr.mind.core.store.StoreFactory
 import com.luk3rr.mind.core.store.StudyReads
@@ -94,6 +96,7 @@ private class FakeWorkspace(
     NotebookReads by EmptyNotebookReads,
     TopicReads by EmptyNotebookReads,
     LibraryReads by EmptyLibraryReads,
+    ReviewReads by EmptyReviewReads,
     TimeReads by EmptyTimeReads,
     StatsReads by EmptyStatsReads {
     var closed = false
@@ -126,7 +129,8 @@ private class FakeWritable(private val base: FakeWorkspace = FakeWorkspace()) :
 
 private class RecordingWriter :
     WorkspaceWriter,
-    com.luk3rr.mind.core.store.LibraryWriter by NoLibraryWriter {
+    com.luk3rr.mind.core.store.LibraryWriter by NoLibraryWriter,
+    com.luk3rr.mind.core.store.ReviewWriter by com.luk3rr.mind.core.study.NoReviewWriter {
     val states = mutableListOf<CardScheduleRow>()
 
     override fun insertAttempt(row: com.luk3rr.mind.core.store.NewAttempt): Long = 0L

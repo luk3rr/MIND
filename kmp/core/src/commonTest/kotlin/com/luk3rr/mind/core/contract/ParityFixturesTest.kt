@@ -83,6 +83,15 @@ class ParityFixturesTest {
             Channel("material-delete", MaterialIdInput.serializer(), EmptyOutput.serializer()),
             Channel("material-chunks", ChunksInput.serializer(), ChunkPage.serializer()),
             Channel("material-search", SearchInput.serializer(), SearchOutput.serializer()),
+            Channel("review-list", ReviewListInput.serializer(), ReviewList.serializer()),
+            Channel("review-get", ReviewItemInput.serializer(), ReviewDetail.serializer()),
+            Channel("review-approve", ReviewIdsInput.serializer(), ReviewResult.serializer()),
+            Channel("review-discard", ReviewIdsInput.serializer(), ReviewResult.serializer()),
+            Channel("review-approveAll", ReviewRunInput.serializer(), ReviewResult.serializer()),
+            Channel("review-edit", ReviewEditInput.serializer(), ReviewItem.serializer()),
+            Channel("review-discardApproved", ReviewItemInput.serializer(), DiscardedFlag.serializer()),
+            Channel("review-restore", ReviewItemInput.serializer(), RestoredStatus.serializer()),
+            Channel("items-bulk", BulkInput.serializer(), BulkResult.serializer()),
         )
 
     private fun resource(path: String): String = readFixture(path)
@@ -184,6 +193,17 @@ class ParityFixturesTest {
                 "material-delete",
                 "material-chunks",
                 "material-search",
+            )
+        assertEquals(expected.toSet(), files.intersect(expected.toSet()))
+    }
+
+    @Test
+    fun everyChannelOfTheReviewIsChecked() {
+        val files = channels.map { it.file }.toSet()
+        val expected =
+            listOf(
+                "review-list", "review-get", "review-approve", "review-discard", "review-approveAll", "review-edit",
+                "review-discardApproved", "review-restore", "items-bulk",
             )
         assertEquals(expected.toSet(), files.intersect(expected.toSet()))
     }

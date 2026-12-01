@@ -74,6 +74,9 @@ interface CoreApi {
     /** The library: materials, their chunks and the search. */
     val library: LibraryApi
 
+    /** The review of generated items. */
+    val review: ReviewApi
+
     /** Mirrors `workspace:list`. */
     suspend fun listWorkspaces(): Result<WorkspaceList>
 
@@ -135,6 +138,8 @@ class DefaultCoreApi(
     override val library: LibraryApi = LibraryApiImpl(stores) { workspaceId, storedPath ->
         stores.folderOf(workspaceId)?.let { factory.deleteMaterialFolder(dataDir, it, storedPath) }
     }
+
+    override val review: ReviewApi = ReviewApiImpl(stores, nowMs)
 
     /** The workspaces as synchronization sees them; closing one here also closes the store the core keeps open. */
     val syncCatalog: WorkspaceCatalog = CoreWorkspaceCatalog(factory, dataDir, stores, registry)

@@ -28,3 +28,12 @@ fun collapseSpaces(text: String): String = buildString {
         }
     }
 }
+
+/** Like `text.trim()` of JavaScript: removes the characters `\s` matches from both ends. */
+fun trimJs(text: String): String {
+    var start = 0
+    var end = text.length
+    while (start < end && isJsSpace(text[start])) start++
+    while (end > start && isJsSpace(text[end - 1])) end--
+    return text.substring(start, end)
+}

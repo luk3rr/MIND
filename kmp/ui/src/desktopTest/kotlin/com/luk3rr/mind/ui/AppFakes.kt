@@ -625,6 +625,7 @@ class ScriptedCore(
     override val topics: TopicsApi = NoTopics,
     override val workspaces: ScriptedWorkspaces = ScriptedWorkspaces(),
     override val library: ScriptedLibrary = ScriptedLibrary(),
+    override val review: com.luk3rr.mind.core.ReviewApi = NoReview,
 ) : CoreApi {
     var claimed = 0
     private val workspace get() = workspaces.rows.first()
@@ -800,4 +801,27 @@ class ScriptedLibrary(
         calls += "search:${input.query}"
         return Result.Ok(com.luk3rr.mind.core.contract.SearchOutput(hits))
     }
+}
+
+/** A review nobody is expected to open. */
+object NoReview : com.luk3rr.mind.core.ReviewApi {
+    private val unused: Nothing get() = error("not used")
+
+    override suspend fun list(input: com.luk3rr.mind.core.contract.ReviewListInput) = unused
+
+    override suspend fun get(input: com.luk3rr.mind.core.contract.ReviewItemInput) = unused
+
+    override suspend fun approve(input: com.luk3rr.mind.core.contract.ReviewIdsInput) = unused
+
+    override suspend fun discard(input: com.luk3rr.mind.core.contract.ReviewIdsInput) = unused
+
+    override suspend fun approveAll(input: com.luk3rr.mind.core.contract.ReviewRunInput) = unused
+
+    override suspend fun edit(input: com.luk3rr.mind.core.contract.ReviewEditInput) = unused
+
+    override suspend fun discardApproved(input: com.luk3rr.mind.core.contract.ReviewItemInput) = unused
+
+    override suspend fun restore(input: com.luk3rr.mind.core.contract.ReviewItemInput) = unused
+
+    override suspend fun bulk(input: com.luk3rr.mind.core.contract.BulkInput) = unused
 }

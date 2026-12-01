@@ -47,6 +47,8 @@ import com.luk3rr.mind.core.store.PretestWriter
 import com.luk3rr.mind.core.store.QueueCounts
 import com.luk3rr.mind.core.store.QueueRow
 import com.luk3rr.mind.core.store.ReviewLogRow
+import com.luk3rr.mind.core.store.ReviewReads
+import com.luk3rr.mind.core.store.ReviewWriter
 import com.luk3rr.mind.core.store.ReviewedCard
 import com.luk3rr.mind.core.store.SessionRow
 import com.luk3rr.mind.core.store.StatsReads
@@ -582,7 +584,8 @@ class SqlWorkspaceStore(private val driver: SqlDriver, private val lock: Mutex =
     PretestReads by SqlPretestReads(WorkspaceDatabase(driver), lock),
     NotebookReads by SqlNotebookReads(WorkspaceDatabase(driver), lock),
     TopicReads by SqlTopicReads(WorkspaceDatabase(driver), lock),
-    LibraryReads by SqlLibraryReads(driver, lock) {
+    LibraryReads by SqlLibraryReads(driver, lock),
+    ReviewReads by SqlReviewReads(driver, lock) {
     internal val database = WorkspaceDatabase(driver)
 
     override suspend fun appliedMigrations(): List<String> = lock.withLock { driver.appliedMigrationIds() }
@@ -633,6 +636,7 @@ class SqlWritableWorkspaceStore private constructor(
 private class SqlWorkspaceWriter(private val database: WorkspaceDatabase, driver: SqlDriver) :
     WorkspaceWriter,
     LibraryWriter by SqlLibraryWriter(driver),
+    ReviewWriter by SqlReviewWriter(driver),
     AttemptWriter by SqlAttemptWriter(database),
     PretestWriter by SqlPretestWriter(database),
     NotebookWriter by SqlNotebookWriter(database),

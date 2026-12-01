@@ -35,6 +35,7 @@ internal object ReplayRows {
         val kind = (shape as? JsonObject)?.get("kind")?.jsonPrimitive?.content
         if (kind == "workspaces") return WorkspaceRows.read(dataDir, shape.jsonObject)
         val library = kind?.startsWith("library-") == true
+        val review = kind == "review"
         val connection = BundledSQLiteDriver().open(
             File(dataDir, "workspaces/$folder/workspace.db").absolutePath,
             SQLITE_OPEN_READ,
@@ -42,6 +43,8 @@ internal object ReplayRows {
         try {
             return when {
                 library -> LibraryRows.read(connection, shape.jsonObject)
+
+                review -> ReviewRows.read(connection)
 
                 kind != null -> PracticeRows.read(connection, kind)
 

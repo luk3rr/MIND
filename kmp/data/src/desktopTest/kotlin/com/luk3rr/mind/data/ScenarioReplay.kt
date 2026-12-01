@@ -11,6 +11,8 @@ import androidx.sqlite.SQLITE_DATA_NULL
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.luk3rr.mind.core.DefaultCoreApi
 import com.luk3rr.mind.core.IdSource
+import com.luk3rr.mind.core.contract.BulkInput
+import com.luk3rr.mind.core.contract.BulkResult
 import com.luk3rr.mind.core.contract.Calibration
 import com.luk3rr.mind.core.contract.CardCreated
 import com.luk3rr.mind.core.contract.ChunkInfo
@@ -18,6 +20,7 @@ import com.luk3rr.mind.core.contract.ChunkLabelInput
 import com.luk3rr.mind.core.contract.ChunkPage
 import com.luk3rr.mind.core.contract.ChunksInput
 import com.luk3rr.mind.core.contract.Contract
+import com.luk3rr.mind.core.contract.DiscardedFlag
 import com.luk3rr.mind.core.contract.EmptyOutput
 import com.luk3rr.mind.core.contract.ErrorsList
 import com.luk3rr.mind.core.contract.ErrorsListInput
@@ -50,7 +53,17 @@ import com.luk3rr.mind.core.contract.PretestSummaryInput
 import com.luk3rr.mind.core.contract.ReleaseBlockInput
 import com.luk3rr.mind.core.contract.ReleaseBlockOutput
 import com.luk3rr.mind.core.contract.ReleasedCount
+import com.luk3rr.mind.core.contract.RestoredStatus
 import com.luk3rr.mind.core.contract.Result
+import com.luk3rr.mind.core.contract.ReviewDetail
+import com.luk3rr.mind.core.contract.ReviewEditInput
+import com.luk3rr.mind.core.contract.ReviewIdsInput
+import com.luk3rr.mind.core.contract.ReviewItem
+import com.luk3rr.mind.core.contract.ReviewItemInput
+import com.luk3rr.mind.core.contract.ReviewList
+import com.luk3rr.mind.core.contract.ReviewListInput
+import com.luk3rr.mind.core.contract.ReviewResult
+import com.luk3rr.mind.core.contract.ReviewRunInput
 import com.luk3rr.mind.core.contract.SearchInput
 import com.luk3rr.mind.core.contract.SearchOutput
 import com.luk3rr.mind.core.contract.SessionList
@@ -160,7 +173,7 @@ class ScenarioReplay(val dir: File, private val workspaceFolder: String) {
         val channel = step.getValue("channel").jsonPrimitive.content
         return studyChannel(channel, input) ?: timeChannel(channel, input) ?: statsChannel(channel, input)
             ?: practiceChannel(channel, input) ?: examChannel(channel, input) ?: manageChannel(channel, input)
-            ?: libraryChannel(channel, input)
+            ?: libraryChannel(channel, input) ?: reviewChannel(channel, input)
             ?: error("not implemented yet: $channel")
     }
 
@@ -281,6 +294,33 @@ class ScenarioReplay(val dir: File, private val workspaceFolder: String) {
 
         "material:search" ->
             call(SearchInput.serializer(), SearchOutput.serializer(), input) { core.library.search(it) }
+
+        else -> null
+    }
+
+    private suspend fun reviewChannel(channel: String, input: JsonObject): Answer? = when (channel) {
+        "review:list" -> call(ReviewListInput.serializer(), ReviewList.serializer(), input) { core.review.list(it) }
+
+        "review:get" -> call(ReviewItemInput.serializer(), ReviewDetail.serializer(), input) { core.review.get(it) }
+
+        "review:approve" ->
+            call(ReviewIdsInput.serializer(), ReviewResult.serializer(), input) { core.review.approve(it) }
+
+        "review:discard" ->
+            call(ReviewIdsInput.serializer(), ReviewResult.serializer(), input) { core.review.discard(it) }
+
+        "review:approveAll" ->
+            call(ReviewRunInput.serializer(), ReviewResult.serializer(), input) { core.review.approveAll(it) }
+
+        "review:edit" -> call(ReviewEditInput.serializer(), ReviewItem.serializer(), input) { core.review.edit(it) }
+
+        "review:discardApproved" ->
+            call(ReviewItemInput.serializer(), DiscardedFlag.serializer(), input) { core.review.discardApproved(it) }
+
+        "review:restore" ->
+            call(ReviewItemInput.serializer(), RestoredStatus.serializer(), input) { core.review.restore(it) }
+
+        "items:bulk" -> call(BulkInput.serializer(), BulkResult.serializer(), input) { core.review.bulk(it) }
 
         else -> null
     }
@@ -414,6 +454,10 @@ class ScenarioReplay(val dir: File, private val workspaceFolder: String) {
                     "material:delete",
                     "material:chunks",
                     "material:search",
+                ) +
+                setOf(
+                    "review:list", "review:get", "review:approve", "review:discard", "review:approveAll",
+                    "review:edit", "review:discardApproved", "review:restore", "items:bulk",
                 )
     }
 }

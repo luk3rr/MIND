@@ -19,7 +19,7 @@ private fun libraryScenario(name: String): JsonArray =
     Json.parseToJsonElement(fixtureText("library/$name.json")).jsonArray
 
 /** Keeps the copy the replay wrote where `scripts/parity/reopen.ts` can open it with the TypeScript core. */
-private fun keepForTheElectronCore(name: String, replay: ScenarioReplay) {
+internal fun keepForTheElectronCore(name: String, replay: ScenarioReplay) {
     replay.close()
     val target = File(checkNotNull(System.getProperty("mind.reopenDir")) { "mind.reopenDir is not set" }, name)
     target.deleteRecursively()

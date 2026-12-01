@@ -13,6 +13,7 @@ import com.luk3rr.mind.core.store.CardScheduleRow
 import com.luk3rr.mind.core.store.DayAttempts
 import com.luk3rr.mind.core.store.DayTotal
 import com.luk3rr.mind.core.store.EmptyLibraryReads
+import com.luk3rr.mind.core.store.EmptyReviewReads
 import com.luk3rr.mind.core.store.EmptyStatsReads
 import com.luk3rr.mind.core.store.EmptyStudyReads
 import com.luk3rr.mind.core.store.ErrorCardRow
@@ -34,6 +35,8 @@ import com.luk3rr.mind.core.store.PretestReads
 import com.luk3rr.mind.core.store.PretestRow
 import com.luk3rr.mind.core.store.QueueRow
 import com.luk3rr.mind.core.store.ReviewLogRow
+import com.luk3rr.mind.core.store.ReviewReads
+import com.luk3rr.mind.core.store.ReviewWriter
 import com.luk3rr.mind.core.store.SessionRow
 import com.luk3rr.mind.core.store.StatsReads
 import com.luk3rr.mind.core.store.StudyReads
@@ -55,6 +58,7 @@ internal class MemoryWorkspace(
     StudyReads by reads,
     StatsReads by stats,
     LibraryReads by EmptyLibraryReads,
+    ReviewReads by EmptyReviewReads,
     PracticeReads,
     PretestReads,
     NotebookReads,
@@ -197,7 +201,8 @@ internal class MemoryWorkspace(
 
     private inner class Writer :
         WorkspaceWriter,
-        LibraryWriter by NoLibraryWriter {
+        LibraryWriter by NoLibraryWriter,
+        ReviewWriter by NoReviewWriter {
         override fun saveCardState(row: CardScheduleRow, updatedAt: String) {
             states = states + (row.itemId to row)
             this@MemoryWorkspace.updatedAt = this@MemoryWorkspace.updatedAt + (row.itemId to updatedAt)
@@ -416,6 +421,16 @@ internal fun cardItem(id: Int, kind: String = "card", status: String = "approved
 )
 
 /** A library writer for the in-memory workspace, which has no materials. */
+internal object NoReviewWriter : ReviewWriter {
+    override fun setItemStatus(id: Int, status: String, approvedAt: String?) = Unit
+
+    override fun bumpRun(runId: Int, approved: Int, approvedUnedited: Int, discardedReview: Int) = Unit
+
+    override fun updateItem(id: Int, payloadJson: String?, topicId: Int?) = Unit
+
+    override fun insertTopic(name: String) = 0
+}
+
 internal object NoLibraryWriter : LibraryWriter {
     override fun renameMaterial(id: Int, title: String) = Unit
 
