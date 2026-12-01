@@ -23,3 +23,7 @@
 - M-21: Todo teste que grava num banco usa uma cópia temporária; as fixtures congeladas em `fixtures/parity/` nunca são abertas em escrita, e dados reais do autor nunca entram em testes nem no repositório. [retrospectiva da Inception da intent kmp-study-core-ui, 2026-11-29]
 - M-22: Toda ação de tela que tem atalho de teclado no desktop também tem botão, e a dica de teclado só aparece no desktop; no tablet a interação é por toque e caneta. [correção do autor, intent kmp-study-core-ui, 2026-11-30]
 - M-23: Telas novas são sempre apresentadas como mockup HTML navegável em `mockups/*.html` (rascunho em 1.6, refinado em 2.5), nunca como esboço em texto. [retrospectiva da Inception de 261201-kmp-lan-sync]
+- M-24: O app novo usa a OpenRouter como provedor de modelo, como o app atual (chave da OpenRouter, sem cliente da Anthropic direto). [decisão do autor, 2026-12-02]
+- M-25: A chave do provedor fica como hoje: variável de ambiente `OPENROUTER_API_KEY` ou arquivo cifrado com chave local (0600), sem cofre do sistema nem dependência nativa nova; nunca sincroniza (M-9). [decisão do autor, 2026-12-02]
+- M-26: PDF, Word e OCR no app novo usam PDFBox e Tesseract (JVM); a distribuição é por instaladores nativos (MSI no Windows, DEB ou AppImage no Linux) feitos pelo Compose Multiplatform, com atualização manual. [decisão do autor, 2026-12-02]
+- M-27: O autor usa o app só no PC; o teste com o tablet real (T-8.4) e a caneta fina não bloqueiam o corte do Electron. [decisão do autor, 2026-12-02]
