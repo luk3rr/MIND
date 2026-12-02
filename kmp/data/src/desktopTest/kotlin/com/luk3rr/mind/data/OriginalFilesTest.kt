@@ -24,7 +24,7 @@ class OriginalFilesTest {
 
     @Test
     fun onlyAFileInsideTheFilesFolderIsHandedOut() {
-        assertEquals(material.canonicalPath, find("files/m1/a.pdf"))
+        assertEquals(material.toPath().toRealPath().toString(), find("files/m1/a.pdf"))
         File(workspace, "workspace.db").writeText("db")
         assertNull(find("workspace.db"))
         assertNull(find("files/m1"))

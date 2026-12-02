@@ -11,8 +11,10 @@ import java.io.File
 internal actual fun containedFile(root: String, storedPath: String): String? {
     val relative = storedPath.takeIf { it.isNotEmpty() && !File(it).isAbsolute && ".." !in it.split('/', '\\') }
         ?: return null
-    // The canonical paths follow links, so a link that leads out of the folder is refused.
-    val file = File(root, relative).canonicalFile
-    val folder = File(root, "files").canonicalPath + File.separator
-    return file.path.takeIf { file.isFile && it.startsWith(folder) }
+    val file = File(root, relative)
+    if (!file.isFile) return null
+    // The real paths follow links on every system (the canonical ones do not on Windows), so a link that leads out of
+    // the folder is refused.
+    val real = file.toPath().toRealPath()
+    return real.toString().takeIf { real.startsWith(File(root, "files").toPath().toRealPath()) }
 }
