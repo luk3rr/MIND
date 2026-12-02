@@ -93,7 +93,8 @@ function docx(body: string): Buffer {
     ],
     ["word/footnotes.xml", FOOTNOTES],
   ];
-  return zip(parts.map(([name, xml]) => ({ name, data: Buffer.from(HEAD + xml), deflate: true })));
+  // Stored, not deflated: compressed bytes change with the zlib version and these are recorded.
+  return zip(parts.map(([name, xml]) => ({ name, data: Buffer.from(HEAD + xml) })));
 }
 
 const stored = (folder: string, name: string): PickedFile => ({
