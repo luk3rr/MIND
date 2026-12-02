@@ -52,9 +52,9 @@ function hashes(dir: string): Record<string, string> {
       const path = join(current, entry);
       if (statSync(path).isDirectory()) walk(path);
       else if (relative(dir, path).includes("/") && !/-(shm|wal)$/.test(path)) {
-        // A spreadsheet written by the library carries the time it was made, so only its presence is compared.
-        result[relative(dir, path)] = path.endsWith(".xlsx")
-          ? "spreadsheet"
+        // A file written by a compressor carries the time it was made or depends on the zlib version, so only its presence is compared.
+        result[relative(dir, path)] = /\.xlsx$|^backup\/files\/.*\.zip$/.test(relative(dir, path))
+          ? "written by a compressor"
           : createHash("sha256").update(readFileSync(path)).digest("hex");
       }
     }

@@ -20,6 +20,9 @@ internal actual fun readBytesOrNull(path: String): ByteArray? = File(path).takeI
 
 internal actual fun importFormats(): com.luk3rr.mind.core.importing.ImportFormats = JvmImportFormats
 
+internal actual fun workspaceArchivesOf(dataDir: String): com.luk3rr.mind.core.backup.WorkspaceArchives =
+    JvmWorkspaceArchives(dataDir)
+
 internal actual fun writeBytesAtomically(path: String, bytes: ByteArray) {
     val target = File(path)
     target.absoluteFile.parentFile?.mkdirs()

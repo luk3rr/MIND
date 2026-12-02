@@ -27,6 +27,9 @@ internal expect fun readBytesOrNull(path: String): ByteArray?
 /** The zip and `.xlsx` formats of the import, which the platform provides. */
 internal expect fun importFormats(): com.luk3rr.mind.core.importing.ImportFormats
 
+/** The backups of the workspaces of a data folder, which the platform provides. */
+internal expect fun workspaceArchivesOf(dataDir: String): com.luk3rr.mind.core.backup.WorkspaceArchives
+
 internal expect fun writeBytesAtomically(path: String, bytes: ByteArray)
 
 internal expect fun deleteFile(path: String)
@@ -104,6 +107,18 @@ private fun createWorkspaceDatabase(path: String, appliedAt: String) {
     }
 }
 
+/** Brings a `workspace.db` of an older version to the current schema, in place. */
+private fun migrateWorkspaceDatabase(path: String, appliedAt: String) {
+    val connection = BundledSQLiteDriver().open(path, SQLITE_OPEN_READWRITE)
+    try {
+        connection.execSQL("PRAGMA foreign_keys = ON")
+        connection.execSQL("PRAGMA journal_mode = WAL")
+        MigrationRunner(BundledSqlDriver(connection)) { appliedAt }.apply(GeneratedMigrations.workspace)
+    } finally {
+        connection.close()
+    }
+}
+
 /** Opens the databases of a data folder with the bundled SQLite; they are read-only unless asked otherwise. */
 @Suppress("TooManyFunctions") // the port has one function per file operation of a data folder
 class BundledStoreFactory(private val syncDevice: () -> String? = { null }) : StoreFactory {
@@ -130,6 +145,16 @@ class BundledStoreFactory(private val syncDevice: () -> String? = { null }) : St
         // Only a folder of its own inside the workspace folder; never the workspace folder itself or anything above it.
         if (inside.isNotEmpty() && ".." !in inside.split('/')) deleteRecursively("$dataDir/workspaces/$folder/$inside")
     }
+
+    override suspend fun prepareWorkspaceFolder(dataDir: String, folder: String) {
+        createDirectories("$dataDir/workspaces/$folder/files")
+    }
+
+    override suspend fun migrateWorkspaceFolder(dataDir: String, folder: String, appliedAt: String) {
+        migrateWorkspaceDatabase("$dataDir/workspaces/$folder/workspace.db", appliedAt)
+    }
+
+    override fun workspaceArchives(dataDir: String) = workspaceArchivesOf(dataDir)
 
     override fun imageFiles(dataDir: String, folder: String): ImageFiles =
         FolderImageFiles("$dataDir/workspaces/$folder/files/images")

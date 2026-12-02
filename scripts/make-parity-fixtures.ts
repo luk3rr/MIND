@@ -19,6 +19,7 @@ import {
 } from "./parity/study-contract.js";
 import { fsrsVectors } from "./parity/fsrs.js";
 import { writeJson } from "./parity/json.js";
+import { buildBackup } from "./parity/backup.js";
 import { buildImporting } from "./parity/importing.js";
 import { buildLibrary } from "./parity/library.js";
 import { buildPractice } from "./parity/practice.js";
@@ -45,6 +46,7 @@ export async function generateParityFixtures(outDir: string, root: string): Prom
     "review",
     "images",
     "importing",
+    "backup",
   ]) {
     rmSync(join(outDir, folder), { recursive: true, force: true });
   }
@@ -94,6 +96,7 @@ export async function generateParityFixtures(outDir: string, root: string): Prom
   }
 
   await buildImporting(outDir, join(outDir, "db", "review"));
+  await buildBackup(outDir, join(outDir, "db", "review"));
   writeProbeVectors(root, outDir);
 
   const practiceScenarios = practice.scenarios;

@@ -13,7 +13,8 @@
  * Every folder of the given directory holds `app.db`, `workspaces/<folder>/workspace.db` and `expected.json`.
  */
 
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { asc } from "drizzle-orm";
 import { openAppDatabase, openWorkspaceDatabase } from "../../src/core/db/databases.js";
@@ -26,6 +27,9 @@ import {
   topic,
 } from "../../src/core/db/workspace-schema.js";
 import { workspace as registry } from "../../src/core/db/app-schema.js";
+import { createCore } from "../../src/core/core.js";
+import { scriptedCardProvider } from "../../src/core/llm/scripted.js";
+import { importWorkspace } from "../../src/core/workspaces/archive.js";
 import { readTable } from "../../src/core/importing/read.js";
 import { columnsOf, examplesOf } from "../../src/core/importing/templates.js";
 
@@ -231,6 +235,39 @@ async function checkTemplates(root: string): Promise<string[]> {
   return problems;
 }
 
+/** The backup the multiplatform app wrote must be imported by the Electron code, with its items and pictures. */
+async function checkBackup(root: string): Promise<string[]> {
+  const archive = join(root, "backup-files", "kotlin.zip");
+  if (!existsSync(archive)) return [];
+  const dataDir = mkdtempSync(join(tmpdir(), "mind-backup-check-"));
+  const core = createCore({
+    dataDir,
+    env: {},
+    provider: scriptedCardProvider(),
+    clock: { now: () => new Date("2026-03-10T15:00:00.000Z") },
+    tzOffset: () => 0,
+  });
+  try {
+    const imported = await importWorkspace(core.registry, archive);
+    const opened = core.registry.open(imported.id);
+    const items = (
+      opened.connection.sqlite.prepare("SELECT COUNT(*) AS n FROM item").get() as { n: number }
+    ).n;
+    const pictures = existsSync(join(opened.filesDir, "images"))
+      ? readdirSync(join(opened.filesDir, "images")).length
+      : 0;
+    const problems: string[] = [];
+    if (items < 1) problems.push("the imported workspace has no items");
+    if (pictures < 1) problems.push("the imported workspace has no pictures");
+    return problems;
+  } catch (error) {
+    return [error instanceof Error ? error.message : String(error)];
+  } finally {
+    await core.close();
+    rmSync(dataDir, { recursive: true, force: true });
+  }
+}
+
 async function main(): Promise<void> {
   const root = resolve(process.argv[2] ?? "kmp/build/reopen");
   if (!existsSync(root)) {
@@ -254,7 +291,10 @@ async function main(): Promise<void> {
   const templates = await checkTemplates(root);
   console.log(`${templates.length === 0 ? "ok  " : "FAIL"} ${join(root, "import-files")}`);
   for (const problem of templates) console.log(`     - ${problem}`);
-  process.exit(failed || templates.length > 0 ? 1 : 0);
+  const backup = await checkBackup(root);
+  console.log(`${backup.length === 0 ? "ok  " : "FAIL"} ${join(root, "backup-files")}`);
+  for (const problem of backup) console.log(`     - ${problem}`);
+  process.exit(failed || templates.length > 0 || backup.length > 0 ? 1 : 0);
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === resolve(new URL(import.meta.url).pathname))

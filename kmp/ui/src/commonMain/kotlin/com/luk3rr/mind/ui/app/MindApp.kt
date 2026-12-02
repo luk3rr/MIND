@@ -52,6 +52,8 @@ fun MindApp(
     pickImage: (suspend () -> ByteArray?)? = null,
     pickFile: FileChooser? = null,
     saveFile: FileSaver? = null,
+    saveBackup: BackupSaver? = null,
+    chooseBackup: BackupChooser? = null,
 ) {
     val model = remember { AppModel(openCore, defaultDataDir, protectedFolders, openSync) }
     val scope = rememberCoroutineScope()
@@ -59,6 +61,8 @@ fun MindApp(
         LocalImagePicker provides pickImage,
         LocalFileChooser provides pickFile,
         LocalFileSaver provides saveFile,
+        LocalBackupSaver provides saveBackup,
+        LocalBackupChooser provides chooseBackup,
     ) {
         MindTheme {
             Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {

@@ -184,3 +184,10 @@ Do lado do autor, antes da R4: `git push` para a primeira execução da CI (`.gi
 - **Aprendido:** o separador do CSV é adivinhado como no Papa Parse, e um arquivo curto com a última linha vazia cai na vírgula (o TypeScript faz igual); o XLSX foi lido e escrito à mão sobre `java.util.zip` (sem Apache POI), com os números escritos como o JavaScript os escreve; os arquivos de imagem das fixtures precisam de `-text` no `.gitattributes`.
 - **Fora, de propósito:** `assist:*` (ajuda do modelo) e `selection:*`, que dependem do cliente do modelo.
 - **Próximo:** backup e exportação do workspace, depois configurações, chave e consentimento (OpenRouter) e o cliente do modelo.
+
+## Retrospectiva da intent kmp-backup (2026-12-02)
+
+- **Entregue:** exportar e importar o backup de um workspace (`workspace:export` e `workspace:import`) com o arquivo igual ao do Electron: o backup real e 9 arquivos recusados ou feitos à mão dão o mesmo código, mensagem, nome (com sufixo), linhas e arquivos; o backup escrito aqui é importado pelo código do Electron; "Exportar" e "Importar backup" na lista de workspaces, com os seletores do desktop e do Android.
+- **Aprendido:** o backup passa por origem e destino de bytes (sem caminho nem arquivo inteiro na memória); o leitor de zip do TypeScript só lê bem entradas comprimidas em fluxo, então os arquivos feitos à mão são comprimidos e os `.zip` do backup só têm a presença comparada no teste de determinismo (a compressão varia com a versão do zlib); o banco de uma versão mais antiga é migrado ao importar.
+- **Fora, de propósito:** nada: a área 1 da matriz fica completa.
+- **Próximo:** configurações, chave e consentimento (OpenRouter, como hoje) e o cliente do modelo.

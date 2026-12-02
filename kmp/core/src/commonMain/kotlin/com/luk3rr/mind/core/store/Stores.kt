@@ -158,6 +158,9 @@ interface RegistryFiles {
      */
     suspend fun createWorkspaceFolder(dataDir: String, folder: String, createdAt: String)
 
+    /** Makes the empty folder `<dataDir>/workspaces/<folder>/files` that an import fills; no database yet. */
+    suspend fun prepareWorkspaceFolder(dataDir: String, folder: String) = Unit
+
     /** Removes `<dataDir>/workspaces/<folder>` with everything in it; `false` when it could not be removed. */
     suspend fun deleteWorkspaceFolder(dataDir: String, folder: String): Boolean
 
@@ -166,6 +169,12 @@ interface RegistryFiles {
      * folder) after the material was deleted. A path that is not inside a folder of its own is left alone.
      */
     suspend fun deleteMaterialFolder(dataDir: String, folder: String, storedPath: String) = Unit
+
+    /** The zip of the workspace folders, or `null` for stores that keep no files. */
+    fun workspaceArchives(dataDir: String): com.luk3rr.mind.core.backup.WorkspaceArchives? = null
+
+    /** Applies the migrations a database of an older version lacks, in place. */
+    suspend fun migrateWorkspaceFolder(dataDir: String, folder: String, appliedAt: String) = Unit
 
     /** The pictures folder of a workspace, or `null` for stores that keep no files. */
     fun imageFiles(dataDir: String, folder: String): ImageFiles? = null

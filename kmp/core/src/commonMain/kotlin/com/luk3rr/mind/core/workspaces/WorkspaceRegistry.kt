@@ -22,6 +22,7 @@ import com.luk3rr.mind.core.contract.fail
 import com.luk3rr.mind.core.fsrs.Iso
 import com.luk3rr.mind.core.store.AppWritableStore
 import com.luk3rr.mind.core.store.StoreFactory
+import com.luk3rr.mind.core.store.WorkspaceRow
 import com.luk3rr.mind.core.time.TimeEngines
 
 private const val NAME_TAKEN = "Já existe um workspace com esse nome."
@@ -80,6 +81,39 @@ internal class WorkspaceRegistry(
                 throw error
             }
         return Result.Ok(WorkspaceInfo(id, named.name, createdAt))
+    }
+
+    /** The row of a workspace, or `null` when there is none. */
+    suspend fun find(id: Int): WorkspaceRow? = registry().workspaces().firstOrNull { it.id == id }
+
+    /**
+     * Makes a workspace whose folder [populate] fills (the import of a backup): the folder is made, filled and brought
+     * to the current schema; any failure removes it, so nothing half-imported stays.
+     */
+    suspend fun createFrom(rawName: String, populate: suspend (root: String) -> Unit): Result<WorkspaceInfo> =
+        when (val named = normalizeName(rawName, normalizer)) {
+            is Result.Fail -> named
+            is Result.Ok -> changing { store -> createFrom(store, named.data, populate) }
+        }
+
+    private suspend fun createFrom(
+        store: AppWritableStore,
+        named: WorkspaceName,
+        populate: suspend (root: String) -> Unit,
+    ): Result<WorkspaceInfo> {
+        if (store.nameKeyTaken(named.key, null)) return nameTaken()
+        val folder = ids.newId().replace("-", "")
+        val createdAt = Iso.format(clock())
+        try {
+            factory.prepareWorkspaceFolder(dataDir, folder)
+            populate("$dataDir/workspaces/$folder")
+            factory.migrateWorkspaceFolder(dataDir, folder, createdAt)
+            val id = store.write { insertWorkspace(named.name, named.key, folder, createdAt) }
+            return Result.Ok(WorkspaceInfo(id, named.name, createdAt))
+        } catch (@Suppress("TooGenericExceptionCaught") error: Exception) {
+            factory.deleteWorkspaceFolder(dataDir, folder)
+            throw error
+        }
     }
 
     override suspend fun rename(input: WorkspaceRenameInput): Result<WorkspaceInfo> =

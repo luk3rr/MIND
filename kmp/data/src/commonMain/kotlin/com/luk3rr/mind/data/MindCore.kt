@@ -27,6 +27,7 @@ object MindCore {
         dataDir: String,
         nowMs: () -> Long,
         tzOffset: (Long) -> Int = ::systemTzOffset,
+        appVersion: String = "0.0.0",
         syncDevice: () -> String? = { null },
     ): CoreApi = DefaultCoreApi(
         BundledStoreFactory(syncDevice),
@@ -35,6 +36,7 @@ object MindCore {
         tzOffset,
         normalizer = TextNormalizer(::nfkc),
         formats = importFormats(),
+        appVersion = appVersion,
         nowMs = nowMs,
     )
 

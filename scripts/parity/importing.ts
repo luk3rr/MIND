@@ -20,7 +20,7 @@ const BOM = String.fromCharCode(0xfeff);
 const REVIEW_FOLDER = "study";
 
 /** A zip with the entries stored or deflated, written here so the fixtures need no library. */
-function zip(entries: { name: string; data: Buffer; deflate?: boolean }[]): Buffer {
+export function zip(entries: { name: string; data: Buffer; deflate?: boolean }[]): Buffer {
   const locals: Buffer[] = [];
   const central: Buffer[] = [];
   let offset = 0;

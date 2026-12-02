@@ -16,8 +16,10 @@ import com.luk3rr.mind.data.MindSync
 import com.luk3rr.mind.ui.App
 import com.luk3rr.mind.ui.AppTab
 import com.luk3rr.mind.ui.app.MindApp
+import com.luk3rr.mind.ui.app.chooseBackupDialog
 import com.luk3rr.mind.ui.app.pickFileDialog
 import com.luk3rr.mind.ui.app.pickImageFile
+import com.luk3rr.mind.ui.app.saveBackupDialog
 import com.luk3rr.mind.ui.app.saveFileDialog
 
 /** `-Dmind.tab=cards` opens the diagnostic app (skeleton, gallery of cards) instead of the app, for screenshots. */
@@ -65,6 +67,8 @@ fun main() = application {
                 pickImage = ::pickImageFile,
                 pickFile = ::pickFileDialog,
                 saveFile = ::saveFileDialog,
+                saveBackup = ::saveBackupDialog,
+                chooseBackup = ::chooseBackupDialog,
             )
         }
     }

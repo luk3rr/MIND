@@ -13,6 +13,8 @@ import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
+import com.luk3rr.mind.core.backup.ByteSink
+import com.luk3rr.mind.core.backup.ByteSource
 import com.luk3rr.mind.data.MindCore
 import com.luk3rr.mind.data.MindSync
 import com.luk3rr.mind.data.NsdDiscovery
@@ -97,6 +99,37 @@ class MainActivity : ComponentActivity() {
         return true
     }
 
+    /** Asks where to save a backup and writes it there; `false` when the person gives up. */
+    private suspend fun saveBackup(suggestedName: String, write: suspend (ByteSink) -> Unit): Boolean {
+        val answer = CompletableDeferred<android.net.Uri?>()
+        saving = answer
+        saver.launch(suggestedName)
+        val uri = answer.await() ?: return false
+        withContext(Dispatchers.IO) {
+            contentResolver.openOutputStream(uri)?.use { out ->
+                write(object : ByteSink {
+                    override suspend fun write(bytes: ByteArray, length: Int) = out.write(bytes, 0, length)
+                })
+            }
+        }
+        return true
+    }
+
+    /** Asks which backup to read; `null` when the person gives up. */
+    private suspend fun chooseBackup(): ByteSource? {
+        val answer = CompletableDeferred<android.net.Uri?>()
+        choosing = answer
+        chooser.launch("application/zip")
+        val input = answer.await()?.let { contentResolver.openInputStream(it) }
+        return input?.let {
+            object : ByteSource {
+                override suspend fun read(buffer: ByteArray): Int = withContext(Dispatchers.IO) { it.read(buffer) }
+
+                override fun close() = it.close()
+            }
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val tab = AppTab.entries.firstOrNull { it.name.equals(intent.getStringExtra("tab"), ignoreCase = true) }
@@ -119,6 +152,8 @@ class MainActivity : ComponentActivity() {
                     pickImage = ::pickImage,
                     pickFile = ::pickFile,
                     saveFile = ::saveFile,
+                    saveBackup = ::saveBackup,
+                    chooseBackup = ::chooseBackup,
                 )
             }
         }

@@ -6,6 +6,7 @@
 
 package com.luk3rr.mind.core
 
+import com.luk3rr.mind.core.backup.BackupService
 import com.luk3rr.mind.core.clock.Clock
 import com.luk3rr.mind.core.clock.TzOffset
 import com.luk3rr.mind.core.clock.UTC
@@ -89,6 +90,9 @@ interface CoreApi {
     /** The import of spreadsheets of items. */
     val imports: ImportApi
 
+    /** The backup of a workspace and the workspace made from one. */
+    val backup: BackupApi
+
     /** Mirrors `workspace:list`. */
     suspend fun listWorkspaces(): Result<WorkspaceList>
 
@@ -123,6 +127,7 @@ class DefaultCoreApi(
     ids: IdSource = RandomIds,
     normalizer: TextNormalizer = TextNormalizer.None,
     formats: ImportFormats = ImportFormats.None,
+    private val appVersion: String = "0.0.0",
     nowMs: Clock,
 ) : CoreApi,
     AutoCloseable {
@@ -159,6 +164,9 @@ class DefaultCoreApi(
     override val review: ReviewApi = ReviewApiImpl(stores, nowMs, pictures)
     override val authoring: AuthoringApi = AuthoringApiImpl(stores, normalizer, nowMs, pictures)
     override val images: ImageApi = ImageApiImpl(stores, pictures)
+    override val backup: BackupApi by lazy {
+        BackupApiImpl(BackupService(registry, factory.workspaceArchives(dataDir), known, appVersion, nowMs))
+    }
     override val imports: ImportApi =
         ImportApiImpl(stores, ImportService(normalizer, nowMs, ids, formats, pictures))
 

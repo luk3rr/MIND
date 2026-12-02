@@ -162,6 +162,38 @@ class AppModel(
 
     suspend fun deleteWorkspace(id: Int): String? = changeWorkspaces { it.workspaces.delete(WorkspaceDeleteInput(id)) }
 
+    /** What the last backup or restore did, to tell the person on the list of workspaces. */
+    var backupNotice: String? by mutableStateOf(null)
+        private set
+
+    /** Writes the backup of a workspace where the person says through [save]; the message says why it failed. */
+    suspend fun exportBackup(id: Int, save: BackupSaver): String? {
+        val api = core ?: return null
+        val name = (api.backup.fileName(id) as? Result.Ok)?.data ?: return "Este workspace não existe mais."
+        var failure: String? = null
+        val saved = save(name) { sink ->
+            (api.backup.export(id, sink) as? Result.Fail)?.let { failure = it.error.message }
+        }
+        backupNotice = if (saved && failure == null) "Backup salvo." else null
+        return failure
+    }
+
+    /** Makes a workspace from the backup the person chose through [choose]; the message says why it failed. */
+    suspend fun importBackup(choose: BackupChooser): String? {
+        val api = core ?: return null
+        val source = choose() ?: return null
+        val result = source.use { api.backup.import(it) }
+        return when (result) {
+            is Result.Fail -> result.error.message
+
+            is Result.Ok -> {
+                backupNotice = "Workspace \"${result.data.name}\" importado."
+                backToWorkspaces()
+                null
+            }
+        }
+    }
+
     private suspend fun <T> changeWorkspaces(change: suspend (CoreApi) -> Result<T>): String? {
         val api = core ?: return null
         return when (val result = change(api)) {

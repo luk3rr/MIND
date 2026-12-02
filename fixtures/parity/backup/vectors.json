@@ -1,0 +1,108 @@
+[
+  {
+    "counts": {
+      "items": 100,
+      "migrations": 9,
+      "topics": 4
+    },
+    "file": "exported.zip",
+    "files": [
+      "images/6212b4dab3983e681884e2a84fe0b04784b6155268d515f0b7e0eb35767adc2b.png",
+      "images/85e5369d4559a2b97634b3dd3b6b0d0b6b37dda49400ff5791afb6af7b8d5494.png"
+    ],
+    "name": "exported",
+    "names": [
+      "Study workspace (importado)",
+      "Study workspace (importado 2)"
+    ]
+  },
+  {
+    "error": {
+      "code": "ARCHIVE_INVALID",
+      "message": "O arquivo não é um .zip válido."
+    },
+    "file": "not-a-zip.zip",
+    "name": "not-a-zip"
+  },
+  {
+    "error": {
+      "code": "ARCHIVE_INVALID",
+      "message": "O arquivo não tem um manifest.json válido."
+    },
+    "file": "no-manifest.zip",
+    "name": "no-manifest"
+  },
+  {
+    "error": {
+      "code": "ARCHIVE_INVALID",
+      "message": "O arquivo não tem um manifest.json válido."
+    },
+    "file": "bad-manifest.zip",
+    "name": "bad-manifest"
+  },
+  {
+    "error": {
+      "code": "ARCHIVE_INVALID",
+      "message": "O arquivo não é um backup de workspace do MIND."
+    },
+    "file": "wrong-format.zip",
+    "name": "wrong-format"
+  },
+  {
+    "error": {
+      "code": "ARCHIVE_INCOMPATIBLE",
+      "message": "Este backup vem de uma versão mais nova do MIND. Atualize o app para importá-lo."
+    },
+    "file": "newer-version.zip",
+    "name": "newer-version"
+  },
+  {
+    "error": {
+      "code": "ARCHIVE_INCOMPATIBLE",
+      "message": "O banco do backup tem uma versão desconhecida; atualize o MIND e tente de novo."
+    },
+    "file": "unknown-revision.zip",
+    "name": "unknown-revision"
+  },
+  {
+    "error": {
+      "code": "ARCHIVE_INVALID",
+      "message": "O backup não contém o banco de dados."
+    },
+    "file": "no-database.zip",
+    "name": "no-database"
+  },
+  {
+    "error": {
+      "code": "ARCHIVE_INVALID",
+      "message": "O backup contém um caminho não permitido: \"outra/coisa.txt\"."
+    },
+    "file": "foreign-member.zip",
+    "name": "foreign-member"
+  },
+  {
+    "error": {
+      "code": "ARCHIVE_INVALID",
+      "message": "O arquivo não é um .zip válido."
+    },
+    "file": "unsafe-path.zip",
+    "name": "unsafe-path"
+  },
+  {
+    "counts": {
+      "items": 100,
+      "migrations": 9,
+      "topics": 4
+    },
+    "file": "handmade.zip",
+    "files": [
+      "images/a.png",
+      "pdf/livro/original.pdf"
+    ],
+    "name": "handmade",
+    "names": [
+      "Workspace importado",
+      "Workspace importado (importado)"
+    ]
+  }
+]

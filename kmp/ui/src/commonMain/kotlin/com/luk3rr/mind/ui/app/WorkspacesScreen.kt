@@ -52,6 +52,9 @@ private sealed interface WorkspaceAction {
 @Composable
 fun WorkspacesScreen(model: AppModel, stage: Stage.Workspaces, onPick: (WorkspaceInfo) -> Unit) {
     var action: WorkspaceAction? by remember { mutableStateOf(null) }
+    var backupProblem: String? by remember { mutableStateOf(null) }
+    val scope = rememberCoroutineScope()
+    val saver = LocalBackupSaver.current
     Column(
         Modifier.padding(24.dp).verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -62,6 +65,8 @@ fun WorkspacesScreen(model: AppModel, stage: Stage.Workspaces, onPick: (Workspac
             modifier = Modifier.testTag(SCREEN_TITLE_TAG),
         )
         model.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        model.backupNotice?.let { Notice(it, MaterialTheme.colorScheme.primary, Modifier.testTag("backup-notice")) }
+        backupProblem?.let { Notice(it, MaterialTheme.colorScheme.error, Modifier.testTag("backup-error")) }
         if (stage.list.isEmpty()) {
             Card(Modifier.fillMaxWidth()) {
                 Text(
@@ -70,26 +75,56 @@ fun WorkspacesScreen(model: AppModel, stage: Stage.Workspaces, onPick: (Workspac
                 )
             }
         }
-        stage.list.forEach { workspace -> Row(workspace, onPick, { action = it }) }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(
-                { action = WorkspaceAction.Create },
-                Modifier.heightIn(min = TOUCH_TARGET).testTag("workspace-new"),
-            ) { Text("Novo workspace") }
-            OutlinedButton({ model.leave() }, Modifier.heightIn(min = TOUCH_TARGET)) { Text("Trocar de pasta") }
-            if (model.sync != null) {
-                OutlinedButton(
-                    { model.openDevices() },
-                    Modifier.heightIn(min = TOUCH_TARGET).testTag("open-devices"),
-                ) { Text("Dispositivos") }
-            }
+        stage.list.forEach { workspace ->
+            Row(
+                workspace,
+                onPick,
+                { action = it },
+                saver?.let { save ->
+                    {
+                        scope.launch {
+                            backupProblem =
+                                model.exportBackup(workspace.id, save)
+                        }
+                    }
+                },
+            )
         }
+        ListActions(model, onNew = { action = WorkspaceAction.Create }, onProblem = { backupProblem = it })
     }
     action?.let { WorkspaceDialog(it, model) { action = null } }
 }
 
+/** The buttons under the list: a new workspace, a backup to import, another folder and the devices. */
 @Composable
-private fun Row(workspace: WorkspaceInfo, onPick: (WorkspaceInfo) -> Unit, onAction: (WorkspaceAction) -> Unit) {
+private fun ListActions(model: AppModel, onNew: () -> Unit, onProblem: (String?) -> Unit) {
+    val scope = rememberCoroutineScope()
+    val chooser = LocalBackupChooser.current
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Button(onNew, Modifier.heightIn(min = TOUCH_TARGET).testTag("workspace-new")) { Text("Novo workspace") }
+        if (chooser != null) {
+            OutlinedButton(
+                { scope.launch { onProblem(model.importBackup(chooser)) } },
+                Modifier.heightIn(min = TOUCH_TARGET).testTag("backup-import"),
+            ) { Text("Importar backup") }
+        }
+        OutlinedButton({ model.leave() }, Modifier.heightIn(min = TOUCH_TARGET)) { Text("Trocar de pasta") }
+        if (model.sync != null) {
+            OutlinedButton(
+                { model.openDevices() },
+                Modifier.heightIn(min = TOUCH_TARGET).testTag("open-devices"),
+            ) { Text("Dispositivos") }
+        }
+    }
+}
+
+@Composable
+private fun Row(
+    workspace: WorkspaceInfo,
+    onPick: (WorkspaceInfo) -> Unit,
+    onAction: (WorkspaceAction) -> Unit,
+    onExport: (() -> Unit)?,
+) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(workspace.name, style = MaterialTheme.typography.titleMedium)
@@ -98,6 +133,12 @@ private fun Row(workspace: WorkspaceInfo, onPick: (WorkspaceInfo) -> Unit, onAct
                     { onPick(workspace) },
                     Modifier.heightIn(min = TOUCH_TARGET).testTag("open-${workspace.id}"),
                 ) { Text("Abrir") }
+                if (onExport != null) {
+                    OutlinedButton(
+                        onExport,
+                        Modifier.heightIn(min = TOUCH_TARGET).testTag("export-${workspace.id}"),
+                    ) { Text("Exportar") }
+                }
                 OutlinedButton(
                     { onAction(WorkspaceAction.Rename(workspace)) },
                     Modifier.heightIn(min = TOUCH_TARGET).testTag("rename-${workspace.id}"),

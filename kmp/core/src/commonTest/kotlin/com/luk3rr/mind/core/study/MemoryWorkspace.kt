@@ -74,6 +74,16 @@ internal class MemoryWorkspace(
 
     var intervals: List<Interval> = emptyList()
 
+    /** The pictures stored for the items, by hash, and the payloads the items point to them with. */
+    val pictures = linkedMapOf<String, com.luk3rr.mind.core.store.ImageRow>()
+    var payloads: List<String> = emptyList()
+
+    override suspend fun imageRow(hash: String) = pictures[hash]
+
+    override suspend fun allImages() = pictures.values.toList()
+
+    override suspend fun itemPayloads() = payloads
+
     /** The items written by hand or imported. */
     val authored = mutableListOf<com.luk3rr.mind.core.store.NewItem>()
     var topics: Map<Int, String> = emptyMap()
@@ -206,6 +216,14 @@ internal class MemoryWorkspace(
         WorkspaceWriter,
         LibraryWriter by NoLibraryWriter,
         ReviewWriter by NoReviewWriter {
+        override fun insertImage(row: com.luk3rr.mind.core.store.ImageRow, createdAt: String) {
+            pictures.putIfAbsent(row.hash, row)
+        }
+
+        override fun deleteImage(hash: String) {
+            pictures.remove(hash)
+        }
+
         override fun insertAuthoredRun(origin: String, materialId: Int?, finishedAt: String): Int = 1
 
         override fun insertItem(item: com.luk3rr.mind.core.store.NewItem): Int {
