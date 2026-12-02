@@ -152,6 +152,8 @@ private fun SectionContent(
 
         Section.REVISAO -> RevisaoScreen(models.revisao, models.novoItem, models.importer, canWrite)
 
+        Section.CONFIGURACOES -> ConfiguracoesScreen(models.configuracoes, canWrite)
+
         Section.TEMPO -> TempoScreen(models.time, models.nowMs, canWrite)
 
         Section.DISPOSITIVOS -> models.sync?.let { SyncContent(it, tzOffset, scanQr) }

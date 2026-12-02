@@ -24,6 +24,10 @@ import com.luk3rr.mind.core.contract.fail
 import com.luk3rr.mind.core.images.ImageService
 import com.luk3rr.mind.core.importing.ImportFormats
 import com.luk3rr.mind.core.importing.ImportService
+import com.luk3rr.mind.core.settings.HttpFetch
+import com.luk3rr.mind.core.settings.KeyStore
+import com.luk3rr.mind.core.settings.OPENROUTER_URL
+import com.luk3rr.mind.core.settings.SettingsService
 import com.luk3rr.mind.core.store.AppStore
 import com.luk3rr.mind.core.store.FOLDER_NOT_CLAIMED
 import com.luk3rr.mind.core.store.FolderGuard
@@ -93,6 +97,9 @@ interface CoreApi {
     /** The backup of a workspace and the workspace made from one. */
     val backup: BackupApi
 
+    /** The settings of the model provider. */
+    val settings: SettingsApi
+
     /** Mirrors `workspace:list`. */
     suspend fun listWorkspaces(): Result<WorkspaceList>
 
@@ -128,6 +135,8 @@ class DefaultCoreApi(
     normalizer: TextNormalizer = TextNormalizer.None,
     formats: ImportFormats = ImportFormats.None,
     private val appVersion: String = "0.0.0",
+    private val http: HttpFetch = HttpFetch.None,
+    private val llmBaseUrl: String = OPENROUTER_URL,
     nowMs: Clock,
 ) : CoreApi,
     AutoCloseable {
@@ -164,6 +173,13 @@ class DefaultCoreApi(
     override val review: ReviewApi = ReviewApiImpl(stores, nowMs, pictures)
     override val authoring: AuthoringApi = AuthoringApiImpl(stores, normalizer, nowMs, pictures)
     override val images: ImageApi = ImageApiImpl(stores, pictures)
+    override val settings: SettingsApi by lazy {
+        SettingsApiImpl(
+            stores,
+            registry,
+            SettingsService(factory.keyStore(dataDir) ?: KeyStore.None, http, llmBaseUrl, nowMs),
+        )
+    }
     override val backup: BackupApi by lazy {
         BackupApiImpl(BackupService(registry, factory.workspaceArchives(dataDir), known, appVersion, nowMs))
     }

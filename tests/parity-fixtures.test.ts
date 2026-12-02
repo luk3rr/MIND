@@ -53,7 +53,9 @@ function hashes(dir: string): Record<string, string> {
       if (statSync(path).isDirectory()) walk(path);
       else if (relative(dir, path).includes("/") && !/-(shm|wal)$/.test(path)) {
         // A file written by a compressor carries the time it was made or depends on the zlib version, so only its presence is compared.
-        result[relative(dir, path)] = /\.xlsx$|^backup\/files\/.*\.zip$/.test(relative(dir, path))
+        result[relative(dir, path)] = /\.xlsx$|^backup\/files\/.*\.zip$|^settings\/ai\//.test(
+          relative(dir, path),
+        )
           ? "written by a compressor"
           : createHash("sha256").update(readFileSync(path)).digest("hex");
       }
@@ -246,6 +248,11 @@ describe("contract fixtures", () => {
         "review-get",
         "review-list",
         "review-restore",
+        "settings-clearKey",
+        "settings-get",
+        "settings-getCost",
+        "settings-save",
+        "settings-setConsent",
         "source-resolve",
         "stats-calibration",
         "stats-materials",

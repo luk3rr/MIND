@@ -630,6 +630,7 @@ class ScriptedCore(
     override val images: com.luk3rr.mind.core.ImageApi = NoImages,
     override val imports: com.luk3rr.mind.core.ImportApi = ScriptedImport(),
     override val backup: com.luk3rr.mind.core.BackupApi = ScriptedBackup(),
+    override val settings: com.luk3rr.mind.core.SettingsApi = ScriptedSettings(),
 ) : CoreApi {
     var claimed = 0
     private val workspace get() = workspaces.rows.first()

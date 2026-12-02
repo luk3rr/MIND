@@ -1,0 +1,48 @@
+{
+  "channel": "settings:setConsent",
+  "contractVersion": 2,
+  "input": {
+    "invalid": [
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "extra-field",
+        "note": "unknown fields are rejected",
+        "payload": {
+          "extra": 1,
+          "given": true
+        }
+      },
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "given-text",
+        "note": "given is a boolean",
+        "payload": {
+          "given": "yes"
+        }
+      }
+    ],
+    "valid": [
+      {
+        "id": "scenario-1",
+        "payload": {
+          "given": true
+        }
+      },
+      {
+        "id": "scenario-2",
+        "payload": {
+          "given": false
+        }
+      }
+    ]
+  },
+  "output": {
+    "invalid": [],
+    "valid": [
+      {
+        "id": "scenario-1",
+        "payload": {}
+      }
+    ]
+  }
+}

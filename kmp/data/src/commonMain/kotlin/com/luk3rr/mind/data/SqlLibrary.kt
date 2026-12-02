@@ -37,6 +37,7 @@ private fun SqlPreparedStatement.bind(index: Int, value: Any?) {
         is String -> bindString(index, value)
         is Int -> bindLong(index, value.toLong())
         is Long -> bindLong(index, value)
+        is Double -> bindDouble(index, value)
         else -> error("cannot bind $value")
     }
 }

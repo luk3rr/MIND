@@ -20,6 +20,8 @@ import com.luk3rr.mind.core.contract.ChunkLabelInput
 import com.luk3rr.mind.core.contract.ChunkPage
 import com.luk3rr.mind.core.contract.ChunksInput
 import com.luk3rr.mind.core.contract.Contract
+import com.luk3rr.mind.core.contract.CostInput
+import com.luk3rr.mind.core.contract.CostOutput
 import com.luk3rr.mind.core.contract.CreateItemInput
 import com.luk3rr.mind.core.contract.CreatedItem
 import com.luk3rr.mind.core.contract.DiscardedFlag
@@ -77,6 +79,9 @@ import com.luk3rr.mind.core.contract.RunList
 import com.luk3rr.mind.core.contract.SearchInput
 import com.luk3rr.mind.core.contract.SearchOutput
 import com.luk3rr.mind.core.contract.SessionList
+import com.luk3rr.mind.core.contract.SetConsentInput
+import com.luk3rr.mind.core.contract.SettingsSaveInput
+import com.luk3rr.mind.core.contract.SettingsView
 import com.luk3rr.mind.core.contract.StatsCalibrationInput
 import com.luk3rr.mind.core.contract.StatsOverview
 import com.luk3rr.mind.core.contract.StudyFacets
@@ -151,18 +156,25 @@ data class Answer(val ok: Boolean, val output: JsonElement?, val code: String?, 
  * over a copy of the frozen workspace, moving the clock and the time zone like the scenario did.
  */
 @Suppress("TooManyFunctions")
-class ScenarioReplay(val dir: File, private val workspaceFolder: String) {
+class ScenarioReplay(
+    val dir: File,
+    private val workspaceFolder: String,
+    http: com.luk3rr.mind.core.settings.HttpFetch = com.luk3rr.mind.core.settings.HttpFetch.None,
+    llmBaseUrl: String = com.luk3rr.mind.core.settings.OPENROUTER_URL,
+) {
     internal var nowMs = 0L
     private var tz = 0
     private var issued = 0
     internal val core =
         DefaultCoreApi(
-            BundledStoreFactory(),
+            BundledStoreFactory(environment = emptyMap()),
             dir.absolutePath,
             KNOWN_MIGRATIONS,
             { tz },
             normalizer = TextNormalizer(::nfkc),
             formats = importFormats(),
+            http = http,
+            llmBaseUrl = llmBaseUrl,
             ids = IdSource { "00000000-0000-4000-8000-" + (++issued).toString().padStart(UUID_TAIL, '0') },
         ) { nowMs }
 
@@ -185,7 +197,7 @@ class ScenarioReplay(val dir: File, private val workspaceFolder: String) {
         return studyChannel(channel, input) ?: timeChannel(channel, input) ?: statsChannel(channel, input)
             ?: practiceChannel(channel, input) ?: examChannel(channel, input) ?: manageChannel(channel, input)
             ?: libraryChannel(channel, input) ?: reviewChannel(channel, input)
-            ?: authoringChannel(channel, input)
+            ?: authoringChannel(channel, input) ?: settingsChannel(channel, input)
             ?: error("not implemented yet: $channel")
     }
 
@@ -306,6 +318,24 @@ class ScenarioReplay(val dir: File, private val workspaceFolder: String) {
 
         "material:search" ->
             call(SearchInput.serializer(), SearchOutput.serializer(), input) { core.library.search(it) }
+
+        else -> null
+    }
+
+    private suspend fun settingsChannel(channel: String, input: JsonObject): Answer? = when (channel) {
+        "settings:get" -> call(EmptyOutput.serializer(), SettingsView.serializer(), input) { core.settings.get() }
+
+        "settings:save" ->
+            call(SettingsSaveInput.serializer(), EmptyOutput.serializer(), input) { core.settings.save(it) }
+
+        "settings:clearKey" ->
+            call(EmptyOutput.serializer(), EmptyOutput.serializer(), input) { core.settings.clearKey() }
+
+        "settings:setConsent" ->
+            call(SetConsentInput.serializer(), EmptyOutput.serializer(), input) { core.settings.setConsent(it) }
+
+        "settings:getCost" ->
+            call(CostInput.serializer(), CostOutput.serializer(), input) { core.settings.getCost(it) }
 
         else -> null
     }
@@ -492,6 +522,7 @@ class ScenarioReplay(val dir: File, private val workspaceFolder: String) {
                 ) +
                 setOf(
                     "items:create", "source:resolve", "image:get", "image:stats", "image:sweep",
+                    "settings:get", "settings:save", "settings:clearKey", "settings:setConsent", "settings:getCost",
                     "generation:list", "review:list", "review:get", "review:approve", "review:discard",
                     "review:approveAll",
                     "review:edit", "review:discardApproved", "review:restore", "items:bulk",

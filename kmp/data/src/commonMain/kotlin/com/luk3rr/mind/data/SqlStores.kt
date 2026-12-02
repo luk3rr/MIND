@@ -56,6 +56,8 @@ import com.luk3rr.mind.core.store.ReviewReads
 import com.luk3rr.mind.core.store.ReviewWriter
 import com.luk3rr.mind.core.store.ReviewedCard
 import com.luk3rr.mind.core.store.SessionRow
+import com.luk3rr.mind.core.store.SettingsReads
+import com.luk3rr.mind.core.store.SettingsWriter
 import com.luk3rr.mind.core.store.StatsReads
 import com.luk3rr.mind.core.store.StudyReads
 import com.luk3rr.mind.core.store.SummaryCounts
@@ -76,7 +78,9 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 /** `app.db` over a SQLDelight driver. */
-open class SqlAppStore(private val driver: SqlDriver) : AppStore {
+open class SqlAppStore(private val driver: SqlDriver) :
+    AppStore,
+    SettingsReads by SqlSettingsReads(driver) {
     internal val database = AppDatabase(driver)
 
     override suspend fun workspaces(): List<WorkspaceRow> =
@@ -99,11 +103,13 @@ class SqlWritableAppStore(private val driver: SqlDriver) :
     private val lock = Mutex()
 
     override suspend fun <T> write(block: AppWriter.() -> T): T = lock.withLock {
-        database.transactionWithResult { SqlAppWriter(database).block() }
+        database.transactionWithResult { SqlAppWriter(database, driver).block() }
     }
 }
 
-private class SqlAppWriter(private val database: AppDatabase) : AppWriter {
+private class SqlAppWriter(private val database: AppDatabase, driver: SqlDriver) :
+    AppWriter,
+    SettingsWriter by SqlSettingsWriter(driver) {
     override fun insertWorkspace(name: String, nameKey: String, folder: String, createdAt: String): Int {
         database.workspaceQueries.insert(name, nameKey, folder, createdAt)
         return database.workspaceQueries.lastId().executeAsOne().toInt()

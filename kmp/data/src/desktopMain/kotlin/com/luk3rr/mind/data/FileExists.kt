@@ -18,6 +18,14 @@ internal actual fun readTextOrNull(path: String): String? = File(path).takeIf { 
 
 internal actual fun readBytesOrNull(path: String): ByteArray? = File(path).takeIf { it.isFile }?.readBytes()
 
+internal actual fun keyStoreOf(
+    dataDir: String,
+    environment: Map<String, String>?,
+): com.luk3rr.mind.core.settings.KeyStore =
+    FileKeyStore(File(dataDir, "ai"), if (environment == null) ({ System.getenv(it) }) else ({ environment[it] }))
+
+internal actual fun httpFetch(): com.luk3rr.mind.core.settings.HttpFetch = JvmHttpFetch
+
 internal actual fun importFormats(): com.luk3rr.mind.core.importing.ImportFormats = JvmImportFormats
 
 internal actual fun workspaceArchivesOf(dataDir: String): com.luk3rr.mind.core.backup.WorkspaceArchives =

@@ -30,13 +30,14 @@ object MindCore {
         appVersion: String = "0.0.0",
         syncDevice: () -> String? = { null },
     ): CoreApi = DefaultCoreApi(
-        BundledStoreFactory(syncDevice),
+        BundledStoreFactory(syncDevice = syncDevice),
         dataDir,
         known,
         tzOffset,
         normalizer = TextNormalizer(::nfkc),
         formats = importFormats(),
         appVersion = appVersion,
+        http = httpFetch(),
         nowMs = nowMs,
     )
 

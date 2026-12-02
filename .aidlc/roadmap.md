@@ -191,3 +191,10 @@ Do lado do autor, antes da R4: `git push` para a primeira execução da CI (`.gi
 - **Aprendido:** o backup passa por origem e destino de bytes (sem caminho nem arquivo inteiro na memória); o leitor de zip do TypeScript só lê bem entradas comprimidas em fluxo, então os arquivos feitos à mão são comprimidos e os `.zip` do backup só têm a presença comparada no teste de determinismo (a compressão varia com a versão do zlib); o banco de uma versão mais antiga é migrado ao importar.
 - **Fora, de propósito:** nada: a área 1 da matriz fica completa.
 - **Próximo:** configurações, chave e consentimento (OpenRouter, como hoje) e o cliente do modelo.
+
+## Retrospectiva da intent kmp-settings (2026-12-02)
+
+- **Entregue:** as configurações do provedor (`settings:get`, `save`, `clearKey`, `setConsent`, `getCost`, `refreshModels` e `testConnection`) iguais ao TypeScript, com o cofre da chave em arquivo cifrado (AES-256-GCM) no formato do Electron, lido nos dois sentidos, o cliente HTTP da JVM e a tela Configurações.
+- **Aprendido:** a tela de configurações do Electron usa o relógio real, então o script de fixtures congela `Date`; o mês dos custos vai de um instante UTC ao seguinte; um arquivo de chave danificado vale "sem chave"; o `.gitattributes` e o determinismo precisam tratar arquivos cifrados (IV aleatório) como "só a presença".
+- **Fora, de propósito:** o cliente do modelo que usa a chave (geração, análise e chat), que é a próxima intent.
+- **Próximo:** o cliente do modelo (OpenRouter), a ajuda do modelo e a geração e verificação de itens.

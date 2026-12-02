@@ -1,0 +1,134 @@
+{
+  "channel": "settings:get",
+  "contractVersion": 2,
+  "input": {
+    "invalid": [
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "extra-field",
+        "note": "unknown fields are rejected",
+        "payload": {
+          "extra": 1
+        }
+      }
+    ],
+    "valid": [
+      {
+        "id": "scenario-1",
+        "payload": {}
+      }
+    ]
+  },
+  "output": {
+    "invalid": [
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "missing-provider",
+        "note": "provider is needed",
+        "payload": {
+          "analysisModel": "anthropic/claude-haiku-5.5",
+          "consentAcceptedAt": null,
+          "consentGiven": false,
+          "generationModel": "anthropic/claude-haiku-5.5",
+          "judgeModel": "anthropic/claude-sonnet-5.5",
+          "keyConfigured": false,
+          "keySource": null,
+          "knownModels": [
+            "anthropic/claude-haiku-5.5",
+            "anthropic/claude-sonnet-5.5",
+            "openai/gpt-5"
+          ],
+          "month": "2026-03",
+          "monthlyLimitUsd": 5,
+          "spentThisMonth": 1.4375
+        }
+      }
+    ],
+    "valid": [
+      {
+        "id": "scenario-1",
+        "payload": {
+          "analysisModel": "anthropic/claude-haiku-5.5",
+          "consentAcceptedAt": null,
+          "consentGiven": false,
+          "generationModel": "anthropic/claude-haiku-5.5",
+          "judgeModel": "anthropic/claude-sonnet-5.5",
+          "keyConfigured": false,
+          "keySource": null,
+          "knownModels": [
+            "anthropic/claude-haiku-5.5",
+            "anthropic/claude-sonnet-5.5",
+            "openai/gpt-5"
+          ],
+          "month": "2026-03",
+          "monthlyLimitUsd": 5,
+          "provider": "openrouter",
+          "spentThisMonth": 1.4375
+        }
+      },
+      {
+        "id": "scenario-2",
+        "payload": {
+          "analysisModel": "x-ai/grok:free",
+          "consentAcceptedAt": null,
+          "consentGiven": false,
+          "generationModel": "openai/gpt-5",
+          "judgeModel": "anthropic/claude-sonnet-5.5",
+          "keyConfigured": true,
+          "keySource": "stored",
+          "knownModels": [
+            "anthropic/claude-haiku-5.5",
+            "anthropic/claude-sonnet-5.5",
+            "openai/gpt-5"
+          ],
+          "month": "2026-03",
+          "monthlyLimitUsd": 12.5,
+          "provider": "openrouter",
+          "spentThisMonth": 1.4375
+        }
+      },
+      {
+        "id": "scenario-3",
+        "payload": {
+          "analysisModel": "x-ai/grok:free",
+          "consentAcceptedAt": "2026-03-15T12:11:00.000Z",
+          "consentGiven": true,
+          "generationModel": "openai/gpt-5",
+          "judgeModel": "anthropic/claude-sonnet-5.5",
+          "keyConfigured": true,
+          "keySource": "stored",
+          "knownModels": [
+            "anthropic/claude-haiku-5.5",
+            "anthropic/claude-sonnet-5.5",
+            "openai/gpt-5"
+          ],
+          "month": "2026-03",
+          "monthlyLimitUsd": 12.5,
+          "provider": "openrouter",
+          "spentThisMonth": 1.4375
+        }
+      },
+      {
+        "id": "scenario-4",
+        "payload": {
+          "analysisModel": "x-ai/grok:free",
+          "consentAcceptedAt": null,
+          "consentGiven": false,
+          "generationModel": "openai/gpt-5",
+          "judgeModel": "anthropic/claude-sonnet-5.5",
+          "keyConfigured": false,
+          "keySource": null,
+          "knownModels": [
+            "anthropic/claude-haiku-5.5",
+            "anthropic/claude-sonnet-5.5",
+            "openai/gpt-5"
+          ],
+          "month": "2026-03",
+          "monthlyLimitUsd": 12.5,
+          "provider": "openrouter",
+          "spentThisMonth": 1.4375
+        }
+      }
+    ]
+  }
+}

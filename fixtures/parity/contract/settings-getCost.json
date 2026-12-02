@@ -1,0 +1,201 @@
+{
+  "channel": "settings:getCost",
+  "contractVersion": 2,
+  "input": {
+    "invalid": [
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "extra-field",
+        "note": "unknown fields are rejected",
+        "payload": {
+          "extra": 1,
+          "month": 3,
+          "year": 2026
+        }
+      },
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "month-zero",
+        "note": "months are 1 to 12",
+        "payload": {
+          "month": 0,
+          "year": 2026
+        }
+      },
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "month-thirteen",
+        "note": "months are 1 to 12",
+        "payload": {
+          "month": 13,
+          "year": 2026
+        }
+      },
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "year-too-old",
+        "note": "years start at 2000",
+        "payload": {
+          "month": 1,
+          "year": 1999
+        }
+      },
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "missing-year",
+        "note": "the year is needed",
+        "payload": {
+          "month": 1
+        }
+      }
+    ],
+    "valid": [
+      {
+        "id": "scenario-1",
+        "payload": {
+          "month": 3,
+          "year": 2026
+        }
+      },
+      {
+        "id": "scenario-2",
+        "payload": {
+          "month": 2,
+          "year": 2026
+        }
+      },
+      {
+        "id": "scenario-3",
+        "payload": {
+          "month": 4,
+          "year": 2026
+        }
+      },
+      {
+        "id": "scenario-4",
+        "payload": {
+          "month": 1,
+          "year": 2027
+        }
+      }
+    ]
+  },
+  "output": {
+    "invalid": [
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "missing-total",
+        "note": "total is needed",
+        "payload": {
+          "lines": [
+            {
+              "at": "2026-03-10T10:00:00.000Z",
+              "completionTokens": 50,
+              "costUsd": 0.0625,
+              "model": "anthropic/claude-haiku-5.5",
+              "promptTokens": 500,
+              "provider": "openrouter",
+              "purpose": "analysis"
+            },
+            {
+              "at": "2026-03-10T10:00:00.000Z",
+              "completionTokens": 100,
+              "costUsd": 1.125,
+              "model": "anthropic/claude-sonnet-5.5",
+              "promptTokens": 3000,
+              "provider": "openrouter",
+              "purpose": "judge"
+            },
+            {
+              "at": "2026-03-01T00:00:00.000Z",
+              "completionTokens": 400,
+              "costUsd": 0.25,
+              "model": "anthropic/claude-haiku-5.5",
+              "promptTokens": 2000,
+              "provider": "openrouter",
+              "purpose": "generation"
+            }
+          ]
+        }
+      }
+    ],
+    "valid": [
+      {
+        "id": "scenario-1",
+        "payload": {
+          "lines": [
+            {
+              "at": "2026-03-10T10:00:00.000Z",
+              "completionTokens": 50,
+              "costUsd": 0.0625,
+              "model": "anthropic/claude-haiku-5.5",
+              "promptTokens": 500,
+              "provider": "openrouter",
+              "purpose": "analysis"
+            },
+            {
+              "at": "2026-03-10T10:00:00.000Z",
+              "completionTokens": 100,
+              "costUsd": 1.125,
+              "model": "anthropic/claude-sonnet-5.5",
+              "promptTokens": 3000,
+              "provider": "openrouter",
+              "purpose": "judge"
+            },
+            {
+              "at": "2026-03-01T00:00:00.000Z",
+              "completionTokens": 400,
+              "costUsd": 0.25,
+              "model": "anthropic/claude-haiku-5.5",
+              "promptTokens": 2000,
+              "provider": "openrouter",
+              "purpose": "generation"
+            }
+          ],
+          "total": 1.4375
+        }
+      },
+      {
+        "id": "scenario-2",
+        "payload": {
+          "lines": [
+            {
+              "at": "2026-02-28T23:59:59.999Z",
+              "completionTokens": 200,
+              "costUsd": 0.5,
+              "model": "anthropic/claude-haiku-5.5",
+              "promptTokens": 1000,
+              "provider": "openrouter",
+              "purpose": "generation"
+            }
+          ],
+          "total": 0.5
+        }
+      },
+      {
+        "id": "scenario-3",
+        "payload": {
+          "lines": [
+            {
+              "at": "2026-04-01T00:00:00.000Z",
+              "completionTokens": 10,
+              "costUsd": 0.01,
+              "model": "anthropic/claude-haiku-5.5",
+              "promptTokens": 10,
+              "provider": "openrouter",
+              "purpose": "generation"
+            }
+          ],
+          "total": 0.01
+        }
+      },
+      {
+        "id": "scenario-4",
+        "payload": {
+          "lines": [],
+          "total": 0
+        }
+      }
+    ]
+  }
+}

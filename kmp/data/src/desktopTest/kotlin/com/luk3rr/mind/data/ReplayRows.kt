@@ -34,6 +34,7 @@ internal object ReplayRows {
     fun read(dataDir: File, folder: String, shape: JsonElement): JsonElement {
         val kind = (shape as? JsonObject)?.get("kind")?.jsonPrimitive?.content
         if (kind == "workspaces") return WorkspaceRows.read(dataDir, shape.jsonObject)
+        if (kind == "settings") return SettingsRows.read(dataDir)
         val library = kind?.startsWith("library-") == true
         val review = kind == "review"
         val connection = BundledSQLiteDriver().open(

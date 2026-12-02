@@ -1,0 +1,31 @@
+{
+  "channel": "settings:clearKey",
+  "contractVersion": 2,
+  "input": {
+    "invalid": [
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "extra-field",
+        "note": "unknown fields are rejected",
+        "payload": {
+          "extra": 1
+        }
+      }
+    ],
+    "valid": [
+      {
+        "id": "scenario-1",
+        "payload": {}
+      }
+    ]
+  },
+  "output": {
+    "invalid": [],
+    "valid": [
+      {
+        "id": "scenario-1",
+        "payload": {}
+      }
+    ]
+  }
+}

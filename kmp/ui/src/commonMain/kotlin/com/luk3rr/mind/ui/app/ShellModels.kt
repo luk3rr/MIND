@@ -32,6 +32,7 @@ class ShellModels(
     val biblioteca = BibliotecaModel(core, workspaceId)
     val revisao = RevisaoModel(core, workspaceId)
     val novoItem = NovoItemModel(core, workspaceId)
+    val configuracoes = ConfiguracoesModel(core)
     val importer = ImportModel(core, workspaceId)
     val topics = TopicsModel(core, workspaceId)
 

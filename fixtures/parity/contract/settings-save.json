@@ -1,0 +1,76 @@
+{
+  "channel": "settings:save",
+  "contractVersion": 2,
+  "input": {
+    "invalid": [
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "extra-field",
+        "note": "unknown fields are rejected",
+        "payload": {
+          "analysisModel": "x-ai/grok:free",
+          "extra": 1,
+          "generationModel": " openai/gpt-5 ",
+          "judgeModel": "anthropic/claude-sonnet-5.5",
+          "monthlyLimitUsd": 12.5
+        }
+      },
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "model-too-long",
+        "note": "at most 200 characters",
+        "payload": {
+          "generationModel": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "key-too-long",
+        "note": "at most 500 characters",
+        "payload": {
+          "apiKey": "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk"
+        }
+      },
+      {
+        "code": "VALIDATION_ERROR",
+        "id": "limit-text",
+        "note": "the limit is a number",
+        "payload": {
+          "monthlyLimitUsd": "5"
+        }
+      }
+    ],
+    "valid": [
+      {
+        "id": "scenario-1",
+        "payload": {
+          "analysisModel": "x-ai/grok:free",
+          "generationModel": " openai/gpt-5 ",
+          "judgeModel": "anthropic/claude-sonnet-5.5",
+          "monthlyLimitUsd": 12.5
+        }
+      },
+      {
+        "id": "scenario-2",
+        "payload": {
+          "apiKey": "  sk-or-teste-1234  "
+        }
+      },
+      {
+        "id": "scenario-3",
+        "payload": {
+          "apiKey": "   "
+        }
+      }
+    ]
+  },
+  "output": {
+    "invalid": [],
+    "valid": [
+      {
+        "id": "scenario-1",
+        "payload": {}
+      }
+    ]
+  }
+}

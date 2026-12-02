@@ -28,6 +28,7 @@ import {
 } from "../../src/core/db/workspace-schema.js";
 import { workspace as registry } from "../../src/core/db/app-schema.js";
 import { createCore } from "../../src/core/core.js";
+import { SecretStore } from "../../src/core/secrets.js";
 import { scriptedCardProvider } from "../../src/core/llm/scripted.js";
 import { importWorkspace } from "../../src/core/workspaces/archive.js";
 import { readTable } from "../../src/core/importing/read.js";
@@ -268,6 +269,16 @@ async function checkBackup(root: string): Promise<string[]> {
   }
 }
 
+/** The provider key the multiplatform app stored must be read by the Electron code, which has the same format. */
+function checkKey(root: string): string[] {
+  const folder = join(root, "ai-files");
+  if (!existsSync(folder)) return [];
+  const got = new SecretStore(folder, {}).apiKey();
+  return got === "sk-or-kotlin-key-9876"
+    ? []
+    : [`the stored key reads back as ${JSON.stringify(got)}`];
+}
+
 async function main(): Promise<void> {
   const root = resolve(process.argv[2] ?? "kmp/build/reopen");
   if (!existsSync(root)) {
@@ -294,7 +305,10 @@ async function main(): Promise<void> {
   const backup = await checkBackup(root);
   console.log(`${backup.length === 0 ? "ok  " : "FAIL"} ${join(root, "backup-files")}`);
   for (const problem of backup) console.log(`     - ${problem}`);
-  process.exit(failed || templates.length > 0 || backup.length > 0 ? 1 : 0);
+  const key = checkKey(root);
+  console.log(`${key.length === 0 ? "ok  " : "FAIL"} ${join(root, "ai-files")}`);
+  for (const problem of key) console.log(`     - ${problem}`);
+  process.exit(failed || templates.length > 0 || backup.length > 0 || key.length > 0 ? 1 : 0);
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === resolve(new URL(import.meta.url).pathname))

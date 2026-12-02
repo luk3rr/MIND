@@ -24,31 +24,38 @@ internal fun scenarioFile(name: String): JsonObject =
     Json.parseToJsonElement(fixtureText("study/$name.json")).jsonObject
 
 /** Replays one list of recorded steps and checks every answer and every recorded row against the TypeScript core. */
-internal fun replay(label: String, set: String, folder: String, steps: JsonArray): ScenarioReplay = runBlocking {
-    val replay = ScenarioReplay(copyFixtureDataDir(set, folder), folder)
-    replay.start()
-    var checked = 0
-    for (element in steps) {
-        val step = element.jsonObject
-        if (!replay.implements(step.getValue("channel").jsonPrimitive.content)) continue
-        val where = "$label: ${step["note"]?.jsonPrimitive?.content ?: step.getValue("channel").jsonPrimitive.content}"
-        val answer = replay.run(step)
-        assertEquals(step.getValue("ok").jsonPrimitive.content == "true", answer.ok, "$where: ok")
-        if (answer.ok) {
-            assertEquals(null, jsonDifference(step.getValue("output"), checkNotNull(answer.output)), "$where: output")
-        } else {
-            val error = step.getValue("error").jsonObject
-            assertEquals(error.getValue("code").jsonPrimitive.content, answer.code, "$where: code")
-            assertEquals(error.getValue("message").jsonPrimitive.content, answer.message, "$where: message")
+internal fun replay(label: String, set: String, folder: String, steps: JsonArray): ScenarioReplay =
+    replayOver(copyFixtureDataDir(set, folder), label, folder, steps)
+
+/** Like [replay], over a data folder the test has already prepared. */
+internal fun replayOver(dir: java.io.File, label: String, folder: String, steps: JsonArray): ScenarioReplay =
+    runBlocking {
+        val replay = ScenarioReplay(dir, folder)
+        replay.start()
+        var checked = 0
+        for (element in steps) {
+            val step = element.jsonObject
+            if (!replay.implements(step.getValue("channel").jsonPrimitive.content)) continue
+            val named = step["note"]?.jsonPrimitive?.content ?: step.getValue("channel").jsonPrimitive.content
+            val where = "$label: $named"
+            val answer = replay.run(step)
+            assertEquals(step.getValue("ok").jsonPrimitive.content == "true", answer.ok, "$where: ok")
+            if (answer.ok) {
+                val difference = jsonDifference(step.getValue("output"), checkNotNull(answer.output))
+                assertEquals(null, difference, "$where: output")
+            } else {
+                val error = step.getValue("error").jsonObject
+                assertEquals(error.getValue("code").jsonPrimitive.content, answer.code, "$where: code")
+                assertEquals(error.getValue("message").jsonPrimitive.content, answer.message, "$where: message")
+            }
+            step["rows"]?.let { recorded: JsonElement ->
+                assertEquals(null, jsonDifference(recorded, replay.rows(recorded)), "$where: rows")
+            }
+            checked += 1
         }
-        step["rows"]?.let { recorded: JsonElement ->
-            assertEquals(null, jsonDifference(recorded, replay.rows(recorded)), "$where: rows")
-        }
-        checked += 1
+        assertTrue(checked > 0, "$label: no step was replayed")
+        replay
     }
-    assertTrue(checked > 0, "$label: no step was replayed")
-    replay
-}
 
 /** Keeps the copy the replay wrote where `scripts/parity/reopen.ts` can open it with the TypeScript core. */
 private fun keepForTheElectronCore(name: String, replay: ScenarioReplay, last: JsonObject) {

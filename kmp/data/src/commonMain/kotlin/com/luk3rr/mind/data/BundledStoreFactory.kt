@@ -25,6 +25,13 @@ internal expect fun readTextOrNull(path: String): String?
 internal expect fun readBytesOrNull(path: String): ByteArray?
 
 /** The zip and `.xlsx` formats of the import, which the platform provides. */
+internal expect fun keyStoreOf(
+    dataDir: String,
+    environment: Map<String, String>?,
+): com.luk3rr.mind.core.settings.KeyStore
+
+internal expect fun httpFetch(): com.luk3rr.mind.core.settings.HttpFetch
+
 internal expect fun importFormats(): com.luk3rr.mind.core.importing.ImportFormats
 
 /** The backups of the workspaces of a data folder, which the platform provides. */
@@ -121,7 +128,11 @@ private fun migrateWorkspaceDatabase(path: String, appliedAt: String) {
 
 /** Opens the databases of a data folder with the bundled SQLite; they are read-only unless asked otherwise. */
 @Suppress("TooManyFunctions") // the port has one function per file operation of a data folder
-class BundledStoreFactory(private val syncDevice: () -> String? = { null }) : StoreFactory {
+class BundledStoreFactory(
+    /** The environment variables; `null` reads the real ones. Tests give their own. */
+    private val environment: Map<String, String>? = null,
+    private val syncDevice: () -> String? = { null },
+) : StoreFactory {
     override suspend fun openApp(dataDir: String): AppStore = SqlAppStore(readOnlyDriver("$dataDir/app.db"))
 
     override suspend fun openWritableApp(dataDir: String): AppWritableStore =
@@ -155,6 +166,8 @@ class BundledStoreFactory(private val syncDevice: () -> String? = { null }) : St
     }
 
     override fun workspaceArchives(dataDir: String) = workspaceArchivesOf(dataDir)
+
+    override fun keyStore(dataDir: String) = keyStoreOf(dataDir, environment)
 
     override fun imageFiles(dataDir: String, folder: String): ImageFiles =
         FolderImageFiles("$dataDir/workspaces/$folder/files/images")

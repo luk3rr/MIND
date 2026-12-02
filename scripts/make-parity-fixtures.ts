@@ -16,12 +16,14 @@ import {
   libraryContractFixtures,
   practiceContractFixtures,
   reviewContractFixtures,
+  settingsContractFixtures,
 } from "./parity/study-contract.js";
 import { fsrsVectors } from "./parity/fsrs.js";
 import { writeJson } from "./parity/json.js";
 import { buildBackup } from "./parity/backup.js";
 import { buildImporting } from "./parity/importing.js";
 import { buildLibrary } from "./parity/library.js";
+import { SEED as SETTINGS_SEED, buildSettings, writeKeyFiles } from "./parity/settings.js";
 import { buildPractice } from "./parity/practice.js";
 import { buildReview } from "./parity/review.js";
 import { buildSample } from "./parity/sample.js";
@@ -47,6 +49,7 @@ export async function generateParityFixtures(outDir: string, root: string): Prom
     "images",
     "importing",
     "backup",
+    "settings",
   ]) {
     rmSync(join(outDir, folder), { recursive: true, force: true });
   }
@@ -97,6 +100,10 @@ export async function generateParityFixtures(outDir: string, root: string): Prom
 
   await buildImporting(outDir, join(outDir, "db", "review"));
   await buildBackup(outDir, join(outDir, "db", "review"));
+  const settingsSteps = await buildSettings(join(outDir, "db", "review"));
+  writeJson(join(outDir, "settings", "settings.json"), settingsSteps);
+  writeJson(join(outDir, "settings", "seed.json"), SETTINGS_SEED);
+  writeKeyFiles(outDir);
   writeProbeVectors(root, outDir);
 
   const practiceScenarios = practice.scenarios;
@@ -105,6 +112,7 @@ export async function generateParityFixtures(outDir: string, root: string): Prom
     ...practiceContractFixtures(practiceScenarios),
     ...libraryContractFixtures(library.scenarios),
     ...reviewContractFixtures(review.scenarios),
+    ...settingsContractFixtures({ settings: settingsSteps }),
   ]) {
     writeJson(join(outDir, "contract", `${fixture.channel.replace(":", "-")}.json`), fixture);
   }

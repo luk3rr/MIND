@@ -469,3 +469,32 @@ const REVIEW_CHANNELS: ChannelName[] = [
 export function reviewContractFixtures(scenarios: StudyScenarios): ChannelFixture[] {
   return contractFixturesFor(scenarios, REVIEW_CHANNELS, REVIEW_REFUSED);
 }
+
+/** Inputs the schemas of the settings channels must refuse. */
+const SETTINGS_REFUSED: Record<string, [string, Record<string, unknown>, string][]> = {
+  "settings:save": [
+    ["model-too-long", { generationModel: "x".repeat(201) }, "at most 200 characters"],
+    ["key-too-long", { apiKey: "k".repeat(501) }, "at most 500 characters"],
+    ["limit-text", { monthlyLimitUsd: "5" }, "the limit is a number"],
+  ],
+  "settings:setConsent": [["given-text", { given: "yes" }, "given is a boolean"]],
+  "settings:getCost": [
+    ["month-zero", { year: 2026, month: 0 }, "months are 1 to 12"],
+    ["month-thirteen", { year: 2026, month: 13 }, "months are 1 to 12"],
+    ["year-too-old", { year: 1999, month: 1 }, "years start at 2000"],
+    ["missing-year", { month: 1 }, "the year is needed"],
+  ],
+};
+
+const SETTINGS_CHANNELS: ChannelName[] = [
+  "settings:get",
+  "settings:save",
+  "settings:clearKey",
+  "settings:setConsent",
+  "settings:getCost",
+];
+
+/** Valid and invalid payloads of the settings channels, from the calls the settings scenario recorded. */
+export function settingsContractFixtures(scenarios: StudyScenarios): ChannelFixture[] {
+  return contractFixturesFor(scenarios, SETTINGS_CHANNELS, SETTINGS_REFUSED);
+}

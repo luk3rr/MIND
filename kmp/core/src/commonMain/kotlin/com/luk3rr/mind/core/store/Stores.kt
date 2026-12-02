@@ -51,7 +51,9 @@ data class ReviewLogRow(
 )
 
 /** Read access to the global database `app.db`. */
-interface AppStore : AutoCloseable {
+interface AppStore :
+    SettingsReads,
+    AutoCloseable {
     suspend fun workspaces(): List<WorkspaceRow>
 
     /** Whether a workspace other than [exceptId] already has this case-insensitive name key. */
@@ -132,7 +134,7 @@ interface WorkspaceWriter :
 }
 
 /** The writes of the registry of workspaces in `app.db`, all inside one transaction. */
-interface AppWriter {
+interface AppWriter : SettingsWriter {
     /** Adds a workspace and returns its id. */
     fun insertWorkspace(name: String, nameKey: String, folder: String, createdAt: String): Int
 
@@ -169,6 +171,9 @@ interface RegistryFiles {
      * folder) after the material was deleted. A path that is not inside a folder of its own is left alone.
      */
     suspend fun deleteMaterialFolder(dataDir: String, folder: String, storedPath: String) = Unit
+
+    /** Where the provider key is kept, or `null` for stores that keep no files. */
+    fun keyStore(dataDir: String): com.luk3rr.mind.core.settings.KeyStore? = null
 
     /** The zip of the workspace folders, or `null` for stores that keep no files. */
     fun workspaceArchives(dataDir: String): com.luk3rr.mind.core.backup.WorkspaceArchives? = null

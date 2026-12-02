@@ -1,0 +1,618 @@
+[
+  {
+    "at": "2026-03-15T12:01:00.000Z",
+    "channel": "settings:get",
+    "input": {},
+    "note": "the defaults, before anything is saved",
+    "ok": true,
+    "output": {
+      "analysisModel": "anthropic/claude-haiku-5.5",
+      "consentAcceptedAt": null,
+      "consentGiven": false,
+      "generationModel": "anthropic/claude-haiku-5.5",
+      "judgeModel": "anthropic/claude-sonnet-5.5",
+      "keyConfigured": false,
+      "keySource": null,
+      "knownModels": [
+        "anthropic/claude-haiku-5.5",
+        "anthropic/claude-sonnet-5.5",
+        "openai/gpt-5"
+      ],
+      "month": "2026-03",
+      "monthlyLimitUsd": 5,
+      "provider": "openrouter",
+      "spentThisMonth": 1.4375
+    },
+    "rows": {
+      "consent": [],
+      "kind": "settings",
+      "setting": []
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:02:00.000Z",
+    "channel": "settings:save",
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "message": "Configurações inválidas."
+    },
+    "input": {
+      "generationModel": "dois nomes"
+    },
+    "note": "a model that is not an identifier",
+    "ok": false,
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:03:00.000Z",
+    "channel": "settings:save",
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "message": "Configurações inválidas."
+    },
+    "input": {
+      "monthlyLimitUsd": 0
+    },
+    "note": "a limit of zero",
+    "ok": false,
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:04:00.000Z",
+    "channel": "settings:save",
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "message": "Configurações inválidas."
+    },
+    "input": {
+      "monthlyLimitUsd": 20000
+    },
+    "note": "a limit above the ceiling",
+    "ok": false,
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:05:00.000Z",
+    "channel": "settings:save",
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "message": "Configurações inválidas."
+    },
+    "input": {
+      "generationModel": "bad name",
+      "judgeModel": "",
+      "monthlyLimitUsd": -1
+    },
+    "note": "three fields wrong at once",
+    "ok": false,
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:06:00.000Z",
+    "channel": "settings:save",
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "message": "A chave de API não pode ser vazia nem conter espaços."
+    },
+    "input": {
+      "apiKey": "uma chave com espaços"
+    },
+    "note": "a key with spaces",
+    "ok": false,
+    "rows": {
+      "consent": [],
+      "kind": "settings",
+      "setting": []
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:07:00.000Z",
+    "channel": "settings:save",
+    "input": {
+      "analysisModel": "x-ai/grok:free",
+      "generationModel": " openai/gpt-5 ",
+      "judgeModel": "anthropic/claude-sonnet-5.5",
+      "monthlyLimitUsd": 12.5
+    },
+    "note": "models and limit, with the spaces trimmed",
+    "ok": true,
+    "output": {},
+    "rows": {
+      "consent": [],
+      "kind": "settings",
+      "setting": [
+        {
+          "key": "analysis_model",
+          "value": "x-ai/grok:free"
+        },
+        {
+          "key": "generation_model",
+          "value": "openai/gpt-5"
+        },
+        {
+          "key": "judge_model",
+          "value": "anthropic/claude-sonnet-5.5"
+        },
+        {
+          "key": "monthly_limit_usd",
+          "value": "12.5"
+        }
+      ]
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:08:00.000Z",
+    "channel": "settings:save",
+    "input": {
+      "apiKey": "  sk-or-teste-1234  "
+    },
+    "note": "a key, trimmed",
+    "ok": true,
+    "output": {},
+    "rows": {
+      "consent": [],
+      "kind": "settings",
+      "setting": [
+        {
+          "key": "analysis_model",
+          "value": "x-ai/grok:free"
+        },
+        {
+          "key": "generation_model",
+          "value": "openai/gpt-5"
+        },
+        {
+          "key": "judge_model",
+          "value": "anthropic/claude-sonnet-5.5"
+        },
+        {
+          "key": "monthly_limit_usd",
+          "value": "12.5"
+        }
+      ]
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:09:00.000Z",
+    "channel": "settings:get",
+    "input": {},
+    "note": "the key is stored now",
+    "ok": true,
+    "output": {
+      "analysisModel": "x-ai/grok:free",
+      "consentAcceptedAt": null,
+      "consentGiven": false,
+      "generationModel": "openai/gpt-5",
+      "judgeModel": "anthropic/claude-sonnet-5.5",
+      "keyConfigured": true,
+      "keySource": "stored",
+      "knownModels": [
+        "anthropic/claude-haiku-5.5",
+        "anthropic/claude-sonnet-5.5",
+        "openai/gpt-5"
+      ],
+      "month": "2026-03",
+      "monthlyLimitUsd": 12.5,
+      "provider": "openrouter",
+      "spentThisMonth": 1.4375
+    },
+    "rows": {
+      "consent": [],
+      "kind": "settings",
+      "setting": [
+        {
+          "key": "analysis_model",
+          "value": "x-ai/grok:free"
+        },
+        {
+          "key": "generation_model",
+          "value": "openai/gpt-5"
+        },
+        {
+          "key": "judge_model",
+          "value": "anthropic/claude-sonnet-5.5"
+        },
+        {
+          "key": "monthly_limit_usd",
+          "value": "12.5"
+        }
+      ]
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:10:00.000Z",
+    "channel": "settings:save",
+    "input": {
+      "apiKey": "   "
+    },
+    "note": "a blank key leaves the stored one alone",
+    "ok": true,
+    "output": {},
+    "rows": {
+      "consent": [],
+      "kind": "settings",
+      "setting": [
+        {
+          "key": "analysis_model",
+          "value": "x-ai/grok:free"
+        },
+        {
+          "key": "generation_model",
+          "value": "openai/gpt-5"
+        },
+        {
+          "key": "judge_model",
+          "value": "anthropic/claude-sonnet-5.5"
+        },
+        {
+          "key": "monthly_limit_usd",
+          "value": "12.5"
+        }
+      ]
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:11:00.000Z",
+    "channel": "settings:setConsent",
+    "input": {
+      "given": true
+    },
+    "note": "the consent is given",
+    "ok": true,
+    "output": {},
+    "rows": {
+      "consent": [
+        {
+          "acceptedAt": "2026-03-15T12:11:00.000Z",
+          "provider": "openrouter"
+        }
+      ],
+      "kind": "settings",
+      "setting": [
+        {
+          "key": "analysis_model",
+          "value": "x-ai/grok:free"
+        },
+        {
+          "key": "generation_model",
+          "value": "openai/gpt-5"
+        },
+        {
+          "key": "judge_model",
+          "value": "anthropic/claude-sonnet-5.5"
+        },
+        {
+          "key": "monthly_limit_usd",
+          "value": "12.5"
+        }
+      ]
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:12:00.000Z",
+    "channel": "settings:get",
+    "input": {},
+    "note": "with the consent",
+    "ok": true,
+    "output": {
+      "analysisModel": "x-ai/grok:free",
+      "consentAcceptedAt": "2026-03-15T12:11:00.000Z",
+      "consentGiven": true,
+      "generationModel": "openai/gpt-5",
+      "judgeModel": "anthropic/claude-sonnet-5.5",
+      "keyConfigured": true,
+      "keySource": "stored",
+      "knownModels": [
+        "anthropic/claude-haiku-5.5",
+        "anthropic/claude-sonnet-5.5",
+        "openai/gpt-5"
+      ],
+      "month": "2026-03",
+      "monthlyLimitUsd": 12.5,
+      "provider": "openrouter",
+      "spentThisMonth": 1.4375
+    },
+    "rows": {
+      "consent": [
+        {
+          "acceptedAt": "2026-03-15T12:11:00.000Z",
+          "provider": "openrouter"
+        }
+      ],
+      "kind": "settings",
+      "setting": [
+        {
+          "key": "analysis_model",
+          "value": "x-ai/grok:free"
+        },
+        {
+          "key": "generation_model",
+          "value": "openai/gpt-5"
+        },
+        {
+          "key": "judge_model",
+          "value": "anthropic/claude-sonnet-5.5"
+        },
+        {
+          "key": "monthly_limit_usd",
+          "value": "12.5"
+        }
+      ]
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:13:00.000Z",
+    "channel": "settings:setConsent",
+    "input": {
+      "given": true
+    },
+    "note": "given twice changes nothing",
+    "ok": true,
+    "output": {},
+    "rows": {
+      "consent": [
+        {
+          "acceptedAt": "2026-03-15T12:11:00.000Z",
+          "provider": "openrouter"
+        }
+      ],
+      "kind": "settings",
+      "setting": [
+        {
+          "key": "analysis_model",
+          "value": "x-ai/grok:free"
+        },
+        {
+          "key": "generation_model",
+          "value": "openai/gpt-5"
+        },
+        {
+          "key": "judge_model",
+          "value": "anthropic/claude-sonnet-5.5"
+        },
+        {
+          "key": "monthly_limit_usd",
+          "value": "12.5"
+        }
+      ]
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:14:00.000Z",
+    "channel": "settings:setConsent",
+    "input": {
+      "given": false
+    },
+    "note": "the consent is taken back",
+    "ok": true,
+    "output": {},
+    "rows": {
+      "consent": [],
+      "kind": "settings",
+      "setting": [
+        {
+          "key": "analysis_model",
+          "value": "x-ai/grok:free"
+        },
+        {
+          "key": "generation_model",
+          "value": "openai/gpt-5"
+        },
+        {
+          "key": "judge_model",
+          "value": "anthropic/claude-sonnet-5.5"
+        },
+        {
+          "key": "monthly_limit_usd",
+          "value": "12.5"
+        }
+      ]
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:15:00.000Z",
+    "channel": "settings:getCost",
+    "input": {
+      "month": 3,
+      "year": 2026
+    },
+    "note": "the costs of the month, newest first",
+    "ok": true,
+    "output": {
+      "lines": [
+        {
+          "at": "2026-03-10T10:00:00.000Z",
+          "completionTokens": 50,
+          "costUsd": 0.0625,
+          "model": "anthropic/claude-haiku-5.5",
+          "promptTokens": 500,
+          "provider": "openrouter",
+          "purpose": "analysis"
+        },
+        {
+          "at": "2026-03-10T10:00:00.000Z",
+          "completionTokens": 100,
+          "costUsd": 1.125,
+          "model": "anthropic/claude-sonnet-5.5",
+          "promptTokens": 3000,
+          "provider": "openrouter",
+          "purpose": "judge"
+        },
+        {
+          "at": "2026-03-01T00:00:00.000Z",
+          "completionTokens": 400,
+          "costUsd": 0.25,
+          "model": "anthropic/claude-haiku-5.5",
+          "promptTokens": 2000,
+          "provider": "openrouter",
+          "purpose": "generation"
+        }
+      ],
+      "total": 1.4375
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:16:00.000Z",
+    "channel": "settings:getCost",
+    "input": {
+      "month": 2,
+      "year": 2026
+    },
+    "note": "the last day of the month before",
+    "ok": true,
+    "output": {
+      "lines": [
+        {
+          "at": "2026-02-28T23:59:59.999Z",
+          "completionTokens": 200,
+          "costUsd": 0.5,
+          "model": "anthropic/claude-haiku-5.5",
+          "promptTokens": 1000,
+          "provider": "openrouter",
+          "purpose": "generation"
+        }
+      ],
+      "total": 0.5
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:17:00.000Z",
+    "channel": "settings:getCost",
+    "input": {
+      "month": 4,
+      "year": 2026
+    },
+    "note": "the first instant of the next month",
+    "ok": true,
+    "output": {
+      "lines": [
+        {
+          "at": "2026-04-01T00:00:00.000Z",
+          "completionTokens": 10,
+          "costUsd": 0.01,
+          "model": "anthropic/claude-haiku-5.5",
+          "promptTokens": 10,
+          "provider": "openrouter",
+          "purpose": "generation"
+        }
+      ],
+      "total": 0.01
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:18:00.000Z",
+    "channel": "settings:getCost",
+    "input": {
+      "month": 1,
+      "year": 2027
+    },
+    "note": "a month with no costs",
+    "ok": true,
+    "output": {
+      "lines": [],
+      "total": 0
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:19:00.000Z",
+    "channel": "settings:clearKey",
+    "input": {},
+    "note": "the stored key is removed",
+    "ok": true,
+    "output": {},
+    "rows": {
+      "consent": [],
+      "kind": "settings",
+      "setting": [
+        {
+          "key": "analysis_model",
+          "value": "x-ai/grok:free"
+        },
+        {
+          "key": "generation_model",
+          "value": "openai/gpt-5"
+        },
+        {
+          "key": "judge_model",
+          "value": "anthropic/claude-sonnet-5.5"
+        },
+        {
+          "key": "monthly_limit_usd",
+          "value": "12.5"
+        }
+      ]
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:20:00.000Z",
+    "channel": "settings:clearKey",
+    "input": {},
+    "note": "removing it again changes nothing",
+    "ok": true,
+    "output": {},
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:21:00.000Z",
+    "channel": "settings:get",
+    "input": {},
+    "note": "back to no key",
+    "ok": true,
+    "output": {
+      "analysisModel": "x-ai/grok:free",
+      "consentAcceptedAt": null,
+      "consentGiven": false,
+      "generationModel": "openai/gpt-5",
+      "judgeModel": "anthropic/claude-sonnet-5.5",
+      "keyConfigured": false,
+      "keySource": null,
+      "knownModels": [
+        "anthropic/claude-haiku-5.5",
+        "anthropic/claude-sonnet-5.5",
+        "openai/gpt-5"
+      ],
+      "month": "2026-03",
+      "monthlyLimitUsd": 12.5,
+      "provider": "openrouter",
+      "spentThisMonth": 1.4375
+    },
+    "rows": {
+      "consent": [],
+      "kind": "settings",
+      "setting": [
+        {
+          "key": "analysis_model",
+          "value": "x-ai/grok:free"
+        },
+        {
+          "key": "generation_model",
+          "value": "openai/gpt-5"
+        },
+        {
+          "key": "judge_model",
+          "value": "anthropic/claude-sonnet-5.5"
+        },
+        {
+          "key": "monthly_limit_usd",
+          "value": "12.5"
+        }
+      ]
+    },
+    "tzOffset": 0
+  }
+]

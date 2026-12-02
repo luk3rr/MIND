@@ -53,7 +53,7 @@ internal class WorkspaceRegistry(
     private suspend fun registry(): AppWritableStore = app ?: factory.openWritableApp(dataDir).also { app = it }
 
     /** Runs a change of the registry once the folder is known to be the app's own; failures become `OPEN_FAILED`. */
-    private suspend fun <T> changing(block: suspend (AppWritableStore) -> Result<T>): Result<T> {
+    suspend fun <T> changing(block: suspend (AppWritableStore) -> Result<T>): Result<T> {
         if (!writable()) return fail(ErrorCode.VALIDATION_ERROR, NOT_CLAIMED)
         return try {
             block(registry())
