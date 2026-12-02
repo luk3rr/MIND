@@ -57,3 +57,11 @@ Lê o texto dos PDFs (decisão M-26). O Word é lido pelo próprio app, sem bibl
 | ---------------------------------------------------------------------- | ---------------- |
 | Readability4J 1.0.8 e jsoup 1.21.2 (texto principal de páginas da web) | Apache-2.0 e MIT |
 | SLF4J API (trazida pelo Readability4J)                                 | MIT              |
+
+## Acrescentada no OCR (2026-12-02)
+
+| Dependência                                                                                           | Licença                                    |
+| ----------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| Tesseract 5.5.3 e Leptonica 1.87.0 (bibliotecas nativas, só no desktop)                               | Apache-2.0 e BSD de 2 cláusulas            |
+| JavaCPP e presets 1.5.14                                                                              | Apache-2.0 (escolhida entre as oferecidas) |
+| Dados de língua `por` e `eng` (4.0.0_best_int), copiados em `data/src/desktopMain/resources/tessdata` | Apache-2.0                                 |

@@ -8,13 +8,18 @@ package com.luk3rr.mind.data
 
 import com.luk3rr.mind.core.ingestion.MaterialExtractor
 import com.luk3rr.mind.core.ingestion.WebPages
+import java.io.File
 
-internal actual fun documentReader(): MaterialExtractor = DocumentReader(
+/** The readers of the desktop; without [ocr] scanned pages are not read. */
+internal fun desktopReader(ocr: OcrEngine?): MaterialExtractor = DocumentReader(
     mapOf(
         "docx" to ::readDocx,
-        "pdf" to ::readPdf,
+        "pdf" to { bytes, progress -> readPdf(bytes, ocr, progress) },
         "url" to ::readPage,
     ),
 )
+
+internal actual fun documentReader(dataDir: String): MaterialExtractor =
+    desktopReader(TesseractOcr(File(dataDir, "tessdata")))
 
 internal actual fun webPages(): WebPages = JvmWebPages

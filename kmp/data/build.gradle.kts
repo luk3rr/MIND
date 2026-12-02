@@ -56,6 +56,9 @@ val syncParityFixtures by tasks.registering(Sync::class) {
     into(parityResources.map { it.dir("parity") })
 }
 
+val nativePlatform =
+    if (System.getProperty("os.name").startsWith("Windows")) "windows-x86_64" else "linux-x86_64"
+
 kotlin {
     jvmToolchain(21)
     jvm("desktop")
@@ -92,6 +95,13 @@ kotlin {
             dependencies {
                 implementation(libs.jmdns)
                 implementation(libs.pdfbox)
+                // OCR of scanned pages with Tesseract built into the app (decision M-28). The native libraries are
+                // those of the system that builds, which is also the system its installer is for.
+                listOf(libs.javacpp, libs.leptonica, libs.tesseract).forEach { library ->
+                    val module = library.get()
+                    implementation(module)
+                    implementation("${module.module}:${module.versionConstraint.requiredVersion}:$nativePlatform")
+                }
             }
         }
         named("androidMain") { dependsOn(jvmShared) }

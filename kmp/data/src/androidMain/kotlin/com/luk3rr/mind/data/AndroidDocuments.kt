@@ -9,7 +9,7 @@ package com.luk3rr.mind.data
 import com.luk3rr.mind.core.ingestion.MaterialExtractor
 import com.luk3rr.mind.core.ingestion.WebPages
 
-internal actual fun documentReader(): MaterialExtractor =
+internal actual fun documentReader(dataDir: String): MaterialExtractor =
     DocumentReader(mapOf("docx" to ::readDocx, "url" to ::readPage))
 
 internal actual fun webPages(): WebPages = JvmWebPages

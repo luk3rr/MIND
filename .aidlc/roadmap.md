@@ -233,3 +233,10 @@ Do lado do autor, antes da R4: `git push` para a primeira execução da CI (`.gi
 - **Corrigido:** vários arquivos importados de uma vez podiam terminar fora de ordem desde a intent de PDF e Word; agora um material é lido por vez.
 - **Aprendido:** o Readability4J mantém o título repetido que o Readability do Mozilla retira, e a regra foi reescrita aqui; o commit de PDF e Word quebrou o CI porque bytes comprimidos nas fixtures variam com o zlib.
 - **Próximo:** OCR com Tesseract embutido (M-28).
+
+## Retrospectiva da intent kmp-ocr (2026-12-02)
+
+- **Entregue:** PDF escaneado lido pelo Tesseract embutido (português e inglês), com a confiança média e as mesmas recusas do TypeScript; nada a instalar.
+- **Aprendido:** o motor é outro (nativo em vez de WebAssembly), então o texto e a confiança não são comparados caractere a caractere, só os termos do arquivo escaneado de teste.
+- **Fora, de propósito:** OCR no Android; progresso por página enquanto lê.
+- **Próximo:** abrir o original, busca por embeddings, geração e verificação de fonte.

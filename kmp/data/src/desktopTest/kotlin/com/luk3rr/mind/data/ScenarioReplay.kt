@@ -183,7 +183,8 @@ class ScenarioReplay(
             { tz },
             normalizer = TextNormalizer(::nfkc),
             formats = importFormats(),
-            extractor = documentReader(),
+            // The scenarios were recorded without an OCR engine.
+            extractor = desktopReader(ocr = null),
             webPages = pages,
             http = http,
             llmBaseUrl = llmBaseUrl,

@@ -36,7 +36,7 @@ object MindCore {
         tzOffset,
         normalizer = TextNormalizer(::nfkc),
         formats = importFormats(),
-        extractor = documentReader(),
+        extractor = documentReader(dataDir),
         webPages = webPages(),
         appVersion = appVersion,
         http = httpFetch(),
