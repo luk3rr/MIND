@@ -79,6 +79,9 @@ class BibliotecaModel(private val core: CoreApi, private val workspaceId: Int) {
     // A material that has just been read may still get its automatic analysis, so the list is asked once more.
     private var justRead by mutableStateOf(false)
 
+    /** The extensions of the files that can be added on this device. */
+    val extensions: List<String> get() = core.materials.extensions
+
     /** Whether a material is still being read or analyzed, so the list is asked again until it ends. */
     val working: Boolean
         get() = justRead || materials.any { it.beingRead() || it.analysis.state == AnalysisState.ANALYZING }

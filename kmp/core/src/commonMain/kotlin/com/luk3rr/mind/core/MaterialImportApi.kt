@@ -17,6 +17,9 @@ import com.luk3rr.mind.core.jobs.JobRunner
 
 /** `material:import` and `material:analyze`: the work on materials that goes on in the background. */
 interface MaterialImportApi {
+    /** The extensions of the files that can be added here. */
+    val extensions: List<String> get() = listOf("md", "markdown", "txt")
+
     /** Adds files as materials; each one shows up as `queued` and is read in the background. */
     suspend fun importFiles(workspaceId: Int, files: List<MaterialFile>): Result<MaterialImportOutput>
 
@@ -32,6 +35,8 @@ internal class MaterialImportApiImpl(
     private val analysis: AnalysisService,
     private val jobs: JobRunner,
 ) : MaterialImportApi {
+    override val extensions get() = imports.extensions
+
     override suspend fun importFiles(workspaceId: Int, files: List<MaterialFile>) = imports.import(workspaceId, files)
 
     override suspend fun analyze(input: MaterialIdInput) = analysis.start(input.workspaceId, input.id)

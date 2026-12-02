@@ -181,6 +181,7 @@ class ScenarioReplay(
             { tz },
             normalizer = TextNormalizer(::nfkc),
             formats = importFormats(),
+            extractor = documentReader(),
             http = http,
             llmBaseUrl = llmBaseUrl,
             model = model,

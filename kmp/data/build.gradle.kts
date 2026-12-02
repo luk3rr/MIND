@@ -83,7 +83,11 @@ kotlin {
         named("desktopMain") {
             dependsOn(jvmShared)
             // Finding paired devices on the local network (multicast DNS) on the desktop; Android has its own.
-            dependencies { implementation(libs.jmdns) }
+            // PDF text and pages (decision M-26); Android reads no PDF for now (decision M-27).
+            dependencies {
+                implementation(libs.jmdns)
+                implementation(libs.pdfbox)
+            }
         }
         named("androidMain") { dependsOn(jvmShared) }
         commonMain {

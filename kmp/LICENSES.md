@@ -44,3 +44,11 @@ Usada só para criar o certificado auto-assinado de cada dispositivo. O canal TL
 Android, sem Ktor (o servidor CIO do Ktor não aceita certificado de cliente).
 
 | JmDNS 3.6.5 (só no desktop, descoberta por multicast DNS) | Apache-2.0 |
+
+## Acrescentada na importação de documentos (2026-12-02)
+
+| Dependência                                                                               | Licença                               |
+| ----------------------------------------------------------------------------------------- | ------------------------------------- |
+| Apache PDFBox 3.0.8 (`pdfbox`, `pdfbox-io`, `fontbox`; só no desktop) e `commons-logging` | Apache-2.0, compatível com a AGPL-3.0 |
+
+Lê o texto dos PDFs (decisão M-26). O Word é lido pelo próprio app, sem biblioteca.

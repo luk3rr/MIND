@@ -93,8 +93,25 @@ const rowsAfter: Rows = (db) => ({
     .all(),
 });
 
-/** Records `material:import` for text files, with the clock frozen: the files come with the step. */
-export async function buildIngest(reviewDir: string): Promise<Step[]> {
+export interface PickedFile {
+  name: string;
+  bytes: Buffer;
+}
+
+/** What a scenario does with the files: import some of them, or record any other step. */
+export interface Importer {
+  importFiles(names: string[], note: string): Promise<void>;
+  chunksOf(materialId: number): Promise<void>;
+  session: Session;
+  steps: Step[];
+}
+
+/** Records `material:import` with the clock frozen; the files come with the step. */
+export async function recordImports(
+  reviewDir: string,
+  available: PickedFile[],
+  script: (importer: Importer) => Promise<void>,
+): Promise<Step[]> {
   const RealDate = Date;
   const frozen = class extends RealDate {
     constructor(...args: unknown[]) {
@@ -113,43 +130,36 @@ export async function buildIngest(reviewDir: string): Promise<Step[]> {
       0,
       async (session: Session) => {
         const steps: Step[] = [];
+        const fileOf = (name: string): PickedFile => {
+          const file = available.find((entry) => entry.name === name);
+          if (!file) throw new Error(name);
+          return file;
+        };
         const importFiles = async (names: string[], note: string) => {
           const picked = names.map((name) => {
-            const file = FILES.find((entry) => entry.name === name);
-            if (!file) throw new Error(name);
             const dir = join(folder, String(steps.length));
             mkdirSync(dir, { recursive: true });
             const path = join(dir, name);
-            writeFileSync(path, file.bytes);
+            writeFileSync(path, fileOf(name).bytes);
             return path;
           });
           session.picked.splice(0, session.picked.length, ...picked);
           const step = await record(session, NOW, 0, "material:import", w, { note });
           const files = names.map((name) => ({
             name,
-            base64: (
-              FILES.find((entry) => entry.name === name) as { bytes: Buffer }
-            ).bytes.toString("base64"),
+            base64: fileOf(name).bytes.toString("base64"),
           }));
           const out = step.output as { materials: { jobId: number }[] } | undefined;
           for (const entry of out?.materials ?? []) await session.core.queue.wait(1, entry.jobId);
           const after = await record(session, NOW, 0, "material:list", w, { rows: rowsAfter });
           steps.push({ ...step, files } as Step, { ...after, note: `${note}: afterwards` });
         };
-        await importFiles(["bio.md"], "a Markdown file with sections");
-        await importFiles(["notes.txt", "setext.md"], "plain text is not split by headings");
-        await importFiles(["long.txt", "huge-paragraph.txt"], "long text becomes several chunks");
-        await importFiles(["Resumo: célula?.md"], "a name with unsafe characters and a BOM");
-        await importFiles(["latin1.txt", "empty.md"], "files that cannot be read");
-        await importFiles(["photo.exe", "noext", "bio.md"], "a mix of refused and accepted files");
-        const chunksOf = async (id: number) =>
+        const chunksOf = async (id: number) => {
           steps.push(
             await record(session, NOW, 0, "material:chunks", { ...w, materialId: id, limit: 50 }),
           );
-        for (const id of [10, 11, 12, 13, 14, 15, 18]) await chunksOf(id);
-        steps.push(
-          await record(session, NOW, 0, "material:delete", { ...w, id: 10 }, { rows: rowsAfter }),
-        );
+        };
+        await script({ importFiles, chunksOf, session, steps });
         return steps;
       },
       "study",
@@ -160,4 +170,20 @@ export async function buildIngest(reviewDir: string): Promise<Step[]> {
     globalThis.Date = RealDate;
     rmSync(folder, { recursive: true, force: true });
   }
+}
+
+/** Records `material:import` for text files. */
+export async function buildIngest(reviewDir: string): Promise<Step[]> {
+  return recordImports(reviewDir, FILES, async ({ importFiles, chunksOf, session, steps }) => {
+    await importFiles(["bio.md"], "a Markdown file with sections");
+    await importFiles(["notes.txt", "setext.md"], "plain text is not split by headings");
+    await importFiles(["long.txt", "huge-paragraph.txt"], "long text becomes several chunks");
+    await importFiles(["Resumo: célula?.md"], "a name with unsafe characters and a BOM");
+    await importFiles(["latin1.txt", "empty.md"], "files that cannot be read");
+    await importFiles(["photo.exe", "noext", "bio.md"], "a mix of refused and accepted files");
+    for (const id of [10, 11, 12, 13, 14, 15, 18]) await chunksOf(id);
+    steps.push(
+      await record(session, NOW, 0, "material:delete", { ...w, id: 10 }, { rows: rowsAfter }),
+    );
+  });
 }

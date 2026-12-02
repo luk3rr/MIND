@@ -44,7 +44,12 @@ import kotlinx.coroutines.launch
 private val TOUCH_TARGET = 48.dp
 private const val PERCENT = 100
 private const val WORK_POLL_MS = 500L
-private val TEXT_EXTENSIONS = listOf("md", "markdown", "txt")
+
+/** "PDF, Word, Markdown ou texto": the kinds of file that can be added. */
+private fun addable(extensions: List<String>): String {
+    val kinds = listOfNotNull("PDF".takeIf { "pdf" in extensions }, "Word".takeIf { "docx" in extensions })
+    return (kinds + "Markdown").joinToString(", ") + " ou texto"
+}
 
 /** The kind of a material, as the person knows it. */
 internal fun kindLabel(kind: String) = when (kind) {
@@ -126,8 +131,7 @@ private fun Materials(model: BibliotecaModel, canWrite: Boolean) {
         if (model.loaded && model.materials.isEmpty()) {
             Card(Modifier.fillMaxWidth()) {
                 Text(
-                    "Nenhum material ainda. Adicione um arquivo de texto ou Markdown, ou copie a pasta de dados do " +
-                        "app atual para este app.",
+                    "Nenhum material ainda. Adicione um arquivo, ou copie a pasta de dados do app atual para este app.",
                     Modifier.padding(24.dp).testTag("library-empty"),
                 )
             }
@@ -143,9 +147,9 @@ private fun AddFile(model: BibliotecaModel, canWrite: Boolean, scope: CoroutineS
     val chooser = LocalFileChooser.current
     if (!canWrite || chooser == null) return
     OutlinedButton(
-        { scope.launch { chooser(TEXT_EXTENSIONS)?.let { model.addFile(it) } } },
+        { scope.launch { chooser(model.extensions)?.let { model.addFile(it) } } },
         Modifier.heightIn(min = TOUCH_TARGET).testTag("library-add"),
-    ) { Text("Adicionar arquivo (Markdown ou texto)") }
+    ) { Text("Adicionar arquivo (${addable(model.extensions)})") }
 }
 
 @Composable

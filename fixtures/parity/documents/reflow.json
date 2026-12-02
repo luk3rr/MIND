@@ -1,0 +1,46 @@
+[
+  {
+    "input": "O sistema opera com várias\ncamadas inde-\npendentes entre si e cada uma\ntem uma função.\nNova ideia começa aqui e segue\npor mais uma linha longa também.\n",
+    "output": "O sistema opera com várias camadas independentes entre si e cada uma tem uma função.\n\nNova ideia começa aqui e segue por mais uma linha longa também."
+  },
+  {
+    "input": "um\n\ndois\n",
+    "output": "um\n\ndois"
+  },
+  {
+    "input": "   \n\n  ",
+    "output": ""
+  },
+  {
+    "input": "linha curta\noutra curta\n",
+    "output": "linha curta outra curta"
+  },
+  {
+    "input": "",
+    "output": ""
+  },
+  {
+    "input": "   \n\n  ",
+    "output": ""
+  },
+  {
+    "input": "um\n\ndois\n",
+    "output": "um\n\ndois"
+  },
+  {
+    "input": "inde-\npendente e auto-\nÉtico\r\nfim",
+    "output": "independente e autoÉtico fim"
+  },
+  {
+    "input": "Uma linha bastante comprida que segue adiante.\nCurta.\nOutra linha bastante comprida aqui também\ne mais uma linha bastante comprida no fim.",
+    "output": "Uma linha bastante comprida que segue adiante. Curta.\n\nOutra linha bastante comprida aqui também e mais uma linha bastante comprida no fim."
+  },
+  {
+    "input": "a:\nbb\ncccccccccccccccccccc\ndddddddddddddddddddd",
+    "output": "a:\n\nbb cccccccccccccccccccc dddddddddddddddddddd"
+  },
+  {
+    "input": "  com espaços \n \t \n e outro bloco - \n solto",
+    "output": "com espaços\n\ne outro bloco - solto"
+  }
+]

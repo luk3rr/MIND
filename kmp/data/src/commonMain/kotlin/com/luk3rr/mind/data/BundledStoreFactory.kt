@@ -34,6 +34,9 @@ internal expect fun httpFetch(): com.luk3rr.mind.core.settings.HttpFetch
 
 internal expect fun importFormats(): com.luk3rr.mind.core.importing.ImportFormats
 
+/** What this platform reads beyond plain text. */
+internal expect fun documentReader(): com.luk3rr.mind.core.ingestion.MaterialExtractor
+
 /** The backups of the workspaces of a data folder, which the platform provides. */
 internal expect fun workspaceArchivesOf(dataDir: String): com.luk3rr.mind.core.backup.WorkspaceArchives
 

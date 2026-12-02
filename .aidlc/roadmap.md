@@ -219,3 +219,10 @@ Do lado do autor, antes da R4: `git push` para a primeira execução da CI (`.gi
 - **Aprendido:** importação e análise dividem um executor de tarefas de uma thread só; um material recém-lido pede uma consulta a mais da tela, porque a análise automática entra logo depois.
 - **Fora, de propósito:** avisos de chave ou limite na Biblioteca; busca por embeddings.
 - **Próximo:** PDF e Word (PDFBox e Tesseract) e páginas da web; depois embeddings, geração e verificação de fonte.
+
+## Retrospectiva da intent kmp-ingest-documents (2026-12-02)
+
+- **Entregue:** importar PDF (PDFBox, desktop) e Word (leitor próprio, desktop e Android) com os mesmos materiais, trechos, avisos, tarefas e recusas que o TypeScript nos arquivos gravados.
+- **Aprendido:** o PDFBox precisa de um limiar de espaço maior para não tratar cada linha como parágrafo; o texto de PDFs reais pode diferir do MuPDF na ordem e nos parágrafos.
+- **Fora, de propósito:** OCR de PDF escaneado (Tesseract), páginas da web, abrir o original e progresso por página enquanto lê.
+- **Próximo:** OCR com Tesseract e páginas da web.

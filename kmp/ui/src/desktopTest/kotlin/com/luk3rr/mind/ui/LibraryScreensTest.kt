@@ -102,6 +102,7 @@ class LibraryScreensTest {
             pickFile = { PickedFile("Aula 1.md", "# T\ntexto".encodeToByteArray()) },
         )
         onNodeWithText("Biblioteca").performClick()
+        onNodeWithText("Adicionar arquivo (PDF, Word, Markdown ou texto)").assertIsDisplayed()
         onNodeWithTag("library-add").performClick()
         waitForIdle()
         assertEquals(listOf("Aula 1.md"), materials.files)

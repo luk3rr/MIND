@@ -21,6 +21,8 @@ import com.luk3rr.mind.core.library.viewOf
 import com.luk3rr.mind.core.store.StoredChunk
 import com.luk3rr.mind.core.store.WorkspaceWriter
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 private const val MAX_FILENAME = 120
 private const val BYTES_PER_MB = 1024L * 1024L
@@ -74,6 +76,10 @@ internal class MaterialImportService(
     private val onIndexed: suspend (workspaceId: Int, materialId: Int) -> Unit = { _, _ -> },
     private val maxUploadMb: Long = DEFAULT_MAX_UPLOAD_MB,
 ) {
+    /** The extensions of the files that can be read here. */
+    val extensions: List<String> =
+        KINDS.filterValues { it == "text" || extractor?.supports(it) == true }.keys.map { it.removePrefix(".") }
+
     suspend fun import(workspaceId: Int, files: List<MaterialFile>): Result<MaterialImportOutput> {
         val views = mutableListOf<MaterialView>()
         val errors = mutableListOf<MaterialFileError>()
@@ -148,10 +154,13 @@ internal class MaterialImportService(
         var progress: Pair<Double, String>? = null
         val note: (Double, String) -> Unit = { value, text -> progress = value to text }
         try {
-            val extraction = if (kind == "text") {
-                extractText(bytes, extensionOf(filename) in setOf(".md", ".markdown"), note)
-            } else {
-                checkNotNull(extractor).extract(kind, bytes, note)
+            // Away from the thread the jobs take turns on: a large file takes a while to read.
+            val extraction = withContext(Dispatchers.Default) {
+                if (kind == "text") {
+                    extractText(bytes, extensionOf(filename) in setOf(".md", ".markdown"), note)
+                } else {
+                    checkNotNull(extractor).extract(kind, bytes, note)
+                }
             }
             store(workspaceId, materialId, extraction)
         } catch (cancelled: CancellationException) {

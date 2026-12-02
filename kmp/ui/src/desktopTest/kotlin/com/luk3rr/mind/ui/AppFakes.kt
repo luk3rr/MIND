@@ -916,6 +916,8 @@ class ScriptedMaterials(private val library: ScriptedLibrary?, var refusal: Stri
 
     val analyzed = mutableListOf<Int>()
 
+    override val extensions = listOf("md", "markdown", "txt", "pdf", "docx")
+
     /** An analysis of the script ends at once; with a [refusal] it is not accepted. */
     override suspend fun analyze(
         input: com.luk3rr.mind.core.contract.MaterialIdInput,

@@ -393,6 +393,17 @@ describe("analysis scenario", () => {
   });
 });
 
+describe("document import scenario", () => {
+  it("imports Word and PDF files and answers with what the schema accepts", () => {
+    const steps = calls(read<unknown>("documents", "documents.json"));
+    expect(steps.filter((call) => call.channel === "material:import").length).toBe(7);
+    for (const call of steps) {
+      expect(call.ok, call.channel).toBe(true);
+      expect(channels[call.channel].output.safeParse(call.output).success, call.channel).toBe(true);
+    }
+  });
+});
+
 describe("study scenarios", () => {
   const names = ["rate-undo", "queue", "settings", "time", "stats"];
   const studyManifest = read<{
