@@ -31,6 +31,9 @@ interface MaterialImportWriter {
         createdAt: String,
     ): Int = error("not supported here")
 
+    /** Gives a material the title its content carries. */
+    fun setMaterialTitle(id: Int, title: String): Unit = error("not supported here")
+
     fun setMaterialJob(id: Int, jobId: Int): Unit = error("not supported here")
 
     fun setMaterialStatus(id: Int, status: String, errorCode: String?, errorDetail: String?): Unit =

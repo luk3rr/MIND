@@ -28,8 +28,12 @@ jmdns = "3.6.5"
 zxing = "3.5.4"
 zxing-android-embedded = "4.3.0"
 pdfbox = "3.0.8"
+jsoup = "1.21.2"
+readability4j = "1.0.8"
 
 [libraries]
+jsoup = { module = "org.jsoup:jsoup", version.ref = "jsoup" }
+readability4j = { module = "net.dankito.readability4j:readability4j", version.ref = "readability4j" }
 pdfbox = { module = "org.apache.pdfbox:pdfbox", version.ref = "pdfbox" }
 zxing-core = { module = "com.google.zxing:core", version.ref = "zxing" }
 zxing-android-embedded = { module = "com.journeyapps:zxing-android-embedded", version.ref = "zxing-android-embedded" }

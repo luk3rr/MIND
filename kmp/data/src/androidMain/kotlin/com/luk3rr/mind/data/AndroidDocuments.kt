@@ -7,5 +7,9 @@
 package com.luk3rr.mind.data
 
 import com.luk3rr.mind.core.ingestion.MaterialExtractor
+import com.luk3rr.mind.core.ingestion.WebPages
 
-internal actual fun documentReader(): MaterialExtractor = DocumentReader(mapOf("docx" to ::readDocx))
+internal actual fun documentReader(): MaterialExtractor =
+    DocumentReader(mapOf("docx" to ::readDocx, "url" to ::readPage))
+
+internal actual fun webPages(): WebPages = JvmWebPages

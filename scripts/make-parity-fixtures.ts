@@ -23,6 +23,7 @@ import { fsrsVectors } from "./parity/fsrs.js";
 import { writeJson } from "./parity/json.js";
 import { assistPrompts, buildAssist } from "./parity/assist.js";
 import { buildIngest } from "./parity/ingest.js";
+import { buildWeb, webAddresses } from "./parity/web.js";
 import { buildDocuments, reflowVectors } from "./parity/documents.js";
 import { buildAnalysis, classifyPrompts } from "./parity/analysis.js";
 import { buildBackup } from "./parity/backup.js";
@@ -59,6 +60,7 @@ export async function generateParityFixtures(outDir: string, root: string): Prom
     "ingest",
     "analysis",
     "documents",
+    "web",
   ]) {
     rmSync(join(outDir, folder), { recursive: true, force: true });
   }
@@ -122,6 +124,8 @@ export async function generateParityFixtures(outDir: string, root: string): Prom
     await buildDocuments(join(outDir, "db", "review")),
   );
   writeJson(join(outDir, "documents", "reflow.json"), reflowVectors());
+  writeJson(join(outDir, "web", "web.json"), await buildWeb(join(outDir, "db", "review")));
+  writeJson(join(outDir, "web", "addresses.json"), webAddresses());
   writeJson(
     join(outDir, "analysis", "analysis.json"),
     await buildAnalysis(join(outDir, "db", "review")),

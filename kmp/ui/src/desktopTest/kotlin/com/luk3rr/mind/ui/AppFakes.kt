@@ -915,6 +915,26 @@ class ScriptedMaterials(private val library: ScriptedLibrary?, var refusal: Stri
     override suspend fun awaitJobs() = Unit
 
     val analyzed = mutableListOf<Int>()
+    val pages = mutableListOf<String>()
+
+    override val readsWebPages = true
+
+    override suspend fun importUrl(
+        workspaceId: Int,
+        url: String,
+    ): com.luk3rr.mind.core.contract.Result<com.luk3rr.mind.core.contract.MaterialView> {
+        pages += url
+        if (!url.startsWith("http")) {
+            return fail(
+                ErrorCode.VALIDATION_ERROR,
+                "Use um endereço http.",
+                listOf(com.luk3rr.mind.core.contract.FieldError("url", "Use um endereço http.")),
+            )
+        }
+        val added = material((library?.materials?.maxOfOrNull { it.id } ?: 0) + 1, "exemplo.com")
+        library?.materials?.add(0, added)
+        return com.luk3rr.mind.core.contract.Result.Ok(added)
+    }
 
     override val extensions = listOf("md", "markdown", "txt", "pdf", "docx")
 

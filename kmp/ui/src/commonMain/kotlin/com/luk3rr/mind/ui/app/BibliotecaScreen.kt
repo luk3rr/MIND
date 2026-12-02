@@ -92,6 +92,8 @@ private sealed interface Action {
     data class Subject(val material: MaterialView) : Action
 
     data class Delete(val material: MaterialView) : Action
+
+    data object AddPage : Action
 }
 
 /** The library: the materials of the workspace, a search over their text and the way into their chunks. */
@@ -127,7 +129,15 @@ private fun Materials(model: BibliotecaModel, canWrite: Boolean) {
         model.error?.let { Notice(it, MaterialTheme.colorScheme.error) }
         model.addNotice?.let { Notice(it, MaterialTheme.colorScheme.primary, Modifier.testTag("library-add-notice")) }
         SearchBox(model, scope)
-        AddFile(model, canWrite, scope)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            AddFile(model, canWrite, scope)
+            if (canWrite && model.readsWebPages) {
+                OutlinedButton(
+                    { action = Action.AddPage },
+                    Modifier.heightIn(min = TOUCH_TARGET).testTag("library-add-page"),
+                ) { Text("Adicionar página da web") }
+            }
+        }
         if (model.loaded && model.materials.isEmpty()) {
             Card(Modifier.fillMaxWidth()) {
                 Text(
@@ -239,6 +249,8 @@ private fun AnalyzeButton(material: MaterialView, model: BibliotecaModel, canWri
 private class Spec(val title: String, val initial: String, val label: String?, val note: String, val confirm: String)
 
 private fun specOf(action: Action): Spec = when (action) {
+    Action.AddPage -> ADD_PAGE
+
     is Action.Rename -> Spec("Renomear material", action.material.title, "Nome", "", "Salvar")
 
     is Action.Subject ->
@@ -262,10 +274,19 @@ private fun specOf(action: Action): Spec = when (action) {
         )
 }
 
+private val ADD_PAGE = Spec(
+    "Adicionar página da web",
+    "",
+    "Endereço (http:// ou https://)",
+    "O texto principal da página é baixado e vira um material.",
+    "Adicionar",
+)
+
 private suspend fun submit(action: Action, model: BibliotecaModel, text: String): String? = when (action) {
     is Action.Rename -> model.rename(action.material.id, text)
     is Action.Subject -> model.setSubject(action.material.id, text)
     is Action.Delete -> model.delete(action.material.id)
+    Action.AddPage -> model.addPage(text)
 }
 
 @Composable

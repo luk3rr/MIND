@@ -69,7 +69,7 @@ class DocumentReaderTest {
     fun theDesktopReadsWordAndPdf() = runBlocking {
         val reader = documentReader()
         assertTrue(reader.supports("pdf") && reader.supports("docx"))
-        assertFalse(reader.supports("url"))
+        assertFalse(reader.supports("odt"))
         assertEquals("x", reader.extract("docx", docx(p(t("x")))) { _, _ -> }.segments.single().text)
     }
 }

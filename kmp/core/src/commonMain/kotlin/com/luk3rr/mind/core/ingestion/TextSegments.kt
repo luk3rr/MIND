@@ -30,7 +30,8 @@ class Extraction(
 )
 
 /** A refusal while reading a file, with the code the person sees. */
-class ExtractionException(val code: ErrorCode, message: String) : Exception(message)
+class ExtractionException(val code: ErrorCode, message: String, cause: Throwable? = null) :
+    Exception(message, cause)
 
 private fun isLineBreak(c: Char) = c == '\n' || c == '\r' || c == '\u000B' || c == '\u000C' ||
     c == NEXT_LINE || c == LINE_SEPARATOR || c == PARAGRAPH_SEPARATOR

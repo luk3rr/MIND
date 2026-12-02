@@ -27,3 +27,5 @@
 - M-25: A chave do provedor fica como hoje: variável de ambiente `OPENROUTER_API_KEY` ou arquivo cifrado com chave local (0600), sem cofre do sistema nem dependência nativa nova; nunca sincroniza (M-9). [decisão do autor, 2026-12-02]
 - M-26: PDF, Word e OCR no app novo usam PDFBox e Tesseract (JVM); a distribuição é por instaladores nativos (MSI no Windows, DEB ou AppImage no Linux) feitos pelo Compose Multiplatform, com atualização manual. [decisão do autor, 2026-12-02]
 - M-27: O autor usa o app só no PC; o teste com o tablet real (T-8.4) e a caneta fina não bloqueiam o corte do Electron. [decisão do autor, 2026-12-02]
+- M-28: O OCR do app novo usa o Tesseract embutido (bibliotecas nativas da JavaCPP/Bytedeco, com os dados de português e inglês); nada a instalar à parte. [decisão do autor, 2026-12-02]
+- M-29: A importação de páginas da web no app novo usa Readability4J e jsoup. [decisão do autor, 2026-12-02]

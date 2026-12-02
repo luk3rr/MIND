@@ -78,7 +78,12 @@ kotlin {
         val jvmShared by creating {
             dependsOn(commonMain.get())
             // Self-signed device certificates for the pinned TLS channel of the LAN sync.
-            dependencies { implementation(libs.bouncycastle.pkix) }
+            dependencies {
+                implementation(libs.bouncycastle.pkix)
+                // The main text of a web page (decision M-29).
+                implementation(libs.readability4j)
+                implementation(libs.jsoup)
+            }
         }
         named("desktopMain") {
             dependsOn(jvmShared)

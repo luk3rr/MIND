@@ -1,0 +1,42 @@
+[
+  {
+    "filename": "exemplo.com",
+    "host": "exemplo.com",
+    "url": "https://exemplo.com"
+  },
+  {
+    "filename": "b",
+    "host": "exemplo.com",
+    "url": "https://EXEMPLO.com:443/A/b/"
+  },
+  {
+    "filename": "a",
+    "host": "exemplo.com",
+    "url": "http://exemplo.com:80//a//"
+  },
+  {
+    "filename": "a_C3_A7_C3_A3o",
+    "host": "xn--caf-dma.com.br",
+    "url": "https://café.com.br/ação?x=1"
+  },
+  {
+    "filename": "x",
+    "host": "127.0.0.1:8080",
+    "url": "http://127.0.0.1:8080/x"
+  },
+  {
+    "filename": "c.html",
+    "host": "exemplo.com",
+    "url": "https://exemplo.com/a b/c.html#topo"
+  },
+  {
+    "filename": "c",
+    "host": "exemplo.com",
+    "url": "https://exemplo.com/a/./b/../c"
+  },
+  {
+    "filename": "C_C3_A9lula__biologia_.html",
+    "host": "exemplo.com",
+    "url": "https://exemplo.com/wiki/Célula_(biologia).html"
+  }
+]

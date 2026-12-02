@@ -52,3 +52,8 @@ Android, sem Ktor (o servidor CIO do Ktor não aceita certificado de cliente).
 | Apache PDFBox 3.0.8 (`pdfbox`, `pdfbox-io`, `fontbox`; só no desktop) e `commons-logging` | Apache-2.0, compatível com a AGPL-3.0 |
 
 Lê o texto dos PDFs (decisão M-26). O Word é lido pelo próprio app, sem biblioteca.
+
+| Dependência                                                            | Licença          |
+| ---------------------------------------------------------------------- | ---------------- |
+| Readability4J 1.0.8 e jsoup 1.21.2 (texto principal de páginas da web) | Apache-2.0 e MIT |
+| SLF4J API (trazida pelo Readability4J)                                 | MIT              |

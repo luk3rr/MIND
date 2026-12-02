@@ -153,6 +153,8 @@ class DefaultCoreApi(
     private val llmBaseUrl: String = OPENROUTER_URL,
     /** A model provider that replaces OpenRouter (tests and offline runs). */
     private val model: LlmProvider? = null,
+    /** Downloads web pages, when the platform can. */
+    private val webPages: com.luk3rr.mind.core.ingestion.WebPages? = null,
     /** Reads the kinds of file beyond plain text (PDF, Word), when the platform can. */
     private val extractor: com.luk3rr.mind.core.ingestion.MaterialExtractor? = null,
     nowMs: Clock,
@@ -218,6 +220,7 @@ class DefaultCoreApi(
                 stores.folderOf(workspaceId)?.let { factory.writeMaterialFile(dataDir, it, path, bytes) }
             },
             extractor,
+            webPages,
             onIndexed = { workspaceId, materialId -> analysis.start(workspaceId, materialId, automatic = true) },
         )
         MaterialImportApiImpl(imports, analysis, jobs)

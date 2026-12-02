@@ -10,6 +10,7 @@ import com.luk3rr.mind.core.analysis.AnalysisService
 import com.luk3rr.mind.core.contract.AnalyzeOutput
 import com.luk3rr.mind.core.contract.MaterialIdInput
 import com.luk3rr.mind.core.contract.MaterialImportOutput
+import com.luk3rr.mind.core.contract.MaterialView
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.ingestion.MaterialFile
 import com.luk3rr.mind.core.ingestion.MaterialImportService
@@ -19,6 +20,12 @@ import com.luk3rr.mind.core.jobs.JobRunner
 interface MaterialImportApi {
     /** The extensions of the files that can be added here. */
     val extensions: List<String> get() = listOf("md", "markdown", "txt")
+
+    /** Whether web pages can be added here. */
+    val readsWebPages: Boolean get() = false
+
+    /** Adds a web page as a material; it is downloaded and read in the background. */
+    suspend fun importUrl(workspaceId: Int, url: String): Result<MaterialView> = error("not available here")
 
     /** Adds files as materials; each one shows up as `queued` and is read in the background. */
     suspend fun importFiles(workspaceId: Int, files: List<MaterialFile>): Result<MaterialImportOutput>
@@ -36,6 +43,10 @@ internal class MaterialImportApiImpl(
     private val jobs: JobRunner,
 ) : MaterialImportApi {
     override val extensions get() = imports.extensions
+
+    override val readsWebPages get() = imports.readsWebPages
+
+    override suspend fun importUrl(workspaceId: Int, url: String) = imports.importUrl(workspaceId, url)
 
     override suspend fun importFiles(workspaceId: Int, files: List<MaterialFile>) = imports.import(workspaceId, files)
 

@@ -102,8 +102,33 @@ export interface PickedFile {
 export interface Importer {
   importFiles(names: string[], note: string): Promise<void>;
   chunksOf(materialId: number): Promise<void>;
+  /** Records `material:importUrl`; the step carries what each address answers. */
+  importUrl(url: string, note: string, pages?: Record<string, Page>): Promise<void>;
   session: Session;
   steps: Step[];
+}
+
+/** What an address answers when the app downloads it; `error` is a failure of the network. */
+export interface Page {
+  status?: number;
+  type?: string;
+  location?: string;
+  body?: string;
+  error?: "network" | "timeout";
+}
+
+function answer(page: Page | undefined): Promise<Response> {
+  if (!page || page.error === "network") return Promise.reject(new TypeError("fetch failed"));
+  if (page.error === "timeout") {
+    return Promise.reject(new DOMException("slow", "TimeoutError"));
+  }
+  const headers: Record<string, string> = {};
+  if (page.type) headers["content-type"] = page.type;
+  if (page.location) headers["location"] = page.location;
+  const status = page.status ?? 200;
+  return Promise.resolve(
+    new Response(page.body === undefined ? null : Buffer.from(page.body), { status, headers }),
+  );
 }
 
 /** Records `material:import` with the clock frozen; the files come with the step. */
@@ -124,6 +149,7 @@ export async function recordImports(
   };
   globalThis.Date = frozen as DateConstructor;
   const folder = mkdtempSync(join(tmpdir(), "mind-ingest-"));
+  let served: Record<string, Page> = {};
   try {
     return await scenario(
       reviewDir,
@@ -159,12 +185,21 @@ export async function recordImports(
             await record(session, NOW, 0, "material:chunks", { ...w, materialId: id, limit: 50 }),
           );
         };
-        await script({ importFiles, chunksOf, session, steps });
+        const importUrl = async (url: string, note: string, pages: Record<string, Page> = {}) => {
+          served = pages;
+          const step = await record(session, NOW, 0, "material:importUrl", { ...w, url }, { note });
+          const out = step.output as { jobId: number } | undefined;
+          if (out) await session.core.queue.wait(1, out.jobId);
+          const after = await record(session, NOW, 0, "material:list", w, { rows: rowsAfter });
+          steps.push({ ...step, pages } as Step, { ...after, note: `${note}: afterwards` });
+        };
+        await script({ importFiles, importUrl, chunksOf, session, steps });
         return steps;
       },
       "study",
       // A provider that needs the consent keeps the analysis of a new material from starting by itself.
       (provider) => Object.defineProperty(provider, "requiresConsent", { value: true }),
+      (url) => answer(served[url]),
     );
   } finally {
     globalThis.Date = RealDate;

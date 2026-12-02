@@ -27,7 +27,7 @@ private const val LOCKED = "O PDF está protegido por senha."
 private const val OCR_UNAVAILABLE = "Nenhum texto foi encontrado: o PDF parece escaneado e o OCR não está disponível."
 
 private fun refusal(message: String, cause: Throwable): ExtractionException =
-    ExtractionException(ErrorCode.EXTRACTION_FAILED, message).apply { initCause(cause) }
+    ExtractionException(ErrorCode.EXTRACTION_FAILED, message, cause)
 
 private fun open(bytes: ByteArray): PDDocument = try {
     Loader.loadPDF(bytes)

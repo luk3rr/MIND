@@ -10,21 +10,18 @@ import com.luk3rr.mind.core.IdSource
 import com.luk3rr.mind.core.OpenWorkspaces
 import com.luk3rr.mind.core.clock.Clock
 import com.luk3rr.mind.core.contract.ErrorCode
+import com.luk3rr.mind.core.contract.FieldError
 import com.luk3rr.mind.core.contract.MaterialFileError
 import com.luk3rr.mind.core.contract.MaterialImportOutput
 import com.luk3rr.mind.core.contract.MaterialView
 import com.luk3rr.mind.core.contract.Result
+import com.luk3rr.mind.core.contract.fail
 import com.luk3rr.mind.core.fsrs.Iso
-import com.luk3rr.mind.core.jobs.JobFailure
 import com.luk3rr.mind.core.jobs.JobRunner
-import com.luk3rr.mind.core.library.viewOf
-import com.luk3rr.mind.core.store.StoredChunk
-import com.luk3rr.mind.core.store.WorkspaceWriter
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
-private const val MAX_FILENAME = 120
+internal const val MAX_FILENAME = 120
+private const val WEB_KIND = "url"
+private const val DOWNLOADING = 0.1
 private const val BYTES_PER_MB = 1024L * 1024L
 const val DEFAULT_MAX_UPLOAD_MB = 200L
 private val UNSAFE = Regex("[^\\p{L}\\p{N}_.\\- ]+")
@@ -47,6 +44,15 @@ interface MaterialExtractor {
 
     suspend fun extract(kind: String, bytes: ByteArray, progress: (Double, String) -> Unit): Extraction
 }
+
+/** A material about to be added. */
+private class NewMaterial(
+    val title: String,
+    val kind: String,
+    val filename: String,
+    val storedPath: String,
+    val sourceUrl: String?,
+)
 
 /** Keeps only a safe base name; never trusts a path sent by the client. */
 internal fun sanitizeFilename(raw: String): String {
@@ -73,9 +79,15 @@ internal class MaterialImportService(
     private val ids: IdSource,
     private val writeFile: suspend (workspaceId: Int, storedPath: String, bytes: ByteArray) -> Unit,
     private val extractor: MaterialExtractor? = null,
-    private val onIndexed: suspend (workspaceId: Int, materialId: Int) -> Unit = { _, _ -> },
+    private val web: WebPages? = null,
+    onIndexed: suspend (workspaceId: Int, materialId: Int) -> Unit = { _, _ -> },
     private val maxUploadMb: Long = DEFAULT_MAX_UPLOAD_MB,
 ) {
+    private val indexing = Indexing(stores, jobs, onIndexed)
+
+    /** Whether web pages can be added here. */
+    val readsWebPages: Boolean = web != null && extractor?.supports(WEB_KIND) == true
+
     /** The extensions of the files that can be read here. */
     val extensions: List<String> =
         KINDS.filterValues { it == "text" || extractor?.supports(it) == true }.keys.map { it.removePrefix(".") }
@@ -94,7 +106,7 @@ internal class MaterialImportService(
 
     private fun sanitizeName(raw: String) = raw.replace('\\', '/').trimEnd('/').substringAfterLast('/')
 
-    private fun refuse(message: String) = com.luk3rr.mind.core.contract.fail(ErrorCode.UNSUPPORTED_FILE, message)
+    private fun refuse(message: String) = fail(ErrorCode.UNSUPPORTED_FILE, message)
 
     private suspend fun queue(workspaceId: Int, file: MaterialFile): Result<MaterialView> {
         val filename = sanitizeFilename(file.name)
@@ -113,99 +125,64 @@ internal class MaterialImportService(
         if (problem != null || kind == null) return refuse(problem.orEmpty())
         val storedPath = "files/${ids.newId().replace("-", "")}/$filename"
         writeFile(workspaceId, storedPath, file.bytes)
-        val created = stores.writing(workspaceId) { store ->
-            val at = Iso.format(nowMs())
-            val title = if (extensionOf(
-                    filename,
-                ).isEmpty()
-            ) {
-                filename
-            } else {
-                filename.substring(0, filename.lastIndexOf('.'))
-            }
-            var ids = 0 to 0
-            store.write {
-                val material = insertMaterial(title, kind, filename, storedPath, null, at)
-                val job = insertJob("import", at)
-                setMaterialJob(material, job)
-                ids = material to job
-            }
-            Result.Ok(ids)
-        }
+        val dot = filename.lastIndexOf('.')
+        val title = if (suffix.isEmpty()) filename else filename.substring(0, dot)
+        val created = create(workspaceId, NewMaterial(title, kind, filename, storedPath, null))
         val (materialId, jobId) = (created as? Result.Ok)?.data ?: return created as Result.Fail
-        val view = stores.reading(workspaceId) { Result.Ok(store(it, materialId)) }
-        jobs.launch(workspaceId, jobId) { read(workspaceId, materialId, jobId, kind, file.bytes, filename) }
+        val view = shown(workspaceId, materialId)
+        indexing.start(workspaceId, materialId, jobId) { note ->
+            if (kind == "text") {
+                extractText(file.bytes, extensionOf(filename) in setOf(".md", ".markdown"), note)
+            } else {
+                checkNotNull(extractor).extract(kind, file.bytes, note)
+            }
+        }
         return view
     }
 
-    private suspend fun store(store: com.luk3rr.mind.core.store.WorkspaceStore, id: Int): MaterialView =
-        viewOf(checkNotNull(store.material(id)))
-
-    @Suppress("LongParameterList") // what the job that reads one file works on
-    private suspend fun read(
-        workspaceId: Int,
-        materialId: Int,
-        jobId: Int,
-        kind: String,
-        bytes: ByteArray,
-        filename: String,
-    ) {
-        jobs.write(workspaceId) { setMaterialStatus(materialId, "importing", null, null) }
-        var progress: Pair<Double, String>? = null
-        val note: (Double, String) -> Unit = { value, text -> progress = value to text }
-        try {
-            // Away from the thread the jobs take turns on: a large file takes a while to read.
-            val extraction = withContext(Dispatchers.Default) {
-                if (kind == "text") {
-                    extractText(bytes, extensionOf(filename) in setOf(".md", ".markdown"), note)
-                } else {
-                    checkNotNull(extractor).extract(kind, bytes, note)
-                }
-            }
-            store(workspaceId, materialId, extraction)
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (@Suppress("TooGenericExceptionCaught") failure: Exception) {
-            // The material keeps what happened; the job only says so when the reader explained it.
-            val known = failure as? ExtractionException
-            val code = known?.code ?: ErrorCode.EXTRACTION_FAILED
-            val detail = failure.message ?: failure::class.simpleName.orEmpty()
-            failMaterial(workspaceId, materialId, jobId, progress, code, detail)
-            throw JobFailure(code, if (known != null) detail else "Falha inesperada ao ler o arquivo.", failure)
-        }
-        onIndexed(workspaceId, materialId)
-    }
-
-    private suspend fun store(workspaceId: Int, materialId: Int, extraction: Extraction) {
-        val chunks = chunkSegments(extraction.segments).mapIndexed { index, draft ->
-            StoredChunk(index, draft.page, draft.section, draft.text)
-        }
-        val notes = extraction.warnings.joinToString(" ").ifEmpty { null }
-        whileItExists(workspaceId, materialId) {
-            finishMaterial(materialId, chunks, extraction.pageCount, extraction.ocrConfidence, notes)
+    /** Queues the download and indexing of a web page. */
+    suspend fun importUrl(workspaceId: Int, rawUrl: String): Result<MaterialView> {
+        val pages = web?.takeIf { readsWebPages }
+            ?: return refuse("Ainda não é possível importar páginas da web neste app.")
+        return try {
+            queuePage(workspaceId, pages, rawUrl)
+        } catch (refused: ExtractionException) {
+            val message = refused.message.orEmpty()
+            fail(refused.code, message, listOf(FieldError("url", message)))
         }
     }
 
-    /** Writes about a material, unless it was deleted while it was being read. */
-    private suspend fun whileItExists(workspaceId: Int, materialId: Int, block: WorkspaceWriter.() -> Unit) {
+    private suspend fun queuePage(workspaceId: Int, pages: WebPages, rawUrl: String): Result<MaterialView> {
+        val (url, address) = validateUrl(pages, rawUrl)
+        val label = pageLabel(address)
+        val storedPath = "files/${ids.newId().replace("-", "")}/$PAGE_NAME"
+        val created = create(workspaceId, NewMaterial(label.title, WEB_KIND, label.filename, storedPath, url))
+        val (materialId, jobId) = (created as? Result.Ok)?.data ?: return created as Result.Fail
+        val view = shown(workspaceId, materialId)
+        indexing.start(workspaceId, materialId, jobId) { note ->
+            note(DOWNLOADING, "baixando a página")
+            val page = fetchPage(pages, url)
+            writeFile(workspaceId, storedPath, page.body)
+            checkNotNull(extractor).extract(WEB_KIND, page.body, note)
+        }
+        return view
+    }
+
+    /** Adds the material and the job that will read it; answers their ids. */
+    private suspend fun create(workspaceId: Int, new: NewMaterial): Result<Pair<Int, Int>> =
         stores.writing(workspaceId) { store ->
-            if (store.material(materialId) != null) store.write(block)
-            Result.Ok(Unit)
+            val at = Iso.format(nowMs())
+            var created = 0 to 0
+            store.write {
+                val material = insertMaterial(new.title, new.kind, new.filename, new.storedPath, new.sourceUrl, at)
+                val job = insertJob("import", at)
+                setMaterialJob(material, job)
+                created = material to job
+            }
+            Result.Ok(created)
         }
-    }
 
-    @Suppress("LongParameterList") // what the failed material and its job record
-    private suspend fun failMaterial(
-        workspaceId: Int,
-        materialId: Int,
-        jobId: Int,
-        progress: Pair<Double, String>?,
-        code: ErrorCode,
-        detail: String,
-    ) {
-        whileItExists(workspaceId, materialId) {
-            progress?.let { (value, text) -> setJobProgress(jobId, value, text) }
-            setMaterialStatus(materialId, "failed", code.name, detail)
-        }
+    private suspend fun shown(workspaceId: Int, materialId: Int): Result<MaterialView> = stores.reading(workspaceId) {
+        Result.Ok(com.luk3rr.mind.core.library.viewOf(checkNotNull(it.material(materialId))))
     }
 }

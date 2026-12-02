@@ -33,8 +33,7 @@ private val PARTS = setOf("word/document.xml", "word/styles.xml", "word/footnote
 
 private fun corrupted(): Nothing = throw ExtractionException(ErrorCode.EXTRACTION_FAILED, CORRUPTED)
 
-private fun refuse(cause: Exception): Nothing =
-    throw ExtractionException(ErrorCode.EXTRACTION_FAILED, CORRUPTED).apply { initCause(cause) }
+private fun refuse(cause: Exception): Nothing = throw ExtractionException(ErrorCode.EXTRACTION_FAILED, CORRUPTED, cause)
 
 /** The XML parts of the package that are read. */
 private fun partsOf(bytes: ByteArray): Map<String, ByteArray> {

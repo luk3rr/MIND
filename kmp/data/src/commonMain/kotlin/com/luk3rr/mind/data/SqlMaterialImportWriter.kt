@@ -93,6 +93,10 @@ internal class SqlMaterialImportWriter(private val driver: SqlDriver) : Material
         return lastId()
     }
 
+    override fun setMaterialTitle(id: Int, title: String) {
+        driver.run("UPDATE material SET title = ? WHERE id = ?", listOf(title, id))
+    }
+
     override fun setMaterialJob(id: Int, jobId: Int) {
         driver.run("UPDATE material SET job_id = ? WHERE id = ?", listOf(jobId, id))
     }

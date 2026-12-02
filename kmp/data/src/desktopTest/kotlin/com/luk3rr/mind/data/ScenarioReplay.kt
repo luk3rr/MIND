@@ -158,6 +158,8 @@ private val outputJson =
 /** What a call answered, in the shape the scenario files record it. */
 data class Answer(val ok: Boolean, val output: JsonElement?, val code: String?, val message: String?)
 
+private val pages = ScriptedPages()
+
 /**
  * Replays the calls the TypeScript core recorded (the files of `fixtures/parity/study`) against the multiplatform core
  * over a copy of the frozen workspace, moving the clock and the time zone like the scenario did.
@@ -182,6 +184,7 @@ class ScenarioReplay(
             normalizer = TextNormalizer(::nfkc),
             formats = importFormats(),
             extractor = documentReader(),
+            webPages = pages,
             http = http,
             llmBaseUrl = llmBaseUrl,
             model = model,
@@ -204,8 +207,8 @@ class ScenarioReplay(
         tz = step.getValue("tzOffset").jsonPrimitive.content.toInt()
         val input = step.getValue("input").jsonObject
         val channel = step.getValue("channel").jsonPrimitive.content
-        if (channel == "material:import") return importFiles(input, step.getValue("files").jsonArray)
-        return jobChannel(channel, input) ?: studyChannel(channel, input) ?: timeChannel(channel, input)
+        return importChannel(channel, input, step) ?: jobChannel(channel, input) ?: studyChannel(channel, input)
+            ?: timeChannel(channel, input)
             ?: statsChannel(channel, input)
             ?: practiceChannel(channel, input) ?: examChannel(channel, input) ?: manageChannel(channel, input)
             ?: libraryChannel(channel, input) ?: reviewChannel(channel, input)
@@ -354,6 +357,25 @@ class ScenarioReplay(
 
     /** `material:import` with the files the scenario handed over; the answer comes once they have been read. */
     @OptIn(ExperimentalEncodingApi::class)
+    private suspend fun importChannel(channel: String, input: JsonObject, step: JsonObject): Answer? = when (channel) {
+        "material:import" -> importFiles(input, step.getValue("files").jsonArray)
+        "material:importUrl" -> importUrl(input, step["pages"]?.jsonObject)
+        else -> null
+    }
+
+    private suspend fun importUrl(input: JsonObject, served: JsonObject?): Answer {
+        pages.served = served ?: JsonObject(emptyMap())
+        val workspaceId = input.getValue("workspaceId").jsonPrimitive.content.toInt()
+        val result = core.materials.importUrl(workspaceId, input.getValue("url").jsonPrimitive.content)
+        core.materials.awaitJobs()
+        return when (result) {
+            is Result.Ok ->
+                Answer(true, outputJson.encodeToJsonElement(MaterialView.serializer(), result.data), null, null)
+
+            is Result.Fail -> Answer(false, null, result.error.code.name, result.error.message)
+        }
+    }
+
     private suspend fun importFiles(input: JsonObject, files: JsonArray): Answer {
         val picked = files.map {
             val file = it.jsonObject
@@ -545,7 +567,7 @@ class ScenarioReplay(
                     "practice:saveSettings", "practice:pendingCount", "practice:openFeedback",
                     "practice:releaseBlock", "practice:releaseAbandoned",
                 ) +
-                setOf("assist:improve", "material:import", "material:analyze") +
+                setOf("assist:improve", "material:import", "material:importUrl", "material:analyze") +
                 setOf(
                     "pretest:start",
                     "pretest:answer",

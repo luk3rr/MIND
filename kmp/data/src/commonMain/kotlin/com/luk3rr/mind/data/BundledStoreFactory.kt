@@ -34,6 +34,9 @@ internal expect fun httpFetch(): com.luk3rr.mind.core.settings.HttpFetch
 
 internal expect fun importFormats(): com.luk3rr.mind.core.importing.ImportFormats
 
+/** The web, as this platform reaches it. */
+internal expect fun webPages(): com.luk3rr.mind.core.ingestion.WebPages
+
 /** What this platform reads beyond plain text. */
 internal expect fun documentReader(): com.luk3rr.mind.core.ingestion.MaterialExtractor
 

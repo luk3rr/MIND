@@ -82,6 +82,20 @@ class BibliotecaModel(private val core: CoreApi, private val workspaceId: Int) {
     /** The extensions of the files that can be added on this device. */
     val extensions: List<String> get() = core.materials.extensions
 
+    /** Whether web pages can be added on this device. */
+    val readsWebPages: Boolean get() = core.materials.readsWebPages
+
+    /** Adds a web page as a material; the message says why it was refused, `null` when it was accepted. */
+    suspend fun addPage(url: String): String? = when (val result = core.materials.importUrl(workspaceId, url)) {
+        is Result.Ok -> {
+            addNotice = "A página \"${result.data.title}\" foi adicionada e está sendo baixada."
+            load()
+            null
+        }
+
+        is Result.Fail -> result.message<Unit>()
+    }
+
     /** Whether a material is still being read or analyzed, so the list is asked again until it ends. */
     val working: Boolean
         get() = justRead || materials.any { it.beingRead() || it.analysis.state == AnalysisState.ANALYZING }

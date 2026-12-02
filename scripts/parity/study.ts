@@ -64,6 +64,9 @@ export interface Session {
 }
 
 /** Changes the scripted model of a session before the core is made. */
+/** How a scenario answers when the app downloads a page. */
+export type PageFetch = (url: string) => Promise<Response>;
+
 export type Configure = (provider: ReturnType<typeof scriptedCardProvider>) => void;
 
 /** The real core and IPC handlers over a data folder, with a clock and a time zone the caller moves. */
@@ -72,6 +75,7 @@ export function openSession(
   clock: Clock,
   folder: string = FOLDER,
   configure?: Configure,
+  pageFetch?: PageFetch,
 ): Session {
   const provider = scriptedCardProvider();
   configure?.(provider);
@@ -79,6 +83,7 @@ export function openSession(
     dataDir,
     env: {},
     provider,
+    ...(pageFetch ? { pageFetch } : {}),
     clock: { now: () => new Date(clock.ms) },
     tzOffset: () => clock.tz,
   });
@@ -455,9 +460,11 @@ export async function scenario(
   run: (session: Session, db: Database.Database) => Promise<Step[]>,
   folder: string = FOLDER,
   configure?: Configure,
+  pageFetch?: PageFetch,
 ): Promise<Step[]> {
   const dataDir = fresh(source);
-  const session = openSession(dataDir, { ms: Date.parse(STUDY_NOW), tz }, folder, configure);
+  const clock = { ms: Date.parse(STUDY_NOW), tz };
+  const session = openSession(dataDir, clock, folder, configure, pageFetch);
   const db = new Database(join(dataDir, "workspaces", folder, "workspace.db"), { readonly: true });
   try {
     return await run(session, db);

@@ -37,6 +37,7 @@ object MindCore {
         normalizer = TextNormalizer(::nfkc),
         formats = importFormats(),
         extractor = documentReader(),
+        webPages = webPages(),
         appVersion = appVersion,
         http = httpFetch(),
         nowMs = nowMs,

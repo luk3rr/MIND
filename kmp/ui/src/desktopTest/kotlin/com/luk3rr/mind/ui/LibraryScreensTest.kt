@@ -150,6 +150,24 @@ class LibraryScreensTest {
     }
 
     @Test
+    fun aWebPageIsAddedByItsAddressAndABadOneIsExplained() = runComposeUiTest {
+        val library = ScriptedLibrary()
+        val materials = ScriptedMaterials(library)
+        show(ScriptedCore(ScriptedStudy(cards(1)), library = library, materials = materials))
+        onNodeWithText("Biblioteca").performClick()
+        onNodeWithTag("library-add-page").performClick()
+        onNodeWithTag("material-text").performTextReplacement("exemplo")
+        onNodeWithTag("material-confirm").performClick()
+        waitForIdle()
+        onNodeWithText("Use um endereço http.").assertIsDisplayed()
+        onNodeWithTag("material-text").performTextReplacement("https://exemplo.com/a")
+        onNodeWithTag("material-confirm").performClick()
+        waitForIdle()
+        onNodeWithTag("library-add-notice").assertTextContains("exemplo.com", substring = true)
+        assertEquals(listOf("exemplo", "https://exemplo.com/a"), materials.pages)
+    }
+
+    @Test
     fun renamingNeedsAName() = runComposeUiTest {
         val library = library()
         open(library)

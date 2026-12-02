@@ -226,3 +226,10 @@ Do lado do autor, antes da R4: `git push` para a primeira execução da CI (`.gi
 - **Aprendido:** o PDFBox precisa de um limiar de espaço maior para não tratar cada linha como parágrafo; o texto de PDFs reais pode diferir do MuPDF na ordem e nos parágrafos.
 - **Fora, de propósito:** OCR de PDF escaneado (Tesseract), páginas da web, abrir o original e progresso por página enquanto lê.
 - **Próximo:** OCR com Tesseract e páginas da web.
+
+## Retrospectiva da intent kmp-ingest-web (2026-12-02)
+
+- **Entregue:** `material:importUrl` (Readability4J e jsoup) com os mesmos materiais, trechos, redirecionamentos e recusas que o TypeScript nos 14 endereços gravados; "Adicionar página da web" na Biblioteca.
+- **Corrigido:** vários arquivos importados de uma vez podiam terminar fora de ordem desde a intent de PDF e Word; agora um material é lido por vez.
+- **Aprendido:** o Readability4J mantém o título repetido que o Readability do Mozilla retira, e a regra foi reescrita aqui; o commit de PDF e Word quebrou o CI porque bytes comprimidos nas fixtures variam com o zlib.
+- **Próximo:** OCR com Tesseract embutido (M-28).

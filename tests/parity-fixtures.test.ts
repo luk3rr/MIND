@@ -404,6 +404,22 @@ describe("document import scenario", () => {
   });
 });
 
+describe("web import scenario", () => {
+  it("imports web pages, refusing what the schema and the known error codes accept", () => {
+    const steps = calls(read<unknown>("web", "web.json"));
+    expect(steps.filter((call) => call.channel === "material:importUrl").length).toBe(14);
+    for (const call of steps) {
+      if (call.ok) {
+        expect(channels[call.channel].output.safeParse(call.output).success, call.channel).toBe(
+          true,
+        );
+      } else {
+        expect(ERROR_CODES as readonly string[]).toContain(call.error?.code);
+      }
+    }
+  });
+});
+
 describe("study scenarios", () => {
   const names = ["rate-undo", "queue", "settings", "time", "stats"];
   const studyManifest = read<{
