@@ -632,6 +632,7 @@ class ScriptedCore(
     override val backup: com.luk3rr.mind.core.BackupApi = ScriptedBackup(),
     override val settings: com.luk3rr.mind.core.SettingsApi = ScriptedSettings(),
     override val assist: com.luk3rr.mind.core.AssistApi = ScriptedAssist(),
+    override val generation: com.luk3rr.mind.core.GenerationApi = ScriptedGeneration(),
     override val materials: com.luk3rr.mind.core.MaterialImportApi = ScriptedMaterials(library),
 ) : CoreApi {
     var claimed = 0

@@ -55,8 +55,13 @@ internal fun runKindLabel(run: RunView) = when (run.kind) {
 internal fun subtypeLabel(subtype: String) = when (subtype) {
     "qa" -> "pergunta e resposta"
     "cloze" -> "lacuna"
+    "compare" -> "comparativo"
     "true_false" -> "verdadeiro ou falso"
     "multiple_choice" -> "múltipla escolha"
+    "multiple_choice_4" -> "múltipla escolha (4)"
+    "multiple_choice_5" -> "múltipla escolha (5)"
+    "calculation_4" -> "cálculo (4 alternativas)"
+    "calculation_5" -> "cálculo (5 alternativas)"
     "certo_errado" -> "certo ou errado"
     else -> subtype
 }
@@ -83,7 +88,8 @@ internal fun statusLabel(status: String) = when (status) {
 /** The review: the generations, and for each one the items to approve, discard, edit and move in bulk. */
 @Composable
 fun RevisaoScreen(model: RevisaoModel, novo: NovoItemModel, importer: ImportModel, canWrite: Boolean) {
-    LaunchedEffect(model) { if (!model.loaded) model.load() }
+    // Asked again on every visit: generations may have been made since the last one.
+    LaunchedEffect(model) { model.load() }
     if (importer.active) {
         ImportScreen(importer)
         return
@@ -123,7 +129,7 @@ private fun Runs(model: RevisaoModel, novo: NovoItemModel, importer: ImportModel
         if (model.loaded && model.runs.isEmpty()) {
             Card(Modifier.fillMaxWidth()) {
                 Text(
-                    "Nenhuma geração ainda. As gerações vêm do app atual; copie a pasta de dados para este app.",
+                    "Nenhuma geração ainda. Gere cards ou questões na seção Gerar.",
                     Modifier.padding(24.dp).testTag("review-empty"),
                 )
             }

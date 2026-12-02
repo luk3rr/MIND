@@ -70,6 +70,9 @@ internal expect fun deleteRecursively(path: String): Boolean
 /** The text in its NFKC form (`String.normalize("NFKC")` of JavaScript); the platform modules implement it. */
 internal expect fun nfkc(text: String): String
 
+/** The text in its NFD form; the platform modules implement it. */
+internal expect fun nfd(text: String): String
+
 /** The SQLite flag `SQLITE_OPEN_READONLY`: the file is never written, not even by accident. */
 private const val SQLITE_OPEN_READONLY = 1
 

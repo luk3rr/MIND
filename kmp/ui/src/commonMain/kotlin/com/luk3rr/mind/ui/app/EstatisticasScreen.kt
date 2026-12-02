@@ -27,6 +27,7 @@ import com.luk3rr.mind.core.contract.Calibration
 import com.luk3rr.mind.core.contract.CalibrationFlag
 import com.luk3rr.mind.core.contract.MaterialFocus
 import com.luk3rr.mind.core.contract.MaterialStat
+import com.luk3rr.mind.core.contract.TopicInfo
 import kotlin.math.roundToInt
 
 private const val PERCENT = 100
@@ -48,7 +49,13 @@ fun focusLabel(focus: MaterialFocus?): String? = when (focus) {
 
 /** The Statistics screen: streaks, retention, activity, calibration and the progress of each material. */
 @Composable
-fun EstatisticasScreen(model: StatsModel, topics: TopicsModel, canWrite: Boolean, onPretest: (MaterialStat) -> Unit) {
+fun EstatisticasScreen(
+    model: StatsModel,
+    topics: TopicsModel,
+    canWrite: Boolean,
+    onPretest: (MaterialStat) -> Unit,
+    onTrain: (TopicInfo) -> Unit = {},
+) {
     LaunchedEffect(model) { model.load() }
     Column(
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
@@ -74,7 +81,7 @@ fun EstatisticasScreen(model: StatsModel, topics: TopicsModel, canWrite: Boolean
 
             is StatsScreenState.Ready -> StatsReady(state.data, onPretest)
         }
-        TopicosCard(topics, canWrite)
+        TopicosCard(topics, canWrite, onTrain)
     }
 }
 

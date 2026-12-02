@@ -9,6 +9,7 @@ package com.luk3rr.mind.ui.app
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -50,7 +51,7 @@ private sealed interface TopicAction {
 
 /** The topics of the workspace, each with the actions to rename, merge and delete it. */
 @Composable
-fun TopicosCard(model: TopicsModel, canWrite: Boolean) {
+fun TopicosCard(model: TopicsModel, canWrite: Boolean, onTrain: (TopicInfo) -> Unit = {}) {
     LaunchedEffect(model) { model.load() }
     var action: TopicAction? by remember { mutableStateOf(null) }
     Card(Modifier.fillMaxWidth()) {
@@ -63,7 +64,8 @@ fun TopicosCard(model: TopicsModel, canWrite: Boolean) {
             model.topics.forEach { topic ->
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text("${topic.name} · ${topic.cards} cards · ${topic.questions} questões")
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TopicButton("Treinar", "train-${topic.id}", canWrite) { onTrain(topic) }
                         TopicButton("Renomear", "rename-${topic.id}", canWrite) { action = TopicAction.Rename(topic) }
                         TopicButton("Mesclar", "merge-${topic.id}", canWrite && model.topics.size > 1) {
                             action = TopicAction.Merge(topic)

@@ -9,7 +9,6 @@ package com.luk3rr.mind.data
 import com.luk3rr.mind.core.CoreApi
 import com.luk3rr.mind.core.DefaultCoreApi
 import com.luk3rr.mind.core.store.KnownMigrations
-import com.luk3rr.mind.core.workspaces.TextNormalizer
 
 /** Builds the core over the bundled SQLite and the migrations of the TypeScript core. */
 object MindCore {
@@ -34,7 +33,7 @@ object MindCore {
         dataDir,
         known,
         tzOffset,
-        normalizer = TextNormalizer(::nfkc),
+        normalizer = platformNormalizer,
         formats = importFormats(),
         extractor = documentReader(dataDir),
         webPages = webPages(),

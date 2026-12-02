@@ -240,3 +240,10 @@ Do lado do autor, antes da R4: `git push` para a primeira execução da CI (`.gi
 - **Aprendido:** o motor é outro (nativo em vez de WebAssembly), então o texto e a confiança não são comparados caractere a caractere, só os termos do arquivo escaneado de teste.
 - **Fora, de propósito:** OCR no Android; progresso por página enquanto lê.
 - **Próximo:** abrir o original, busca por embeddings, geração e verificação de fonte.
+
+## Retrospectiva da intent kmp-generation (2026-12-02)
+
+- **Entregue:** gerar cards e questões a partir de um material ou dos erros de um tópico, com as mesmas mensagens ao modelo, descartes e linhas gravadas que o TypeScript, e a tela Gerar (com "Treinar" nos tópicos das Estatísticas).
+- **Aprendido:** as chamadas ao modelo gravadas e repetidas mensagem a mensagem acham diferenças de ordem entre lotes que os testes de linhas não achariam; a tela Revisão não relia as gerações ao voltar a ela, e agora relê.
+- **Fora, de propósito:** gerar a partir de uma seleção no leitor (`selection:*`), que depende do leitor (R5).
+- **Próximo:** abrir o original, seleção, busca por embeddings, leitor (R5) e chat (R7).

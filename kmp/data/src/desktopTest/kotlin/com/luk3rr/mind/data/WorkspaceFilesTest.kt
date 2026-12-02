@@ -14,7 +14,6 @@ import com.luk3rr.mind.core.contract.WorkspaceCreateInput
 import com.luk3rr.mind.core.contract.WorkspaceDeleteInput
 import com.luk3rr.mind.core.store.FOLDER_MARKER_FILE
 import com.luk3rr.mind.core.store.KnownMigrations
-import com.luk3rr.mind.core.workspaces.TextNormalizer
 import kotlinx.coroutines.runBlocking
 import java.io.File
 import kotlin.test.Test
@@ -39,7 +38,7 @@ private fun coreOf(dir: File, ids: IdSource = IdSource { "abcdef01-0000-4000-800
     BundledStoreFactory(),
     dir.absolutePath,
     KNOWN,
-    normalizer = TextNormalizer(::nfkc),
+    normalizer = platformNormalizer,
     ids = ids,
 ) { NOW }
 

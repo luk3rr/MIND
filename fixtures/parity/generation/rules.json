@@ -1,0 +1,609 @@
+{
+  "dependsOnSource": [
+    {
+      "front": true,
+      "statement": true,
+      "text": "Segundo o texto, o que é?"
+    },
+    {
+      "front": true,
+      "statement": true,
+      "text": "De acordo com a figura, quanto vale?"
+    },
+    {
+      "front": true,
+      "statement": true,
+      "text": "O trecho a seguir trata de quê?"
+    },
+    {
+      "front": true,
+      "statement": true,
+      "text": "Nesta questão, qual é a regra?"
+    },
+    {
+      "front": true,
+      "statement": true,
+      "text": "O que diz o comentário?"
+    },
+    {
+      "front": false,
+      "statement": false,
+      "text": "Qual é a regra da crase?"
+    },
+    {
+      "front": false,
+      "statement": false,
+      "text": "O que é um texto?"
+    },
+    {
+      "front": true,
+      "statement": false,
+      "text": "A alternativa B está certa?"
+    },
+    {
+      "front": true,
+      "statement": true,
+      "text": "Com base na apostila, responda."
+    },
+    {
+      "front": false,
+      "statement": false,
+      "text": "Qual a função da membrana?"
+    },
+    {
+      "front": false,
+      "statement": false,
+      "text": "Baseando-se nos quadros, calcule."
+    }
+  ],
+  "evaluate": [
+    {
+      "text": "1000 * (1 + 0.05)^2",
+      "value": 1102.5
+    },
+    {
+      "text": "10 / 4",
+      "value": 2.5
+    },
+    {
+      "text": "2 ^ 3 ^ 2",
+      "value": 512
+    },
+    {
+      "text": "-2^2",
+      "value": -4
+    },
+    {
+      "text": "sqrt(16) + ln(e) + log10(1000)",
+      "value": 8
+    },
+    {
+      "text": "abs(-3) × 2 ÷ 4 − 1",
+      "value": 0.5
+    },
+    {
+      "text": "pi * 2",
+      "value": 6.283185307179586
+    },
+    {
+      "text": "1e3 + 2.5E-1",
+      "value": 1000.25
+    },
+    {
+      "text": "1/0",
+      "value": null
+    },
+    {
+      "text": "2 +",
+      "value": null
+    },
+    {
+      "text": "(2",
+      "value": null
+    },
+    {
+      "text": "juros(2)",
+      "value": null
+    },
+    {
+      "text": "2 2",
+      "value": null
+    },
+    {
+      "text": "",
+      "value": null
+    },
+    {
+      "text": "1,5 + 1",
+      "value": null
+    },
+    {
+      "text": "exp(1)",
+      "value": 2.718281828459045
+    },
+    {
+      "text": "--3",
+      "value": 3
+    },
+    {
+      "text": "+4",
+      "value": 4
+    }
+  ],
+  "format": [
+    {
+      "decimals": 2,
+      "fixed": 1,
+      "text": "1,01",
+      "value": 1.005
+    },
+    {
+      "decimals": 2,
+      "fixed": 2.67,
+      "text": "2,68",
+      "value": 2.675
+    },
+    {
+      "decimals": 0,
+      "fixed": 1,
+      "text": "1",
+      "value": 0.5
+    },
+    {
+      "decimals": 0,
+      "fixed": 2,
+      "text": "2",
+      "value": 1.5
+    },
+    {
+      "decimals": 2,
+      "fixed": 0,
+      "text": "-0,00",
+      "value": -0.001
+    },
+    {
+      "decimals": 2,
+      "fixed": 1234567.89,
+      "text": "1.234.567,89",
+      "value": 1234567.891
+    },
+    {
+      "decimals": 2,
+      "fixed": 1000,
+      "text": "1.000,00",
+      "value": 999.995
+    },
+    {
+      "decimals": 0,
+      "fixed": 1e+21,
+      "text": "1.000.000.000.000.000.000.000",
+      "value": 1e+21
+    },
+    {
+      "decimals": 6,
+      "fixed": 0,
+      "text": "0,000000",
+      "value": 1e-7
+    },
+    {
+      "decimals": 0,
+      "fixed": 100,
+      "text": "100",
+      "value": 100
+    },
+    {
+      "decimals": 3,
+      "fixed": 0,
+      "text": "0,000",
+      "value": 0
+    },
+    {
+      "decimals": 1,
+      "fixed": -1234.5,
+      "text": "-1.234,5",
+      "value": -1234.5
+    },
+    {
+      "decimals": 6,
+      "fixed": 1102.5,
+      "text": "1.102,500000",
+      "value": 1102.5
+    },
+    {
+      "decimals": 6,
+      "fixed": 0.3,
+      "text": "0,300000",
+      "value": 0.30000000000000004
+    }
+  ],
+  "numbers": [
+    {
+      "text": "R$ 1.234,56",
+      "values": [
+        1234.56
+      ]
+    },
+    {
+      "text": "1,234.56",
+      "values": [
+        1234.56
+      ]
+    },
+    {
+      "text": "12.345.678",
+      "values": [
+        12345678
+      ]
+    },
+    {
+      "text": "1.5",
+      "values": [
+        1.5
+      ]
+    },
+    {
+      "text": "0,25%",
+      "values": [
+        0.25
+      ]
+    },
+    {
+      "text": "−3 graus",
+      "values": [
+        -3
+      ]
+    },
+    {
+      "text": "- 7",
+      "values": [
+        -7
+      ]
+    },
+    {
+      "text": "1.234",
+      "values": [
+        1234
+      ]
+    },
+    {
+      "text": "1234.5678",
+      "values": [
+        1234.5678
+      ]
+    },
+    {
+      "text": "nada",
+      "values": []
+    },
+    {
+      "text": "1,2,3",
+      "values": []
+    }
+  ],
+  "schemas": {
+    "CardBatch": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "cards": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "back": {
+                "type": "string"
+              },
+              "front": {
+                "type": "string"
+              },
+              "source": {
+                "additionalProperties": false,
+                "properties": {
+                  "chunk_id": {
+                    "description": "Id of the excerpt that supports the card.",
+                    "maximum": 9007199254740991,
+                    "minimum": -9007199254740991,
+                    "type": "integer"
+                  },
+                  "quote": {
+                    "description": "Text copied verbatim from that excerpt.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "chunk_id",
+                  "quote"
+                ],
+                "type": "object"
+              },
+              "subtype": {
+                "enum": [
+                  "qa",
+                  "cloze",
+                  "compare",
+                  "true_false"
+                ],
+                "type": "string"
+              },
+              "topic": {
+                "description": "Short topic label, up to 5 words.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "subtype",
+              "front",
+              "back",
+              "source"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "cards"
+      ],
+      "type": "object"
+    },
+    "JudgeBatch": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "verdicts": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "index": {
+                "description": "Position of the question in the list, starting at 0.",
+                "maximum": 9007199254740991,
+                "minimum": -9007199254740991,
+                "type": "integer"
+              },
+              "reason": {
+                "default": "",
+                "type": "string"
+              },
+              "supported": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "index",
+              "supported",
+              "reason"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "verdicts"
+      ],
+      "type": "object"
+    },
+    "QuestionBatch": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "questions": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "answer": {
+                "description": "\"C\" or \"E\" for certo_errado, an option key otherwise.",
+                "type": "string"
+              },
+              "calculation": {
+                "anyOf": [
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "decimals": {
+                        "description": "Decimal places of the answer.",
+                        "maximum": 6,
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "expression": {
+                        "description": "Arithmetic that gives the answer, numbers only.",
+                        "type": "string"
+                      },
+                      "unit": {
+                        "description": "Unit of the answer, such as \"R$\" or \"%\".",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "expression",
+                      "decimals"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Calculation questions only."
+              },
+              "explanation": {
+                "description": "Short comment that justifies the answer.",
+                "type": "string"
+              },
+              "options": {
+                "default": [],
+                "description": "Leave empty for certo_errado.",
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "key": {
+                      "description": "\"A\", \"B\", ... in order (multiple choice only).",
+                      "type": "string"
+                    },
+                    "text": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "description": "Calculation questions only: the number this option states.",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "why": {
+                      "description": "Why this option is right or wrong.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "text",
+                    "why"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "source": {
+                "additionalProperties": false,
+                "properties": {
+                  "chunk_id": {
+                    "description": "Id of the excerpt that supports the card.",
+                    "maximum": 9007199254740991,
+                    "minimum": -9007199254740991,
+                    "type": "integer"
+                  },
+                  "quote": {
+                    "description": "Text copied verbatim from that excerpt.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "chunk_id",
+                  "quote"
+                ],
+                "type": "object"
+              },
+              "statement": {
+                "type": "string"
+              },
+              "subtype": {
+                "enum": [
+                  "certo_errado",
+                  "multiple_choice"
+                ],
+                "type": "string"
+              },
+              "topic": {
+                "description": "Short topic label, up to 5 words.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "subtype",
+              "statement",
+              "options",
+              "answer",
+              "explanation",
+              "source"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "questions"
+      ],
+      "type": "object"
+    },
+    "RelevanceBatch": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "verdicts": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "in_scope": {
+                "description": "True only when the card teaches the subject of the material.",
+                "type": "boolean"
+              },
+              "index": {
+                "description": "Number of the card, as given.",
+                "maximum": 9007199254740991,
+                "minimum": -9007199254740991,
+                "type": "integer"
+              },
+              "reason": {
+                "description": "Short reason.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "index",
+              "in_scope",
+              "reason"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "verdicts"
+      ],
+      "type": "object"
+    }
+  },
+  "topicWords": [
+    {
+      "text": "Elasticidade-renda real",
+      "words": [
+        "elasticidade",
+        "renda",
+        "real"
+      ]
+    },
+    {
+      "text": "As Funções do 2º grau",
+      "words": [
+        "funcoe",
+        "2",
+        "grau"
+      ]
+    },
+    {
+      "text": "Ação e reação",
+      "words": [
+        "acao",
+        "reacao"
+      ]
+    },
+    {
+      "text": "os Gases",
+      "words": [
+        "gase"
+      ]
+    },
+    {
+      "text": "e de",
+      "words": []
+    },
+    {
+      "text": "Bis",
+      "words": [
+        "bis"
+      ]
+    }
+  ]
+}

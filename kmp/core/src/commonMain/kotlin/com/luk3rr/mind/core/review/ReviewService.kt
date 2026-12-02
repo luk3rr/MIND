@@ -52,7 +52,7 @@ private const val RUNS_LISTED = 500
 private const val IMAGE_GONE = "A imagem não foi encontrada. Anexe-a de novo."
 private val ACTIVE_RUN = setOf("queued", "running")
 
-private fun runViewOf(row: RunRow): RunView = RunView(
+internal fun runViewOf(row: RunRow): RunView = RunView(
     id = row.id,
     kind = row.kind,
     subtype = row.subtype,

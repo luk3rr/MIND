@@ -17,6 +17,7 @@ import com.luk3rr.mind.core.contract.AssistProposal
 import com.luk3rr.mind.core.contract.BulkInput
 import com.luk3rr.mind.core.contract.BulkResult
 import com.luk3rr.mind.core.contract.Calibration
+import com.luk3rr.mind.core.contract.CancelOutput
 import com.luk3rr.mind.core.contract.CardCreated
 import com.luk3rr.mind.core.contract.ChunkInfo
 import com.luk3rr.mind.core.contract.ChunkLabelInput
@@ -31,6 +32,9 @@ import com.luk3rr.mind.core.contract.DiscardedFlag
 import com.luk3rr.mind.core.contract.EmptyOutput
 import com.luk3rr.mind.core.contract.ErrorsList
 import com.luk3rr.mind.core.contract.ErrorsListInput
+import com.luk3rr.mind.core.contract.GenerationEstimate
+import com.luk3rr.mind.core.contract.GenerationRequest
+import com.luk3rr.mind.core.contract.GenerationRunInput
 import com.luk3rr.mind.core.contract.ImageData
 import com.luk3rr.mind.core.contract.ImageGetInput
 import com.luk3rr.mind.core.contract.ImageStats
@@ -80,6 +84,7 @@ import com.luk3rr.mind.core.contract.ReviewListInput
 import com.luk3rr.mind.core.contract.ReviewResult
 import com.luk3rr.mind.core.contract.ReviewRunInput
 import com.luk3rr.mind.core.contract.RunList
+import com.luk3rr.mind.core.contract.RunView
 import com.luk3rr.mind.core.contract.SearchInput
 import com.luk3rr.mind.core.contract.SearchOutput
 import com.luk3rr.mind.core.contract.SessionList
@@ -122,7 +127,6 @@ import com.luk3rr.mind.core.contract.WorkspaceRenameInput
 import com.luk3rr.mind.core.ingestion.MaterialFile
 import com.luk3rr.mind.core.store.FOLDER_MARKER_FILE
 import com.luk3rr.mind.core.store.KnownMigrations
-import com.luk3rr.mind.core.workspaces.TextNormalizer
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -181,7 +185,7 @@ class ScenarioReplay(
             dir.absolutePath,
             KNOWN_MIGRATIONS,
             { tz },
-            normalizer = TextNormalizer(::nfkc),
+            normalizer = platformNormalizer,
             formats = importFormats(),
             // The scenarios were recorded without an OCR engine.
             extractor = desktopReader(ocr = null),
@@ -214,6 +218,7 @@ class ScenarioReplay(
             ?: practiceChannel(channel, input) ?: examChannel(channel, input) ?: manageChannel(channel, input)
             ?: libraryChannel(channel, input) ?: reviewChannel(channel, input)
             ?: authoringChannel(channel, input) ?: settingsChannel(channel, input) ?: assistChannel(channel, input)
+
             ?: error("not implemented yet: $channel")
     }
 
@@ -406,11 +411,31 @@ class ScenarioReplay(
             .also { core.materials.awaitJobs() }
     }
 
+    /** The generation channels; a generation that starts is answered once its job has ended. */
+    private suspend fun generationChannel(channel: String, input: JsonObject): Answer? = when (channel) {
+        "generation:estimate" ->
+            call(GenerationRequest.serializer(), GenerationEstimate.serializer(), input) {
+                core.generation.estimate(it)
+            }
+
+        "generation:start" ->
+            call(GenerationRequest.serializer(), RunView.serializer(), input) { core.generation.start(it) }
+                .also { core.materials.awaitJobs() }
+
+        "generation:get" ->
+            call(GenerationRunInput.serializer(), RunView.serializer(), input) { core.generation.get(it) }
+
+        "generation:cancel" ->
+            call(GenerationRunInput.serializer(), CancelOutput.serializer(), input) { core.generation.cancel(it) }
+
+        else -> null
+    }
+
     private suspend fun assistChannel(channel: String, input: JsonObject): Answer? = when (channel) {
         "assist:improve" ->
             call(AssistInput.serializer(), AssistProposal.serializer(), input) { core.assist.improve(it) }
 
-        else -> null
+        else -> generationChannel(channel, input)
     }
 
     private suspend fun authoringChannel(channel: String, input: JsonObject): Answer? = when (channel) {
@@ -569,6 +594,7 @@ class ScenarioReplay(
                     "practice:releaseBlock", "practice:releaseAbandoned",
                 ) +
                 setOf("assist:improve", "material:import", "material:importUrl", "material:analyze") +
+                setOf("generation:estimate", "generation:start", "generation:get", "generation:cancel") +
                 setOf(
                     "pretest:start",
                     "pretest:answer",

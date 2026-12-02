@@ -30,6 +30,7 @@ class ShellModels(
     val stats = StatsModel(core, workspaceId)
     val caderno = CadernoModel(core, workspaceId)
     val biblioteca = BibliotecaModel(core, workspaceId)
+    val gerar = GerarModel(core, workspaceId)
     val revisao = RevisaoModel(core, workspaceId)
     val novoItem = NovoItemModel(core, workspaceId)
     val configuracoes = ConfiguracoesModel(core)
@@ -64,6 +65,7 @@ class ShellModels(
         pendente = null
         sync?.back()
         biblioteca.back()
+        gerar.stopTraining()
         revisao.back()
         importer.abandon()
         closePretest()

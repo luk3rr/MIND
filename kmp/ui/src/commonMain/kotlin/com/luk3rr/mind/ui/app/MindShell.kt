@@ -134,9 +134,7 @@ private fun SectionContent(
         Section.ESTUDAR ->
             EstudarScreen(models.study, tzOffset, keyboardHints, onBack = { onSection(Section.HOJE) })
 
-        Section.PRATICAR ->
-            models.pendente?.let { PendenteScreen(it, canWrite, onBack = models::closePending) }
-                ?: PraticarScreen(models.praticar, keyboardHints, canWrite, onPending = models::openPending)
+        Section.PRATICAR -> PraticarSection(models, canWrite, keyboardHints)
 
         Section.CADERNO ->
             CadernoScreen(
@@ -150,6 +148,8 @@ private fun SectionContent(
 
         Section.BIBLIOTECA -> BibliotecaScreen(models.biblioteca, canWrite)
 
+        Section.GERAR -> GerarSection(models, canWrite, onSection)
+
         Section.REVISAO -> RevisaoScreen(models.revisao, models.novoItem, models.importer, canWrite)
 
         Section.CONFIGURACOES -> ConfiguracoesScreen(models.configuracoes, canWrite)
@@ -158,19 +158,46 @@ private fun SectionContent(
 
         Section.DISPOSITIVOS -> models.sync?.let { SyncContent(it, tzOffset, scanQr) }
 
-        Section.ESTATISTICAS -> EstatisticasSection(models, canWrite, tzOffset)
+        Section.ESTATISTICAS -> EstatisticasSection(models, onSection, canWrite, tzOffset)
     }
 }
 
 /** The statistics, or the pre-test of a material when that screen is open over them. */
 @Composable
-private fun EstatisticasSection(models: ShellModels, canWrite: Boolean, tzOffset: (Long) -> Int) {
+private fun EstatisticasSection(
+    models: ShellModels,
+    onSection: (Section) -> Unit,
+    canWrite: Boolean,
+    tzOffset: (Long) -> Int,
+) {
     val pretest = models.pretest
     val material = models.pretestMaterial
     if (pretest != null && material != null) {
         PretestScreen(pretest, material.title, tzOffset, canWrite, onBack = models::closePretest)
     } else {
-        EstatisticasScreen(models.stats, models.topics, canWrite, onPretest = models::openPretest)
+        EstatisticasScreen(models.stats, models.topics, canWrite, onPretest = models::openPretest) { topic ->
+            models.gerar.train(topic.id)
+            onSection(Section.GERAR)
+        }
+    }
+}
+
+/** The practice, or the pending feedback when that screen is open over it. */
+@Composable
+private fun PraticarSection(models: ShellModels, canWrite: Boolean, keyboardHints: Boolean) {
+    models.pendente?.let { PendenteScreen(it, canWrite, onBack = models::closePending) }
+        ?: PraticarScreen(models.praticar, keyboardHints, canWrite, onPending = models::openPending)
+}
+
+/** The generation screen; reviewing a generation opens it in the Review section. */
+@Composable
+private fun GerarSection(models: ShellModels, canWrite: Boolean, onSection: (Section) -> Unit) {
+    val scope = rememberCoroutineScope()
+    GerarScreen(models.gerar, canWrite, onLibrary = { onSection(Section.BIBLIOTECA) }) { run ->
+        scope.launch {
+            models.revisao.open(run)
+            onSection(Section.REVISAO)
+        }
     }
 }
 

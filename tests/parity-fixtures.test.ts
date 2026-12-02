@@ -393,6 +393,23 @@ describe("analysis scenario", () => {
   });
 });
 
+describe("generation scenario", () => {
+  it("generates cards and questions, answering what the schema and the known error codes accept", () => {
+    const steps = calls(read<unknown>("generation", "generation.json"));
+    expect(steps.filter((call) => call.channel === "generation:start").length).toBe(13);
+    expect(steps.filter((call) => call.channel === "generation:estimate").length).toBe(17);
+    for (const call of steps) {
+      if (call.ok) {
+        expect(channels[call.channel].output.safeParse(call.output).success, call.channel).toBe(
+          true,
+        );
+      } else {
+        expect(ERROR_CODES as readonly string[]).toContain(call.error?.code);
+      }
+    }
+  });
+});
+
 describe("document import scenario", () => {
   it("imports Word and PDF files and answers with what the schema accepts", () => {
     const steps = calls(read<unknown>("documents", "documents.json"));

@@ -18,6 +18,9 @@ private const val MAX_NAME_LENGTH = 80
 fun interface TextNormalizer {
     fun nfkc(text: String): String
 
+    /** The canonical decomposition (NFD), where an accented letter becomes the letter and its mark. */
+    fun nfd(text: String): String = text
+
     companion object {
         /** Leaves the text as it is: for tests that do not look at the key. */
         val None = TextNormalizer { it }

@@ -33,11 +33,11 @@ import kotlinx.serialization.json.intOrNull
 private val TOUCH_TARGET = 48.dp
 
 /** One choice of a menu: what it says, and what happens when it is picked. */
-private class Choice(val label: String, val pick: () -> Unit)
+internal class Choice(val label: String, val pick: () -> Unit)
 
 /** A button that shows the current choice and opens a menu with all of them. */
 @Composable
-private fun Chooser(tag: String, title: String, current: String, choices: List<Choice>) {
+internal fun Chooser(tag: String, title: String, current: String, choices: List<Choice>) {
     var open by remember { mutableStateOf(false) }
     Box {
         OutlinedButton({ open = true }, Modifier.heightIn(min = TOUCH_TARGET).testTag(tag)) { Text("$title: $current") }

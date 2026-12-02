@@ -28,6 +28,12 @@ interface ModelBook {
     /** The model that analyzes materials. */
     suspend fun analysisModel(): String = generationModel()
 
+    /** The model that reviews what was generated. */
+    suspend fun judgeModel(): String = generationModel()
+
+    /** The estimated cost of a call, or `null` when the price of the model is not known. */
+    suspend fun estimate(model: String, promptChars: Int, maxCompletionTokens: Int): Double? = null
+
     /** Stores one call and gives its cost: the one the provider reported, else tokens times the price. */
     suspend fun record(provider: String, model: String, purpose: String, usage: Usage): Double
 }

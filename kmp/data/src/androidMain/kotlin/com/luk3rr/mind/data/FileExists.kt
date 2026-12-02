@@ -77,6 +77,8 @@ internal actual fun deleteRecursively(path: String): Boolean = File(path).delete
 
 internal actual fun nfkc(text: String): String = java.text.Normalizer.normalize(text, java.text.Normalizer.Form.NFKC)
 
+internal actual fun nfd(text: String): String = java.text.Normalizer.normalize(text, java.text.Normalizer.Form.NFD)
+
 internal actual fun systemTzOffset(epochMs: Long): Int = -(
     java.util.TimeZone.getDefault().getOffset(epochMs) /
         MS_PER_MINUTE

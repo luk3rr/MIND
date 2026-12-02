@@ -23,6 +23,7 @@ import com.luk3rr.mind.core.contract.WorkspaceInfo
 import com.luk3rr.mind.core.contract.WorkspaceList
 import com.luk3rr.mind.core.contract.WorkspaceRenameInput
 import com.luk3rr.mind.core.contract.fail
+import com.luk3rr.mind.core.generation.GenerationService
 import com.luk3rr.mind.core.images.ImageService
 import com.luk3rr.mind.core.importing.ImportFormats
 import com.luk3rr.mind.core.importing.ImportService
@@ -113,6 +114,9 @@ interface CoreApi {
 
     /** Adding files as materials. */
     val materials: MaterialImportApi get() = error("not available here")
+
+    /** The generation of items from materials and topics. */
+    val generation: GenerationApi get() = error("not available here")
 
     /** Mirrors `workspace:list`. */
     suspend fun listWorkspaces(): Result<WorkspaceList>
@@ -224,6 +228,9 @@ class DefaultCoreApi(
             onIndexed = { workspaceId, materialId -> analysis.start(workspaceId, materialId, automatic = true) },
         )
         MaterialImportApiImpl(imports, analysis, jobs)
+    }
+    override val generation: GenerationApi by lazy {
+        GenerationApiImpl(stores, GenerationService(stores, jobs, provider, book, normalizer, nowMs))
     }
     override val backup: BackupApi by lazy {
         BackupApiImpl(BackupService(registry, factory.workspaceArchives(dataDir), known, appVersion, nowMs))
