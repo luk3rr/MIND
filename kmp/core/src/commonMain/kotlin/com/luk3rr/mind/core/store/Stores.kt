@@ -176,6 +176,12 @@ interface RegistryFiles {
      */
     suspend fun deleteMaterialFolder(dataDir: String, folder: String, storedPath: String) = Unit
 
+    /**
+     * The absolute path of the original file of a material ([storedPath] is relative to the workspace folder), or
+     * `null` when it is not there or leads outside the `files` folder of the workspace.
+     */
+    suspend fun originalFile(dataDir: String, folder: String, storedPath: String): String? = null
+
     /** Where the provider key is kept, or `null` for stores that keep no files. */
     fun keyStore(dataDir: String): com.luk3rr.mind.core.settings.KeyStore? = null
 

@@ -161,6 +161,8 @@ class DefaultCoreApi(
     private val webPages: com.luk3rr.mind.core.ingestion.WebPages? = null,
     /** Reads the kinds of file beyond plain text (PDF, Word), when the platform can. */
     private val extractor: com.luk3rr.mind.core.ingestion.MaterialExtractor? = null,
+    /** Opens a file in the application of the system, when the platform can. */
+    private val opener: com.luk3rr.mind.core.library.FileOpener? = null,
     nowMs: Clock,
 ) : CoreApi,
     AutoCloseable {
@@ -186,7 +188,15 @@ class DefaultCoreApi(
 
     override val workspaces: WorkspacesApi = registry
 
-    override val library: LibraryApi = LibraryApiImpl(stores) { workspaceId, storedPath ->
+    private val originals = com.luk3rr.mind.core.library.OriginalFiles(
+        stores,
+        { workspaceId, storedPath ->
+            stores.folderOf(workspaceId)?.let { factory.originalFile(dataDir, it, storedPath) }
+        },
+        opener,
+    )
+
+    override val library: LibraryApi = LibraryApiImpl(stores, originals) { workspaceId, storedPath ->
         stores.folderOf(workspaceId)?.let { factory.deleteMaterialFolder(dataDir, it, storedPath) }
     }
 

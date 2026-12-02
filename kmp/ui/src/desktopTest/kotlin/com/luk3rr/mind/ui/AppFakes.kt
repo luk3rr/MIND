@@ -710,6 +710,15 @@ class ScriptedLibrary(
     val calls = mutableListOf<String>()
     private val size = 2
 
+    /** The refusal of opening an original; with none, the file opens. */
+    var openRefusal: String? = null
+    override val opensOriginals = true
+
+    override suspend fun openOriginal(input: com.luk3rr.mind.core.contract.MaterialIdInput): Result<EmptyOutput> {
+        calls += "original:${input.id}"
+        return openRefusal?.let { fail(ErrorCode.OPEN_FAILED, it) } ?: Result.Ok(EmptyOutput())
+    }
+
     override suspend fun list(input: WorkspaceOnlyInput) =
         Result.Ok(com.luk3rr.mind.core.contract.MaterialList(materials.toList()))
 

@@ -11,6 +11,7 @@ import com.luk3rr.mind.core.contract.ChunkLabelInput
 import com.luk3rr.mind.core.contract.ChunkPage
 import com.luk3rr.mind.core.contract.ChunksInput
 import com.luk3rr.mind.core.contract.EmptyOutput
+import com.luk3rr.mind.core.contract.ErrorCode
 import com.luk3rr.mind.core.contract.MaterialIdInput
 import com.luk3rr.mind.core.contract.MaterialList
 import com.luk3rr.mind.core.contract.MaterialRenameInput
@@ -20,7 +21,9 @@ import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.SearchInput
 import com.luk3rr.mind.core.contract.SearchOutput
 import com.luk3rr.mind.core.contract.WorkspaceOnlyInput
+import com.luk3rr.mind.core.contract.fail
 import com.luk3rr.mind.core.library.LibraryService
+import com.luk3rr.mind.core.library.OriginalFiles
 
 /** The library channels: `material:list`, `rename`, `setSubject`, `setChunkLabel`, `delete`, `chunks` and `search`. */
 interface LibraryApi {
@@ -37,14 +40,26 @@ interface LibraryApi {
     suspend fun chunks(input: ChunksInput): Result<ChunkPage>
 
     suspend fun search(input: SearchInput): Result<SearchOutput>
+
+    /** Whether the original files can be opened on this device. */
+    val opensOriginals: Boolean get() = false
+
+    /** Opens the original file of a material in the application of the system. */
+    suspend fun openOriginal(input: MaterialIdInput): Result<EmptyOutput> =
+        fail(ErrorCode.OPEN_FAILED, "Não é possível abrir arquivos neste aparelho.")
 }
 
 /** The library channels over the open workspaces. */
 internal class LibraryApiImpl(
     private val stores: OpenWorkspaces,
+    private val originals: OriginalFiles,
     private val onFilesDeleted: suspend (workspaceId: Int, storedPath: String) -> Unit,
 ) : LibraryApi {
     private val library = LibraryService()
+
+    override val opensOriginals: Boolean get() = originals.available
+
+    override suspend fun openOriginal(input: MaterialIdInput) = originals.open(input)
 
     override suspend fun list(input: WorkspaceOnlyInput): Result<MaterialList> =
         stores.reading(input.workspaceId) { Result.Ok(library.list(it)) }

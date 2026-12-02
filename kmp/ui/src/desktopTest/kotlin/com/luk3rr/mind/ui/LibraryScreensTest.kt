@@ -78,6 +78,19 @@ class LibraryScreensTest {
     }
 
     @Test
+    fun theOriginalFileIsOpenedAndARefusalIsToldToThePerson() = runComposeUiTest {
+        val library = library()
+        open(library)
+        onNodeWithTag("original-1").performScrollTo().performClick()
+        waitForIdle()
+        assertTrue("original:1" in library.calls)
+        library.openRefusal = "Nenhum programa abre este arquivo."
+        onNodeWithTag("original-1").performScrollTo().performClick()
+        waitForIdle()
+        onNodeWithText("Nenhum programa abre este arquivo.").assertExists()
+    }
+
+    @Test
     fun theMenuHasTheLibraryAndItListsTheMaterialsWithWhereEachIs() = runComposeUiTest {
         open(library())
         onNodeWithText("Biologia celular").assertIsDisplayed()

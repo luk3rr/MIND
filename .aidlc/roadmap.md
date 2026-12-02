@@ -247,3 +247,9 @@ Do lado do autor, antes da R4: `git push` para a primeira execução da CI (`.gi
 - **Aprendido:** as chamadas ao modelo gravadas e repetidas mensagem a mensagem acham diferenças de ordem entre lotes que os testes de linhas não achariam; a tela Revisão não relia as gerações ao voltar a ela, e agora relê.
 - **Fora, de propósito:** gerar a partir de uma seleção no leitor (`selection:*`), que depende do leitor (R5).
 - **Próximo:** abrir o original, seleção, busca por embeddings, leitor (R5) e chat (R7).
+
+## Retrospectiva da intent kmp-open-original (2026-12-02)
+
+- **Entregue:** "Abrir original" na Biblioteca, com as recusas do TypeScript (material, arquivo ausente ou fora da pasta, falha do sistema).
+- **Aprendido:** no Linux o `java.awt.Desktop` não serve para abrir arquivos; usa-se o `xdg-open`. A abertura real num visualizador não é testada automaticamente.
+- **Próximo:** busca por embeddings, leitor (R5), seleção e chat (R7).

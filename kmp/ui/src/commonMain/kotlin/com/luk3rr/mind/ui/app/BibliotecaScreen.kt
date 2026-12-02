@@ -10,6 +10,7 @@ package com.luk3rr.mind.ui.app
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -202,12 +203,18 @@ private fun MaterialCard(
             material.pretestEligible?.takeIf { it > 0 }?.let {
                 Text("$it questões novas para o pré-teste", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(
                     { scope.launch { model.openChunks(material) } },
                     Modifier.heightIn(min = TOUCH_TARGET).testTag("chunks-${material.id}"),
                     enabled = material.chunkCount > 0,
                 ) { Text("Ver trechos") }
+                if (model.opensOriginals) {
+                    OutlinedButton(
+                        { scope.launch { model.openOriginal(material.id) } },
+                        Modifier.heightIn(min = TOUCH_TARGET).testTag("original-${material.id}"),
+                    ) { Text("Abrir original") }
+                }
                 AnalyzeButton(material, model, canWrite, scope)
                 OutlinedButton(
                     { onAction(Action.Rename(material)) },

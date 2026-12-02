@@ -40,6 +40,12 @@ internal expect fun webPages(): com.luk3rr.mind.core.ingestion.WebPages
 /** What this platform reads beyond plain text; it may keep files of its own under [dataDir]. */
 internal expect fun documentReader(dataDir: String): com.luk3rr.mind.core.ingestion.MaterialExtractor
 
+/** The real path of [storedPath] under [root] when it is a file inside `root/files`, else `null`. */
+internal expect fun containedFile(root: String, storedPath: String): String?
+
+/** Opens files in the application of the system; `null` where the platform does not. */
+internal expect fun systemOpener(): com.luk3rr.mind.core.library.FileOpener?
+
 /** The backups of the workspaces of a data folder, which the platform provides. */
 internal expect fun workspaceArchivesOf(dataDir: String): com.luk3rr.mind.core.backup.WorkspaceArchives
 
@@ -165,6 +171,9 @@ class BundledStoreFactory(
         // Only a folder of its own inside the workspace folder; never the workspace folder itself or anything above it.
         if (inside.isNotEmpty() && ".." !in inside.split('/')) deleteRecursively("$dataDir/workspaces/$folder/$inside")
     }
+
+    override suspend fun originalFile(dataDir: String, folder: String, storedPath: String) =
+        containedFile("$dataDir/workspaces/$folder", storedPath)
 
     override suspend fun writeMaterialFile(dataDir: String, folder: String, storedPath: String, bytes: ByteArray) {
         require(".." !in storedPath.split('/')) { "the path leaves the workspace folder" }

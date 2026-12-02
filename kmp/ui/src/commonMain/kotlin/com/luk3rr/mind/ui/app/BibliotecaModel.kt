@@ -82,6 +82,17 @@ class BibliotecaModel(private val core: CoreApi, private val workspaceId: Int) {
     /** The extensions of the files that can be added on this device. */
     val extensions: List<String> get() = core.materials.extensions
 
+    /** Whether the original files can be opened on this device. */
+    val opensOriginals: Boolean get() = core.library.opensOriginals
+
+    /** Opens the original file of a material; a refusal is told to the person. */
+    suspend fun openOriginal(id: Int) {
+        error = when (val result = core.library.openOriginal(MaterialIdInput(workspaceId, id))) {
+            is Result.Ok -> null
+            is Result.Fail -> result.error.message
+        }
+    }
+
     /** Whether web pages can be added on this device. */
     val readsWebPages: Boolean get() = core.materials.readsWebPages
 

@@ -85,3 +85,6 @@ internal actual fun systemTzOffset(epochMs: Long): Int = -(
     )
 
 private const val MS_PER_MINUTE = 60_000
+
+// The app is used on the computer; handing a file to another app on Android needs a provider that is not here.
+internal actual fun systemOpener(): com.luk3rr.mind.core.library.FileOpener? = null
