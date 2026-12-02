@@ -1,0 +1,1126 @@
+[
+  {
+    "at": "2026-03-15T12:00:00.000Z",
+    "channel": "material:import",
+    "files": [
+      {
+        "base64": "QSBvc21vc2Ugw6kgYSBwYXNzYWdlbSBkZSBzb2x2ZW50ZSBwb3IgdW1hIG1lbWJyYW5hIHNlbWlwZXJtZcOhdmVsLCBkbyBtZWlvIGRpbHXDrWRvIGFvIGNvbmNlbnRyYWRvLgoKQSBkaWZ1c8OjbyDDqSBvIGVzcGFsaGFtZW50byBkZSB1bSBzb2x1dG8gZG8gbWVpbyBtYWlzIGNvbmNlbnRyYWRvIHBhcmEgbyBtZW5vcyBjb25jZW50cmFkby4KCk8gdHJhbnNwb3J0ZSBhdGl2byBnYXN0YSBlbmVyZ2lhIGRhIGPDqWx1bGEgcGFyYSBsZXZhciBzdWJzdMOibmNpYXMgY29udHJhIG8gZ3JhZGllbnRlLg==",
+        "name": "quimica.txt"
+      }
+    ],
+    "input": {
+      "workspaceId": 1
+    },
+    "note": "import quimica.txt",
+    "ok": true,
+    "output": {
+      "errors": [],
+      "materials": [
+        {
+          "analysis": {
+            "analyzedAt": null,
+            "errorCode": null,
+            "errorDetail": null,
+            "progress": null,
+            "state": "none"
+          },
+          "charCount": null,
+          "chunkCount": 0,
+          "createdAt": "2026-03-15T12:00:00.000Z",
+          "errorCode": null,
+          "errorDetail": null,
+          "filename": "quimica.txt",
+          "id": 10,
+          "jobId": 5,
+          "kind": "text",
+          "ocrConfidence": null,
+          "pageCount": null,
+          "progress": 0,
+          "sourceUrl": null,
+          "status": "queued",
+          "subject": {
+            "inferred": null,
+            "informed": null,
+            "source": "title",
+            "value": "quimica"
+          },
+          "title": "quimica"
+        }
+      ]
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:00:00.000Z",
+    "channel": "material:import",
+    "files": [
+      {
+        "base64": "IyBSZXZvbHXDp8O1ZXMKCkEgcmV2b2x1w6fDo28gaW5kdXN0cmlhbCBjb21lw6dvdSBuYSBJbmdsYXRlcnJhIG5vIHPDqWN1bG8gZGV6b2l0by4K",
+        "name": "historia.md"
+      }
+    ],
+    "input": {
+      "workspaceId": 1
+    },
+    "note": "import historia.md",
+    "ok": true,
+    "output": {
+      "errors": [],
+      "materials": [
+        {
+          "analysis": {
+            "analyzedAt": null,
+            "errorCode": null,
+            "errorDetail": null,
+            "progress": null,
+            "state": "none"
+          },
+          "charCount": null,
+          "chunkCount": 0,
+          "createdAt": "2026-03-15T12:00:00.000Z",
+          "errorCode": null,
+          "errorDetail": null,
+          "filename": "historia.md",
+          "id": 11,
+          "jobId": 7,
+          "kind": "text",
+          "ocrConfidence": null,
+          "pageCount": null,
+          "progress": 0,
+          "sourceUrl": null,
+          "status": "queued",
+          "subject": {
+            "inferred": null,
+            "informed": null,
+            "source": "title",
+            "value": "historia"
+          },
+          "title": "historia"
+        }
+      ]
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:00:00.000Z",
+    "channel": "chat:history",
+    "input": {
+      "workspaceId": 1
+    },
+    "note": "nothing asked yet",
+    "ok": true,
+    "output": {
+      "messages": []
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:00:00.000Z",
+    "channel": "chat:ask",
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "message": "Escreva uma pergunta."
+    },
+    "input": {
+      "question": "   \n ",
+      "workspaceId": 1
+    },
+    "note": "a blank question",
+    "ok": false,
+    "rows": {
+      "chat": [],
+      "kind": "chat"
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:00:00.000Z",
+    "channel": "chat:ask",
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "message": "A pergunta é longa demais."
+    },
+    "input": {
+      "question": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "workspaceId": 1
+    },
+    "note": "a question that is too long",
+    "ok": false,
+    "rows": {
+      "chat": [],
+      "kind": "chat"
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:00:00.000Z",
+    "channel": "chat:ask",
+    "input": {
+      "question": "xyzzy plugh",
+      "workspaceId": 1
+    },
+    "note": "nothing in the material: the model is not asked",
+    "ok": true,
+    "output": {
+      "answer": "Não encontrei suporte no material para responder a essa pergunta.",
+      "citations": [],
+      "costUsd": 0,
+      "createdAt": "2026-03-15T12:00:00.000Z",
+      "id": 1,
+      "question": "xyzzy plugh",
+      "supported": false
+    },
+    "rows": {
+      "chat": [
+        {
+          "answer": "Não encontrei suporte no material para responder a essa pergunta.",
+          "citations_json": "[]",
+          "cost_usd": 0,
+          "created_at": "2026-03-15T12:00:00.000Z",
+          "id": 1,
+          "model": null,
+          "question": "xyzzy plugh",
+          "supported": 0
+        }
+      ],
+      "kind": "chat"
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:00:00.000Z",
+    "channel": "chat:ask",
+    "input": {
+      "question": "?! ...",
+      "workspaceId": 1
+    },
+    "note": "no words to search for",
+    "ok": true,
+    "output": {
+      "answer": "Não encontrei suporte no material para responder a essa pergunta.",
+      "citations": [],
+      "costUsd": 0,
+      "createdAt": "2026-03-15T12:00:00.000Z",
+      "id": 2,
+      "question": "?! ...",
+      "supported": false
+    },
+    "rows": {
+      "chat": [
+        {
+          "answer": "Não encontrei suporte no material para responder a essa pergunta.",
+          "citations_json": "[]",
+          "cost_usd": 0,
+          "created_at": "2026-03-15T12:00:00.000Z",
+          "id": 1,
+          "model": null,
+          "question": "xyzzy plugh",
+          "supported": 0
+        },
+        {
+          "answer": "Não encontrei suporte no material para responder a essa pergunta.",
+          "citations_json": "[]",
+          "cost_usd": 0,
+          "created_at": "2026-03-15T12:00:00.000Z",
+          "id": 2,
+          "model": null,
+          "question": "?! ...",
+          "supported": 0
+        }
+      ],
+      "kind": "chat"
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:00:00.000Z",
+    "channel": "chat:ask",
+    "input": {
+      "question": "  O que é   a osmose\ne a difusão pela membrana? ",
+      "workspaceId": 1
+    },
+    "note": "an answer with its citations",
+    "ok": true,
+    "output": {
+      "answer": "A osmose é a passagem de solvente.\n\nVeja as fontes.",
+      "citations": [
+        {
+          "chunkId": 22,
+          "materialId": 10,
+          "materialTitle": "quimica",
+          "page": null,
+          "quote": "A osmose é a passagem de solvente por um",
+          "section": null
+        },
+        {
+          "chunkId": 22,
+          "materialId": 10,
+          "materialTitle": "quimica",
+          "page": null,
+          "quote": "A OSMOSE É A PASSAGEM DE ",
+          "section": null
+        },
+        {
+          "chunkId": 11,
+          "materialId": 4,
+          "materialTitle": "Biologia celular",
+          "page": 5,
+          "quote": "A osmose é a passagem de água ",
+          "section": "Membrana e osmose"
+        }
+      ],
+      "costUsd": 0.000027999999999999996,
+      "createdAt": "2026-03-15T12:00:00.000Z",
+      "id": 3,
+      "question": "O que é a osmose e a difusão pela membrana?",
+      "supported": true
+    },
+    "rows": {
+      "chat": [
+        {
+          "answer": "Não encontrei suporte no material para responder a essa pergunta.",
+          "citations_json": "[]",
+          "cost_usd": 0,
+          "created_at": "2026-03-15T12:00:00.000Z",
+          "id": 1,
+          "model": null,
+          "question": "xyzzy plugh",
+          "supported": 0
+        },
+        {
+          "answer": "Não encontrei suporte no material para responder a essa pergunta.",
+          "citations_json": "[]",
+          "cost_usd": 0,
+          "created_at": "2026-03-15T12:00:00.000Z",
+          "id": 2,
+          "model": null,
+          "question": "?! ...",
+          "supported": 0
+        },
+        {
+          "answer": "A osmose é a passagem de solvente.\n\nVeja as fontes.",
+          "citations_json": "[{\"chunkId\":22,\"materialId\":10,\"materialTitle\":\"quimica\",\"page\":null,\"section\":null,\"quote\":\"A osmose é a passagem de solvente por um\"},{\"chunkId\":22,\"materialId\":10,\"materialTitle\":\"quimica\",\"page\":null,\"section\":null,\"quote\":\"A OSMOSE É A PASSAGEM DE \"},{\"chunkId\":11,\"materialId\":4,\"materialTitle\":\"Biologia celular\",\"page\":5,\"section\":\"Membrana e osmose\",\"quote\":\"A osmose é a passagem de água \"}]",
+          "cost_usd": 0.000027999999999999996,
+          "created_at": "2026-03-15T12:00:00.000Z",
+          "id": 3,
+          "model": "anthropic/claude-haiku-5.5",
+          "question": "O que é a osmose e a difusão pela membrana?",
+          "supported": 1
+        }
+      ],
+      "kind": "chat"
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:00:00.000Z",
+    "channel": "chat:ask",
+    "input": {
+      "question": "NEGA a osmose",
+      "workspaceId": 1
+    },
+    "note": "the model says the material does not answer",
+    "ok": true,
+    "output": {
+      "answer": "Não encontrei suporte no material para responder a essa pergunta.",
+      "citations": [],
+      "costUsd": 0.000027999999999999996,
+      "createdAt": "2026-03-15T12:00:00.000Z",
+      "id": 4,
+      "question": "NEGA a osmose",
+      "supported": false
+    },
+    "rows": {
+      "chat": [
+        {
+          "answer": "Não encontrei suporte no material para responder a essa pergunta.",
+          "citations_json": "[]",
+          "cost_usd": 0,
+          "created_at": "2026-03-15T12:00:00.000Z",
+          "id": 1,
+          "model": null,
+          "question": "xyzzy plugh",
+          "supported": 0
+        },
+        {
+          "answer": "Não encontrei suporte no material para responder a essa pergunta.",
+          "citations_json": "[]",
+          "cost_usd": 0,
+          "created_at": "2026-03-15T12:00:00.000Z",
+          "id": 2,
+          "model": null,
+          "question": "?! ...",
+          "supported": 0
+        },
+        {
+          "answer": "A osmose é a passagem de solvente.\n\nVeja as fontes.",
+          "citations_json": "[{\"chunkId\":22,\"materialId\":10,\"materialTitle\":\"quimica\",\"page\":null,\"section\":null,\"quote\":\"A osmose é a passagem de solvente por um\"},{\"chunkId\":22,\"materialId\":10,\"materialTitle\":\"quimica\",\"page\":null,\"section\":null,\"quote\":\"A OSMOSE É A PASSAGEM DE \"},{\"chunkId\":11,\"materialId\":4,\"materialTitle\":\"Biologia celular\",\"page\":5,\"section\":\"Membrana e osmose\",\"quote\":\"A osmose é a passagem de água \"}]",
+          "cost_usd": 0.000027999999999999996,
+          "created_at": "2026-03-15T12:00:00.000Z",
+          "id": 3,
+          "model": "anthropic/claude-haiku-5.5",
+          "question": "O que é a osmose e a difusão pela membrana?",
+          "supported": 1
+        },
+        {
+          "answer": "Não encontrei suporte no material para responder a essa pergunta.",
+          "citations_json": "[]",
+          "cost_usd": 0.000027999999999999996,
+          "created_at": "2026-03-15T12:00:00.000Z",
+          "id": 4,
+          "model": "anthropic/claude-haiku-5.5",
+          "question": "NEGA a osmose",
+          "supported": 0
+        }
+      ],
+      "kind": "chat"
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:00:00.000Z",
+    "channel": "chat:ask",
+    "input": {
+      "question": "INVENTA a osmose",
+      "workspaceId": 1
+    },
+    "note": "no citation holds",
+    "ok": true,
+    "output": {
+      "answer": "Não encontrei suporte no material para responder a essa pergunta.",
+      "citations": [],
+      "costUsd": 0.000027999999999999996,
+      "createdAt": "2026-03-15T12:00:00.000Z",
+      "id": 5,
+      "question": "INVENTA a osmose",
+      "supported": false
+    },
+    "rows": {
+      "chat": [
+        {
+          "answer": "Não encontrei suporte no material para responder a essa pergunta.",
+          "citations_json": "[]",
+          "cost_usd": 0,
+          "created_at": "2026-03-15T12:00:00.000Z",
+          "id": 1,
+          "model": null,
+          "question": "xyzzy plugh",
+          "supported": 0
+        },
+        {
+          "answer": "Não encontrei suporte no material para responder a essa pergunta.",
+          "citations_json": "[]",
+          "cost_usd": 0,
+          "created_at": "2026-03-15T12:00:00.000Z",
+          "id": 2,
+          "model": null,
+          "question": "?! ...",
+          "supported": 0
+        },
+        {
+          "answer": "A osmose é a passagem de solvente.\n\nVeja as fontes.",
+          "citations_json": "[{\"chunkId\":22,\"materialId\":10,\"materialTitle\":\"quimica\",\"page\":null,\"section\":null,\"quote\":\"A osmose é a passagem de solvente por um\"},{\"chunkId\":22,\"materialId\":10,\"materialTitle\":\"quimica\",\"page\":null,\"section\":null,\"quote\":\"A OSMOSE É A PASSAGEM DE \"},{\"chunkId\":11,\"materialId\":4,\"materialTitle\":\"Biologia celular\",\"page\":5,\"section\":\"Membrana e osmose\",\"quote\":\"A osmose é a passagem de água \"}]",
+          "cost_usd": 0.000027999999999999996,
+          "created_at": "2026-03-15T12:00:00.000Z",
+          "id": 3,
+          "model": "anthropic/claude-haiku-5.5",
+          "question": "O que é a osmose e a difusão pela membrana?",
+          "supported": 1
+        },
+        {
+          "answer": "Não encontrei suporte no material para responder a essa pergunta.",
+          "citations_json": "[]",
+          "cost_usd": 0.000027999999999999996,
+          "created_at": "2026-03-15T12:00:00.000Z",
+          "id": 4,
+          "model": "anthropic/claude-haiku-5.5",
+          "question": "NEGA a osmose",
+          "supported": 0
+        },
+        {
+          "answer": "Não encontrei suporte no material para responder a essa pergunta.",
+          "citations_json": "[]",
+          "cost_usd": 0.000027999999999999996,
+          "created_at": "2026-03-15T12:00:00.000Z",
+          "id": 5,
+          "model": "anthropic/claude-haiku-5.5",
+          "question": "INVENTA a osmose",
+          "supported": 0
+        }
+      ],
+      "kind": "chat"
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:00:00.000Z",
+    "channel": "chat:ask",
+    "input": {
+      "question": "VAZIA a osmose",
+      "workspaceId": 1
+    },
+    "note": "a blank answer",
+    "ok": true,
+    "output": {
+      "answer": "Não encontrei suporte no material para responder a essa pergunta.",
+      "citations": [],
+      "costUsd": 0.000027999999999999996,
+      "createdAt": "2026-03-15T12:00:00.000Z",
+      "id": 6,
+      "question": "VAZIA a osmose",
+      "supported": false
+    },
+    "rows": {
+      "chat": [
+        {
+          "answer": "Não encontrei suporte no material para responder a essa pergunta.",
+          "citations_json": "[]",
+          "cost_usd": 0,
+          "created_at": "2026-03-15T12:00:00.000Z",
+          "id": 1,
+          "model": null,
+          "question": "xyzzy plugh",
+          "supported": 0
+        },
+        {
+          "answer": "Não encontrei suporte no material para responder a essa pergunta.",
+          "citations_json": "[]",
+          "cost_usd": 0,
+          "created_at": "2026-03-15T12:00:00.000Z",
+          "id": 2,
+          "model": null,
+          "question": "?! ...",
+          "supported": 0
+        },
+        {
+          "answer": "A osmose é a passagem de solvente.\n\nVeja as fontes.",
+          "citations_json": "[{\"chunkId\":22,\"materialId\":10,\"materialTitle\":\"quimica\",\"page\":null,\"section\":null,\"quote\":\"A osmose é a passagem de solvente por um\"},{\"chunkId\":22,\"materialId\":10,\"materialTitle\":\"quimica\",\"page\":null,\"section\":null,\"quote\":\"A OSMOSE É A PASSAGEM DE \"},{\"chunkId\":11,\"materialId\":4,\"materialTitle\":\"Biologia celular\",\"page\":5,\"section\":\"Membrana e osmose\",\"quote\":\"A osmose é a passagem de água \"}]",
+          "cost_usd": 0.000027999999999999996,
+          "created_at": "2026-03-15T12:00:00.000Z",
+          "id": 3,
+          "model": "anthropic/claude-haiku-5.5",
+          "question": "O que é a osmose e a difusão pela membrana?",
+          "supported": 1
+        },
+        {
+          "answer": "Não encontrei suporte no material para responder a essa pergunta.",
+          "citations_json": "[]",
+          "cost_usd": 0.000027999999999999996,
+          "created_at": "2026-03-15T12:00:00.000Z",
+          "id": 4,
+          "model": "anthropic/claude-haiku-5.5",
+          "question": "NEGA a osmose",
+          "supported": 0
+        },
+        {
+          "answer": "Não encontrei suporte no material para responder a essa pergunta.",
+          "citations_json": "[]",
+          "cost_usd": 0.000027999999999999996,
+          "created_at": "2026-03-15T12:00:00.000Z",
+          "id": 5,
+          "model": "anthropic/claude-haiku-5.5",
+          "question": "INVENTA a osmose",
+          "supported": 0
+        },
+        {
+          "answer": "Não encontrei suporte no material para responder a essa pergunta.",
+          "citations_json": "[]",
+          "cost_usd": 0.000027999999999999996,
+          "created_at": "2026-03-15T12:00:00.000Z",
+          "id": 6,
+          "model": "anthropic/claude-haiku-5.5",
+          "question": "VAZIA a osmose",
+          "supported": 0
+        }
+      ],
+      "kind": "chat"
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:00:00.000Z",
+    "channel": "chat:ask",
+    "error": {
+      "code": "PROVIDER_ERROR",
+      "message": "O provedor não respondeu: HTTP 503."
+    },
+    "input": {
+      "question": "QUEBRA a osmose",
+      "workspaceId": 1
+    },
+    "note": "the provider fails",
+    "ok": false,
+    "rows": {
+      "chat": [
+        {
+          "answer": "Não encontrei suporte no material para responder a essa pergunta.",
+          "citations_json": "[]",
+          "cost_usd": 0,
+          "created_at": "2026-03-15T12:00:00.000Z",
+          "id": 1,
+          "model": null,
+          "question": "xyzzy plugh",
+          "supported": 0
+        },
+        {
+          "answer": "Não encontrei suporte no material para responder a essa pergunta.",
+          "citations_json": "[]",
+          "cost_usd": 0,
+          "created_at": "2026-03-15T12:00:00.000Z",
+          "id": 2,
+          "model": null,
+          "question": "?! ...",
+          "supported": 0
+        },
+        {
+          "answer": "A osmose é a passagem de solvente.\n\nVeja as fontes.",
+          "citations_json": "[{\"chunkId\":22,\"materialId\":10,\"materialTitle\":\"quimica\",\"page\":null,\"section\":null,\"quote\":\"A osmose é a passagem de solvente por um\"},{\"chunkId\":22,\"materialId\":10,\"materialTitle\":\"quimica\",\"page\":null,\"section\":null,\"quote\":\"A OSMOSE É A PASSAGEM DE \"},{\"chunkId\":11,\"materialId\":4,\"materialTitle\":\"Biologia celular\",\"page\":5,\"section\":\"Membrana e osmose\",\"quote\":\"A osmose é a passagem de água \"}]",
+          "cost_usd": 0.000027999999999999996,
+          "created_at": "2026-03-15T12:00:00.000Z",
+          "id": 3,
+          "model": "anthropic/claude-haiku-5.5",
+          "question": "O que é a osmose e a difusão pela membrana?",
+          "supported": 1
+        },
+        {
+          "answer": "Não encontrei suporte no material para responder a essa pergunta.",
+          "citations_json": "[]",
+          "cost_usd": 0.000027999999999999996,
+          "created_at": "2026-03-15T12:00:00.000Z",
+          "id": 4,
+          "model": "anthropic/claude-haiku-5.5",
+          "question": "NEGA a osmose",
+          "supported": 0
+        },
+        {
+          "answer": "Não encontrei suporte no material para responder a essa pergunta.",
+          "citations_json": "[]",
+          "cost_usd": 0.000027999999999999996,
+          "created_at": "2026-03-15T12:00:00.000Z",
+          "id": 5,
+          "model": "anthropic/claude-haiku-5.5",
+          "question": "INVENTA a osmose",
+          "supported": 0
+        },
+        {
+          "answer": "Não encontrei suporte no material para responder a essa pergunta.",
+          "citations_json": "[]",
+          "cost_usd": 0.000027999999999999996,
+          "created_at": "2026-03-15T12:00:00.000Z",
+          "id": 6,
+          "model": "anthropic/claude-haiku-5.5",
+          "question": "VAZIA a osmose",
+          "supported": 0
+        }
+      ],
+      "kind": "chat"
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:00:00.000Z",
+    "channel": "chat:ask",
+    "input": {
+      "question": "revolução industrial Inglaterra",
+      "workspaceId": 1
+    },
+    "note": "another material",
+    "ok": true,
+    "output": {
+      "answer": "A osmose é a passagem de solvente.\n\nVeja as fontes.",
+      "citations": [
+        {
+          "chunkId": 23,
+          "materialId": 11,
+          "materialTitle": "historia",
+          "page": null,
+          "quote": "A revolução industrial começou na Inglat",
+          "section": "Revoluções"
+        },
+        {
+          "chunkId": 23,
+          "materialId": 11,
+          "materialTitle": "historia",
+          "page": null,
+          "quote": "A REVOLUÇÃO INDUSTRIAL CO",
+          "section": "Revoluções"
+        }
+      ],
+      "costUsd": 0.000027999999999999996,
+      "createdAt": "2026-03-15T12:00:00.000Z",
+      "id": 7,
+      "question": "revolução industrial Inglaterra",
+      "supported": true
+    },
+    "rows": {
+      "chat": [
+        {
+          "answer": "Não encontrei suporte no material para responder a essa pergunta.",
+          "citations_json": "[]",
+          "cost_usd": 0,
+          "created_at": "2026-03-15T12:00:00.000Z",
+          "id": 1,
+          "model": null,
+          "question": "xyzzy plugh",
+          "supported": 0
+        },
+        {
+          "answer": "Não encontrei suporte no material para responder a essa pergunta.",
+          "citations_json": "[]",
+          "cost_usd": 0,
+          "created_at": "2026-03-15T12:00:00.000Z",
+          "id": 2,
+          "model": null,
+          "question": "?! ...",
+          "supported": 0
+        },
+        {
+          "answer": "A osmose é a passagem de solvente.\n\nVeja as fontes.",
+          "citations_json": "[{\"chunkId\":22,\"materialId\":10,\"materialTitle\":\"quimica\",\"page\":null,\"section\":null,\"quote\":\"A osmose é a passagem de solvente por um\"},{\"chunkId\":22,\"materialId\":10,\"materialTitle\":\"quimica\",\"page\":null,\"section\":null,\"quote\":\"A OSMOSE É A PASSAGEM DE \"},{\"chunkId\":11,\"materialId\":4,\"materialTitle\":\"Biologia celular\",\"page\":5,\"section\":\"Membrana e osmose\",\"quote\":\"A osmose é a passagem de água \"}]",
+          "cost_usd": 0.000027999999999999996,
+          "created_at": "2026-03-15T12:00:00.000Z",
+          "id": 3,
+          "model": "anthropic/claude-haiku-5.5",
+          "question": "O que é a osmose e a difusão pela membrana?",
+          "supported": 1
+        },
+        {
+          "answer": "Não encontrei suporte no material para responder a essa pergunta.",
+          "citations_json": "[]",
+          "cost_usd": 0.000027999999999999996,
+          "created_at": "2026-03-15T12:00:00.000Z",
+          "id": 4,
+          "model": "anthropic/claude-haiku-5.5",
+          "question": "NEGA a osmose",
+          "supported": 0
+        },
+        {
+          "answer": "Não encontrei suporte no material para responder a essa pergunta.",
+          "citations_json": "[]",
+          "cost_usd": 0.000027999999999999996,
+          "created_at": "2026-03-15T12:00:00.000Z",
+          "id": 5,
+          "model": "anthropic/claude-haiku-5.5",
+          "question": "INVENTA a osmose",
+          "supported": 0
+        },
+        {
+          "answer": "Não encontrei suporte no material para responder a essa pergunta.",
+          "citations_json": "[]",
+          "cost_usd": 0.000027999999999999996,
+          "created_at": "2026-03-15T12:00:00.000Z",
+          "id": 6,
+          "model": "anthropic/claude-haiku-5.5",
+          "question": "VAZIA a osmose",
+          "supported": 0
+        },
+        {
+          "answer": "A osmose é a passagem de solvente.\n\nVeja as fontes.",
+          "citations_json": "[{\"chunkId\":23,\"materialId\":11,\"materialTitle\":\"historia\",\"page\":null,\"section\":\"Revoluções\",\"quote\":\"A revolução industrial começou na Inglat\"},{\"chunkId\":23,\"materialId\":11,\"materialTitle\":\"historia\",\"page\":null,\"section\":\"Revoluções\",\"quote\":\"A REVOLUÇÃO INDUSTRIAL CO\"}]",
+          "cost_usd": 0.000027999999999999996,
+          "created_at": "2026-03-15T12:00:00.000Z",
+          "id": 7,
+          "model": "anthropic/claude-haiku-5.5",
+          "question": "revolução industrial Inglaterra",
+          "supported": 1
+        }
+      ],
+      "kind": "chat"
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:00:00.000Z",
+    "channel": "chat:history",
+    "input": {
+      "workspaceId": 1
+    },
+    "note": "the oldest first",
+    "ok": true,
+    "output": {
+      "messages": [
+        {
+          "answer": "Não encontrei suporte no material para responder a essa pergunta.",
+          "citations": [],
+          "costUsd": 0,
+          "createdAt": "2026-03-15T12:00:00.000Z",
+          "id": 1,
+          "question": "xyzzy plugh",
+          "supported": false
+        },
+        {
+          "answer": "Não encontrei suporte no material para responder a essa pergunta.",
+          "citations": [],
+          "costUsd": 0,
+          "createdAt": "2026-03-15T12:00:00.000Z",
+          "id": 2,
+          "question": "?! ...",
+          "supported": false
+        },
+        {
+          "answer": "A osmose é a passagem de solvente.\n\nVeja as fontes.",
+          "citations": [
+            {
+              "chunkId": 22,
+              "materialId": 10,
+              "materialTitle": "quimica",
+              "page": null,
+              "quote": "A osmose é a passagem de solvente por um",
+              "section": null
+            },
+            {
+              "chunkId": 22,
+              "materialId": 10,
+              "materialTitle": "quimica",
+              "page": null,
+              "quote": "A OSMOSE É A PASSAGEM DE ",
+              "section": null
+            },
+            {
+              "chunkId": 11,
+              "materialId": 4,
+              "materialTitle": "Biologia celular",
+              "page": 5,
+              "quote": "A osmose é a passagem de água ",
+              "section": "Membrana e osmose"
+            }
+          ],
+          "costUsd": 0.000027999999999999996,
+          "createdAt": "2026-03-15T12:00:00.000Z",
+          "id": 3,
+          "question": "O que é a osmose e a difusão pela membrana?",
+          "supported": true
+        },
+        {
+          "answer": "Não encontrei suporte no material para responder a essa pergunta.",
+          "citations": [],
+          "costUsd": 0.000027999999999999996,
+          "createdAt": "2026-03-15T12:00:00.000Z",
+          "id": 4,
+          "question": "NEGA a osmose",
+          "supported": false
+        },
+        {
+          "answer": "Não encontrei suporte no material para responder a essa pergunta.",
+          "citations": [],
+          "costUsd": 0.000027999999999999996,
+          "createdAt": "2026-03-15T12:00:00.000Z",
+          "id": 5,
+          "question": "INVENTA a osmose",
+          "supported": false
+        },
+        {
+          "answer": "Não encontrei suporte no material para responder a essa pergunta.",
+          "citations": [],
+          "costUsd": 0.000027999999999999996,
+          "createdAt": "2026-03-15T12:00:00.000Z",
+          "id": 6,
+          "question": "VAZIA a osmose",
+          "supported": false
+        },
+        {
+          "answer": "A osmose é a passagem de solvente.\n\nVeja as fontes.",
+          "citations": [
+            {
+              "chunkId": 23,
+              "materialId": 11,
+              "materialTitle": "historia",
+              "page": null,
+              "quote": "A revolução industrial começou na Inglat",
+              "section": "Revoluções"
+            },
+            {
+              "chunkId": 23,
+              "materialId": 11,
+              "materialTitle": "historia",
+              "page": null,
+              "quote": "A REVOLUÇÃO INDUSTRIAL CO",
+              "section": "Revoluções"
+            }
+          ],
+          "costUsd": 0.000027999999999999996,
+          "createdAt": "2026-03-15T12:00:00.000Z",
+          "id": 7,
+          "question": "revolução industrial Inglaterra",
+          "supported": true
+        }
+      ]
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:00:00.000Z",
+    "channel": "settings:get",
+    "input": {},
+    "note": "what the answers cost",
+    "ok": true,
+    "output": {
+      "analysisModel": "anthropic/claude-haiku-5.5",
+      "consentAcceptedAt": null,
+      "consentGiven": false,
+      "generationModel": "anthropic/claude-haiku-5.5",
+      "judgeModel": "anthropic/claude-sonnet-5.5",
+      "keyConfigured": false,
+      "keySource": null,
+      "knownModels": [
+        "anthropic/claude-haiku-5.5",
+        "anthropic/claude-sonnet-5.5",
+        "openai/gpt-5"
+      ],
+      "month": "2026-03",
+      "monthlyLimitUsd": 5,
+      "provider": "openrouter",
+      "spentThisMonth": 1.437696
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:00:00.000Z",
+    "channel": "settings:save",
+    "input": {
+      "monthlyLimitUsd": 1
+    },
+    "note": "no money left",
+    "ok": true,
+    "output": {},
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:00:00.000Z",
+    "channel": "chat:ask",
+    "error": {
+      "code": "MONTHLY_LIMIT_REACHED",
+      "message": "Gasto de US$ 1.44 de US$ 1.00 em 2026-03."
+    },
+    "input": {
+      "question": "a osmose",
+      "workspaceId": 1
+    },
+    "note": "asked with the limit reached",
+    "ok": false,
+    "rows": {
+      "chat": [
+        {
+          "answer": "Não encontrei suporte no material para responder a essa pergunta.",
+          "citations_json": "[]",
+          "cost_usd": 0,
+          "created_at": "2026-03-15T12:00:00.000Z",
+          "id": 1,
+          "model": null,
+          "question": "xyzzy plugh",
+          "supported": 0
+        },
+        {
+          "answer": "Não encontrei suporte no material para responder a essa pergunta.",
+          "citations_json": "[]",
+          "cost_usd": 0,
+          "created_at": "2026-03-15T12:00:00.000Z",
+          "id": 2,
+          "model": null,
+          "question": "?! ...",
+          "supported": 0
+        },
+        {
+          "answer": "A osmose é a passagem de solvente.\n\nVeja as fontes.",
+          "citations_json": "[{\"chunkId\":22,\"materialId\":10,\"materialTitle\":\"quimica\",\"page\":null,\"section\":null,\"quote\":\"A osmose é a passagem de solvente por um\"},{\"chunkId\":22,\"materialId\":10,\"materialTitle\":\"quimica\",\"page\":null,\"section\":null,\"quote\":\"A OSMOSE É A PASSAGEM DE \"},{\"chunkId\":11,\"materialId\":4,\"materialTitle\":\"Biologia celular\",\"page\":5,\"section\":\"Membrana e osmose\",\"quote\":\"A osmose é a passagem de água \"}]",
+          "cost_usd": 0.000027999999999999996,
+          "created_at": "2026-03-15T12:00:00.000Z",
+          "id": 3,
+          "model": "anthropic/claude-haiku-5.5",
+          "question": "O que é a osmose e a difusão pela membrana?",
+          "supported": 1
+        },
+        {
+          "answer": "Não encontrei suporte no material para responder a essa pergunta.",
+          "citations_json": "[]",
+          "cost_usd": 0.000027999999999999996,
+          "created_at": "2026-03-15T12:00:00.000Z",
+          "id": 4,
+          "model": "anthropic/claude-haiku-5.5",
+          "question": "NEGA a osmose",
+          "supported": 0
+        },
+        {
+          "answer": "Não encontrei suporte no material para responder a essa pergunta.",
+          "citations_json": "[]",
+          "cost_usd": 0.000027999999999999996,
+          "created_at": "2026-03-15T12:00:00.000Z",
+          "id": 5,
+          "model": "anthropic/claude-haiku-5.5",
+          "question": "INVENTA a osmose",
+          "supported": 0
+        },
+        {
+          "answer": "Não encontrei suporte no material para responder a essa pergunta.",
+          "citations_json": "[]",
+          "cost_usd": 0.000027999999999999996,
+          "created_at": "2026-03-15T12:00:00.000Z",
+          "id": 6,
+          "model": "anthropic/claude-haiku-5.5",
+          "question": "VAZIA a osmose",
+          "supported": 0
+        },
+        {
+          "answer": "A osmose é a passagem de solvente.\n\nVeja as fontes.",
+          "citations_json": "[{\"chunkId\":23,\"materialId\":11,\"materialTitle\":\"historia\",\"page\":null,\"section\":\"Revoluções\",\"quote\":\"A revolução industrial começou na Inglat\"},{\"chunkId\":23,\"materialId\":11,\"materialTitle\":\"historia\",\"page\":null,\"section\":\"Revoluções\",\"quote\":\"A REVOLUÇÃO INDUSTRIAL CO\"}]",
+          "cost_usd": 0.000027999999999999996,
+          "created_at": "2026-03-15T12:00:00.000Z",
+          "id": 7,
+          "model": "anthropic/claude-haiku-5.5",
+          "question": "revolução industrial Inglaterra",
+          "supported": 1
+        }
+      ],
+      "kind": "chat"
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:00:00.000Z",
+    "channel": "chat:ask",
+    "input": {
+      "question": "xyzzy",
+      "workspaceId": 1
+    },
+    "note": "nothing found needs no money",
+    "ok": true,
+    "output": {
+      "answer": "Não encontrei suporte no material para responder a essa pergunta.",
+      "citations": [],
+      "costUsd": 0,
+      "createdAt": "2026-03-15T12:00:00.000Z",
+      "id": 8,
+      "question": "xyzzy",
+      "supported": false
+    },
+    "rows": {
+      "chat": [
+        {
+          "answer": "Não encontrei suporte no material para responder a essa pergunta.",
+          "citations_json": "[]",
+          "cost_usd": 0,
+          "created_at": "2026-03-15T12:00:00.000Z",
+          "id": 1,
+          "model": null,
+          "question": "xyzzy plugh",
+          "supported": 0
+        },
+        {
+          "answer": "Não encontrei suporte no material para responder a essa pergunta.",
+          "citations_json": "[]",
+          "cost_usd": 0,
+          "created_at": "2026-03-15T12:00:00.000Z",
+          "id": 2,
+          "model": null,
+          "question": "?! ...",
+          "supported": 0
+        },
+        {
+          "answer": "A osmose é a passagem de solvente.\n\nVeja as fontes.",
+          "citations_json": "[{\"chunkId\":22,\"materialId\":10,\"materialTitle\":\"quimica\",\"page\":null,\"section\":null,\"quote\":\"A osmose é a passagem de solvente por um\"},{\"chunkId\":22,\"materialId\":10,\"materialTitle\":\"quimica\",\"page\":null,\"section\":null,\"quote\":\"A OSMOSE É A PASSAGEM DE \"},{\"chunkId\":11,\"materialId\":4,\"materialTitle\":\"Biologia celular\",\"page\":5,\"section\":\"Membrana e osmose\",\"quote\":\"A osmose é a passagem de água \"}]",
+          "cost_usd": 0.000027999999999999996,
+          "created_at": "2026-03-15T12:00:00.000Z",
+          "id": 3,
+          "model": "anthropic/claude-haiku-5.5",
+          "question": "O que é a osmose e a difusão pela membrana?",
+          "supported": 1
+        },
+        {
+          "answer": "Não encontrei suporte no material para responder a essa pergunta.",
+          "citations_json": "[]",
+          "cost_usd": 0.000027999999999999996,
+          "created_at": "2026-03-15T12:00:00.000Z",
+          "id": 4,
+          "model": "anthropic/claude-haiku-5.5",
+          "question": "NEGA a osmose",
+          "supported": 0
+        },
+        {
+          "answer": "Não encontrei suporte no material para responder a essa pergunta.",
+          "citations_json": "[]",
+          "cost_usd": 0.000027999999999999996,
+          "created_at": "2026-03-15T12:00:00.000Z",
+          "id": 5,
+          "model": "anthropic/claude-haiku-5.5",
+          "question": "INVENTA a osmose",
+          "supported": 0
+        },
+        {
+          "answer": "Não encontrei suporte no material para responder a essa pergunta.",
+          "citations_json": "[]",
+          "cost_usd": 0.000027999999999999996,
+          "created_at": "2026-03-15T12:00:00.000Z",
+          "id": 6,
+          "model": "anthropic/claude-haiku-5.5",
+          "question": "VAZIA a osmose",
+          "supported": 0
+        },
+        {
+          "answer": "A osmose é a passagem de solvente.\n\nVeja as fontes.",
+          "citations_json": "[{\"chunkId\":23,\"materialId\":11,\"materialTitle\":\"historia\",\"page\":null,\"section\":\"Revoluções\",\"quote\":\"A revolução industrial começou na Inglat\"},{\"chunkId\":23,\"materialId\":11,\"materialTitle\":\"historia\",\"page\":null,\"section\":\"Revoluções\",\"quote\":\"A REVOLUÇÃO INDUSTRIAL CO\"}]",
+          "cost_usd": 0.000027999999999999996,
+          "created_at": "2026-03-15T12:00:00.000Z",
+          "id": 7,
+          "model": "anthropic/claude-haiku-5.5",
+          "question": "revolução industrial Inglaterra",
+          "supported": 1
+        },
+        {
+          "answer": "Não encontrei suporte no material para responder a essa pergunta.",
+          "citations_json": "[]",
+          "cost_usd": 0,
+          "created_at": "2026-03-15T12:00:00.000Z",
+          "id": 8,
+          "model": null,
+          "question": "xyzzy",
+          "supported": 0
+        }
+      ],
+      "kind": "chat"
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:00:00.000Z",
+    "channel": "chat:clear",
+    "input": {
+      "workspaceId": 1
+    },
+    "note": "clear",
+    "ok": true,
+    "output": {
+      "cleared": 8
+    },
+    "rows": {
+      "chat": [],
+      "kind": "chat"
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:00:00.000Z",
+    "channel": "chat:history",
+    "input": {
+      "workspaceId": 1
+    },
+    "note": "empty again",
+    "ok": true,
+    "output": {
+      "messages": []
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:00:00.000Z",
+    "channel": "chat:clear",
+    "input": {
+      "workspaceId": 1
+    },
+    "note": "nothing to clear",
+    "ok": true,
+    "output": {
+      "cleared": 0
+    },
+    "tzOffset": 0
+  }
+]

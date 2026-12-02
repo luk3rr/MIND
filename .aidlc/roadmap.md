@@ -253,3 +253,10 @@ Do lado do autor, antes da R4: `git push` para a primeira execução da CI (`.gi
 - **Entregue:** "Abrir original" na Biblioteca, com as recusas do TypeScript (material, arquivo ausente ou fora da pasta, falha do sistema).
 - **Aprendido:** no Linux o `java.awt.Desktop` não serve para abrir arquivos; usa-se o `xdg-open`. A abertura real num visualizador não é testada automaticamente.
 - **Próximo:** busca por embeddings, leitor (R5), seleção e chat (R7).
+
+## Retrospectiva da intent kmp-chat (2026-12-02)
+
+- **Entregue:** o chat com os materiais (R7), com citações verificadas, histórico e a tela Chat; uma fonte abre os trechos do material.
+- **Aprendido:** o teste de paridade compara números com tolerância, então um custo pequeno não gravado só aparece na soma do mês; um canal fora da lista `IMPLEMENTED` é pulado em silêncio.
+- **Fora, de propósito:** busca semântica e "Ver no PDF".
+- **Próximo:** leitor (R5), busca semântica, empacotamento e migração (R8).

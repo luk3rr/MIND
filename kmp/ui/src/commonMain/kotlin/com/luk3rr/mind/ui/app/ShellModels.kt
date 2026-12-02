@@ -31,6 +31,7 @@ class ShellModels(
     val caderno = CadernoModel(core, workspaceId)
     val biblioteca = BibliotecaModel(core, workspaceId)
     val gerar = GerarModel(core, workspaceId)
+    val chat = ChatModel(core, workspaceId)
     val revisao = RevisaoModel(core, workspaceId)
     val novoItem = NovoItemModel(core, workspaceId)
     val configuracoes = ConfiguracoesModel(core)

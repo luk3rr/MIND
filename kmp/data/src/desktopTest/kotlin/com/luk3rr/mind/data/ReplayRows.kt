@@ -38,6 +38,7 @@ internal object ReplayRows {
         if (kind == "ingest") return IngestRows.read(dataDir, folder)
         if (kind == "analysis") return AnalysisRows.read(dataDir, folder)
         if (kind == "generation") return GenerationRows.read(dataDir, folder)
+        if (kind == "chat") return ChatRows.read(dataDir, folder)
         val library = kind?.startsWith("library-") == true
         val review = kind == "review"
         val connection = BundledSQLiteDriver().open(

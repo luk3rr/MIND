@@ -19,6 +19,10 @@ import com.luk3rr.mind.core.contract.BulkResult
 import com.luk3rr.mind.core.contract.Calibration
 import com.luk3rr.mind.core.contract.CancelOutput
 import com.luk3rr.mind.core.contract.CardCreated
+import com.luk3rr.mind.core.contract.ChatAskInput
+import com.luk3rr.mind.core.contract.ChatCleared
+import com.luk3rr.mind.core.contract.ChatHistory
+import com.luk3rr.mind.core.contract.ChatReply
 import com.luk3rr.mind.core.contract.ChunkInfo
 import com.luk3rr.mind.core.contract.ChunkLabelInput
 import com.luk3rr.mind.core.contract.ChunkPage
@@ -413,7 +417,8 @@ class ScenarioReplay(
 
     /** The generation channels; a generation that starts is answered once its job has ended. */
     private suspend fun generationChannel(channel: String, input: JsonObject): Answer? = when (channel) {
-        "generation:estimate" ->
+        "generation:estimate",
+        ->
             call(GenerationRequest.serializer(), GenerationEstimate.serializer(), input) {
                 core.generation.estimate(it)
             }
@@ -427,6 +432,17 @@ class ScenarioReplay(
 
         "generation:cancel" ->
             call(GenerationRunInput.serializer(), CancelOutput.serializer(), input) { core.generation.cancel(it) }
+
+        else -> chatChannel(channel, input)
+    }
+
+    private suspend fun chatChannel(channel: String, input: JsonObject): Answer? = when (channel) {
+        "chat:history" ->
+            call(WorkspaceOnlyInput.serializer(), ChatHistory.serializer(), input) { core.chat.history(it) }
+
+        "chat:ask" -> call(ChatAskInput.serializer(), ChatReply.serializer(), input) { core.chat.ask(it) }
+
+        "chat:clear" -> call(WorkspaceOnlyInput.serializer(), ChatCleared.serializer(), input) { core.chat.clear(it) }
 
         else -> null
     }
@@ -595,6 +611,7 @@ class ScenarioReplay(
                 ) +
                 setOf("assist:improve", "material:import", "material:importUrl", "material:analyze") +
                 setOf("generation:estimate", "generation:start", "generation:get", "generation:cancel") +
+                setOf("chat:history", "chat:ask", "chat:clear") +
                 setOf(
                     "pretest:start",
                     "pretest:answer",

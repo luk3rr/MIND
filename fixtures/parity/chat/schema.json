@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "answer": {
+      "description": "The answer in Brazilian Portuguese, using only the excerpts.",
+      "type": "string"
+    },
+    "citations": {
+      "default": [],
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "chunk_id": {
+            "description": "Id of the excerpt that supports the answer.",
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "quote": {
+            "description": "Text copied verbatim from that excerpt.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "chunk_id",
+          "quote"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "supported": {
+      "description": "False when the excerpts do not answer the question.",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "supported",
+    "answer",
+    "citations"
+  ],
+  "type": "object"
+}

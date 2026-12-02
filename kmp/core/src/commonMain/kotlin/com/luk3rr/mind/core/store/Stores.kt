@@ -78,6 +78,7 @@ interface WorkspaceStore :
     ImageReads,
     ImportReads,
     GenerationReads,
+    ChatReads,
     AutoCloseable {
     suspend fun appliedMigrations(): List<String>
 
@@ -105,7 +106,8 @@ interface WorkspaceWriter :
     ImageWriter,
     MaterialImportWriter,
     AnalysisWriter,
-    GenerationWriter {
+    GenerationWriter,
+    ChatWriter {
     /** Inserts the stored scheduling state of a card, or replaces the one it already has. */
     fun saveCardState(row: CardScheduleRow, updatedAt: String)
 

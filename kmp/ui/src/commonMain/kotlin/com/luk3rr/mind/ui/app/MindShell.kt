@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.contract.WorkspaceInfo
 import com.luk3rr.mind.core.time.runTicker
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 /** From this width on the menu is a rail at the side (a desktop window); below it, a bar at the bottom (a tablet). */
@@ -79,7 +80,7 @@ fun MindShell(
                 WorkspaceSwitcher(model, scope)
                 SectionContent(section, {
                     section = it
-                }, models, canWrite = !model.readOnly, tzOffset, keyboardHints, scanQr)
+                }, models, canWrite = !model.readOnly, tzOffset, keyboardHints, scanQr, scope)
             }
         }
     }
@@ -123,6 +124,7 @@ private fun SectionContent(
     tzOffset: (Long) -> Int,
     keyboardHints: Boolean,
     scanQr: (suspend () -> String?)?,
+    longScope: CoroutineScope,
 ) {
     when (section) {
         Section.HOJE ->
@@ -149,6 +151,8 @@ private fun SectionContent(
         Section.BIBLIOTECA -> BibliotecaScreen(models.biblioteca, canWrite)
 
         Section.GERAR -> GerarSection(models, canWrite, onSection)
+
+        Section.CHAT -> ChatSection(models, canWrite, onSection, longScope)
 
         Section.REVISAO -> RevisaoScreen(models.revisao, models.novoItem, models.importer, canWrite)
 
@@ -201,6 +205,17 @@ private fun GerarSection(models: ShellModels, canWrite: Boolean, onSection: (Sec
     }
 }
 
+/** The chat; a cited source opens in the library. */
+@Composable
+private fun ChatSection(models: ShellModels, canWrite: Boolean, onSection: (Section) -> Unit, scope: CoroutineScope) {
+    ChatScreen(models.chat, canWrite, scope) { citation ->
+        scope.launch {
+            models.biblioteca.openSource(citation.materialId, citation.chunkId)
+            onSection(Section.BIBLIOTECA)
+        }
+    }
+}
+
 /** The screen of synchronization that is open. */
 @Composable
 internal fun SyncContent(sync: SyncModel, tzOffset: (Long) -> Int, scanQr: (suspend () -> String?)?) {
@@ -213,7 +228,7 @@ internal fun SyncContent(sync: SyncModel, tzOffset: (Long) -> Int, scanQr: (susp
 
 /** A way back to the list of workspaces, to open another one or to make, rename and delete workspaces. */
 @Composable
-private fun WorkspaceSwitcher(model: AppModel, scope: kotlinx.coroutines.CoroutineScope) {
+private fun WorkspaceSwitcher(model: AppModel, scope: CoroutineScope) {
     TextButton({ scope.launch { model.backToWorkspaces() } }, Modifier.testTag("back-to-workspaces")) {
         Text("‹ Workspaces")
     }

@@ -118,6 +118,9 @@ interface CoreApi {
     /** The generation of items from materials and topics. */
     val generation: GenerationApi get() = error("not available here")
 
+    /** The questions asked to the materials. */
+    val chat: ChatApi get() = error("not available here")
+
     /** Mirrors `workspace:list`. */
     suspend fun listWorkspaces(): Result<WorkspaceList>
 
@@ -223,6 +226,17 @@ class DefaultCoreApi(
     }
     override val assist: AssistApi by lazy { AssistApiImpl(stores, AssistService(provider, book, normalizer)) }
     private val jobs = JobRunner(stores, nowMs)
+    override val chat: ChatApi by lazy {
+        ChatApiImpl(
+            com.luk3rr.mind.core.chat.ChatService(
+                stores,
+                provider,
+                book,
+                { com.luk3rr.mind.core.authoring.normalizeForQuote(it, normalizer) },
+                nowMs,
+            ),
+        )
+    }
     override val materials: MaterialImportApi by lazy {
         val analysis = AnalysisService(stores, jobs, provider, book, nowMs)
         val imports = MaterialImportService(

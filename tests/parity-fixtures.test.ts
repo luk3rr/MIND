@@ -410,6 +410,22 @@ describe("generation scenario", () => {
   });
 });
 
+describe("chat scenario", () => {
+  it("answers from the material with what the schema and the known error codes accept", () => {
+    const steps = calls(read<unknown>("chat", "chat.json"));
+    expect(steps.filter((call) => call.channel === "chat:ask").length).toBe(12);
+    for (const call of steps) {
+      if (call.ok) {
+        expect(channels[call.channel].output.safeParse(call.output).success, call.channel).toBe(
+          true,
+        );
+      } else {
+        expect(ERROR_CODES as readonly string[]).toContain(call.error?.code);
+      }
+    }
+  });
+});
+
 describe("document import scenario", () => {
   it("imports Word and PDF files and answers with what the schema accepts", () => {
     const steps = calls(read<unknown>("documents", "documents.json"));

@@ -273,6 +273,17 @@ class BibliotecaModel(private val core: CoreApi, private val workspaceId: Int) {
         openChunks(material, null, 0, hit.chunkId)
     }
 
+    /** Shows the chunks of a material around one of them, as when the chat cites it. */
+    suspend fun openSource(materialId: Int, chunkId: Int) {
+        if (!loaded) load()
+        val material = materials.firstOrNull { it.id == materialId }
+        if (material == null) {
+            error = "O material citado não existe mais."
+        } else {
+            openChunks(material, null, 0, chunkId)
+        }
+    }
+
     fun back() {
         view = LibraryView.Materials
         page = null

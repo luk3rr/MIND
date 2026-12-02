@@ -633,6 +633,7 @@ class ScriptedCore(
     override val settings: com.luk3rr.mind.core.SettingsApi = ScriptedSettings(),
     override val assist: com.luk3rr.mind.core.AssistApi = ScriptedAssist(),
     override val generation: com.luk3rr.mind.core.GenerationApi = ScriptedGeneration(),
+    override val chat: com.luk3rr.mind.core.ChatApi = ScriptedChat(),
     override val materials: com.luk3rr.mind.core.MaterialImportApi = ScriptedMaterials(library),
 ) : CoreApi {
     var claimed = 0
