@@ -198,3 +198,10 @@ Do lado do autor, antes da R4: `git push` para a primeira execução da CI (`.gi
 - **Aprendido:** a tela de configurações do Electron usa o relógio real, então o script de fixtures congela `Date`; o mês dos custos vai de um instante UTC ao seguinte; um arquivo de chave danificado vale "sem chave"; o `.gitattributes` e o determinismo precisam tratar arquivos cifrados (IV aleatório) como "só a presença".
 - **Fora, de propósito:** o cliente do modelo que usa a chave (geração, análise e chat), que é a próxima intent.
 - **Próximo:** o cliente do modelo (OpenRouter), a ajuda do modelo e a geração e verificação de itens.
+
+## Retrospectiva da intent kmp-model-client (2026-12-02)
+
+- **Entregue:** o cliente do OpenRouter (esquema JSON com plano B no prompt, nova tentativa em respostas ocupadas e em respostas inválidas), a guarda de chave, consentimento e limite mensal, o registro de custos em `app.db` e `assist:improve` igual ao TypeScript em 16 passos e nas mensagens enviadas; "Ajuda do modelo" (melhorar, corrigir, ajustar) no Novo item.
+- **Aprendido:** o modelo roteirizado do TypeScript é a referência dos testes (o Kotlin o repete), o custo sem valor informado vem do preço do catálogo e o relógio do núcleo define o mês do limite.
+- **Fora, de propósito:** ajuda também na edição de itens da Revisão; geração, análise e chat, que usam o mesmo cliente.
+- **Próximo:** importar PDF, Word, Markdown e web (PDFBox e Tesseract).

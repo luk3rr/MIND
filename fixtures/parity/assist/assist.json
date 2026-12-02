@@ -1,0 +1,405 @@
+[
+  {
+    "at": "2026-03-15T12:01:00.000Z",
+    "channel": "assist:improve",
+    "input": {
+      "action": "improve",
+      "draft": {
+        "back": "A unidade da vida.",
+        "front": "O que é uma célula?",
+        "kind": "card",
+        "subtype": "qa"
+      },
+      "workspaceId": 1
+    },
+    "note": "a card",
+    "ok": true,
+    "output": {
+      "costUsd": 0.000027999999999999996,
+      "proposal": {
+        "back": "A unidade da vida.",
+        "front": "O que é uma célula? (revisado)",
+        "kind": "card",
+        "subtype": "qa"
+      }
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:02:00.000Z",
+    "channel": "assist:improve",
+    "input": {
+      "action": "improve",
+      "draft": {
+        "back": "",
+        "front": "A {{c1::mitocôndria}} produz ATP.",
+        "kind": "card",
+        "subtype": "cloze"
+      },
+      "workspaceId": 1
+    },
+    "note": "a cloze card",
+    "ok": true,
+    "output": {
+      "costUsd": 0.000027999999999999996,
+      "proposal": {
+        "back": "",
+        "front": "A {{c1::mitocôndria}} produz ATP. (revisado)",
+        "kind": "card",
+        "subtype": "cloze"
+      }
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:03:00.000Z",
+    "channel": "assist:improve",
+    "input": {
+      "action": "improve",
+      "draft": {
+        "back": "Verdadeiro. Pela massa.",
+        "front": "O sol é uma estrela",
+        "kind": "card",
+        "subtype": "true_false"
+      },
+      "quote": "O Sol é uma estrela de tipo G.",
+      "topic": "Astronomia",
+      "workspaceId": 1
+    },
+    "note": "a true or false card",
+    "ok": true,
+    "output": {
+      "costUsd": 0.000027999999999999996,
+      "proposal": {
+        "back": "Verdadeiro. Pela massa.",
+        "front": "O sol é uma estrela (revisado)",
+        "kind": "card",
+        "subtype": "true_false"
+      }
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:04:00.000Z",
+    "channel": "assist:improve",
+    "input": {
+      "action": "improve",
+      "draft": {
+        "answer": "A",
+        "explanation": "A respiração celular acontece nela.",
+        "kind": "question",
+        "options": [
+          {
+            "key": "A",
+            "text": "Mitocôndria",
+            "why": "Produz ATP."
+          },
+          {
+            "key": "B",
+            "text": "Ribossomo",
+            "why": "Faz proteínas."
+          }
+        ],
+        "statement": "Qual organela produz energia?",
+        "subtype": "multiple_choice"
+      },
+      "workspaceId": 1
+    },
+    "note": "a multiple choice question",
+    "ok": true,
+    "output": {
+      "costUsd": 0.000027999999999999996,
+      "proposal": {
+        "answer": "A",
+        "explanation": "A respiração celular acontece nela.",
+        "kind": "question",
+        "options": [
+          {
+            "key": "A",
+            "text": "Mitocôndria",
+            "why": "Produz ATP."
+          },
+          {
+            "key": "B",
+            "text": "Ribossomo",
+            "why": "Faz proteínas."
+          }
+        ],
+        "statement": "Qual organela produz energia? (revisado)",
+        "subtype": "multiple_choice"
+      }
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:05:00.000Z",
+    "channel": "assist:improve",
+    "input": {
+      "action": "improve",
+      "draft": {
+        "answer": "E",
+        "explanation": "Quem faz é a mitocôndria.",
+        "kind": "question",
+        "options": [],
+        "statement": "O núcleo faz a respiração celular.",
+        "subtype": "certo_errado"
+      },
+      "workspaceId": 1
+    },
+    "note": "a certo ou errado question",
+    "ok": true,
+    "output": {
+      "costUsd": 0.000027999999999999996,
+      "proposal": {
+        "answer": "E",
+        "explanation": "Quem faz é a mitocôndria.",
+        "kind": "question",
+        "options": [],
+        "statement": "O núcleo faz a respiração celular. (revisado)",
+        "subtype": "certo_errado"
+      }
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:06:00.000Z",
+    "channel": "assist:improve",
+    "input": {
+      "action": "fix",
+      "draft": {
+        "back": "Resposta",
+        "front": "Fronte com erro",
+        "kind": "card",
+        "subtype": "qa"
+      },
+      "workspaceId": 1
+    },
+    "note": "fixing a card",
+    "ok": true,
+    "output": {
+      "costUsd": 0.000027999999999999996,
+      "proposal": {
+        "back": "Resposta",
+        "front": "Fronte com erro (revisado)",
+        "kind": "card",
+        "subtype": "qa"
+      }
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:07:00.000Z",
+    "channel": "assist:improve",
+    "input": {
+      "action": "adjust",
+      "draft": {
+        "back": "Resposta longa.",
+        "front": "Pergunta longa?",
+        "kind": "card",
+        "subtype": "qa"
+      },
+      "instruction": "Deixe mais curto",
+      "workspaceId": 1
+    },
+    "note": "adjusting with a request",
+    "ok": true,
+    "output": {
+      "costUsd": 0.000027999999999999996,
+      "proposal": {
+        "back": "Resposta longa.",
+        "front": "Pergunta longa? (revisado)",
+        "kind": "card",
+        "subtype": "qa"
+      }
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:08:00.000Z",
+    "channel": "assist:improve",
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "message": "Descreva o ajuste que você quer."
+    },
+    "input": {
+      "action": "adjust",
+      "draft": {
+        "back": "Resposta.",
+        "front": "Pergunta?",
+        "kind": "card",
+        "subtype": "qa"
+      },
+      "workspaceId": 1
+    },
+    "note": "adjusting without a request",
+    "ok": false,
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:09:00.000Z",
+    "channel": "assist:improve",
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "message": "Descreva o ajuste que você quer."
+    },
+    "input": {
+      "action": "adjust",
+      "draft": {
+        "back": "Resposta.",
+        "front": "Pergunta?",
+        "kind": "card",
+        "subtype": "qa"
+      },
+      "instruction": "   ",
+      "workspaceId": 1
+    },
+    "note": "adjusting with a blank request",
+    "ok": false,
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:10:00.000Z",
+    "channel": "assist:improve",
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "message": "Escreva o texto antes de pedir ajuda ao modelo."
+    },
+    "input": {
+      "action": "improve",
+      "draft": {
+        "back": "   ",
+        "front": "",
+        "kind": "card",
+        "subtype": "qa"
+      },
+      "workspaceId": 1
+    },
+    "note": "a card with no text",
+    "ok": false,
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:11:00.000Z",
+    "channel": "assist:improve",
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "message": "Escreva o texto antes de pedir ajuda ao modelo."
+    },
+    "input": {
+      "action": "improve",
+      "draft": {
+        "answer": "A",
+        "explanation": "A respiração celular acontece nela.",
+        "kind": "question",
+        "options": [
+          {
+            "key": "A",
+            "text": "Mitocôndria",
+            "why": "Produz ATP."
+          },
+          {
+            "key": "B",
+            "text": "Ribossomo",
+            "why": "Faz proteínas."
+          }
+        ],
+        "statement": "  ",
+        "subtype": "multiple_choice"
+      },
+      "workspaceId": 1
+    },
+    "note": "a question with no statement",
+    "ok": false,
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:12:00.000Z",
+    "channel": "assist:improve",
+    "error": {
+      "code": "PROVIDER_ERROR",
+      "message": "O modelo devolveu uma resposta inválida. O item não foi alterado; tente de novo."
+    },
+    "input": {
+      "action": "improve",
+      "draft": {
+        "back": "Talvez",
+        "front": "Afirmação",
+        "kind": "card",
+        "subtype": "true_false"
+      },
+      "workspaceId": 1
+    },
+    "note": "a true or false card the model cannot make valid",
+    "ok": false,
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:13:00.000Z",
+    "channel": "settings:save",
+    "input": {
+      "monthlyLimitUsd": 1
+    },
+    "note": "a limit below what was spent",
+    "ok": true,
+    "output": {},
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:14:00.000Z",
+    "channel": "assist:improve",
+    "error": {
+      "code": "MONTHLY_LIMIT_REACHED",
+      "message": "Gasto de US$ 1.44 de US$ 1.00 em 2026-03."
+    },
+    "input": {
+      "action": "improve",
+      "draft": {
+        "back": "A unidade da vida.",
+        "front": "O que é uma célula?",
+        "kind": "card",
+        "subtype": "qa"
+      },
+      "workspaceId": 1
+    },
+    "note": "the limit is reached",
+    "ok": false,
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:15:00.000Z",
+    "channel": "settings:save",
+    "input": {
+      "monthlyLimitUsd": 5
+    },
+    "note": "the limit goes back",
+    "ok": true,
+    "output": {},
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:16:00.000Z",
+    "channel": "assist:improve",
+    "input": {
+      "action": "improve",
+      "draft": {
+        "back": "A unidade da vida.",
+        "front": "O que é uma célula?",
+        "kind": "card",
+        "subtype": "qa"
+      },
+      "workspaceId": 1
+    },
+    "note": "and it works again",
+    "ok": true,
+    "output": {
+      "costUsd": 0.000027999999999999996,
+      "proposal": {
+        "back": "A unidade da vida.",
+        "front": "O que é uma célula? (revisado)",
+        "kind": "card",
+        "subtype": "qa"
+      }
+    },
+    "tzOffset": 0
+  }
+]

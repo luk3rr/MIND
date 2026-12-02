@@ -210,6 +210,7 @@ describe("contract fixtures", () => {
   it("covers the channels of the skeleton, the study loop and the practice areas", () => {
     expect(files.sort()).toEqual(
       [
+        "assist-improve",
         "errors-list",
         "errors-makeCard",
         "generation-list",
@@ -345,6 +346,23 @@ function calls(value: unknown, found: Recorded[] = []): Recorded[] {
   }
   return found;
 }
+
+describe("assist scenario", () => {
+  it("answers with what the output schema accepts, with known error codes, and keeps its 16 steps", () => {
+    const steps = calls(read<unknown>("assist", "assist.json"));
+    expect(steps.length).toBe(16);
+    expect(steps.filter((call) => call.channel === "assist:improve").length).toBe(14);
+    for (const call of steps) {
+      if (call.ok) {
+        expect(channels[call.channel].output.safeParse(call.output).success, call.channel).toBe(
+          true,
+        );
+      } else {
+        expect(ERROR_CODES as readonly string[]).toContain(call.error?.code);
+      }
+    }
+  });
+});
 
 describe("study scenarios", () => {
   const names = ["rate-undo", "queue", "settings", "time", "stats"];

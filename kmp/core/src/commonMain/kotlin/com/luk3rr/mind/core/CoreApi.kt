@@ -6,6 +6,7 @@
 
 package com.luk3rr.mind.core
 
+import com.luk3rr.mind.core.assist.AssistService
 import com.luk3rr.mind.core.backup.BackupService
 import com.luk3rr.mind.core.clock.Clock
 import com.luk3rr.mind.core.clock.TzOffset
@@ -24,6 +25,10 @@ import com.luk3rr.mind.core.contract.fail
 import com.luk3rr.mind.core.images.ImageService
 import com.luk3rr.mind.core.importing.ImportFormats
 import com.luk3rr.mind.core.importing.ImportService
+import com.luk3rr.mind.core.llm.AppModelBook
+import com.luk3rr.mind.core.llm.GuardedProvider
+import com.luk3rr.mind.core.llm.LlmProvider
+import com.luk3rr.mind.core.llm.OpenRouterProvider
 import com.luk3rr.mind.core.settings.HttpFetch
 import com.luk3rr.mind.core.settings.KeyStore
 import com.luk3rr.mind.core.settings.OPENROUTER_URL
@@ -100,6 +105,9 @@ interface CoreApi {
     /** The settings of the model provider. */
     val settings: SettingsApi
 
+    /** The help of the model with an item. */
+    val assist: AssistApi
+
     /** Mirrors `workspace:list`. */
     suspend fun listWorkspaces(): Result<WorkspaceList>
 
@@ -137,6 +145,8 @@ class DefaultCoreApi(
     private val appVersion: String = "0.0.0",
     private val http: HttpFetch = HttpFetch.None,
     private val llmBaseUrl: String = OPENROUTER_URL,
+    /** A model provider that replaces OpenRouter (tests and offline runs). */
+    private val model: LlmProvider? = null,
     nowMs: Clock,
 ) : CoreApi,
     AutoCloseable {
@@ -180,6 +190,14 @@ class DefaultCoreApi(
             SettingsService(factory.keyStore(dataDir) ?: KeyStore.None, http, llmBaseUrl, nowMs),
         )
     }
+    private val book by lazy { AppModelBook(stores, registry, factory.keyStore(dataDir) ?: KeyStore.None, nowMs) }
+    private val provider: LlmProvider by lazy {
+        GuardedProvider(
+            model ?: OpenRouterProvider(factory.keyStore(dataDir) ?: KeyStore.None, http, llmBaseUrl),
+            book,
+        )
+    }
+    override val assist: AssistApi by lazy { AssistApiImpl(stores, AssistService(provider, book, normalizer)) }
     override val backup: BackupApi by lazy {
         BackupApiImpl(BackupService(registry, factory.workspaceArchives(dataDir), known, appVersion, nowMs))
     }

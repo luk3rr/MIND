@@ -16,7 +16,9 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.runComposeUiTest
 import com.luk3rr.mind.core.AuthoringApi
+import com.luk3rr.mind.core.contract.AssistAction
 import com.luk3rr.mind.core.contract.CardDraft
+import com.luk3rr.mind.core.contract.CardSubtype
 import com.luk3rr.mind.core.contract.CreateItemInput
 import com.luk3rr.mind.core.contract.CreatedItem
 import com.luk3rr.mind.core.contract.ErrorCode
@@ -55,7 +57,11 @@ class ScriptedAuthoring : AuthoringApi {
 
 @OptIn(ExperimentalTestApi::class)
 class NovoItemTest {
-    private fun androidx.compose.ui.test.ComposeUiTest.open(authoring: ScriptedAuthoring, readOnly: Boolean = false) {
+    private fun androidx.compose.ui.test.ComposeUiTest.open(
+        authoring: ScriptedAuthoring,
+        readOnly: Boolean = false,
+        assist: ScriptedAssist = ScriptedAssist(),
+    ) {
         show(
             ScriptedCore(
                 ScriptedStudy(cards(1)),
@@ -63,6 +69,7 @@ class NovoItemTest {
                 library = library(),
                 review = review(),
                 authoring = authoring,
+                assist = assist,
             ),
         )
         onNodeWithText("Revisão").performClick()
@@ -160,5 +167,39 @@ class NovoItemTest {
     fun readOnlyHidesTheWayToWriteAnItem() = runComposeUiTest {
         open(ScriptedAuthoring(), readOnly = true)
         onNodeWithTag("novo-open").assertDoesNotExist()
+    }
+
+    @Test
+    fun theModelProposesAWordingAndThePersonUsesItOrThrowsItAway() = runComposeUiTest {
+        val assist = ScriptedAssist(CardDraft(CardSubtype.QA, "O que é uma célula?", "A unidade básica da vida."))
+        open(ScriptedAuthoring(), assist = assist)
+        onNodeWithTag("novo-open").performClick()
+        onNodeWithTag("novo-front").performTextReplacement("O que é celula")
+        onNodeWithTag("novo-back").performTextReplacement("unidade da vida")
+        onNodeWithTag("novo-assist-improve").performScrollTo().performClick()
+        waitForIdle()
+        onNodeWithTag(
+            "novo-proposal",
+        ).performScrollTo().assertTextContains("A unidade básica da vida.", substring = true)
+        assertEquals(AssistAction.IMPROVE, assist.asked.single().action)
+        onNodeWithTag("novo-discard").performScrollTo().performClick()
+        onNodeWithTag("novo-front").assertTextContains("O que é celula", substring = true)
+        onNodeWithTag("novo-assist-adjust").performScrollTo().performClick()
+        waitForIdle()
+        onNodeWithTag("novo-use").performScrollTo().performClick()
+        onNodeWithTag("novo-back").assertTextContains("A unidade básica da vida.", substring = true)
+    }
+
+    @Test
+    fun aRefusedHelpShowsWhyAndChangesNothing() = runComposeUiTest {
+        val assist = ScriptedAssist(refusal = "Aceite o envio de trechos ao provedor em Configurações.")
+        open(ScriptedAuthoring(), assist = assist)
+        onNodeWithTag("novo-open").performClick()
+        onNodeWithTag("novo-front").performTextReplacement("Pergunta")
+        onNodeWithTag("novo-assist-fix").performScrollTo().performClick()
+        waitForIdle()
+        onNodeWithTag("novo-error").performScrollTo()
+            .assertTextContains("Aceite o envio de trechos ao provedor em Configurações.", substring = true)
+        onNodeWithTag("novo-front").assertTextContains("Pergunta", substring = true)
     }
 }

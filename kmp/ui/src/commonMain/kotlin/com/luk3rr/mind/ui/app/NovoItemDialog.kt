@@ -4,6 +4,8 @@
  * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
  */
 
+@file:Suppress("TooManyFunctions") // one small composable per part of the form
+
 package com.luk3rr.mind.ui.app
 
 import androidx.compose.foundation.layout.Arrangement
@@ -32,11 +34,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import com.luk3rr.mind.core.contract.AssistAction
+import com.luk3rr.mind.core.contract.CardDraft
 import com.luk3rr.mind.core.contract.CardSubtype
+import com.luk3rr.mind.core.contract.ItemDraft
+import com.luk3rr.mind.core.contract.QuestionDraft
 import com.luk3rr.mind.core.contract.QuestionSubtype
 import kotlinx.coroutines.launch
 
 private val TOUCH_TARGET = 48.dp
+private const val CENT = 0.01
 
 private fun cardSubtypeLabel(subtype: CardSubtype) = when (subtype) {
     CardSubtype.QA -> "Pergunta e resposta"
@@ -75,6 +82,7 @@ internal fun NovoItemForm(model: NovoItemModel) {
         KindChips(model)
         if (model.isQuestion) QuestionForm(model) else CardForm(model)
         TextField("Tópico (opcional)", model.topic, "novo-topic", singleLine = true) { model.topic = it }
+        AssistForm(model, scope)
         SourceForm(model, scope)
         model.problem?.let {
             Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("novo-error"))
@@ -200,5 +208,52 @@ private fun SourceForm(model: NovoItemModel, scope: kotlinx.coroutines.Coroutine
             Modifier.heightIn(min = TOUCH_TARGET).testTag("novo-check"),
         ) { Text("Conferir trecho") }
         model.match?.let { Text(matchText(it), modifier = Modifier.testTag("novo-match")) }
+    }
+}
+
+private fun proposalText(item: ItemDraft): String = when (item) {
+    is CardDraft -> "Frente: ${item.front}\nVerso: ${item.back}"
+
+    is QuestionDraft -> buildString {
+        append("Enunciado: ${item.statement}")
+        item.options.forEach { append("\n${it.key}) ${it.text}") }
+        append("\nResposta: ${item.answer}\nExplicação: ${item.explanation}")
+    }
+}
+
+/** "Pedir ajuda ao modelo": the model proposes a new wording; the person decides whether to use it. */
+@Composable
+private fun AssistForm(model: NovoItemModel, scope: kotlinx.coroutines.CoroutineScope) {
+    Text("Ajuda do modelo", style = MaterialTheme.typography.titleSmall)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        listOf(
+            AssistAction.IMPROVE to "Melhorar",
+            AssistAction.FIX to "Corrigir",
+            AssistAction.ADJUST to "Ajustar",
+        ).forEach { (action, label) ->
+            OutlinedButton(
+                { scope.launch { model.ask(action) } },
+                Modifier.heightIn(min = TOUCH_TARGET).testTag("novo-assist-${action.name.lowercase()}"),
+                enabled = !model.asking,
+            ) { Text(label) }
+        }
+    }
+    TextField("O que ajustar (só para \"Ajustar\")", model.instruction, "novo-instruction", singleLine = true) {
+        model.instruction = it
+    }
+    if (model.asking) Text("Pedindo ao modelo…", modifier = Modifier.testTag("novo-asking"))
+    model.proposal?.let { item ->
+        Text("Proposta do modelo", style = MaterialTheme.typography.titleSmall)
+        Text(proposalText(item), modifier = Modifier.testTag("novo-proposal"))
+        model.proposalCost?.let {
+            Text("Custo da consulta: " + if (it < CENT / 2) "menos de US$ 0,01" else dollars(it))
+        }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(model::useProposal, Modifier.heightIn(min = TOUCH_TARGET).testTag("novo-use")) { Text("Usar") }
+            OutlinedButton(
+                model::discardProposal,
+                Modifier.heightIn(min = TOUCH_TARGET).testTag("novo-discard"),
+            ) { Text("Descartar") }
+        }
     }
 }

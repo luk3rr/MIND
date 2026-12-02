@@ -631,6 +631,7 @@ class ScriptedCore(
     override val imports: com.luk3rr.mind.core.ImportApi = ScriptedImport(),
     override val backup: com.luk3rr.mind.core.BackupApi = ScriptedBackup(),
     override val settings: com.luk3rr.mind.core.SettingsApi = ScriptedSettings(),
+    override val assist: com.luk3rr.mind.core.AssistApi = ScriptedAssist(),
 ) : CoreApi {
     var claimed = 0
     private val workspace get() = workspaces.rows.first()
@@ -862,4 +863,22 @@ object NoImages : com.luk3rr.mind.core.ImageApi {
         com.luk3rr.mind.core.contract.ErrorCode.IMAGE_NOT_FOUND,
         "A imagem não foi encontrada.",
     )
+}
+
+/** The model's help: answers the proposal it is given, or the refusal it is told to give. */
+class ScriptedAssist(var proposal: com.luk3rr.mind.core.contract.ItemDraft? = null, var refusal: String? = null) :
+    com.luk3rr.mind.core.AssistApi {
+    val asked = mutableListOf<com.luk3rr.mind.core.contract.AssistInput>()
+
+    override suspend fun improve(
+        input: com.luk3rr.mind.core.contract.AssistInput,
+    ): com.luk3rr.mind.core.contract.Result<com.luk3rr.mind.core.contract.AssistProposal> {
+        asked += input
+        refusal?.let {
+            return com.luk3rr.mind.core.contract.fail(com.luk3rr.mind.core.contract.ErrorCode.PROVIDER_ERROR, it)
+        }
+        return com.luk3rr.mind.core.contract.Result.Ok(
+            com.luk3rr.mind.core.contract.AssistProposal(proposal ?: input.draft, 0.0001),
+        )
+    }
 }

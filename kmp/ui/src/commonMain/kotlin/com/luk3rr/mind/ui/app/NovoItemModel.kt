@@ -11,6 +11,8 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.luk3rr.mind.core.CoreApi
+import com.luk3rr.mind.core.contract.AssistAction
+import com.luk3rr.mind.core.contract.AssistInput
 import com.luk3rr.mind.core.contract.AuthoredOrigin
 import com.luk3rr.mind.core.contract.CardDraft
 import com.luk3rr.mind.core.contract.CardSubtype
@@ -67,6 +69,19 @@ class NovoItemModel(private val core: CoreApi, private val workspaceId: Int) {
     var problem: String? by mutableStateOf(null)
         private set
 
+    /** What the model proposed for the item, until the person uses it or throws it away. */
+    var proposal: ItemDraft? by mutableStateOf(null)
+        private set
+
+    /** What the proposal cost, in dollars, when the provider said. */
+    var proposalCost: Double? by mutableStateOf(null)
+        private set
+    var asking by mutableStateOf(false)
+        private set
+
+    /** What the person asks the model to change, for the "adjust" action. */
+    var instruction by mutableStateOf("")
+
     /** What the last saved item was, to tell the person on the screen behind the form. */
     var created: String? by mutableStateOf(null)
         private set
@@ -100,6 +115,71 @@ class NovoItemModel(private val core: CoreApi, private val workspaceId: Int) {
         options.addAll(listOf(FeedbackOption("A", "", ""), FeedbackOption("B", "", "")))
         match = null
         problem = null
+        proposal = null
+        proposalCost = null
+        instruction = ""
+    }
+
+    /** Asks the model to improve, fix or adjust the item; it only proposes, nothing is changed until [useProposal]. */
+    suspend fun ask(action: AssistAction) {
+        val input = try {
+            AssistInput(
+                workspaceId,
+                action,
+                draft(),
+                instruction.ifBlank { null },
+                topic.ifBlank { null },
+                quote.ifBlank { null },
+            )
+        } catch (_: IllegalArgumentException) {
+            problem = "Algum campo passou do tamanho máximo."
+            return
+        }
+        asking = true
+        proposal = null
+        try {
+            when (val result = core.assist.improve(input)) {
+                is Result.Ok -> {
+                    proposal = result.data.proposal
+                    proposalCost = result.data.costUsd
+                    problem = null
+                }
+
+                is Result.Fail ->
+                    problem =
+                        result.error.fields?.joinToString(" ") { it.message } ?: result.error.message
+            }
+        } finally {
+            asking = false
+        }
+    }
+
+    /** Puts the proposal in the fields of the form; the pictures stay as they are. */
+    fun useProposal() {
+        when (val item = proposal) {
+            is CardDraft -> {
+                front = item.front
+                back = item.back
+            }
+
+            is QuestionDraft -> {
+                statement = item.statement
+                explanation = item.explanation
+                answer = item.answer
+                if (item.subtype == QuestionSubtype.MULTIPLE_CHOICE && item.options.size >= MIN_OPTIONS) {
+                    options.clear()
+                    options.addAll(item.options)
+                }
+            }
+
+            null -> Unit
+        }
+        discardProposal()
+    }
+
+    fun discardProposal() {
+        proposal = null
+        proposalCost = null
     }
 
     /** Certo/errado answers are C or E; the other questions answer with one of the letters. */

@@ -498,3 +498,40 @@ const SETTINGS_CHANNELS: ChannelName[] = [
 export function settingsContractFixtures(scenarios: StudyScenarios): ChannelFixture[] {
   return contractFixturesFor(scenarios, SETTINGS_CHANNELS, SETTINGS_REFUSED);
 }
+
+/** Inputs the schema of `assist:improve` must refuse. */
+const ASSIST_REFUSED: Record<string, [string, Record<string, unknown>, string][]> = {
+  "assist:improve": [
+    [
+      "unknown-action",
+      { ...WS, action: "rewrite", draft: { kind: "card", subtype: "qa", front: "a", back: "b" } },
+      "an unknown action",
+    ],
+    [
+      "instruction-too-long",
+      {
+        ...WS,
+        action: "adjust",
+        instruction: "x".repeat(501),
+        draft: { kind: "card", subtype: "qa", front: "a", back: "b" },
+      },
+      "at most 500 characters",
+    ],
+    [
+      "quote-too-long",
+      {
+        ...WS,
+        action: "improve",
+        quote: "x".repeat(2001),
+        draft: { kind: "card", subtype: "qa", front: "a", back: "b" },
+      },
+      "at most 2000 characters",
+    ],
+    ["no-draft", { ...WS, action: "improve" }, "the item is needed"],
+  ],
+};
+
+/** Valid and invalid payloads of `assist:improve`, from the calls the assist scenario recorded. */
+export function assistContractFixtures(scenarios: StudyScenarios): ChannelFixture[] {
+  return contractFixturesFor(scenarios, ["assist:improve"], ASSIST_REFUSED);
+}

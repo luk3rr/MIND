@@ -28,6 +28,9 @@ interface SettingsReads {
     /** The models whose price is known, by name. */
     suspend fun priceModels(): List<String> = emptyList()
 
+    /** The price of a model per token: prompt and completion, or `null` when it is not known. */
+    suspend fun modelPrice(model: String): Pair<Double, Double>? = null
+
     /** The costs with `at` from [start] (included) to [end] (excluded), newest first. */
     suspend fun costLines(start: String, end: String): List<CostRow> = emptyList()
 }
@@ -40,6 +43,9 @@ interface SettingsWriter {
     fun giveConsent(provider: String, at: String): Unit = error("not supported")
 
     fun revokeConsent(provider: String): Unit = error("not supported")
+
+    /** Adds one paid call to the ledger of costs. */
+    fun insertCost(row: CostRow): Unit = error("not supported")
 
     /** Adds or replaces the price of a model. */
     fun savePrice(model: String, promptUsdPerToken: Double, completionUsdPerToken: Double, fetchedAt: String): Unit =

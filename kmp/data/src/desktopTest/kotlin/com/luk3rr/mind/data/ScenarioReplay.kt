@@ -11,6 +11,8 @@ import androidx.sqlite.SQLITE_DATA_NULL
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.luk3rr.mind.core.DefaultCoreApi
 import com.luk3rr.mind.core.IdSource
+import com.luk3rr.mind.core.contract.AssistInput
+import com.luk3rr.mind.core.contract.AssistProposal
 import com.luk3rr.mind.core.contract.BulkInput
 import com.luk3rr.mind.core.contract.BulkResult
 import com.luk3rr.mind.core.contract.Calibration
@@ -161,6 +163,7 @@ class ScenarioReplay(
     private val workspaceFolder: String,
     http: com.luk3rr.mind.core.settings.HttpFetch = com.luk3rr.mind.core.settings.HttpFetch.None,
     llmBaseUrl: String = com.luk3rr.mind.core.settings.OPENROUTER_URL,
+    model: com.luk3rr.mind.core.llm.LlmProvider? = null,
 ) {
     internal var nowMs = 0L
     private var tz = 0
@@ -175,6 +178,7 @@ class ScenarioReplay(
             formats = importFormats(),
             http = http,
             llmBaseUrl = llmBaseUrl,
+            model = model,
             ids = IdSource { "00000000-0000-4000-8000-" + (++issued).toString().padStart(UUID_TAIL, '0') },
         ) { nowMs }
 
@@ -197,7 +201,7 @@ class ScenarioReplay(
         return studyChannel(channel, input) ?: timeChannel(channel, input) ?: statsChannel(channel, input)
             ?: practiceChannel(channel, input) ?: examChannel(channel, input) ?: manageChannel(channel, input)
             ?: libraryChannel(channel, input) ?: reviewChannel(channel, input)
-            ?: authoringChannel(channel, input) ?: settingsChannel(channel, input)
+            ?: authoringChannel(channel, input) ?: settingsChannel(channel, input) ?: assistChannel(channel, input)
             ?: error("not implemented yet: $channel")
     }
 
@@ -336,6 +340,13 @@ class ScenarioReplay(
 
         "settings:getCost" ->
             call(CostInput.serializer(), CostOutput.serializer(), input) { core.settings.getCost(it) }
+
+        else -> null
+    }
+
+    private suspend fun assistChannel(channel: String, input: JsonObject): Answer? = when (channel) {
+        "assist:improve" ->
+            call(AssistInput.serializer(), AssistProposal.serializer(), input) { core.assist.improve(it) }
 
         else -> null
     }
@@ -495,6 +506,7 @@ class ScenarioReplay(
                     "practice:saveSettings", "practice:pendingCount", "practice:openFeedback",
                     "practice:releaseBlock", "practice:releaseAbandoned",
                 ) +
+                setOf("assist:improve") +
                 setOf(
                     "pretest:start",
                     "pretest:answer",

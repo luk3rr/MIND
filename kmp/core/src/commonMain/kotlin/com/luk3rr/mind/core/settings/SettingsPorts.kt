@@ -40,6 +40,10 @@ class HttpReply(val status: Int, val body: String)
 interface HttpFetch {
     suspend fun get(url: String, headers: Map<String, String>, timeoutMs: Int): HttpReply
 
+    /** Sends [body] (JSON text) and reads the answer. */
+    suspend fun post(url: String, headers: Map<String, String>, body: String, timeoutMs: Int): HttpReply =
+        error("no network here")
+
     companion object {
         /** For stores and tests that never reach the network. */
         val None = object : HttpFetch {

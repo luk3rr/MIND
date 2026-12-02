@@ -75,7 +75,19 @@ class RevisaoScreenshots {
     private fun shootForm(name: String, dark: Boolean, width: Int, prepare: suspend (NovoItemModel) -> Unit) {
         val target = folder ?: return
         runComposeUiTest {
-            val core = ScriptedCore(ScriptedStudy(cards(1)), library = library(), authoring = ScriptedAuthoring())
+            val core =
+                ScriptedCore(
+                    ScriptedStudy(cards(1)),
+                    library = library(),
+                    authoring = ScriptedAuthoring(),
+                    assist = ScriptedAssist(
+                        com.luk3rr.mind.core.contract.CardDraft(
+                            com.luk3rr.mind.core.contract.CardSubtype.QA,
+                            "O que é uma célula?",
+                            "A unidade básica da vida.",
+                        ),
+                    ),
+                )
             val novo = NovoItemModel(core, 1)
             runBlocking {
                 novo.start()
@@ -121,6 +133,11 @@ class RevisaoScreenshots {
                 it.page = "1"
                 it.quote = "inteiro: a mitocôndria produz energia"
                 it.check()
+            }
+            shootForm("novo-3-ajuda-do-modelo-$suffix", dark, width) {
+                it.front = "O que é celula"
+                it.back = "unidade da vida"
+                it.ask(com.luk3rr.mind.core.contract.AssistAction.IMPROVE)
             }
             shoot("revisao-4-questao-$suffix", dark, width) { m, _ -> m.open(m.runs.first { run -> run.id == 2 }) }
         }

@@ -45,6 +45,9 @@ internal class OpenWorkspaces(
 
     operator fun get(workspaceId: Int): Opened? = open[workspaceId]
 
+    /** `app.db`, read-only, opened on first use; throws when the file cannot be opened. */
+    suspend fun appStore(): AppStore = app ?: factory.openApp(dataDir).also { app = it }
+
     /** Runs a use case over `app.db`, answering `OPEN_FAILED` when the file cannot be opened. */
     suspend fun <T> withApp(block: suspend (AppStore) -> Result<T>): Result<T> = try {
         block(app ?: factory.openApp(dataDir).also { app = it })

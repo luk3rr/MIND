@@ -17,9 +17,11 @@ import {
   practiceContractFixtures,
   reviewContractFixtures,
   settingsContractFixtures,
+  assistContractFixtures,
 } from "./parity/study-contract.js";
 import { fsrsVectors } from "./parity/fsrs.js";
 import { writeJson } from "./parity/json.js";
+import { assistPrompts, buildAssist } from "./parity/assist.js";
 import { buildBackup } from "./parity/backup.js";
 import { buildImporting } from "./parity/importing.js";
 import { buildLibrary } from "./parity/library.js";
@@ -50,6 +52,7 @@ export async function generateParityFixtures(outDir: string, root: string): Prom
     "importing",
     "backup",
     "settings",
+    "assist",
   ]) {
     rmSync(join(outDir, folder), { recursive: true, force: true });
   }
@@ -104,6 +107,9 @@ export async function generateParityFixtures(outDir: string, root: string): Prom
   writeJson(join(outDir, "settings", "settings.json"), settingsSteps);
   writeJson(join(outDir, "settings", "seed.json"), SETTINGS_SEED);
   writeKeyFiles(outDir);
+  const assistSteps = await buildAssist(join(outDir, "db", "review"));
+  writeJson(join(outDir, "assist", "assist.json"), assistSteps);
+  writeJson(join(outDir, "assist", "prompts.json"), assistPrompts());
   writeProbeVectors(root, outDir);
 
   const practiceScenarios = practice.scenarios;
@@ -113,6 +119,7 @@ export async function generateParityFixtures(outDir: string, root: string): Prom
     ...libraryContractFixtures(library.scenarios),
     ...reviewContractFixtures(review.scenarios),
     ...settingsContractFixtures({ settings: settingsSteps }),
+    ...assistContractFixtures({ assist: assistSteps }),
   ]) {
     writeJson(join(outDir, "contract", `${fixture.channel.replace(":", "-")}.json`), fixture);
   }

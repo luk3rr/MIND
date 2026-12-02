@@ -16,18 +16,33 @@ import java.net.URL
 /** Asks over the network with the HTTP client every JVM and Android has. */
 internal object JvmHttpFetch : HttpFetch {
     override suspend fun get(url: String, headers: Map<String, String>, timeoutMs: Int): HttpReply =
-        withContext(Dispatchers.IO) {
-            val connection = URL(url).openConnection() as HttpURLConnection
-            try {
-                connection.requestMethod = "GET"
-                connection.connectTimeout = timeoutMs
-                connection.readTimeout = timeoutMs
-                headers.forEach { (name, value) -> connection.setRequestProperty(name, value) }
-                val status = connection.responseCode
-                val stream = if (status in 200..299) connection.inputStream else connection.errorStream
-                HttpReply(status, stream?.use { it.readBytes().decodeToString() }.orEmpty())
-            } finally {
-                connection.disconnect()
+        send("GET", url, headers, null, timeoutMs)
+
+    override suspend fun post(url: String, headers: Map<String, String>, body: String, timeoutMs: Int): HttpReply =
+        send("POST", url, headers, body, timeoutMs)
+
+    private suspend fun send(
+        method: String,
+        url: String,
+        headers: Map<String, String>,
+        body: String?,
+        timeoutMs: Int,
+    ): HttpReply = withContext(Dispatchers.IO) {
+        val connection = URL(url).openConnection() as HttpURLConnection
+        try {
+            connection.requestMethod = method
+            connection.connectTimeout = timeoutMs
+            connection.readTimeout = timeoutMs
+            headers.forEach { (name, value) -> connection.setRequestProperty(name, value) }
+            if (body != null) {
+                connection.doOutput = true
+                connection.outputStream.use { it.write(body.encodeToByteArray()) }
             }
+            val status = connection.responseCode
+            val stream = if (status in 200..299) connection.inputStream else connection.errorStream
+            HttpReply(status, stream?.use { it.readBytes().decodeToString() }.orEmpty())
+        } finally {
+            connection.disconnect()
         }
+    }
 }

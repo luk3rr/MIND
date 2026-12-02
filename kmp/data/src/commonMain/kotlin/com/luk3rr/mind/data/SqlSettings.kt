@@ -24,6 +24,11 @@ internal class SqlSettingsReads(private val driver: SqlDriver) : SettingsReads {
     override suspend fun priceModels(): List<String> =
         driver.rows("SELECT model FROM model_price ORDER BY model") { checkNotNull(Columns(it).text()) }
 
+    override suspend fun modelPrice(model: String): Pair<Double, Double>? = driver.rows(
+        "SELECT prompt_usd_per_token, completion_usd_per_token FROM model_price WHERE model = ?",
+        listOf(model),
+    ) { with(Columns(it)) { checkNotNull(real()) to checkNotNull(real()) } }.firstOrNull()
+
     override suspend fun costLines(start: String, end: String): List<CostRow> = driver.rows(
         "SELECT at, provider, model, purpose, prompt_tokens, completion_tokens, cost_usd FROM cost_ledger " +
             "WHERE at >= ? AND at < ? ORDER BY at DESC, id DESC",
@@ -49,6 +54,14 @@ internal class SqlSettingsWriter(private val driver: SqlDriver) : SettingsWriter
         driver.run(
             "INSERT INTO setting (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value",
             listOf(key, value),
+        )
+    }
+
+    override fun insertCost(row: CostRow) {
+        driver.run(
+            "INSERT INTO cost_ledger (at, provider, model, purpose, prompt_tokens, completion_tokens, cost_usd) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?)",
+            listOf(row.at, row.provider, row.model, row.purpose, row.promptTokens, row.completionTokens, row.costUsd),
         )
     }
 
