@@ -376,6 +376,23 @@ describe("text import scenario", () => {
   });
 });
 
+describe("analysis scenario", () => {
+  it("analyzes and refuses what the schema and the known error codes accept, in 26 steps", () => {
+    const steps = calls(read<unknown>("analysis", "analysis.json"));
+    expect(steps.length).toBe(26);
+    expect(steps.filter((call) => call.channel === "material:analyze").length).toBe(5);
+    for (const call of steps) {
+      if (call.ok) {
+        expect(channels[call.channel].output.safeParse(call.output).success, call.channel).toBe(
+          true,
+        );
+      } else {
+        expect(ERROR_CODES as readonly string[]).toContain(call.error?.code);
+      }
+    }
+  });
+});
+
 describe("study scenarios", () => {
   const names = ["rate-undo", "queue", "settings", "time", "stats"];
   const studyManifest = read<{

@@ -7,11 +7,36 @@
 package com.luk3rr.mind.data
 
 import app.cash.sqldelight.db.SqlDriver
+import com.luk3rr.mind.core.store.AnalysisWriter
 import com.luk3rr.mind.core.store.MaterialImportWriter
 import com.luk3rr.mind.core.store.StoredChunk
 
 private const val INSERT_BATCH = 500
 private val ENDED = setOf("done", "failed", "cancelled")
+
+/** The writes of the analysis of a material, inside the transaction the store opens. */
+internal class SqlAnalysisWriter(private val driver: SqlDriver) : AnalysisWriter {
+    override fun setAnalysisJob(materialId: Int, jobId: Int) {
+        driver.run(
+            "UPDATE material SET analysis_job_id = ?, analyzed_at = NULL WHERE id = ?",
+            listOf(jobId, materialId),
+        )
+    }
+
+    override fun setChunkClass(chunkId: Int, role: String?, startsUnit: Boolean, unit: Int) {
+        driver.run(
+            "UPDATE chunk SET role = ?, starts_unit = ?, unit = ? WHERE id = ?",
+            listOf(role, if (startsUnit) 1 else 0, unit, chunkId),
+        )
+    }
+
+    override fun finishAnalysis(materialId: Int, subject: String?, at: String) {
+        driver.run(
+            "UPDATE material SET subject_inferred = ?, analyzed_at = ? WHERE id = ?",
+            listOf(subject, at, materialId),
+        )
+    }
+}
 
 /** The writes of importing a material, inside the transaction the store opens. */
 internal class SqlMaterialImportWriter(private val driver: SqlDriver) : MaterialImportWriter {

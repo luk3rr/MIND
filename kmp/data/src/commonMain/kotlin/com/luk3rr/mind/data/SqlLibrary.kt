@@ -132,6 +132,12 @@ internal class SqlLibraryReads(private val driver: SqlDriver, private val lock: 
         driver.rows(MATERIAL_COLUMNS + "ORDER BY m.id DESC", map = ::materialOf)
     }
 
+    override suspend fun activeJobs(): List<Int> = lock.withLock {
+        driver.rows("SELECT id FROM job WHERE state IN ('queued', 'running') ORDER BY id") {
+            checkNotNull(Columns(it).int())
+        }
+    }
+
     override suspend fun material(id: Int): MaterialRow? = lock.withLock {
         driver.rows(MATERIAL_COLUMNS + "WHERE m.id = ?", listOf(id), ::materialOf).firstOrNull()
     }

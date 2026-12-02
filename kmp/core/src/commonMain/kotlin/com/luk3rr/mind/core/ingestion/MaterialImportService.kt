@@ -15,11 +15,12 @@ import com.luk3rr.mind.core.contract.MaterialImportOutput
 import com.luk3rr.mind.core.contract.MaterialView
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.fsrs.Iso
+import com.luk3rr.mind.core.jobs.JobFailure
+import com.luk3rr.mind.core.jobs.JobRunner
 import com.luk3rr.mind.core.library.viewOf
 import com.luk3rr.mind.core.store.StoredChunk
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
+import com.luk3rr.mind.core.store.WorkspaceWriter
+import kotlinx.coroutines.CancellationException
 
 private const val MAX_FILENAME = 120
 private const val BYTES_PER_MB = 1024L * 1024L
@@ -65,25 +66,14 @@ private fun extensionOf(filename: String): String {
 @Suppress("LongParameterList") // the ports of the files, the clock and the hooks of what comes after
 internal class MaterialImportService(
     private val stores: OpenWorkspaces,
+    private val jobs: JobRunner,
     private val nowMs: Clock,
     private val ids: IdSource,
     private val writeFile: suspend (workspaceId: Int, storedPath: String, bytes: ByteArray) -> Unit,
-    private val scope: CoroutineScope,
     private val extractor: MaterialExtractor? = null,
-    private val maxUploadMb: Long = DEFAULT_MAX_UPLOAD_MB,
     private val onIndexed: suspend (workspaceId: Int, materialId: Int) -> Unit = { _, _ -> },
+    private val maxUploadMb: Long = DEFAULT_MAX_UPLOAD_MB,
 ) {
-    private val running = mutableListOf<Job>()
-
-    /** Waits until every reading that was started has ended. */
-    suspend fun awaitIdle() {
-        while (true) {
-            val pending = synchronized(running) { running.filter { it.isActive } }
-            if (pending.isEmpty()) return
-            pending.forEach { it.join() }
-        }
-    }
-
     suspend fun import(workspaceId: Int, files: List<MaterialFile>): Result<MaterialImportOutput> {
         val views = mutableListOf<MaterialView>()
         val errors = mutableListOf<MaterialFileError>()
@@ -138,19 +128,15 @@ internal class MaterialImportService(
         }
         val (materialId, jobId) = (created as? Result.Ok)?.data ?: return created as Result.Fail
         val view = stores.reading(workspaceId) { Result.Ok(store(it, materialId)) }
-        val job = scope.launch { work(workspaceId, materialId, jobId, kind, file.bytes, filename) }
-        synchronized(running) {
-            running.removeAll { !it.isActive }
-            running += job
-        }
+        jobs.launch(workspaceId, jobId) { read(workspaceId, materialId, jobId, kind, file.bytes, filename) }
         return view
     }
 
     private suspend fun store(store: com.luk3rr.mind.core.store.WorkspaceStore, id: Int): MaterialView =
         viewOf(checkNotNull(store.material(id)))
 
-    @Suppress("TooGenericExceptionCaught")
-    private suspend fun work(
+    @Suppress("LongParameterList") // what the job that reads one file works on
+    private suspend fun read(
         workspaceId: Int,
         materialId: Int,
         jobId: Int,
@@ -158,91 +144,59 @@ internal class MaterialImportService(
         bytes: ByteArray,
         filename: String,
     ) {
-        stores.writing(workspaceId) { store ->
-            val at = Iso.format(nowMs())
-            store.write {
-                setJobState(jobId, "running", at)
-                setMaterialStatus(materialId, "importing", null, null)
-            }
-            Result.Ok(Unit)
-        }
-        var progress = 0.0
-        var message = ""
-        val note: (Double, String) -> Unit = { value, text ->
-            progress = value
-            message = text
-        }
+        jobs.write(workspaceId) { setMaterialStatus(materialId, "importing", null, null) }
+        var progress: Pair<Double, String>? = null
+        val note: (Double, String) -> Unit = { value, text -> progress = value to text }
         try {
             val extraction = if (kind == "text") {
                 extractText(bytes, extensionOf(filename) in setOf(".md", ".markdown"), note)
             } else {
                 checkNotNull(extractor).extract(kind, bytes, note)
             }
-            val chunks = chunkSegments(extraction.segments).mapIndexed { index, draft ->
-                StoredChunk(index, draft.page, draft.section, draft.text)
-            }
-            finish(workspaceId, materialId, jobId, extraction, chunks)
-            onIndexed(workspaceId, materialId)
-        } catch (failure: ExtractionException) {
-            fail(workspaceId, materialId, jobId, progress, message, failure.code.name, failure.message.orEmpty())
-        } catch (failure: Exception) {
-            fail(
-                workspaceId,
-                materialId,
-                jobId,
-                progress,
-                message,
-                ErrorCode.EXTRACTION_FAILED.name,
-                "Falha inesperada ao ler o arquivo.",
-                failure.message ?: failure::class.simpleName.orEmpty(),
-            )
+            store(workspaceId, materialId, extraction)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (@Suppress("TooGenericExceptionCaught") failure: Exception) {
+            // The material keeps what happened; the job only says so when the reader explained it.
+            val known = failure as? ExtractionException
+            val code = known?.code ?: ErrorCode.EXTRACTION_FAILED
+            val detail = failure.message ?: failure::class.simpleName.orEmpty()
+            failMaterial(workspaceId, materialId, jobId, progress, code, detail)
+            throw JobFailure(code, if (known != null) detail else "Falha inesperada ao ler o arquivo.", failure)
+        }
+        onIndexed(workspaceId, materialId)
+    }
+
+    private suspend fun store(workspaceId: Int, materialId: Int, extraction: Extraction) {
+        val chunks = chunkSegments(extraction.segments).mapIndexed { index, draft ->
+            StoredChunk(index, draft.page, draft.section, draft.text)
+        }
+        val notes = extraction.warnings.joinToString(" ").ifEmpty { null }
+        whileItExists(workspaceId, materialId) {
+            finishMaterial(materialId, chunks, extraction.pageCount, extraction.ocrConfidence, notes)
         }
     }
 
-    private suspend fun finish(
-        workspaceId: Int,
-        materialId: Int,
-        jobId: Int,
-        extraction: Extraction,
-        chunks: List<StoredChunk>,
-    ) {
+    /** Writes about a material, unless it was deleted while it was being read. */
+    private suspend fun whileItExists(workspaceId: Int, materialId: Int, block: WorkspaceWriter.() -> Unit) {
         stores.writing(workspaceId) { store ->
-            if (store.material(materialId) != null) {
-                store.write {
-                    finishMaterial(
-                        materialId,
-                        chunks,
-                        extraction.pageCount,
-                        extraction.ocrConfidence,
-                        extraction.warnings.joinToString(" ").ifEmpty { null },
-                    )
-                    setJobState(jobId, "done", Iso.format(nowMs()))
-                }
-            }
+            if (store.material(materialId) != null) store.write(block)
             Result.Ok(Unit)
         }
     }
 
-    @Suppress("LongParameterList") // what the failed job and the failed material both record
-    private suspend fun fail(
+    @Suppress("LongParameterList") // what the failed material and its job record
+    private suspend fun failMaterial(
         workspaceId: Int,
         materialId: Int,
         jobId: Int,
-        progress: Double,
-        message: String,
-        code: String,
+        progress: Pair<Double, String>?,
+        code: ErrorCode,
         detail: String,
-        materialDetail: String = detail,
     ) {
-        stores.writing(workspaceId) { store ->
-            if (store.material(materialId) != null) {
-                store.write {
-                    setJobProgress(jobId, progress, message)
-                    setMaterialStatus(materialId, "failed", code, materialDetail)
-                    setJobState(jobId, "failed", Iso.format(nowMs()), code, detail)
-                }
-            }
-            Result.Ok(Unit)
+        whileItExists(workspaceId, materialId) {
+            progress?.let { (value, text) -> setJobProgress(jobId, value, text) }
+            setMaterialStatus(materialId, "failed", code.name, detail)
         }
     }
 }

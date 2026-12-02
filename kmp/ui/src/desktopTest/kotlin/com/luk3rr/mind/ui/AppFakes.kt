@@ -912,5 +912,26 @@ class ScriptedMaterials(private val library: ScriptedLibrary?, var refusal: Stri
         )
     }
 
-    override suspend fun awaitImports() = Unit
+    override suspend fun awaitJobs() = Unit
+
+    val analyzed = mutableListOf<Int>()
+
+    /** An analysis of the script ends at once; with a [refusal] it is not accepted. */
+    override suspend fun analyze(
+        input: com.luk3rr.mind.core.contract.MaterialIdInput,
+    ): com.luk3rr.mind.core.contract.Result<com.luk3rr.mind.core.contract.AnalyzeOutput> {
+        analyzed += input.id
+        refusal?.let { return fail(ErrorCode.PROVIDER_KEY_MISSING, it) }
+        val info = com.luk3rr.mind.core.contract.AnalysisInfo(
+            com.luk3rr.mind.core.contract.AnalysisState.DONE,
+            null,
+            null,
+            null,
+            null,
+        )
+        val materials = checkNotNull(library).materials
+        val index = materials.indexOfFirst { it.id == input.id }
+        materials[index] = materials[index].copy(analysis = info)
+        return com.luk3rr.mind.core.contract.Result.Ok(com.luk3rr.mind.core.contract.AnalyzeOutput(true, info))
+    }
 }

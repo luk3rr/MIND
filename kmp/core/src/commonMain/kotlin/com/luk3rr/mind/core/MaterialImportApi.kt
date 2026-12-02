@@ -6,21 +6,35 @@
 
 package com.luk3rr.mind.core
 
+import com.luk3rr.mind.core.analysis.AnalysisService
+import com.luk3rr.mind.core.contract.AnalyzeOutput
+import com.luk3rr.mind.core.contract.MaterialIdInput
 import com.luk3rr.mind.core.contract.MaterialImportOutput
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.ingestion.MaterialFile
 import com.luk3rr.mind.core.ingestion.MaterialImportService
+import com.luk3rr.mind.core.jobs.JobRunner
 
-/** `material:import`: adds files as materials; each one is read in the background and shows up as `queued`. */
+/** `material:import` and `material:analyze`: the work on materials that goes on in the background. */
 interface MaterialImportApi {
+    /** Adds files as materials; each one shows up as `queued` and is read in the background. */
     suspend fun importFiles(workspaceId: Int, files: List<MaterialFile>): Result<MaterialImportOutput>
 
-    /** Waits until every file that was added has been read (or has failed). */
-    suspend fun awaitImports()
+    /** Asks the model to analyze an indexed material. */
+    suspend fun analyze(input: MaterialIdInput): Result<AnalyzeOutput>
+
+    /** Waits until every background job has ended. */
+    suspend fun awaitJobs()
 }
 
-internal class MaterialImportApiImpl(private val service: MaterialImportService) : MaterialImportApi {
-    override suspend fun importFiles(workspaceId: Int, files: List<MaterialFile>) = service.import(workspaceId, files)
+internal class MaterialImportApiImpl(
+    private val imports: MaterialImportService,
+    private val analysis: AnalysisService,
+    private val jobs: JobRunner,
+) : MaterialImportApi {
+    override suspend fun importFiles(workspaceId: Int, files: List<MaterialFile>) = imports.import(workspaceId, files)
 
-    override suspend fun awaitImports() = service.awaitIdle()
+    override suspend fun analyze(input: MaterialIdInput) = analysis.start(input.workspaceId, input.id)
+
+    override suspend fun awaitJobs() = jobs.awaitIdle()
 }

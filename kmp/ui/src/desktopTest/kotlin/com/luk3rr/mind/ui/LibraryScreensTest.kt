@@ -24,9 +24,12 @@ import com.luk3rr.mind.core.contract.MaterialView
 import com.luk3rr.mind.core.contract.SearchHit
 import com.luk3rr.mind.core.contract.SubjectInfo
 import com.luk3rr.mind.core.contract.SubjectSource
+import com.luk3rr.mind.ui.app.BibliotecaModel
 import com.luk3rr.mind.ui.app.PickedFile
+import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 internal fun material(
@@ -108,6 +111,41 @@ class LibraryScreensTest {
         onNodeWithTag("library-add").performClick()
         waitForIdle()
         onNodeWithTag("library-add-notice").assertTextContains("não suportado", substring = true)
+    }
+
+    @Test
+    fun aMaterialWithoutAnalysisIsAnalyzedOnRequestAndARefusalIsExplained() = runComposeUiTest {
+        val library = library()
+        val materials = ScriptedMaterials(library, "Nenhuma chave configurada.")
+        show(ScriptedCore(ScriptedStudy(cards(1)), library = library, materials = materials))
+        onNodeWithText("Biblioteca").performClick()
+        waitForIdle()
+        onNodeWithTag("analyze-1").assertDoesNotExist()
+        onNodeWithTag("analyze-3").assertDoesNotExist()
+        onNodeWithTag("analyze-2").performScrollTo().performClick()
+        waitForIdle()
+        onNodeWithText("Nenhuma chave configurada.").assertExists()
+        materials.refusal = null
+        onNodeWithTag("analyze-2").performScrollTo().performClick()
+        waitForIdle()
+        onNodeWithTag("analyze-2").assertDoesNotExist()
+        assertEquals(listOf(2, 2), materials.analyzed)
+    }
+
+    @Test
+    fun theListIsAskedAgainWhileAMaterialIsAnalyzedAndOnceMoreAfterItIsRead() = runTest {
+        val library = ScriptedLibrary(mutableListOf(material(1, "Aula", status = "importing")))
+        val model = BibliotecaModel(ScriptedCore(ScriptedStudy(cards(1)), library = library), 1)
+        model.load()
+        assertTrue(model.working)
+        library.materials[0] = material(1, "Aula")
+        model.load()
+        assertTrue(model.working)
+        model.load()
+        assertFalse(model.working)
+        library.materials[0] = material(1, "Aula", AnalysisState.ANALYZING)
+        model.load()
+        assertTrue(model.working)
     }
 
     @Test

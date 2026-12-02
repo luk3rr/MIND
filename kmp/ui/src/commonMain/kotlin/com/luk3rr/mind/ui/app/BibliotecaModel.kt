@@ -10,6 +10,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.luk3rr.mind.core.CoreApi
+import com.luk3rr.mind.core.contract.AnalysisState
 import com.luk3rr.mind.core.contract.ChunkLabelInput
 import com.luk3rr.mind.core.contract.ChunkPage
 import com.luk3rr.mind.core.contract.ChunkRole
@@ -45,6 +46,8 @@ sealed interface LibraryView {
     data class Results(val query: String) : LibraryView
 }
 
+private fun MaterialView.beingRead() = status == "queued" || status == "importing"
+
 /** What the person is told when a change is refused: the fields' messages, else the general one. */
 private fun <T> Result.Fail.message(): String = error.fields?.joinToString(" ") { it.message } ?: error.message
 
@@ -73,8 +76,22 @@ class BibliotecaModel(private val core: CoreApi, private val workspaceId: Int) {
     var addNotice: String? by mutableStateOf(null)
         private set
 
-    /** Whether a material is still being read, so the list is asked again until it ends. */
-    val reading: Boolean get() = materials.any { it.status == "queued" || it.status == "importing" }
+    // A material that has just been read may still get its automatic analysis, so the list is asked once more.
+    private var justRead by mutableStateOf(false)
+
+    /** Whether a material is still being read or analyzed, so the list is asked again until it ends. */
+    val working: Boolean
+        get() = justRead || materials.any { it.beingRead() || it.analysis.state == AnalysisState.ANALYZING }
+
+    /** Asks the model to analyze a material; a refusal is told to the person. */
+    suspend fun analyze(id: Int) {
+        val refusal = when (val result = core.materials.analyze(MaterialIdInput(workspaceId, id))) {
+            is Result.Ok -> null
+            is Result.Fail -> result.message<Unit>()
+        }
+        load()
+        if (refusal != null) error = refusal
+    }
 
     /** Adds a file as a material; it is read in the background and shows up as importing. */
     suspend fun addFile(file: PickedFile) {
@@ -120,6 +137,10 @@ class BibliotecaModel(private val core: CoreApi, private val workspaceId: Int) {
     suspend fun load() {
         when (val result = core.library.list(WorkspaceOnlyInput(workspaceId))) {
             is Result.Ok -> {
+                val reading = materials.filter { it.beingRead() }.map { it.id }.toSet()
+                justRead = result.data.materials.any {
+                    it.id in reading && !it.beingRead() && it.analysis.state == AnalysisState.NONE
+                }
                 materials = result.data.materials
                 error = null
             }

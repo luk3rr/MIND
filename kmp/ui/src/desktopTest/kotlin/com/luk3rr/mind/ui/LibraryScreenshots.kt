@@ -20,6 +20,7 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.unit.dp
+import com.luk3rr.mind.core.contract.AnalysisState
 import com.luk3rr.mind.ui.app.BibliotecaModel
 import com.luk3rr.mind.ui.app.BibliotecaScreen
 import com.luk3rr.mind.ui.theme.MindTheme
@@ -33,10 +34,16 @@ import kotlin.test.Test
 class LibraryScreenshots {
     private val folder: File? = System.getenv("MIND_SCREENSHOTS")?.takeIf { it.isNotBlank() }?.let(::File)
 
-    private fun shoot(name: String, dark: Boolean, width: Int, prepare: suspend (BibliotecaModel) -> Unit) {
+    private fun shoot(
+        name: String,
+        dark: Boolean,
+        width: Int,
+        shown: ScriptedLibrary? = null,
+        prepare: suspend (BibliotecaModel) -> Unit,
+    ) {
         val target = folder ?: return
         runComposeUiTest {
-            val library = library()
+            val library = shown ?: library()
             val model = BibliotecaModel(ScriptedCore(ScriptedStudy(cards(1)), library = library), 1)
             runBlocking {
                 model.load()
@@ -73,6 +80,15 @@ class LibraryScreenshots {
             shoot("biblioteca-4-adicionar-$suffix", dark, width) {
                 it.addFile(com.luk3rr.mind.ui.app.PickedFile("Aula 1.md", "# Aula\ntexto".encodeToByteArray()))
             }
+            val states = ScriptedLibrary(
+                mutableListOf(
+                    material(1, "Biologia celular", AnalysisState.DONE),
+                    material(2, "Notas de geologia"),
+                    material(3, "Direito administrativo", AnalysisState.FAILED),
+                    material(4, "Língua portuguesa", AnalysisState.PAUSED),
+                ),
+            )
+            shoot("biblioteca-5-analise-$suffix", dark, width, states) {}
             shoot("biblioteca-3-busca-$suffix", dark, width) {
                 it.query = "célula"
                 it.search()

@@ -25,6 +25,9 @@ interface ModelBook {
 
     suspend fun generationModel(): String
 
+    /** The model that analyzes materials. */
+    suspend fun analysisModel(): String = generationModel()
+
     /** Stores one call and gives its cost: the one the provider reported, else tokens times the price. */
     suspend fun record(provider: String, model: String, purpose: String, usage: Usage): Double
 }

@@ -63,16 +63,18 @@ export interface Session {
   dataDir: string;
 }
 
+/** Changes the scripted model of a session before the core is made. */
+export type Configure = (provider: ReturnType<typeof scriptedCardProvider>) => void;
+
 /** The real core and IPC handlers over a data folder, with a clock and a time zone the caller moves. */
 export function openSession(
   dataDir: string,
   clock: Clock,
   folder: string = FOLDER,
-  consentRequired = false,
+  configure?: Configure,
 ): Session {
   const provider = scriptedCardProvider();
-  // A provider that needs the consent keeps the analysis of a new material from starting by itself.
-  if (consentRequired) Object.defineProperty(provider, "requiresConsent", { value: true });
+  configure?.(provider);
   const core = createCore({
     dataDir,
     env: {},
@@ -452,10 +454,10 @@ export async function scenario(
   tz: number,
   run: (session: Session, db: Database.Database) => Promise<Step[]>,
   folder: string = FOLDER,
-  consentRequired = false,
+  configure?: Configure,
 ): Promise<Step[]> {
   const dataDir = fresh(source);
-  const session = openSession(dataDir, { ms: Date.parse(STUDY_NOW), tz }, folder, consentRequired);
+  const session = openSession(dataDir, { ms: Date.parse(STUDY_NOW), tz }, folder, configure);
   const db = new Database(join(dataDir, "workspaces", folder, "workspace.db"), { readonly: true });
   try {
     return await run(session, db);

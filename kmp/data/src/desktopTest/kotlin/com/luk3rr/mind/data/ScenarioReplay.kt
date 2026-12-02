@@ -11,6 +11,7 @@ import androidx.sqlite.SQLITE_DATA_NULL
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.luk3rr.mind.core.DefaultCoreApi
 import com.luk3rr.mind.core.IdSource
+import com.luk3rr.mind.core.contract.AnalyzeOutput
 import com.luk3rr.mind.core.contract.AssistInput
 import com.luk3rr.mind.core.contract.AssistProposal
 import com.luk3rr.mind.core.contract.BulkInput
@@ -203,7 +204,8 @@ class ScenarioReplay(
         val input = step.getValue("input").jsonObject
         val channel = step.getValue("channel").jsonPrimitive.content
         if (channel == "material:import") return importFiles(input, step.getValue("files").jsonArray)
-        return studyChannel(channel, input) ?: timeChannel(channel, input) ?: statsChannel(channel, input)
+        return jobChannel(channel, input) ?: studyChannel(channel, input) ?: timeChannel(channel, input)
+            ?: statsChannel(channel, input)
             ?: practiceChannel(channel, input) ?: examChannel(channel, input) ?: manageChannel(channel, input)
             ?: libraryChannel(channel, input) ?: reviewChannel(channel, input)
             ?: authoringChannel(channel, input) ?: settingsChannel(channel, input) ?: assistChannel(channel, input)
@@ -361,13 +363,23 @@ class ScenarioReplay(
         }
         val workspaceId = input.getValue("workspaceId").jsonPrimitive.content.toInt()
         val result = core.materials.importFiles(workspaceId, picked)
-        core.materials.awaitImports()
+        core.materials.awaitJobs()
         return when (result) {
             is Result.Ok ->
                 Answer(true, outputJson.encodeToJsonElement(MaterialImportOutput.serializer(), result.data), null, null)
 
             is Result.Fail -> Answer(false, null, result.error.code.name, result.error.message)
         }
+    }
+
+    /** `material:analyze`, answered once the analysis it queued has ended. */
+    private suspend fun jobChannel(channel: String, input: JsonObject): Answer? = if (channel !=
+        "material:analyze"
+    ) {
+        null
+    } else {
+        call(MaterialIdInput.serializer(), AnalyzeOutput.serializer(), input) { core.materials.analyze(it) }
+            .also { core.materials.awaitJobs() }
     }
 
     private suspend fun assistChannel(channel: String, input: JsonObject): Answer? = when (channel) {
@@ -532,7 +544,7 @@ class ScenarioReplay(
                     "practice:saveSettings", "practice:pendingCount", "practice:openFeedback",
                     "practice:releaseBlock", "practice:releaseAbandoned",
                 ) +
-                setOf("assist:improve", "material:import") +
+                setOf("assist:improve", "material:import", "material:analyze") +
                 setOf(
                     "pretest:start",
                     "pretest:answer",

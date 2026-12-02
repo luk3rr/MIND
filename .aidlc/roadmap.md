@@ -212,3 +212,10 @@ Do lado do autor, antes da R4: `git push` para a primeira execução da CI (`.gi
 - **Aprendido:** as expressões regulares de JavaScript (`\s`, `split` com lookbehind) foram reescritas à mão para não depender da JVM; o TypeScript dispara a análise de todo material novo, então o cenário usa um provedor que exige consentimento; o relógio congelado deixa as linhas das tarefas iguais.
 - **Fora, de propósito:** PDF, Word, páginas da web e OCR; analisar o material (a intent seguinte); abrir o original.
 - **Próximo:** a análise dos trechos (papéis, unidades, disciplina) e a busca por embeddings, depois PDF e Word.
+
+## Retrospectiva da intent kmp-analysis (2026-12-02)
+
+- **Entregue:** `material:analyze` e a análise automática depois de importar (janelas de 12 trechos com sobreposição de 2, três por vez, novas tentativas em falhas do provedor, retomada só do que falta), com papéis, unidades, disciplina, tarefas e mensagens iguais ao TypeScript em 26 passos; tarefas deixadas abertas por uma execução anterior viram `INTERRUPTED`; "Analisar" e "Analisar de novo" na Biblioteca.
+- **Aprendido:** importação e análise dividem um executor de tarefas de uma thread só; um material recém-lido pede uma consulta a mais da tela, porque a análise automática entra logo depois.
+- **Fora, de propósito:** avisos de chave ou limite na Biblioteca; busca por embeddings.
+- **Próximo:** PDF e Word (PDFBox e Tesseract) e páginas da web; depois embeddings, geração e verificação de fonte.

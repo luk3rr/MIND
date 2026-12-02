@@ -36,6 +36,7 @@ internal object ReplayRows {
         if (kind == "workspaces") return WorkspaceRows.read(dataDir, shape.jsonObject)
         if (kind == "settings") return SettingsRows.read(dataDir)
         if (kind == "ingest") return IngestRows.read(dataDir, folder)
+        if (kind == "analysis") return AnalysisRows.read(dataDir, folder)
         val library = kind?.startsWith("library-") == true
         val review = kind == "review"
         val connection = BundledSQLiteDriver().open(

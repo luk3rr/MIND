@@ -61,6 +61,36 @@ internal class ScriptedProvider : LlmProvider {
         }
     }
 
+    /** Like `classifyAnswer` of `scripts/parity/analysis.ts`; the first scenarios answer every excerpt a concept. */
+    private fun classify(prompt: String): JsonElement {
+        val number = Regex("Window (\\d+) of").find(prompt)?.groupValues?.get(1)?.toInt() ?: 1
+        val excerpts = Regex("\\[excerpt \\d+\\]\\n([\\s\\S]*?)(?=\\n\\n\\[excerpt \\d+\\]\\n|$)")
+            .findAll(prompt).map { it.groupValues[1] }.toList()
+        if (excerpts.any { " FALHA " in it }) {
+            throw LlmException(ErrorCode.PROVIDER_ERROR, "O provedor não respondeu: HTTP 503.")
+        }
+        fun entry(index: Int, role: String, starts: Boolean) = buildJsonObject {
+            put("index", index)
+            put("role", role)
+            put("starts_unit", starts)
+        }
+        return buildJsonObject {
+            put("subject", if (number == 1) "  Biologia:\n   células  " else "ignorada")
+            put(
+                "chunks",
+                buildJsonArray {
+                    excerpts.forEachIndexed { index, text ->
+                        add(entry(index, ROLES[text.length % ROLES.size], text.length % 3 != 0))
+                    }
+                    if (excerpts.any { " ESTRANHO " in it }) {
+                        add(entry(OUT_OF_WINDOW, "other", true))
+                        add(entry(0, "other", true))
+                    }
+                },
+            )
+        }
+    }
+
     override suspend fun <T> complete(
         messages: List<Message>,
         schema: JsonObject,
@@ -72,6 +102,7 @@ internal class ScriptedProvider : LlmProvider {
         val answer = when (options.schemaName) {
             "AssistCard" -> card(prompt)
             "AssistQuestion" -> question(prompt)
+            "ClassifyBatch" -> classify(prompt)
             else -> throw LlmException(ErrorCode.PROVIDER_ERROR, "No scripted response for ${options.schemaName}.")
         }
         return Completion(parse(answer), Usage(PROMPT_TOKENS, COMPLETION_TOKENS, null))
@@ -79,6 +110,8 @@ internal class ScriptedProvider : LlmProvider {
 
     private companion object {
         const val PROMPT_TOKENS = 10
+        const val OUT_OF_WINDOW = 99
+        val ROLES = listOf("concept", "example", "exam_question", "motivating_text", "commentary", "other")
         const val COMPLETION_TOKENS = 5
     }
 }

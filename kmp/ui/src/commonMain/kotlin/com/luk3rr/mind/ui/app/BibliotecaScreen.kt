@@ -43,7 +43,7 @@ import kotlinx.coroutines.launch
 
 private val TOUCH_TARGET = 48.dp
 private const val PERCENT = 100
-private const val READING_POLL_MS = 500L
+private const val WORK_POLL_MS = 500L
 private val TEXT_EXTENSIONS = listOf("md", "markdown", "txt")
 
 /** The kind of a material, as the person knows it. */
@@ -75,7 +75,7 @@ internal fun analysisLabel(material: MaterialView): String = when (material.anal
 
     AnalysisState.DONE -> "Analisado"
 
-    AnalysisState.FAILED -> "A análise falhou"
+    AnalysisState.FAILED -> "A análise falhou" + (material.analysis.errorDetail?.let { ": $it" } ?: "")
 
     AnalysisState.PAUSED -> "Análise pausada (limite do mês)"
 }
@@ -93,9 +93,9 @@ private sealed interface Action {
 @Composable
 fun BibliotecaScreen(model: BibliotecaModel, canWrite: Boolean) {
     LaunchedEffect(model) { if (!model.loaded) model.load() }
-    LaunchedEffect(model.reading) {
-        while (model.reading) {
-            delay(READING_POLL_MS)
+    LaunchedEffect(model.working) {
+        while (model.working) {
+            delay(WORK_POLL_MS)
             model.load()
         }
     }
@@ -194,6 +194,7 @@ private fun MaterialCard(
                     Modifier.heightIn(min = TOUCH_TARGET).testTag("chunks-${material.id}"),
                     enabled = material.chunkCount > 0,
                 ) { Text("Ver trechos") }
+                AnalyzeButton(material, model, canWrite, scope)
                 OutlinedButton(
                     { onAction(Action.Rename(material)) },
                     Modifier.heightIn(min = TOUCH_TARGET).testTag("rename-${material.id}"),
@@ -212,6 +213,22 @@ private fun MaterialCard(
             }
         }
     }
+}
+
+/** Asks for the analysis of a material that has none, or that did not end. */
+@Composable
+private fun AnalyzeButton(material: MaterialView, model: BibliotecaModel, canWrite: Boolean, scope: CoroutineScope) {
+    val label = when (material.analysis.state) {
+        AnalysisState.NONE -> "Analisar"
+        AnalysisState.FAILED, AnalysisState.PAUSED -> "Analisar de novo"
+        AnalysisState.ANALYZING, AnalysisState.DONE -> return
+    }
+    if (material.status != "indexed") return
+    OutlinedButton(
+        { scope.launch { model.analyze(material.id) } },
+        Modifier.heightIn(min = TOUCH_TARGET).testTag("analyze-${material.id}"),
+        enabled = canWrite,
+    ) { Text(label) }
 }
 
 /** What a dialog says and starts with, for each thing the person can do to a material. */

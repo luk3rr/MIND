@@ -7,6 +7,7 @@
 package com.luk3rr.mind.data
 
 import app.cash.sqldelight.db.SqlDriver
+import com.luk3rr.mind.core.store.AnalysisWriter
 import com.luk3rr.mind.core.store.AppStore
 import com.luk3rr.mind.core.store.AppWritableStore
 import com.luk3rr.mind.core.store.AppWriter
@@ -655,6 +656,7 @@ private class SqlWorkspaceWriter(private val database: WorkspaceDatabase, driver
     AuthoringWriter by SqlAuthoringWriter(driver),
     ImageWriter by SqlImageWriter(driver),
     MaterialImportWriter by SqlMaterialImportWriter(driver),
+    AnalysisWriter by SqlAnalysisWriter(driver),
     AttemptWriter by SqlAttemptWriter(database),
     PretestWriter by SqlPretestWriter(database),
     NotebookWriter by SqlNotebookWriter(database),

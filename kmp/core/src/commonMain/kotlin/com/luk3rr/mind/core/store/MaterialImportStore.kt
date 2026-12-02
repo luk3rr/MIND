@@ -46,5 +46,17 @@ interface MaterialImportWriter {
     ): Unit = error("not supported here")
 }
 
+/** The writes of the analysis of a material. */
+interface AnalysisWriter {
+    /** Points the material at the job that analyzes it and forgets the end of the previous analysis. */
+    fun setAnalysisJob(materialId: Int, jobId: Int): Unit = error("not supported here")
+
+    /** Sets what a chunk is once the whole analysis is in. */
+    fun setChunkClass(chunkId: Int, role: String?, startsUnit: Boolean, unit: Int): Unit = error("not supported here")
+
+    /** Records the end of an analysis and the subject it found. */
+    fun finishAnalysis(materialId: Int, subject: String?, at: String): Unit = error("not supported here")
+}
+
 /** A chunk to store: its place in the material and its text. */
 data class StoredChunk(val ordinal: Int, val page: Int?, val section: String?, val text: String)

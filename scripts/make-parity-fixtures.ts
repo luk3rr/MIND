@@ -23,6 +23,7 @@ import { fsrsVectors } from "./parity/fsrs.js";
 import { writeJson } from "./parity/json.js";
 import { assistPrompts, buildAssist } from "./parity/assist.js";
 import { buildIngest } from "./parity/ingest.js";
+import { buildAnalysis, classifyPrompts } from "./parity/analysis.js";
 import { buildBackup } from "./parity/backup.js";
 import { buildImporting } from "./parity/importing.js";
 import { buildLibrary } from "./parity/library.js";
@@ -55,6 +56,7 @@ export async function generateParityFixtures(outDir: string, root: string): Prom
     "settings",
     "assist",
     "ingest",
+    "analysis",
   ]) {
     rmSync(join(outDir, folder), { recursive: true, force: true });
   }
@@ -113,6 +115,11 @@ export async function generateParityFixtures(outDir: string, root: string): Prom
   writeJson(join(outDir, "assist", "assist.json"), assistSteps);
   writeJson(join(outDir, "assist", "prompts.json"), assistPrompts());
   writeJson(join(outDir, "ingest", "text.json"), await buildIngest(join(outDir, "db", "review")));
+  writeJson(
+    join(outDir, "analysis", "analysis.json"),
+    await buildAnalysis(join(outDir, "db", "review")),
+  );
+  writeJson(join(outDir, "analysis", "prompts.json"), classifyPrompts());
   writeProbeVectors(root, outDir);
 
   const practiceScenarios = practice.scenarios;

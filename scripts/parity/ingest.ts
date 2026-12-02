@@ -153,7 +153,8 @@ export async function buildIngest(reviewDir: string): Promise<Step[]> {
         return steps;
       },
       "study",
-      true,
+      // A provider that needs the consent keeps the analysis of a new material from starting by itself.
+      (provider) => Object.defineProperty(provider, "requiresConsent", { value: true }),
     );
   } finally {
     globalThis.Date = RealDate;

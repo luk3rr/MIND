@@ -76,6 +76,9 @@ interface LibraryReads {
 
     /** BM25 over the chunks for an FTS5 [match] expression. */
     suspend fun search(match: String, limit: Int): List<SearchRow>
+
+    /** The ids of the jobs the workspace still has as queued or running. */
+    suspend fun activeJobs(): List<Int> = emptyList()
 }
 
 /** The writes of the library. */

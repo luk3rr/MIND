@@ -6,6 +6,7 @@
 
 package com.luk3rr.mind.core
 
+import com.luk3rr.mind.core.analysis.AnalysisService
 import com.luk3rr.mind.core.assist.AssistService
 import com.luk3rr.mind.core.backup.BackupService
 import com.luk3rr.mind.core.clock.Clock
@@ -26,6 +27,7 @@ import com.luk3rr.mind.core.images.ImageService
 import com.luk3rr.mind.core.importing.ImportFormats
 import com.luk3rr.mind.core.importing.ImportService
 import com.luk3rr.mind.core.ingestion.MaterialImportService
+import com.luk3rr.mind.core.jobs.JobRunner
 import com.luk3rr.mind.core.llm.AppModelBook
 import com.luk3rr.mind.core.llm.GuardedProvider
 import com.luk3rr.mind.core.llm.LlmProvider
@@ -52,10 +54,6 @@ import com.luk3rr.mind.core.sync.WorkspaceCatalog
 import com.luk3rr.mind.core.time.TimeEngines
 import com.luk3rr.mind.core.workspaces.TextNormalizer
 import com.luk3rr.mind.core.workspaces.WorkspaceRegistry
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
 
 /** What the person gets after opening a workspace. */
 data class WorkspaceSession(val workspaceId: Int, val name: String, val readOnly: Boolean)
@@ -208,20 +206,21 @@ class DefaultCoreApi(
         )
     }
     override val assist: AssistApi by lazy { AssistApiImpl(stores, AssistService(provider, book, normalizer)) }
-    private val importScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val jobs = JobRunner(stores, nowMs)
     override val materials: MaterialImportApi by lazy {
-        MaterialImportApiImpl(
-            MaterialImportService(
-                stores,
-                nowMs,
-                ids,
-                { workspaceId, path, bytes ->
-                    stores.folderOf(workspaceId)?.let { factory.writeMaterialFile(dataDir, it, path, bytes) }
-                },
-                importScope,
-                extractor,
-            ),
+        val analysis = AnalysisService(stores, jobs, provider, book, nowMs)
+        val imports = MaterialImportService(
+            stores,
+            jobs,
+            nowMs,
+            ids,
+            { workspaceId, path, bytes ->
+                stores.folderOf(workspaceId)?.let { factory.writeMaterialFile(dataDir, it, path, bytes) }
+            },
+            extractor,
+            onIndexed = { workspaceId, materialId -> analysis.start(workspaceId, materialId, automatic = true) },
         )
+        MaterialImportApiImpl(imports, analysis, jobs)
     }
     override val backup: BackupApi by lazy {
         BackupApiImpl(BackupService(registry, factory.workspaceArchives(dataDir), known, appVersion, nowMs))
@@ -254,6 +253,7 @@ class DefaultCoreApi(
                         else -> stores.openChecked(row, writable)
                     }
                 }
+        if (result is Result.Ok && writable) jobs.recover(workspaceId)
         return withWarnings(result, claimed, locked)
     }
 
@@ -267,6 +267,7 @@ class DefaultCoreApi(
             folder.claim()
             stores.openChecked(row, writable = !locked)
         }
+        if (result is Result.Ok && !locked) jobs.recover(workspaceId)
         return withWarnings(result, claimed = true, locked = locked)
     }
 
@@ -293,7 +294,7 @@ class DefaultCoreApi(
         stores.writing(workspaceId, block)
 
     override fun close() {
-        importScope.cancel()
+        jobs.close()
         registry.close()
         stores.close()
     }

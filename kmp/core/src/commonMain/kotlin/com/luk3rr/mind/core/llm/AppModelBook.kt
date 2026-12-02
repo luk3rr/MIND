@@ -18,6 +18,7 @@ import com.luk3rr.mind.core.workspaces.WorkspaceRegistry
 private const val PROVIDER = "openrouter"
 private const val DEFAULT_LIMIT = 5.0
 private const val DEFAULT_GENERATION = "anthropic/claude-haiku-5.5"
+private const val DEFAULT_ANALYSIS = "anthropic/claude-haiku-5.5"
 private const val MONTH_CHARS = 7
 private const val YEAR_CHARS = 4
 
@@ -47,6 +48,8 @@ internal class AppModelBook(
     }
 
     override suspend fun generationModel() = settings()["generation_model"] ?: DEFAULT_GENERATION
+
+    override suspend fun analysisModel() = settings()["analysis_model"] ?: DEFAULT_ANALYSIS
 
     override suspend fun record(provider: String, model: String, purpose: String, usage: Usage): Double {
         val cost = usage.costUsd ?: read { it.modelPrice(model) }?.let { (prompt, completion) ->
