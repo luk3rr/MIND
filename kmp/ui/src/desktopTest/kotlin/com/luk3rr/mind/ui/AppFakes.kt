@@ -632,6 +632,7 @@ class ScriptedCore(
     override val backup: com.luk3rr.mind.core.BackupApi = ScriptedBackup(),
     override val settings: com.luk3rr.mind.core.SettingsApi = ScriptedSettings(),
     override val assist: com.luk3rr.mind.core.AssistApi = ScriptedAssist(),
+    override val materials: com.luk3rr.mind.core.MaterialImportApi = ScriptedMaterials(library),
 ) : CoreApi {
     var claimed = 0
     private val workspace get() = workspaces.rows.first()
@@ -881,4 +882,35 @@ class ScriptedAssist(var proposal: com.luk3rr.mind.core.contract.ItemDraft? = nu
             com.luk3rr.mind.core.contract.AssistProposal(proposal ?: input.draft, 0.0001),
         )
     }
+}
+
+/** Adds a material that is already read, or refuses the files it is told to refuse. */
+class ScriptedMaterials(private val library: ScriptedLibrary?, var refusal: String? = null) :
+    com.luk3rr.mind.core.MaterialImportApi {
+    val files = mutableListOf<String>()
+
+    override suspend fun importFiles(
+        workspaceId: Int,
+        files: List<com.luk3rr.mind.core.ingestion.MaterialFile>,
+    ): com.luk3rr.mind.core.contract.Result<com.luk3rr.mind.core.contract.MaterialImportOutput> {
+        this.files += files.map { it.name }
+        val error = refusal
+        if (error != null) {
+            return com.luk3rr.mind.core.contract.Result.Ok(
+                com.luk3rr.mind.core.contract.MaterialImportOutput(
+                    emptyList(),
+                    files.map { com.luk3rr.mind.core.contract.MaterialFileError(it.name, error) },
+                ),
+            )
+        }
+        val added = files.map { file ->
+            material((library?.materials?.maxOfOrNull { it.id } ?: 0) + 1, file.name.substringBeforeLast('.'))
+                .also { library?.materials?.add(0, it) }
+        }
+        return com.luk3rr.mind.core.contract.Result.Ok(
+            com.luk3rr.mind.core.contract.MaterialImportOutput(added, emptyList()),
+        )
+    }
+
+    override suspend fun awaitImports() = Unit
 }

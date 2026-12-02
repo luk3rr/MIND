@@ -157,6 +157,12 @@ class BundledStoreFactory(
         if (inside.isNotEmpty() && ".." !in inside.split('/')) deleteRecursively("$dataDir/workspaces/$folder/$inside")
     }
 
+    override suspend fun writeMaterialFile(dataDir: String, folder: String, storedPath: String, bytes: ByteArray) {
+        require(".." !in storedPath.split('/')) { "the path leaves the workspace folder" }
+        createDirectories("$dataDir/workspaces/$folder/" + storedPath.substringBeforeLast('/'))
+        writeBytesAtomically("$dataDir/workspaces/$folder/$storedPath", bytes)
+    }
+
     override suspend fun prepareWorkspaceFolder(dataDir: String, folder: String) {
         createDirectories("$dataDir/workspaces/$folder/files")
     }

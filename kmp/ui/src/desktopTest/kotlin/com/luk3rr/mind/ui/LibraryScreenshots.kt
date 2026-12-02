@@ -44,8 +44,15 @@ class LibraryScreenshots {
             }
             setContent {
                 MindTheme(darkTheme = dark) {
-                    Surface(Modifier.width(width.dp).height(900.dp), color = MaterialTheme.colorScheme.background) {
-                        Box(Modifier.fillMaxSize().padding(24.dp)) { BibliotecaScreen(model, canWrite = true) }
+                    androidx.compose.runtime.CompositionLocalProvider(
+                        com.luk3rr.mind.ui.app.LocalFileChooser provides { null },
+                    ) {
+                        Surface(
+                            Modifier.width(width.dp).height(900.dp),
+                            color = MaterialTheme.colorScheme.background,
+                        ) {
+                            Box(Modifier.fillMaxSize().padding(24.dp)) { BibliotecaScreen(model, canWrite = true) }
+                        }
                     }
                 }
             }
@@ -63,6 +70,9 @@ class LibraryScreenshots {
         )) {
             shoot("biblioteca-1-materiais-$suffix", dark, width) {}
             shoot("biblioteca-2-trechos-$suffix", dark, width) { it.openChunks(it.materials.first()) }
+            shoot("biblioteca-4-adicionar-$suffix", dark, width) {
+                it.addFile(com.luk3rr.mind.ui.app.PickedFile("Aula 1.md", "# Aula\ntexto".encodeToByteArray()))
+            }
             shoot("biblioteca-3-busca-$suffix", dark, width) {
                 it.query = "célula"
                 it.search()

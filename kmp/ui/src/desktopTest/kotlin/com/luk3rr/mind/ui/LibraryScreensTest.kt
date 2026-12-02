@@ -24,6 +24,7 @@ import com.luk3rr.mind.core.contract.MaterialView
 import com.luk3rr.mind.core.contract.SearchHit
 import com.luk3rr.mind.core.contract.SubjectInfo
 import com.luk3rr.mind.core.contract.SubjectSource
+import com.luk3rr.mind.ui.app.PickedFile
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -87,6 +88,26 @@ class LibraryScreensTest {
     fun aLibraryWithNothingSaysWhereTheMaterialsComeFrom() = runComposeUiTest {
         open(ScriptedLibrary())
         onNodeWithTag("library-empty").assertIsDisplayed()
+    }
+
+    @Test
+    fun aFileIsAddedAsAMaterialAndAnUnsupportedOneIsRefusedWithTheReason() = runComposeUiTest {
+        val library = ScriptedLibrary()
+        val materials = ScriptedMaterials(library)
+        show(
+            ScriptedCore(ScriptedStudy(cards(1)), library = library, materials = materials),
+            pickFile = { PickedFile("Aula 1.md", "# T\ntexto".encodeToByteArray()) },
+        )
+        onNodeWithText("Biblioteca").performClick()
+        onNodeWithTag("library-add").performClick()
+        waitForIdle()
+        assertEquals(listOf("Aula 1.md"), materials.files)
+        onNodeWithTag("library-add-notice").assertTextContains("Aula 1.md", substring = true)
+        onNodeWithText("Aula 1").assertIsDisplayed()
+        materials.refusal = "Formato '.exe' não suportado."
+        onNodeWithTag("library-add").performClick()
+        waitForIdle()
+        onNodeWithTag("library-add-notice").assertTextContains("não suportado", substring = true)
     }
 
     @Test

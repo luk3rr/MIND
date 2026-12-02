@@ -57,24 +57,36 @@ export interface Session {
   folder: string;
   clock: Clock;
   call(channel: string, input: Record<string, unknown>): Promise<Answer>;
+  /** The files the dialog of `material:import` hands over next. */
+  picked: string[];
   close(): Promise<void>;
   dataDir: string;
 }
 
 /** The real core and IPC handlers over a data folder, with a clock and a time zone the caller moves. */
-export function openSession(dataDir: string, clock: Clock, folder: string = FOLDER): Session {
+export function openSession(
+  dataDir: string,
+  clock: Clock,
+  folder: string = FOLDER,
+  consentRequired = false,
+): Session {
+  const provider = scriptedCardProvider();
+  // A provider that needs the consent keeps the analysis of a new material from starting by itself.
+  if (consentRequired) Object.defineProperty(provider, "requiresConsent", { value: true });
   const core = createCore({
     dataDir,
     env: {},
-    provider: scriptedCardProvider(),
+    provider,
     clock: { now: () => new Date(clock.ms) },
     tzOffset: () => clock.tz,
   });
+  const picked: string[] = [];
   const dispatch = createRouter(
-    createHandlers(core, { lastRoute: null }, { pickFiles: () => Promise.resolve([]) }),
+    createHandlers(core, { lastRoute: null }, { pickFiles: () => Promise.resolve([...picked]) }),
     { error: () => undefined },
   );
   return {
+    picked,
     core,
     folder,
     clock,
@@ -440,9 +452,10 @@ export async function scenario(
   tz: number,
   run: (session: Session, db: Database.Database) => Promise<Step[]>,
   folder: string = FOLDER,
+  consentRequired = false,
 ): Promise<Step[]> {
   const dataDir = fresh(source);
-  const session = openSession(dataDir, { ms: Date.parse(STUDY_NOW), tz }, folder);
+  const session = openSession(dataDir, { ms: Date.parse(STUDY_NOW), tz }, folder, consentRequired);
   const db = new Database(join(dataDir, "workspaces", folder, "workspace.db"), { readonly: true });
   try {
     return await run(session, db);

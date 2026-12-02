@@ -101,7 +101,8 @@ interface WorkspaceWriter :
     LibraryWriter,
     ReviewWriter,
     AuthoringWriter,
-    ImageWriter {
+    ImageWriter,
+    MaterialImportWriter {
     /** Inserts the stored scheduling state of a card, or replaces the one it already has. */
     fun saveCardState(row: CardScheduleRow, updatedAt: String)
 
@@ -180,6 +181,9 @@ interface RegistryFiles {
 
     /** Applies the migrations a database of an older version lacks, in place. */
     suspend fun migrateWorkspaceFolder(dataDir: String, folder: String, appliedAt: String) = Unit
+
+    /** Writes the original file of a material at [storedPath] (a path inside the workspace folder). */
+    suspend fun writeMaterialFile(dataDir: String, folder: String, storedPath: String, bytes: ByteArray) = Unit
 
     /** The pictures folder of a workspace, or `null` for stores that keep no files. */
     fun imageFiles(dataDir: String, folder: String): ImageFiles? = null

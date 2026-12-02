@@ -34,6 +34,7 @@ import com.luk3rr.mind.core.store.LibraryCounts
 import com.luk3rr.mind.core.store.LibraryReads
 import com.luk3rr.mind.core.store.LibraryWriter
 import com.luk3rr.mind.core.store.MaterialFigures
+import com.luk3rr.mind.core.store.MaterialImportWriter
 import com.luk3rr.mind.core.store.MaterialItem
 import com.luk3rr.mind.core.store.MaterialTotal
 import com.luk3rr.mind.core.store.NamedCount
@@ -653,6 +654,7 @@ private class SqlWorkspaceWriter(private val database: WorkspaceDatabase, driver
     ReviewWriter by SqlReviewWriter(driver),
     AuthoringWriter by SqlAuthoringWriter(driver),
     ImageWriter by SqlImageWriter(driver),
+    MaterialImportWriter by SqlMaterialImportWriter(driver),
     AttemptWriter by SqlAttemptWriter(database),
     PretestWriter by SqlPretestWriter(database),
     NotebookWriter by SqlNotebookWriter(database),

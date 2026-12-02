@@ -38,10 +38,13 @@ import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.contract.AnalysisState
 import com.luk3rr.mind.core.contract.MaterialView
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 private val TOUCH_TARGET = 48.dp
 private const val PERCENT = 100
+private const val READING_POLL_MS = 500L
+private val TEXT_EXTENSIONS = listOf("md", "markdown", "txt")
 
 /** The kind of a material, as the person knows it. */
 internal fun kindLabel(kind: String) = when (kind) {
@@ -90,6 +93,12 @@ private sealed interface Action {
 @Composable
 fun BibliotecaScreen(model: BibliotecaModel, canWrite: Boolean) {
     LaunchedEffect(model) { if (!model.loaded) model.load() }
+    LaunchedEffect(model.reading) {
+        while (model.reading) {
+            delay(READING_POLL_MS)
+            model.load()
+        }
+    }
     when (val view = model.view) {
         LibraryView.Materials -> Materials(model, canWrite)
         is LibraryView.Chunks -> TrechosScreen(model, view, canWrite)
@@ -111,11 +120,14 @@ private fun Materials(model: BibliotecaModel, canWrite: Boolean) {
             modifier = Modifier.testTag(SCREEN_TITLE_TAG),
         )
         model.error?.let { Notice(it, MaterialTheme.colorScheme.error) }
+        model.addNotice?.let { Notice(it, MaterialTheme.colorScheme.primary, Modifier.testTag("library-add-notice")) }
         SearchBox(model, scope)
+        AddFile(model, canWrite, scope)
         if (model.loaded && model.materials.isEmpty()) {
             Card(Modifier.fillMaxWidth()) {
                 Text(
-                    "Nenhum material ainda. Os materiais vêm do app atual; copie a pasta de dados para este app.",
+                    "Nenhum material ainda. Adicione um arquivo de texto ou Markdown, ou copie a pasta de dados do " +
+                        "app atual para este app.",
                     Modifier.padding(24.dp).testTag("library-empty"),
                 )
             }
@@ -124,6 +136,16 @@ private fun Materials(model: BibliotecaModel, canWrite: Boolean) {
         if (canWrite) ImagesCard(model, scope)
     }
     action?.let { MaterialDialog(it, model) { action = null } }
+}
+
+@Composable
+private fun AddFile(model: BibliotecaModel, canWrite: Boolean, scope: CoroutineScope) {
+    val chooser = LocalFileChooser.current
+    if (!canWrite || chooser == null) return
+    OutlinedButton(
+        { scope.launch { chooser(TEXT_EXTENSIONS)?.let { model.addFile(it) } } },
+        Modifier.heightIn(min = TOUCH_TARGET).testTag("library-add"),
+    ) { Text("Adicionar arquivo (Markdown ou texto)") }
 }
 
 @Composable

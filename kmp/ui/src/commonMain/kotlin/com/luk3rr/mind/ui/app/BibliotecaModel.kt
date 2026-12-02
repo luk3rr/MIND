@@ -24,6 +24,7 @@ import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.SearchHit
 import com.luk3rr.mind.core.contract.SearchInput
 import com.luk3rr.mind.core.contract.WorkspaceOnlyInput
+import com.luk3rr.mind.core.ingestion.MaterialFile
 
 private const val MEGABYTE = 1024.0 * 1024.0
 private const val TENTH = 10
@@ -67,6 +68,27 @@ class BibliotecaModel(private val core: CoreApi, private val workspaceId: Int) {
     /** What the pictures of the workspace take, or `null` before it is counted. */
     var imageStats: ImageStats? by mutableStateOf(null)
         private set
+
+    /** What the last file added did, to tell the person. */
+    var addNotice: String? by mutableStateOf(null)
+        private set
+
+    /** Whether a material is still being read, so the list is asked again until it ends. */
+    val reading: Boolean get() = materials.any { it.status == "queued" || it.status == "importing" }
+
+    /** Adds a file as a material; it is read in the background and shows up as importing. */
+    suspend fun addFile(file: PickedFile) {
+        when (val result = core.materials.importFiles(workspaceId, listOf(MaterialFile(file.name, file.bytes)))) {
+            is Result.Ok -> {
+                addNotice = result.data.errors.firstOrNull()?.message
+                    ?: "\"${file.name}\" foi adicionado e está sendo lido."
+                error = null
+                load()
+            }
+
+            is Result.Fail -> error = result.error.message
+        }
+    }
 
     /** What the last cleaning of pictures did, to tell the person. */
     var sweepNotice: String? by mutableStateOf(null)

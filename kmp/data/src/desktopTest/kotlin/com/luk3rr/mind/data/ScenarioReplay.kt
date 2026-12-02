@@ -37,6 +37,7 @@ import com.luk3rr.mind.core.contract.ImageSweepInput
 import com.luk3rr.mind.core.contract.ImageSweepOutput
 import com.luk3rr.mind.core.contract.MakeCardInput
 import com.luk3rr.mind.core.contract.MaterialIdInput
+import com.luk3rr.mind.core.contract.MaterialImportOutput
 import com.luk3rr.mind.core.contract.MaterialList
 import com.luk3rr.mind.core.contract.MaterialRenameInput
 import com.luk3rr.mind.core.contract.MaterialStats
@@ -117,6 +118,7 @@ import com.luk3rr.mind.core.contract.WorkspaceList
 import com.luk3rr.mind.core.contract.WorkspaceListInput
 import com.luk3rr.mind.core.contract.WorkspaceOnlyInput
 import com.luk3rr.mind.core.contract.WorkspaceRenameInput
+import com.luk3rr.mind.core.ingestion.MaterialFile
 import com.luk3rr.mind.core.store.FOLDER_MARKER_FILE
 import com.luk3rr.mind.core.store.KnownMigrations
 import com.luk3rr.mind.core.workspaces.TextNormalizer
@@ -134,6 +136,8 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.io.File
 import java.time.Instant
+import kotlin.io.encoding.Base64
+import kotlin.io.encoding.ExperimentalEncodingApi
 
 private const val SQLITE_OPEN_READ = 1
 private const val UUID_TAIL = 12
@@ -198,6 +202,7 @@ class ScenarioReplay(
         tz = step.getValue("tzOffset").jsonPrimitive.content.toInt()
         val input = step.getValue("input").jsonObject
         val channel = step.getValue("channel").jsonPrimitive.content
+        if (channel == "material:import") return importFiles(input, step.getValue("files").jsonArray)
         return studyChannel(channel, input) ?: timeChannel(channel, input) ?: statsChannel(channel, input)
             ?: practiceChannel(channel, input) ?: examChannel(channel, input) ?: manageChannel(channel, input)
             ?: libraryChannel(channel, input) ?: reviewChannel(channel, input)
@@ -342,6 +347,27 @@ class ScenarioReplay(
             call(CostInput.serializer(), CostOutput.serializer(), input) { core.settings.getCost(it) }
 
         else -> null
+    }
+
+    /** `material:import` with the files the scenario handed over; the answer comes once they have been read. */
+    @OptIn(ExperimentalEncodingApi::class)
+    private suspend fun importFiles(input: JsonObject, files: JsonArray): Answer {
+        val picked = files.map {
+            val file = it.jsonObject
+            MaterialFile(
+                file.getValue("name").jsonPrimitive.content,
+                Base64.decode(file.getValue("base64").jsonPrimitive.content),
+            )
+        }
+        val workspaceId = input.getValue("workspaceId").jsonPrimitive.content.toInt()
+        val result = core.materials.importFiles(workspaceId, picked)
+        core.materials.awaitImports()
+        return when (result) {
+            is Result.Ok ->
+                Answer(true, outputJson.encodeToJsonElement(MaterialImportOutput.serializer(), result.data), null, null)
+
+            is Result.Fail -> Answer(false, null, result.error.code.name, result.error.message)
+        }
     }
 
     private suspend fun assistChannel(channel: String, input: JsonObject): Answer? = when (channel) {
@@ -506,7 +532,7 @@ class ScenarioReplay(
                     "practice:saveSettings", "practice:pendingCount", "practice:openFeedback",
                     "practice:releaseBlock", "practice:releaseAbandoned",
                 ) +
-                setOf("assist:improve") +
+                setOf("assist:improve", "material:import") +
                 setOf(
                     "pretest:start",
                     "pretest:answer",

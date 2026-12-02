@@ -1,0 +1,162 @@
+/*
+ * Filename: ingest.ts
+ * Created on: December 2, 2026
+ * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+ */
+
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { record, scenario } from "./study.js";
+import type { Rows, Session, Step } from "./study.js";
+
+const NOW = "2026-03-15T12:00:00.000Z";
+const w = { workspaceId: 1 };
+
+const paragraph = (index: number, size: number): string =>
+  `Bloco ${index} fotossíntese ${"z".repeat(size)}`;
+
+/** Files the import is tried with: the text, the bytes and the base name the person sees. */
+const FILES: { name: string; bytes: Buffer }[] = [
+  {
+    name: "bio.md",
+    bytes: Buffer.from(
+      [
+        "# Biologia",
+        "",
+        "Texto solto antes das seções.",
+        "",
+        "## Célula",
+        "A célula é a unidade da vida.",
+        "Toda célula vem de outra célula.",
+        "",
+        "```",
+        "# isto não é título",
+        "```",
+        "",
+        "### Organelas",
+        "A mitocôndria produz ATP.",
+        "",
+        "## Núcleo",
+        "Guarda o material genético.",
+        "",
+      ].join("\n"),
+    ),
+  },
+  {
+    name: "notes.txt",
+    bytes: Buffer.from("Primeira linha.\nSegunda linha.\n\n# não é título\nTerceira.\r\n"),
+  },
+  {
+    name: "long.txt",
+    bytes: Buffer.from(Array.from({ length: 9 }, (_, i) => paragraph(i, 700)).join("\n\n")),
+  },
+  { name: "huge-paragraph.txt", bytes: Buffer.from(`${"Frase curta. ".repeat(300)}`) },
+  {
+    name: "Resumo: célula?.md",
+    bytes: Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), Buffer.from("## Só seção\nCom BOM.\n")]),
+  },
+  { name: "latin1.txt", bytes: Buffer.from([0x63, 0x61, 0x66, 0xe9, 0x0a]) },
+  { name: "empty.md", bytes: Buffer.from("  \n\n  \n") },
+  { name: "setext.md", bytes: Buffer.from("# Um\n## Dois\n# Três\nTexto.\n") },
+  { name: "photo.exe", bytes: Buffer.from("MZ") },
+  { name: "noext", bytes: Buffer.from("texto") },
+];
+
+const rowsAfter: Rows = (db) => ({
+  kind: "ingest",
+  material: (
+    db
+      .prepare(
+        `SELECT id, title, kind, filename, stored_path AS storedPath, status, page_count AS pageCount,
+                char_count AS charCount, ocr_confidence AS ocrConfidence, job_id AS jobId,
+                error_code AS errorCode, error_detail AS errorDetail, source_url AS sourceUrl,
+                created_at AS createdAt
+           FROM material ORDER BY id`,
+      )
+      .all() as { storedPath: string }[]
+  ).map((row) => ({
+    ...row,
+    storedPath: row.storedPath.replace(/files\/[0-9a-f]{32}\//, "files/<id>/"),
+  })),
+  job: db
+    .prepare(
+      `SELECT id, type, state, progress, error_code AS errorCode, error_detail AS errorDetail,
+              created_at AS createdAt, started_at AS startedAt, finished_at AS finishedAt
+         FROM job ORDER BY id`,
+    )
+    .all(),
+  chunks: db
+    .prepare(
+      "SELECT id, material_id AS materialId, ordinal, page, section, text FROM chunk ORDER BY id",
+    )
+    .all(),
+});
+
+/** Records `material:import` for text files, with the clock frozen: the files come with the step. */
+export async function buildIngest(reviewDir: string): Promise<Step[]> {
+  const RealDate = Date;
+  const frozen = class extends RealDate {
+    constructor(...args: unknown[]) {
+      if (args.length === 0) super(NOW);
+      else super(...(args as [string]));
+    }
+    static override now() {
+      return RealDate.parse(NOW);
+    }
+  };
+  globalThis.Date = frozen as DateConstructor;
+  const folder = mkdtempSync(join(tmpdir(), "mind-ingest-"));
+  try {
+    return await scenario(
+      reviewDir,
+      0,
+      async (session: Session) => {
+        const steps: Step[] = [];
+        const importFiles = async (names: string[], note: string) => {
+          const picked = names.map((name) => {
+            const file = FILES.find((entry) => entry.name === name);
+            if (!file) throw new Error(name);
+            const dir = join(folder, String(steps.length));
+            mkdirSync(dir, { recursive: true });
+            const path = join(dir, name);
+            writeFileSync(path, file.bytes);
+            return path;
+          });
+          session.picked.splice(0, session.picked.length, ...picked);
+          const step = await record(session, NOW, 0, "material:import", w, { note });
+          const files = names.map((name) => ({
+            name,
+            base64: (
+              FILES.find((entry) => entry.name === name) as { bytes: Buffer }
+            ).bytes.toString("base64"),
+          }));
+          const out = step.output as { materials: { jobId: number }[] } | undefined;
+          for (const entry of out?.materials ?? []) await session.core.queue.wait(1, entry.jobId);
+          const after = await record(session, NOW, 0, "material:list", w, { rows: rowsAfter });
+          steps.push({ ...step, files } as Step, { ...after, note: `${note}: afterwards` });
+        };
+        await importFiles(["bio.md"], "a Markdown file with sections");
+        await importFiles(["notes.txt", "setext.md"], "plain text is not split by headings");
+        await importFiles(["long.txt", "huge-paragraph.txt"], "long text becomes several chunks");
+        await importFiles(["Resumo: célula?.md"], "a name with unsafe characters and a BOM");
+        await importFiles(["latin1.txt", "empty.md"], "files that cannot be read");
+        await importFiles(["photo.exe", "noext", "bio.md"], "a mix of refused and accepted files");
+        const chunksOf = async (id: number) =>
+          steps.push(
+            await record(session, NOW, 0, "material:chunks", { ...w, materialId: id, limit: 50 }),
+          );
+        for (const id of [10, 11, 12, 13, 14, 15, 18]) await chunksOf(id);
+        steps.push(
+          await record(session, NOW, 0, "material:delete", { ...w, id: 10 }, { rows: rowsAfter }),
+        );
+        return steps;
+      },
+      "study",
+      true,
+    );
+  } finally {
+    globalThis.Date = RealDate;
+    rmSync(folder, { recursive: true, force: true });
+  }
+}

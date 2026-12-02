@@ -205,3 +205,10 @@ Do lado do autor, antes da R4: `git push` para a primeira execução da CI (`.gi
 - **Aprendido:** o modelo roteirizado do TypeScript é a referência dos testes (o Kotlin o repete), o custo sem valor informado vem do preço do catálogo e o relógio do núcleo define o mês do limite.
 - **Fora, de propósito:** ajuda também na edição de itens da Revisão; geração, análise e chat, que usam o mesmo cliente.
 - **Próximo:** importar PDF, Word, Markdown e web (PDFBox e Tesseract).
+
+## Retrospectiva da intent kmp-ingest-text (2026-12-02)
+
+- **Entregue:** `material:import` para `.md`, `.markdown` e `.txt` em segundo plano (material, tarefa e trechos iguais ao TypeScript em 20 passos, inclusive recusas por extensão, UTF-8 e arquivo sem texto), o nome do arquivo limpo como lá, o arquivo original guardado no workspace e "Adicionar arquivo" na Biblioteca, que se atualiza até o material ficar pronto.
+- **Aprendido:** as expressões regulares de JavaScript (`\s`, `split` com lookbehind) foram reescritas à mão para não depender da JVM; o TypeScript dispara a análise de todo material novo, então o cenário usa um provedor que exige consentimento; o relógio congelado deixa as linhas das tarefas iguais.
+- **Fora, de propósito:** PDF, Word, páginas da web e OCR; analisar o material (a intent seguinte); abrir o original.
+- **Próximo:** a análise dos trechos (papéis, unidades, disciplina) e a busca por embeddings, depois PDF e Word.
