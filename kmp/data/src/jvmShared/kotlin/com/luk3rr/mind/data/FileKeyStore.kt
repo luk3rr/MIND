@@ -42,7 +42,8 @@ internal class FileKeyStore(private val dir: File, private val env: (String) -> 
         partial.setReadable(true, true)
         partial.setWritable(false, false)
         partial.setWritable(true, true)
-        partial.renameTo(file)
+        // Replaces the old file also where a plain rename refuses to (Windows).
+        java.nio.file.Files.move(partial.toPath(), file.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
     }
 
     private fun loadOrCreateKey(): ByteArray {
