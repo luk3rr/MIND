@@ -43,6 +43,7 @@ class ShellModels(
     }
     val novoItem = NovoItemModel(core, workspaceId)
     val configuracoes = ConfiguracoesModel(core)
+    val setup = SetupFlow()
     val importer = ImportModel(core, workspaceId)
     val topics = TopicsModel(core, workspaceId)
 
@@ -91,6 +92,7 @@ class ShellModels(
     /** Choosing a section in the menu leaves whatever sub-screen was open over the one before. */
     fun closeSubScreens() {
         pendente = null
+        setup.close()
         closeReader()
         sync?.back()
         biblioteca.back()

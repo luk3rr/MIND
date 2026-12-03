@@ -65,7 +65,7 @@ fun ConfiguracoesScreen(model: ConfiguracoesModel, canWrite: Boolean) {
     }
 }
 
-private fun keyText(source: KeySource?) = when (source) {
+internal fun keyText(source: KeySource?) = when (source) {
     KeySource.ENVIRONMENT -> "Chave configurada (variável de ambiente OPENROUTER_API_KEY)."
     KeySource.STORED -> "Chave configurada (guardada neste computador, cifrada)."
     null -> "Nenhuma chave configurada."
@@ -82,16 +82,7 @@ private fun KeyCard(model: ConfiguracoesModel, canWrite: Boolean, scope: Corouti
                 Modifier.testTag("key-status"),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            OutlinedTextField(
-                model.apiKey,
-                { model.apiKey = it },
-                Modifier.fillMaxWidth().testTag("key-field"),
-                label = { Text("Nova chave de API") },
-                singleLine = true,
-                visualTransformation = PasswordVisualTransformation(),
-                keyboardOptions = KeyboardOptions.Default,
-                enabled = canWrite,
-            )
+            KeyField(model, canWrite)
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -121,15 +112,7 @@ private fun ModelsCard(model: ConfiguracoesModel, canWrite: Boolean, scope: Coro
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Modelos e limite", style = MaterialTheme.typography.titleMedium)
-            ModelField("Modelo de geração", model.generationModel, "model-generation", canWrite) {
-                model.generationModel =
-                    it
-            }
-            ModelField("Modelo de verificação", model.judgeModel, "model-judge", canWrite) { model.judgeModel = it }
-            ModelField("Modelo de análise", model.analysisModel, "model-analysis", canWrite) {
-                model.analysisModel = it
-            }
-            ModelField("Limite mensal (US$)", model.limit, "model-limit", canWrite) { model.limit = it }
+            ModelFields(model, canWrite)
             Text(
                 "${view.knownModels.size} modelos com preço conhecido.",
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -152,6 +135,29 @@ private fun ModelsCard(model: ConfiguracoesModel, canWrite: Boolean, scope: Coro
             }
         }
     }
+}
+
+@Composable
+internal fun KeyField(model: ConfiguracoesModel, enabled: Boolean) {
+    OutlinedTextField(
+        model.apiKey,
+        { model.apiKey = it },
+        Modifier.fillMaxWidth().testTag("key-field"),
+        label = { Text("Nova chave de API") },
+        singleLine = true,
+        visualTransformation = PasswordVisualTransformation(),
+        keyboardOptions = KeyboardOptions.Default,
+        enabled = enabled,
+    )
+}
+
+/** The three models and the monthly limit. */
+@Composable
+internal fun ModelFields(model: ConfiguracoesModel, enabled: Boolean) {
+    ModelField("Modelo de geração", model.generationModel, "model-generation", enabled) { model.generationModel = it }
+    ModelField("Modelo de verificação", model.judgeModel, "model-judge", enabled) { model.judgeModel = it }
+    ModelField("Modelo de análise", model.analysisModel, "model-analysis", enabled) { model.analysisModel = it }
+    ModelField("Limite mensal (US$)", model.limit, "model-limit", enabled) { model.limit = it }
 }
 
 @Composable

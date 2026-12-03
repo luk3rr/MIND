@@ -60,7 +60,13 @@ fun MindShell(
                 val reader = models.reader
                 if (reader != null) {
                     ReaderScreen(reader, models.novoItem, !model.readOnly, keyboardHints, onBack = models::closeReader)
+                } else if (models.setup.step != null) {
+                    SetupScreen(models.configuracoes, models.setup) {
+                        models.setup.close()
+                        model.goTo(Section.HOJE)
+                    }
                 } else {
+                    SetupBanner(models.configuracoes, !model.readOnly, models.setup::open)
                     WorkspaceSwitcher(model, scope)
                     SectionContent(
                         section,

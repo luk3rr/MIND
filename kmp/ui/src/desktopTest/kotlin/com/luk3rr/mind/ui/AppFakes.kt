@@ -651,7 +651,8 @@ class ScriptedCore(
     override val images: com.luk3rr.mind.core.ImageApi = NoImages,
     override val imports: com.luk3rr.mind.core.ImportApi = ScriptedImport(),
     override val backup: com.luk3rr.mind.core.BackupApi = ScriptedBackup(),
-    override val settings: com.luk3rr.mind.core.SettingsApi = ScriptedSettings(),
+    override val settings: com.luk3rr.mind.core.SettingsApi =
+        ScriptedSettings(com.luk3rr.mind.core.contract.KeySource.STORED, "2026-03-01T00:00:00.000Z"),
     override val assist: com.luk3rr.mind.core.AssistApi = ScriptedAssist(),
     override val generation: com.luk3rr.mind.core.GenerationApi = ScriptedGeneration(),
     override val chat: com.luk3rr.mind.core.ChatApi = ScriptedChat(),

@@ -105,19 +105,29 @@ class ConfiguracoesModel(private val core: CoreApi) {
 
     /** Saves the models and the monthly limit; the message says why it was refused. */
     suspend fun saveModels() {
+        provider(null)?.let { change(it, "Configurações salvas.") }
+    }
+
+    /** Saves the models, the limit and the key when one was typed, all at once; `true` when saved. */
+    suspend fun saveProvider(): Boolean {
+        val input = provider(apiKey.takeIf { it.isNotBlank() }) ?: return false
+        change(input, "Configurações salvas.")
+        if (error == null) apiKey = ""
+        return error == null
+    }
+
+    private fun provider(key: String?): SettingsSaveInput? {
         val number = limit.trim().replace(',', '.').toDoubleOrNull()
         if (number == null) {
             error = "Informe o limite mensal como um número."
-            return
+            return null
         }
-        change(
-            SettingsSaveInput(
-                generationModel = generationModel,
-                judgeModel = judgeModel,
-                analysisModel = analysisModel,
-                monthlyLimitUsd = number,
-            ),
-            "Configurações salvas.",
+        return SettingsSaveInput(
+            apiKey = key,
+            generationModel = generationModel,
+            judgeModel = judgeModel,
+            analysisModel = analysisModel,
+            monthlyLimitUsd = number,
         )
     }
 
