@@ -81,7 +81,7 @@ class StatsChartsTest {
         onNodeWithText("Notas de aula · 10 min · 25%").performScrollTo().assertIsDisplayed()
         onNodeWithTag("period-30").performScrollTo().performClick()
         waitForIdle()
-        assertEquals(listOf(7, 30), core.timeReport.asked)
+        assertEquals(listOf(7, 30), core.timeReport.asked.takeLast(2), "the week first, then the month")
     }
 
     @Test

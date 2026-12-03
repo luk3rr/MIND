@@ -20,7 +20,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -107,11 +106,7 @@ private fun SectionContent(
     longScope: CoroutineScope,
 ) {
     when (section) {
-        Section.HOJE ->
-            HojeScreen(models.today, onStudy = { onSection(Section.ESTUDAR) }, onPending = {
-                models.openPending()
-                onSection(Section.PRATICAR)
-            }, sync = models.sync, tzOffset = tzOffset, onSync = { onSection(Section.DISPOSITIVOS) })
+        Section.HOJE -> TodaySection(onSection, models, canWrite, tzOffset)
 
         Section.ESTUDAR ->
             EstudarScreen(models.study, tzOffset, keyboardHints, canWrite, onBack = { onSection(Section.HOJE) })

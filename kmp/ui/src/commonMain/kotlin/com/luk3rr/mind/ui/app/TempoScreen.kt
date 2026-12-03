@@ -13,14 +13,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -29,7 +24,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,11 +32,9 @@ import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.contract.SecondsBySource
 import com.luk3rr.mind.core.contract.SessionInfo
 import com.luk3rr.mind.core.contract.TimeSource
-import com.luk3rr.mind.core.contract.TimeState
 import com.luk3rr.mind.core.contract.TimeStats
 import com.luk3rr.mind.core.contract.TimeStatus
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 
 private const val SECONDS_PER_MINUTE = 60
 private const val SECONDS_PER_HOUR = 3600
@@ -73,22 +65,7 @@ fun sourceLabel(source: TimeSource): String = when (source) {
 /** The Time screen: the study stopwatch, today's time, the latest intervals and the settings. */
 @Composable
 fun TempoScreen(model: TimeModel, nowMs: () -> Long, canWrite: Boolean) {
-    var now by remember { mutableLongStateOf(nowMs()) }
-    // The timer needs to write; in a read-only folder the screen only explains why it is off.
-    LaunchedEffect(model, canWrite) { if (canWrite) model.load() }
-    // The clock moves every second without asking the core; the core is asked again every few seconds.
-    LaunchedEffect(model) {
-        var sinceRead = 0L
-        while (true) {
-            delay(MS)
-            now = nowMs()
-            sinceRead += MS
-            if (sinceRead >= REFRESH_MS && canWrite) {
-                sinceRead = 0
-                model.load()
-            }
-        }
-    }
+    val now = tickingNow(model, nowMs, canWrite)
     Column(
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -111,14 +88,38 @@ fun TempoScreen(model: TimeModel, nowMs: () -> Long, canWrite: Boolean) {
     }
 }
 
+/** Keeps the timer read and its clock moving every second, asking the core again every few seconds. */
+@Composable
+internal fun tickingNow(model: TimeModel, nowMs: () -> Long, canWrite: Boolean): Long {
+    var now by remember { mutableLongStateOf(nowMs()) }
+    // The timer needs to write; in a read-only folder the screen only explains why it is off.
+    LaunchedEffect(model, canWrite) { if (canWrite) model.load() }
+    LaunchedEffect(model) {
+        var sinceRead = 0L
+        while (true) {
+            delay(MS)
+            now = nowMs()
+            sinceRead += MS
+            if (sinceRead >= REFRESH_MS && canWrite) {
+                sinceRead = 0
+                model.load()
+            }
+        }
+    }
+    return now
+}
+
+/** The seconds that went by since the timer was read, while it is running. */
+internal fun TimeData.since(now: Long): Int =
+    if (state.status == TimeStatus.RUNNING) ((now - fetchedAt) / MS).toInt().coerceAtLeast(0) else 0
+
 @Composable
 private fun TimeReady(model: TimeModel, data: TimeData, now: Long, canWrite: Boolean) {
     var editing by remember { mutableStateOf(false) }
     var deleting: SessionInfo? by remember { mutableStateOf(null) }
-    val running = data.state.status == TimeStatus.RUNNING
-    val extra = if (running) ((now - data.fetchedAt) / MS).toInt().coerceAtLeast(0) else 0
+    val extra = data.since(now)
     model.problem?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-    Stopwatch(model, data.state, extra, canWrite)
+    Stopwatch(model, data, extra, canWrite)
     GoalCard(data, extra) { editing = true }
     BySource(data.state.bySource)
     Intervals(data.sessions, canWrite) { deleting = it }
@@ -127,51 +128,6 @@ private fun TimeReady(model: TimeModel, data: TimeData, now: Long, canWrite: Boo
         SettingsDialog(data, canWrite, onSave = model::saveSettings, onClose = { editing = false })
     }
     deleting?.let { DeleteDialog(it, model) { deleting = null } }
-}
-
-@Composable
-private fun Stopwatch(model: TimeModel, state: TimeState, extra: Int, canWrite: Boolean) {
-    val scope = rememberCoroutineScope()
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(
-                when (state.status) {
-                    TimeStatus.IDLE -> "Parado"
-                    TimeStatus.RUNNING -> "Estudando"
-                    TimeStatus.PAUSED -> "Pausado"
-                },
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
-                formatClock(state.activeSeconds + extra),
-                style = MaterialTheme.typography.displayMedium,
-                modifier = Modifier.testTag(TIMER_TAG),
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                when (state.status) {
-                    TimeStatus.IDLE ->
-                        TimerButton("Iniciar", "timer-start", canWrite) { scope.launch { model.start(null) } }
-
-                    TimeStatus.RUNNING ->
-                        TimerButton("Pausar", "timer-pause", canWrite, outlined = true) {
-                            scope.launch { model.pause() }
-                        }
-
-                    TimeStatus.PAUSED ->
-                        TimerButton("Retomar", "timer-resume", canWrite) { scope.launch { model.resume() } }
-                }
-                if (state.status != TimeStatus.IDLE) {
-                    TimerButton("Encerrar", "timer-stop", canWrite, outlined = true) { scope.launch { model.stop() } }
-                }
-            }
-            if (!canWrite) {
-                Text(
-                    "Somente leitura: libere a gravação nesta pasta para marcar o tempo.",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-    }
 }
 
 @Composable
@@ -237,15 +193,5 @@ private fun GoalCard(data: TimeData, extra: Int, onEdit: () -> Unit) {
             }
             TextButton(onEdit, modifier = Modifier.testTag("time-settings-open")) { Text("Ajustes do tempo") }
         }
-    }
-}
-
-@Composable
-private fun TimerButton(label: String, tag: String, enabled: Boolean, outlined: Boolean = false, onClick: () -> Unit) {
-    val modifier = Modifier.testTag(tag)
-    if (outlined) {
-        OutlinedButton(onClick, modifier, enabled) { Text(label) }
-    } else {
-        Button(onClick, modifier, enabled) { Text(label) }
     }
 }

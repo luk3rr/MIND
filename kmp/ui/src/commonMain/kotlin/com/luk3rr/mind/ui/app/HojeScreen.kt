@@ -39,6 +39,8 @@ fun HojeScreen(
     sync: SyncModel? = null,
     tzOffset: (Long) -> Int = { 0 },
     onSync: () -> Unit = {},
+    actions: TodayActions = TodayActions(),
+    timer: @Composable () -> Unit = {},
 ) {
     LaunchedEffect(model) { model.load() }
     Column(
@@ -47,29 +49,42 @@ fun HojeScreen(
     ) {
         Text("Hoje", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.testTag(SCREEN_TITLE_TAG))
         sync?.let { SyncNotice(it, tzOffset, onSync) }
+        timer()
         when (val state = model.state) {
             TodayState.Loading -> Text("Carregando…", color = MaterialTheme.colorScheme.onSurfaceVariant)
-
-            TodayState.Empty ->
-                Card(Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("Nenhum card para estudar hoje. Volte amanhã.")
-                        Text(
-                            "Os cards novos vêm do app atual; copie a pasta de dados para este app.",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
-
+            TodayState.Empty -> NothingYet(actions.openLibrary)
             is TodayState.Failed -> Text(state.message, color = MaterialTheme.colorScheme.error)
+            is TodayState.Ready -> Ready(state.data, onStudy, onPending, actions)
+        }
+    }
+}
 
-            is TodayState.Ready -> Ready(state.data, onStudy, onPending)
+/** Where the cards of Today lead besides studying and the pending feedback. */
+class TodayActions(
+    val openLibrary: () -> Unit = {},
+    val practice: () -> Unit = {},
+    val train: (Int) -> Unit = {},
+    val canWrite: Boolean = true,
+)
+
+@Composable
+private fun NothingYet(onLibrary: () -> Unit) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Nenhum material ainda", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "Importe um PDF, um documento ou uma página web para começar a gerar cards.",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Button(onLibrary, Modifier.testTag("today-library")) { Text("Ir para a Biblioteca") }
         }
     }
 }
 
 @Composable
-private fun Ready(data: TodayData, onStudy: () -> Unit, onPending: () -> Unit) {
+private fun Ready(data: TodayData, onStudy: () -> Unit, onPending: () -> Unit, actions: TodayActions) {
+    if (data.library.pendingFeedback > 0) PendingFeedback(data.library.pendingFeedback, onPending)
+    Button(onClick = onStudy, modifier = Modifier.testTag("study-now")) { Text("Estudar agora") }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Figure("Vencidos", data.counts.review, Modifier.weight(1f))
         Figure("Aprendendo", data.counts.learning, Modifier.weight(1f))
@@ -109,24 +124,41 @@ private fun Ready(data: TodayData, onStudy: () -> Unit, onPending: () -> Unit) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
-    if (data.library.pendingFeedback > 0) {
-        Card(Modifier.fillMaxWidth()) {
-            Row(
-                Modifier.padding(16.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    "Você tem ${data.library.pendingFeedback} respostas aguardando feedback.",
-                    Modifier.weight(1f).testTag("pending-banner"),
-                )
-                OutlinedButton(onClick = onPending, modifier = Modifier.testTag("pending-open")) {
-                    Text("Ver o feedback")
-                }
+    WeakTopicsCard(data.weakest, actions.canWrite, actions.train)
+    if (data.toPractice > 0) ToPractice(data.toPractice, actions.practice)
+}
+
+@Composable
+private fun PendingFeedback(count: Int, onPending: () -> Unit) {
+    Card(Modifier.fillMaxWidth()) {
+        Row(
+            Modifier.padding(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                "Você tem $count respostas aguardando feedback.",
+                Modifier.weight(1f).testTag("pending-banner"),
+            )
+            OutlinedButton(onClick = onPending, modifier = Modifier.testTag("pending-open")) {
+                Text("Ver o feedback")
             }
         }
     }
-    Button(onClick = onStudy, modifier = Modifier.testTag("study-now")) { Text("Estudar agora") }
+}
+
+@Composable
+private fun ToPractice(count: Int, onPractice: () -> Unit) {
+    Card(Modifier.fillMaxWidth()) {
+        Row(
+            Modifier.padding(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text("Questões para praticar: $count", Modifier.weight(1f))
+            OutlinedButton(onPractice, Modifier.testTag("today-practice")) { Text("Praticar questões") }
+        }
+    }
 }
 
 @Composable

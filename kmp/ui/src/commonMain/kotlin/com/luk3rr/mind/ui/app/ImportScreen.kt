@@ -190,7 +190,8 @@ private fun RowCard(row: PreviewRow, model: ImportModel) {
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    "Linha ${row.line} · ${statusText(row.status)}" + (row.topic?.let { " · $it" } ?: ""),
+                    "Linha ${row.line} · ${statusText(row.status)}" +
+                        (row.topic?.let { " · $it" + if (row.topicIsNew) " (novo)" else "" } ?: ""),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(row.text)

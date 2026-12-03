@@ -157,6 +157,11 @@ private fun Material(material: MaterialStat, onPretest: (MaterialStat) -> Unit) 
                 "acerto ${percent(material.accuracy)}" + if (material.smallSample) " (poucos dados)" else "",
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        Text(
+            "Itens: ${material.created} gerados · ${material.toReview} esperando revisão · " +
+                "${material.approved} aprovados · ${material.unseen} não estudados",
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         focusLabel(material.focus)?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
         if (material.questions > 0) {
             OutlinedButton(

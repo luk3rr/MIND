@@ -41,6 +41,7 @@ import com.luk3rr.mind.core.contract.MaterialView
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 private val TOUCH_TARGET = 48.dp
 private const val PERCENT = 100
@@ -67,7 +68,7 @@ internal fun chunksText(count: Int) = if (count == 1) "1 trecho" else "$count tr
 
 /** Where a material is: ready, still importing or failed. */
 internal fun statusLabel(material: MaterialView) = when (material.status) {
-    "indexed" -> "Pronto"
+    "indexed" -> "Pronto" + (material.ocrConfidence?.let { " · OCR ${it.roundToInt()}%" } ?: "")
     "failed" -> "Falhou: ${material.errorDetail ?: "não foi possível ler o arquivo"}"
     else -> "Importando" + (material.progress?.let { " (${(it * PERCENT).toInt()}%)" } ?: "")
 }

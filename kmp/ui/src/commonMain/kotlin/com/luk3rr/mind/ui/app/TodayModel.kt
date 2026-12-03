@@ -10,11 +10,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.luk3rr.mind.core.CoreApi
+import com.luk3rr.mind.core.contract.PracticeCountsInput
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.StudyCounts
 import com.luk3rr.mind.core.contract.StudySettingsInfo
 import com.luk3rr.mind.core.contract.StudyTodayInput
+import com.luk3rr.mind.core.contract.TodayStudy
 import com.luk3rr.mind.core.contract.TodaySummary
+import com.luk3rr.mind.core.contract.TopicStat
 import com.luk3rr.mind.core.contract.WorkspaceOnlyInput
 
 /** Everything the Today screen shows. */
@@ -25,12 +28,16 @@ data class TodayData(
     /** Seconds studied today and the goal in minutes; `null` when the timer cannot be read (a read-only folder). */
     val timeSeconds: Int?,
     val goalMinutes: Int?,
+    /** The topics that need work, worst first. */
+    val weakest: List<TopicStat> = emptyList(),
+    /** Questions waiting to be practiced. */
+    val toPractice: Int = 0,
 )
 
 sealed interface TodayState {
     data object Loading : TodayState
 
-    /** The library has no cards at all. */
+    /** The workspace has neither materials nor items. */
     data object Empty : TodayState
 
     data class Ready(val data: TodayData) : TodayState
@@ -55,15 +62,27 @@ class TodayModel(private val core: CoreApi, private val workspaceId: Int) {
             return
         }
         val library = (summary as Result.Ok).data
-        val data = (today as Result.Ok).data
-        val time = (core.time.state(WorkspaceOnlyInput(workspaceId)) as? Result.Ok)?.data
         state =
-            if (library.cards == 0) {
+            if (library.materials == 0 && library.cards == 0 && library.questions == 0) {
                 TodayState.Empty
             } else {
-                TodayState.Ready(
-                    TodayData(data.counts, data.settings, library, time?.todaySeconds, time?.goalMinutes),
-                )
+                TodayState.Ready(ready((today as Result.Ok).data, library))
             }
+    }
+
+    private suspend fun ready(today: TodayStudy, library: TodaySummary): TodayData {
+        val workspace = WorkspaceOnlyInput(workspaceId)
+        val time = (core.time.state(workspace) as? Result.Ok)?.data
+        val overview = (core.stats.overview(workspace) as? Result.Ok)?.data
+        val practice = (core.practice.counts(PracticeCountsInput(workspaceId)) as? Result.Ok)?.data
+        return TodayData(
+            today.counts,
+            today.settings,
+            library,
+            time?.todaySeconds,
+            time?.goalMinutes,
+            overview?.weakest.orEmpty(),
+            practice?.toPractice ?: 0,
+        )
     }
 }
