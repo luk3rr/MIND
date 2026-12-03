@@ -20,7 +20,7 @@ Fontes: as áreas vêm do codekb (`.aidlc/codekb/MIND/`); os canais vêm de `fix
 | 5 | Geração e verificação de fonte | `src/core/generation/`, `src/core/verification/` | 7 | R6 | Parcial (kmp-generation): `generation:estimate`, `start`, `cancel` e `get` com as mesmas respostas, linhas e mensagens ao modelo que o TypeScript (verificação da citação, revisores, contas, segunda rodada e treino por tópico), e a tela Gerar; `selection:estimate` e `generate` (kmp-selection), usados no leitor |
 | 6 | Revisão e aprovação | `src/core/review/` | 14 | R6 (tópicos na R4) | Parcial: `items:list` (R2), os tópicos (R4b) e, na kmp-review, `generation:list`, `review:list`, `get`, `approve`, `discard`, `approveAll`, `edit` (sem imagens), `discardApproved`, `restore` e `items:bulk` iguais ao TypeScript, com a tela Revisão; na kmp-authoring, `items:create` e `source:resolve` (texto, sem imagens) com o formulário "Novo item"; importar planilhas, não |
 | 7 | Estudo (FSRS) | `src/core/study/`, `src/core/today/` | 6 | R4 | Pronto (R4, 1ª metade): fila diária, notas e desfazer gravando na cópia dos dados, ajustes e tela Hoje, reproduzidos contra as respostas do TypeScript; falta só a medição no tablet real |
-| 8 | Prática, pré-teste e feedback postergado | `src/core/practice/` | 14 | R4 | Pronto (R4b): fila, respostas, os três modos de feedback, ajustes, pré-teste e as telas, reproduzidos contra as respostas do TypeScript; falta a seleção de filtros na tela (BL-25) e a medição no tablet real |
+| 8 | Prática, pré-teste e feedback postergado | `src/core/practice/` | 14 | R4 | Pronto (R4b): fila, respostas, os três modos de feedback, ajustes, pré-teste e as telas, reproduzidos contra as respostas do TypeScript; a seleção de filtros na tela veio na kmp-practice-filters (BL-25); falta a medição no tablet real |
 | 9 | Caderno de erros | `src/core/notebook/` | 2 | R4 | Pronto (R4b): lista por tópico e o card feito de um erro, com o JSON do card idêntico ao do TypeScript, e as telas |
 | 10 | Estatísticas e calibração | `src/core/stats/` | 3 | R4 | Pronto (R4, 1ª metade): visão geral, calibração e materiais iguais ao TypeScript, tela Estatísticas |
 | 11 | Tempo de estudo e metas | `src/core/time/` | 12 | R4 | Pronto (R4, 1ª metade): cronômetro, pausa por inatividade e por perda de foco, metas, sessões, tela Tempo; o evento `time:changed` virou um fluxo na API |
@@ -32,6 +32,8 @@ Fontes: as áreas vêm do codekb (`.aidlc/codekb/MIND/`); os canais vêm de `fix
 | 17 | Atualização automática | `src/core/update/` | 5 | R8 | Pronto o aviso (kmp-update, M-31): `update:state`, `check`, `setEnabled`, `dismiss` e `openRelease` com as mesmas respostas que o TypeScript, a faixa de aviso e o cartão em Configurações no desktop; a instalação continua manual. Os instaladores .deb e .msi saem do CI, com o app empacotado verificado por `--self-test` (kmp-packaging); publicá-los em releases fica para o corte |
 
 Total de canais: 115.
+
+**Janela.** `window:getState` e `window:setLastRoute` não têm canal no app novo: o desktop lembra a janela, a pasta, o workspace e a seção em um arquivo próprio (kmp-remember).
 
 **Sincronização (R3, sem canal no Electron).** O Electron não sincroniza e continua sem abrir porta. O app novo ganhou a sincronização por rede local (`docs/sync-protocol.md`), que não tem equivalente em canais; ela fica fora da contagem de 115.
 

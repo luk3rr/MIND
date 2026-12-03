@@ -8,6 +8,7 @@ package com.luk3rr.mind.desktop
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
@@ -17,6 +18,7 @@ import com.luk3rr.mind.data.MindCore
 import com.luk3rr.mind.data.MindSync
 import com.luk3rr.mind.ui.App
 import com.luk3rr.mind.ui.AppTab
+import com.luk3rr.mind.ui.app.DesktopMemory
 import com.luk3rr.mind.ui.app.MindApp
 import com.luk3rr.mind.ui.app.ReaderWindowHost
 import com.luk3rr.mind.ui.app.UpdateNotices
@@ -80,12 +82,13 @@ fun main(args: Array<String>) {
     window()
 }
 
+/** Where the app remembers the window and where the person was; beside the data folder, never inside it. */
+private fun sessionMemory(): DesktopMemory =
+    DesktopMemory(File("${configBase()}/mind-kmp-session.properties"), System.getenv("MIND_DATA_DIR"))
+
 private fun window() = application {
-    Window(
-        onCloseRequest = ::exitApplication,
-        title = "MIND",
-        state = rememberWindowState(width = 900.dp, height = 1000.dp),
-    ) {
+    val memory = remember { sessionMemory() }
+    Window(onCloseRequest = ::exitApplication, title = "MIND", state = rememberMainWindowState(memory)) {
         val open = { dir: String ->
             MindSync.openCore(dir, System::currentTimeMillis, appVersion = appVersion())
         }
@@ -108,6 +111,7 @@ private fun window() = application {
                 saveBackup = ::saveBackupDialog,
                 chooseBackup = ::chooseBackupDialog,
                 updates = updateNotices(),
+                memory = memory,
                 readerWindow = ReaderWindowHost { title, raise, onClose, content ->
                     ReaderWindow(title, raise, onClose, content)
                 },

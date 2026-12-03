@@ -57,8 +57,10 @@ fun MindApp(
     chooseBackup: BackupChooser? = null,
     readerWindow: ReaderWindowHost? = null,
     updates: UpdateNotices? = null,
+    memory: SessionMemory? = null,
 ) {
-    val model = remember { AppModel(openCore, defaultDataDir, protectedFolders, openSync) }
+    val model = remember { AppModel(openCore, defaultDataDir, protectedFolders, openSync, memory) }
+    LaunchedEffect(model) { model.resume() }
     val scope = rememberCoroutineScope()
     // The core exists once a folder is open; the stage is what tells that it changed.
     val notices = updateModel(model.core.takeIf { model.stage != Stage.Folder }, updates)

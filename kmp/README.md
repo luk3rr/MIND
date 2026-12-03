@@ -52,6 +52,12 @@ dois instaladores como artefatos. Antes disso, roda o app empacotado com `--self
 abrir janela importa os arquivos de exemplo (com OCR), desenha uma página, exporta um backup e pareia dois aparelhos
 pelo próprio computador: é o que mostra um módulo Java ou uma biblioteca que faltou no pacote.
 
+## O que o app lembra
+
+No desktop, o app reabre a janela como foi deixada e volta à pasta de dados, ao workspace e à seção da última vez. Isso
+fica em `mind-kmp-session.properties`, na pasta de configuração do usuário (fora da pasta de dados); apagar o arquivo
+faz o app abrir como na primeira vez. Com `MIND_DATA_DIR`, só vale o que foi lembrado daquela pasta.
+
 ## Pasta de dados e segurança
 
 O app novo **só grava numa pasta marcada como cópia** (arquivo `.mind-kmp-data`). Uma pasta sem a marca abre

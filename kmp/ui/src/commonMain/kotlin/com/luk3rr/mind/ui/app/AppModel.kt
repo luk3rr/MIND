@@ -46,6 +46,7 @@ class AppModel(
     private val protectedFolders: Set<String> = emptySet(),
     /** Makes the synchronization of a data folder; `null` for a folder that is not the app's own copy. */
     private val openSync: ((String, CoreApi) -> SyncApi?)? = null,
+    private val memory: SessionMemory? = null,
 ) {
     private val background = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
@@ -94,9 +95,39 @@ class AppModel(
         if (emptyDir != null) return
         startSync(api)
         when (val result = api.listWorkspaces()) {
-            is Result.Ok -> stage = Stage.Workspaces(result.data.workspaces)
+            is Result.Ok -> show(Stage.Workspaces(result.data.workspaces))
             is Result.Fail -> error = result.error.message
         }
+    }
+
+    /** Goes back to where the person was in the last run: the folder, the workspace and the section. */
+    suspend fun resume() {
+        val last = memory?.load() ?: return
+        dataDir = last.dataDir
+        openFolder()
+        val list = (stage as? Stage.Workspaces)?.list ?: return
+        val workspace = list.firstOrNull { it.id == last.workspaceId } ?: return
+        open(workspace)
+        if (stage is Stage.Inside) goTo(last.section)
+    }
+
+    /** The section of the open workspace. */
+    var section by mutableStateOf(Section.HOJE)
+        private set
+
+    fun goTo(entry: Section) {
+        section = entry
+        remember()
+    }
+
+    private fun show(next: Stage) {
+        stage = next
+        remember()
+    }
+
+    private fun remember() {
+        val workspace = (stage as? Stage.Inside)?.workspace
+        memory?.save(LastPlace(dataDir, workspace?.id, section))
     }
 
     private var emptyDir: String? by mutableStateOf(null)
@@ -126,7 +157,8 @@ class AppModel(
                 error = null
                 readOnly = opened.data.readOnly
                 writerActive = WRITER_ACTIVE in opened.warnings
-                stage = Stage.Inside(workspace)
+                section = Section.HOJE
+                show(Stage.Inside(workspace))
             }
         }
     }
@@ -166,7 +198,7 @@ class AppModel(
     suspend fun backToWorkspaces() {
         val api = core ?: return
         when (val result = api.listWorkspaces()) {
-            is Result.Ok -> stage = Stage.Workspaces(result.data.workspaces)
+            is Result.Ok -> show(Stage.Workspaces(result.data.workspaces))
             is Result.Fail -> error = result.error.message
         }
     }

@@ -8,48 +8,29 @@ package com.luk3rr.mind.ui.app
 
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationRail
-import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.contract.WorkspaceInfo
-import com.luk3rr.mind.core.time.runTicker
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-
-/** From this width on the menu is a rail at the side (a desktop window); below it, a bar at the bottom (a tablet). */
-val WIDE_LAYOUT: Dp = 840.dp
-
-const val NAV_RAIL_TAG: String = "nav-rail"
-const val NAV_BAR_TAG: String = "nav-bar"
 
 /** The menu and the screen that is showing, in the layout that fits the width. */
 @Composable
@@ -62,17 +43,14 @@ fun MindShell(
     scanQr: (suspend () -> String?)? = null,
 ) {
     val core = checkNotNull(model.core)
-    var section by rememberSaveable { mutableStateOf(Section.HOJE) }
     // The models live outside the layout, so resizing the window (side menu or bottom menu) keeps the session.
     val sync = model.sync
     val models = remember(workspace.id, sync) { ShellModels(core, workspace.id, nowMs, sync) }
     val sections = Section.entries.filter { it != Section.DISPOSITIVOS || sync != null }
+    // A section remembered from a run that could synchronize may not exist in this one.
+    val section = model.section.takeIf { it in sections } ?: Section.HOJE
     val scope = rememberCoroutineScope()
-    PauseTimerWhenFocusIsLost(core, workspace.id, enabled = !model.readOnly) { models.windows.anyFocused }
-    // While the app may write, the timer looks for idleness and saves the open interval every few seconds.
-    LaunchedEffect(model.readOnly, workspace.id) {
-        if (!model.readOnly) core.time.runTicker(workspace.id)
-    }
+    KeepTimer(core, workspace.id, enabled = !model.readOnly) { models.windows.anyFocused }
     val pictures = remember(core, workspace.id) { PictureLoader(core, workspace.id) }
     val content: @Composable (Modifier) -> Unit = { modifier ->
         ReaderEntries(pictures, models) {
@@ -83,40 +61,24 @@ fun MindShell(
                     ReaderScreen(reader, models.novoItem, !model.readOnly, keyboardHints, onBack = models::closeReader)
                 } else {
                     WorkspaceSwitcher(model, scope)
-                    SectionContent(section, {
-                        section = it
-                    }, models, canWrite = !model.readOnly, tzOffset, keyboardHints, scanQr, scope)
+                    SectionContent(
+                        section,
+                        model::goTo,
+                        models,
+                        canWrite = !model.readOnly,
+                        tzOffset,
+                        keyboardHints,
+                        scanQr,
+                        scope,
+                    )
                 }
             }
         }
     }
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        if (maxWidth >= WIDE_LAYOUT) {
-            Row(Modifier.fillMaxSize()) {
-                NavigationRail(Modifier.testTag(NAV_RAIL_TAG), header = { Text("MIND", Modifier.padding(12.dp)) }) {
-                    sections.forEach { entry ->
-                        NavigationRailItem(entry == section, {
-                            models.closeSubScreens()
-                            section = entry
-                        }, icon = {}, label = { Text(entry.label) })
-                    }
-                }
-                content(Modifier.weight(1f).padding(24.dp))
-            }
-        } else {
-            Column(Modifier.fillMaxSize()) {
-                content(Modifier.weight(1f).padding(16.dp))
-                NavigationBar(Modifier.testTag(NAV_BAR_TAG)) {
-                    sections.forEach { entry ->
-                        NavigationBarItem(entry == section, {
-                            models.closeSubScreens()
-                            section = entry
-                        }, icon = {}, label = { Text(entry.label) })
-                    }
-                }
-            }
-        }
-    }
+    ShellFrame(sections, section, {
+        models.closeSubScreens()
+        model.goTo(it)
+    }, content)
     DetachedReaders(models.windows, pictures, !model.readOnly, keyboardHints)
     if (model.askingToClaim) ClaimDialog(onConfirm = { scope.launch { model.claim() } }, onCancel = model::cancelClaim)
 }
