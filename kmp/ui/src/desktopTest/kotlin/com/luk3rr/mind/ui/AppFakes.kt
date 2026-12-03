@@ -15,6 +15,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.runDesktopComposeUiTest
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.CoreApi
 import com.luk3rr.mind.core.NotebookApi
@@ -697,6 +698,16 @@ class ScriptedCore(
 const val NOW = 1_773_154_800_000L
 
 fun cards(vararg ids: Int) = ids.map { cardOf(it) }
+
+/**
+ * A test in a window tall enough for a whole screen: what these tests are about is what the screens do, and the height
+ * of their letters differs from one machine to another.
+ */
+@OptIn(ExperimentalTestApi::class)
+fun runTallUiTest(test: ComposeUiTest.() -> Unit) = runDesktopComposeUiTest(TALL_WIDTH, TALL_HEIGHT) { test() }
+
+private const val TALL_WIDTH = 1024
+private const val TALL_HEIGHT = 1600
 
 /** Goes to a screen the way the person does: its entry of the menu and, where the entry has several, its tab. */
 @OptIn(ExperimentalTestApi::class)

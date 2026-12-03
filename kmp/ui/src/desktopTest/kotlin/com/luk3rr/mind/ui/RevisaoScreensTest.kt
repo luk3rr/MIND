@@ -14,7 +14,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
-import androidx.compose.ui.test.runComposeUiTest
 import com.luk3rr.mind.ui.app.Section
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -38,7 +37,7 @@ class RevisaoScreensTest {
     }
 
     @Test
-    fun theGenerationsAreListedNewestFirstWithWhatIsLeftToReview() = runComposeUiTest {
+    fun theGenerationsAreListedNewestFirstWithWhatIsLeftToReview() = runTallUiTest {
         open(review())
         onNodeWithText("Geração 3 · Cards · pergunta e resposta").assertIsDisplayed()
         onNodeWithTag("pending-1").assertTextContains("3 para revisar")
@@ -47,13 +46,13 @@ class RevisaoScreensTest {
     }
 
     @Test
-    fun noGenerationsSaysWhereTheyComeFrom() = runComposeUiTest {
+    fun noGenerationsSaysWhereTheyComeFrom() = runTallUiTest {
         open(ScriptedReview())
         onNodeWithTag("review-empty").assertIsDisplayed()
     }
 
     @Test
-    fun openingAGenerationShowsOnlyTheDraftsWithTheCountsOfEachStatus() = runComposeUiTest {
+    fun openingAGenerationShowsOnlyTheDraftsWithTheCountsOfEachStatus() = runTallUiTest {
         open(review(), runId = 1)
         onNodeWithText("O que é uma célula?").assertIsDisplayed()
         onNodeWithText("Já aprovado.").assertDoesNotExist()
@@ -63,7 +62,7 @@ class RevisaoScreensTest {
     }
 
     @Test
-    fun theFilterShowsTheApprovedAndTheDiscarded() = runComposeUiTest {
+    fun theFilterShowsTheApprovedAndTheDiscarded() = runTallUiTest {
         open(review(), runId = 1)
         onNodeWithTag("status-approved").performClick()
         waitForIdle()
@@ -74,7 +73,7 @@ class RevisaoScreensTest {
     }
 
     @Test
-    fun approvingAndDiscardingOneItemMovesItOutOfTheDrafts() = runComposeUiTest {
+    fun approvingAndDiscardingOneItemMovesItOutOfTheDrafts() = runTallUiTest {
         val review = review()
         open(review, runId = 1)
         onNodeWithTag("approve-1").performClick()
@@ -87,7 +86,7 @@ class RevisaoScreensTest {
     }
 
     @Test
-    fun approvingAllTheDraftsAsksForTheWholeGeneration() = runComposeUiTest {
+    fun approvingAllTheDraftsAsksForTheWholeGeneration() = runTallUiTest {
         val review = review()
         open(review, runId = 1)
         onNodeWithTag("approve-all").assertTextContains("Aprovar os 3 rascunhos")
@@ -98,7 +97,7 @@ class RevisaoScreensTest {
     }
 
     @Test
-    fun anApprovedItemCanBeDiscardedAndADiscardedOneRestored() = runComposeUiTest {
+    fun anApprovedItemCanBeDiscardedAndADiscardedOneRestored() = runTallUiTest {
         val review = review()
         open(review, runId = 1)
         onNodeWithTag("status-all").performClick()
@@ -111,7 +110,7 @@ class RevisaoScreensTest {
     }
 
     @Test
-    fun theSelectionRunsABulkActionOnTheChosenItems() = runComposeUiTest {
+    fun theSelectionRunsABulkActionOnTheChosenItems() = runTallUiTest {
         val review = review()
         open(review, runId = 1)
         onNodeWithTag("select-1").performClick()
@@ -124,7 +123,7 @@ class RevisaoScreensTest {
     }
 
     @Test
-    fun theBulkTopicTakesTheNameTheTextHolds() = runComposeUiTest {
+    fun theBulkTopicTakesTheNameTheTextHolds() = runTallUiTest {
         val review = review()
         open(review, runId = 1)
         onNodeWithTag("select-all").performClick()
@@ -136,7 +135,7 @@ class RevisaoScreensTest {
     }
 
     @Test
-    fun editingSavesTheTextAndTheTopicAndARefusalStaysInTheDialog() = runComposeUiTest {
+    fun editingSavesTheTextAndTheTopicAndARefusalStaysInTheDialog() = runTallUiTest {
         val review = review()
         open(review, runId = 1)
         onNodeWithTag("edit-1").performClick()
@@ -154,7 +153,7 @@ class RevisaoScreensTest {
     }
 
     @Test
-    fun aQuestionShowsItsOptionsAndTheRightOneAndEditsTheAnswer() = runComposeUiTest {
+    fun aQuestionShowsItsOptionsAndTheRightOneAndEditsTheAnswer() = runTallUiTest {
         val review = review()
         open(review, runId = 2)
         onNodeWithText("A) Mitocôndria  ✓ correta").assertIsDisplayed()
@@ -167,7 +166,7 @@ class RevisaoScreensTest {
     }
 
     @Test
-    fun theSourceOfAnItemOpensWithItsText() = runComposeUiTest {
+    fun theSourceOfAnItemOpensWithItsText() = runTallUiTest {
         open(review(), runId = 1)
         onNodeWithTag("source-1").performClick()
         waitForIdle()
@@ -179,7 +178,7 @@ class RevisaoScreensTest {
     }
 
     @Test
-    fun readOnlyShowsTheItemsWithoutTheWaysToChangeThem() = runComposeUiTest {
+    fun readOnlyShowsTheItemsWithoutTheWaysToChangeThem() = runTallUiTest {
         open(review(), readOnly = true, runId = 1)
         onNodeWithText("O que é uma célula?").assertIsDisplayed()
         onNodeWithTag("approve-1").assertDoesNotExist()
@@ -188,7 +187,7 @@ class RevisaoScreensTest {
     }
 
     @Test
-    fun theWayBackLeavesTheGenerationAndTheMenuLeavesItToo() = runComposeUiTest {
+    fun theWayBackLeavesTheGenerationAndTheMenuLeavesItToo() = runTallUiTest {
         open(review(), runId = 1)
         onNodeWithTag("review-back").performClick()
         waitForIdle()

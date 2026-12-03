@@ -14,7 +14,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
-import androidx.compose.ui.test.runComposeUiTest
 import com.luk3rr.mind.ui.app.Section
 import com.luk3rr.mind.ui.app.TIMER_TAG
 import com.luk3rr.mind.ui.app.formatClock
@@ -34,7 +33,7 @@ class TimeAndStatsTest {
     }
 
     @Test
-    fun stopwatchStartsPausesResumesAndStops() = runComposeUiTest {
+    fun stopwatchStartsPausesResumesAndStops() = runTallUiTest {
         val core = core()
         show(core)
         goTo(Section.TEMPO)
@@ -51,7 +50,7 @@ class TimeAndStatsTest {
     }
 
     @Test
-    fun readOnlyFolderExplainsWhyTheTimerIsOff() = runComposeUiTest {
+    fun readOnlyFolderExplainsWhyTheTimerIsOff() = runTallUiTest {
         show(core(readOnly = true))
         goTo(Section.TEMPO)
         onNodeWithTag("time-read-only").assertIsDisplayed()
@@ -59,7 +58,7 @@ class TimeAndStatsTest {
     }
 
     @Test
-    fun showsIntervalsAndDeletesOneAfterConfirming() = runComposeUiTest {
+    fun showsIntervalsAndDeletesOneAfterConfirming() = runTallUiTest {
         val core = core()
         show(core)
         goTo(Section.TEMPO)
@@ -74,7 +73,7 @@ class TimeAndStatsTest {
     }
 
     @Test
-    fun settingsAreSavedAndInvalidOnesExplainTheProblem() = runComposeUiTest {
+    fun settingsAreSavedAndInvalidOnesExplainTheProblem() = runTallUiTest {
         val core = core()
         show(core)
         goTo(Section.TEMPO)
@@ -91,7 +90,7 @@ class TimeAndStatsTest {
     }
 
     @Test
-    fun timeScreenReportsAReadFailure() = runComposeUiTest {
+    fun timeScreenReportsAReadFailure() = runTallUiTest {
         val core = core()
         core.timeReport.failList = true
         show(core)
@@ -100,7 +99,7 @@ class TimeAndStatsTest {
     }
 
     @Test
-    fun statisticsShowStreaksCalibrationAndTheSuggestedMaterial() = runComposeUiTest {
+    fun statisticsShowStreaksCalibrationAndTheSuggestedMaterial() = runTallUiTest {
         show(core())
         goTo(Section.ESTATISTICAS)
         onNodeWithText("5 dias").assertIsDisplayed()
@@ -111,7 +110,7 @@ class TimeAndStatsTest {
     }
 
     @Test
-    fun statisticsInviteStudyingWhenThereIsNothingYet() = runComposeUiTest {
+    fun statisticsInviteStudyingWhenThereIsNothingYet() = runTallUiTest {
         show(core(stats = ScriptedStats(empty = true)))
         goTo(Section.ESTATISTICAS)
         onNodeWithText("Ainda não há revisões nem respostas. Estude alguns cards e volte aqui.").assertIsDisplayed()

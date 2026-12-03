@@ -66,8 +66,11 @@ fun PraticarScreen(model: PraticarModel, keyboardHints: Boolean, canWrite: Boole
         if (!model.loaded) model.start()
         focus.requestFocus()
     }
+    val scroll = rememberScrollState()
+    // The next question, and what comes after a block, start at the top, wherever the last button was.
+    LaunchedEffect(model.index, model.block == null) { scroll.scrollTo(0) }
     Column(
-        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).testTag(PRACTICE_SCREEN_TAG)
+        Modifier.fillMaxWidth().verticalScroll(scroll).testTag(PRACTICE_SCREEN_TAG)
             .focusRequester(focus).focusable().onPreviewKeyEvent { keyPressed(it, model, keyboardHints, scope) },
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {

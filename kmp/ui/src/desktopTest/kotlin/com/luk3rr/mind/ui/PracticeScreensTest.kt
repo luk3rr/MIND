@@ -19,7 +19,6 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
-import androidx.compose.ui.test.runComposeUiTest
 import com.luk3rr.mind.core.contract.FeedbackMode
 import com.luk3rr.mind.core.contract.PracticeSettingsInfo
 import com.luk3rr.mind.ui.app.Section
@@ -41,7 +40,7 @@ class PracticeScreensTest {
     )
 
     @Test
-    fun theMenuHasThePracticeSection() = runComposeUiTest {
+    fun theMenuHasThePracticeSection() = runTallUiTest {
         show(core())
         goTo(Section.PRATICAR)
         waitForIdle()
@@ -49,7 +48,7 @@ class PracticeScreensTest {
     }
 
     @Test
-    fun immediateFeedbackShowsTheCorrectionAndTheScoreOfTheDay() = runComposeUiTest {
+    fun immediateFeedbackShowsTheCorrectionAndTheScoreOfTheDay() = runTallUiTest {
         val practice = ScriptedPractice(listOf(1, 2, 3))
         show(core(practice))
         goTo(Section.PRATICAR)
@@ -67,7 +66,7 @@ class PracticeScreensTest {
     }
 
     @Test
-    fun feedbackAtTheEndOfTheBlockWaitsAndComesWhenTheBlockIsReleased() = runComposeUiTest {
+    fun feedbackAtTheEndOfTheBlockWaitsAndComesWhenTheBlockIsReleased() = runTallUiTest {
         val practice = ScriptedPractice(
             listOf(1, 2),
             PracticeSettingsInfo(FeedbackMode.BLOCK, confidence = false, interleave = false),
@@ -88,7 +87,7 @@ class PracticeScreensTest {
     }
 
     @Test
-    fun theConfidenceIsAskedForWhenTheWorkspaceWantsIt() = runComposeUiTest {
+    fun theConfidenceIsAskedForWhenTheWorkspaceWantsIt() = runTallUiTest {
         val practice = ScriptedPractice(
             listOf(1),
             PracticeSettingsInfo(FeedbackMode.IMMEDIATE, confidence = true, interleave = false),
@@ -107,7 +106,7 @@ class PracticeScreensTest {
     }
 
     @Test
-    fun theSettingsDialogSavesTheModeAndRestoresTheDefaults() = runComposeUiTest {
+    fun theSettingsDialogSavesTheModeAndRestoresTheDefaults() = runTallUiTest {
         val practice = ScriptedPractice(listOf(1))
         show(core(practice))
         goTo(Section.PRATICAR)
@@ -126,7 +125,7 @@ class PracticeScreensTest {
     }
 
     @Test
-    fun skippingAndGoingBackKeepsWhatWasAnswered() = runComposeUiTest {
+    fun skippingAndGoingBackKeepsWhatWasAnswered() = runTallUiTest {
         val practice = ScriptedPractice(listOf(1, 2))
         show(core(practice))
         goTo(Section.PRATICAR)
@@ -145,14 +144,14 @@ class PracticeScreensTest {
     }
 
     @Test
-    fun aQueueWithNoQuestionSaysSo() = runComposeUiTest {
+    fun aQueueWithNoQuestionSaysSo() = runTallUiTest {
         show(core(ScriptedPractice(emptyList())))
         goTo(Section.PRATICAR)
         onNodeWithText("Nenhuma questão para praticar agora.").assertIsDisplayed()
     }
 
     @Test
-    fun aFailureWhileSavingShowsTheReasonAndKeepsTheQuestion() = runComposeUiTest {
+    fun aFailureWhileSavingShowsTheReasonAndKeepsTheQuestion() = runTallUiTest {
         val practice = ScriptedPractice(listOf(1)).also { it.failAnswer = true }
         show(core(practice))
         goTo(Section.PRATICAR)
