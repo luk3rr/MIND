@@ -25,6 +25,7 @@ import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.test.withKeyDown
 import com.luk3rr.mind.core.contract.PageBox
 import com.luk3rr.mind.core.contract.ReaderHit
+import com.luk3rr.mind.ui.app.Section
 import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -47,7 +48,7 @@ class ReaderScreenTest {
 
     private fun ComposeUiTest.openLibrary(readOnly: Boolean = false) {
         show(core(readOnly))
-        onNodeWithText("Biblioteca").performClick()
+        goTo(Section.BIBLIOTECA)
         waitForIdle()
     }
 
@@ -178,7 +179,7 @@ class ReaderScreenTest {
     fun aCitationOpensItsPageWithThePassageMarked() = runComposeUiTest {
         chat.history += reply(1, "O que a membrana faz?")
         show(core())
-        onNodeWithText("Chat").performClick()
+        goTo(Section.CHAT)
         waitForIdle()
         onNodeWithTag("see-pdf-chat-1-0").performScrollTo()
         click("see-pdf-chat-1-0")
@@ -218,7 +219,7 @@ class ReaderScreenTest {
         chat.history += reply(1, "O que a membrana faz?")
         openLibrary()
         assertEquals(0, onAllNodesWithTag("read-${library.materials[0].id}").fetchSemanticsNodes().size)
-        onNodeWithText("Chat").performClick()
+        goTo(Section.CHAT)
         waitForIdle()
         assertEquals(0, onAllNodesWithTag("see-pdf-chat-1-0").fetchSemanticsNodes().size)
     }

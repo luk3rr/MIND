@@ -31,6 +31,7 @@ import com.luk3rr.mind.core.contract.PageBox
 import com.luk3rr.mind.core.contract.ReaderHit
 import com.luk3rr.mind.core.contract.TextLine
 import com.luk3rr.mind.ui.app.MindApp
+import com.luk3rr.mind.ui.app.Section
 import com.luk3rr.mind.ui.theme.MindTheme
 import java.io.File
 import javax.imageio.ImageIO
@@ -75,7 +76,7 @@ class ReaderScreenshots {
             onNodeWithText("Abrir").performClick()
             onNodeWithTag("open-1").performClick()
             waitForIdle()
-            onNodeWithText("Biblioteca").performClick()
+            goTo(Section.BIBLIOTECA)
             waitForIdle()
             onNodeWithTag("read-1").performScrollTo().performClick()
             waitForIdle()

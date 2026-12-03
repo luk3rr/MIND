@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.runComposeUiTest
+import com.luk3rr.mind.ui.app.Section
 import com.luk3rr.mind.ui.app.UpdateNotices
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -43,7 +44,7 @@ class UpdateScreensTest {
     }
 
     private fun ComposeUiTest.settings() {
-        onNodeWithText("Configurações").performClick()
+        goTo(Section.CONFIGURACOES)
         waitForIdle()
     }
 

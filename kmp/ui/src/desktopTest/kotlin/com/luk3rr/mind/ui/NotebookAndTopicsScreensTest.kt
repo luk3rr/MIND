@@ -10,12 +10,14 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.runComposeUiTest
+import com.luk3rr.mind.ui.app.Section
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -37,13 +39,15 @@ class NotebookAndTopicsScreensTest {
     @Test
     fun theMenuHasTheNotebookSection() = runComposeUiTest {
         show(core())
-        onNodeWithText("Caderno").assertIsDisplayed()
+        goTo(Section.CADERNO)
+        waitForIdle()
+        onNodeWithTag("tab-CADERNO").assertIsSelected()
     }
 
     @Test
     fun theNotebookListsTheMistakesAndFiltersByTopic() = runComposeUiTest {
         show(core())
-        onNodeWithText("Caderno").performClick()
+        goTo(Section.CADERNO)
         waitForIdle()
         onNodeWithTag("caderno-counts").assertIsDisplayed()
         onNodeWithText("Card do erro 1").assertIsDisplayed()
@@ -59,7 +63,7 @@ class NotebookAndTopicsScreensTest {
     @Test
     fun anEmptyNotebookSaysThereIsNoMistake() = runComposeUiTest {
         show(core(notebook = ScriptedNotebook(empty = true)))
-        onNodeWithText("Caderno").performClick()
+        goTo(Section.CADERNO)
         waitForIdle()
         onNodeWithTag("caderno-empty").assertIsDisplayed()
     }
@@ -67,7 +71,7 @@ class NotebookAndTopicsScreensTest {
     @Test
     fun redoingTheMissedQuestionsOpensThePracticeWithRedoOn() = runComposeUiTest {
         show(core(ScriptedPractice(listOf(1, 2)).also { it.retry = 2 }))
-        onNodeWithText("Caderno").performClick()
+        goTo(Section.CADERNO)
         waitForIdle()
         onNodeWithTag("redo-questions").performScrollTo().performClick()
         waitForIdle()
@@ -77,7 +81,7 @@ class NotebookAndTopicsScreensTest {
     @Test
     fun studyingTheCardsOfTheNotebookOpensTheStudySection() = runComposeUiTest {
         show(core())
-        onNodeWithText("Caderno").performClick()
+        goTo(Section.CADERNO)
         waitForIdle()
         onNodeWithTag("study-notebook").performScrollTo().performClick()
         waitForIdle()
@@ -88,7 +92,7 @@ class NotebookAndTopicsScreensTest {
     fun aWrongAnswerCanBecomeACardOnce() = runComposeUiTest {
         val notebook = ScriptedNotebook()
         show(core(notebook = notebook))
-        onNodeWithText("Praticar").performClick()
+        goTo(Section.PRATICAR)
         onNodeWithTag("option-A").performClick()
         onNodeWithTag("answer").performClick()
         waitForIdle()
@@ -103,7 +107,7 @@ class NotebookAndTopicsScreensTest {
     fun theTopicsAreRenamedMergedAndDeletedFromTheStatistics() = runComposeUiTest {
         val topics = ScriptedTopics("Biologia", "Física", "Química")
         show(core(topics = topics))
-        onNodeWithText("Estatísticas").performClick()
+        goTo(Section.ESTATISTICAS)
         waitForIdle()
         onNodeWithTag("rename-3").performScrollTo().performClick()
         onNodeWithTag("topic-name").performTextReplacement("Química orgânica")
@@ -125,7 +129,7 @@ class NotebookAndTopicsScreensTest {
     @Test
     fun aNameInUseExplainsThatMergingIsTheWay() = runComposeUiTest {
         show(core())
-        onNodeWithText("Estatísticas").performClick()
+        goTo(Section.ESTATISTICAS)
         waitForIdle()
         onNodeWithTag("rename-1").performScrollTo().performClick()
         onNodeWithTag("topic-name").performTextReplacement("física")
@@ -137,7 +141,7 @@ class NotebookAndTopicsScreensTest {
     @Test
     fun aReadOnlyFolderCannotChangeTopics() = runComposeUiTest {
         show(core(readOnly = true))
-        onNodeWithText("Estatísticas").performClick()
+        goTo(Section.ESTATISTICAS)
         waitForIdle()
         onNodeWithTag("rename-1").performScrollTo().assertIsNotEnabled()
         onNodeWithTag("delete-1").assertIsNotEnabled()
@@ -146,7 +150,7 @@ class NotebookAndTopicsScreensTest {
     @Test
     fun aWorkspaceWithoutTopicsSaysSo() = runComposeUiTest {
         show(core(topics = ScriptedTopics()))
-        onNodeWithText("Estatísticas").performClick()
+        goTo(Section.ESTATISTICAS)
         waitForIdle()
         onNodeWithTag("topics-empty").performScrollTo().assertIsDisplayed()
         onNodeWithTag("merge-1").assertDoesNotExist()

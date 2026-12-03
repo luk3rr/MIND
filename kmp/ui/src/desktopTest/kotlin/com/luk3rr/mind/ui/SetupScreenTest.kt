@@ -18,6 +18,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.runComposeUiTest
 import com.luk3rr.mind.core.contract.KeySource
+import com.luk3rr.mind.ui.app.Section
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -70,7 +71,7 @@ class SetupScreenTest {
     fun choosingASectionLeavesTheSetup() = runComposeUiTest {
         open(ScriptedSettings(KeySource.STORED))
         onNodeWithTag("setup-open").performClick()
-        onNodeWithText("Tempo").performClick()
+        goTo(Section.TEMPO)
         waitForIdle()
         onNodeWithTag("setup-step").assertDoesNotExist()
         onNodeWithTag("setup-banner").assertIsDisplayed()

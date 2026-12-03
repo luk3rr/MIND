@@ -15,6 +15,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.runComposeUiTest
+import com.luk3rr.mind.ui.app.Section
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -28,7 +29,7 @@ class RevisaoScreensTest {
         runId: Int? = null,
     ) {
         show(ScriptedCore(ScriptedStudy(cards(1)), readOnly = readOnly, review = review))
-        onNodeWithText("Revisão").performClick()
+        goTo(Section.REVISAO)
         waitForIdle()
         if (runId != null) {
             onNodeWithTag("open-run-$runId").performClick()
@@ -157,7 +158,7 @@ class RevisaoScreensTest {
         val review = review()
         open(review, runId = 2)
         onNodeWithText("A) Mitocôndria  ✓ correta").assertIsDisplayed()
-        onNodeWithTag("edit-6").performClick()
+        onNodeWithTag("edit-6").performScrollTo().performClick()
         onNodeWithTag("edit-answer-B").performScrollTo().performClick()
         waitForIdle()
         onNodeWithTag("edit-save").performClick()

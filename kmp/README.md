@@ -86,7 +86,9 @@ A Biblioteca lista os materiais, adiciona arquivos PDF (só no desktop; o escane
 desktop), Caderno, Tempo e Estatísticas (com os tópicos e o pré-teste de cada material), mais a gestão de
 workspaces (criar, renomear e excluir digitando o nome). Menu lateral a partir de 840 dp e, abaixo disso, abas embaixo que deslizam
 de lado. O menu lateral tem o ícone do app, o workspace aberto (a lista troca de workspace ou volta ao gerenciamento),
-Configurações e Dispositivos no rodapé e o botão que o recolhe para só ícones. Sob a janela larga, a barra de status mostra
+Configurações no rodapé e o botão que o recolhe para só ícones. Telas que são etapas da mesma tarefa dividem uma
+entrada, em abas: Biblioteca (Materiais, Itens), Gerar (Gerar, Revisão), Estudar (Cards, Questões, Caderno de erros),
+Estatísticas (Desempenho, Tempo) e Configurações (Geral, Dispositivos). Sob a janela larga, a barra de status mostra
 a versão, se o provedor tem chave, o cronômetro em andamento, a troca de tema e o "Ir para" (Ctrl+S). Em Configurações,
 "Aparência" escolhe o tema e o tamanho do texto. As dicas de teclado só aparecem no desktop; no tablet todo botão existe.
 

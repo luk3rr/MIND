@@ -25,6 +25,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.CoreApi
+import com.luk3rr.mind.core.contract.WorkspaceInfo
 import com.luk3rr.mind.core.time.runTicker
 
 /** From this width on the menu is a rail at the side (a desktop window); below it, a bar at the bottom (a tablet). */
@@ -40,13 +41,18 @@ internal class ShellChrome(
     val statusBar: @Composable () -> Unit,
 )
 
+/** What a wide window has around the screens: the open workspace on the menu and the status bar. */
+internal fun chromeOf(model: AppModel, workspace: WorkspaceInfo, core: CoreApi, models: ShellModels) = ShellChrome(
+    switcher = { collapsed -> WorkspaceMenu(model, workspace, collapsed) },
+    statusBar = { StatusBar(core, workspace.id, models.configuracoes, enabled = !model.readOnly) },
+)
+
 /**
  * The menu around the screen: in a wide window a menu at the side and a status bar under everything; below that width,
  * a bar of sections at the bottom. [content] gets whether the window is wide.
  */
 @Composable
 internal fun ShellFrame(
-    sections: List<Section>,
     selected: Section,
     onSelect: (Section) -> Unit,
     chrome: ShellChrome,
@@ -56,34 +62,36 @@ internal fun ShellFrame(
         if (maxWidth >= WIDE_LAYOUT) {
             Column(Modifier.fillMaxSize()) {
                 Row(Modifier.weight(1f)) {
-                    SideMenu(sections, selected, onSelect, chrome.switcher)
-                    content(Modifier.weight(1f).padding(24.dp), true)
+                    SideMenu(selected, onSelect, chrome.switcher)
+                    content(Modifier.weight(1f).padding(horizontal = 24.dp, vertical = 16.dp), true)
                 }
                 chrome.statusBar()
             }
         } else {
             Column(Modifier.fillMaxSize()) {
                 content(Modifier.weight(1f).padding(16.dp), false)
-                BottomMenu(sections, selected, onSelect)
+                BottomMenu(selected, onSelect)
             }
         }
     }
 }
 
 /**
- * The menu at the bottom: tabs as wide as their names, which slide sideways, since the sections do not all fit a
- * narrow window and a name broken in the middle cannot be read.
+ * The menu at the bottom: tabs as wide as their names, which slide sideways where they do not all fit a narrow window,
+ * since a name broken in the middle cannot be read.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun BottomMenu(sections: List<Section>, selected: Section, onSelect: (Section) -> Unit) {
+private fun BottomMenu(selected: Section, onSelect: (Section) -> Unit) {
     // The tabs stay above the navigation bar of the system on a phone or tablet.
     val place = Modifier.windowInsetsPadding(NavigationBarDefaults.windowInsets).testTag(NAV_BAR_TAG)
-    PrimaryScrollableTabRow(sections.indexOf(selected), place, edgePadding = 0.dp) {
-        sections.forEach { entry ->
+    val current = MenuEntry.of(selected)
+    PrimaryScrollableTabRow(current.ordinal, place, edgePadding = 0.dp) {
+        MenuEntry.entries.forEach { entry ->
             Tab(
-                entry == selected,
-                { onSelect(entry) },
+                entry == current,
+                { onSelect(entry.tabs.first().section) },
+                Modifier.testTag("menu-${entry.name}"),
                 text = { Text(entry.label, maxLines = 1) },
                 unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
             )

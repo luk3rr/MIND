@@ -18,6 +18,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.runComposeUiTest
+import com.luk3rr.mind.ui.app.Section
 import com.luk3rr.mind.ui.app.columnAt
 import com.luk3rr.mind.ui.app.formatDuration
 import com.luk3rr.mind.ui.app.shortDay
@@ -30,7 +31,7 @@ class StatsChartsTest {
 
     private fun ComposeUiTest.openStats(core: ScriptedCore = ScriptedCore(study)) {
         show(core)
-        onNodeWithText("Estatísticas").performClick()
+        goTo(Section.ESTATISTICAS)
         waitForIdle()
     }
 

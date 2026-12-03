@@ -38,6 +38,7 @@ import com.luk3rr.mind.core.sync.SyncSummary
 import com.luk3rr.mind.core.sync.VersionVector
 import com.luk3rr.mind.core.sync.WorkspaceOutcome
 import com.luk3rr.mind.core.sync.toText
+import com.luk3rr.mind.ui.app.Section
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlin.test.Test
@@ -155,7 +156,7 @@ class SyncScreensTest {
     }
 
     private fun androidx.compose.ui.test.ComposeUiTest.goToDevices() {
-        onNodeWithText("Dispositivos").performClick()
+        goTo(Section.DISPOSITIVOS)
         waitForIdle()
     }
 

@@ -17,6 +17,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.runComposeUiTest
+import com.luk3rr.mind.ui.app.Section
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -28,7 +29,7 @@ class ChatScreenTest {
 
     private fun ComposeUiTest.open(readOnly: Boolean = false) {
         show(ScriptedCore(ScriptedStudy(cards(1)), readOnly = readOnly, library = library, chat = chat))
-        onNodeWithText("Chat").performClick()
+        goTo(Section.CHAT)
         waitForIdle()
     }
 

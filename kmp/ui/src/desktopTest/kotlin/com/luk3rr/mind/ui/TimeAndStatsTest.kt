@@ -15,6 +15,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.runComposeUiTest
+import com.luk3rr.mind.ui.app.Section
 import com.luk3rr.mind.ui.app.TIMER_TAG
 import com.luk3rr.mind.ui.app.formatClock
 import kotlin.test.Test
@@ -36,7 +37,7 @@ class TimeAndStatsTest {
     fun stopwatchStartsPausesResumesAndStops() = runComposeUiTest {
         val core = core()
         show(core)
-        onNodeWithText("Tempo").performClick()
+        goTo(Section.TEMPO)
         onNodeWithTag(TIMER_TAG).assertIsDisplayed()
         onNodeWithTag("timer-start").performClick()
         waitForIdle()
@@ -52,7 +53,7 @@ class TimeAndStatsTest {
     @Test
     fun readOnlyFolderExplainsWhyTheTimerIsOff() = runComposeUiTest {
         show(core(readOnly = true))
-        onNodeWithText("Tempo").performClick()
+        goTo(Section.TEMPO)
         onNodeWithTag("time-read-only").assertIsDisplayed()
         onNodeWithTag("timer-start").assertDoesNotExist()
     }
@@ -61,9 +62,9 @@ class TimeAndStatsTest {
     fun showsIntervalsAndDeletesOneAfterConfirming() = runComposeUiTest {
         val core = core()
         show(core)
-        onNodeWithText("Tempo").performClick()
+        goTo(Section.TEMPO)
         onNodeWithText("Últimos intervalos").assertIsDisplayed()
-        onNodeWithText("2026-03-10 · Cards · 30:00 · Biologia").assertIsDisplayed()
+        onNodeWithText("2026-03-10 · Cards · 30:00 · Biologia").performScrollTo().assertIsDisplayed()
         onNodeWithText("2026-03-10 · Cards · 10:00 · Biologia").performScrollTo().assertIsDisplayed()
         onAllNodesWithText("Excluir")[0].performClick()
         onNodeWithText("Excluir este intervalo?").assertIsDisplayed()
@@ -76,7 +77,7 @@ class TimeAndStatsTest {
     fun settingsAreSavedAndInvalidOnesExplainTheProblem() = runComposeUiTest {
         val core = core()
         show(core)
-        onNodeWithText("Tempo").performClick()
+        goTo(Section.TEMPO)
         onNodeWithTag("time-settings-open").performClick()
         onNodeWithText("Meta diária (min)").performTextReplacement("900")
         onNodeWithTag("time-settings-save").performClick()
@@ -94,14 +95,14 @@ class TimeAndStatsTest {
         val core = core()
         core.timeReport.failList = true
         show(core)
-        onNodeWithText("Tempo").performClick()
+        goTo(Section.TEMPO)
         onNodeWithText("Não foi possível ler o tempo de estudo.").assertIsDisplayed()
     }
 
     @Test
     fun statisticsShowStreaksCalibrationAndTheSuggestedMaterial() = runComposeUiTest {
         show(core())
-        onNodeWithText("Estatísticas").performClick()
+        goTo(Section.ESTATISTICAS)
         onNodeWithText("5 dias").assertIsDisplayed()
         onNodeWithText("87%").assertIsDisplayed()
         onNodeWithText("Certeza: 6 de 10 (60%) · excesso de confiança").performScrollTo().assertIsDisplayed()
@@ -112,7 +113,7 @@ class TimeAndStatsTest {
     @Test
     fun statisticsInviteStudyingWhenThereIsNothingYet() = runComposeUiTest {
         show(core(stats = ScriptedStats(empty = true)))
-        onNodeWithText("Estatísticas").performClick()
+        goTo(Section.ESTATISTICAS)
         onNodeWithText("Ainda não há revisões nem respostas. Estude alguns cards e volte aqui.").assertIsDisplayed()
     }
 }

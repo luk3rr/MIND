@@ -26,6 +26,7 @@ import com.luk3rr.mind.core.contract.SubjectInfo
 import com.luk3rr.mind.core.contract.SubjectSource
 import com.luk3rr.mind.ui.app.BibliotecaModel
 import com.luk3rr.mind.ui.app.PickedFile
+import com.luk3rr.mind.ui.app.Section
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -73,7 +74,7 @@ internal fun library() = ScriptedLibrary(
 class LibraryScreensTest {
     private fun androidx.compose.ui.test.ComposeUiTest.open(library: ScriptedLibrary, readOnly: Boolean = false) {
         show(ScriptedCore(ScriptedStudy(cards(1)), readOnly = readOnly, library = library))
-        onNodeWithText("Biblioteca").performClick()
+        goTo(Section.BIBLIOTECA)
         waitForIdle()
     }
 
@@ -115,7 +116,7 @@ class LibraryScreensTest {
             ScriptedCore(ScriptedStudy(cards(1)), library = library, materials = materials),
             pickFile = { PickedFile("Aula 1.md", "# T\ntexto".encodeToByteArray()) },
         )
-        onNodeWithText("Biblioteca").performClick()
+        goTo(Section.BIBLIOTECA)
         onNodeWithText("Adicionar arquivo (PDF, Word, Markdown ou texto)").assertIsDisplayed()
         onNodeWithTag("library-add").performClick()
         waitForIdle()
@@ -133,7 +134,7 @@ class LibraryScreensTest {
         val library = library()
         val materials = ScriptedMaterials(library, "Nenhuma chave configurada.")
         show(ScriptedCore(ScriptedStudy(cards(1)), library = library, materials = materials))
-        onNodeWithText("Biblioteca").performClick()
+        goTo(Section.BIBLIOTECA)
         waitForIdle()
         onNodeWithTag("analyze-1").assertDoesNotExist()
         onNodeWithTag("analyze-3").assertDoesNotExist()
@@ -168,7 +169,7 @@ class LibraryScreensTest {
         val library = ScriptedLibrary()
         val materials = ScriptedMaterials(library)
         show(ScriptedCore(ScriptedStudy(cards(1)), library = library, materials = materials))
-        onNodeWithText("Biblioteca").performClick()
+        goTo(Section.BIBLIOTECA)
         onNodeWithTag("library-add-page").performClick()
         onNodeWithTag("material-text").performTextReplacement("exemplo")
         onNodeWithTag("material-confirm").performClick()

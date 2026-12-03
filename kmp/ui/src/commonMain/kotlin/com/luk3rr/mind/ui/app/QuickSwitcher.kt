@@ -102,7 +102,7 @@ internal fun QuickSwitcher(sections: List<Section>, onGo: (Section) -> Unit) {
 private fun SwitchDialog(sections: List<Section>, onClose: () -> Unit, onGo: (Section) -> Unit) {
     var query by remember { mutableStateOf("") }
     var chosen by remember { mutableStateOf(0) }
-    val matches = sliceOf(sections, query, 1, sections.size) { it.label }.items
+    val matches = sliceOf(sections, query, 1, sections.size) { pathOf(it) }.items
     val focus = remember { FocusRequester() }
     AlertDialog(
         onDismissRequest = onClose,
@@ -135,7 +135,7 @@ private fun SwitchDialog(sections: List<Section>, onClose: () -> Unit, onGo: (Se
                         FilterChip(
                             index == chosen,
                             { onGo(section) },
-                            { Text(section.label) },
+                            { Text(pathOf(section)) },
                             Modifier.fillMaxWidth().heightIn(min = TOUCH_TARGET).testTag("switch-${section.name}"),
                         )
                     }

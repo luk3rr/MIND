@@ -21,6 +21,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.runComposeUiTest
 import com.luk3rr.mind.core.contract.FeedbackMode
 import com.luk3rr.mind.core.contract.PracticeSettingsInfo
+import com.luk3rr.mind.ui.app.Section
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -64,7 +65,7 @@ class PendingAndPretestScreensTest {
     @Test
     fun theEmptyPendingScreenSaysThereIsNothing() = runComposeUiTest {
         show(core())
-        onNodeWithText("Praticar").performClick()
+        goTo(Section.PRATICAR)
         onNodeWithTag("open-pending").performClick()
         waitForIdle()
         onNodeWithTag("pending-empty").assertIsDisplayed()
@@ -74,7 +75,7 @@ class PendingAndPretestScreensTest {
     fun thePretestStartsFromAMaterialAnswersAndShowsTheScoreAndTheHistory() = runComposeUiTest {
         val pretest = ScriptedPretest()
         show(core(pretest = pretest))
-        onNodeWithText("Estatísticas").performClick()
+        goTo(Section.ESTATISTICAS)
         waitForIdle()
         onNodeWithTag("pretest-1").performScrollTo().performClick()
         onNodeWithText("Pré-teste: Notas de aula").assertIsDisplayed()
@@ -102,7 +103,7 @@ class PendingAndPretestScreensTest {
     fun aMaterialWithoutQuestionsExplainsWhyThereIsNoPretest() = runComposeUiTest {
         val pretest = ScriptedPretest().also { it.none = true }
         show(core(pretest = pretest))
-        onNodeWithText("Estatísticas").performClick()
+        goTo(Section.ESTATISTICAS)
         waitForIdle()
         onNodeWithTag("pretest-1").performScrollTo().performClick()
         onNodeWithTag("pretest-start").performClick()
@@ -116,11 +117,11 @@ class PendingAndPretestScreensTest {
     @Test
     fun choosingASectionInTheMenuLeavesThePendingScreen() = runComposeUiTest {
         show(core())
-        onNodeWithText("Praticar").performClick()
+        goTo(Section.PRATICAR)
         onNodeWithTag("open-pending").performClick()
         waitForIdle()
         onNodeWithTag("pending-empty").assertIsDisplayed()
-        onNodeWithText("Praticar").performClick()
+        goTo(Section.PRATICAR)
         waitForIdle()
         onNodeWithTag("practice-counts").assertIsDisplayed()
     }

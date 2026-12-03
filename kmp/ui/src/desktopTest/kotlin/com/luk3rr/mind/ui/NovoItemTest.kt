@@ -28,6 +28,7 @@ import com.luk3rr.mind.core.contract.ResolvedSource
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.SourceMatch
 import com.luk3rr.mind.core.contract.fail
+import com.luk3rr.mind.ui.app.Section
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -72,7 +73,7 @@ class NovoItemTest {
                 assist = assist,
             ),
         )
-        onNodeWithText("Revisão").performClick()
+        goTo(Section.REVISAO)
         waitForIdle()
     }
 

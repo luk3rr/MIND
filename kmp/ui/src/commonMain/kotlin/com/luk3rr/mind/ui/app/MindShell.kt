@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import com.luk3rr.mind.core.CoreApi
 import com.luk3rr.mind.core.contract.WorkspaceInfo
 import com.luk3rr.mind.core.listing.ItemFilter
 import kotlinx.coroutines.CoroutineScope
@@ -54,6 +55,10 @@ fun MindShell(
     val scope = rememberCoroutineScope()
     KeepTimer(core, workspace.id, enabled = !model.readOnly) { models.windows.anyFocused }
     val pictures = remember(core, workspace.id) { PictureLoader(core, workspace.id) }
+    val choose = { next: Section ->
+        models.closeSubScreens()
+        model.goTo(next)
+    }
     val content: @Composable (Modifier, Boolean) -> Unit = { modifier, wide ->
         ReaderEntries(pictures, models) {
             Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -75,6 +80,7 @@ fun MindShell(
                             TimerStrip(core, workspace.id, enabled = !model.readOnly)
                         }
                     }
+                    SectionTabs(sections, section, choose)
                     SectionContent(
                         section,
                         model::goTo,
@@ -89,16 +95,13 @@ fun MindShell(
             }
         }
     }
-    val choose = { next: Section ->
-        models.closeSubScreens()
-        model.goTo(next)
-    }
-    val chrome = ShellChrome(
-        switcher = { collapsed -> WorkspaceMenu(model, workspace, collapsed) },
-        statusBar = { StatusBar(core, workspace.id, models.configuracoes, enabled = !model.readOnly) },
+    ShellFrame(section, choose, chromeOf(model, workspace, core, models), content)
+    QuickSwitcher(
+        MenuEntry.entries.flatMap { entry ->
+            entry.tabs.map { it.section }
+        }.filter { it in sections },
+        choose,
     )
-    ShellFrame(sections, section, choose, chrome, content)
-    QuickSwitcher(sections, choose)
     DetachedReaders(models.windows, pictures, !model.readOnly, keyboardHints)
     if (model.askingToClaim) ClaimDialog(onConfirm = { scope.launch { model.claim() } }, onCancel = model::cancelClaim)
 }

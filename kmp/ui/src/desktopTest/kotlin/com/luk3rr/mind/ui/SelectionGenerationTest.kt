@@ -26,6 +26,7 @@ import com.luk3rr.mind.core.contract.ItemSource
 import com.luk3rr.mind.core.contract.QuestionDraft
 import com.luk3rr.mind.core.contract.TextLine
 import com.luk3rr.mind.core.contract.fail
+import com.luk3rr.mind.ui.app.Section
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -66,7 +67,7 @@ class SelectionGenerationTest {
                 selection = selection,
             ),
         )
-        onNodeWithText("Biblioteca").performClick()
+        goTo(Section.BIBLIOTECA)
         waitForIdle()
         onNodeWithTag("read-1").performScrollTo()
         click("read-1")

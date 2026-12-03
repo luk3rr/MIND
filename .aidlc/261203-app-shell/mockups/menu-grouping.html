@@ -1,0 +1,84 @@
+<!doctype html>
+<!--
+Filename: menu-grouping.html
+Created on: December 3, 2026
+Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+-->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MIND: agrupamento do menu</title>
+<style>
+:root{--bg:#1e1f29;--panel:#282a36;--line:#44475a;--fg:#f8f8f2;--muted:#a4a9c3;--accent:#bd93f9;--on:#282a36;--side:#44337a;--active:rgba(255,255,255,.18)}
+:root[data-theme=light]{--bg:#f3f5f7;--panel:#fff;--line:#d8dde3;--fg:#1f2328;--muted:#5b6472;--accent:#6f42c1;--on:#fff;--side:#5b3fa8;--active:rgba(255,255,255,.22)}
+body{margin:0;padding:16px;background:var(--bg);color:var(--fg);font:16px/1.5 Inter,system-ui,sans-serif}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:20px;padding:6px 16px}
+button[aria-pressed=true]{background:var(--accent);color:var(--on);border-color:var(--accent)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.app{display:grid;grid-template-columns:220px 1fr;grid-template-rows:1fr auto;height:680px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+aside{background:var(--side);color:#f8f8f2;padding:12px 10px;display:flex;flex-direction:column;gap:2px;overflow:auto}
+.brand{text-align:center;font-weight:800;font-size:22px;margin-bottom:6px}
+.logo{width:56px;height:56px;border-radius:14px;background:#282a36;margin:0 auto;display:grid;place-items:center;font-size:28px}
+.ws{background:var(--active);border-radius:10px;padding:8px 10px;margin-bottom:4px}
+aside button{all:unset;cursor:pointer;padding:8px 12px;border-radius:10px;font-weight:600}
+aside button[aria-pressed=true]{background:var(--active);color:#f8f8f2}
+aside .grow{flex:1}
+main{padding:24px;overflow:auto}
+h1{margin:0 0 12px;font-size:28px;font-weight:500}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.tabs button{border:0;background:none;border-radius:0;border-bottom:3px solid transparent;color:var(--muted)}
+.tabs button[aria-pressed=true]{background:none;color:var(--accent);border-color:var(--accent)}
+.card{background:var(--panel);border-radius:12px;padding:20px;margin-bottom:12px;color:var(--muted)}
+footer{grid-column:1/-1;background:#181920;color:#b7bcd3;font-size:13px;padding:6px 14px;display:flex;gap:18px}
+footer span:nth-child(3){margin-left:auto}
+.note{color:var(--muted);max-width:70ch}
+</style>
+</head>
+<body>
+<div class="bar" id="options"></div>
+<p class="note" id="note"></p>
+<div class="app">
+  <aside id="menu"></aside>
+  <main><h1 id="title"></h1><div class="tabs" id="tabs"></div><div class="card" id="body"></div><div class="card">Conteúdo fictício da tela.</div></main>
+  <footer><span>v1.0.0</span><span>Provedor: OpenRouter (chave configurada)</span><span>☾ Tema escuro</span><span>Ir para… (Ctrl+S)</span></footer>
+</div>
+<script>
+const options = [
+ {name:"Escolhido (6)", note:"Ordem do app antigo, com Itens dentro de Biblioteca e Caderno dentro de Estudar.",
+  main:[["Hoje"],["Biblioteca",["Materiais","Itens"]],["Gerar",["Gerar","Revisão"]],["Estudar",["Cards","Questões","Caderno de erros"]],["Estatísticas",["Desempenho","Tempo"]],["Chat"]],
+  foot:[["Configurações",["Geral","Dispositivos"]]]},
+ {name:"A · Como no app antigo (9)", note:"Volta à ordem antiga; junta as telas que são etapas da mesma tarefa.",
+  main:[["Hoje"],["Biblioteca"],["Gerar",["Gerar","Revisão"]],["Itens"],["Estudar",["Cards","Questões"]],["Estatísticas",["Desempenho","Tempo"]],["Caderno"],["Chat"]],
+  foot:[["Configurações",["Geral","Dispositivos"]]]},
+ {name:"B · Enxuto (6)", note:"Menos entradas, mais abas: o chat vira uma aba da Biblioteca e o caderno uma aba de Estudar.",
+  main:[["Hoje"],["Estudar",["Cards","Questões","Caderno de erros"]],["Biblioteca",["Materiais","Chat"]],["Criar",["Gerar","Revisão","Itens"]],["Progresso",["Estatísticas","Tempo"]]],
+  foot:[["Configurações",["Geral","Dispositivos"]]]},
+ {name:"C · Como está (13)", note:"Cada tela com a sua entrada, sem abas.",
+  main:["Hoje","Estudar","Praticar","Caderno","Biblioteca","Gerar","Revisão","Itens","Chat","Tempo","Estatísticas"].map(n=>[n]),
+  foot:[["Configurações"],["Dispositivos"]]}
+];
+let option = 0, entry = "Hoje", tab = 0;
+const $ = id => document.getElementById(id);
+function button(label, pressed, click){const b=document.createElement("button");b.textContent=label;b.setAttribute("aria-pressed",pressed);b.onclick=click;return b}
+function draw(){
+  const o = options[option], all=[...o.main,...o.foot];
+  const current = all.find(e=>e[0]===entry) || all[0];
+  entry = current[0];
+  $("options").replaceChildren(...options.map((x,i)=>button(x.name,i===option,()=>{option=i;tab=0;draw()})),
+    button("Alternar tema",false,()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==="light"?"dark":"light"}));
+  $("note").textContent=o.note;
+  const item = e => button(e[0], e[0]===entry, ()=>{entry=e[0];tab=0;draw()});
+  const head=document.createElement("div");head.innerHTML='<div class="logo">🧠</div><div class="brand">MIND</div><div class="ws">Biologia ⌄</div>';
+  const grow=document.createElement("div");grow.className="grow";
+  $("menu").replaceChildren(head,...o.main.map(item),grow,...o.foot.map(item));
+  $("title").textContent=entry;
+  const tabs=current[1]||[];
+  $("tabs").style.display=tabs.length?"flex":"none";
+  $("tabs").replaceChildren(...tabs.map((t,i)=>button(t,i===tab,()=>{tab=i;draw()})));
+  $("body").textContent = tabs.length ? "Aba: "+tabs[tab] : "Tela: "+entry;
+}
+draw();
+</script>
+</body>
+</html>

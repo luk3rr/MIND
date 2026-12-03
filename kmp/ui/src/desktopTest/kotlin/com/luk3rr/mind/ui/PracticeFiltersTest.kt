@@ -16,6 +16,7 @@ import com.luk3rr.mind.core.contract.Facet
 import com.luk3rr.mind.core.contract.MixBy
 import com.luk3rr.mind.core.contract.StudyFacets
 import com.luk3rr.mind.core.contract.StudyFilter
+import com.luk3rr.mind.ui.app.Section
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
@@ -38,7 +39,7 @@ private val FACETS = StudyFacets(
 class PracticeFiltersTest {
     private fun androidx.compose.ui.test.ComposeUiTest.open(practice: ScriptedPractice) {
         show(ScriptedCore(ScriptedStudy(cards(1)), practice = practice))
-        onNodeWithText("Praticar").performClick()
+        goTo(Section.PRATICAR)
         waitForIdle()
     }
 

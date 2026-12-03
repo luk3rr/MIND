@@ -130,7 +130,9 @@ import com.luk3rr.mind.core.contract.fail
 import com.luk3rr.mind.core.study.Rating
 import com.luk3rr.mind.core.study.ReviewOutcome
 import com.luk3rr.mind.core.sync.SyncApi
+import com.luk3rr.mind.ui.app.MenuEntry
 import com.luk3rr.mind.ui.app.MindApp
+import com.luk3rr.mind.ui.app.Section
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 
@@ -695,6 +697,15 @@ class ScriptedCore(
 const val NOW = 1_773_154_800_000L
 
 fun cards(vararg ids: Int) = ids.map { cardOf(it) }
+
+/** Goes to a screen the way the person does: its entry of the menu and, where the entry has several, its tab. */
+@OptIn(ExperimentalTestApi::class)
+fun ComposeUiTest.goTo(section: Section) {
+    val entry = MenuEntry.of(section)
+    onNodeWithTag("menu-${entry.name}").performClick()
+    waitForIdle()
+    if (entry.tabs.first().section != section) onNodeWithTag("tab-${section.name}").performClick()
+}
 
 /** Opens the app on the first workspace of [core], in a window [width] dp wide. */
 @OptIn(ExperimentalTestApi::class)

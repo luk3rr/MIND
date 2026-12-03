@@ -26,6 +26,7 @@ import com.luk3rr.mind.core.contract.ItemSource
 import com.luk3rr.mind.core.contract.PageBox
 import com.luk3rr.mind.core.contract.QuestionDraft
 import com.luk3rr.mind.core.contract.TextLine
+import com.luk3rr.mind.ui.app.Section
 import com.luk3rr.mind.ui.app.areaBetween
 import com.luk3rr.mind.ui.app.passageIn
 import kotlinx.serialization.json.jsonArray
@@ -92,7 +93,7 @@ class ReaderSelectionTest {
                 review = review,
             ).also { it.catalog = catalog },
         )
-        onNodeWithText("Biblioteca").performClick()
+        goTo(Section.BIBLIOTECA)
         waitForIdle()
         onNodeWithTag("read-1").performScrollTo()
         click("read-1")

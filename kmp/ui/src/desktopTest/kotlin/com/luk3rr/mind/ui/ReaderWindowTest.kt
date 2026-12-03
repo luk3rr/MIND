@@ -21,6 +21,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.luk3rr.mind.ui.app.ReaderTarget
 import com.luk3rr.mind.ui.app.ReaderWindowHost
 import com.luk3rr.mind.ui.app.ReaderWindows
+import com.luk3rr.mind.ui.app.Section
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -46,7 +47,7 @@ class ReaderWindowTest {
 
     private fun ComposeUiTest.openLibrary() {
         show(ScriptedCore(ScriptedStudy(cards(1)), library = library(), reader = reader), readerWindow = windows)
-        onNodeWithText("Biblioteca").performClick()
+        goTo(Section.BIBLIOTECA)
         waitForIdle()
     }
 

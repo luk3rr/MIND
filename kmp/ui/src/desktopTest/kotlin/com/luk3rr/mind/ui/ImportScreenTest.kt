@@ -17,6 +17,7 @@ import androidx.compose.ui.test.runComposeUiTest
 import com.luk3rr.mind.ui.app.FileChooser
 import com.luk3rr.mind.ui.app.FileSaver
 import com.luk3rr.mind.ui.app.PickedFile
+import com.luk3rr.mind.ui.app.Section
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -36,7 +37,7 @@ class ImportScreenTest {
             pickFile = chooser,
             saveFile = saver,
         )
-        onNodeWithText("Revisão").performClick()
+        goTo(Section.REVISAO)
         waitForIdle()
     }
 

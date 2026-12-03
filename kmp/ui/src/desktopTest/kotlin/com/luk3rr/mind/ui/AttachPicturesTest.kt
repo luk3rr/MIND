@@ -22,6 +22,7 @@ import com.luk3rr.mind.ui.app.LocalImagePicker
 import com.luk3rr.mind.ui.app.LocalPictures
 import com.luk3rr.mind.ui.app.PictureEditor
 import com.luk3rr.mind.ui.app.PictureLoader
+import com.luk3rr.mind.ui.app.Section
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -110,7 +111,7 @@ class AttachPicturesTest {
     fun theLibraryCountsThePicturesAndSweepsTheUnusedOnes() = runComposeUiTest {
         val api = ScriptedImages()
         show(ScriptedCore(ScriptedStudy(cards(1)), library = library(), images = api))
-        onNodeWithText("Biblioteca").performClick()
+        goTo(Section.BIBLIOTECA)
         waitForIdle()
         onNodeWithTag("images-stats").performScrollTo().assertTextContains("3 imagens (2,9 MB) · 1 sem uso (1,0 MB)")
         onNodeWithTag("images-sweep").performScrollTo().performClick()

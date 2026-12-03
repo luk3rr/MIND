@@ -18,6 +18,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.runComposeUiTest
 import com.luk3rr.mind.core.contract.ItemInfo
+import com.luk3rr.mind.ui.app.Section
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -60,7 +61,7 @@ class ItemsScreenTest {
 
     private fun ComposeUiTest.open(core: ScriptedCore) {
         show(core)
-        onNodeWithText("Itens").performScrollTo().performClick()
+        goTo(Section.ITENS)
         waitForIdle()
     }
 

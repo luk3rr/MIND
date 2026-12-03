@@ -57,11 +57,11 @@ class QuickSwitcherTest {
             pressKey(Key.DirectionUp)
         }
         waitForIdle()
-        onNodeWithTag("switch-ESTUDAR").assertIsSelected()
+        onNodeWithTag("switch-BIBLIOTECA").assertIsSelected()
         onNodeWithTag("switch-query").performKeyInput { pressKey(Key.Enter) }
         waitForIdle()
         onNodeWithTag("switch-query").assertDoesNotExist()
 
-        onNodeWithTag(SCREEN_TITLE_TAG).assertTextContains("Estudar", substring = true)
+        onNodeWithTag(SCREEN_TITLE_TAG).assertTextContains("Biblioteca", substring = true)
     }
 }

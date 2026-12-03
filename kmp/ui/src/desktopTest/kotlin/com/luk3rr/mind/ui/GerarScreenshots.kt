@@ -23,6 +23,7 @@ import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.contract.DiscardNote
 import com.luk3rr.mind.ui.app.MindApp
+import com.luk3rr.mind.ui.app.Section
 import com.luk3rr.mind.ui.theme.MindTheme
 import java.io.File
 import javax.imageio.ImageIO
@@ -69,7 +70,7 @@ class GerarScreenshots {
             onNodeWithText("Abrir").performClick()
             onNodeWithTag("open-1").performClick()
             waitForIdle()
-            onNodeWithText("Gerar").performClick()
+            goTo(Section.GERAR)
             waitForIdle()
             mainClock.advanceTimeBy(400)
             waitForIdle()

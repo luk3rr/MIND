@@ -11,6 +11,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -21,6 +22,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.runComposeUiTest
 import com.luk3rr.mind.core.contract.FeedbackMode
 import com.luk3rr.mind.core.contract.PracticeSettingsInfo
+import com.luk3rr.mind.ui.app.Section
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -41,25 +43,27 @@ class PracticeScreensTest {
     @Test
     fun theMenuHasThePracticeSection() = runComposeUiTest {
         show(core())
-        onNodeWithText("Praticar").assertIsDisplayed()
+        goTo(Section.PRATICAR)
+        waitForIdle()
+        onNodeWithTag("tab-PRATICAR").assertIsSelected()
     }
 
     @Test
     fun immediateFeedbackShowsTheCorrectionAndTheScoreOfTheDay() = runComposeUiTest {
         val practice = ScriptedPractice(listOf(1, 2, 3))
         show(core(practice))
-        onNodeWithText("Praticar").performClick()
+        goTo(Section.PRATICAR)
         onNodeWithText("Questão 1 de 1", substring = true).assertIsDisplayed()
         onNodeWithTag("answer").assertIsNotEnabled()
-        onNodeWithTag("option-A").performClick()
-        onNodeWithTag("answer").assertIsEnabled().performClick()
+        onNodeWithTag("option-A").performScrollTo().performClick()
+        onNodeWithTag("answer").performScrollTo().assertIsEnabled().performClick()
         waitForIdle()
         onNodeWithTag("verdict").assertIsDisplayed()
         onNodeWithText("Resposta errada.").assertIsDisplayed()
         assertEquals(listOf(1), practice.answers.map { it.itemId })
-        onNodeWithTag("next").performClick()
+        onNodeWithTag("next").performScrollTo().performClick()
         waitForIdle()
-        onNodeWithText("Questão 2 de 2", substring = true).assertIsDisplayed()
+        onNodeWithText("Questão 2 de 2", substring = true).performScrollTo().assertIsDisplayed()
     }
 
     @Test
@@ -69,7 +73,7 @@ class PracticeScreensTest {
             PracticeSettingsInfo(FeedbackMode.BLOCK, confidence = false, interleave = false),
         )
         show(core(practice))
-        onNodeWithText("Praticar").performClick()
+        goTo(Section.PRATICAR)
         onNodeWithTag("option-B").performClick()
         onNodeWithTag("answer").performClick()
         waitForIdle()
@@ -90,7 +94,7 @@ class PracticeScreensTest {
             PracticeSettingsInfo(FeedbackMode.IMMEDIATE, confidence = true, interleave = false),
         )
         show(core(practice))
-        onNodeWithText("Praticar").performClick()
+        goTo(Section.PRATICAR)
         onNodeWithTag("option-B").performClick()
         onNodeWithTag("answer").performClick()
         waitForIdle()
@@ -106,7 +110,7 @@ class PracticeScreensTest {
     fun theSettingsDialogSavesTheModeAndRestoresTheDefaults() = runComposeUiTest {
         val practice = ScriptedPractice(listOf(1))
         show(core(practice))
-        onNodeWithText("Praticar").performClick()
+        goTo(Section.PRATICAR)
         onNodeWithTag("practice-settings").performClick()
         onNodeWithTag("mode-BLOCK").performClick()
         onNodeWithTag("toggle-confidence").performClick()
@@ -125,7 +129,7 @@ class PracticeScreensTest {
     fun skippingAndGoingBackKeepsWhatWasAnswered() = runComposeUiTest {
         val practice = ScriptedPractice(listOf(1, 2))
         show(core(practice))
-        onNodeWithText("Praticar").performClick()
+        goTo(Section.PRATICAR)
         onNodeWithTag("skip").performClick()
         waitForIdle()
         onNodeWithText("Questão 2 de 2", substring = true).assertIsDisplayed()
@@ -143,7 +147,7 @@ class PracticeScreensTest {
     @Test
     fun aQueueWithNoQuestionSaysSo() = runComposeUiTest {
         show(core(ScriptedPractice(emptyList())))
-        onNodeWithText("Praticar").performClick()
+        goTo(Section.PRATICAR)
         onNodeWithText("Nenhuma questão para praticar agora.").assertIsDisplayed()
     }
 
@@ -151,7 +155,7 @@ class PracticeScreensTest {
     fun aFailureWhileSavingShowsTheReasonAndKeepsTheQuestion() = runComposeUiTest {
         val practice = ScriptedPractice(listOf(1)).also { it.failAnswer = true }
         show(core(practice))
-        onNodeWithText("Praticar").performClick()
+        goTo(Section.PRATICAR)
         onNodeWithTag("option-A").performClick()
         onNodeWithTag("answer").performClick()
         waitForIdle()

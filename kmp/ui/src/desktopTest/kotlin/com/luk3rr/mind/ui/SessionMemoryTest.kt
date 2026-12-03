@@ -78,7 +78,7 @@ class SessionMemoryTest {
         assertEquals(LastPlace("/data"), memory.place)
         onNodeWithTag("open-1").performClick()
         waitForIdle()
-        press("Tempo")
+        goTo(Section.TEMPO)
         assertEquals(LastPlace("/data", 1, Section.TEMPO), memory.place)
     }
 

@@ -22,6 +22,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.ui.app.MindApp
+import com.luk3rr.mind.ui.app.Section
 import com.luk3rr.mind.ui.theme.MindTheme
 import java.io.File
 import javax.imageio.ImageIO
@@ -52,7 +53,7 @@ class ChatScreenshots {
             onNodeWithText("Abrir").performClick()
             onNodeWithTag("open-1").performClick()
             waitForIdle()
-            onNodeWithText("Chat").performClick()
+            goTo(Section.CHAT)
             waitForIdle()
             mainClock.advanceTimeBy(400)
             waitForIdle()

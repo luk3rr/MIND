@@ -20,6 +20,7 @@ import com.luk3rr.mind.core.contract.CardDraft
 import com.luk3rr.mind.core.contract.CardSubtype
 import com.luk3rr.mind.core.contract.FeedbackMode
 import com.luk3rr.mind.core.contract.PracticeSettingsInfo
+import com.luk3rr.mind.ui.app.Section
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -64,7 +65,7 @@ class ItemActionsTest {
 
     private fun ComposeUiTest.answerAQuestion(core: ScriptedCore) {
         show(core)
-        onNodeWithText("Praticar").performClick()
+        goTo(Section.PRATICAR)
         waitForIdle()
         tap("option-B")
         tap("answer")

@@ -21,6 +21,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.runComposeUiTest
 import com.luk3rr.mind.core.contract.FeedbackMode
 import com.luk3rr.mind.core.contract.PracticeSettingsInfo
+import com.luk3rr.mind.ui.app.Section
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -42,7 +43,7 @@ class PracticeInputTest {
     fun theKeyboardHintAndTheShortcutsExistOnlyOnTheDesktop() = runComposeUiTest {
         val practice = ScriptedPractice(listOf(1))
         show(core(practice))
-        onNodeWithText("Praticar").performClick()
+        goTo(Section.PRATICAR)
         onNodeWithTag("keyboard-hint").assertIsDisplayed()
         onNodeWithTag(com.luk3rr.mind.ui.app.PRACTICE_SCREEN_TAG).performKeyInput {
             keyDown(Key.B)
@@ -57,7 +58,7 @@ class PracticeInputTest {
     @Test
     fun theTabletHasNoKeyboardHintButKeepsEveryButton() = runComposeUiTest {
         show(core(), width = 700, keyboardHints = false)
-        onNodeWithText("Praticar").performClick()
+        goTo(Section.PRATICAR)
         onNodeWithTag("keyboard-hint").assertDoesNotExist()
         onNodeWithTag("skip").assertIsDisplayed()
         onNodeWithTag("answer").assertIsDisplayed()
@@ -66,7 +67,7 @@ class PracticeInputTest {
     @Test
     fun aReadOnlyFolderCannotSendAnswers() = runComposeUiTest {
         show(core(readOnly = true))
-        onNodeWithText("Praticar").performClick()
+        goTo(Section.PRATICAR)
         onNodeWithText("Somente leitura: as respostas não são gravadas nesta pasta.").assertIsDisplayed()
         onNodeWithTag("option-B").performClick()
         onNodeWithTag("answer").assertIsNotEnabled()
@@ -76,7 +77,7 @@ class PracticeInputTest {
     fun practicingRegistersActivityOfThePractice() = runComposeUiTest {
         val core = core()
         show(core)
-        onNodeWithText("Praticar").performClick()
+        goTo(Section.PRATICAR)
         waitForIdle()
         assertEquals(listOf<Int?>(1), core.time.interactions)
     }

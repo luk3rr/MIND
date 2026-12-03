@@ -15,6 +15,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.runComposeUiTest
+import com.luk3rr.mind.ui.app.Section
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -44,15 +45,15 @@ class ListsPagingTest {
         waitForIdle()
     }
 
-    private fun ComposeUiTest.open(section: String) {
+    private fun ComposeUiTest.open(section: Section) {
         show(core())
-        onNodeWithText(section).performScrollTo().performClick()
+        goTo(section)
         waitForIdle()
     }
 
     @Test
     fun theItemsOfAGenerationComeInPagesAndSelectAllTakesOnlyWhatTheSearchFound() = runComposeUiTest {
-        open("Revisão")
+        open(Section.REVISAO)
         tap("open-run-1")
         onNodeWithTag("item-11").assertDoesNotExist()
         tap("list-next")
@@ -68,7 +69,7 @@ class ListsPagingTest {
 
     @Test
     fun theMaterialsAreFilteredByTitle() = runComposeUiTest {
-        open("Biblioteca")
+        open(Section.BIBLIOTECA)
         onNodeWithTag("list-range").assertTextContains("1–10 de 11")
 
         type("materials-search", "apostila 11")
@@ -79,7 +80,7 @@ class ListsPagingTest {
 
     @Test
     fun aTopicShowsHowItsAnswersWentAndLeadsToItsItems() = runComposeUiTest {
-        open("Estatísticas")
+        open(Section.ESTATISTICAS)
         onNodeWithText("acerto 90% em 20 respostas").assertExists()
 
         tap("items-of-1")
@@ -91,7 +92,7 @@ class ListsPagingTest {
     fun aTopicIsFoundByTypingInTheFilterAndInTheFieldOfAnItem() = runComposeUiTest {
         val names = (1..12).map { "Tema $it" } + "Citologia"
         show(ScriptedCore(ScriptedStudy(cards(7)), topics = ScriptedTopics(*names.toTypedArray())))
-        onNodeWithText("Itens").performScrollTo().performClick()
+        goTo(Section.ITENS)
         waitForIdle()
 
         tap("items-topic-filter")

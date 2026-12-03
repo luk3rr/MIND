@@ -9,6 +9,7 @@ package com.luk3rr.mind.ui
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
@@ -19,6 +20,7 @@ import androidx.compose.ui.test.runComposeUiTest
 import com.luk3rr.mind.ui.app.NAV_BAR_TAG
 import com.luk3rr.mind.ui.app.NAV_RAIL_TAG
 import com.luk3rr.mind.ui.app.SCREEN_TITLE_TAG
+import com.luk3rr.mind.ui.app.Section
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -41,12 +43,30 @@ class MindAppTest {
     @Test
     fun theLastSectionOfTheBottomMenuIsReachedBySliding() = runComposeUiTest {
         show(ScriptedCore(ScriptedStudy(cards(1))), width = 600)
-        onNodeWithText("Configurações").performScrollTo().performClick()
+        onNodeWithTag("menu-CONFIGURACOES").performScrollTo().performClick()
         waitForIdle()
         onNodeWithTag(SCREEN_TITLE_TAG).assertTextEquals("Configurações")
-        onNodeWithText("Hoje").performScrollTo().performClick()
+        onNodeWithTag("menu-HOJE").performScrollTo().performClick()
         waitForIdle()
         onNodeWithTag(SCREEN_TITLE_TAG).assertTextEquals("Hoje")
+    }
+
+    @Test
+    fun screensOfTheSameTaskAreTabsOfOneEntryOfTheMenu() = runComposeUiTest {
+        show(ScriptedCore(ScriptedStudy(cards(1))))
+        onNodeWithTag("tab-ESTUDAR").assertDoesNotExist()
+        goTo(Section.CADERNO)
+        waitForIdle()
+        onNodeWithTag("menu-ESTUDAR").assertIsSelected()
+        onNodeWithTag("tab-CADERNO").assertIsSelected()
+        onNodeWithTag(SCREEN_TITLE_TAG).assertTextEquals("Caderno de erros")
+        // The entry leads back to its first tab; a folder that cannot synchronize has no tabs in the settings.
+        goTo(Section.ESTUDAR)
+        waitForIdle()
+        onNodeWithTag("tab-ESTUDAR").assertIsSelected()
+        goTo(Section.CONFIGURACOES)
+        waitForIdle()
+        onNodeWithTag("tab-CONFIGURACOES").assertDoesNotExist()
     }
 
     @Test

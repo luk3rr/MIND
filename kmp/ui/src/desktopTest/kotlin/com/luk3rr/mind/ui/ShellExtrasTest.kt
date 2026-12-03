@@ -16,6 +16,7 @@ import com.luk3rr.mind.core.contract.TimeStatus
 import com.luk3rr.mind.ui.app.MaterialOrder
 import com.luk3rr.mind.ui.app.QuickSwitch
 import com.luk3rr.mind.ui.app.STATUS_BAR_TAG
+import com.luk3rr.mind.ui.app.Section
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -25,7 +26,7 @@ class ShellExtrasTest {
     fun aRunningStopwatchStaysInSightOnTheOtherScreens() = runComposeUiTest {
         val time = ScriptedTime().also { it.status = TimeStatus.RUNNING }
         show(ScriptedCore(ScriptedStudy(cards(1)), time))
-        onNodeWithText("Praticar").performClick()
+        goTo(Section.PRATICAR)
         waitForIdle()
         onNodeWithTag("timer-strip").assertIsDisplayed()
         onNodeWithTag("strip-toggle").performClick()

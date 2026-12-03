@@ -45,20 +45,15 @@ private val SMALL_BRAND_ICON = 36.dp
 
 const val MENU_TOGGLE_TAG: String = "menu-toggle"
 
-/** The sections that stay at the foot of the menu. */
-private val FOOT = setOf(Section.CONFIGURACOES, Section.DISPOSITIVOS)
+/** The entry that stays at the foot of the menu. */
+private val FOOT = MenuEntry.CONFIGURACOES
 
 /**
- * The menu at the side of a wide window: the icon of the app, the open workspace, the sections (which slide where the
+ * The menu at the side of a wide window: the icon of the app, the open workspace, the entries (which slide where the
  * window is too short for all of them) and, at the foot, the settings and the button that collapses it to icons.
  */
 @Composable
-internal fun SideMenu(
-    sections: List<Section>,
-    selected: Section,
-    onSelect: (Section) -> Unit,
-    switcher: @Composable (Boolean) -> Unit,
-) {
+internal fun SideMenu(selected: Section, onSelect: (Section) -> Unit, switcher: @Composable (Boolean) -> Unit) {
     val appearance = LocalAppearance.current
     val collapsed = appearance?.menuCollapsed == true
     Column(
@@ -73,9 +68,9 @@ internal fun SideMenu(
             Modifier.weight(1f).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
-            sections.filter { it !in FOOT }.forEach { SectionEntry(it, selected, collapsed, onSelect) }
+            MenuEntry.entries.filter { it != FOOT }.forEach { Entry(it, selected, collapsed, onSelect) }
         }
-        sections.filter { it in FOOT }.forEach { SectionEntry(it, selected, collapsed, onSelect) }
+        Entry(FOOT, selected, collapsed, onSelect)
         if (appearance != null) {
             val label = if (collapsed) "Expandir menu" else "Recolher menu"
             val icon = if (collapsed) expandIcon else collapseIcon
@@ -107,9 +102,10 @@ private fun BrandHeader(collapsed: Boolean) {
 }
 
 @Composable
-private fun SectionEntry(section: Section, selected: Section, collapsed: Boolean, onSelect: (Section) -> Unit) {
-    val current = section == selected
-    MenuRow(iconOf(section), section.label, collapsed, Modifier.menuClick(current) { onSelect(section) }, current)
+private fun Entry(entry: MenuEntry, selected: Section, collapsed: Boolean, onSelect: (Section) -> Unit) {
+    val current = MenuEntry.of(selected) == entry
+    val modifier = Modifier.testTag("menu-${entry.name}").menuClick(current) { onSelect(entry.tabs.first().section) }
+    MenuRow(iconOf(entry), entry.label, collapsed, modifier, current)
 }
 
 @Composable
