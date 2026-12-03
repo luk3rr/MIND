@@ -10,9 +10,6 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains
-import androidx.compose.ui.test.hasAnyAncestor
-import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -106,11 +103,8 @@ class ItemsScreenTest {
         tap("items-origin")
         press("items-origin-1")
         onNodeWithTag("items-count").assertTextContains("1 de 27", substring = true)
-        onNode(hasText("Rascunho") and hasAnyAncestor(hasTestTag("catalog-26")), useUnmergedTree = true).assertExists()
-        onNode(
-            hasText("Sem tópico") and hasAnyAncestor(hasTestTag("catalog-26")),
-            useUnmergedTree = true,
-        ).assertExists()
+        onCell("catalog-26", "Rascunho").assertExists()
+        onCell("catalog-26", "Sem tópico").assertExists()
 
         tap("items-reset")
         tap("items-status")

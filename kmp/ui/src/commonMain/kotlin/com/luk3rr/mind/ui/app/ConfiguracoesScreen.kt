@@ -37,6 +37,8 @@ import com.luk3rr.mind.ui.controls.TOUCH_TARGET
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
+private const val DATE_CHARS = 10
+
 /** The settings of the model provider: the key, the models, the consent to send excerpts and what each month cost. */
 @Composable
 fun ConfiguracoesScreen(model: ConfiguracoesModel, canWrite: Boolean) {
@@ -204,8 +206,6 @@ private fun ConsentCard(model: ConfiguracoesModel, canWrite: Boolean, scope: Cor
     }
 }
 
-private const val DATE_CHARS = 10
-
 @Composable
 private fun CostCard(model: ConfiguracoesModel, scope: CoroutineScope) {
     val view = checkNotNull(model.view)
@@ -244,11 +244,6 @@ private fun CostCard(model: ConfiguracoesModel, scope: CoroutineScope) {
 private fun Calls(position: ListPosition, lines: List<CostLine>) {
     ListSearch(position, lines.size, "Buscar nas chamadas", "calls-search")
     val slice = position.slice(lines) { "${it.at} ${it.model} ${it.purpose}" }
-    slice.items.forEach {
-        Text(
-            "${it.at.take(DATE_CHARS)} · ${it.purpose} · ${it.model} · ${dollars(it.costUsd)}",
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
+    if (slice.items.isNotEmpty()) CallsTable(slice.items)
     Pager(position, slice)
 }

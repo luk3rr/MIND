@@ -21,19 +21,14 @@ import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.contract.MaterialStat
 import com.luk3rr.mind.ui.controls.Card
 import com.luk3rr.mind.ui.controls.DataTable
-import com.luk3rr.mind.ui.controls.Meter
 import com.luk3rr.mind.ui.controls.OutlinedButton
 import com.luk3rr.mind.ui.controls.Pill
 import com.luk3rr.mind.ui.controls.TableColumn
-import com.luk3rr.mind.ui.theme.LocalPalette
 import com.luk3rr.mind.ui.theme.Space
 
 private val TITLE_WIDTH = 170.dp
 private val COUNT_WIDTH = 68.dp
-private val ACCURACY_WIDTH = 96.dp
 private val ACTIONS_WIDTH = 112.dp
-private const val GOOD_ACCURACY = 0.8
-private const val FAIR_ACCURACY = 0.6
 
 /** What can be done from the row of a material. */
 class MaterialActions(val study: (MaterialStat) -> Unit, val pretest: (MaterialStat) -> Unit)
@@ -74,7 +69,9 @@ private fun columns(actions: MaterialActions) = listOf(
     count("Estudados") { it.studied },
     count("Novos") { it.unseen },
     count("Vencidos", primary = true) { it.due },
-    TableColumn("Acerto", ACCURACY_WIDTH, numeric = true, primary = true) { Accuracy(it) },
+    TableColumn("Acerto", ACCURACY_WIDTH, numeric = true, primary = true) {
+        Accuracy(it.accuracy, it.smallSample && it.events > 0)
+    },
     TableColumn("", ACTIONS_WIDTH, primary = true) { Buttons(it, actions) },
 )
 
@@ -92,29 +89,6 @@ private fun Title(material: MaterialStat) {
             Text(
                 it,
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
-}
-
-@Composable
-private fun Accuracy(material: MaterialStat) {
-    val palette = LocalPalette.current
-    Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(percent(material.accuracy))
-        material.accuracy?.let { rate ->
-            val color = when {
-                rate >= GOOD_ACCURACY -> palette.success
-                rate >= FAIR_ACCURACY -> palette.warning
-                else -> palette.danger
-            }
-            Meter(rate, color)
-        }
-        if (material.smallSample && material.events > 0) {
-            Text(
-                "poucos dados",
-                style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }

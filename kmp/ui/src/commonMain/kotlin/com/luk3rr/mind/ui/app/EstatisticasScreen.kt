@@ -20,14 +20,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
-import com.luk3rr.mind.core.contract.Calibration
-import com.luk3rr.mind.core.contract.CalibrationFlag
 import com.luk3rr.mind.core.contract.MaterialFocus
 import com.luk3rr.mind.ui.controls.Card
 import kotlin.math.roundToInt
 
 private const val PERCENT = 100
-private val LEVEL_NAMES = listOf("Chute", "Acho que sim", "Certeza")
 
 fun days(count: Int): String = if (count == 1) "1 dia" else "$count dias"
 
@@ -103,27 +100,6 @@ private fun StatsReady(
     CalibrationCard(data.calibration)
     MaterialProgress(data.materials, model.materialsPosition, actions)
     WeakTopicsCard(data.overview.weakest, canWrite, onTrain)
-}
-
-@Composable
-private fun CalibrationCard(calibration: Calibration) {
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("Calibração", style = MaterialTheme.typography.titleMedium)
-            if (!calibration.hasData) {
-                Text("Responda questões com a confiança marcada para ver a calibração.")
-            }
-            calibration.levels.forEach { level ->
-                val warning = if (level.flag == CalibrationFlag.OVERCONFIDENT) " · excesso de confiança" else ""
-                Text(
-                    "${LEVEL_NAMES[level.level - 1]}: ${level.correct} de ${level.answers} (${percent(
-                        level.rate,
-                    )})$warning",
-                )
-            }
-            calibration.topics.forEach { Text("${it.name}: ${it.confidentWrong} erros com certeza") }
-        }
-    }
 }
 
 @Composable

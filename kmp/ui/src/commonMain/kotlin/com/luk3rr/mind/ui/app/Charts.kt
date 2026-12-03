@@ -59,8 +59,8 @@ data class ChartData(
     val topLabel: String,
 )
 
-/** The same numbers as text, for who cannot or does not want to read the drawing. */
-data class ChartTable(val header: String, val rows: List<String>)
+/** The same numbers as a table, for who cannot or does not want to read the drawing; the first column is the day. */
+data class ChartTable(val header: List<String>, val rows: List<List<String>>)
 
 /** The colors of the series, in the order they are used. */
 @Composable
@@ -99,8 +99,7 @@ internal fun ChartBlock(title: String, hint: String?, tag: String, data: ChartDa
                 Text(if (asTable) "Esconder tabela" else "Ver em tabela")
             }
             if (asTable) {
-                Text(table.header, style = MaterialTheme.typography.labelMedium)
-                table.rows.forEach { Text(it) }
+                ChartNumbers(table, tag)
             }
         }
     }

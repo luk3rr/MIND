@@ -81,7 +81,8 @@ class ListsPagingTest {
     @Test
     fun aTopicShowsHowItsAnswersWentAndLeadsToItsItems() = runComposeUiTest {
         open(Section.ESTATISTICAS)
-        onNodeWithText("acerto 90% em 20 respostas").assertExists()
+        onCell("topic-1", "90%").assertExists()
+        onCell("topic-1", "20").assertExists()
 
         tap("items-of-1")
 

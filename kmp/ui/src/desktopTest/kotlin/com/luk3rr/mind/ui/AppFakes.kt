@@ -12,6 +12,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -1025,3 +1028,8 @@ class ScriptedMaterials(private val library: ScriptedLibrary?, var refusal: Stri
         return com.luk3rr.mind.core.contract.Result.Ok(com.luk3rr.mind.core.contract.AnalyzeOutput(true, info))
     }
 }
+
+/** The text of a cell of the row of a table that has the tag [row]. */
+@OptIn(ExperimentalTestApi::class)
+fun ComposeUiTest.onCell(row: String, text: String) =
+    onNode(hasText(text) and hasAnyAncestor(hasTestTag(row)), useUnmergedTree = true)

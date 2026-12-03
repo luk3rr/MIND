@@ -4,13 +4,13 @@
  * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
  */
 
+@file:Suppress("MatchingDeclarationName") // The file is the card of topics; the actions are what it asks for.
+
 package com.luk3rr.mind.ui.app
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -24,13 +24,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.contract.TopicInfo
 import com.luk3rr.mind.core.contract.TopicStat
-import com.luk3rr.mind.core.listing.WITHOUT_TOPIC
 import com.luk3rr.mind.ui.controls.Button
 import com.luk3rr.mind.ui.controls.Card
 import com.luk3rr.mind.ui.controls.OutlinedButton
@@ -40,7 +38,7 @@ import com.luk3rr.mind.ui.controls.TextButton
 import kotlinx.coroutines.launch
 
 /** What the person is doing to a topic: renaming it, merging it into another or deleting it. */
-private sealed interface TopicAction {
+internal sealed interface TopicAction {
     val topic: TopicInfo
 
     data class Rename(override val topic: TopicInfo) : TopicAction
@@ -73,52 +71,14 @@ fun TopicosCard(
             }
             ListSearch(model.position, model.topics.size, "Buscar tópicos", "topics-search")
             val slice = model.position.slice(model.topics) { it.name }
-            slice.items.forEach { topic ->
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("${topic.name} · ${topic.cards} cards · ${topic.questions} questões")
-                    Answers(figures.firstOrNull { it.topicId == topic.id })
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TopicButton("Ver itens", "items-of-${topic.id}", true) { onSeeItems(topic.id) }
-                        TopicButton("Treinar", "train-${topic.id}", canWrite) { onTrain(topic) }
-                        TopicButton("Renomear", "rename-${topic.id}", canWrite) { action = TopicAction.Rename(topic) }
-                        TopicButton("Mesclar", "merge-${topic.id}", canWrite && model.topics.size > 1) {
-                            action = TopicAction.Merge(topic)
-                        }
-                        TopicButton("Excluir", "delete-${topic.id}", canWrite) { action = TopicAction.Delete(topic) }
-                    }
-                }
-            }
+            val rows = slice.items.map { topic -> TopicRow(topic, figures.firstOrNull { it.topicId == topic.id }) } +
+                listOfNotNull(figures.firstOrNull { it.topicId == null }?.let { TopicRow(null, it) })
+            val handlers = TopicHandlers(canWrite, model.topics.size > 1, onTrain, onSeeItems) { action = it }
+            if (rows.isNotEmpty()) TopicsTable(rows, handlers)
             Pager(model.position, slice)
-            figures.firstOrNull { it.topicId == null }?.let { WithoutTopic(it) { onSeeItems(WITHOUT_TOPIC) } }
         }
     }
     action?.let { TopicDialog(it, model) { action = null } }
-}
-
-/** How often the cards and questions of a topic were answered right; nothing before the first answer. */
-@Composable
-private fun Answers(figure: TopicStat?) {
-    if (figure == null || figure.events == 0) return
-    Text(
-        "acerto ${percent(figure.accuracy)} em ${figure.events} respostas" +
-            if (figure.smallSample) " (poucos dados)" else "",
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-}
-
-/** The items that were never given a topic, which are no topic of the list. */
-@Composable
-private fun WithoutTopic(figure: TopicStat, onSee: () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text("Sem tópico · ${figure.cards} cards · ${figure.questions} questões")
-        Answers(figure)
-        TopicButton("Ver itens", "items-without-topic", true, onSee)
-    }
-}
-
-@Composable
-private fun TopicButton(label: String, tag: String, enabled: Boolean, onClick: () -> Unit) {
-    OutlinedButton(onClick, Modifier.heightIn(min = TOUCH_TARGET).testTag(tag), enabled = enabled) { Text(label) }
 }
 
 private fun title(action: TopicAction) = when (action) {

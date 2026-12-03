@@ -145,28 +145,6 @@ private fun BySource(by: SecondsBySource) {
 }
 
 @Composable
-private fun Intervals(sessions: List<SessionInfo>, canWrite: Boolean, onDelete: (SessionInfo) -> Unit) {
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Últimos intervalos", style = MaterialTheme.typography.titleMedium)
-            if (sessions.isEmpty()) {
-                Text("Nenhum intervalo registrado ainda.", color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            sessions.forEach { session ->
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        "${session.day} · ${sourceLabel(session.source)} · ${formatClock(session.seconds)}" +
-                            (session.topicName?.let { " · $it" } ?: ""),
-                        Modifier.weight(1f),
-                    )
-                    if (canWrite) TextButton({ onDelete(session) }) { Text("Excluir") }
-                }
-            }
-        }
-    }
-}
-
-@Composable
 private fun WeekCard(week: TimeStats) {
     Card(Modifier.fillMaxWidth()) {
         Text(

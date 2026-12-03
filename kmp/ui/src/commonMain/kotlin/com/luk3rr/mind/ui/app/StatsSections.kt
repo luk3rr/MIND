@@ -8,7 +8,6 @@ package com.luk3rr.mind.ui.app
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -31,7 +30,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.contract.StatsSummary
 import com.luk3rr.mind.core.contract.TimeStats
-import com.luk3rr.mind.core.contract.TopicStat
 import com.luk3rr.mind.ui.controls.Button
 import com.luk3rr.mind.ui.controls.Card
 import com.luk3rr.mind.ui.controls.OutlinedButton
@@ -39,9 +37,6 @@ import com.luk3rr.mind.ui.controls.OutlinedTextField
 import com.luk3rr.mind.ui.controls.TOUCH_TARGET
 import com.luk3rr.mind.ui.controls.TextButton
 import kotlinx.coroutines.launch
-import kotlin.math.roundToInt
-
-private const val PERCENT = 100
 
 /** What was done today against the daily goal, which can be changed here, and the totals. */
 @Composable
@@ -137,50 +132,4 @@ private fun TimeTotals(time: TimeStats) {
         "Total ${formatDuration(time.totalSeconds)} · média ${formatDuration(time.avgPerDaySeconds)} por dia$best",
         Modifier.testTag("time-totals"),
     )
-}
-
-@Composable
-private fun Shares(title: String, rows: List<Pair<String, Int>>, total: Int) {
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium)
-            rows.forEach { (name, seconds) ->
-                val share = (seconds.toDouble() / total * PERCENT).roundToInt()
-                Text("$name · ${formatDuration(seconds)} · $share%")
-            }
-        }
-    }
-}
-
-/** The topics with the lowest accuracy, each with a way to generate practice for it. */
-@Composable
-internal fun WeakTopicsCard(weakest: List<TopicStat>, canWrite: Boolean, onTrain: (Int) -> Unit) {
-    val trainable = weakest.mapNotNull { topic ->
-        topic.topicId?.let { id -> topic.name?.let { Triple(id, it, topic) } }
-    }
-    if (trainable.isEmpty()) return
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Tópicos para reforçar", style = MaterialTheme.typography.titleMedium)
-            Text(
-                "Os de menor acerto entre os que já têm respostas suficientes.",
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            trainable.forEach { (id, name, topic) ->
-                FlowRow(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    itemVerticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text("$name · ${percent(topic.accuracy)} de acerto em ${topic.events} eventos")
-                    if (canWrite) {
-                        OutlinedButton(
-                            { onTrain(id) },
-                            Modifier.heightIn(min = TOUCH_TARGET).testTag("weak-train-$id"),
-                        ) { Text("Treinar") }
-                    }
-                }
-            }
-        }
-    }
 }

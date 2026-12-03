@@ -42,9 +42,9 @@ internal fun RetentionChart(retention: Retention) {
         "retention",
         ChartData(ChartKind.LINE, listOf(ChartSeries("Retenção", seriesColors()[0])), columns, PERCENT, "100%"),
         ChartTable(
-            "Dia · revisões · retenção",
+            listOf("Dia", "Revisões", "Retenção"),
             retention.days.filter { it.reviews > 0 }
-                .map { "${shortDay(it.day)} · ${it.reviews} · ${percent(it.rate)}" },
+                .map { listOf(shortDay(it.day), "${it.reviews}", percent(it.rate)) },
         ),
     )
 }
@@ -73,8 +73,8 @@ internal fun ActivityChart(activity: List<ActivityDay>) {
             "$top",
         ),
         ChartTable(
-            "Dia · cards · questões",
-            activity.filter { it.total > 0 }.map { "${shortDay(it.day)} · ${it.reviews} · ${it.attempts}" },
+            listOf("Dia", "Cards", "Questões"),
+            activity.filter { it.total > 0 }.map { listOf(shortDay(it.day), "${it.reviews}", "${it.attempts}") },
         ),
     )
 }
@@ -115,8 +115,11 @@ internal fun TimeChart(days: List<DayTime>) {
             "$top min",
         ),
         ChartTable(
-            "Dia · tempo por fonte",
-            days.filter { day -> bySource(day).any { it.second > 0 } }.map { "${shortDay(it.day)} · ${sources(it)}" },
+            listOf("Dia") + TimeSource.entries.map(::sourceLabel),
+            days.filter { day -> bySource(day).any { it.second > 0 } }.map { day ->
+                listOf(shortDay(day.day)) +
+                    bySource(day).map { (_, seconds) -> if (seconds > 0) formatDuration(seconds) else "—" }
+            },
         ),
     )
 }

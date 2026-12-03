@@ -66,9 +66,9 @@ class StatsChartsTest {
         openStats()
         onNodeWithTag("activity-table").performScrollTo().performClick()
         waitForIdle()
-        onNodeWithText("10/03 · 12 · 0").performScrollTo().assertIsDisplayed()
+        onCell("activity-row-10/03", "12").performScrollTo().assertIsDisplayed()
         onNodeWithTag("activity-table").performScrollTo().performClick()
-        onNodeWithText("10/03 · 12 · 0").assertDoesNotExist()
+        onCell("activity-row-10/03", "12").assertDoesNotExist()
     }
 
     @Test
@@ -77,9 +77,9 @@ class StatsChartsTest {
         openStats(core)
         onNodeWithTag("time-totals").performScrollTo()
             .assertTextEquals("Total 40 min · média 5 min por dia · melhor dia 10/03 (40 min)")
-        onNodeWithText("Biologia · 30 min · 75%").performScrollTo().assertIsDisplayed()
-        onNodeWithText("Sem tópico · 10 min · 25%").performScrollTo().assertIsDisplayed()
-        onNodeWithText("Notas de aula · 10 min · 25%").performScrollTo().assertIsDisplayed()
+        onCell("share-Biologia", "75%").performScrollTo().assertIsDisplayed()
+        onCell("share-Sem tópico", "25%").performScrollTo().assertIsDisplayed()
+        onCell("share-Notas de aula", "25%").performScrollTo().assertIsDisplayed()
         onNodeWithTag("period-30").performScrollTo().performClick()
         waitForIdle()
         assertEquals(listOf(7, 30), core.timeReport.asked.takeLast(2), "the week first, then the month")
@@ -114,7 +114,7 @@ class StatsChartsTest {
                 topics = ScriptedTopics("Biologia"),
             ),
         )
-        onNodeWithText("Biologia · 40% de acerto em 20 eventos").performScrollTo().assertIsDisplayed()
+        onCell("weak-1", "40%").performScrollTo().assertIsDisplayed()
         onNodeWithTag("weak-train-1").performScrollTo().performClick()
         waitForIdle()
         onNodeWithTag("training-banner").assertIsDisplayed()
