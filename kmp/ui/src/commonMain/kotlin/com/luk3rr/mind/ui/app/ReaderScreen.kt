@@ -100,6 +100,7 @@ fun ReaderScreen(
                 model.error?.let { Notice(it, MaterialTheme.colorScheme.error) }
                 SelectionPanel(model, novo, canWrite)
                 novo.created?.let { Text(it, Modifier.testTag("reader-created")) }
+                if (model.selection.attached) Text("Imagem anexada ao item.", Modifier.testTag("reader-attached"))
                 ReaderPages(model, info, shown, Modifier.weight(1f).fillMaxWidth())
                 Text(
                     "Página ${model.page} de ${model.total}" +
@@ -110,23 +111,7 @@ fun ReaderScreen(
             }
         }
     }
-    val generation = model.generation
-    if (novo.open) {
-        NovoItemDialog(novo)
-    } else if (generation != null) {
-        SelectionGenerationDialog(
-            generation,
-            scope,
-            onEdit = { row ->
-                scope.launch {
-                    novo.startFromDraft(row.suggestion, generation.materialId, generation.page) { input, created ->
-                        generation.saved(row.id, input, created)
-                    }
-                }
-            },
-            onClose = model::closeGeneration,
-        )
-    }
+    ReaderDialogs(model, novo, scope)
 }
 
 private fun onShortcut(event: KeyEvent, model: ReaderModel, zoom: Float, search: FocusRequester): Boolean {

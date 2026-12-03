@@ -640,6 +640,7 @@ class ScriptedCore(
     override val updates: com.luk3rr.mind.core.UpdateApi = ScriptedUpdates(),
 ) : CoreApi {
     var claimed = 0
+    var catalog: List<com.luk3rr.mind.core.contract.ItemInfo> = emptyList()
     private val workspace get() = workspaces.rows.first()
 
     override suspend fun listWorkspaces() = Result.Ok(WorkspaceList(workspaces.rows.toList()))
@@ -655,7 +656,7 @@ class ScriptedCore(
         return Result.Ok(WorkspaceSession(workspaceId, workspace.name, false))
     }
 
-    override suspend fun listItems(workspaceId: Int) = Result.Ok(ItemList(emptyList()))
+    override suspend fun listItems(workspaceId: Int) = Result.Ok(ItemList(catalog))
 
     override suspend fun cardView(workspaceId: Int, itemId: Int) = Result.Ok(cardOf(itemId))
 

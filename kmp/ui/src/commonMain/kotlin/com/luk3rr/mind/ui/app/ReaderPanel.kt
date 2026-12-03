@@ -26,6 +26,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 private val TOUCH_TARGET = 48.dp
@@ -82,9 +83,36 @@ internal fun SelectionPanel(model: ReaderModel, novo: NovoItemModel, canWrite: B
                     Choice("Questão com a imagem", "cut-question") {
                         scope.launch { novo.startWithPicture(true, picture.hash) }
                     }
+                    Choice("Anexar a um item", "cut-attach", canWrite) { selection.startAttaching() }
                 }
                 TextButton(selection::clear, Modifier.testTag("selection-dismiss")) { Text("Fechar") }
             }
+        }
+    }
+}
+
+/** The dialog that is up over the reader: the form of a new item, the generation or the choice of an item. */
+@Composable
+internal fun ReaderDialogs(model: ReaderModel, novo: NovoItemModel, scope: CoroutineScope) {
+    val generation = model.generation
+    if (novo.open) {
+        NovoItemDialog(novo)
+    } else if (generation != null) {
+        SelectionGenerationDialog(
+            generation,
+            scope,
+            onEdit = { row ->
+                scope.launch {
+                    novo.startFromDraft(row.suggestion, generation.materialId, generation.page) { input, created ->
+                        generation.saved(row.id, input, created)
+                    }
+                }
+            },
+            onClose = model::closeGeneration,
+        )
+    } else {
+        model.selection.attachment?.let {
+            PictureAttachmentDialog(it, model.selection::finishAttaching, model.selection::stopAttaching)
         }
     }
 }

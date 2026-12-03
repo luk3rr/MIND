@@ -21,12 +21,14 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.runComposeUiTest
 import com.luk3rr.mind.core.contract.AuthoredOrigin
 import com.luk3rr.mind.core.contract.CardDraft
+import com.luk3rr.mind.core.contract.ItemInfo
 import com.luk3rr.mind.core.contract.ItemSource
 import com.luk3rr.mind.core.contract.PageBox
 import com.luk3rr.mind.core.contract.QuestionDraft
 import com.luk3rr.mind.core.contract.TextLine
 import com.luk3rr.mind.ui.app.areaBetween
 import com.luk3rr.mind.ui.app.passageIn
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -60,10 +62,19 @@ class ReaderPassageTest {
 }
 
 @OptIn(ExperimentalTestApi::class)
+@Suppress("TooManyFunctions") // the steps of marking a page are shared by what can be done with the mark
 class ReaderSelectionTest {
     private val reader = ScriptedReader().apply { lines = LINES }
     private val authoring = ScriptedAuthoring()
     private val library = library()
+    private val review = ScriptedReview(
+        items = mutableListOf(
+            reviewItem(1, "Mitocôndria", "Energia."),
+            reviewItem(2, "Qual organela?", "", kind = "question", subtype = "multiple_choice", options = OPTIONS),
+            reviewItem(3, "", "Só verso."),
+        ),
+    )
+    private var catalog = listOf(listed(1, "Mitocôndria"), listed(2, "Qual organela?"), listed(3, ""))
 
     private fun ComposeUiTest.click(tag: String) {
         onNodeWithTag(tag).performClick()
@@ -78,7 +89,8 @@ class ReaderSelectionTest {
                 library = library,
                 authoring = authoring,
                 reader = reader,
-            ),
+                review = review,
+            ).also { it.catalog = catalog },
         )
         onNodeWithText("Biblioteca").performClick()
         waitForIdle()
@@ -170,4 +182,54 @@ class ReaderSelectionTest {
         onNodeWithTag("selection-cut").assertIsNotEnabled()
         click("selection-copy")
     }
+
+    private fun ComposeUiTest.cutAndAttach() {
+        mark()
+        drag(overTheLines.first, overTheLines.second)
+        click("selection-cut")
+        click("cut-attach")
+    }
+
+    @Test
+    fun aCutPictureGoesToTheEndOfAFieldOfAnItem() = runComposeUiTest {
+        cutAndAttach()
+        onNodeWithTag("attach-confirm").assertIsNotEnabled()
+        onNodeWithTag("attach-query").performTextReplacement("organela")
+        waitForIdle()
+        onNodeWithTag("attach-item-1").assertDoesNotExist()
+        click("attach-item-2")
+        click("attach-another")
+        click("attach-item-2")
+        click("attach-field-option.B")
+        click("attach-confirm")
+        onNodeWithTag("reader-attached").assertExists()
+        onNodeWithTag("selection-panel").assertDoesNotExist()
+        val images = review.items.first { it.id == 2 }.images
+        assertEquals(setOf("option.B"), images.keys)
+        assertEquals(1, images.getValue("option.B").jsonArray.size)
+    }
+
+    @Test
+    fun aRefusalStaysInTheDialogAndCancellingKeepsTheCut() = runComposeUiTest {
+        cutAndAttach()
+        click("attach-item-3")
+        click("attach-field-back")
+        click("attach-confirm")
+        onNodeWithTag("attach-problem").assertTextContains("não pode ficar vazia", substring = true)
+        click("attach-cancel")
+        onNodeWithTag("cut-attach").assertExists()
+        onNodeWithTag("reader-attached").assertDoesNotExist()
+    }
+
+    @Test
+    fun withoutItemsThereIsNothingToReceiveThePicture() = runComposeUiTest {
+        catalog = emptyList()
+        cutAndAttach()
+        onNodeWithText("Ainda não há itens para receber a imagem.").assertExists()
+    }
 }
+
+private fun listed(id: Int, front: String) = ItemInfo(
+    id, "card", "qa", front, "", "approved", null, null, null, null, false, "2026-03-10T15:00:00.000Z", "manual",
+    "", null, false,
+)

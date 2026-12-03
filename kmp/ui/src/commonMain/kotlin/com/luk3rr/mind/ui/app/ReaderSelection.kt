@@ -53,6 +53,27 @@ class ReaderSelection(private val core: CoreApi, private val workspaceId: Int, p
     var problem: String? by mutableStateOf(null)
         private set
 
+    /** The choice of the item that receives the picture, while its dialog is up. */
+    var attachment: PictureAttachment? by mutableStateOf(null)
+        private set
+
+    /** Whether the last picture cut went into an item. */
+    var attached by mutableStateOf(false)
+        private set
+
+    fun startAttaching() {
+        attachment = picture?.let { PictureAttachment(core, workspaceId, it) }
+    }
+
+    fun stopAttaching() {
+        attachment = null
+    }
+
+    fun finishAttaching() {
+        clear()
+        attached = true
+    }
+
     fun toggle() {
         active = !active
         clear()
@@ -62,6 +83,8 @@ class ReaderSelection(private val core: CoreApi, private val workspaceId: Int, p
         picked = null
         picture = null
         problem = null
+        attachment = null
+        attached = false
     }
 
     suspend fun choose(page: Int, area: PageBox, size: PageSize) {
