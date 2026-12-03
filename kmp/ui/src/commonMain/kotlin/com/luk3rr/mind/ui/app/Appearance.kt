@@ -35,14 +35,50 @@ enum class ThemeChoice(val label: String) {
     SYSTEM("Como o sistema"),
 }
 
+private const val NORMAL_SCALE = 1.1f
+private const val LARGE_SCALE = 1.25f
+
+/** How large the letters are, over the sizes of Material. */
+enum class TextSize(val label: String, val scale: Float) {
+    COMPACT("Compacto", 1f),
+    NORMAL("Normal", NORMAL_SCALE),
+    LARGE("Grande", LARGE_SCALE),
+}
+
+private const val THEME = "theme"
+private const val TEXT_SIZE = "text-size"
+private const val MENU = "menu"
+private const val COLLAPSED = "collapsed"
+
 /** How the app looks on this device, kept in [memory] where there is one. */
 class Appearance(private val memory: SessionMemory?) {
-    var theme by mutableStateOf(memory?.theme() ?: ThemeChoice.DARK)
+    var theme by mutableStateOf(saved(THEME, ThemeChoice.DARK))
+        private set
+    var textSize by mutableStateOf(saved(TEXT_SIZE, TextSize.NORMAL))
+        private set
+
+    /** Whether the side menu shows only the icons. */
+    var menuCollapsed by mutableStateOf(memory?.preference(MENU) == COLLAPSED)
         private set
 
     fun choose(next: ThemeChoice) {
         theme = next
-        memory?.saveTheme(next)
+        memory?.savePreference(THEME, next.name)
+    }
+
+    fun choose(next: TextSize) {
+        textSize = next
+        memory?.savePreference(TEXT_SIZE, next.name)
+    }
+
+    fun toggleMenu() {
+        menuCollapsed = !menuCollapsed
+        memory?.savePreference(MENU, if (menuCollapsed) COLLAPSED else null)
+    }
+
+    private inline fun <reified T : Enum<T>> saved(key: String, otherwise: T): T {
+        val name = memory?.preference(key)
+        return enumValues<T>().firstOrNull { it.name == name } ?: otherwise
     }
 
     /** Whether the screens are drawn dark. */
@@ -71,6 +107,17 @@ internal fun AppearanceCard() {
                         { appearance.choose(choice) },
                         { Text(choice.label) },
                         Modifier.heightIn(min = TOUCH_TARGET).testTag("theme-${choice.name}"),
+                    )
+                }
+            }
+            Text("Tamanho do texto", style = MaterialTheme.typography.titleSmall)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TextSize.entries.forEach { size ->
+                    FilterChip(
+                        appearance.textSize == size,
+                        { appearance.choose(size) },
+                        { Text(size.label) },
+                        Modifier.heightIn(min = TOUCH_TARGET).testTag("text-size-${size.name}"),
                     )
                 }
             }

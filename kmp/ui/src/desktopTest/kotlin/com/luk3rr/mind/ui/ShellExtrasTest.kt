@@ -14,6 +14,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.runComposeUiTest
 import com.luk3rr.mind.core.contract.TimeStatus
 import com.luk3rr.mind.ui.app.MaterialOrder
+import com.luk3rr.mind.ui.app.QuickSwitch
+import com.luk3rr.mind.ui.app.STATUS_BAR_TAG
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -32,6 +34,27 @@ class ShellExtrasTest {
         waitForIdle()
         assertEquals(listOf("pause", "stop"), time.calls)
         onNodeWithTag("timer-strip").assertDoesNotExist()
+    }
+
+    @Test
+    fun theStatusBarTellsTheVersionAndSwitchesTheThemeAndTheSection() = runComposeUiTest {
+        val switch = QuickSwitch()
+        show(ScriptedCore(ScriptedStudy(cards(1))), quickSwitch = switch)
+        onNodeWithTag(STATUS_BAR_TAG).assertIsDisplayed()
+        onNodeWithText("☾ Tema escuro").assertIsDisplayed()
+        onNodeWithTag("bar-theme").performClick()
+        waitForIdle()
+        onNodeWithText("☀ Tema claro").assertIsDisplayed()
+        onNodeWithTag("bar-switch").performClick()
+        waitForIdle()
+        onNodeWithTag("switch-query").assertIsDisplayed()
+    }
+
+    @Test
+    fun aNarrowWindowHasNoStatusBar() = runComposeUiTest {
+        show(ScriptedCore(ScriptedStudy(cards(1))), width = 600)
+        onNodeWithTag(STATUS_BAR_TAG).assertDoesNotExist()
+        onNodeWithTag("back-to-workspaces").assertIsDisplayed()
     }
 
     @Test

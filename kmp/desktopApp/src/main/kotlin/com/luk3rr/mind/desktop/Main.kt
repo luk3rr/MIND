@@ -9,6 +9,9 @@ package com.luk3rr.mind.desktop
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.painter.BitmapPainter
+import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
@@ -18,6 +21,7 @@ import com.luk3rr.mind.data.MindCore
 import com.luk3rr.mind.data.MindSync
 import com.luk3rr.mind.ui.App
 import com.luk3rr.mind.ui.AppTab
+import com.luk3rr.mind.ui.app.AppBrand
 import com.luk3rr.mind.ui.app.DesktopMemory
 import com.luk3rr.mind.ui.app.MindApp
 import com.luk3rr.mind.ui.app.QuickSwitch
@@ -28,6 +32,7 @@ import com.luk3rr.mind.ui.app.pickFileDialog
 import com.luk3rr.mind.ui.app.pickImageFile
 import com.luk3rr.mind.ui.app.saveBackupDialog
 import com.luk3rr.mind.ui.app.saveFileDialog
+import org.jetbrains.skia.Image
 import java.io.File
 import kotlin.system.exitProcess
 
@@ -74,6 +79,11 @@ private fun ReaderWindow(title: String, raise: Int, onClose: () -> Unit, content
     }
 }
 
+/** The icon of the app, for the window and the side menu. */
+private fun appIcon(): ImageBitmap? = Thread.currentThread().contextClassLoader
+    .getResourceAsStream("mind-icon.png")
+    ?.use { Image.makeFromEncoded(it.readBytes()).toComposeImageBitmap() }
+
 /** `--self-test <fixtures folder>` checks a packaged app and leaves; without arguments the app opens. */
 fun main(args: Array<String>) {
     if (args.firstOrNull() == "--self-test") exitProcess(selfTest(File(args.getOrElse(1) { "fixtures" })))
@@ -87,9 +97,11 @@ private fun sessionMemory(): DesktopMemory =
 private fun window() = application {
     val memory = remember { sessionMemory() }
     val quickSwitch = remember { QuickSwitch() }
+    val icon = remember { appIcon() }
     Window(
         onCloseRequest = ::exitApplication,
         title = "MIND",
+        icon = icon?.let(::BitmapPainter),
         state = rememberMainWindowState(memory),
         onPreviewKeyEvent = quickSwitch::onKey,
     ) {
@@ -116,6 +128,7 @@ private fun window() = application {
                 updates = updateNotices(),
                 memory = memory,
                 quickSwitch = quickSwitch,
+                brand = AppBrand(icon, appVersion()),
                 readerWindow = ReaderWindowHost { title, raise, onClose, content ->
                     ReaderWindow(title, raise, onClose, content)
                 },

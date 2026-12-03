@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -189,7 +188,7 @@ private fun GoalCard(data: TimeData, extra: Int, onEdit: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             if (goal > 0) {
-                LinearProgressIndicator({ (minutes.toFloat() / goal).coerceIn(0f, 1f) }, Modifier.fillMaxWidth())
+                ProgressBar(minutes.toFloat() / goal)
             }
             TextButton(onEdit, modifier = Modifier.testTag("time-settings-open")) { Text("Ajustes do tempo") }
         }

@@ -54,7 +54,7 @@ fun MindShell(
     val scope = rememberCoroutineScope()
     KeepTimer(core, workspace.id, enabled = !model.readOnly) { models.windows.anyFocused }
     val pictures = remember(core, workspace.id) { PictureLoader(core, workspace.id) }
-    val content: @Composable (Modifier) -> Unit = { modifier ->
+    val content: @Composable (Modifier, Boolean) -> Unit = { modifier, wide ->
         ReaderEntries(pictures, models) {
             Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Banners(model)
@@ -68,9 +68,12 @@ fun MindShell(
                     }
                 } else {
                     SetupBanner(models.configuracoes, !model.readOnly, models.setup::open)
-                    WorkspaceSwitcher(model, scope)
-                    if (section != Section.HOJE && section != Section.TEMPO) {
-                        TimerStrip(core, workspace.id, enabled = !model.readOnly)
+                    // A wide window has both in the frame: the workspace in the side menu, the stopwatch in the bar.
+                    if (!wide) {
+                        BackToWorkspaces(model, scope)
+                        if (section != Section.HOJE && section != Section.TEMPO) {
+                            TimerStrip(core, workspace.id, enabled = !model.readOnly)
+                        }
                     }
                     SectionContent(
                         section,
@@ -90,7 +93,11 @@ fun MindShell(
         models.closeSubScreens()
         model.goTo(next)
     }
-    ShellFrame(sections, section, choose, content)
+    val chrome = ShellChrome(
+        switcher = { collapsed -> WorkspaceMenu(model, workspace, collapsed) },
+        statusBar = { StatusBar(core, workspace.id, models.configuracoes, enabled = !model.readOnly) },
+    )
+    ShellFrame(sections, section, choose, chrome, content)
     QuickSwitcher(sections, choose)
     DetachedReaders(models.windows, pictures, !model.readOnly, keyboardHints)
     if (model.askingToClaim) ClaimDialog(onConfirm = { scope.launch { model.claim() } }, onCancel = model::cancelClaim)
@@ -224,7 +231,7 @@ internal fun SyncContent(sync: SyncModel, tzOffset: (Long) -> Int, scanQr: (susp
 
 /** A way back to the list of workspaces, to open another one or to make, rename and delete workspaces. */
 @Composable
-private fun WorkspaceSwitcher(model: AppModel, scope: CoroutineScope) {
+private fun BackToWorkspaces(model: AppModel, scope: CoroutineScope) {
     TextButton({ scope.launch { model.backToWorkspaces() } }, Modifier.testTag("back-to-workspaces")) {
         Text("‹ Workspaces")
     }

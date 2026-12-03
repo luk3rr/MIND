@@ -15,7 +15,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -98,9 +97,7 @@ private fun Ready(data: TodayData, onStudy: () -> Unit, onPending: () -> Unit, a
                 "Meta diária: ${data.counts.reviewedToday} de $goal cards",
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            LinearProgressIndicator(progress = {
-                (data.counts.reviewedToday.toFloat() / goal).coerceIn(0f, 1f)
-            }, Modifier.fillMaxWidth())
+            ProgressBar(data.counts.reviewedToday.toFloat() / goal)
             if (data.timeSeconds != null && data.goalMinutes != null) {
                 val minutes = data.timeSeconds / SECONDS_PER_MINUTE
                 Text(
@@ -108,10 +105,7 @@ private fun Ready(data: TodayData, onStudy: () -> Unit, onPending: () -> Unit, a
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 if (data.goalMinutes > 0) {
-                    LinearProgressIndicator(
-                        progress = { (minutes.toFloat() / data.goalMinutes).coerceIn(0f, 1f) },
-                        Modifier.fillMaxWidth(),
-                    )
+                    ProgressBar(minutes.toFloat() / data.goalMinutes)
                 }
             }
         }

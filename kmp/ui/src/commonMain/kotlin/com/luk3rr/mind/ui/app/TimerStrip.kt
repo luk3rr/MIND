@@ -34,9 +34,12 @@ import kotlinx.coroutines.launch
 private val TOUCH_TARGET = 48.dp
 private const val REFRESH_MS = 1_000L
 
-/** The running (or paused) stopwatch, in sight on every screen that does not already show it. */
+/**
+ * The running (or paused) stopwatch, in sight away from the screens that show it in full. [inBar] draws it for the
+ * status bar, small and in the colors of the bar.
+ */
 @Composable
-internal fun TimerStrip(core: CoreApi, workspaceId: Int, enabled: Boolean) {
+internal fun TimerStrip(core: CoreApi, workspaceId: Int, enabled: Boolean, inBar: Boolean = false) {
     if (!enabled) return
     val scope = rememberCoroutineScope()
     val workspace = remember(workspaceId) { WorkspaceOnlyInput(workspaceId) }
@@ -52,32 +55,30 @@ internal fun TimerStrip(core: CoreApi, workspaceId: Int, enabled: Boolean) {
     }
     val current = timer?.takeIf { it.status != TimeStatus.IDLE } ?: return
     val running = current.status == TimeStatus.RUNNING
+    val act = { change: suspend () -> Unit ->
+        scope.launch {
+            change()
+            read()
+        }
+        Unit
+    }
     Row(
-        Modifier.heightIn(min = TOUCH_TARGET).testTag("timer-strip"),
+        Modifier.heightIn(min = if (inBar) BAR_HEIGHT else TOUCH_TARGET).testTag("timer-strip"),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text(
-            "${formatClock(current.activeSeconds)} · ${if (running) "contando" else "pausado"}",
-            color = MaterialTheme.colorScheme.primary,
-        )
-        TextButton(
-            {
-                scope.launch {
-                    if (running) core.time.pause(workspace) else core.time.resume(workspace)
-                    read()
-                }
-            },
-            Modifier.testTag("strip-toggle"),
-        ) { Text(if (running) "Pausar" else "Retomar") }
-        TextButton(
-            {
-                scope.launch {
-                    core.time.stop(workspace)
-                    read()
-                }
-            },
-            Modifier.testTag("strip-stop"),
-        ) { Text("Encerrar") }
+        val clock = "${formatClock(current.activeSeconds)} · ${if (running) "contando" else "pausado"}"
+        val toggle = if (running) "Pausar" else "Retomar"
+        val flip = { act { if (running) core.time.pause(workspace) else core.time.resume(workspace) } }
+        val stop = { act { core.time.stop(workspace) } }
+        if (inBar) {
+            BarText(clock)
+            BarButton(toggle, "strip-toggle", flip)
+            BarButton("Encerrar", "strip-stop", stop)
+        } else {
+            Text(clock, color = MaterialTheme.colorScheme.primary)
+            TextButton(flip, Modifier.testTag("strip-toggle")) { Text(toggle) }
+            TextButton(stop, Modifier.testTag("strip-stop")) { Text("Encerrar") }
+        }
     }
 }

@@ -10,7 +10,6 @@ import com.luk3rr.mind.ui.app.DesktopMemory
 import com.luk3rr.mind.ui.app.LastPlace
 import com.luk3rr.mind.ui.app.SavedWindow
 import com.luk3rr.mind.ui.app.Section
-import com.luk3rr.mind.ui.app.ThemeChoice
 import com.luk3rr.mind.ui.app.placeWindow
 import java.awt.Rectangle
 import java.io.File
@@ -40,10 +39,12 @@ class DesktopMemoryTest {
 
     @Test
     fun theThemeIsRememberedForEveryFolder() {
-        assertNull(DesktopMemory(file).theme())
-        DesktopMemory(file).saveTheme(ThemeChoice.LIGHT)
+        assertNull(DesktopMemory(file).preference("theme"))
+        DesktopMemory(file).savePreference("theme", "LIGHT")
+        assertEquals("LIGHT", DesktopMemory(file, pinnedFolder = "/any").preference("theme"))
 
-        assertEquals(ThemeChoice.LIGHT, DesktopMemory(file, pinnedFolder = "/any").theme())
+        DesktopMemory(file).savePreference("theme", null)
+        assertNull(DesktopMemory(file).preference("theme"))
     }
 
     @Test

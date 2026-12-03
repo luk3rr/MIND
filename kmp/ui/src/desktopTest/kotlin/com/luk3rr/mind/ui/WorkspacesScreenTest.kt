@@ -17,6 +17,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.runComposeUiTest
 import com.luk3rr.mind.core.contract.WorkspaceInfo
+import com.luk3rr.mind.ui.app.WORKSPACE_MENU_TAG
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -110,6 +111,7 @@ class WorkspacesScreenTest {
     @Test
     fun insideAWorkspaceThereIsAWayBackToTheList() = runComposeUiTest {
         show(core())
+        onNodeWithTag(WORKSPACE_MENU_TAG).performClick()
         onNodeWithTag("back-to-workspaces").performClick()
         waitForIdle()
         onNodeWithTag("workspace-new").assertIsDisplayed()

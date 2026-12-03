@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -59,7 +58,7 @@ private fun GenerationCard(model: GerarModel, run: RunView, canWrite: Boolean, o
                 Modifier.testTag("generation-status-${run.id}"),
             )
             run.progress?.takeIf { run.active }?.let { done ->
-                LinearProgressIndicator({ done.toFloat() }, Modifier.fillMaxWidth())
+                ProgressBar(done.toFloat())
             }
             run.errorDetail?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             shortfallText(run)?.let { Text(it, Modifier.testTag("generation-notes-${run.id}")) }

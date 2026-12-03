@@ -6,33 +6,22 @@
 
 package com.luk3rr.mind.ui.app
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBarDefaults
-import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.CoreApi
@@ -44,59 +33,40 @@ val WIDE_LAYOUT: Dp = 840.dp
 const val NAV_RAIL_TAG: String = "nav-rail"
 const val NAV_BAR_TAG: String = "nav-bar"
 
-/** Short enough for every section to be on the screen in the window the app opens with. */
-private val SIDE_ENTRY = 48.dp
+/** What a wide window has around the screens besides the menu. */
+internal class ShellChrome(
+    /** The open workspace, at the top of the menu; it gets whether the menu is collapsed. */
+    val switcher: @Composable (Boolean) -> Unit,
+    val statusBar: @Composable () -> Unit,
+)
 
-/** The menu around the screen: a rail at the side or a bar at the bottom, by the width. */
+/**
+ * The menu around the screen: in a wide window a menu at the side and a status bar under everything; below that width,
+ * a bar of sections at the bottom. [content] gets whether the window is wide.
+ */
 @Composable
 internal fun ShellFrame(
     sections: List<Section>,
     selected: Section,
     onSelect: (Section) -> Unit,
-    content: @Composable (Modifier) -> Unit,
+    chrome: ShellChrome,
+    content: @Composable (Modifier, Boolean) -> Unit,
 ) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         if (maxWidth >= WIDE_LAYOUT) {
-            Row(Modifier.fillMaxSize()) {
-                SideMenu(sections, selected, onSelect)
-                content(Modifier.weight(1f).padding(24.dp))
+            Column(Modifier.fillMaxSize()) {
+                Row(Modifier.weight(1f)) {
+                    SideMenu(sections, selected, onSelect, chrome.switcher)
+                    content(Modifier.weight(1f).padding(24.dp), true)
+                }
+                chrome.statusBar()
             }
         } else {
             Column(Modifier.fillMaxSize()) {
-                content(Modifier.weight(1f).padding(16.dp))
+                content(Modifier.weight(1f).padding(16.dp), false)
                 BottomMenu(sections, selected, onSelect)
             }
         }
-    }
-}
-
-/** The menu at the side. It slides up and down where the window is too short for every section. */
-@Composable
-private fun SideMenu(sections: List<Section>, selected: Section, onSelect: (Section) -> Unit) {
-    NavigationRail(Modifier.testTag(NAV_RAIL_TAG), header = { Text("MIND", Modifier.padding(12.dp)) }) {
-        Column(Modifier.verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
-            sections.forEach { entry -> SideEntry(entry.label, entry == selected) { onSelect(entry) } }
-        }
-    }
-}
-
-/** One section of the side menu: its name, highlighted while it is the one on the screen. */
-@Composable
-private fun SideEntry(label: String, selected: Boolean, onSelect: () -> Unit) {
-    val colors = MaterialTheme.colorScheme
-    Box(
-        Modifier.height(
-            SIDE_ENTRY,
-        ).selectable(selected, role = Role.Tab, onClick = onSelect).padding(horizontal = 8.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            label,
-            Modifier.background(if (selected) colors.secondaryContainer else Color.Transparent, CircleShape)
-                .padding(horizontal = 12.dp, vertical = 8.dp),
-            color = if (selected) colors.onSecondaryContainer else colors.onSurfaceVariant,
-            style = MaterialTheme.typography.labelMedium,
-        )
     }
 }
 

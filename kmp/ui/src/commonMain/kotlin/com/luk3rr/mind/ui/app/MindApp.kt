@@ -58,6 +58,7 @@ fun MindApp(
     updates: UpdateNotices? = null,
     memory: SessionMemory? = null,
     quickSwitch: QuickSwitch? = null,
+    brand: AppBrand = AppBrand(),
 ) {
     val model = remember { AppModel(openCore, defaultDataDir, openSync, memory) }
     LaunchedEffect(model) { model.resume() }
@@ -75,8 +76,9 @@ fun MindApp(
         LocalReaderWindows provides readerWindow,
         LocalQuickSwitch provides quickSwitch,
         LocalAppearance provides appearance,
+        LocalBrand provides brand,
     ) {
-        MindTheme(appearance.dark()) {
+        MindTheme(appearance.dark(), appearance.textSize.scale) {
             Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                 when (val stage = model.stage) {
                     Stage.Folder -> FolderScreen(model) { scope.launch { model.openFolder() } }

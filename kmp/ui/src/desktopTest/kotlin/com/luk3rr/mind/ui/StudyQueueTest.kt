@@ -51,9 +51,9 @@ private class Filters : SessionMemory {
 
     override fun save(place: LastPlace) = Unit
 
-    override fun filter(key: String): String? = saved[key]
+    override fun preference(key: String): String? = saved[key]
 
-    override fun saveFilter(key: String, value: String?) {
+    override fun savePreference(key: String, value: String?) {
         if (value == null) saved.remove(key) else saved[key] = value
     }
 }
@@ -103,17 +103,17 @@ class StudyQueueTest {
         val memory = Filters()
         val store = FilterStore(memory, "k")
         store.save(StudyFilter(topicId = 1, subtype = "qa"))
-        assertEquals("topic:1|subtype:qa", memory.saved["k"])
+        assertEquals("topic:1|subtype:qa", memory.saved["filter.k"])
         assertEquals(StudyFilter(topicId = 1, subtype = "qa"), store.load())
         store.save(StudyFilter())
         assertTrue(memory.saved.isEmpty())
-        memory.saved["k"] = "topic:99|material:7"
+        memory.saved["filter.k"] = "topic:99|material:7"
         runComposeUiTest {
             val study = study()
             val model = com.luk3rr.mind.ui.app.StudyRunModel(ScriptedCore(study), 1, { NOW }, store)
             kotlinx.coroutines.runBlocking { model.open() }
             assertEquals(StudyFilter(materialId = 7), study.asked.last().filter)
-            assertEquals("material:7", memory.saved["k"])
+            assertEquals("material:7", memory.saved["filter.k"])
         }
     }
 

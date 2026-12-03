@@ -11,27 +11,28 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.runComposeUiTest
 import com.luk3rr.mind.ui.app.LastPlace
+import com.luk3rr.mind.ui.app.MENU_TOGGLE_TAG
 import com.luk3rr.mind.ui.app.MindApp
 import com.luk3rr.mind.ui.app.SCREEN_TITLE_TAG
 import com.luk3rr.mind.ui.app.Section
 import com.luk3rr.mind.ui.app.SessionMemory
-import com.luk3rr.mind.ui.app.ThemeChoice
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 private class Remembered(var place: LastPlace? = null) : SessionMemory {
-    var chosen: ThemeChoice? = null
+    val chosen = mutableMapOf<String, String>()
 
-    override fun theme() = chosen
+    override fun preference(key: String) = chosen[key]
 
-    override fun saveTheme(theme: ThemeChoice) {
-        chosen = theme
+    override fun savePreference(key: String, value: String?) {
+        if (value == null) chosen.remove(key) else chosen[key] = value
     }
 
     override fun load() = place
@@ -117,6 +118,25 @@ class SessionMemoryTest {
         waitForIdle()
 
         onNodeWithTag("theme-LIGHT").assertIsSelected()
-        assertEquals(ThemeChoice.LIGHT, memory.chosen)
+        assertEquals("LIGHT", memory.chosen["theme"])
+    }
+
+    @Test
+    fun theMenuCollapsedAndTheSizeOfTheTextAreRemembered() = runComposeUiTest {
+        val memory = Remembered(LastPlace("/dados", 1, Section.CONFIGURACOES))
+        start(memory)
+        onNodeWithTag("text-size-NORMAL").assertIsSelected()
+        onNodeWithTag("text-size-LARGE").performScrollTo().performClick()
+        waitForIdle()
+        onNodeWithTag(MENU_TOGGLE_TAG).performClick()
+        waitForIdle()
+
+        assertEquals("LARGE", memory.chosen["text-size"])
+        assertEquals("collapsed", memory.chosen["menu"])
+        // The names give way to the icons, which still say what they are to who cannot see them.
+        onNodeWithText("Biblioteca").assertDoesNotExist()
+        onNodeWithContentDescription("Biblioteca").performClick()
+        waitForIdle()
+        onNodeWithTag(SCREEN_TITLE_TAG).assertTextEquals("Biblioteca")
     }
 }

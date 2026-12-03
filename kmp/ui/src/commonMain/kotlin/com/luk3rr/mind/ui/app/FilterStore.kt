@@ -20,7 +20,7 @@ private const val SUBTYPE = "subtype"
 /** The filter of one study queue, remembered between runs; without a memory it only lasts while the app runs. */
 class FilterStore(private val memory: SessionMemory? = null, private val key: String = "") {
     fun load(): StudyFilter {
-        val parts = memory?.filter(key).orEmpty().split('|').mapNotNull { part ->
+        val parts = memory?.preference("filter.$key").orEmpty().split('|').mapNotNull { part ->
             val (name, value) = part.split(':', limit = 2).takeIf { it.size == 2 } ?: return@mapNotNull null
             name to value
         }.toMap()
@@ -37,7 +37,7 @@ class FilterStore(private val memory: SessionMemory? = null, private val key: St
             filter.materialId?.let { "$MATERIAL:$it" },
             filter.subtype?.let { "$SUBTYPE:$it" },
         )
-        memory?.saveFilter(key, parts.joinToString("|").takeIf { it.isNotEmpty() })
+        memory?.savePreference("filter.$key", parts.joinToString("|").takeIf { it.isNotEmpty() })
     }
 }
 

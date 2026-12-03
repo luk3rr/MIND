@@ -52,17 +52,11 @@ class DesktopMemory(private val file: File, private val pinnedFolder: String? = 
         if (workspace == null) remove("workspace") else setProperty("workspace", workspace.toString())
     }
 
-    // The theme is of the device, whatever the folder that is open.
-    override fun theme(): ThemeChoice? = read().getProperty("theme").let { saved ->
-        ThemeChoice.entries.firstOrNull { it.name == saved }
-    }
+    // Preferences are of the device, whatever the folder that is open.
+    override fun preference(key: String): String? = read().getProperty(key)
 
-    override fun saveTheme(theme: ThemeChoice) = change { setProperty("theme", theme.name) }
-
-    override fun filter(key: String): String? = read().getProperty("filter.$key")
-
-    override fun saveFilter(key: String, value: String?) = change {
-        if (value == null) remove("filter.$key") else setProperty("filter.$key", value)
+    override fun savePreference(key: String, value: String?) = change {
+        if (value == null) remove(key) else setProperty(key, value)
     }
 
     fun window(): SavedWindow {

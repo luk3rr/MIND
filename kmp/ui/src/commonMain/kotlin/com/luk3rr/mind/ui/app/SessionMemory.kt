@@ -15,13 +15,11 @@ interface SessionMemory {
 
     fun save(place: LastPlace)
 
-    /** The theme chosen on this device, `null` before one is. */
-    fun theme(): ThemeChoice? = null
+    /**
+     * A choice kept on this device, such as the theme or the filter of a study queue; `null` before one is made. A
+     * [key] about a folder names the folder in it.
+     */
+    fun preference(key: String): String? = null
 
-    fun saveTheme(theme: ThemeChoice) = Unit
-
-    /** The filter of a study queue as it was last left; [key] names the folder, the workspace and the screen. */
-    fun filter(key: String): String? = null
-
-    fun saveFilter(key: String, value: String?) = Unit
+    fun savePreference(key: String, value: String?) = Unit
 }
