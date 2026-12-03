@@ -75,6 +75,7 @@ Todos em `com.luk3rr.mind.ui.controls`, com os mesmos nomes e parâmetros dos do
 | Comparar dados | `DataTable` com `TableColumn` | Cabeçalho discreto em maiúsculas, linhas listradas, números à direita |
 | Estado de algo | `Pill` | Etiqueta na cor do estado; nunca se clica |
 | Comparar uma taxa | `Meter`, junto do número | Barra curta |
+| Painel ao lado de uma tela | `SidePanelLayout`, com `PanelTabs` e `PanelRow` | Fixo ao lado; sem espaço (menos de 700 dp), gaveta sobre o conteúdo |
 
 Regras de uso:
 
@@ -109,8 +110,12 @@ Regras de uso:
 | Barra de status | Visível | Visível | Oculta; o cronômetro vai para o topo |
 | Dicas de teclado | Sim | Não | Não |
 
-O painel lateral que se adapta será um componente de `controls`; até existir, nenhuma tela cria a sua própria versão
-sem registrar aqui.
+A tabela e o painel lateral se adaptam sozinhos ao espaço; nenhuma tela cria a sua própria versão.
+
+## Barras de ferramentas
+
+Os controles vêm em grupos que não se quebram (no leitor: painel, página, zoom, modo de leitura e busca), separados
+por um espaço maior. Todos têm a mesma altura, e um campo curto não carrega texto dentro dele: "de 154" fica ao lado.
 
 ## Como o padrão é mantido
 

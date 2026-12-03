@@ -20,6 +20,7 @@ import com.luk3rr.mind.core.contract.ReaderHit
 import com.luk3rr.mind.core.contract.ReaderInfo
 import com.luk3rr.mind.core.contract.ReaderLocateInput
 import com.luk3rr.mind.core.contract.ReaderLocation
+import com.luk3rr.mind.core.contract.ReaderOutline
 import com.luk3rr.mind.core.contract.ReaderPageInput
 import com.luk3rr.mind.core.contract.ReaderRenderInput
 import com.luk3rr.mind.core.contract.ReaderSearch
@@ -141,6 +142,12 @@ internal class ReaderService(
                 val last = saved?.takeIf { it in 1..pdf.pages.size }
                 Result.Ok(ReaderInfo(pdf.title, pdf.pages.size, pdf.pages, last))
             }
+        }
+
+    suspend fun outline(input: ReaderTargetInput): Result<ReaderOutline> =
+        withPdf(input.workspaceId, input.materialId) { engine, pdf ->
+            val entries = engine.outline(pdf.path).filter { it.page in 1..pdf.pages.size && it.title.isNotBlank() }
+            Result.Ok(ReaderOutline(entries))
         }
 
     suspend fun page(input: ReaderRenderInput): Result<PageImage> =

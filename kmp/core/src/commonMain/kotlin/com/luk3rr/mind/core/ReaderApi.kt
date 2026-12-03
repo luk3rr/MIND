@@ -14,6 +14,7 @@ import com.luk3rr.mind.core.contract.ReaderCropInput
 import com.luk3rr.mind.core.contract.ReaderInfo
 import com.luk3rr.mind.core.contract.ReaderLocateInput
 import com.luk3rr.mind.core.contract.ReaderLocation
+import com.luk3rr.mind.core.contract.ReaderOutline
 import com.luk3rr.mind.core.contract.ReaderPageInput
 import com.luk3rr.mind.core.contract.ReaderRenderInput
 import com.luk3rr.mind.core.contract.ReaderSearch
@@ -28,6 +29,9 @@ interface ReaderApi {
     val available: Boolean
 
     suspend fun info(input: ReaderTargetInput): Result<ReaderInfo>
+
+    /** The table of contents of the PDF. */
+    suspend fun outline(input: ReaderTargetInput): Result<ReaderOutline>
 
     suspend fun page(input: ReaderRenderInput): Result<PageImage>
 
@@ -47,6 +51,8 @@ internal class ReaderApiImpl(private val reader: ReaderService) : ReaderApi {
     override val available: Boolean get() = reader.available
 
     override suspend fun info(input: ReaderTargetInput) = reader.info(input)
+
+    override suspend fun outline(input: ReaderTargetInput) = reader.outline(input)
 
     override suspend fun page(input: ReaderRenderInput) = reader.page(input)
 

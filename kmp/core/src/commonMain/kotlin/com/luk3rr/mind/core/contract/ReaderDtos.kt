@@ -42,6 +42,14 @@ data class ReaderTargetInput(val workspaceId: Int, val materialId: Int) {
 @Serializable
 data class ReaderInfo(val title: String, val pageCount: Int, val pages: List<PageSize>, val lastPage: Int?)
 
+/** One entry of the table of contents a PDF carries: the page it points at and how deep it is, from 0. */
+@Serializable
+data class OutlineEntry(val title: String, val page: Int, val level: Int)
+
+/** `reader:outline` answer, in the order of the document; empty when the PDF has no table of contents. */
+@Serializable
+data class ReaderOutline(val entries: List<OutlineEntry>)
+
 /** `reader:text` and `reader:savePosition` input. */
 @Serializable
 data class ReaderPageInput(val workspaceId: Int, val materialId: Int, val page: Int) {

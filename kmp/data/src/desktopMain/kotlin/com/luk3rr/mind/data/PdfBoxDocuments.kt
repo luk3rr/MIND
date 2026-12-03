@@ -151,6 +151,8 @@ internal class PdfBoxDocuments : PdfDocuments {
 
     override suspend fun pageSizes(path: String) = with(path) { document -> document.pages.map(::sizeOf) }
 
+    override suspend fun outline(path: String) = with(path, ::outlineOf)
+
     override suspend fun glyphs(path: String, page: Int) = with(path) { document ->
         val stripper = GlyphStripper().apply {
             startPage = page

@@ -11,6 +11,7 @@ import com.luk3rr.mind.core.contract.CroppedImage
 import com.luk3rr.mind.core.contract.EmptyOutput
 import com.luk3rr.mind.core.contract.ErrorCode
 import com.luk3rr.mind.core.contract.ImageRef
+import com.luk3rr.mind.core.contract.OutlineEntry
 import com.luk3rr.mind.core.contract.PageBox
 import com.luk3rr.mind.core.contract.PageImage
 import com.luk3rr.mind.core.contract.PageSize
@@ -20,6 +21,7 @@ import com.luk3rr.mind.core.contract.ReaderHit
 import com.luk3rr.mind.core.contract.ReaderInfo
 import com.luk3rr.mind.core.contract.ReaderLocateInput
 import com.luk3rr.mind.core.contract.ReaderLocation
+import com.luk3rr.mind.core.contract.ReaderOutline
 import com.luk3rr.mind.core.contract.ReaderPageInput
 import com.luk3rr.mind.core.contract.ReaderRenderInput
 import com.luk3rr.mind.core.contract.ReaderSearch
@@ -63,6 +65,10 @@ class ScriptedReader(var pages: Int = 3, override var available: Boolean = true)
         return failure?.let { fail(ErrorCode.PDF_PROTECTED, it) }
             ?: Result.Ok(ReaderInfo("Apostila", pages, List(pages) { PageSize(595.0, 842.0) }, lastPage))
     }
+
+    var contents: List<OutlineEntry> = emptyList()
+
+    override suspend fun outline(input: ReaderTargetInput) = Result.Ok(ReaderOutline(contents))
 
     override suspend fun page(input: ReaderRenderInput): Result<PageImage> {
         drawn += input.page to input.scale

@@ -11,6 +11,7 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
@@ -23,6 +24,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.test.withKeyDown
+import com.luk3rr.mind.core.contract.OutlineEntry
 import com.luk3rr.mind.core.contract.PageBox
 import com.luk3rr.mind.core.contract.ReaderHit
 import com.luk3rr.mind.ui.app.Section
@@ -166,13 +168,40 @@ class ReaderScreenTest {
     fun theContinuousModeShowsThePagesOneAfterTheOther() = runComposeUiTest {
         read()
         click("reader-mode")
+        click("reader-mode-1")
         onNodeWithTag("reader-scroll").assertIsDisplayed()
         click("reader-next")
         click("reader-next")
         shows("reader-position", "Página 3 de 3")
         onNodeWithTag("reader-page-3").assertIsDisplayed()
         click("reader-mode")
+        click("reader-mode-0")
         onNodeWithTag("reader-page-3").assertIsDisplayed()
+    }
+
+    @Test
+    fun theTableOfContentsLeadsToItsPagesAndThePanelCanBeHidden() = runComposeUiTest {
+        reader.contents = listOf(OutlineEntry("Começo", 1, 0), OutlineEntry("Membranas", 3, 1))
+        read()
+        onNodeWithTag("reader-outline-0").assertIsSelected()
+        click("reader-outline-1")
+        shows("reader-position", "Página 3 de 3")
+        onNodeWithTag("reader-outline-1").assertIsSelected()
+        click("reader-tab-pages")
+        click("reader-page-link-2")
+        shows("reader-position", "Página 2 de 3")
+        click("reader-panel")
+        onNodeWithTag("reader-side").assertDoesNotExist()
+        click("reader-panel")
+        onNodeWithTag("reader-side").assertExists()
+    }
+
+    @Test
+    fun aPdfWithoutATableOfContentsStartsOnTheListOfPages() = runComposeUiTest {
+        read()
+        onNodeWithTag("reader-page-link-1").assertIsSelected()
+        click("reader-tab-outline")
+        onNodeWithTag("reader-no-outline").assertExists()
     }
 
     @Test

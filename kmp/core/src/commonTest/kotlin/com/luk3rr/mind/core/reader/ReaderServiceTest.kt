@@ -10,6 +10,7 @@ import com.luk3rr.mind.core.Memory
 import com.luk3rr.mind.core.OpenWorkspaces
 import com.luk3rr.mind.core.ReaderApiImpl
 import com.luk3rr.mind.core.contract.ErrorCode
+import com.luk3rr.mind.core.contract.OutlineEntry
 import com.luk3rr.mind.core.contract.PageBox
 import com.luk3rr.mind.core.contract.PageImage
 import com.luk3rr.mind.core.contract.PageSize
@@ -60,6 +61,10 @@ private class FakePdf : PdfDocuments {
 
     override suspend fun pageSizes(path: String) = broken?.let { throw it } ?: sizes
 
+    var contents = listOf(OutlineEntry("Começo", 1, 0), OutlineEntry("Além do fim", 9, 0), OutlineEntry(" ", 2, 1))
+
+    override suspend fun outline(path: String) = contents
+
     override suspend fun glyphs(path: String, page: Int) = text[page - 1]
 
     override suspend fun draw(path: String, page: Int, scale: Double, area: PixelArea?): PageImage {
@@ -103,6 +108,12 @@ class ReaderServiceTest {
     private fun <T> Result<T>.data() = assertIs<Result.Ok<T>>(this).data
 
     private fun Result<*>.code() = assertIs<Result.Fail>(this).error.code
+
+    @Test
+    fun theTableOfContentsKeepsOnlyEntriesThatPointAtAPageAndHaveAName() = runTest {
+        val outline = reader().outline(ReaderTargetInput(1, 1))
+        assertEquals(listOf(OutlineEntry("Começo", 1, 0)), (outline as Result.Ok).data.entries)
+    }
 
     @Test
     fun onlyAReadablePdfOfTheWorkspaceIsOpened() = runTest {

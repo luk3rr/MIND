@@ -6,6 +6,7 @@
 
 package com.luk3rr.mind.core.reader
 
+import com.luk3rr.mind.core.contract.OutlineEntry
 import com.luk3rr.mind.core.contract.PageBox
 import com.luk3rr.mind.core.contract.PageImage
 import com.luk3rr.mind.core.contract.PageSize
@@ -23,6 +24,9 @@ data class PixelArea(val left: Int, val top: Int, val width: Int, val height: In
 interface PdfDocuments {
     /** The size of every page. */
     suspend fun pageSizes(path: String): List<PageSize>
+
+    /** The table of contents of the file, in the order of the document, without the entries that point nowhere. */
+    suspend fun outline(path: String): List<OutlineEntry>
 
     /** The characters of a page in reading order; the end of a line is a space without a box. */
     suspend fun glyphs(path: String, page: Int): List<Glyph>

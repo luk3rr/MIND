@@ -8,16 +8,12 @@ package com.luk3rr.mind.ui.app
 
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,17 +35,15 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
-import com.luk3rr.mind.ui.controls.OutlinedButton
-import com.luk3rr.mind.ui.controls.OutlinedTextField
+import com.luk3rr.mind.ui.controls.SidePanelLayout
 import com.luk3rr.mind.ui.controls.TOUCH_TARGET
 import com.luk3rr.mind.ui.controls.TextButton
+import com.luk3rr.mind.ui.controls.hasRoomForSidePanel
+import com.luk3rr.mind.ui.theme.Space
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-
-private val PAGE_FIELD = 96.dp
 
 /** How long a page stays on screen before it is remembered as where the person is. */
 private const val SAVE_AFTER_MS = 800L
@@ -57,6 +51,45 @@ private const val SAVE_AFTER_MS = 800L
 /** The zoom on screen, which the reader of pages reports so the buttons step from it. */
 internal class ShownZoom {
     var value by mutableStateOf(1f)
+}
+
+/** What the screen hands to the open document. */
+private class PdfControls(
+    val canWrite: Boolean,
+    val keyboardHints: Boolean,
+    val shown: ShownZoom,
+    val search: FocusRequester,
+)
+
+/** The open document: the toolbar, what was marked, the side panel with the pages beside it and where the person is. */
+@Composable
+private fun OpenPdf(model: ReaderModel, novo: NovoItemModel, controls: PdfControls, modifier: Modifier) {
+    val info = model.info ?: return
+    val scope = rememberCoroutineScope()
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        val overlay = !hasRoomForSidePanel(maxWidth)
+        val open = model.side.shown ?: !overlay
+        Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(Space.s)) {
+            ReaderToolbar(model, ToolbarState(open, controls.shown, controls.search, controls.keyboardHints), scope)
+            model.error?.let { Notice(it, MaterialTheme.colorScheme.error) }
+            SelectionPanel(model, novo, controls.canWrite)
+            novo.created?.let { Text(it, Modifier.testTag("reader-created")) }
+            if (model.selection.attached) Text("Imagem anexada ao item.", Modifier.testTag("reader-attached"))
+            SidePanelLayout(
+                open,
+                overlay,
+                dismiss = { model.side.shown = false },
+                panel = { ReaderSidePanel(model) { if (overlay) model.side.shown = false } },
+                Modifier.weight(1f).fillMaxWidth(),
+            ) { ReaderPages(model, info, controls.shown, Modifier.fillMaxSize()) }
+            Text(
+                "Página ${model.page} de ${model.total}" +
+                    if (controls.keyboardHints) " · ← → mudam de página, Ctrl + e − o zoom, Ctrl F busca" else "",
+                Modifier.testTag("reader-position"),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
 }
 
 /** Reads the original PDF of a material inside the app: pages, zoom, search and the cited passage. */
@@ -82,7 +115,8 @@ fun ReaderScreen(
             if (canWrite) model.savePosition()
         }
     }
-    LaunchedEffect(model.info) { if (model.info != null) keys.requestFocus() }
+    // The keys of the reader keep working after the way of reading or the panel changes.
+    LaunchedEffect(model.info, model.continuous, model.side.shown) { if (model.info != null) keys.requestFocus() }
     Column(
         modifier.fillMaxSize().focusRequester(keys).onKeyEvent { onShortcut(it, model, shown.value, search) }
             .focusable().testTag("reader"),
@@ -92,23 +126,8 @@ fun ReaderScreen(
         val info = model.info
         when {
             model.failure != null -> Notice(checkNotNull(model.failure), MaterialTheme.colorScheme.error)
-
             info == null -> Text("Abrindo o PDF…")
-
-            else -> {
-                Toolbar(model, shown, search, scope)
-                model.error?.let { Notice(it, MaterialTheme.colorScheme.error) }
-                SelectionPanel(model, novo, canWrite)
-                novo.created?.let { Text(it, Modifier.testTag("reader-created")) }
-                if (model.selection.attached) Text("Imagem anexada ao item.", Modifier.testTag("reader-attached"))
-                ReaderPages(model, info, shown, Modifier.weight(1f).fillMaxWidth())
-                Text(
-                    "Página ${model.page} de ${model.total}" +
-                        if (keyboardHints) " · ← → mudam de página, Ctrl + e − o zoom, Ctrl F busca" else "",
-                    Modifier.testTag("reader-position"),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            else -> OpenPdf(model, novo, PdfControls(canWrite, keyboardHints, shown, search), Modifier.weight(1f))
         }
     }
     ReaderDialogs(model, novo, scope)
@@ -162,80 +181,4 @@ private fun Header(model: ReaderModel, scope: CoroutineScope, onBack: (() -> Uni
             ) { Text("Abrir no sistema") }
         }
     }
-}
-
-@Composable
-private fun Action(label: String, tag: String, enabled: Boolean = true, onClick: () -> Unit) {
-    OutlinedButton(onClick, Modifier.heightIn(min = TOUCH_TARGET).testTag(tag), enabled = enabled) { Text(label) }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun Toolbar(model: ReaderModel, shown: ShownZoom, search: FocusRequester, scope: CoroutineScope) {
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        itemVerticalAlignment = Alignment.CenterVertically,
-    ) {
-        Action("‹", "reader-prev", model.page > 1) { model.goTo(model.page - 1) }
-        PageField(model)
-        Action("›", "reader-next", model.page < model.total) { model.goTo(model.page + 1) }
-        Action("−", "reader-zoom-out", shown.value > MIN_ZOOM) { model.zoomBy(-ZOOM_STEP, shown.value) }
-        Text("${(shown.value * PERCENT).toInt()}%", Modifier.testTag("reader-zoom"))
-        Action("+", "reader-zoom-in", shown.value < MAX_ZOOM) { model.zoomBy(ZOOM_STEP, shown.value) }
-        Action("Ajustar à largura", "reader-fit", model.zoom != null, model::fit)
-        Action(if (model.continuous) "Uma página" else "Rolagem contínua", "reader-mode") { model.toggleContinuous() }
-        Action(if (model.selection.active) "Parar de marcar" else "Marcar trecho", "reader-select") {
-            model.selection.toggle()
-        }
-        OutlinedTextField(
-            model.query,
-            model::type,
-            Modifier.width(PAGE_FIELD * 2).focusRequester(search).testTag("reader-query"),
-            label = { Text("Buscar no PDF") },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            keyboardActions = KeyboardActions(onSearch = { scope.launch { model.search() } }),
-        )
-        Action("Buscar", "reader-search", model.query.isNotBlank()) { scope.launch { model.search() } }
-        SearchResult(model)
-    }
-}
-
-private const val PERCENT = 100
-
-@Composable
-private fun PageField(model: ReaderModel) {
-    // What is being typed, until the person goes there; otherwise the field follows the page.
-    var typed: String? by remember(model.page) { mutableStateOf(null) }
-    OutlinedTextField(
-        typed ?: model.page.toString(),
-        { typed = it.filter(Char::isDigit) },
-        Modifier.width(PAGE_FIELD).testTag("reader-page-field"),
-        suffix = { Text("de ${model.total}") },
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
-        keyboardActions = KeyboardActions(
-            onGo = {
-                typed?.toIntOrNull()?.let(model::goTo)
-                typed = null
-            },
-        ),
-    )
-}
-
-@Composable
-private fun SearchResult(model: ReaderModel) {
-    val found = model.found ?: return
-    if (found.hits.isEmpty()) {
-        Text("Nenhuma ocorrência", Modifier.testTag("reader-hits"))
-        return
-    }
-    Text(
-        "${model.hitIndex + 1} de ${found.hits.size} ocorrências" +
-            if (found.truncated) " · mostrando as primeiras" else "",
-        Modifier.testTag("reader-hits"),
-    )
-    Action("‹ achado", "reader-hit-prev") { model.moveHit(-1) }
-    Action("achado ›", "reader-hit-next") { model.moveHit(1) }
 }

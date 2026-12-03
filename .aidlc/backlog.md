@@ -48,4 +48,4 @@ Prioridade em MoSCoW. Situação: `Aberto`, `Em intent` (com o nome da pasta) ou
 | BL-34 | Agrupar telas do menu em abas (menos entradas, texto maior com folga) | pedido do autor, 2026-12-03 | Should | Feito (261203-app-shell) | Menu com 6 entradas e Configurações no rodapé, na ordem do app antigo; mockup em `261203-app-shell/mockups/menu-grouping.html` |
 | BL-35 | Padrão de estilo em painéis (Dracula e Alucard), guia e componentes próprios | pedido do autor, 2026-12-03 | Must | Feito (261203-app-shell) | Guia em `docs/guides/style-guide.md` |
 | BL-36 | Tabelas onde o app antigo tinha tabela (progresso por material, itens, biblioteca, tópicos, gerações, custos) | pedido do autor, 2026-12-03 | Must | Feito (261203-app-shell) | Componente `DataTable` em `ui/controls` |
-| BL-37 | Leitor: barra compacta, painel lateral com páginas e índice do PDF | pedido do autor, 2026-12-03 | Must | Em intent: 261203-app-shell | |
+| BL-37 | Leitor: barra compacta, painel lateral com páginas e índice do PDF | pedido do autor, 2026-12-03 | Must | Feito (261203-app-shell) | Índice lido dos marcadores do PDF |

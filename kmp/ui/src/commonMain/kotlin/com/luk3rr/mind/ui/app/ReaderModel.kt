@@ -12,6 +12,7 @@ import androidx.compose.runtime.setValue
 import com.luk3rr.mind.core.CoreApi
 import com.luk3rr.mind.core.contract.ActivitySource
 import com.luk3rr.mind.core.contract.MaterialIdInput
+import com.luk3rr.mind.core.contract.OutlineEntry
 import com.luk3rr.mind.core.contract.PageBox
 import com.luk3rr.mind.core.contract.PageImage
 import com.luk3rr.mind.core.contract.ReaderHit
@@ -55,6 +56,13 @@ class ReaderModel(private val core: CoreApi, private val workspaceId: Int, val t
         private set
     var page by mutableStateOf(1)
         private set
+
+    /** The table of contents of the PDF; empty when it has none. */
+    var outline: List<OutlineEntry> by mutableStateOf(emptyList())
+        private set
+
+    /** The panel at the side of the pages. */
+    internal val side = ReaderSide()
     var jump: PageJump? by mutableStateOf(null)
         private set
 
@@ -106,6 +114,8 @@ class ReaderModel(private val core: CoreApi, private val workspaceId: Int, val t
                 info = result.data
                 val first = (target.page ?: result.data.lastPage ?: 1).coerceIn(1, result.data.pageCount)
                 cited = locate()
+                outline = (core.reader.outline(ReaderTargetInput(workspaceId, target.materialId)) as? Result.Ok)
+                    ?.data?.entries.orEmpty()
                 page = first
                 jump = PageJump(first, cited.minOfOrNull { it.y })
             }

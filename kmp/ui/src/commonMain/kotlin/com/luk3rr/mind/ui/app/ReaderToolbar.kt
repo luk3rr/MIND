@@ -1,0 +1,160 @@
+/*
+ * Filename: ReaderToolbar.kt
+ * Created on: December 3, 2026
+ * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+ */
+
+package com.luk3rr.mind.ui.app
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.dp
+import com.luk3rr.mind.ui.controls.OutlinedButton
+import com.luk3rr.mind.ui.controls.OutlinedTextField
+import com.luk3rr.mind.ui.theme.Space
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
+
+private val PAGE_FIELD = 64.dp
+private val SEARCH_FIELD = 220.dp
+private const val PERCENT = 100
+
+/** What the toolbar needs besides the document: whether the panel is open and the field Ctrl F goes to. */
+internal class ToolbarState(
+    val panelOpen: Boolean,
+    val shown: ShownZoom,
+    val search: FocusRequester,
+    val keyboardHints: Boolean,
+)
+
+/** The controls of the reader, in groups: the panel, the page, the zoom, the way of reading and the search. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun ReaderToolbar(model: ReaderModel, state: ToolbarState, scope: CoroutineScope) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(Space.l),
+        verticalArrangement = Arrangement.spacedBy(Space.s),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        Group {
+            Action(if (state.panelOpen) "Ocultar painel" else "Painel", "reader-panel") {
+                model.side.shown = !state.panelOpen
+            }
+        }
+        Group {
+            Action("‹", "reader-prev", model.page > 1) { model.goTo(model.page - 1) }
+            PageField(model)
+            Text("de ${model.total}", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Action("›", "reader-next", model.page < model.total) { model.goTo(model.page + 1) }
+        }
+        Group { Zoom(model, state.shown) }
+        Group { Reading(model) }
+        Group { Search(model, state, scope) }
+    }
+}
+
+/** Controls that belong together, kept close and never broken apart. */
+@Composable
+private fun Group(content: @Composable () -> Unit) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(Space.s),
+        verticalAlignment = Alignment.CenterVertically,
+    ) { content() }
+}
+
+@Composable
+private fun Zoom(model: ReaderModel, shown: ShownZoom) {
+    Action("−", "reader-zoom-out", shown.value > MIN_ZOOM) { model.zoomBy(-ZOOM_STEP, shown.value) }
+    Text("${(shown.value * PERCENT).toInt()}%", Modifier.testTag("reader-zoom"))
+    Action("+", "reader-zoom-in", shown.value < MAX_ZOOM) { model.zoomBy(ZOOM_STEP, shown.value) }
+    Action("Ajustar à largura", "reader-fit", model.zoom != null, model::fit)
+}
+
+@Composable
+private fun Reading(model: ReaderModel) {
+    fun read(continuous: Boolean) {
+        if (model.continuous != continuous) model.toggleContinuous()
+    }
+    Chooser(
+        "reader-mode",
+        "Rolagem",
+        if (model.continuous) "contínua" else "por página",
+        listOf(Choice("por página") { read(false) }, Choice("contínua") { read(true) }),
+    )
+    Action(if (model.selection.active) "Parar de marcar" else "Marcar trecho", "reader-select") {
+        model.selection.toggle()
+    }
+}
+
+@Composable
+private fun Search(model: ReaderModel, state: ToolbarState, scope: CoroutineScope) {
+    OutlinedTextField(
+        model.query,
+        model::type,
+        Modifier.width(SEARCH_FIELD).focusRequester(state.search).testTag("reader-query"),
+        placeholder = { Text("Buscar no PDF" + if (state.keyboardHints) " (Ctrl+F)" else "") },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        keyboardActions = KeyboardActions(onSearch = { scope.launch { model.search() } }),
+    )
+    Action("Buscar", "reader-search", model.query.isNotBlank()) { scope.launch { model.search() } }
+    SearchResult(model)
+}
+
+@Composable
+private fun PageField(model: ReaderModel) {
+    // What is being typed, until the person goes there; otherwise the field follows the page.
+    var typed: String? by remember(model.page) { mutableStateOf(null) }
+    OutlinedTextField(
+        typed ?: model.page.toString(),
+        { typed = it.filter(Char::isDigit) },
+        Modifier.width(PAGE_FIELD).testTag("reader-page-field"),
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
+        keyboardActions = KeyboardActions(
+            onGo = {
+                typed?.toIntOrNull()?.let(model::goTo)
+                typed = null
+            },
+        ),
+    )
+}
+
+@Composable
+private fun SearchResult(model: ReaderModel) {
+    val found = model.found ?: return
+    if (found.hits.isEmpty()) {
+        Text("Nenhuma ocorrência", Modifier.testTag("reader-hits"))
+        return
+    }
+    Text(
+        "${model.hitIndex + 1} de ${found.hits.size} ocorrências" +
+            if (found.truncated) " · mostrando as primeiras" else "",
+        Modifier.testTag("reader-hits"),
+    )
+    Action("‹ achado", "reader-hit-prev") { model.moveHit(-1) }
+    Action("achado ›", "reader-hit-next") { model.moveHit(1) }
+}
+
+@Composable
+private fun Action(label: String, tag: String, enabled: Boolean = true, onClick: () -> Unit) {
+    OutlinedButton(onClick, Modifier.testTag(tag), enabled = enabled) { Text(label) }
+}
