@@ -61,6 +61,17 @@ class BibliotecaModel(private val core: CoreApi, private val workspaceId: Int) {
     var loaded by mutableStateOf(false)
         private set
     val materialsPosition = ListPosition(MATERIALS_PER_PAGE)
+    var order by mutableStateOf(MaterialOrder.RECENT)
+        private set
+
+    /** The materials in the order the person asked for. */
+    val orderedMaterials: List<MaterialView> get() = order.sort(materials)
+
+    /** Goes to the next order and back to the first page. */
+    fun nextOrder() {
+        order = MaterialOrder.entries[(order.ordinal + 1) % MaterialOrder.entries.size]
+        materialsPosition.go(1)
+    }
     var error: String? by mutableStateOf(null)
         private set
     var view: LibraryView by mutableStateOf(LibraryView.Materials)

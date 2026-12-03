@@ -7,10 +7,10 @@
 package com.luk3rr.mind.ui.app
 
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.luk3rr.mind.core.CoreApi
-import com.luk3rr.mind.core.contract.MaterialStat
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.TopicInfo
 import com.luk3rr.mind.core.contract.WorkspaceOnlyInput
@@ -56,8 +56,11 @@ class ShellModels(
     /** The pre-test and the material it is about, while that screen is open over the Statistics section. */
     var pretest: PretestModel? by mutableStateOf(null)
         private set
-    var pretestMaterial: MaterialStat? by mutableStateOf(null)
+    var pretestTarget: PretestTarget? by mutableStateOf(null)
         private set
+
+    /** The rounds left in the middle, by material, so they can be continued. */
+    private val unfinished = mutableStateMapOf<Int, PretestModel>()
 
     /** The reader of a PDF, while it is open over a section. */
     var reader: ReaderModel? by mutableStateOf(null)
@@ -86,10 +89,13 @@ class ShellModels(
         pendente = null
     }
 
-    fun openPretest(material: MaterialStat) {
-        pretestMaterial = material
-        pretest = PretestModel(core, workspaceId, material.materialId, nowMs)
+    fun openPretest(materialId: Int, title: String) {
+        pretestTarget = PretestTarget(materialId, title)
+        pretest = unfinished[materialId] ?: PretestModel(core, workspaceId, materialId, nowMs)
     }
+
+    /** Whether a round of the pre-test of a material was left in the middle. */
+    fun hasUnfinishedPretest(materialId: Int): Boolean = materialId in unfinished
 
     /** Choosing a section in the menu leaves whatever sub-screen was open over the one before. */
     fun closeSubScreens() {
@@ -105,7 +111,19 @@ class ShellModels(
     }
 
     fun closePretest() {
+        val open = pretest
+        val target = pretestTarget
+        if (open != null && target != null) {
+            if (open.stage is PretestStage.Answering) {
+                unfinished[target.materialId] = open
+            } else {
+                unfinished.remove(target.materialId)
+            }
+        }
         pretest = null
-        pretestMaterial = null
+        pretestTarget = null
     }
 }
+
+/** The material whose pre-test is open. */
+data class PretestTarget(val materialId: Int, val title: String)

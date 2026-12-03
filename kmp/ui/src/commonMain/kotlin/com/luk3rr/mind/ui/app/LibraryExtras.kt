@@ -1,0 +1,65 @@
+/*
+ * Filename: LibraryExtras.kt
+ * Created on: December 3, 2026
+ * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+ */
+
+package com.luk3rr.mind.ui.app
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
+import com.luk3rr.mind.core.contract.MaterialView
+
+private val TOUCH_TARGET = 48.dp
+
+/** The order of the list of materials; [RECENT] is the one the core answers with. */
+enum class MaterialOrder(val label: String) {
+    RECENT("mais recentes"),
+    NAME("nome (A a Z)"),
+    NAME_REVERSED("nome (Z a A)"),
+    ;
+
+    fun sort(materials: List<MaterialView>): List<MaterialView> = when (this) {
+        RECENT -> materials
+        NAME -> materials.sortedBy { it.title.lowercase() }
+        NAME_REVERSED -> materials.sortedByDescending { it.title.lowercase() }
+    }
+}
+
+/** The pre-test as the library offers it: whether a round was left in the middle, and how to open it. */
+class LibraryPretests(val unfinished: (Int) -> Boolean = { false }, val open: ((Int, String) -> Unit)? = null)
+
+@Composable
+internal fun SortButton(model: BibliotecaModel) {
+    TextButton(model::nextOrder, Modifier.heightIn(min = TOUCH_TARGET).testTag("materials-sort")) {
+        Text("Ordem: ${model.order.label}")
+    }
+}
+
+/** How many questions of the material were never seen, and the way into its pre-test. */
+@Composable
+internal fun PretestOffer(material: MaterialView, canWrite: Boolean, pretests: LibraryPretests) {
+    val eligible = material.pretestEligible ?: 0
+    val unfinished = pretests.unfinished(material.id)
+    if (eligible <= 0 && !unfinished) return
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+        Text("$eligible questões novas para o pré-teste", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        val open = pretests.open
+        if (open != null && canWrite) {
+            OutlinedButton(
+                { open(material.id, material.title) },
+                Modifier.heightIn(min = TOUCH_TARGET).testTag("pretest-material-${material.id}"),
+            ) { Text(if (unfinished) "Continuar pré-teste" else "Pré-teste") }
+        }
+    }
+}

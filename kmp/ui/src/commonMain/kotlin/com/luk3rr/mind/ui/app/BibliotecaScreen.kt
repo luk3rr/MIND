@@ -100,7 +100,7 @@ private sealed interface Action {
 
 /** The library: the materials of the workspace, a search over their text and the way into their chunks. */
 @Composable
-fun BibliotecaScreen(model: BibliotecaModel, canWrite: Boolean) {
+fun BibliotecaScreen(model: BibliotecaModel, canWrite: Boolean, pretests: LibraryPretests = LibraryPretests()) {
     LaunchedEffect(model) { if (!model.loaded) model.load() }
     LaunchedEffect(model.working) {
         while (model.working) {
@@ -109,14 +109,14 @@ fun BibliotecaScreen(model: BibliotecaModel, canWrite: Boolean) {
         }
     }
     when (val view = model.view) {
-        LibraryView.Materials -> Materials(model, canWrite)
+        LibraryView.Materials -> Materials(model, canWrite, pretests)
         is LibraryView.Chunks -> TrechosScreen(model, view, canWrite)
         is LibraryView.Results -> ResultsScreen(model, view)
     }
 }
 
 @Composable
-private fun Materials(model: BibliotecaModel, canWrite: Boolean) {
+private fun Materials(model: BibliotecaModel, canWrite: Boolean, pretests: LibraryPretests) {
     val scope = rememberCoroutineScope()
     var action: Action? by remember { mutableStateOf(null) }
     Column(
@@ -143,14 +143,15 @@ private fun Materials(model: BibliotecaModel, canWrite: Boolean) {
         if (model.loaded && model.materials.isEmpty()) {
             Card(Modifier.fillMaxWidth()) {
                 Text(
-                    "Nenhum material ainda. Adicione um arquivo, ou copie a pasta de dados do app atual para este app.",
+                    "Nenhum material ainda. Adicione um arquivo ou uma página da web para começar a gerar cards.",
                     Modifier.padding(24.dp).testTag("library-empty"),
                 )
             }
         }
         ListSearch(model.materialsPosition, model.materials.size, "Filtrar materiais", "materials-search")
-        val slice = model.materialsPosition.slice(model.materials) { "${it.title} ${it.kind} ${it.filename}" }
-        slice.items.forEach { MaterialCard(it, model, canWrite, scope) { chosen -> action = chosen } }
+        if (model.materials.size > 1) SortButton(model)
+        val slice = model.materialsPosition.slice(model.orderedMaterials) { "${it.title} ${it.kind} ${it.filename}" }
+        slice.items.forEach { MaterialCard(it, model, canWrite, pretests) { chosen -> action = chosen } }
         Pager(model.materialsPosition, slice)
         if (canWrite) ImagesCard(model, scope)
     }
@@ -190,9 +191,10 @@ private fun MaterialCard(
     material: MaterialView,
     model: BibliotecaModel,
     canWrite: Boolean,
-    scope: CoroutineScope,
+    pretests: LibraryPretests,
     onAction: (Action) -> Unit,
 ) {
+    val scope = rememberCoroutineScope()
     Card(Modifier.fillMaxWidth().testTag("material-${material.id}")) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(material.title, style = MaterialTheme.typography.titleMedium)
@@ -204,9 +206,7 @@ private fun MaterialCard(
                 "Disciplina: ${material.subject.value} · ${analysisLabel(material)}",
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            material.pretestEligible?.takeIf { it > 0 }?.let {
-                Text("$it questões novas para o pré-teste", color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
+            PretestOffer(material, canWrite, pretests)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(
                     { scope.launch { model.openChunks(material) } },

@@ -69,6 +69,9 @@ fun MindShell(
                 } else {
                     SetupBanner(models.configuracoes, !model.readOnly, models.setup::open)
                     WorkspaceSwitcher(model, scope)
+                    if (section != Section.HOJE && section != Section.TEMPO) {
+                        TimerStrip(core, workspace.id, enabled = !model.readOnly)
+                    }
                     SectionContent(
                         section,
                         model::goTo,
@@ -123,7 +126,15 @@ private fun SectionContent(
                 onStudy = { onSection(Section.ESTUDAR) },
             )
 
-        Section.BIBLIOTECA -> BibliotecaScreen(models.biblioteca, canWrite)
+        Section.BIBLIOTECA ->
+            BibliotecaScreen(
+                models.biblioteca,
+                canWrite,
+                LibraryPretests(models::hasUnfinishedPretest) { id, title ->
+                    models.openPretest(id, title)
+                    onSection(Section.ESTATISTICAS)
+                },
+            )
 
         Section.GERAR -> GerarSection(models, canWrite, onSection)
 
@@ -150,7 +161,7 @@ private fun EstatisticasSection(
     tzOffset: (Long) -> Int,
 ) {
     val pretest = models.pretest
-    val material = models.pretestMaterial
+    val material = models.pretestTarget
     if (pretest != null && material != null) {
         PretestScreen(pretest, material.title, tzOffset, canWrite, onBack = models::closePretest)
     } else {
@@ -158,7 +169,7 @@ private fun EstatisticasSection(
             models.stats,
             models.topics,
             canWrite,
-            onPretest = models::openPretest,
+            onPretest = { models.openPretest(it.materialId, it.title) },
             onTrain = {
                 models.gerar.train(it)
                 onSection(Section.GERAR)
