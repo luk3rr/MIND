@@ -23,3 +23,5 @@ internal actual fun documentReader(dataDir: String): MaterialExtractor =
     desktopReader(TesseractOcr(File(dataDir, "tessdata")))
 
 internal actual fun webPages(): WebPages = JvmWebPages
+
+internal actual fun pdfDocuments(): com.luk3rr.mind.core.reader.PdfDocuments? = PdfBoxDocuments()

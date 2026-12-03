@@ -21,7 +21,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
-private fun png(width: Int = 2, height: Int = 2): ByteArray {
+internal fun png(width: Int = 2, height: Int = 2): ByteArray {
     fun u32(value: Int) =
         byteArrayOf((value ushr 24).toByte(), (value ushr 16).toByte(), (value ushr 8).toByte(), value.toByte())
     val header = byteArrayOf(0x89.toByte(), 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a)
@@ -30,7 +30,7 @@ private fun png(width: Int = 2, height: Int = 2): ByteArray {
 }
 
 /** The pictures folder in memory; the "hash" is the text of the bytes so the tests can name the files. */
-private class MemoryFiles : ImageFiles {
+internal class MemoryFiles : ImageFiles {
     val stored = linkedMapOf<String, ByteArray>()
     val modified = mutableMapOf<String, Long>()
     var clock = 0L

@@ -27,6 +27,7 @@ import { buildWeb, webAddresses } from "./parity/web.js";
 import { buildDocuments, reflowVectors } from "./parity/documents.js";
 import { buildAnalysis, classifyPrompts } from "./parity/analysis.js";
 import { buildChat, chatSchema } from "./parity/chat.js";
+import { buildReader } from "./parity/reader.js";
 import { buildGeneration, generationRules } from "./parity/generation.js";
 import { buildBackup } from "./parity/backup.js";
 import { buildImporting } from "./parity/importing.js";
@@ -63,6 +64,7 @@ export async function generateParityFixtures(outDir: string, root: string): Prom
     "analysis",
     "generation",
     "chat",
+    "reader",
     "documents",
     "web",
   ]) {
@@ -143,6 +145,7 @@ export async function generateParityFixtures(outDir: string, root: string): Prom
   writeJson(join(outDir, "chat", "chat.json"), chat.steps);
   writeJson(join(outDir, "chat", "calls.json"), chat.calls);
   writeJson(join(outDir, "chat", "schema.json"), chatSchema());
+  writeJson(join(outDir, "reader", "reader.json"), await buildReader(join(outDir, "db", "study")));
   writeProbeVectors(root, outDir);
 
   const practiceScenarios = practice.scenarios;

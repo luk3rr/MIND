@@ -1,0 +1,32 @@
+/*
+ * Filename: PdfDocuments.kt
+ * Created on: December 2, 2026
+ * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+ */
+
+package com.luk3rr.mind.core.reader
+
+import com.luk3rr.mind.core.contract.PageBox
+import com.luk3rr.mind.core.contract.PageImage
+import com.luk3rr.mind.core.contract.PageSize
+
+/** One character of a page, with its box (none for the space between words or lines) and the number of its line. */
+data class Glyph(val ch: String, val box: PageBox?, val line: Int)
+
+/** A part of the drawn page, in pixels of the page drawn at the scale asked for. */
+data class PixelArea(val left: Int, val top: Int, val width: Int, val height: Int)
+
+/**
+ * Reads the PDF files of a platform. Pages start at 1 and exist; a file that cannot be read is refused with an
+ * `ExtractionException`.
+ */
+interface PdfDocuments {
+    /** The size of every page. */
+    suspend fun pageSizes(path: String): List<PageSize>
+
+    /** The characters of a page in reading order; the end of a line is a space without a box. */
+    suspend fun glyphs(path: String, page: Int): List<Glyph>
+
+    /** A page drawn at [scale] pixels per point: all of it, or only [area]. */
+    suspend fun draw(path: String, page: Int, scale: Double, area: PixelArea? = null): PageImage
+}

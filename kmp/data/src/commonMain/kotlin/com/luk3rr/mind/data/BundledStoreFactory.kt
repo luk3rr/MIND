@@ -46,6 +46,9 @@ internal expect fun containedFile(root: String, storedPath: String): String?
 /** Opens files in the application of the system; `null` where the platform does not. */
 internal expect fun systemOpener(): com.luk3rr.mind.core.library.FileOpener?
 
+/** Reads and draws PDF files; `null` where the platform does not. */
+internal expect fun pdfDocuments(): com.luk3rr.mind.core.reader.PdfDocuments?
+
 /** The backups of the workspaces of a data folder, which the platform provides. */
 internal expect fun workspaceArchivesOf(dataDir: String): com.luk3rr.mind.core.backup.WorkspaceArchives
 

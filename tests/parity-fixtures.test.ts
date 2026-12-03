@@ -426,6 +426,24 @@ describe("chat scenario", () => {
   });
 });
 
+describe("reader scenario", () => {
+  it("answers what the schema accepts for the example PDFs", () => {
+    const { steps } = read<{ steps: unknown[] }>("reader", "reader.json");
+    const all = calls(steps);
+    expect(all.filter((call) => call.channel.startsWith("reader:")).length).toBe(all.length);
+    for (const call of all) {
+      // The pictures are drawn by another engine, so the fixture keeps only their sizes.
+      const drawn = call.channel === "reader:page" || call.channel === "reader:cropRegion";
+      if (call.ok && !drawn) {
+        const output = call.channel === "reader:savePosition" ? {} : call.output;
+        expect(channels[call.channel].output.safeParse(output).success, call.channel).toBe(true);
+      } else if (!call.ok) {
+        expect(ERROR_CODES as readonly string[]).toContain(call.error?.code);
+      }
+    }
+  });
+});
+
 describe("document import scenario", () => {
   it("imports Word and PDF files and answers with what the schema accepts", () => {
     const steps = calls(read<unknown>("documents", "documents.json"));

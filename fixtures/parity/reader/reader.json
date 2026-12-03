@@ -1,0 +1,1167 @@
+{
+  "materials": [
+    {
+      "file": "three-pages.pdf",
+      "id": 3,
+      "kind": "pdf"
+    },
+    {
+      "file": "long.pdf",
+      "id": 4,
+      "kind": "pdf"
+    },
+    {
+      "file": "locked.pdf",
+      "id": 5,
+      "kind": "pdf"
+    },
+    {
+      "file": "notes.txt",
+      "id": 6,
+      "kind": "text"
+    }
+  ],
+  "meta": [
+    {
+      "key": "reader.lastPage.3",
+      "value": "2"
+    },
+    {
+      "key": "reader.lastPage.4",
+      "value": "99"
+    }
+  ],
+  "steps": [
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "reader:info",
+      "input": {
+        "materialId": 3
+      },
+      "ok": true,
+      "output": {
+        "lastPage": null,
+        "pageCount": 3,
+        "pages": [
+          {
+            "height": 842,
+            "width": 595
+          },
+          {
+            "height": 842,
+            "width": 595
+          },
+          {
+            "height": 842,
+            "width": 595
+          }
+        ],
+        "title": "three-pages.pdf"
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "reader:info",
+      "input": {
+        "materialId": 4
+      },
+      "ok": true,
+      "output": {
+        "lastPage": null,
+        "pageCount": 2,
+        "pages": [
+          {
+            "height": 842,
+            "width": 595
+          },
+          {
+            "height": 842,
+            "width": 595
+          }
+        ],
+        "title": "long.pdf"
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "reader:info",
+      "error": {
+        "code": "PDF_PROTECTED",
+        "message": "O PDF está protegido por senha."
+      },
+      "input": {
+        "materialId": 5
+      },
+      "ok": false,
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "reader:info",
+      "error": {
+        "code": "UNSUPPORTED_FILE",
+        "message": "O leitor abre apenas arquivos PDF."
+      },
+      "input": {
+        "materialId": 6
+      },
+      "ok": false,
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "reader:info",
+      "error": {
+        "code": "MATERIAL_NOT_FOUND",
+        "message": "Material não encontrado."
+      },
+      "input": {
+        "materialId": 9999
+      },
+      "ok": false,
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "reader:page",
+      "input": {
+        "materialId": 3,
+        "page": 1,
+        "scale": 1
+      },
+      "ok": true,
+      "output": {
+        "height": 842,
+        "width": 595
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "reader:page",
+      "input": {
+        "materialId": 3,
+        "page": 1,
+        "scale": 1.5
+      },
+      "ok": true,
+      "output": {
+        "height": 1263,
+        "width": 893
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "reader:page",
+      "input": {
+        "materialId": 3,
+        "page": 1,
+        "scale": 0.25
+      },
+      "ok": true,
+      "output": {
+        "height": 211,
+        "width": 149
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "reader:page",
+      "error": {
+        "code": "VALIDATION_ERROR",
+        "message": "A página não existe no PDF."
+      },
+      "input": {
+        "materialId": 3,
+        "page": 9,
+        "scale": 1
+      },
+      "ok": false,
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "reader:text",
+      "input": {
+        "materialId": 3,
+        "page": 1
+      },
+      "ok": true,
+      "output": {
+        "height": 842,
+        "lines": [
+          {
+            "height": 15,
+            "text": "Primeira página com função.",
+            "width": 139,
+            "x": 50,
+            "y": 50
+          }
+        ],
+        "width": 595
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "reader:text",
+      "input": {
+        "materialId": 3,
+        "page": 2
+      },
+      "ok": true,
+      "output": {
+        "height": 842,
+        "lines": [],
+        "width": 595
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "reader:text",
+      "input": {
+        "materialId": 3,
+        "page": 3
+      },
+      "ok": true,
+      "output": {
+        "height": 842,
+        "lines": [
+          {
+            "height": 15,
+            "text": "Terceira página.",
+            "width": 79,
+            "x": 50,
+            "y": 50
+          }
+        ],
+        "width": 595
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "reader:text",
+      "error": {
+        "code": "VALIDATION_ERROR",
+        "message": "A página não existe no PDF."
+      },
+      "input": {
+        "materialId": 3,
+        "page": 9
+      },
+      "ok": false,
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "reader:text",
+      "input": {
+        "materialId": 4,
+        "page": 1
+      },
+      "ok": true,
+      "output": {
+        "height": 842,
+        "lines": [
+          {
+            "height": 15,
+            "text": "O sistema opera com várias camadas inde-",
+            "width": 212,
+            "x": 50,
+            "y": 50
+          },
+          {
+            "height": 15,
+            "text": "pendentes entre si e cada uma",
+            "width": 151,
+            "x": 50,
+            "y": 66
+          },
+          {
+            "height": 15,
+            "text": "tem uma função bem definida.",
+            "width": 147,
+            "x": 50,
+            "y": 82
+          },
+          {
+            "height": 15,
+            "text": "Nova ideia começa aqui e segue",
+            "width": 159,
+            "x": 50,
+            "y": 114
+          },
+          {
+            "height": 15,
+            "text": "por mais uma linha longa também, com acentuação: ção, ã, é, ü.",
+            "width": 316,
+            "x": 50,
+            "y": 131
+          },
+          {
+            "height": 15,
+            "text": "Termina em ponto final.",
+            "width": 115,
+            "x": 50,
+            "y": 147
+          }
+        ],
+        "width": 595
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "reader:search",
+      "input": {
+        "materialId": 3,
+        "query": "função"
+      },
+      "ok": true,
+      "output": {
+        "hits": [
+          {
+            "page": 1,
+            "rects": [
+              {
+                "height": 15.114002227783203,
+                "width": 33.02198791503906,
+                "x": 153.91697692871094,
+                "y": 50.0000114440918
+              }
+            ]
+          }
+        ],
+        "truncated": false
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "reader:search",
+      "input": {
+        "materialId": 3,
+        "query": "FUNCAO"
+      },
+      "ok": true,
+      "output": {
+        "hits": [
+          {
+            "page": 1,
+            "rects": [
+              {
+                "height": 15.114002227783203,
+                "width": 33.02198791503906,
+                "x": 153.91697692871094,
+                "y": 50.0000114440918
+              }
+            ]
+          }
+        ],
+        "truncated": false
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "reader:search",
+      "input": {
+        "materialId": 3,
+        "query": "página"
+      },
+      "ok": true,
+      "output": {
+        "hits": [
+          {
+            "page": 1,
+            "rects": [
+              {
+                "height": 15.114002227783203,
+                "width": 33.02198791503906,
+                "x": 94,
+                "y": 50.0000114440918
+              }
+            ]
+          },
+          {
+            "page": 3,
+            "rects": [
+              {
+                "height": 15.114002227783203,
+                "width": 33.02198791503906,
+                "x": 93.3949966430664,
+                "y": 50.0000114440918
+              }
+            ]
+          }
+        ],
+        "truncated": false
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "reader:search",
+      "input": {
+        "materialId": 3,
+        "query": "  primeira \n página "
+      },
+      "ok": true,
+      "output": {
+        "hits": [
+          {
+            "page": 1,
+            "rects": [
+              {
+                "height": 15.114002227783203,
+                "width": 77.02198791503906,
+                "x": 50,
+                "y": 50.0000114440918
+              }
+            ]
+          }
+        ],
+        "truncated": false
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "reader:search",
+      "input": {
+        "materialId": 3,
+        "query": "xyzzy"
+      },
+      "ok": true,
+      "output": {
+        "hits": [],
+        "truncated": false
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "reader:search",
+      "input": {
+        "materialId": 4,
+        "query": "a"
+      },
+      "ok": true,
+      "output": {
+        "hits": [
+          {
+            "page": 1,
+            "rects": [
+              {
+                "height": 15.114002227783203,
+                "width": 6.115997314453125,
+                "x": 93.3949966430664,
+                "y": 50.0000114440918
+              }
+            ]
+          },
+          {
+            "page": 1,
+            "rects": [
+              {
+                "height": 15.114002227783203,
+                "width": 6.115997314453125,
+                "x": 124.57998657226562,
+                "y": 50.0000114440918
+              }
+            ]
+          },
+          {
+            "page": 1,
+            "rects": [
+              {
+                "height": 15.114002227783203,
+                "width": 6.115997314453125,
+                "x": 163.09097290039062,
+                "y": 50.0000114440918
+              }
+            ]
+          },
+          {
+            "page": 1,
+            "rects": [
+              {
+                "height": 15.114002227783203,
+                "width": 6.115997314453125,
+                "x": 175.3119659423828,
+                "y": 50.0000114440918
+              }
+            ]
+          },
+          {
+            "page": 1,
+            "rects": [
+              {
+                "height": 15.114002227783203,
+                "width": 6.115997314453125,
+                "x": 195.4859619140625,
+                "y": 50.0000114440918
+              }
+            ]
+          },
+          {
+            "page": 1,
+            "rects": [
+              {
+                "height": 15.114002227783203,
+                "width": 6.115997314453125,
+                "x": 210.76495361328125,
+                "y": 50.0000114440918
+              }
+            ]
+          },
+          {
+            "page": 1,
+            "rects": [
+              {
+                "height": 15.114002227783203,
+                "width": 6.115997314453125,
+                "x": 222.9969482421875,
+                "y": 50.0000114440918
+              }
+            ]
+          },
+          {
+            "page": 1,
+            "rects": [
+              {
+                "height": 15.113998413085938,
+                "width": 6.115997314453125,
+                "x": 158.22897338867188,
+                "y": 66.24757385253906
+              }
+            ]
+          },
+          {
+            "page": 1,
+            "rects": [
+              {
+                "height": 15.113998413085938,
+                "width": 6.115997314453125,
+                "x": 170.46096801757812,
+                "y": 66.24757385253906
+              }
+            ]
+          },
+          {
+            "page": 1,
+            "rects": [
+              {
+                "height": 15.113998413085938,
+                "width": 6.115997314453125,
+                "x": 194.91395568847656,
+                "y": 66.24757385253906
+              }
+            ]
+          },
+          {
+            "page": 1,
+            "rects": [
+              {
+                "height": 15.113998413085938,
+                "width": 6.115997314453125,
+                "x": 86.67399597167969,
+                "y": 82.49513244628906
+              }
+            ]
+          },
+          {
+            "page": 1,
+            "rects": [
+              {
+                "height": 15.113998413085938,
+                "width": 6.115997314453125,
+                "x": 116.63798522949219,
+                "y": 82.49513244628906
+              }
+            ]
+          },
+          {
+            "page": 1,
+            "rects": [
+              {
+                "height": 15.113998413085938,
+                "width": 6.115997314453125,
+                "x": 188.78695678710938,
+                "y": 82.49513244628906
+              }
+            ]
+          },
+          {
+            "page": 1,
+            "rects": [
+              {
+                "height": 15.113998413085938,
+                "width": 6.115997314453125,
+                "x": 69.55799865722656,
+                "y": 114.99018859863281
+              }
+            ]
+          },
+          {
+            "page": 1,
+            "rects": [
+              {
+                "height": 15.113998413085938,
+                "width": 6.115997314453125,
+                "x": 95.84799194335938,
+                "y": 114.99018859863281
+              }
+            ]
+          },
+          {
+            "page": 1,
+            "rects": [
+              {
+                "height": 15.113998413085938,
+                "width": 6.115997314453125,
+                "x": 137.4169921875,
+                "y": 114.99018859863281
+              }
+            ]
+          },
+          {
+            "page": 1,
+            "rects": [
+              {
+                "height": 15.113998413085938,
+                "width": 6.115997314453125,
+                "x": 146.5909881591797,
+                "y": 114.99018859863281
+              }
+            ]
+          },
+          {
+            "page": 1,
+            "rects": [
+              {
+                "height": 15.113998413085938,
+                "width": 6.115997314453125,
+                "x": 78.11600494384766,
+                "y": 131.2377471923828
+              }
+            ]
+          },
+          {
+            "page": 1,
+            "rects": [
+              {
+                "height": 15.113998413085938,
+                "width": 6.115997314453125,
+                "x": 110.51100158691406,
+                "y": 131.2377471923828
+              }
+            ]
+          },
+          {
+            "page": 1,
+            "rects": [
+              {
+                "height": 15.113998413085938,
+                "width": 6.115997314453125,
+                "x": 136.80099487304688,
+                "y": 131.2377471923828
+              }
+            ]
+          },
+          {
+            "page": 1,
+            "rects": [
+              {
+                "height": 15.113998413085938,
+                "width": 6.115997314453125,
+                "x": 166.76498413085938,
+                "y": 131.2377471923828
+              }
+            ]
+          },
+          {
+            "page": 1,
+            "rects": [
+              {
+                "height": 15.113998413085938,
+                "width": 6.115997314453125,
+                "x": 178.99697875976562,
+                "y": 131.2377471923828
+              }
+            ]
+          },
+          {
+            "page": 1,
+            "rects": [
+              {
+                "height": 15.113998413085938,
+                "width": 6.115997314453125,
+                "x": 245.6239471435547,
+                "y": 131.2377471923828
+              }
+            ]
+          },
+          {
+            "page": 1,
+            "rects": [
+              {
+                "height": 15.113998413085938,
+                "width": 6.115997314453125,
+                "x": 278.64593505859375,
+                "y": 131.2377471923828
+              }
+            ]
+          },
+          {
+            "page": 1,
+            "rects": [
+              {
+                "height": 15.113998413085938,
+                "width": 6.115997314453125,
+                "x": 290.2619323730469,
+                "y": 131.2377471923828
+              }
+            ]
+          },
+          {
+            "page": 1,
+            "rects": [
+              {
+                "height": 15.113998413085938,
+                "width": 6.115997314453125,
+                "x": 314.1099548339844,
+                "y": 131.2377471923828
+              }
+            ]
+          },
+          {
+            "page": 1,
+            "rects": [
+              {
+                "height": 15.113998413085938,
+                "width": 6.115997314453125,
+                "x": 332.4579772949219,
+                "y": 131.2377471923828
+              }
+            ]
+          },
+          {
+            "page": 1,
+            "rects": [
+              {
+                "height": 15.113998413085938,
+                "width": 6.115997314453125,
+                "x": 84.22100067138672,
+                "y": 147.4853057861328
+              }
+            ]
+          },
+          {
+            "page": 1,
+            "rects": [
+              {
+                "height": 15.113998413085938,
+                "width": 6.115997314453125,
+                "x": 153.927978515625,
+                "y": 147.4853057861328
+              }
+            ]
+          },
+          {
+            "page": 2,
+            "rects": [
+              {
+                "height": 15.114002227783203,
+                "width": 6.115997314453125,
+                "x": 87.9169921875,
+                "y": 50.0000114440918
+              }
+            ]
+          },
+          {
+            "page": 2,
+            "rects": [
+              {
+                "height": 15.114002227783203,
+                "width": 6.115997314453125,
+                "x": 103.20698547363281,
+                "y": 50.0000114440918
+              }
+            ]
+          },
+          {
+            "page": 2,
+            "rects": [
+              {
+                "height": 15.114002227783203,
+                "width": 6.115997314453125,
+                "x": 123.99697875976562,
+                "y": 50.0000114440918
+              }
+            ]
+          },
+          {
+            "page": 2,
+            "rects": [
+              {
+                "height": 15.114002227783203,
+                "width": 6.115997314453125,
+                "x": 191.25094604492188,
+                "y": 50.0000114440918
+              }
+            ]
+          },
+          {
+            "page": 2,
+            "rects": [
+              {
+                "height": 15.114002227783203,
+                "width": 6.115997314453125,
+                "x": 201.02993774414062,
+                "y": 50.0000114440918
+              }
+            ]
+          },
+          {
+            "page": 2,
+            "rects": [
+              {
+                "height": 15.114002227783203,
+                "width": 6.115997314453125,
+                "x": 216.9249267578125,
+                "y": 50.0000114440918
+              }
+            ]
+          },
+          {
+            "page": 2,
+            "rects": [
+              {
+                "height": 15.113998413085938,
+                "width": 6.115997314453125,
+                "x": 69.55799865722656,
+                "y": 82.49513244628906
+              }
+            ]
+          },
+          {
+            "page": 2,
+            "rects": [
+              {
+                "height": 15.113998413085938,
+                "width": 6.115997314453125,
+                "x": 111.12699127197266,
+                "y": 82.49513244628906
+              }
+            ]
+          },
+          {
+            "page": 2,
+            "rects": [
+              {
+                "height": 15.113998413085938,
+                "width": 6.115997314453125,
+                "x": 120.90599060058594,
+                "y": 82.49513244628906
+              }
+            ]
+          },
+          {
+            "page": 2,
+            "rects": [
+              {
+                "height": 15.113998413085938,
+                "width": 6.115997314453125,
+                "x": 136.8009796142578,
+                "y": 82.49513244628906
+              }
+            ]
+          }
+        ],
+        "truncated": false
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "reader:locate",
+      "input": {
+        "materialId": 3,
+        "page": 1,
+        "quote": "Primeira página"
+      },
+      "ok": true,
+      "output": {
+        "rects": [
+          {
+            "height": 15.114002227783203,
+            "width": 77.02198791503906,
+            "x": 50,
+            "y": 50.0000114440918
+          }
+        ]
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "reader:locate",
+      "input": {
+        "materialId": 3,
+        "page": 1,
+        "quote": "PRIMEIRA  PAGINA"
+      },
+      "ok": true,
+      "output": {
+        "rects": [
+          {
+            "height": 15.114002227783203,
+            "width": 77.02198791503906,
+            "x": 50,
+            "y": 50.0000114440918
+          }
+        ]
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "reader:locate",
+      "input": {
+        "materialId": 3,
+        "page": 1,
+        "quote": "Primeira página um trecho que não existe em lugar nenhum"
+      },
+      "ok": true,
+      "output": {
+        "rects": []
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "reader:locate",
+      "input": {
+        "materialId": 3,
+        "page": 1,
+        "quote": "Primeira página com um trecho que não existe"
+      },
+      "ok": true,
+      "output": {
+        "rects": [
+          {
+            "height": 15.114002227783203,
+            "width": 100.85897827148438,
+            "x": 50,
+            "y": 50.0000114440918
+          }
+        ]
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "reader:locate",
+      "input": {
+        "materialId": 3,
+        "page": 1,
+        "quote": "nada disso"
+      },
+      "ok": true,
+      "output": {
+        "rects": []
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "reader:savePosition",
+      "input": {
+        "materialId": 3,
+        "page": 3
+      },
+      "ok": true,
+      "output": {},
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "reader:info",
+      "input": {
+        "materialId": 3
+      },
+      "ok": true,
+      "output": {
+        "lastPage": 3,
+        "pageCount": 3,
+        "pages": [
+          {
+            "height": 842,
+            "width": 595
+          },
+          {
+            "height": 842,
+            "width": 595
+          },
+          {
+            "height": 842,
+            "width": 595
+          }
+        ],
+        "title": "three-pages.pdf"
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "reader:savePosition",
+      "input": {
+        "materialId": 3,
+        "page": 2
+      },
+      "ok": true,
+      "output": {},
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "reader:savePosition",
+      "input": {
+        "materialId": 4,
+        "page": 99
+      },
+      "ok": true,
+      "output": {},
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "reader:info",
+      "input": {
+        "materialId": 3
+      },
+      "ok": true,
+      "output": {
+        "lastPage": 2,
+        "pageCount": 3,
+        "pages": [
+          {
+            "height": 842,
+            "width": 595
+          },
+          {
+            "height": 842,
+            "width": 595
+          },
+          {
+            "height": 842,
+            "width": 595
+          }
+        ],
+        "title": "three-pages.pdf"
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "reader:info",
+      "input": {
+        "materialId": 4
+      },
+      "ok": true,
+      "output": {
+        "lastPage": null,
+        "pageCount": 2,
+        "pages": [
+          {
+            "height": 842,
+            "width": 595
+          },
+          {
+            "height": 842,
+            "width": 595
+          }
+        ],
+        "title": "long.pdf"
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "reader:savePosition",
+      "error": {
+        "code": "UNSUPPORTED_FILE",
+        "message": "O leitor abre apenas arquivos PDF."
+      },
+      "input": {
+        "materialId": 6,
+        "page": 1
+      },
+      "ok": false,
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "reader:savePosition",
+      "error": {
+        "code": "MATERIAL_NOT_FOUND",
+        "message": "Material não encontrado."
+      },
+      "input": {
+        "materialId": 9999,
+        "page": 1
+      },
+      "ok": false,
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "reader:cropRegion",
+      "input": {
+        "materialId": 3,
+        "page": 1,
+        "rect": {
+          "height": 0.25,
+          "width": 0.5,
+          "x": 0,
+          "y": 0
+        }
+      },
+      "ok": true,
+      "output": {
+        "height": 585,
+        "mime": "image/png",
+        "width": 827
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-10T15:00:00.000Z",
+      "channel": "reader:cropRegion",
+      "input": {
+        "materialId": 3,
+        "page": 1,
+        "rect": {
+          "height": 0.5,
+          "width": 0.5,
+          "x": 0.9,
+          "y": 0.9
+        }
+      },
+      "ok": true,
+      "output": {
+        "height": 234,
+        "mime": "image/png",
+        "width": 166
+      },
+      "tzOffset": 0
+    }
+  ]
+}

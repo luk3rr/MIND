@@ -121,6 +121,9 @@ interface CoreApi {
     /** The questions asked to the materials. */
     val chat: ChatApi get() = error("not available here")
 
+    /** The reader of the original PDF files. */
+    val reader: ReaderApi get() = error("not available here")
+
     /** Mirrors `workspace:list`. */
     suspend fun listWorkspaces(): Result<WorkspaceList>
 
@@ -166,6 +169,8 @@ class DefaultCoreApi(
     private val extractor: com.luk3rr.mind.core.ingestion.MaterialExtractor? = null,
     /** Opens a file in the application of the system, when the platform can. */
     private val opener: com.luk3rr.mind.core.library.FileOpener? = null,
+    /** Reads and draws PDF files, when the platform can. */
+    private val pdfs: com.luk3rr.mind.core.reader.PdfDocuments? = null,
     nowMs: Clock,
 ) : CoreApi,
     AutoCloseable {
@@ -191,13 +196,10 @@ class DefaultCoreApi(
 
     override val workspaces: WorkspacesApi = registry
 
-    private val originals = com.luk3rr.mind.core.library.OriginalFiles(
-        stores,
-        { workspaceId, storedPath ->
-            stores.folderOf(workspaceId)?.let { factory.originalFile(dataDir, it, storedPath) }
-        },
-        opener,
-    )
+    private val originalPath: suspend (Int, String) -> String? = { workspaceId, storedPath ->
+        stores.folderOf(workspaceId)?.let { factory.originalFile(dataDir, it, storedPath) }
+    }
+    private val originals = com.luk3rr.mind.core.library.OriginalFiles(stores, originalPath, opener)
 
     override val library: LibraryApi = LibraryApiImpl(stores, originals) { workspaceId, storedPath ->
         stores.folderOf(workspaceId)?.let { factory.deleteMaterialFolder(dataDir, it, storedPath) }
@@ -210,6 +212,9 @@ class DefaultCoreApi(
     override val review: ReviewApi = ReviewApiImpl(stores, nowMs, pictures)
     override val authoring: AuthoringApi = AuthoringApiImpl(stores, normalizer, nowMs, pictures)
     override val images: ImageApi = ImageApiImpl(stores, pictures)
+    override val reader: ReaderApi by lazy {
+        ReaderApiImpl(com.luk3rr.mind.core.reader.ReaderService(stores, originalPath, pdfs, pictures, normalizer))
+    }
     override val settings: SettingsApi by lazy {
         SettingsApiImpl(
             stores,
