@@ -213,6 +213,8 @@ private fun QuestionPanel(
                 )
             }
             Buttons(model, entry, keyboardHints, canWrite, scope)
+            // Below the way forward, so that it stays where it is.
+            if (canWrite) QuestionActions(model, entry)
         }
     }
 }

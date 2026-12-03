@@ -64,8 +64,12 @@ class StudyRunModel(private val core: CoreApi, private val workspaceId: Int, pri
     private val startedAt = nowMs()
     private var pending: Rating? = null
 
-    suspend fun next() {
-        val input = StudyNextInput(workspaceId, extraNew = extraNew.takeIf { it > 0 })
+    /** Editing and discarding the card on the screen. */
+    val fix = ItemFix(core, workspaceId)
+
+    /** The next card of the queue; with [keep], that card again, as after it is edited. */
+    suspend fun next(keep: Int? = null) {
+        val input = StudyNextInput(workspaceId, itemId = keep, extraNew = extraNew.takeIf { it > 0 })
         when (val result = core.study.next(input)) {
             is Result.Fail -> state = StudyState.Failed(result.error.message)
 

@@ -37,6 +37,23 @@ Total de canais: 115.
 
 **Sincronização (R3, sem canal no Electron).** O Electron não sincroniza e continua sem abrir porta. O app novo ganhou a sincronização por rede local (`docs/sync-protocol.md`), que não tem equivalente em canais; ela fica fora da contagem de 115.
 
+## Interface (conferida em 2026-12-03)
+
+A contagem de canais não vê o que é só de tela. Comparando os componentes do Electron com o app novo (por busca no
+código, ainda sem uso lado a lado), faltam:
+
+| # | O que falta | No Electron |
+| --- | --- | --- |
+| U1 | ~~Editar e descartar o item durante o estudo e a prática~~ feito (kmp-item-fix) | `ItemActions` |
+| U2 | Busca e paginação nas listas (hoje só na Biblioteca e no leitor) | `ListControls` |
+| U3 | Ver a imagem em tamanho cheio | `Lightbox` |
+| U4 | Gráficos nas estatísticas e no tempo (o app novo mostra números) | `ChartBlock` |
+| U5 | Ir a uma seção pelo teclado (Ctrl+S) | `QuickSwitcher` |
+| U6 | Escolher tema claro ou escuro (o app novo segue o sistema) | `theme.ts` |
+| U7 | Comparar palavra a palavra a proposta do modelo | `wordDiff.ts` |
+| U8 | Escolher tópico digitando para filtrar | `SearchCombobox` |
+| U9 | Passo a passo da primeira abertura (chave e consentimento) | `SetupPage` |
+
 ## Eventos (5)
 
 | Evento | Destino |

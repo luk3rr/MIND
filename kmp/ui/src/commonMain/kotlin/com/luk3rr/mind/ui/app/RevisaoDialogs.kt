@@ -86,7 +86,7 @@ private fun EditFields(item: ReviewItem, state: EditState) {
 
 /** Edits the text and the pictures of an item, its topic and, for a question, its options and the right answer. */
 @Composable
-internal fun EditDialog(item: ReviewItem, model: RevisaoModel, onClose: () -> Unit) {
+internal fun EditDialog(item: ReviewItem, onSave: suspend (ItemChanges) -> String?, onClose: () -> Unit) {
     val scope = rememberCoroutineScope()
     val state = remember(item.id) { EditState(item) }
     val optionsEditable = item.kind == "question" && item.subtype != "certo_errado"
@@ -102,12 +102,13 @@ internal fun EditDialog(item: ReviewItem, model: RevisaoModel, onClose: () -> Un
             Button(
                 {
                     scope.launch {
-                        state.problem = model.edit(
-                            item,
-                            EditedText(state.front, state.back, state.topic),
-                            if (optionsEditable) state.options.toList() else null,
-                            if (item.kind == "question") state.answer else null,
-                            if (state.imagesChanged) state.images else null,
+                        state.problem = onSave(
+                            ItemChanges(
+                                EditedText(state.front, state.back, state.topic),
+                                if (optionsEditable) state.options.toList() else null,
+                                if (item.kind == "question") state.answer else null,
+                                if (state.imagesChanged) state.images else null,
+                            ),
                         )
                         if (state.problem == null) onClose()
                     }

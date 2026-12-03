@@ -10,6 +10,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.luk3rr.mind.core.CoreApi
+import com.luk3rr.mind.core.ReviewApi
 import com.luk3rr.mind.core.contract.BulkAction
 import com.luk3rr.mind.core.contract.BulkInput
 import com.luk3rr.mind.core.contract.FeedbackOption
@@ -30,6 +31,33 @@ import kotlinx.serialization.json.JsonObject
 
 /** The texts of an edit: the front and back (or statement and comment) and the topic. */
 class EditedText(val front: String, val back: String, val topic: String)
+
+/** What the person changed in an item; `null` for what stays as it is. */
+class ItemChanges(
+    val text: EditedText,
+    val options: List<FeedbackOption>? = null,
+    val answer: String? = null,
+    val images: JsonObject? = null,
+)
+
+/** Saves the changes of an item; the message says why they were refused, `null` when they were saved. */
+internal suspend fun saveItem(review: ReviewApi, workspaceId: Int, item: ReviewItem, changes: ItemChanges): String? {
+    val input = try {
+        ReviewEditInput(
+            workspaceId,
+            item.id,
+            changes.text.front,
+            changes.text.back,
+            changes.text.topic.ifBlank { null },
+            changes.options,
+            changes.answer,
+            changes.images,
+        )
+    } catch (_: IllegalArgumentException) {
+        return "Algum campo passou do tamanho máximo."
+    }
+    return (review.edit(input) as? Result.Fail)?.text()
+}
 
 /** Which screen of the review is showing. */
 sealed interface ReviewView {
@@ -184,37 +212,9 @@ class RevisaoModel(private val core: CoreApi, private val workspaceId: Int) {
         }
     }
 
-    /** Saves the edited text; the message says why it was refused, `null` when it was saved. */
-    suspend fun edit(
-        item: ReviewItem,
-        text: EditedText,
-        options: List<FeedbackOption>?,
-        answer: String?,
-        images: JsonObject?,
-    ): String? {
-        val input = try {
-            ReviewEditInput(
-                workspaceId,
-                item.id,
-                text.front,
-                text.back,
-                text.topic.ifBlank { null },
-                options,
-                answer,
-                images,
-            )
-        } catch (_: IllegalArgumentException) {
-            return "Algum campo passou do tamanho máximo."
-        }
-        return when (val result = core.review.edit(input)) {
-            is Result.Ok -> {
-                afterChange()
-                null
-            }
-
-            is Result.Fail -> result.text()
-        }
-    }
+    /** Saves the edit; the message says why it was refused, `null` when it was saved. */
+    suspend fun edit(item: ReviewItem, changes: ItemChanges): String? =
+        saveItem(core.review, workspaceId, item, changes).also { if (it == null) afterChange() }
 
     suspend fun showSource(item: ReviewItem) {
         when (val result = core.review.get(ReviewItemInput(workspaceId, item.id))) {

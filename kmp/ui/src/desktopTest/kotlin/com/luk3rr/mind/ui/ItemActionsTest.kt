@@ -1,0 +1,131 @@
+/*
+ * Filename: ItemActionsTest.kt
+ * Created on: December 3, 2026
+ * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+ */
+
+package com.luk3rr.mind.ui
+
+import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.runComposeUiTest
+import com.luk3rr.mind.core.contract.FeedbackMode
+import com.luk3rr.mind.core.contract.PracticeSettingsInfo
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+/** Fixing the item on the screen while studying and practicing. */
+@OptIn(ExperimentalTestApi::class)
+class ItemActionsTest {
+    private val review = ScriptedReview(
+        items = mutableListOf(
+            reviewItem(7, "Pergunta 7", "Resposta 7", status = "approved"),
+            reviewItem(
+                1,
+                "Enunciado 1?",
+                "Comentário",
+                status = "approved",
+                kind = "question",
+                subtype = "multipla_escolha",
+                options = OPTIONS,
+                answer = "A",
+            ),
+        ),
+    )
+
+    private fun core(practice: ScriptedPractice = ScriptedPractice(listOf(1, 2)), readOnly: Boolean = false) =
+        ScriptedCore(ScriptedStudy(cards(7)), practice = practice, review = review, readOnly = readOnly)
+
+    private fun ComposeUiTest.tap(tag: String) {
+        onNodeWithTag(tag).performScrollTo().performClick()
+        waitForIdle()
+    }
+
+    /** A button of a dialog, which is in no screen that scrolls. */
+    private fun ComposeUiTest.press(tag: String) {
+        onNodeWithTag(tag).performClick()
+        waitForIdle()
+    }
+
+    private fun ComposeUiTest.study(core: ScriptedCore) {
+        show(core)
+        tap("study-now")
+    }
+
+    private fun ComposeUiTest.answerAQuestion(core: ScriptedCore) {
+        show(core)
+        onNodeWithText("Praticar").performClick()
+        waitForIdle()
+        tap("option-B")
+        tap("answer")
+    }
+
+    @Test
+    fun aCardIsFixedOnceItsAnswerIsShownAndComesBackAsAQuestion() = runComposeUiTest {
+        study(core())
+        onNodeWithTag("item-edit").assertDoesNotExist()
+        tap("reveal")
+
+        tap("item-edit")
+        onNodeWithTag("edit-front").performTextReplacement("")
+        press("edit-save")
+        onNodeWithTag("edit-error").assertTextContains("A frente do card não pode ficar vazia.")
+        onNodeWithTag("edit-front").performTextReplacement("Pergunta corrigida")
+        press("edit-save")
+
+        assertEquals("Pergunta corrigida", review.items.first().front)
+        onNodeWithTag("reveal").assertIsDisplayed()
+    }
+
+    @Test
+    fun aCardIsDiscardedOnlyAfterTheYes() = runComposeUiTest {
+        study(core())
+        tap("reveal")
+        tap("item-discard")
+        assertTrue(review.calls.isEmpty())
+        press("item-discard-confirm")
+
+        assertEquals(listOf("discardApproved:7"), review.calls)
+    }
+
+    @Test
+    fun aFolderThatCannotBeWrittenOffersNeither() = runComposeUiTest {
+        study(core(readOnly = true))
+        tap("reveal")
+        onNodeWithTag("item-edit").assertDoesNotExist()
+        onNodeWithTag("item-discard").assertDoesNotExist()
+    }
+
+    @Test
+    fun anAnsweredQuestionIsFixedInPlaceOrDiscardedForTheNextOne() = runComposeUiTest {
+        val practice = ScriptedPractice(listOf(1, 2))
+        answerAQuestion(core(practice))
+
+        tap("item-edit")
+        onNodeWithTag("edit-front").performTextReplacement("Enunciado corrigido?")
+        press("edit-save")
+        onNodeWithText("Enunciado corrigido?").assertExists()
+
+        tap("item-discard")
+        press("item-discard-confirm")
+        assertEquals("discardApproved:1", review.calls.last())
+        assertEquals(listOf(emptyList(), emptyList()), practice.requests.map { it.exclude.orEmpty() })
+        onNodeWithTag("position").assertTextContains("Questão 1 de 1", substring = true)
+    }
+
+    @Test
+    fun aQuestionWhoseCorrectionWaitsIsNotOfferedForEditing() = runComposeUiTest {
+        val practice = ScriptedPractice(listOf(1), PracticeSettingsInfo(FeedbackMode.BLOCK, false, false))
+        answerAQuestion(core(practice))
+
+        onNodeWithTag("item-edit").assertDoesNotExist()
+    }
+}

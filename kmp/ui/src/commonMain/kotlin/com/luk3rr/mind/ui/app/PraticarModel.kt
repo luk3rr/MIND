@@ -26,6 +26,7 @@ import com.luk3rr.mind.core.contract.PracticeSaveSettingsInput
 import com.luk3rr.mind.core.contract.PracticeSettingsInfo
 import com.luk3rr.mind.core.contract.ReleaseBlockInput
 import com.luk3rr.mind.core.contract.Result
+import com.luk3rr.mind.core.contract.ReviewItem
 import com.luk3rr.mind.core.contract.StudyFacets
 import com.luk3rr.mind.core.contract.StudyFilter
 import com.luk3rr.mind.core.contract.TimeActivityInput
@@ -50,6 +51,25 @@ data class DeckEntry(
 
 /** How the questions of the queue are mixed; [SETTING] follows the "alternate topics" practice of the workspace. */
 enum class MixChoice { SETTING, NONE, TOPIC, MATERIAL }
+
+/** The entry with the texts and pictures the item has now; what the person answered stays. */
+private fun DeckEntry.edited(item: ReviewItem): DeckEntry {
+    val texts = item.options.associate { it.key to it.text }
+    val shown = question.item.copy(
+        statement = item.front,
+        options = question.item.options.map { it.copy(text = texts[it.key] ?: it.text) },
+        images = item.images.takeIf { it.isNotEmpty() },
+    )
+    return copy(
+        question = question.copy(item = shown),
+        feedback = feedback?.copy(
+            statement = item.front,
+            explanation = item.back,
+            options = item.options,
+            images = item.images.takeIf { it.isNotEmpty() },
+        ),
+    )
+}
 
 private const val CARD_MADE = "Card criado. Ele já está na fila de estudo."
 private const val CARD_EXISTS = "Este erro já virou um card."
@@ -100,6 +120,9 @@ class PraticarModel(private val core: CoreApi, private val workspaceId: Int, pri
     var needsConfidence by mutableStateOf(false)
         private set
     private var shownAt = nowMs()
+
+    /** Editing and discarding the question on the screen. */
+    val fix = ItemFix(core, workspaceId)
 
     val entry: DeckEntry? get() = deck.getOrNull(index)
 
@@ -262,6 +285,24 @@ class PraticarModel(private val core: CoreApi, private val workspaceId: Int, pri
                 is Result.Ok -> if (result.data.created) CARD_MADE else CARD_EXISTS
             }
         update(at) { it.copy(cardMessage = message) }
+    }
+
+    /** Shows the saved text of a question that was edited, in the question and in its correction. */
+    fun showEdited(item: ReviewItem) {
+        deck = deck.map { if (it.question.item.id == item.id) it.edited(item) else it }
+    }
+
+    /** Takes a discarded question out of the session and goes on with the one that takes its place. */
+    suspend fun drop(itemId: Int) {
+        val rest = deck.filterNot { it.question.item.id == itemId }
+        deck = rest
+        refreshCounts()
+        when {
+            index < rest.size -> show(index)
+            exhausted -> index = rest.size
+            else -> fetch(rest, rest.size)
+        }
+        releaseAtTheEnd()
     }
 
     /** Practice only the questions answered wrongly, as the notebook asks; starts over when already loaded. */

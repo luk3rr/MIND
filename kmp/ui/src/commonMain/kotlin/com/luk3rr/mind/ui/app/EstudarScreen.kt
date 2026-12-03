@@ -64,7 +64,13 @@ private val NOTES =
 
 /** The Study screen: one card at a time, the answer on request, and four notes with their next interval. */
 @Composable
-fun EstudarScreen(model: StudyRunModel, tzOffset: (Long) -> Int, keyboardHints: Boolean, onBack: () -> Unit) {
+fun EstudarScreen(
+    model: StudyRunModel,
+    tzOffset: (Long) -> Int,
+    keyboardHints: Boolean,
+    canWrite: Boolean = true,
+    onBack: () -> Unit,
+) {
     val scope = rememberCoroutineScope()
     val focus = remember { FocusRequester() }
     var settings: StudySettingsInfo? by remember { mutableStateOf(null) }
@@ -97,9 +103,18 @@ fun EstudarScreen(model: StudyRunModel, tzOffset: (Long) -> Int, keyboardHints: 
         model.saveError?.let { SaveError(it) { scope.launch { model.retry() } } }
         when (val state = model.state) {
             StudyState.Loading -> Text("Carregando…", color = MaterialTheme.colorScheme.onSurfaceVariant)
+
             is StudyState.Failed -> Text(state.message, color = MaterialTheme.colorScheme.error)
+
             is StudyState.Question -> Card(state.card, model, revealed = false, keyboardHints, scope)
-            is StudyState.Answer -> Card(state.card, model, revealed = true, keyboardHints, scope)
+
+            is StudyState.Answer -> {
+                Card(state.card, model, revealed = true, keyboardHints, scope)
+                if (canWrite) {
+                    ItemActions(model.fix, state.card.itemId, { model.next(it.id) }, { model.next() })
+                }
+            }
+
             is StudyState.Empty -> Empty(state, model, tzOffset, onBack, scope)
         }
     }

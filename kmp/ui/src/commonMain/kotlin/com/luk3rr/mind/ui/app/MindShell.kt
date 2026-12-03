@@ -103,7 +103,7 @@ private fun SectionContent(
             }, sync = models.sync, tzOffset = tzOffset, onSync = { onSection(Section.DISPOSITIVOS) })
 
         Section.ESTUDAR ->
-            EstudarScreen(models.study, tzOffset, keyboardHints, onBack = { onSection(Section.HOJE) })
+            EstudarScreen(models.study, tzOffset, keyboardHints, canWrite, onBack = { onSection(Section.HOJE) })
 
         Section.PRATICAR -> PraticarSection(models, canWrite, keyboardHints)
 
