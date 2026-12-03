@@ -14,9 +14,13 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
+import com.luk3rr.mind.core.contract.Facet
+import com.luk3rr.mind.core.contract.StudyFacets
+import com.luk3rr.mind.ui.app.STUDY_SCREEN_TAG
 import com.luk3rr.mind.ui.app.Section
 import com.luk3rr.mind.ui.app.TIMER_TAG
 import com.luk3rr.mind.ui.app.formatClock
+import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -105,8 +109,23 @@ class TimeAndStatsTest {
         onNodeWithText("5 dias").assertIsDisplayed()
         onNodeWithText("87%").assertIsDisplayed()
         onNodeWithText("Certeza: 6 de 10 (60%) · excesso de confiança").performScrollTo().assertIsDisplayed()
-        onNodeWithText("Notas de aula  ·  sugerido").performScrollTo().assertIsDisplayed()
+        onNodeWithText("Notas de aula").performScrollTo().assertIsDisplayed()
+        onNodeWithText("sugerido").performScrollTo().assertIsDisplayed()
         onNodeWithText("Tem cards vencidos").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun aMaterialOfTheProgressTableCanBeStudiedOnItsOwn() = runTallUiTest {
+        val study = ScriptedStudy(cards(1))
+        study.facets = StudyFacets(emptyList(), listOf(Facet(JsonPrimitive(1), "Notas de aula", 1)), emptyList(), 0, 0)
+        show(ScriptedCore(study, stats = ScriptedStats()))
+        // The study screen is seen first, so that the card it keeps is of the whole queue.
+        goTo(Section.ESTUDAR)
+        goTo(Section.ESTATISTICAS)
+        onNodeWithTag("study-material-1").performScrollTo().performClick()
+        waitForIdle()
+        onNodeWithTag(STUDY_SCREEN_TAG).assertIsDisplayed()
+        assertEquals(1, study.asked.last().filter?.materialId)
     }
 
     @Test

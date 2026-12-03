@@ -350,7 +350,7 @@ class ScriptedStats(private val empty: Boolean = false) : StatsApi {
         MaterialStats(
             listOf(
                 MaterialStat(
-                    1, "Notas de aula", 0, 30, 4, 0, 0, 0, 12, 18, 4, 40, 0.9, false, MaterialFocus.DUE, 1.0, true,
+                    1, "Notas de aula", 0, 30, 4, 0, 30, 0, 12, 18, 4, 40, 0.9, false, MaterialFocus.DUE, 1.0, true,
                 ),
             ),
         ),

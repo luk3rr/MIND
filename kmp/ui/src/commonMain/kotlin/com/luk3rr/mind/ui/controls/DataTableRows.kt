@@ -1,0 +1,119 @@
+/*
+ * Filename: DataTableRows.kt
+ * Created on: December 3, 2026
+ * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+ */
+
+package com.luk3rr.mind.ui.controls
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProvideTextStyle
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.luk3rr.mind.ui.app.openIcon
+import com.luk3rr.mind.ui.theme.Space
+
+internal val EXPANDER_WIDTH = 20.dp
+private const val UPSIDE_DOWN = 180f
+
+@Composable
+internal fun <T> TableHeader(layout: TableLayout<T>) {
+    Row(
+        Modifier.padding(horizontal = COLUMN_GAP, vertical = Space.s),
+        horizontalArrangement = Arrangement.spacedBy(COLUMN_GAP),
+        verticalAlignment = Alignment.Bottom,
+    ) {
+        layout.shown.forEachIndexed { index, column ->
+            Text(
+                column.title.uppercase(),
+                Modifier.width(layout.widths[index]),
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = if (column.numeric) TextAlign.End else TextAlign.Start,
+            )
+        }
+    }
+}
+
+@Composable
+internal fun <T> TableRow(layout: TableLayout<T>, row: T, modifier: Modifier, tag: String?) {
+    var open by remember { mutableStateOf(false) }
+    val expands = layout.hidden.isNotEmpty()
+    val pressed = if (expands) modifier.clickable { open = !open } else modifier
+    Column(if (tag == null) pressed else pressed.testTag(tag)) {
+        Row(
+            Modifier.heightIn(min = TOUCH_TARGET).padding(horizontal = COLUMN_GAP, vertical = Space.xs),
+            horizontalArrangement = Arrangement.spacedBy(COLUMN_GAP),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            layout.shown.forEachIndexed { index, column ->
+                Box(
+                    Modifier.width(layout.widths[index]),
+                    contentAlignment = if (column.numeric) Alignment.CenterEnd else Alignment.CenterStart,
+                ) { Cell(column, row) }
+            }
+            if (expands) {
+                Icon(
+                    openIcon,
+                    contentDescription = if (open) "Ver menos" else "Ver mais",
+                    Modifier.size(EXPANDER_WIDTH).rotate(if (open) UPSIDE_DOWN else 0f),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        if (open && expands) Details(layout.hidden, row)
+    }
+}
+
+@Composable
+private fun <T> Cell(column: TableColumn<T>, row: T) {
+    val style = MaterialTheme.typography.bodyMedium
+    // Digits of the same width, so that numbers of different rows line up.
+    ProvideTextStyle(if (column.numeric) style.copy(fontFeatureSettings = "tnum") else style) { column.cell(row) }
+}
+
+/** The columns a narrow window left out, each one after its title. */
+@Composable
+private fun <T> Details(columns: List<TableColumn<T>>, row: T) {
+    FlowRow(
+        Modifier.padding(start = COLUMN_GAP, end = COLUMN_GAP, bottom = Space.s),
+        horizontalArrangement = Arrangement.spacedBy(Space.l),
+        verticalArrangement = Arrangement.spacedBy(Space.s),
+    ) {
+        columns.forEach { column ->
+            Column {
+                if (column.title.isNotEmpty()) {
+                    Text(
+                        column.title,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Cell(column, row)
+            }
+        }
+    }
+}

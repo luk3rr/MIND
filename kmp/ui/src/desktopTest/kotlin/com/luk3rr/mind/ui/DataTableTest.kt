@@ -1,0 +1,61 @@
+/*
+ * Filename: DataTableTest.kt
+ * Created on: December 3, 2026
+ * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+ */
+
+package com.luk3rr.mind.ui
+
+import androidx.compose.material3.Text
+import androidx.compose.ui.test.DesktopComposeUiTest
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.runDesktopComposeUiTest
+import androidx.compose.ui.unit.dp
+import com.luk3rr.mind.ui.controls.DataTable
+import com.luk3rr.mind.ui.controls.TableColumn
+import com.luk3rr.mind.ui.theme.MindTheme
+import kotlin.test.Test
+
+private const val NARROW = 240
+private const val WIDE = 900
+private const val HEIGHT = 400
+
+@OptIn(ExperimentalTestApi::class)
+class DataTableTest {
+    private val columns = listOf(
+        TableColumn<String>("Nome", 160.dp, grow = 1f, primary = true) { Text(it) },
+        TableColumn<String>("Letras", 80.dp, numeric = true) { Text("${it.length} letras") },
+    )
+
+    private fun table(width: Int, check: DesktopComposeUiTest.() -> Unit) = runDesktopComposeUiTest(width, HEIGHT) {
+        setContent {
+            MindTheme(darkTheme = true) { DataTable(columns, listOf("Biologia"), { it }, rowTag = { it }) }
+        }
+        check()
+    }
+
+    @Test
+    fun aWideTableShowsEveryColumnUnderItsTitle() = table(WIDE) {
+        onNodeWithText("NOME").assertIsDisplayed()
+        onNodeWithText("LETRAS").assertIsDisplayed()
+        onNodeWithText("8 letras").assertIsDisplayed()
+    }
+
+    @Test
+    fun aNarrowTableKeepsTheMainColumnsAndOpensTheOthersUnderTheRow() = table(NARROW) {
+        onNodeWithText("8 letras").assertDoesNotExist()
+
+        onNodeWithTag("Biologia").performClick()
+
+        onNodeWithText("Letras").assertIsDisplayed()
+        onNodeWithText("8 letras").assertIsDisplayed()
+
+        onNodeWithTag("Biologia").performClick()
+
+        onNodeWithText("8 letras").assertDoesNotExist()
+    }
+}

@@ -72,12 +72,23 @@ Todos em `com.luk3rr.mind.ui.controls`, com os mesmos nomes e parâmetros dos do
 | Digitar | `OutlinedTextField` | Rótulo acima e caixa compacta; em buscas e filtros, só o `placeholder` |
 | Agrupar conteúdo | `Card` | Painel com borda fina |
 | Ligar e desligar | `Checkbox` ou `Switch` do Material | |
+| Comparar dados | `DataTable` com `TableColumn` | Cabeçalho discreto em maiúsculas, linhas listradas, números à direita |
+| Estado de algo | `Pill` | Etiqueta na cor do estado; nunca se clica |
+| Comparar uma taxa | `Meter`, junto do número | Barra curta |
 
 Regras de uso:
 
 - Uma `Button` por área. Duas ações principais lado a lado é erro.
 - Ação destrutiva pede confirmação, e o botão de confirmar usa `danger`.
 - Um menu de opções nunca é aberto por um botão: é um `SelectBox`.
+
+## Tabelas
+
+- Cada coluna diz a largura de que precisa, se cresce com o espaço que sobra e se é **principal**.
+- Quando as colunas não cabem, as secundárias saem do cabeçalho, da última para a primeira, e passam a abrir embaixo
+  da linha tocada. Uma tabela nunca rola para o lado: nada fica escondido fora da vista.
+- São principais o que identifica a linha, o que se compara com mais frequência e as ações dela.
+- Números vão à direita, com algarismos de mesma largura.
 
 ## Moldura
 
@@ -94,12 +105,12 @@ Regras de uso:
 | Controles | 30 | 48 | 48 |
 | Menu | Lateral | Lateral, recolhível | Abas embaixo |
 | Painel lateral de uma tela | Fixo | Fixo, com botão para esconder | Gaveta sobre o conteúdo |
-| Tabelas | Todas as colunas | Todas, com rolagem lateral | Só as colunas principais |
+| Tabelas | As colunas que couberem | As colunas que couberem | As principais; o resto abre sob a linha |
 | Barra de status | Visível | Visível | Oculta; o cronômetro vai para o topo |
 | Dicas de teclado | Sim | Não | Não |
 
-A tabela e o painel lateral que se adaptam serão componentes de `controls`; até existirem, nenhuma tela cria a sua
-própria versão sem registrar aqui.
+O painel lateral que se adapta será um componente de `controls`; até existir, nenhuma tela cria a sua própria versão
+sem registrar aqui.
 
 ## Como o padrão é mantido
 

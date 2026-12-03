@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import com.luk3rr.mind.core.contract.StudyFilter
 import com.luk3rr.mind.core.contract.WorkspaceInfo
 import com.luk3rr.mind.core.listing.ItemFilter
 import com.luk3rr.mind.ui.controls.Button
@@ -116,7 +117,7 @@ private fun SectionContent(
 
         Section.DISPOSITIVOS -> models.sync?.let { SyncContent(it, tzOffset, scanQr) }
 
-        Section.ESTATISTICAS -> EstatisticasSection(models, onSection, canWrite, tzOffset)
+        Section.ESTATISTICAS -> EstatisticasSection(models, onSection, canWrite, tzOffset, longScope)
     }
 }
 
@@ -127,6 +128,7 @@ private fun EstatisticasSection(
     onSection: (Section) -> Unit,
     canWrite: Boolean,
     tzOffset: (Long) -> Int,
+    longScope: CoroutineScope,
 ) {
     val pretest = models.pretest
     val material = models.pretestTarget
@@ -137,7 +139,14 @@ private fun EstatisticasSection(
             models.stats,
             models.topics,
             canWrite,
-            onPretest = { models.openPretest(it.materialId, it.title) },
+            MaterialActions(
+                study = {
+                    // The queue is asked again even if the study screen already holds a card of another filter.
+                    longScope.launch { models.study.change { choose(StudyFilter(materialId = it.materialId)) } }
+                    onSection(Section.ESTUDAR)
+                },
+                pretest = { models.openPretest(it.materialId, it.title) },
+            ),
             onTrain = {
                 models.gerar.train(it)
                 onSection(Section.GERAR)

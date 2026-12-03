@@ -1,0 +1,94 @@
+/*
+ * Filename: DataTable.kt
+ * Created on: December 3, 2026
+ * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+ */
+
+package com.luk3rr.mind.ui.controls
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.luk3rr.mind.ui.theme.LocalPalette
+import com.luk3rr.mind.ui.theme.Space
+
+private val NARROWEST_COLUMN = 40.dp
+internal val COLUMN_GAP = Space.m
+internal const val STRIPE = 0.35f
+
+/**
+ * One column of a [DataTable]. [width] is the room it needs and [grow] its share of what is left over, or of what is
+ * missing. Numbers are [numeric] and line up on the right; [primary] columns stay however narrow the window is.
+ */
+class TableColumn<T>(
+    val title: String,
+    val width: Dp,
+    val grow: Float = 0f,
+    val numeric: Boolean = false,
+    val primary: Boolean = false,
+    val cell: @Composable (T) -> Unit,
+)
+
+/** The columns that are shown, how wide each one is, and the ones that are left to be opened. */
+internal class TableLayout<T>(val shown: List<TableColumn<T>>, val widths: List<Dp>, val hidden: List<TableColumn<T>>) {
+    val total: Dp
+        get() = widths.fold(0.dp) { sum, width -> sum + width } + COLUMN_GAP * (widths.size + 1) +
+            if (hidden.isEmpty()) 0.dp else EXPANDER_WIDTH + COLUMN_GAP
+}
+
+/**
+ * Fits [columns] in the room there is: while they do not fit, the last one that is not primary leaves the header and
+ * opens under the row that is pressed, so nothing is ever out of sight to the side.
+ */
+internal fun <T> layoutOf(columns: List<TableColumn<T>>, available: Dp): TableLayout<T> {
+    var shown = columns
+    var hidden = emptyList<TableColumn<T>>()
+    var natural = TableLayout(shown, shown.map { it.width }, hidden)
+    while (natural.total > available) {
+        val leaving = shown.lastOrNull { !it.primary } ?: break
+        shown = shown - leaving
+        hidden = columns.filter { it !in shown }
+        natural = TableLayout(shown, shown.map { it.width }, hidden)
+    }
+    val spare = available - natural.total
+    val shares = shown.fold(0f) { sum, column -> sum + column.grow }
+    if (shares == 0f) return natural
+    val widths = shown.map { (it.width + spare * (it.grow / shares)).coerceAtLeast(NARROWEST_COLUMN) }
+    return TableLayout(shown, widths, hidden)
+}
+
+/**
+ * Data to be compared, one thing in each row and one fact in each column, under a header. [rowKey] tells the rows apart
+ * and [rowTag] names them for tests.
+ */
+@Composable
+fun <T> DataTable(
+    columns: List<TableColumn<T>>,
+    rows: List<T>,
+    rowKey: (T) -> Any,
+    modifier: Modifier = Modifier,
+    rowTag: (T) -> String? = { null },
+) {
+    val line = LocalPalette.current.line
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        val layout = layoutOf(columns, maxWidth)
+        Column(Modifier.fillMaxWidth()) {
+            TableHeader(layout)
+            HorizontalDivider(color = line)
+            rows.forEachIndexed { index, row ->
+                key(rowKey(row)) {
+                    val striped = LocalPalette.current.raised.copy(alpha = STRIPE)
+                    val fill = if (index % 2 == 1) Modifier.background(striped) else Modifier
+                    TableRow(layout, row, fill.fillMaxWidth(), rowTag(row))
+                }
+            }
+        }
+    }
+}

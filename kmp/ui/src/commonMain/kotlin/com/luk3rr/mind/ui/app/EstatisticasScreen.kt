@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -24,10 +23,7 @@ import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.contract.Calibration
 import com.luk3rr.mind.core.contract.CalibrationFlag
 import com.luk3rr.mind.core.contract.MaterialFocus
-import com.luk3rr.mind.core.contract.MaterialStat
 import com.luk3rr.mind.ui.controls.Card
-import com.luk3rr.mind.ui.controls.OutlinedButton
-import com.luk3rr.mind.ui.controls.TOUCH_TARGET
 import kotlin.math.roundToInt
 
 private const val PERCENT = 100
@@ -51,7 +47,7 @@ fun EstatisticasScreen(
     model: StatsModel,
     topics: TopicsModel,
     canWrite: Boolean,
-    onPretest: (MaterialStat) -> Unit,
+    actions: MaterialActions,
     onTrain: (Int) -> Unit = {},
     onSeeItems: (Int) -> Unit = {},
 ) {
@@ -69,7 +65,7 @@ fun EstatisticasScreen(
             StatsScreenState.Loading -> Text("Carregando…", color = MaterialTheme.colorScheme.onSurfaceVariant)
             StatsScreenState.Empty -> NothingYet(model)
             is StatsScreenState.Failed -> Text(state.message, color = MaterialTheme.colorScheme.error)
-            is StatsScreenState.Ready -> StatsReady(state.data, model, canWrite, onPretest) { onTrain(it) }
+            is StatsScreenState.Ready -> StatsReady(state.data, model, canWrite, actions) { onTrain(it) }
         }
         val figures = (model.state as? StatsScreenState.Ready)?.data?.overview?.topics.orEmpty()
         TopicosCard(topics, figures, canWrite, { onTrain(it.id) }, onSeeItems)
@@ -90,7 +86,7 @@ private fun StatsReady(
     data: StatsData,
     model: StatsModel,
     canWrite: Boolean,
-    onPretest: (MaterialStat) -> Unit,
+    actions: MaterialActions,
     onTrain: (Int) -> Unit,
 ) {
     val summary = data.overview.summary
@@ -105,23 +101,8 @@ private fun StatsReady(
     ActivityChart(data.overview.activity)
     TimeSection(model)
     CalibrationCard(data.calibration)
-    Materials(data.materials, model.materialsPosition, onPretest)
+    MaterialProgress(data.materials, model.materialsPosition, actions)
     WeakTopicsCard(data.overview.weakest, canWrite, onTrain)
-}
-
-/** The progress in each material, searched by title and in pages. */
-@Composable
-private fun Materials(all: List<MaterialStat>, position: ListPosition, onPretest: (MaterialStat) -> Unit) {
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("Progresso por material", style = MaterialTheme.typography.titleMedium)
-            if (all.isEmpty()) Text("Nenhum material ainda.")
-            ListSearch(position, all.size, "Filtrar materiais", "progress-search")
-            val slice = position.slice(all) { it.title }
-            slice.items.forEach { Material(it, onPretest) }
-            Pager(position, slice)
-        }
-    }
 }
 
 @Composable
@@ -141,33 +122,6 @@ private fun CalibrationCard(calibration: Calibration) {
                 )
             }
             calibration.topics.forEach { Text("${it.name}: ${it.confidentWrong} erros com certeza") }
-        }
-    }
-}
-
-@Composable
-private fun Material(material: MaterialStat, onPretest: (MaterialStat) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(
-            material.title + if (material.suggested) "  ·  sugerido" else "",
-            style = MaterialTheme.typography.titleSmall,
-        )
-        Text(
-            "${material.studied} de ${material.cards} cards estudados · ${material.due} vencidos · " +
-                "acerto ${percent(material.accuracy)}" + if (material.smallSample) " (poucos dados)" else "",
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Text(
-            "Itens: ${material.created} gerados · ${material.toReview} esperando revisão · " +
-                "${material.approved} aprovados · ${material.unseen} não estudados",
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        focusLabel(material.focus)?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
-        if (material.questions > 0) {
-            OutlinedButton(
-                onClick = { onPretest(material) },
-                modifier = Modifier.heightIn(min = TOUCH_TARGET).testTag("pretest-${material.materialId}"),
-            ) { Text("Pré-teste") }
         }
     }
 }
