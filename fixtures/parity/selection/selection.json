@@ -1,0 +1,753 @@
+[
+  {
+    "at": "2026-03-15T12:00:00.000Z",
+    "channel": "material:import",
+    "files": [
+      {
+        "base64": "QSBvc21vc2Ugw6kgYSBwYXNzYWdlbSBkZSBzb2x2ZW50ZSBwb3IgdW1hIG1lbWJyYW5hIHNlbWlwZXJtZcOhdmVsLCBkbyBtZWlvIGRpbHXDrWRvIGFvIGNvbmNlbnRyYWRvLiBBIGRpZnVzw6NvIMOpIG8gZXNwYWxoYW1lbnRvIGRlIHVtIHNvbHV0byBkbyBtZWlvIG1haXMgY29uY2VudHJhZG8gcGFyYSBvIG1lbm9zIGNvbmNlbnRyYWRvLg==",
+        "name": "quimica.txt"
+      }
+    ],
+    "input": {
+      "workspaceId": 1
+    },
+    "note": "import quimica.txt",
+    "ok": true,
+    "output": {
+      "errors": [],
+      "materials": [
+        {
+          "analysis": {
+            "analyzedAt": null,
+            "errorCode": null,
+            "errorDetail": null,
+            "progress": null,
+            "state": "none"
+          },
+          "charCount": null,
+          "chunkCount": 0,
+          "createdAt": "2026-03-15T12:00:00.000Z",
+          "errorCode": null,
+          "errorDetail": null,
+          "filename": "quimica.txt",
+          "id": 10,
+          "jobId": 5,
+          "kind": "text",
+          "ocrConfidence": null,
+          "pageCount": null,
+          "progress": 0,
+          "sourceUrl": null,
+          "status": "queued",
+          "subject": {
+            "inferred": null,
+            "informed": null,
+            "source": "title",
+            "value": "quimica"
+          },
+          "title": "quimica"
+        }
+      ]
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:00:00.000Z",
+    "channel": "items:create",
+    "input": {
+      "draft": {
+        "back": "x",
+        "front": "Pergunta já  escrita?",
+        "kind": "card",
+        "subtype": "qa"
+      },
+      "origin": "manual",
+      "topic": null,
+      "workspaceId": 1
+    },
+    "note": "an item the model will repeat",
+    "ok": true,
+    "output": {
+      "itemId": 101,
+      "sourceLinked": false,
+      "topicCreated": false
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:00:00.000Z",
+    "channel": "selection:estimate",
+    "input": {
+      "kind": "card",
+      "materialId": 10,
+      "page": null,
+      "text": "  A osmose é a passagem de solvente por uma membrana semipermeável, do meio diluído ao concentrado. A difusão é o espalhamento de um soluto do meio mais concentrado para o menos concentrado.\n",
+      "workspaceId": 1
+    },
+    "note": "the model decides how many cards",
+    "ok": true,
+    "output": {
+      "chars": 1481,
+      "estimatedUsd": 0.0062968
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:00:00.000Z",
+    "channel": "selection:estimate",
+    "input": {
+      "instructions": "só definições",
+      "kind": "question",
+      "materialId": 10,
+      "page": null,
+      "quantity": 20,
+      "subject": " osmose ",
+      "text": "  A osmose é a passagem de solvente por uma membrana semipermeável, do meio diluído ao concentrado. A difusão é o espalhamento de um soluto do meio mais concentrado para o menos concentrado.\n",
+      "workspaceId": 1
+    },
+    "note": "twenty questions about a subject",
+    "ok": true,
+    "output": {
+      "chars": 1747,
+      "estimatedUsd": 0.0203496
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:00:00.000Z",
+    "channel": "selection:estimate",
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "message": "Selecione um trecho maior."
+    },
+    "input": {
+      "kind": "card",
+      "materialId": 10,
+      "page": null,
+      "text": "curto",
+      "workspaceId": 1
+    },
+    "note": "a passage that is too short",
+    "ok": false,
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:00:00.000Z",
+    "channel": "selection:estimate",
+    "error": {
+      "code": "MATERIAL_NOT_FOUND",
+      "message": "Não existe material com id 999."
+    },
+    "input": {
+      "kind": "card",
+      "materialId": 999,
+      "page": null,
+      "text": "  A osmose é a passagem de solvente por uma membrana semipermeável, do meio diluído ao concentrado. A difusão é o espalhamento de um soluto do meio mais concentrado para o menos concentrado.\n",
+      "workspaceId": 1
+    },
+    "note": "no such material",
+    "ok": false,
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:00:00.000Z",
+    "channel": "selection:estimate",
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "message": "Esse tipo não serve para o que foi pedido."
+    },
+    "input": {
+      "kind": "card",
+      "materialId": 10,
+      "page": null,
+      "subtype": "certo_errado",
+      "text": "  A osmose é a passagem de solvente por uma membrana semipermeável, do meio diluído ao concentrado. A difusão é o espalhamento de um soluto do meio mais concentrado para o menos concentrado.\n",
+      "workspaceId": 1
+    },
+    "note": "a question type for cards",
+    "ok": false,
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:00:00.000Z",
+    "channel": "selection:generate",
+    "input": {
+      "kind": "card",
+      "materialId": 10,
+      "page": null,
+      "text": "  A osmose é a passagem de solvente por uma membrana semipermeável, do meio diluído ao concentrado. A difusão é o espalhamento de um soluto do meio mais concentrado para o menos concentrado.\n",
+      "workspaceId": 1
+    },
+    "note": "the model chooses everything",
+    "ok": true,
+    "output": {
+      "costUsd": 0.000027999999999999996,
+      "discarded": {
+        "duplicate": 2,
+        "invalid": 4,
+        "noSource": 3
+      },
+      "drafts": [
+        {
+          "draft": {
+            "back": "Resposta.",
+            "front": "O que é a osmose?",
+            "kind": "card",
+            "subtype": "qa"
+          },
+          "quote": "a passagem de solvente por uma membrana semipermeável",
+          "topic": "Química geral"
+        },
+        {
+          "draft": {
+            "back": "Resposta.",
+            "front": "O que é a difusão?",
+            "kind": "card",
+            "subtype": "qa"
+          },
+          "quote": "O ESPALHAMENTO DE UM SOLUTO DO MEIO MAIS CONCENTRADO",
+          "topic": null
+        },
+        {
+          "draft": {
+            "back": "",
+            "front": "A {{c1::osmose}} move o solvente.",
+            "kind": "card",
+            "subtype": "cloze"
+          },
+          "quote": "a passagem de solvente por uma membrana semipermeável",
+          "topic": null
+        },
+        {
+          "draft": {
+            "back": "Resposta.",
+            "front": "Quarta pergunta válida?",
+            "kind": "card",
+            "subtype": "qa"
+          },
+          "quote": "a passagem de solvente por uma membrana semipermeável",
+          "topic": "Química geral"
+        }
+      ]
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:00:00.000Z",
+    "channel": "selection:generate",
+    "input": {
+      "kind": "card",
+      "materialId": 10,
+      "page": null,
+      "quantity": 2,
+      "subject": "  Transporte   na célula ",
+      "text": "  A osmose é a passagem de solvente por uma membrana semipermeável, do meio diluído ao concentrado. A difusão é o espalhamento de um soluto do meio mais concentrado para o menos concentrado.\n",
+      "workspaceId": 1
+    },
+    "note": "two cards about a subject",
+    "ok": true,
+    "output": {
+      "costUsd": 0.000027999999999999996,
+      "discarded": {
+        "duplicate": 2,
+        "invalid": 4,
+        "noSource": 3
+      },
+      "drafts": [
+        {
+          "draft": {
+            "back": "Resposta.",
+            "front": "O que é a osmose?",
+            "kind": "card",
+            "subtype": "qa"
+          },
+          "quote": "a passagem de solvente por uma membrana semipermeável",
+          "topic": "Química geral"
+        },
+        {
+          "draft": {
+            "back": "Resposta.",
+            "front": "O que é a difusão?",
+            "kind": "card",
+            "subtype": "qa"
+          },
+          "quote": "O ESPALHAMENTO DE UM SOLUTO DO MEIO MAIS CONCENTRADO",
+          "topic": "Transporte na célula"
+        }
+      ]
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:00:00.000Z",
+    "channel": "selection:generate",
+    "input": {
+      "instructions": "  uma lacuna sobre a osmose  ",
+      "kind": "card",
+      "materialId": 10,
+      "page": null,
+      "subtype": "cloze",
+      "text": "  A osmose é a passagem de solvente por uma membrana semipermeável, do meio diluído ao concentrado. A difusão é o espalhamento de um soluto do meio mais concentrado para o menos concentrado.\n",
+      "workspaceId": 1
+    },
+    "note": "only cloze cards, with a request in words",
+    "ok": true,
+    "output": {
+      "costUsd": 0.000027999999999999996,
+      "discarded": {
+        "duplicate": 0,
+        "invalid": 12,
+        "noSource": 0
+      },
+      "drafts": [
+        {
+          "draft": {
+            "back": "",
+            "front": "A {{c1::osmose}} move o solvente.",
+            "kind": "card",
+            "subtype": "cloze"
+          },
+          "quote": "a passagem de solvente por uma membrana semipermeável",
+          "topic": null
+        }
+      ]
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:00:00.000Z",
+    "channel": "selection:generate",
+    "input": {
+      "kind": "question",
+      "materialId": 10,
+      "page": null,
+      "text": "  A osmose é a passagem de solvente por uma membrana semipermeável, do meio diluído ao concentrado. A difusão é o espalhamento de um soluto do meio mais concentrado para o menos concentrado.\n",
+      "workspaceId": 1
+    },
+    "note": "questions of any type",
+    "ok": true,
+    "output": {
+      "costUsd": 0.000027999999999999996,
+      "discarded": {
+        "duplicate": 0,
+        "invalid": 2,
+        "noSource": 0
+      },
+      "drafts": [
+        {
+          "draft": {
+            "answer": "A",
+            "explanation": "Porque sim.",
+            "kind": "question",
+            "options": [
+              {
+                "key": "A",
+                "text": "Texto A",
+                "why": "Motivo A"
+              },
+              {
+                "key": "B",
+                "text": "Texto B",
+                "why": "Motivo B"
+              },
+              {
+                "key": "C",
+                "text": "Texto C",
+                "why": "Motivo C"
+              },
+              {
+                "key": "D",
+                "text": "Texto D",
+                "why": "Motivo D"
+              }
+            ],
+            "statement": "Para onde vai o soluto na difusão?",
+            "subtype": "multiple_choice"
+          },
+          "quote": "o espalhamento de um soluto do meio mais concentrado",
+          "topic": "Química"
+        },
+        {
+          "draft": {
+            "answer": "A",
+            "explanation": "Porque sim.",
+            "kind": "question",
+            "options": [
+              {
+                "key": "A",
+                "text": "Texto A",
+                "why": "Motivo A"
+              },
+              {
+                "key": "B",
+                "text": "Texto B",
+                "why": "Motivo B"
+              },
+              {
+                "key": "C",
+                "text": "Texto C",
+                "why": "Motivo C"
+              },
+              {
+                "key": "D",
+                "text": "Texto D",
+                "why": "Motivo D"
+              },
+              {
+                "key": "E",
+                "text": "Texto E",
+                "why": "Motivo E"
+              }
+            ],
+            "statement": "Com cinco alternativas, qual é a certa?",
+            "subtype": "multiple_choice"
+          },
+          "quote": "o espalhamento de um soluto do meio mais concentrado",
+          "topic": "Química"
+        },
+        {
+          "draft": {
+            "answer": "C",
+            "explanation": "Porque sim.",
+            "kind": "question",
+            "options": [],
+            "statement": "A difusão espalha o soluto.",
+            "subtype": "certo_errado"
+          },
+          "quote": "o espalhamento de um soluto do meio mais concentrado",
+          "topic": "Química"
+        },
+        {
+          "draft": {
+            "answer": "E",
+            "explanation": "Porque sim.",
+            "kind": "question",
+            "options": [],
+            "statement": "A osmose move o soluto.",
+            "subtype": "certo_errado"
+          },
+          "quote": "o espalhamento de um soluto do meio mais concentrado",
+          "topic": null
+        }
+      ]
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:00:00.000Z",
+    "channel": "selection:generate",
+    "input": {
+      "kind": "question",
+      "materialId": 10,
+      "page": null,
+      "subtype": "multiple_choice_5",
+      "text": "  A osmose é a passagem de solvente por uma membrana semipermeável, do meio diluído ao concentrado. A difusão é o espalhamento de um soluto do meio mais concentrado para o menos concentrado.\n",
+      "workspaceId": 1
+    },
+    "note": "five alternatives",
+    "ok": true,
+    "output": {
+      "costUsd": 0.000027999999999999996,
+      "discarded": {
+        "duplicate": 0,
+        "invalid": 5,
+        "noSource": 0
+      },
+      "drafts": [
+        {
+          "draft": {
+            "answer": "A",
+            "explanation": "Porque sim.",
+            "kind": "question",
+            "options": [
+              {
+                "key": "A",
+                "text": "Texto A",
+                "why": "Motivo A"
+              },
+              {
+                "key": "B",
+                "text": "Texto B",
+                "why": "Motivo B"
+              },
+              {
+                "key": "C",
+                "text": "Texto C",
+                "why": "Motivo C"
+              },
+              {
+                "key": "D",
+                "text": "Texto D",
+                "why": "Motivo D"
+              },
+              {
+                "key": "E",
+                "text": "Texto E",
+                "why": "Motivo E"
+              }
+            ],
+            "statement": "Com cinco alternativas, qual é a certa?",
+            "subtype": "multiple_choice"
+          },
+          "quote": "o espalhamento de um soluto do meio mais concentrado",
+          "topic": "Química"
+        }
+      ]
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:00:00.000Z",
+    "channel": "selection:generate",
+    "input": {
+      "kind": "question",
+      "materialId": 10,
+      "page": null,
+      "quantity": 3,
+      "subtype": "multiple_choice_4",
+      "text": "  A osmose é a passagem de solvente por uma membrana semipermeável, do meio diluído ao concentrado. A difusão é o espalhamento de um soluto do meio mais concentrado para o menos concentrado.\n",
+      "workspaceId": 1
+    },
+    "note": "four alternatives",
+    "ok": true,
+    "output": {
+      "costUsd": 0.000027999999999999996,
+      "discarded": {
+        "duplicate": 0,
+        "invalid": 5,
+        "noSource": 0
+      },
+      "drafts": [
+        {
+          "draft": {
+            "answer": "A",
+            "explanation": "Porque sim.",
+            "kind": "question",
+            "options": [
+              {
+                "key": "A",
+                "text": "Texto A",
+                "why": "Motivo A"
+              },
+              {
+                "key": "B",
+                "text": "Texto B",
+                "why": "Motivo B"
+              },
+              {
+                "key": "C",
+                "text": "Texto C",
+                "why": "Motivo C"
+              },
+              {
+                "key": "D",
+                "text": "Texto D",
+                "why": "Motivo D"
+              }
+            ],
+            "statement": "Para onde vai o soluto na difusão?",
+            "subtype": "multiple_choice"
+          },
+          "quote": "o espalhamento de um soluto do meio mais concentrado",
+          "topic": "Química"
+        }
+      ]
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:00:00.000Z",
+    "channel": "selection:generate",
+    "input": {
+      "kind": "question",
+      "materialId": 10,
+      "page": null,
+      "subtype": "certo_errado",
+      "text": "  A osmose é a passagem de solvente por uma membrana semipermeável, do meio diluído ao concentrado. A difusão é o espalhamento de um soluto do meio mais concentrado para o menos concentrado.\n",
+      "workspaceId": 1
+    },
+    "note": "only true or false",
+    "ok": true,
+    "output": {
+      "costUsd": 0.000027999999999999996,
+      "discarded": {
+        "duplicate": 0,
+        "invalid": 4,
+        "noSource": 0
+      },
+      "drafts": [
+        {
+          "draft": {
+            "answer": "C",
+            "explanation": "Porque sim.",
+            "kind": "question",
+            "options": [],
+            "statement": "A difusão espalha o soluto.",
+            "subtype": "certo_errado"
+          },
+          "quote": "o espalhamento de um soluto do meio mais concentrado",
+          "topic": "Química"
+        },
+        {
+          "draft": {
+            "answer": "E",
+            "explanation": "Porque sim.",
+            "kind": "question",
+            "options": [],
+            "statement": "A osmose move o soluto.",
+            "subtype": "certo_errado"
+          },
+          "quote": "o espalhamento de um soluto do meio mais concentrado",
+          "topic": null
+        }
+      ]
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:00:00.000Z",
+    "channel": "selection:generate",
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "message": "Esse tipo não serve para o que foi pedido."
+    },
+    "input": {
+      "kind": "question",
+      "materialId": 10,
+      "page": null,
+      "subtype": "qa",
+      "text": "  A osmose é a passagem de solvente por uma membrana semipermeável, do meio diluído ao concentrado. A difusão é o espalhamento de um soluto do meio mais concentrado para o menos concentrado.\n",
+      "workspaceId": 1
+    },
+    "note": "a card type for questions",
+    "ok": false,
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:00:00.000Z",
+    "channel": "selection:generate",
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "message": "Selecione um trecho maior."
+    },
+    "input": {
+      "kind": "card",
+      "materialId": 10,
+      "page": null,
+      "text": "              ",
+      "workspaceId": 1
+    },
+    "note": "a blank passage",
+    "ok": false,
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:00:00.000Z",
+    "channel": "selection:generate",
+    "error": {
+      "code": "MATERIAL_NOT_FOUND",
+      "message": "Não existe material com id 999."
+    },
+    "input": {
+      "kind": "card",
+      "materialId": 999,
+      "page": null,
+      "text": "  A osmose é a passagem de solvente por uma membrana semipermeável, do meio diluído ao concentrado. A difusão é o espalhamento de um soluto do meio mais concentrado para o menos concentrado.\n",
+      "workspaceId": 1
+    },
+    "note": "no such material",
+    "ok": false,
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:00:00.000Z",
+    "channel": "selection:generate",
+    "error": {
+      "code": "PROVIDER_ERROR",
+      "message": "O provedor não respondeu: HTTP 503."
+    },
+    "input": {
+      "kind": "card",
+      "materialId": 10,
+      "page": null,
+      "subject": "QUEBRA",
+      "text": "  A osmose é a passagem de solvente por uma membrana semipermeável, do meio diluído ao concentrado. A difusão é o espalhamento de um soluto do meio mais concentrado para o menos concentrado.\n",
+      "workspaceId": 1
+    },
+    "note": "the provider fails",
+    "ok": false,
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:00:00.000Z",
+    "channel": "settings:get",
+    "input": {},
+    "note": "what the requests cost",
+    "ok": true,
+    "output": {
+      "analysisModel": "anthropic/claude-haiku-5.5",
+      "consentAcceptedAt": null,
+      "consentGiven": false,
+      "generationModel": "anthropic/claude-haiku-5.5",
+      "judgeModel": "anthropic/claude-sonnet-5.5",
+      "keyConfigured": false,
+      "keySource": null,
+      "knownModels": [
+        "anthropic/claude-haiku-5.5",
+        "anthropic/claude-sonnet-5.5",
+        "openai/gpt-5"
+      ],
+      "month": "2026-03",
+      "monthlyLimitUsd": 5,
+      "provider": "openrouter",
+      "spentThisMonth": 1.437724
+    },
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:00:00.000Z",
+    "channel": "settings:save",
+    "input": {
+      "monthlyLimitUsd": 1
+    },
+    "note": "no money left",
+    "ok": true,
+    "output": {},
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:00:00.000Z",
+    "channel": "selection:generate",
+    "error": {
+      "code": "MONTHLY_LIMIT_REACHED",
+      "message": "Gasto de US$ 1.44 de US$ 1.00 em 2026-03."
+    },
+    "input": {
+      "kind": "card",
+      "materialId": 10,
+      "page": null,
+      "text": "  A osmose é a passagem de solvente por uma membrana semipermeável, do meio diluído ao concentrado. A difusão é o espalhamento de um soluto do meio mais concentrado para o menos concentrado.\n",
+      "workspaceId": 1
+    },
+    "note": "asked with the limit reached",
+    "ok": false,
+    "tzOffset": 0
+  },
+  {
+    "at": "2026-03-15T12:00:00.000Z",
+    "channel": "selection:estimate",
+    "input": {
+      "kind": "card",
+      "materialId": 10,
+      "page": null,
+      "text": "  A osmose é a passagem de solvente por uma membrana semipermeável, do meio diluído ao concentrado. A difusão é o espalhamento de um soluto do meio mais concentrado para o menos concentrado.\n",
+      "workspaceId": 1
+    },
+    "note": "an estimate needs no money",
+    "ok": true,
+    "output": {
+      "chars": 1481,
+      "estimatedUsd": 0.0062968
+    },
+    "tzOffset": 0
+  }
+]

@@ -108,7 +108,23 @@ fun ReaderScreen(
             }
         }
     }
-    if (novo.open) NovoItemDialog(novo)
+    val generation = model.generation
+    if (novo.open) {
+        NovoItemDialog(novo)
+    } else if (generation != null) {
+        SelectionGenerationDialog(
+            generation,
+            scope,
+            onEdit = { row ->
+                scope.launch {
+                    novo.startFromDraft(row.suggestion, generation.materialId, generation.page) { input, created ->
+                        generation.saved(row.id, input, created)
+                    }
+                }
+            },
+            onClose = model::closeGeneration,
+        )
+    }
 }
 
 private fun onShortcut(event: KeyEvent, model: ReaderModel, zoom: Float, search: FocusRequester): Boolean {

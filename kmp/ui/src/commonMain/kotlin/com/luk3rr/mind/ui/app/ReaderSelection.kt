@@ -18,9 +18,6 @@ import com.luk3rr.mind.core.contract.ReaderPageInput
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.TextLine
 
-/** The longest quote an item keeps (the reader can highlight up to this many characters). */
-private const val MAX_QUOTE = 2000
-
 /** A smaller rectangle than this, in fractions of the page, is a click and not a selection. */
 private const val SMALLEST = 0.005
 
@@ -40,7 +37,7 @@ internal fun areaBetween(x0: Double, y0: Double, x1: Double, y1: Double): PageBo
 internal fun passageIn(lines: List<TextLine>, box: PageBox): String = lines.filter {
     val middle = it.y + it.height / 2
     middle >= box.y && middle <= box.y + box.height && it.x < box.x + box.width && it.x + it.width > box.x
-}.joinToString(" ") { it.text.trim() }.take(MAX_QUOTE)
+}.joinToString(" ") { it.text.trim() }
 
 /** What the person marks on the pages of the reader: a passage to make a card of, or a part to cut as a picture. */
 class ReaderSelection(private val core: CoreApi, private val workspaceId: Int, private val materialId: Int) {

@@ -426,6 +426,22 @@ describe("chat scenario", () => {
   });
 });
 
+describe("selection scenario", () => {
+  it("writes drafts from a passage with what the schema and the known error codes accept", () => {
+    const steps = calls(read<unknown>("selection", "selection.json"));
+    expect(steps.filter((call) => call.channel === "selection:generate").length).toBe(12);
+    for (const call of steps) {
+      if (call.ok) {
+        expect(channels[call.channel].output.safeParse(call.output).success, call.channel).toBe(
+          true,
+        );
+      } else {
+        expect(ERROR_CODES as readonly string[]).toContain(call.error?.code);
+      }
+    }
+  });
+});
+
 describe("reader scenario", () => {
   it("answers what the schema accepts for the example PDFs", () => {
     const { steps } = read<{ steps: unknown[] }>("reader", "reader.json");

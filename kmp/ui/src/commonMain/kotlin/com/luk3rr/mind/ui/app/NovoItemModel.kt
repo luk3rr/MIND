@@ -17,6 +17,7 @@ import com.luk3rr.mind.core.contract.AuthoredOrigin
 import com.luk3rr.mind.core.contract.CardDraft
 import com.luk3rr.mind.core.contract.CardSubtype
 import com.luk3rr.mind.core.contract.CreateItemInput
+import com.luk3rr.mind.core.contract.CreatedItem
 import com.luk3rr.mind.core.contract.FeedbackOption
 import com.luk3rr.mind.core.contract.ItemDraft
 import com.luk3rr.mind.core.contract.ItemSource
@@ -26,6 +27,7 @@ import com.luk3rr.mind.core.contract.QuestionSubtype
 import com.luk3rr.mind.core.contract.ResolveSourceInput
 import com.luk3rr.mind.core.contract.ResolvedSource
 import com.luk3rr.mind.core.contract.Result
+import com.luk3rr.mind.core.contract.SelectionDraft
 import com.luk3rr.mind.core.contract.SourceMatch
 import com.luk3rr.mind.core.contract.WorkspaceOnlyInput
 import kotlinx.serialization.json.JsonArray
@@ -35,6 +37,9 @@ import kotlinx.serialization.json.JsonPrimitive
 private const val MAX_OPTIONS = 5
 private const val MIN_OPTIONS = 2
 private const val LETTERS = "ABCDE"
+
+/** The longest quote an item keeps. */
+private const val MAX_QUOTE = 2000
 
 /** What checking a source tells the person. */
 internal fun matchText(resolved: ResolvedSource) = when (resolved.match) {
@@ -63,6 +68,9 @@ class NovoItemModel(private val core: CoreApi, private val workspaceId: Int) {
 
     /** Whether the item is typed here or made from what was marked in the reader. */
     private var origin = AuthoredOrigin.MANUAL
+
+    /** Told once when the form that was opened for a draft saves it. */
+    private var onSaved: ((CreateItemInput, CreatedItem) -> Unit)? = null
 
     /** The pictures of the item by field, already stored; empty when it has none. */
     var images: JsonObject by mutableStateOf(JsonObject(emptyMap()))
@@ -104,7 +112,26 @@ class NovoItemModel(private val core: CoreApi, private val workspaceId: Int) {
         origin = AuthoredOrigin.READER
         materialId = material
         page = at.toString()
-        quote = passage
+        quote = passage.take(MAX_QUOTE)
+    }
+
+    /** A draft the model wrote from a passage, to adjust before saving; [saved] hears of what was stored. */
+    suspend fun startFromDraft(
+        suggestion: SelectionDraft,
+        material: Int,
+        at: Int,
+        saved: (CreateItemInput, CreatedItem) -> Unit,
+    ) {
+        startFromPassage(material, at, suggestion.quote)
+        topic = suggestion.topic.orEmpty()
+        isQuestion = suggestion.draft is QuestionDraft
+        when (val draft = suggestion.draft) {
+            is CardDraft -> cardSubtype = draft.subtype
+            is QuestionDraft -> chooseQuestionSubtype(draft.subtype)
+        }
+        proposal = suggestion.draft
+        useProposal()
+        onSaved = saved
     }
 
     /** A card or a question with a picture cut from a page, on its front or statement. */
@@ -122,6 +149,7 @@ class NovoItemModel(private val core: CoreApi, private val workspaceId: Int) {
 
     private fun reset() {
         origin = AuthoredOrigin.MANUAL
+        onSaved = null
         isQuestion = false
         cardSubtype = CardSubtype.QA
         questionSubtype = QuestionSubtype.MULTIPLE_CHOICE
@@ -297,6 +325,7 @@ class NovoItemModel(private val core: CoreApi, private val workspaceId: Int) {
         }
         return when (val result = core.authoring.create(input)) {
             is Result.Ok -> {
+                onSaved?.invoke(input, result.data)
                 created = "Item criado e aprovado" +
                     (if (result.data.topicCreated) "; o tópico é novo" else "") +
                     (if (input.source != null && !result.data.sourceLinked) "; o trecho ficou sem ligação" else "") +

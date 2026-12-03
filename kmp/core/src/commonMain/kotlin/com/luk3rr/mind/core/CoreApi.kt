@@ -121,6 +121,9 @@ interface CoreApi {
     /** The questions asked to the materials. */
     val chat: ChatApi get() = error("not available here")
 
+    /** The items written from a passage marked in the reader. */
+    val selection: SelectionApi get() = error("not available here")
+
     /** The reader of the original PDF files. */
     val reader: ReaderApi get() = error("not available here")
 
@@ -257,6 +260,9 @@ class DefaultCoreApi(
             onIndexed = { workspaceId, materialId -> analysis.start(workspaceId, materialId, automatic = true) },
         )
         MaterialImportApiImpl(imports, analysis, jobs)
+    }
+    override val selection: SelectionApi by lazy {
+        SelectionApiImpl(stores, com.luk3rr.mind.core.generation.SelectionService(provider, book, normalizer))
     }
     override val generation: GenerationApi by lazy {
         GenerationApiImpl(stores, GenerationService(stores, jobs, provider, book, normalizer, nowMs))

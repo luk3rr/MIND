@@ -91,6 +91,9 @@ import com.luk3rr.mind.core.contract.RunList
 import com.luk3rr.mind.core.contract.RunView
 import com.luk3rr.mind.core.contract.SearchInput
 import com.luk3rr.mind.core.contract.SearchOutput
+import com.luk3rr.mind.core.contract.SelectionEstimate
+import com.luk3rr.mind.core.contract.SelectionRequest
+import com.luk3rr.mind.core.contract.SelectionResult
 import com.luk3rr.mind.core.contract.SessionList
 import com.luk3rr.mind.core.contract.SetConsentInput
 import com.luk3rr.mind.core.contract.SettingsSaveInput
@@ -444,6 +447,18 @@ class ScenarioReplay(
 
         "chat:clear" -> call(WorkspaceOnlyInput.serializer(), ChatCleared.serializer(), input) { core.chat.clear(it) }
 
+        else -> selectionChannel(channel, input)
+    }
+
+    private suspend fun selectionChannel(channel: String, input: JsonObject): Answer? = when (channel) {
+        "selection:estimate" -> call(SelectionRequest.serializer(), SelectionEstimate.serializer(), input) {
+            core.selection.estimate(it)
+        }
+
+        "selection:generate" -> call(SelectionRequest.serializer(), SelectionResult.serializer(), input) {
+            core.selection.generate(it)
+        }
+
         else -> null
     }
 
@@ -611,7 +626,7 @@ class ScenarioReplay(
                 ) +
                 setOf("assist:improve", "material:import", "material:importUrl", "material:analyze") +
                 setOf("generation:estimate", "generation:start", "generation:get", "generation:cancel") +
-                setOf("chat:history", "chat:ask", "chat:clear") +
+                setOf("chat:history", "chat:ask", "chat:clear", "selection:estimate", "selection:generate") +
                 setOf(
                     "pretest:start",
                     "pretest:answer",

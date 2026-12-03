@@ -16,9 +16,10 @@ import androidx.compose.ui.graphics.toAwtImage
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performMouseInput
@@ -44,13 +45,23 @@ class ReaderScreenshots {
         ScriptedStudy(cards(1)),
         library = library(),
         authoring = ScriptedAuthoring(),
+        selection = ScriptedSelection().apply {
+            drafts = listOf(cardSuggestion("O que a membrana controla?"), questionSuggestion("O que passa?"))
+        },
         reader = ScriptedReader().apply {
             hits = listOf(ReaderHit(1, listOf(PageBox(94.0, 50.0, 33.0, 15.0))))
             lines = listOf(TextLine("A membrana controla a passagem.", 50.0, 50.0, 200.0, 15.0))
         },
     )
 
-    private fun shoot(name: String, dark: Boolean, width: Int, height: Int, marked: Boolean = false) {
+    private fun shoot(
+        name: String,
+        dark: Boolean,
+        width: Int,
+        height: Int,
+        marked: Boolean = false,
+        asked: Boolean = false,
+    ) {
         val target = folder ?: return
         runComposeUiTest {
             val core = core()
@@ -73,8 +84,16 @@ class ReaderScreenshots {
             mainClock.advanceTimeBy(400)
             waitForIdle()
             if (marked) mark()
+            if (asked) {
+                onNodeWithTag("selection-generate").performClick()
+                waitForIdle()
+                onNodeWithTag("gen-start").performClick()
+                waitForIdle()
+                onNodeWithTag("gen-row-1").performScrollTo()
+                waitForIdle()
+            }
             target.mkdirs()
-            ImageIO.write(onRoot().captureToImage().toAwtImage(), "png", File(target, "$name.png"))
+            ImageIO.write(onAllNodes(isRoot()).onLast().captureToImage().toAwtImage(), "png", File(target, "$name.png"))
         }
     }
 
@@ -96,5 +115,6 @@ class ReaderScreenshots {
         shoot("reader-1-desktop-escuro", true, 1000, 900)
         shoot("reader-2-estreito-claro", false, 800, 1000)
         shoot("reader-3-trecho-marcado", true, 1000, 900, marked = true)
+        shoot("reader-4-gerar-do-trecho", true, 1000, 900, marked = true, asked = true)
     }
 }

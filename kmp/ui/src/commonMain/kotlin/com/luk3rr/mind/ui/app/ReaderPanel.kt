@@ -67,6 +67,9 @@ internal fun SelectionPanel(model: ReaderModel, novo: NovoItemModel, canWrite: B
                     Choice("Criar card do trecho", "selection-card", canWrite && written) {
                         scope.launch { novo.startFromPassage(model.target.materialId, picked.page, picked.text) }
                     }
+                    Choice("Gerar com o modelo", "selection-generate", canWrite && written) {
+                        model.startGeneration(picked)
+                    }
                     Choice("Copiar texto", "selection-copy", written) {
                         clipboard.setText(AnnotatedString(picked.text))
                     }

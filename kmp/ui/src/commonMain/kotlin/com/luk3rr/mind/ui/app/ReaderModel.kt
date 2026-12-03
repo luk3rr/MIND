@@ -79,6 +79,18 @@ class ReaderModel(private val core: CoreApi, private val workspaceId: Int, val t
     /** What is marked on the pages. */
     val selection = ReaderSelection(core, workspaceId, target.materialId)
 
+    /** The request for items from the marked passage, while its dialog is up. */
+    var generation: SelectionGeneration? by mutableStateOf(null)
+        private set
+
+    fun startGeneration(picked: PickedArea) {
+        generation = SelectionGeneration(core, workspaceId, target.materialId, picked.page, picked.text)
+    }
+
+    fun closeGeneration() {
+        generation = null
+    }
+
     val total: Int get() = info?.pageCount ?: 0
 
     val opensOriginals: Boolean get() = core.library.opensOriginals
