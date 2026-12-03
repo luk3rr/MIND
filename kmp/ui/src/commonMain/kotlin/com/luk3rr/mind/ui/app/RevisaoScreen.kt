@@ -296,6 +296,7 @@ private fun ItemCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            SeeInPdf(item.pdfSource?.let { ReaderTarget(it.materialId, it.page, it.quote) }, "see-pdf-item-${item.id}")
             item.topic?.let { Text("Tópico: $it", color = MaterialTheme.colorScheme.onSurfaceVariant) }
             ItemActions(item, model, canWrite, scope, onEdit)
         }

@@ -1,0 +1,88 @@
+/*
+ * Filename: ScriptedReader.kt
+ * Created on: December 2, 2026
+ * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+ */
+
+package com.luk3rr.mind.ui
+
+import com.luk3rr.mind.core.ReaderApi
+import com.luk3rr.mind.core.contract.CroppedImage
+import com.luk3rr.mind.core.contract.EmptyOutput
+import com.luk3rr.mind.core.contract.ErrorCode
+import com.luk3rr.mind.core.contract.PageBox
+import com.luk3rr.mind.core.contract.PageImage
+import com.luk3rr.mind.core.contract.PageSize
+import com.luk3rr.mind.core.contract.PageTextView
+import com.luk3rr.mind.core.contract.ReaderCropInput
+import com.luk3rr.mind.core.contract.ReaderHit
+import com.luk3rr.mind.core.contract.ReaderInfo
+import com.luk3rr.mind.core.contract.ReaderLocateInput
+import com.luk3rr.mind.core.contract.ReaderLocation
+import com.luk3rr.mind.core.contract.ReaderPageInput
+import com.luk3rr.mind.core.contract.ReaderRenderInput
+import com.luk3rr.mind.core.contract.ReaderSearch
+import com.luk3rr.mind.core.contract.ReaderSearchInput
+import com.luk3rr.mind.core.contract.ReaderTargetInput
+import com.luk3rr.mind.core.contract.Result
+import com.luk3rr.mind.core.contract.fail
+import java.awt.Color
+import java.awt.image.BufferedImage
+import java.io.ByteArrayOutputStream
+import javax.imageio.ImageIO
+
+private const val WIDTH = 595
+private const val HEIGHT = 842
+
+private val sheet: ByteArray = BufferedImage(WIDTH, HEIGHT, BufferedImage.TYPE_INT_RGB).let { image ->
+    val graphics = image.createGraphics()
+    graphics.color = Color.WHITE
+    graphics.fillRect(0, 0, WIDTH, HEIGHT)
+    graphics.color = Color.BLACK
+    graphics.drawString("Primeira página com função.", 50, 62)
+    graphics.dispose()
+    ByteArrayOutputStream().also { ImageIO.write(image, "png", it) }.toByteArray()
+}
+
+/** A PDF of A4 pages that answers from lists and remembers what it was asked. */
+class ScriptedReader(var pages: Int = 3, override var available: Boolean = true) : ReaderApi {
+    var lastPage: Int? = null
+    var failure: String? = null
+    var hits: List<ReaderHit> = emptyList()
+    val opened = mutableListOf<Int>()
+    val drawn = mutableListOf<Pair<Int, Double>>()
+    val saved = mutableListOf<Int>()
+    val searched = mutableListOf<String>()
+    val located = mutableListOf<Pair<Int, String>>()
+
+    override suspend fun info(input: ReaderTargetInput): Result<ReaderInfo> {
+        opened += input.materialId
+        return failure?.let { fail(ErrorCode.PDF_PROTECTED, it) }
+            ?: Result.Ok(ReaderInfo("Apostila", pages, List(pages) { PageSize(595.0, 842.0) }, lastPage))
+    }
+
+    override suspend fun page(input: ReaderRenderInput): Result<PageImage> {
+        drawn += input.page to input.scale
+        return Result.Ok(PageImage(sheet, WIDTH, HEIGHT))
+    }
+
+    override suspend fun text(input: ReaderPageInput) = Result.Ok(PageTextView(595.0, 842.0, emptyList()))
+
+    override suspend fun search(input: ReaderSearchInput): Result<ReaderSearch> {
+        searched += input.query
+        return Result.Ok(ReaderSearch(hits, false))
+    }
+
+    override suspend fun locate(input: ReaderLocateInput): Result<ReaderLocation> {
+        located += input.page to input.quote
+        return Result.Ok(ReaderLocation(listOf(PageBox(50.0, 600.0, 140.0, 15.0))))
+    }
+
+    override suspend fun savePosition(input: ReaderPageInput): Result<EmptyOutput> {
+        saved += input.page
+        return Result.Ok(EmptyOutput())
+    }
+
+    override suspend fun cropRegion(input: ReaderCropInput): Result<CroppedImage> =
+        fail(ErrorCode.INTERNAL_ERROR, "not scripted")
+}

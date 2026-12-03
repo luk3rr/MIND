@@ -48,6 +48,21 @@ class ShellModels(
     var pretestMaterial: MaterialStat? by mutableStateOf(null)
         private set
 
+    /** The reader of a PDF, while it is open over a section. */
+    var reader: ReaderModel? by mutableStateOf(null)
+        private set
+
+    /** Whether this device can show PDF files. */
+    val readsPdf: Boolean get() = core.reader.available
+
+    fun openReader(target: ReaderTarget) {
+        reader = ReaderModel(core, workspaceId, target)
+    }
+
+    fun closeReader() {
+        reader = null
+    }
+
     fun openPending() {
         pendente = PendenteModel(core, workspaceId)
     }
@@ -64,6 +79,7 @@ class ShellModels(
     /** Choosing a section in the menu leaves whatever sub-screen was open over the one before. */
     fun closeSubScreens() {
         pendente = null
+        closeReader()
         sync?.back()
         biblioteca.back()
         gerar.stopTraining()

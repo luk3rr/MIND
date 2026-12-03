@@ -209,6 +209,13 @@ private fun MaterialCard(
                     Modifier.heightIn(min = TOUCH_TARGET).testTag("chunks-${material.id}"),
                     enabled = material.chunkCount > 0,
                 ) { Text("Ver trechos") }
+                val reader = LocalPdfReader.current
+                if (reader != null && material.kind == "pdf") {
+                    OutlinedButton(
+                        { reader(ReaderTarget(material.id)) },
+                        Modifier.heightIn(min = TOUCH_TARGET).testTag("read-${material.id}"),
+                    ) { Text("Ler") }
+                }
                 if (model.opensOriginals) {
                     OutlinedButton(
                         { scope.launch { model.openOriginal(material.id) } },

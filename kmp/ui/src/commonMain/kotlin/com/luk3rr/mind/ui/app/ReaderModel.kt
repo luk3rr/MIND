@@ -1,0 +1,193 @@
+/*
+ * Filename: ReaderModel.kt
+ * Created on: December 2, 2026
+ * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+ */
+
+package com.luk3rr.mind.ui.app
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.luk3rr.mind.core.CoreApi
+import com.luk3rr.mind.core.contract.ActivitySource
+import com.luk3rr.mind.core.contract.MaterialIdInput
+import com.luk3rr.mind.core.contract.PageBox
+import com.luk3rr.mind.core.contract.PageImage
+import com.luk3rr.mind.core.contract.ReaderHit
+import com.luk3rr.mind.core.contract.ReaderInfo
+import com.luk3rr.mind.core.contract.ReaderLocateInput
+import com.luk3rr.mind.core.contract.ReaderPageInput
+import com.luk3rr.mind.core.contract.ReaderRenderInput
+import com.luk3rr.mind.core.contract.ReaderSearch
+import com.luk3rr.mind.core.contract.ReaderSearchInput
+import com.luk3rr.mind.core.contract.ReaderTargetInput
+import com.luk3rr.mind.core.contract.Result
+import com.luk3rr.mind.core.contract.TimeActivityInput
+import kotlin.math.roundToInt
+
+internal const val MIN_ZOOM = 0.5f
+internal const val MAX_ZOOM = 3f
+internal const val ZOOM_STEP = 0.25f
+
+/** The longest passage that can be asked to be found on a page. */
+private const val LONGEST_QUOTE = 2000
+private const val LONGEST_SEARCH = 200
+
+/** What the reader is asked to open: a material, and optionally a page and a passage cited on it. */
+data class ReaderTarget(val materialId: Int, val page: Int? = null, val quote: String? = null)
+
+/** A request to show a page, at a height on it (in points); a new one scrolls even to the same place again. */
+class PageJump(val page: Int, val top: Double? = null)
+
+/** The reader of the PDF of one material: the page being read, the zoom, the search and the cited passage. */
+@Suppress("TooManyFunctions") // one small function per thing the person can do in the reader
+class ReaderModel(private val core: CoreApi, private val workspaceId: Int, val target: ReaderTarget) {
+    var info: ReaderInfo? by mutableStateOf(null)
+        private set
+
+    /** Why the PDF could not be opened. */
+    var failure: String? by mutableStateOf(null)
+        private set
+
+    /** What went wrong with the last thing asked of an open PDF. */
+    var error: String? by mutableStateOf(null)
+        private set
+    var page by mutableStateOf(1)
+        private set
+    var jump: PageJump? by mutableStateOf(null)
+        private set
+
+    /** The chosen zoom (1 is a point for each dp), or `null` to fit the width. */
+    var zoom: Float? by mutableStateOf(null)
+        private set
+    var continuous by mutableStateOf(false)
+        private set
+    var query by mutableStateOf("")
+        private set
+
+    /** What the last search found, or `null` before one. */
+    var found: ReaderSearch? by mutableStateOf(null)
+        private set
+    var hitIndex by mutableStateOf(0)
+        private set
+
+    /** The boxes of the cited passage, on the page of the target. */
+    var cited: List<PageBox> by mutableStateOf(emptyList())
+        private set
+
+    val total: Int get() = info?.pageCount ?: 0
+
+    val opensOriginals: Boolean get() = core.library.opensOriginals
+
+    /** Opens the PDF on the page asked for, or else where the person stopped. */
+    suspend fun load() {
+        if (info != null) return
+        failure = null
+        when (val result = core.reader.info(ReaderTargetInput(workspaceId, target.materialId))) {
+            is Result.Fail -> failure = result.error.message
+
+            is Result.Ok -> {
+                info = result.data
+                val first = (target.page ?: result.data.lastPage ?: 1).coerceIn(1, result.data.pageCount)
+                cited = locate()
+                page = first
+                jump = PageJump(first, cited.minOfOrNull { it.y })
+            }
+        }
+    }
+
+    private suspend fun locate(): List<PageBox> {
+        val on = target.page?.takeIf { it <= total }
+        val quote = target.quote?.take(LONGEST_QUOTE)?.takeIf { it.isNotEmpty() }
+        if (on == null || quote == null) return emptyList()
+        val input = ReaderLocateInput(workspaceId, target.materialId, on, quote)
+        return (core.reader.locate(input) as? Result.Ok)?.data?.rects.orEmpty()
+    }
+
+    fun goTo(next: Int) {
+        if (total == 0) return
+        page = next.coerceIn(1, total)
+        jump = PageJump(page)
+    }
+
+    /** The page the person scrolled to. */
+    fun seen(next: Int) {
+        if (next in 1..total) page = next
+    }
+
+    /** Moves the zoom to the next quarter from [shown], the zoom on screen. */
+    fun zoomBy(delta: Float, shown: Float) = zoomTo(((shown + delta) / ZOOM_STEP).roundToInt() * ZOOM_STEP)
+
+    fun zoomTo(value: Float) {
+        zoom = value.coerceIn(MIN_ZOOM, MAX_ZOOM)
+        jump = PageJump(page)
+    }
+
+    fun fit() {
+        zoom = null
+        jump = PageJump(page)
+    }
+
+    fun toggleContinuous() {
+        continuous = !continuous
+        jump = PageJump(page)
+    }
+
+    fun type(text: String) {
+        query = text.take(LONGEST_SEARCH)
+    }
+
+    suspend fun search() {
+        val text = query.trim()
+        if (text.isEmpty()) return
+        when (val result = core.reader.search(ReaderSearchInput(workspaceId, target.materialId, text))) {
+            is Result.Fail -> error = result.error.message
+
+            is Result.Ok -> {
+                error = null
+                found = result.data
+                showHit(0)
+            }
+        }
+    }
+
+    fun moveHit(step: Int) {
+        val count = found?.hits?.size ?: 0
+        if (count > 0) showHit((hitIndex + step + count) % count)
+    }
+
+    private fun showHit(index: Int) {
+        hitIndex = index
+        val hit = found?.hits?.getOrNull(index) ?: return
+        page = hit.page
+        jump = PageJump(hit.page, hit.rects.minOfOrNull { it.y })
+    }
+
+    /** The occurrences on a page, each with whether it is the current one. */
+    fun hitsOn(number: Int): List<Pair<ReaderHit, Boolean>> = found?.hits.orEmpty().mapIndexedNotNull { index, hit ->
+        (hit to (index == hitIndex)).takeIf { hit.page == number }
+    }
+
+    fun citedOn(number: Int): List<PageBox> = if (number == target.page) cited else emptyList()
+
+    suspend fun image(number: Int, scale: Double): PageImage? =
+        when (val result = core.reader.page(ReaderRenderInput(workspaceId, target.materialId, number, scale))) {
+            is Result.Fail -> null.also { error = result.error.message }
+            is Result.Ok -> result.data
+        }
+
+    suspend fun savePosition() {
+        if (total > 0) core.reader.savePosition(ReaderPageInput(workspaceId, target.materialId, page))
+    }
+
+    /** What the person does in the reader counts as reading time while the automatic counting is on. */
+    suspend fun interact() {
+        core.time.activity(TimeActivityInput(workspaceId, ActivitySource.READING, materialId = target.materialId))
+    }
+
+    suspend fun openOriginal() {
+        val result = core.library.openOriginal(MaterialIdInput(workspaceId, target.materialId))
+        error = (result as? Result.Fail)?.error?.message
+    }
+}

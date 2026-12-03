@@ -128,6 +128,11 @@ private fun Message(reply: ChatReply, onSource: (CitationInfo) -> Unit) {
                         "Abrir trecho: ${citation.materialTitle}" + citation.page?.let { ", página $it" }.orEmpty(),
                     )
                 }
+                // Only PDF files have pages, so a page is enough to know there is one to see.
+                SeeInPdf(
+                    citation.page?.let { ReaderTarget(citation.materialId, it, citation.quote) },
+                    "see-pdf-chat-${reply.id}-$index",
+                )
             }
         }
     }

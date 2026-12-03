@@ -26,6 +26,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -74,13 +75,19 @@ fun MindShell(
     }
     val pictures = remember(core, workspace.id) { PictureLoader(core, workspace.id) }
     val content: @Composable (Modifier) -> Unit = { modifier ->
-        androidx.compose.runtime.CompositionLocalProvider(LocalPictures provides pictures) {
+        val openReader: ((ReaderTarget) -> Unit)? = remember(models) { models::openReader.takeIf { models.readsPdf } }
+        CompositionLocalProvider(LocalPictures provides pictures, LocalPdfReader provides openReader) {
             Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Banners(model)
-                WorkspaceSwitcher(model, scope)
-                SectionContent(section, {
-                    section = it
-                }, models, canWrite = !model.readOnly, tzOffset, keyboardHints, scanQr, scope)
+                val reader = models.reader
+                if (reader != null) {
+                    ReaderScreen(reader, !model.readOnly, keyboardHints, onBack = models::closeReader)
+                } else {
+                    WorkspaceSwitcher(model, scope)
+                    SectionContent(section, {
+                        section = it
+                    }, models, canWrite = !model.readOnly, tzOffset, keyboardHints, scanQr, scope)
+                }
             }
         }
     }

@@ -635,6 +635,7 @@ class ScriptedCore(
     override val generation: com.luk3rr.mind.core.GenerationApi = ScriptedGeneration(),
     override val chat: com.luk3rr.mind.core.ChatApi = ScriptedChat(),
     override val materials: com.luk3rr.mind.core.MaterialImportApi = ScriptedMaterials(library),
+    override val reader: com.luk3rr.mind.core.ReaderApi = ScriptedReader(),
 ) : CoreApi {
     var claimed = 0
     private val workspace get() = workspaces.rows.first()
