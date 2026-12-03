@@ -78,6 +78,8 @@ jobs:
         run: |
           mkdir -p "$HOME/.config/mind"
           echo keep > "$HOME/.config/mind/keep.txt"
+          # A runner has no desktop: without this folder the menu entry of the package cannot be registered.
+          sudo mkdir -p /usr/share/desktop-directories
           sudo apt-get install -y ./desktopApp/build/compose/binaries/main/deb/*.deb
           /opt/mind/bin/mind --self-test "$GITHUB_WORKSPACE/fixtures"
           test -f "$HOME/.config/mind/keep.txt"
