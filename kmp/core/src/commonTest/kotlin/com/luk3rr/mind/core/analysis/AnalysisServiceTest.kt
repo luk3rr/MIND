@@ -32,6 +32,7 @@ import com.luk3rr.mind.core.store.WorkspaceStore
 import com.luk3rr.mind.core.store.WorkspaceWriter
 import com.luk3rr.mind.core.store.WritableWorkspaceStore
 import com.luk3rr.mind.core.study.MemoryWorkspace
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -120,7 +121,13 @@ private class AnalysisFactory(private val memory: Memory, private val rows: Rows
 }
 
 /** Calls every excerpt a concept; fails the windows numbered in [failing] while [failures] last. */
-private class Classifying(var failures: Int = 0, val failing: Int = 2, val broken: Boolean = false) : LlmProvider {
+private class Classifying(
+    var failures: Int = 0,
+    val failing: Int = 2,
+    val broken: Boolean = false,
+    /** Holds every answer back until it is completed, so a job stays in progress for as long as a test needs. */
+    val gate: CompletableDeferred<Unit>? = null,
+) : LlmProvider {
     override val name = "classifying"
     override val requiresConsent = true
     val asked = mutableListOf<Int>()
@@ -134,6 +141,7 @@ private class Classifying(var failures: Int = 0, val failing: Int = 2, val broke
         val prompt = messages.last().content
         val number = prompt.substringAfter("Window ").substringBefore(" ").toInt()
         asked += number
+        gate?.await()
         check(!broken) { "boom" }
         if (number == failing && failures > 0) {
             failures -= 1
@@ -210,11 +218,14 @@ class AnalysisServiceTest {
     @Test
     fun anAnalysisInProgressIsNotQueuedAgainAndAnUnexpectedErrorIsInternal() = runTest {
         val rows = Rows()
-        val setup = setup(rows, Classifying(broken = true))
+        val gate = CompletableDeferred<Unit>()
+        val setup = setup(rows, Classifying(broken = true, gate = gate))
         setup.service.start(1, 1)
         val again = (setup.service.start(1, 1) as Result.Ok).data
+        gate.complete(Unit)
         setup.jobs.awaitIdle()
-        assertEquals(false, again.started && rows.jobs.size > 1)
+        assertEquals(false, again.started)
+        assertEquals(1, rows.jobs.size)
         assertEquals("INTERNAL_ERROR", rows.jobs.getValue(1).errorCode)
     }
 
