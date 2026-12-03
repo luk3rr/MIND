@@ -637,6 +637,7 @@ class ScriptedCore(
     override val materials: com.luk3rr.mind.core.MaterialImportApi = ScriptedMaterials(library),
     override val reader: com.luk3rr.mind.core.ReaderApi = ScriptedReader(),
     override val selection: com.luk3rr.mind.core.SelectionApi = ScriptedSelection(),
+    override val updates: com.luk3rr.mind.core.UpdateApi = ScriptedUpdates(),
 ) : CoreApi {
     var claimed = 0
     private val workspace get() = workspaces.rows.first()
@@ -681,6 +682,7 @@ fun ComposeUiTest.show(
     saveBackup: com.luk3rr.mind.ui.app.BackupSaver? = null,
     chooseBackup: com.luk3rr.mind.ui.app.BackupChooser? = null,
     readerWindow: com.luk3rr.mind.ui.app.ReaderWindowHost? = null,
+    updates: com.luk3rr.mind.ui.app.UpdateNotices? = null,
 ) {
     setContent {
         Box(Modifier.width(width.dp).fillMaxHeight()) {
@@ -698,6 +700,7 @@ fun ComposeUiTest.show(
                 saveBackup = saveBackup,
                 chooseBackup = chooseBackup,
                 readerWindow = readerWindow,
+                updates = updates,
             )
         }
     }

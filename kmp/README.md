@@ -51,6 +51,13 @@ desktop), Caderno, Tempo e Estatísticas (com os tópicos e o pré-teste de cada
 workspaces (criar, renomear e excluir digitando o nome). Menu lateral a partir de 840 dp e barra inferior abaixo
 disso. As dicas de teclado só aparecem no desktop; no tablet todo botão existe.
 
+## Versão e aviso de nova versão
+
+A versão do app é `mind.version` em `gradle.properties`: vai para os instaladores e para o app. O app instalado no
+desktop consulta a última release do projeto no GitHub (um GET anônimo) 10 s depois de aberto e a cada 24 h, e avisa
+quando há uma mais nova; a instalação é manual. Dá para desligar em Configurações. Ao rodar pelo Gradle não há
+verificação automática (`MIND_UPDATE_CHECK=1` liga, `0` desliga).
+
 ## Sincronização por rede local (R3)
 
 Dois aparelhos com o app aberto trocam o banco de cada workspace (mais as imagens, por hash) pela rede local, sem

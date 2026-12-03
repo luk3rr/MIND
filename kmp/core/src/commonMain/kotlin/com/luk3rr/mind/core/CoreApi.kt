@@ -121,6 +121,9 @@ interface CoreApi {
     /** The questions asked to the materials. */
     val chat: ChatApi get() = error("not available here")
 
+    /** The notice of new versions of the app. */
+    val updates: UpdateApi get() = error("not available here")
+
     /** The items written from a passage marked in the reader. */
     val selection: SelectionApi get() = error("not available here")
 
@@ -174,6 +177,8 @@ class DefaultCoreApi(
     private val opener: com.luk3rr.mind.core.library.FileOpener? = null,
     /** Reads and draws PDF files, when the platform can. */
     private val pdfs: com.luk3rr.mind.core.reader.PdfDocuments? = null,
+    /** Opens web pages in the browser of the system, when the platform can. */
+    private val links: LinkOpener? = null,
     nowMs: Clock,
 ) : CoreApi,
     AutoCloseable {
@@ -260,6 +265,9 @@ class DefaultCoreApi(
             onIndexed = { workspaceId, materialId -> analysis.start(workspaceId, materialId, automatic = true) },
         )
         MaterialImportApiImpl(imports, analysis, jobs)
+    }
+    override val updates: UpdateApi by lazy {
+        UpdateApiImpl(stores, registry, com.luk3rr.mind.core.update.UpdateService(http, appVersion, nowMs), links)
     }
     override val selection: SelectionApi by lazy {
         SelectionApiImpl(stores, com.luk3rr.mind.core.generation.SelectionService(provider, book, normalizer))

@@ -43,8 +43,12 @@ object MindSync {
     }.getOrNull()
 
     /** A core whose writes count in the version vector of the workspaces that take part in synchronization. */
-    fun openCore(dataDir: String, nowMs: () -> Long, tzOffset: (Long) -> Int = MindCore::deviceTzOffset): CoreApi =
-        MindCore.open(dataDir, nowMs, tzOffset) { deviceIdOf(dataDir) }
+    fun openCore(
+        dataDir: String,
+        nowMs: () -> Long,
+        tzOffset: (Long) -> Int = MindCore::deviceTzOffset,
+        appVersion: String = "0.0.0",
+    ): CoreApi = MindCore.open(dataDir, nowMs, tzOffset, appVersion) { deviceIdOf(dataDir) }
 
     /**
      * The synchronization of a data folder, or `null` while the folder is not the app's own copy. [discovery] is the

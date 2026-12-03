@@ -91,3 +91,6 @@ internal actual fun systemOpener(): com.luk3rr.mind.core.library.FileOpener? = n
 
 // PDFBox needs the desktop Java; the tablet reader waits for its own engine.
 internal actual fun pdfDocuments(): com.luk3rr.mind.core.reader.PdfDocuments? = null
+
+// Android installs updates by hand from the APK; it does not look for them.
+internal actual fun linkOpener(): com.luk3rr.mind.core.LinkOpener? = null

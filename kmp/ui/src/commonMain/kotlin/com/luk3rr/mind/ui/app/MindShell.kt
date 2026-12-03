@@ -244,6 +244,7 @@ private fun WorkspaceSwitcher(model: AppModel, scope: CoroutineScope) {
 /** The notices that explain why the app cannot write, and how to fix it when the person can. */
 @Composable
 private fun Banners(model: AppModel) {
+    UpdateBanner()
     model.error?.let { Notice(it, MaterialTheme.colorScheme.error) }
     if (model.writerActive) {
         Notice(

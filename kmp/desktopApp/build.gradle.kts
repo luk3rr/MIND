@@ -24,14 +24,18 @@ dependencies {
     implementation(compose.desktop.currentOs)
 }
 
+// The version of the installer, which the app also needs to know to tell when a newer one is out.
+val mindVersion = providers.gradleProperty("mind.version").get()
+
 compose.desktop {
     application {
+        jvmArgs += "-Dmind.version=$mindVersion"
         jvmArgs += listOfNotNull(providers.gradleProperty("mind.tab").orNull?.let { "-Dmind.tab=$it" })
         mainClass = "com.luk3rr.mind.desktop.MainKt"
         nativeDistributions {
             targetFormats(TargetFormat.Deb, TargetFormat.Msi)
             packageName = "mind"
-            packageVersion = "1.0.0"
+            packageVersion = mindVersion
         }
     }
 }

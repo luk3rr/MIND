@@ -19,6 +19,7 @@ import com.luk3rr.mind.ui.App
 import com.luk3rr.mind.ui.AppTab
 import com.luk3rr.mind.ui.app.MindApp
 import com.luk3rr.mind.ui.app.ReaderWindowHost
+import com.luk3rr.mind.ui.app.UpdateNotices
 import com.luk3rr.mind.ui.app.chooseBackupDialog
 import com.luk3rr.mind.ui.app.pickFileDialog
 import com.luk3rr.mind.ui.app.pickImageFile
@@ -47,6 +48,16 @@ private fun defaultDataDir(): String = System.getenv("MIND_DATA_DIR") ?: "${conf
 /** What other devices call this computer: its host name. */
 private fun deviceName(): String = runCatching { java.net.InetAddress.getLocalHost().hostName }.getOrDefault("PC")
 
+/** The version of the installer, given by the build. */
+private fun appVersion(): String = System.getProperty("mind.version") ?: "0.0.0"
+
+/** Only the installed app looks for new versions by itself; `MIND_UPDATE_CHECK` forces it on (`1`) or off (`0`). */
+private fun updateNotices(): UpdateNotices {
+    val installed = System.getProperty("jpackage.app-path") != null
+    val asked = System.getenv("MIND_UPDATE_CHECK")
+    return UpdateNotices(automatic = asked != "0" && (asked == "1" || installed))
+}
+
 /** A window of the reader, which comes to the front each time [raise] changes. */
 @Composable
 private fun ReaderWindow(title: String, raise: Int, onClose: () -> Unit, content: @Composable () -> Unit) {
@@ -67,7 +78,9 @@ fun main() = application {
         title = "MIND",
         state = rememberWindowState(width = 900.dp, height = 1000.dp),
     ) {
-        val open = { dir: String -> MindSync.openCore(dir, System::currentTimeMillis) }
+        val open = { dir: String ->
+            MindSync.openCore(dir, System::currentTimeMillis, appVersion = appVersion())
+        }
         val diagnostic = diagnosticTab()
         if (diagnostic != null) {
             App(diagnostic, open, defaultDataDir())
@@ -79,13 +92,14 @@ fun main() = application {
                 MindCore::deviceTzOffset,
                 setOf(electronDataDir()),
                 openSync = { dir, core ->
-                    MindSync.open(dir, core, JmdnsDiscovery(), deviceName(), System::currentTimeMillis, "kmp")
+                    MindSync.open(dir, core, JmdnsDiscovery(), deviceName(), System::currentTimeMillis, appVersion())
                 },
                 pickImage = ::pickImageFile,
                 pickFile = ::pickFileDialog,
                 saveFile = ::saveFileDialog,
                 saveBackup = ::saveBackupDialog,
                 chooseBackup = ::chooseBackupDialog,
+                updates = updateNotices(),
                 readerWindow = ReaderWindowHost { title, raise, onClose, content ->
                     ReaderWindow(title, raise, onClose, content)
                 },

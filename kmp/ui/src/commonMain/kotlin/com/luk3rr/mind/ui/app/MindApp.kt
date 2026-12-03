@@ -22,6 +22,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
@@ -55,10 +56,14 @@ fun MindApp(
     saveBackup: BackupSaver? = null,
     chooseBackup: BackupChooser? = null,
     readerWindow: ReaderWindowHost? = null,
+    updates: UpdateNotices? = null,
 ) {
     val model = remember { AppModel(openCore, defaultDataDir, protectedFolders, openSync) }
     val scope = rememberCoroutineScope()
+    // The core exists once a folder is open; the stage is what tells that it changed.
+    val notices = updateModel(model.core.takeIf { model.stage != Stage.Folder }, updates)
     androidx.compose.runtime.CompositionLocalProvider(
+        LocalUpdates provides notices,
         LocalImagePicker provides pickImage,
         LocalFileChooser provides pickFile,
         LocalFileSaver provides saveFile,
@@ -83,6 +88,15 @@ fun MindApp(
             }
         }
     }
+}
+
+/** The notices of new versions of the open folder, kept up to date while the app runs. */
+@Composable
+private fun updateModel(core: CoreApi?, updates: UpdateNotices?): UpdateModel? {
+    if (core == null || updates == null) return null
+    val model = remember(core) { UpdateModel(core) }
+    LaunchedEffect(model) { model.run(updates) }
+    return model
 }
 
 @Composable

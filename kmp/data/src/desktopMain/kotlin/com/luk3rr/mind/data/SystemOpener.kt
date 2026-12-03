@@ -6,11 +6,13 @@
 
 package com.luk3rr.mind.data
 
+import com.luk3rr.mind.core.LinkOpener
 import com.luk3rr.mind.core.library.FileOpener
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.awt.Desktop
 import java.io.File
+import java.net.URI
 import java.util.concurrent.TimeUnit
 
 private const val ANSWER_SECONDS = 5L
@@ -38,4 +40,16 @@ private fun openFile(path: String) {
 
 internal actual fun systemOpener(): FileOpener? = FileOpener { path ->
     withContext(Dispatchers.IO) { runCatching { openFile(path) }.isSuccess }
+}
+
+private fun openPage(url: String) {
+    if (System.getProperty("os.name").startsWith("Linux")) {
+        check(runOpener(listOf("xdg-open", url))) { "xdg-open refused the page" }
+    } else {
+        Desktop.getDesktop().browse(URI(url))
+    }
+}
+
+internal actual fun linkOpener(): LinkOpener? = LinkOpener { url ->
+    withContext(Dispatchers.IO) { runCatching { openPage(url) }.isSuccess }
 }

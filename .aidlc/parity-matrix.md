@@ -29,7 +29,7 @@ Fontes: as áreas vêm do codekb (`.aidlc/codekb/MIND/`); os canais vêm de `fix
 | 14 | Imagens | `src/core/images/` | 4 | R6 (renderização na R4) | Pronto no que o app novo precisa (kmp-images e kmp-images-write): `image:get`, `put` (pelos bytes), `stats` e `sweep` iguais ao TypeScript, a leitura do cabeçalho de PNG, JPEG, GIF e WebP provada com vetores, e as imagens dos itens vistas, anexadas, tiradas e limpas nas telas; recortar e girar a imagem e o leitor, não |
 | 15 | Chat com citações | `src/core/chat/` | 3 | R7 | Pronto com a busca BM25 (kmp-chat): `chat:history`, `ask` e `clear` com as mesmas respostas, linhas e mensagens ao modelo que o TypeScript, e a tela Chat; a busca semântica opcional (área 4) ficou fora do corte (M-30, BL-31) |
 | 16 | Configurações, consentimento e custos | `src/core/settings/`, `src/core/llm/` | 7 | R6 (chave e consentimento nunca sincronizam: garantido na R3, que só troca o `workspace.db`) | Parcial (kmp-settings): `settings:get`, `save`, `clearKey`, `setConsent` e `getCost` iguais ao TypeScript, a chave lida e escrita no formato do Electron, `testConnection` e `refreshModels` com a rede, e a tela Configurações; o cliente do modelo OpenRouter com a guarda de chave, consentimento e limite e o registro de custos (kmp-model-client) |
-| 17 | Atualização automática | `src/core/update/` | 5 | R8 | Não iniciado; a R8 decide como o app novo é distribuído e atualizado |
+| 17 | Atualização automática | `src/core/update/` | 5 | R8 | Pronto o aviso (kmp-update, M-31): `update:state`, `check`, `setEnabled`, `dismiss` e `openRelease` com as mesmas respostas que o TypeScript, a faixa de aviso e o cartão em Configurações no desktop; a instalação continua manual e a distribuição dos instaladores fica para o corte |
 
 Total de canais: 115.
 
@@ -41,7 +41,7 @@ Total de canais: 115.
 |---|---|
 | `window:focus-requested`, `time:changed` | R4: `time:changed` virou `TimeApi.changes`; o foco da janela vira `AppFocus` |
 | `job:progress`, `job:finished` | R6 |
-| `update:available` | R8 |
+| `update:available` | Sem evento: a tela lê o estado depois de cada verificação (kmp-update) |
 
 ## Como ler e manter
 

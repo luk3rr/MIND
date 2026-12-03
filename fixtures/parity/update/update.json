@@ -1,0 +1,747 @@
+{
+  "appVersion": "1.0.0",
+  "opened": [
+    "https://github.com/luk3rr/MIND/releases/tag/v1.2.0",
+    "https://github.com/luk3rr/MIND/releases/tag/v1.2.0"
+  ],
+  "requests": [
+    {
+      "headers": {
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "MIND"
+      },
+      "reply": {
+        "body": "{\"tag_name\":\"v1.2.0\",\"html_url\":\"https://github.com/luk3rr/MIND/releases/tag/v1.2.0\",\"name\":\"ignored\"}",
+        "status": 200
+      },
+      "url": "https://api.github.com/repos/luk3rr/MIND/releases/latest"
+    },
+    {
+      "headers": {
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "MIND"
+      },
+      "reply": {
+        "body": "{\"tag_name\":\"v1.2.0\",\"html_url\":\"https://github.com/luk3rr/MIND/releases/tag/v1.2.0\",\"name\":\"ignored\"}",
+        "status": 200
+      },
+      "url": "https://api.github.com/repos/luk3rr/MIND/releases/latest"
+    },
+    {
+      "headers": {
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "MIND"
+      },
+      "reply": {
+        "body": "{\"tag_name\":\"v1.3.0\",\"html_url\":\"https://github.com/luk3rr/MIND/releases/tag/v1.3.0\",\"name\":\"ignored\"}",
+        "status": 200
+      },
+      "url": "https://api.github.com/repos/luk3rr/MIND/releases/latest"
+    },
+    {
+      "headers": {
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "MIND"
+      },
+      "reply": {
+        "body": "{\"tag_name\":\"v1.4.0\",\"html_url\":\"https://github.com/luk3rr/MIND/releases/tag/v1.4.0\",\"name\":\"ignored\",\"draft\":true}",
+        "status": 200
+      },
+      "url": "https://api.github.com/repos/luk3rr/MIND/releases/latest"
+    },
+    {
+      "headers": {
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "MIND"
+      },
+      "reply": {
+        "body": "{\"tag_name\":\"v1.4.0\",\"html_url\":\"https://github.com/luk3rr/MIND/releases/tag/v1.4.0\",\"name\":\"ignored\",\"prerelease\":true}",
+        "status": 200
+      },
+      "url": "https://api.github.com/repos/luk3rr/MIND/releases/latest"
+    },
+    {
+      "headers": {
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "MIND"
+      },
+      "reply": {
+        "body": "{\"tag_name\":\"v1.4.0\",\"html_url\":\"https://example.org/mind\",\"name\":\"ignored\"}",
+        "status": 200
+      },
+      "url": "https://api.github.com/repos/luk3rr/MIND/releases/latest"
+    },
+    {
+      "headers": {
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "MIND"
+      },
+      "reply": {
+        "body": "{\"tag_name\":\"nightly\",\"html_url\":\"https://github.com/luk3rr/MIND/releases/tag/nightly\",\"name\":\"ignored\"}",
+        "status": 200
+      },
+      "url": "https://api.github.com/repos/luk3rr/MIND/releases/latest"
+    },
+    {
+      "headers": {
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "MIND"
+      },
+      "reply": {
+        "body": "{\"tag_name\":\"v1.0.0\",\"html_url\":\"https://github.com/luk3rr/MIND/releases/tag/v1.0.0\",\"name\":\"ignored\"}",
+        "status": 200
+      },
+      "url": "https://api.github.com/repos/luk3rr/MIND/releases/latest"
+    },
+    {
+      "headers": {
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "MIND"
+      },
+      "reply": {
+        "body": "{\"tag_name\":\"v0.9.9\",\"html_url\":\"https://github.com/luk3rr/MIND/releases/tag/v0.9.9\",\"name\":\"ignored\"}",
+        "status": 200
+      },
+      "url": "https://api.github.com/repos/luk3rr/MIND/releases/latest"
+    },
+    {
+      "headers": {
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "MIND"
+      },
+      "reply": {
+        "body": "{\"tag_name\":\" 01.0.1-rc.1+build \",\"html_url\":\"https://github.com/luk3rr/MIND/releases/tag/ 01.0.1-rc.1+build \",\"name\":\"ignored\"}",
+        "status": 200
+      },
+      "url": "https://api.github.com/repos/luk3rr/MIND/releases/latest"
+    },
+    {
+      "headers": {
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "MIND"
+      },
+      "reply": {
+        "body": "{\"tag_name\":\"v10.0.0\",\"html_url\":\"https://github.com/luk3rr/MIND/releases/tag/v10.0.0\",\"name\":\"ignored\"}",
+        "status": 200
+      },
+      "url": "https://api.github.com/repos/luk3rr/MIND/releases/latest"
+    },
+    {
+      "headers": {
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "MIND"
+      },
+      "reply": {
+        "body": "{\"tag_name\":\"v1.2\",\"html_url\":\"https://github.com/luk3rr/MIND/releases/tag/v1.2\",\"name\":\"ignored\"}",
+        "status": 200
+      },
+      "url": "https://api.github.com/repos/luk3rr/MIND/releases/latest"
+    },
+    {
+      "headers": {
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "MIND"
+      },
+      "reply": {
+        "body": "{\"tag_name\":\"v1.2.0\",\"html_url\":\"https://github.com/luk3rr/MIND/releases/tag/v1.2.0\",\"name\":\"ignored\"}",
+        "status": 200
+      },
+      "url": "https://api.github.com/repos/luk3rr/MIND/releases/latest"
+    },
+    {
+      "headers": {
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "MIND"
+      },
+      "reply": {
+        "body": "{}",
+        "status": 404
+      },
+      "url": "https://api.github.com/repos/luk3rr/MIND/releases/latest"
+    },
+    {
+      "headers": {
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "MIND"
+      },
+      "reply": {
+        "body": "<html>",
+        "status": 200
+      },
+      "url": "https://api.github.com/repos/luk3rr/MIND/releases/latest"
+    },
+    {
+      "headers": {
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "MIND"
+      },
+      "reply": {
+        "body": "{\"tag_name\":\"v2.0.0\"}",
+        "status": 200
+      },
+      "url": "https://api.github.com/repos/luk3rr/MIND/releases/latest"
+    },
+    {
+      "headers": {
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "MIND"
+      },
+      "reply": {
+        "body": "{\"tag_name\":2,\"html_url\":\"x\"}",
+        "status": 200
+      },
+      "url": "https://api.github.com/repos/luk3rr/MIND/releases/latest"
+    },
+    {
+      "headers": {
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "MIND"
+      },
+      "reply": {
+        "body": "{\"tag_name\":\"v2.0.0\",\"html_url\":\"https://github.com/luk3rr/MIND/releases/tag/v2.0.0\",\"name\":\"ignored\",\"draft\":\"yes\"}",
+        "status": 200
+      },
+      "url": "https://api.github.com/repos/luk3rr/MIND/releases/latest"
+    },
+    {
+      "headers": {
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "MIND"
+      },
+      "reply": {
+        "fail": true
+      },
+      "url": "https://api.github.com/repos/luk3rr/MIND/releases/latest"
+    },
+    {
+      "headers": {
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "MIND"
+      },
+      "reply": {
+        "body": "{\"tag_name\":\"v2.0.0\",\"html_url\":\"https://github.com/luk3rr/MIND/releases/tag/v2.0.0\",\"name\":\"ignored\"}",
+        "status": 200
+      },
+      "url": "https://api.github.com/repos/luk3rr/MIND/releases/latest"
+    }
+  ],
+  "steps": [
+    {
+      "at": "2026-03-15T12:00:00.000Z",
+      "channel": "update:state",
+      "input": {},
+      "note": "before any check",
+      "ok": true,
+      "output": {
+        "available": null,
+        "checkedAt": null,
+        "current": "1.0.0",
+        "enabled": true
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-15T12:00:00.000Z",
+      "channel": "update:openRelease",
+      "error": {
+        "code": "OPEN_FAILED",
+        "message": "Não há uma nova versão para abrir."
+      },
+      "input": {},
+      "note": "nothing to open yet",
+      "ok": false,
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-15T12:00:00.000Z",
+      "channel": "update:check",
+      "input": {},
+      "note": "a newer release",
+      "ok": true,
+      "output": {
+        "outcome": "available",
+        "release": {
+          "url": "https://github.com/luk3rr/MIND/releases/tag/v1.2.0",
+          "version": "1.2.0"
+        },
+        "state": {
+          "available": {
+            "url": "https://github.com/luk3rr/MIND/releases/tag/v1.2.0",
+            "version": "1.2.0"
+          },
+          "checkedAt": "2026-03-15T12:00:00.000Z",
+          "current": "1.0.0",
+          "enabled": true
+        }
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-15T12:00:00.000Z",
+      "channel": "update:openRelease",
+      "input": {},
+      "note": "opens its page",
+      "ok": true,
+      "output": {},
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-15T12:00:00.000Z",
+      "channel": "update:dismiss",
+      "input": {
+        "version": "1.2.0"
+      },
+      "note": "not now",
+      "ok": true,
+      "output": {
+        "available": null,
+        "checkedAt": "2026-03-15T12:00:00.000Z",
+        "current": "1.0.0",
+        "enabled": true
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-15T12:00:00.000Z",
+      "channel": "update:check",
+      "input": {},
+      "note": "the dismissed release still exists",
+      "ok": true,
+      "output": {
+        "outcome": "available",
+        "release": {
+          "url": "https://github.com/luk3rr/MIND/releases/tag/v1.2.0",
+          "version": "1.2.0"
+        },
+        "state": {
+          "available": null,
+          "checkedAt": "2026-03-15T12:00:00.000Z",
+          "current": "1.0.0",
+          "enabled": true
+        }
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-15T12:00:00.000Z",
+      "channel": "update:openRelease",
+      "input": {},
+      "note": "a dismissed release can still be opened",
+      "ok": true,
+      "output": {},
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-15T12:00:00.000Z",
+      "channel": "update:check",
+      "input": {},
+      "note": "a later release is announced again",
+      "ok": true,
+      "output": {
+        "outcome": "available",
+        "release": {
+          "url": "https://github.com/luk3rr/MIND/releases/tag/v1.3.0",
+          "version": "1.3.0"
+        },
+        "state": {
+          "available": {
+            "url": "https://github.com/luk3rr/MIND/releases/tag/v1.3.0",
+            "version": "1.3.0"
+          },
+          "checkedAt": "2026-03-15T12:00:00.000Z",
+          "current": "1.0.0",
+          "enabled": true
+        }
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-15T12:00:00.000Z",
+      "channel": "update:check",
+      "input": {},
+      "note": "a draft",
+      "ok": true,
+      "output": {
+        "outcome": "current",
+        "release": null,
+        "state": {
+          "available": null,
+          "checkedAt": "2026-03-15T12:00:00.000Z",
+          "current": "1.0.0",
+          "enabled": true
+        }
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-15T12:00:00.000Z",
+      "channel": "update:openRelease",
+      "error": {
+        "code": "OPEN_FAILED",
+        "message": "Não há uma nova versão para abrir."
+      },
+      "input": {},
+      "note": "a draft leaves nothing to open",
+      "ok": false,
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-15T12:00:00.000Z",
+      "channel": "update:check",
+      "input": {},
+      "note": "a prerelease",
+      "ok": true,
+      "output": {
+        "outcome": "current",
+        "release": null,
+        "state": {
+          "available": null,
+          "checkedAt": "2026-03-15T12:00:00.000Z",
+          "current": "1.0.0",
+          "enabled": true
+        }
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-15T12:00:00.000Z",
+      "channel": "update:check",
+      "input": {},
+      "note": "a page outside the project",
+      "ok": true,
+      "output": {
+        "outcome": "current",
+        "release": null,
+        "state": {
+          "available": null,
+          "checkedAt": "2026-03-15T12:00:00.000Z",
+          "current": "1.0.0",
+          "enabled": true
+        }
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-15T12:00:00.000Z",
+      "channel": "update:check",
+      "input": {},
+      "note": "a tag that is not a version",
+      "ok": true,
+      "output": {
+        "outcome": "current",
+        "release": null,
+        "state": {
+          "available": null,
+          "checkedAt": "2026-03-15T12:00:00.000Z",
+          "current": "1.0.0",
+          "enabled": true
+        }
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-15T12:00:00.000Z",
+      "channel": "update:check",
+      "input": {},
+      "note": "the installed version",
+      "ok": true,
+      "output": {
+        "outcome": "current",
+        "release": null,
+        "state": {
+          "available": null,
+          "checkedAt": "2026-03-15T12:00:00.000Z",
+          "current": "1.0.0",
+          "enabled": true
+        }
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-15T12:00:00.000Z",
+      "channel": "update:check",
+      "input": {},
+      "note": "an older version",
+      "ok": true,
+      "output": {
+        "outcome": "current",
+        "release": null,
+        "state": {
+          "available": null,
+          "checkedAt": "2026-03-15T12:00:00.000Z",
+          "current": "1.0.0",
+          "enabled": true
+        }
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-15T12:00:00.000Z",
+      "channel": "update:check",
+      "input": {},
+      "note": "a suffix and leading zeros",
+      "ok": true,
+      "output": {
+        "outcome": "available",
+        "release": {
+          "url": "https://github.com/luk3rr/MIND/releases/tag/ 01.0.1-rc.1+build ",
+          "version": "1.0.1"
+        },
+        "state": {
+          "available": {
+            "url": "https://github.com/luk3rr/MIND/releases/tag/ 01.0.1-rc.1+build ",
+            "version": "1.0.1"
+          },
+          "checkedAt": "2026-03-15T12:00:00.000Z",
+          "current": "1.0.0",
+          "enabled": true
+        }
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-15T12:00:00.000Z",
+      "channel": "update:check",
+      "input": {},
+      "note": "numbers are compared as numbers",
+      "ok": true,
+      "output": {
+        "outcome": "available",
+        "release": {
+          "url": "https://github.com/luk3rr/MIND/releases/tag/v10.0.0",
+          "version": "10.0.0"
+        },
+        "state": {
+          "available": {
+            "url": "https://github.com/luk3rr/MIND/releases/tag/v10.0.0",
+            "version": "10.0.0"
+          },
+          "checkedAt": "2026-03-15T12:00:00.000Z",
+          "current": "1.0.0",
+          "enabled": true
+        }
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-15T12:00:00.000Z",
+      "channel": "update:check",
+      "input": {},
+      "note": "two parts",
+      "ok": true,
+      "output": {
+        "outcome": "current",
+        "release": null,
+        "state": {
+          "available": null,
+          "checkedAt": "2026-03-15T12:00:00.000Z",
+          "current": "1.0.0",
+          "enabled": true
+        }
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-15T12:00:00.000Z",
+      "channel": "update:check",
+      "input": {},
+      "note": "back to a newer one",
+      "ok": true,
+      "output": {
+        "outcome": "available",
+        "release": {
+          "url": "https://github.com/luk3rr/MIND/releases/tag/v1.2.0",
+          "version": "1.2.0"
+        },
+        "state": {
+          "available": null,
+          "checkedAt": "2026-03-15T12:00:00.000Z",
+          "current": "1.0.0",
+          "enabled": true
+        }
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-15T12:00:00.000Z",
+      "channel": "update:check",
+      "input": {},
+      "note": "not found",
+      "ok": true,
+      "output": {
+        "outcome": "error",
+        "release": null,
+        "state": {
+          "available": null,
+          "checkedAt": "2026-03-15T12:00:00.000Z",
+          "current": "1.0.0",
+          "enabled": true
+        }
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-15T12:00:00.000Z",
+      "channel": "update:check",
+      "input": {},
+      "note": "not JSON",
+      "ok": true,
+      "output": {
+        "outcome": "error",
+        "release": null,
+        "state": {
+          "available": null,
+          "checkedAt": "2026-03-15T12:00:00.000Z",
+          "current": "1.0.0",
+          "enabled": true
+        }
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-15T12:00:00.000Z",
+      "channel": "update:check",
+      "input": {},
+      "note": "no page",
+      "ok": true,
+      "output": {
+        "outcome": "error",
+        "release": null,
+        "state": {
+          "available": null,
+          "checkedAt": "2026-03-15T12:00:00.000Z",
+          "current": "1.0.0",
+          "enabled": true
+        }
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-15T12:00:00.000Z",
+      "channel": "update:check",
+      "input": {},
+      "note": "a numeric tag",
+      "ok": true,
+      "output": {
+        "outcome": "error",
+        "release": null,
+        "state": {
+          "available": null,
+          "checkedAt": "2026-03-15T12:00:00.000Z",
+          "current": "1.0.0",
+          "enabled": true
+        }
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-15T12:00:00.000Z",
+      "channel": "update:check",
+      "input": {},
+      "note": "a flag that is not a boolean",
+      "ok": true,
+      "output": {
+        "outcome": "error",
+        "release": null,
+        "state": {
+          "available": null,
+          "checkedAt": "2026-03-15T12:00:00.000Z",
+          "current": "1.0.0",
+          "enabled": true
+        }
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-15T12:00:00.000Z",
+      "channel": "update:check",
+      "input": {},
+      "note": "no connection",
+      "ok": true,
+      "output": {
+        "outcome": "error",
+        "release": null,
+        "state": {
+          "available": null,
+          "checkedAt": "2026-03-15T12:00:00.000Z",
+          "current": "1.0.0",
+          "enabled": true
+        }
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-15T12:00:00.000Z",
+      "channel": "update:setEnabled",
+      "input": {
+        "enabled": false
+      },
+      "note": "turned off",
+      "ok": true,
+      "output": {
+        "available": null,
+        "checkedAt": "2026-03-15T12:00:00.000Z",
+        "current": "1.0.0",
+        "enabled": false
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-15T12:00:00.000Z",
+      "channel": "update:state",
+      "input": {},
+      "note": "stays off",
+      "ok": true,
+      "output": {
+        "available": null,
+        "checkedAt": "2026-03-15T12:00:00.000Z",
+        "current": "1.0.0",
+        "enabled": false
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-15T12:00:00.000Z",
+      "channel": "update:check",
+      "input": {},
+      "note": "the person may still ask",
+      "ok": true,
+      "output": {
+        "outcome": "available",
+        "release": {
+          "url": "https://github.com/luk3rr/MIND/releases/tag/v2.0.0",
+          "version": "2.0.0"
+        },
+        "state": {
+          "available": {
+            "url": "https://github.com/luk3rr/MIND/releases/tag/v2.0.0",
+            "version": "2.0.0"
+          },
+          "checkedAt": "2026-03-15T12:00:00.000Z",
+          "current": "1.0.0",
+          "enabled": false
+        }
+      },
+      "tzOffset": 0
+    },
+    {
+      "at": "2026-03-15T12:00:00.000Z",
+      "channel": "update:setEnabled",
+      "input": {
+        "enabled": true
+      },
+      "note": "turned on again",
+      "ok": true,
+      "output": {
+        "available": {
+          "url": "https://github.com/luk3rr/MIND/releases/tag/v2.0.0",
+          "version": "2.0.0"
+        },
+        "checkedAt": "2026-03-15T12:00:00.000Z",
+        "current": "1.0.0",
+        "enabled": true
+      },
+      "tzOffset": 0
+    }
+  ]
+}

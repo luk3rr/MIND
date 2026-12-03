@@ -442,6 +442,22 @@ describe("selection scenario", () => {
   });
 });
 
+describe("update scenario", () => {
+  it("announces new versions with what the schema and the known error codes accept", () => {
+    const recorded = read<{ steps: unknown[]; opened: string[] }>("update", "update.json");
+    expect(recorded.opened.length).toBe(2);
+    for (const call of calls(recorded.steps)) {
+      if (call.ok) {
+        expect(channels[call.channel].output.safeParse(call.output).success, call.channel).toBe(
+          true,
+        );
+      } else {
+        expect(ERROR_CODES as readonly string[]).toContain(call.error?.code);
+      }
+    }
+  });
+});
+
 describe("reader scenario", () => {
   it("answers what the schema accepts for the example PDFs", () => {
     const { steps } = read<{ steps: unknown[] }>("reader", "reader.json");

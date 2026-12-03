@@ -41,6 +41,7 @@ object MindCore {
         pdfs = pdfDocuments(),
         appVersion = appVersion,
         http = httpFetch(),
+        links = linkOpener(),
         nowMs = nowMs,
     )
 

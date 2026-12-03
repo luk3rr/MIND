@@ -32,6 +32,9 @@ internal expect fun keyStoreOf(
 
 internal expect fun httpFetch(): com.luk3rr.mind.core.settings.HttpFetch
 
+/** The browser of the system, when this platform opens pages from the core. */
+internal expect fun linkOpener(): com.luk3rr.mind.core.LinkOpener?
+
 internal expect fun importFormats(): com.luk3rr.mind.core.importing.ImportFormats
 
 /** The web, as this platform reaches it. */

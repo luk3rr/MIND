@@ -124,6 +124,10 @@ import com.luk3rr.mind.core.contract.TopicInfo
 import com.luk3rr.mind.core.contract.TopicList
 import com.luk3rr.mind.core.contract.TopicMergeInput
 import com.luk3rr.mind.core.contract.TopicRenameInput
+import com.luk3rr.mind.core.contract.UpdateCheck
+import com.luk3rr.mind.core.contract.UpdateDismissInput
+import com.luk3rr.mind.core.contract.UpdateEnabledInput
+import com.luk3rr.mind.core.contract.UpdateState
 import com.luk3rr.mind.core.contract.WorkspaceCreateInput
 import com.luk3rr.mind.core.contract.WorkspaceDeleteInput
 import com.luk3rr.mind.core.contract.WorkspaceInfo
@@ -182,6 +186,8 @@ class ScenarioReplay(
     http: com.luk3rr.mind.core.settings.HttpFetch = com.luk3rr.mind.core.settings.HttpFetch.None,
     llmBaseUrl: String = com.luk3rr.mind.core.settings.OPENROUTER_URL,
     model: com.luk3rr.mind.core.llm.LlmProvider? = null,
+    appVersion: String = "0.0.0",
+    links: com.luk3rr.mind.core.LinkOpener? = null,
 ) {
     internal var nowMs = 0L
     private var tz = 0
@@ -198,6 +204,8 @@ class ScenarioReplay(
             extractor = desktopReader(ocr = null),
             webPages = pages,
             http = http,
+            appVersion = appVersion,
+            links = links,
             llmBaseUrl = llmBaseUrl,
             model = model,
             ids = IdSource { "00000000-0000-4000-8000-" + (++issued).toString().padStart(UUID_TAIL, '0') },
@@ -459,6 +467,31 @@ class ScenarioReplay(
             core.selection.generate(it)
         }
 
+        else -> updateChannel(channel, input)
+    }
+
+    private suspend fun updateChannel(channel: String, input: JsonObject): Answer? = when (channel) {
+        "update:state" -> call(WorkspaceListInput.serializer(), UpdateState.serializer(), input) {
+            core.updates.state()
+        }
+
+        // The channel is what the person asks for, so it looks even when the notice is off.
+        "update:check" -> call(WorkspaceListInput.serializer(), UpdateCheck.serializer(), input) {
+            core.updates.check(true)
+        }
+
+        "update:setEnabled" -> call(UpdateEnabledInput.serializer(), UpdateState.serializer(), input) {
+            core.updates.setEnabled(it)
+        }
+
+        "update:dismiss" -> call(UpdateDismissInput.serializer(), UpdateState.serializer(), input) {
+            core.updates.dismiss(it)
+        }
+
+        "update:openRelease" -> call(WorkspaceListInput.serializer(), EmptyOutput.serializer(), input) {
+            core.updates.openRelease()
+        }
+
         else -> null
     }
 
@@ -658,6 +691,7 @@ class ScenarioReplay(
                     "generation:list", "review:list", "review:get", "review:approve", "review:discard",
                     "review:approveAll",
                     "review:edit", "review:discardApproved", "review:restore", "items:bulk",
-                )
+                ) +
+                setOf("update:state", "update:check", "update:setEnabled", "update:dismiss", "update:openRelease")
     }
 }

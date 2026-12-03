@@ -69,6 +69,13 @@ export type PageFetch = (url: string) => Promise<Response>;
 
 export type Configure = (provider: ReturnType<typeof scriptedCardProvider>) => void;
 
+/** The version a scenario installs, what answers in place of GitHub and the pages it opens. */
+export interface UpdateSetup {
+  appVersion: string;
+  fetch: (url: string, init: RequestInit) => Promise<Response>;
+  opened: string[];
+}
+
 /** The real core and IPC handlers over a data folder, with a clock and a time zone the caller moves. */
 export function openSession(
   dataDir: string,
@@ -76,6 +83,7 @@ export function openSession(
   folder: string = FOLDER,
   configure?: Configure,
   pageFetch?: PageFetch,
+  update?: UpdateSetup,
 ): Session {
   const provider = scriptedCardProvider();
   configure?.(provider);
@@ -84,12 +92,27 @@ export function openSession(
     env: {},
     provider,
     ...(pageFetch ? { pageFetch } : {}),
+    ...(update ? { appVersion: update.appVersion, updateFetch: update.fetch } : {}),
     clock: { now: () => new Date(clock.ms) },
     tzOffset: () => clock.tz,
   });
   const picked: string[] = [];
   const dispatch = createRouter(
-    createHandlers(core, { lastRoute: null }, { pickFiles: () => Promise.resolve([...picked]) }),
+    createHandlers(
+      core,
+      { lastRoute: null },
+      {
+        pickFiles: () => Promise.resolve([...picked]),
+        ...(update
+          ? {
+              openExternal: (url: string) => {
+                update.opened.push(url);
+                return Promise.resolve();
+              },
+            }
+          : {}),
+      },
+    ),
     { error: () => undefined },
   );
   return {
@@ -461,10 +484,11 @@ export async function scenario(
   folder: string = FOLDER,
   configure?: Configure,
   pageFetch?: PageFetch,
+  update?: UpdateSetup,
 ): Promise<Step[]> {
   const dataDir = fresh(source);
   const clock = { ms: Date.parse(STUDY_NOW), tz };
-  const session = openSession(dataDir, clock, folder, configure, pageFetch);
+  const session = openSession(dataDir, clock, folder, configure, pageFetch, update);
   const db = new Database(join(dataDir, "workspaces", folder, "workspace.db"), { readonly: true });
   try {
     return await run(session, db);
