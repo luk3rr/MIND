@@ -22,7 +22,7 @@ internal const val NOT_OPEN = "Abra o workspace antes de usar os itens."
 private const val NOT_CLAIMED = "A gravação ainda não foi liberada nesta pasta."
 private const val NEWER_DATABASE = "Este banco de dados foi criado por uma versão mais nova do MIND."
 private const val OLDER_DATABASE =
-    "Este banco de dados é de uma versão mais antiga do MIND; abra-o no MIND atual para atualizá-lo."
+    "Este banco de dados é de uma versão anterior do MIND; ele é atualizado quando a gravação está liberada."
 
 /** A workspace that is open; [writable] says whether its connection may write. */
 internal class Opened(var name: String, val store: WorkspaceStore, val writable: Boolean, val folder: String = "") {
@@ -38,6 +38,8 @@ internal class OpenWorkspaces(
     private val factory: StoreFactory,
     private val dataDir: String,
     private val known: KnownMigrations,
+    /** The instant recorded with a migration that is applied. */
+    private val appliedAt: () -> String = { "" },
 ) {
     private var app: AppStore? = null
     private val open = mutableMapOf<Int, Opened>()
@@ -64,6 +66,18 @@ internal class OpenWorkspaces(
 
     fun appMigrationProblem(applied: List<String>) = migrationProblem(applied, known.app)
 
+    /** Whether a database lacks migrations and has none the app does not know, so it can be brought up to date. */
+    private fun isOlder(applied: List<String>, expected: List<String>) =
+        applied.all { it in expected } && expected.any { it !in applied }
+
+    /** Applies what an older `app.db` lacks; only for a folder the app may write. */
+    suspend fun upgradeApp() {
+        if (!isOlder(appStore().appliedMigrations(), known.app)) return
+        app?.close()
+        app = null
+        factory.migrate(dataDir, null, appliedAt())
+    }
+
     /** Opens the workspace database, closing the one it replaces, and keeps it only when its migrations are known. */
     suspend fun openChecked(
         row: WorkspaceRow,
@@ -72,6 +86,7 @@ internal class OpenWorkspaces(
     ): Result<WorkspaceSession> {
         if (waitForSwap) swaps[row.id]?.withLock { }
         open.remove(row.id)?.store?.close()
+        if (writable) upgradeWorkspace(row.folder)
         val workspace =
             if (writable) {
                 factory.openWritableWorkspace(dataDir, row.folder)
@@ -86,6 +101,17 @@ internal class OpenWorkspaces(
         }
         workspace.close()
         return problem
+    }
+
+    /** Applies what a workspace of an older version lacks, in place, before it is opened for writing. */
+    private suspend fun upgradeWorkspace(folder: String) {
+        val current = factory.openWorkspace(dataDir, folder)
+        val older = try {
+            isOlder(current.appliedMigrations(), known.workspace)
+        } finally {
+            current.close()
+        }
+        if (older) factory.migrate(dataDir, folder, appliedAt())
     }
 
     /** Runs a use case that only reads; the workspace must be open. */

@@ -6,15 +6,14 @@
 
 package com.luk3rr.mind.data
 
+import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import androidx.sqlite.execSQL
 import com.luk3rr.mind.core.DefaultCoreApi
 import com.luk3rr.mind.core.IdSource
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.WorkspaceCreateInput
 import com.luk3rr.mind.core.store.KnownMigrations
 import kotlinx.coroutines.runBlocking
-import kotlinx.serialization.json.buildJsonArray
-import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.put
 import java.io.File
 import java.nio.file.Files
 import kotlin.test.Test
@@ -57,10 +56,6 @@ class FreshFolderTest {
         assertEquals(listOf("notes.txt"), root.list().orEmpty().toList())
     }
 
-    /**
-     * The folder made from nothing is left in `build/reopen`, for the TypeScript core to open
-     * (`scripts/parity/reopen.ts`).
-     */
     @Test
     fun aFolderStartedFromNothingTakesWorkspacesAndOpensAgain() = runBlocking {
         val dir = File(scratch(), "new/data")
@@ -74,28 +69,33 @@ class FreshFolderTest {
         val opened = again.openWorkspace(created.id)
         assertFalse((opened as Result.Ok).data.readOnly)
         again.close()
+    }
 
-        val target =
-            File(checkNotNull(System.getProperty("mind.reopenDir")) { "mind.reopenDir is not set" }, "fresh-folder")
-        target.deleteRecursively()
-        dir.copyRecursively(target)
-        File(target, "expected.json").writeText(
-            buildJsonObject {
-                put("workspaceFolder", FOLDER)
-                put("cardState", buildJsonArray { })
-                put("reviewLog", buildJsonArray { })
-                put(
-                    "workspaces",
-                    buildJsonArray {
-                        add(
-                            buildJsonObject {
-                                put("id", created.id)
-                                put("name", "Nova")
-                            },
-                        )
-                    },
-                )
-            }.toString(),
-        )
+    @Test
+    fun aWorkspaceOfAnOlderVersionIsBroughtUpToDateWhenItIsOpenedForWriting() = runBlocking {
+        val dir = File(scratch(), "older/data")
+        val first = coreOf(dir)
+        assertIs<Result.Ok<*>>(first.dataFolder.start())
+        val created = (first.workspaces.create(WorkspaceCreateInput("Antigo")) as Result.Ok).data
+        first.close()
+        val database = File(dir, "workspaces/$FOLDER/workspace.db")
+        val last = GeneratedMigrations.workspace.last().id
+        // The database as the version before the last migration (the pictures of the items) left it.
+        run(database, "DROP TABLE image", "DELETE FROM _migrations WHERE id = '$last'")
+
+        val again = coreOf(dir)
+        val opened = again.openWorkspace(created.id)
+        assertFalse((opened as Result.Ok).data.readOnly)
+        again.close()
+        run(database, "SELECT hash FROM image")
+    }
+}
+
+private fun run(database: File, vararg statements: String) {
+    val connection = BundledSQLiteDriver().open(database.absolutePath)
+    try {
+        statements.forEach(connection::execSQL)
+    } finally {
+        connection.close()
     }
 }

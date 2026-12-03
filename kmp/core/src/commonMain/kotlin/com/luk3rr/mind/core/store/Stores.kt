@@ -199,8 +199,11 @@ interface RegistryFiles {
     /** The zip of the workspace folders, or `null` for stores that keep no files. */
     fun workspaceArchives(dataDir: String): com.luk3rr.mind.core.backup.WorkspaceArchives? = null
 
-    /** Applies the migrations a database of an older version lacks, in place. */
-    suspend fun migrateWorkspaceFolder(dataDir: String, folder: String, appliedAt: String) = Unit
+    /**
+     * Applies the migrations a database of an older version lacks, in place: the `workspace.db` of [folder], or
+     * `app.db` when it is `null`.
+     */
+    suspend fun migrate(dataDir: String, folder: String?, appliedAt: String) = Unit
 
     /** Writes the original file of a material at [storedPath] (a path inside the workspace folder). */
     suspend fun writeMaterialFile(dataDir: String, folder: String, storedPath: String, bytes: ByteArray) = Unit

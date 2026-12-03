@@ -138,13 +138,13 @@ private fun createDatabase(path: String, migrations: List<Migration>, appliedAt:
     }
 }
 
-/** Brings a `workspace.db` of an older version to the current schema, in place. */
-private fun migrateWorkspaceDatabase(path: String, appliedAt: String) {
+/** Brings a database of an older version to the current schema, in place. */
+private fun migrateDatabase(path: String, migrations: List<Migration>, appliedAt: String) {
     val connection = BundledSQLiteDriver().open(path, SQLITE_OPEN_READWRITE)
     try {
         connection.execSQL("PRAGMA foreign_keys = ON")
         connection.execSQL("PRAGMA journal_mode = WAL")
-        MigrationRunner(BundledSqlDriver(connection)) { appliedAt }.apply(GeneratedMigrations.workspace)
+        MigrationRunner(BundledSqlDriver(connection)) { appliedAt }.apply(migrations)
     } finally {
         connection.close()
     }
@@ -201,8 +201,10 @@ class BundledStoreFactory(
         createDirectories("$dataDir/workspaces/$folder/files")
     }
 
-    override suspend fun migrateWorkspaceFolder(dataDir: String, folder: String, appliedAt: String) {
-        migrateWorkspaceDatabase("$dataDir/workspaces/$folder/workspace.db", appliedAt)
+    override suspend fun migrate(dataDir: String, folder: String?, appliedAt: String) = if (folder == null) {
+        migrateDatabase("$dataDir/app.db", GeneratedMigrations.app, appliedAt)
+    } else {
+        migrateDatabase("$dataDir/workspaces/$folder/workspace.db", GeneratedMigrations.workspace, appliedAt)
     }
 
     override fun workspaceArchives(dataDir: String) = workspaceArchivesOf(dataDir)

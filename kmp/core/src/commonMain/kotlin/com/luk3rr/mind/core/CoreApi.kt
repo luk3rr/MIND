@@ -23,6 +23,7 @@ import com.luk3rr.mind.core.contract.WorkspaceInfo
 import com.luk3rr.mind.core.contract.WorkspaceList
 import com.luk3rr.mind.core.contract.WorkspaceRenameInput
 import com.luk3rr.mind.core.contract.fail
+import com.luk3rr.mind.core.fsrs.Iso
 import com.luk3rr.mind.core.generation.GenerationService
 import com.luk3rr.mind.core.images.ImageService
 import com.luk3rr.mind.core.importing.ImportFormats
@@ -188,7 +189,7 @@ class DefaultCoreApi(
     private val cards = StudyService(nowMs)
     private val writer = WriterGuard(factory, dataDir)
     private val folder = FolderGuard(factory, dataDir)
-    private val stores = OpenWorkspaces(factory, dataDir, known)
+    private val stores = OpenWorkspaces(factory, dataDir, known) { Iso.format(nowMs()) }
 
     override val study: StudyApi = StudyApiImpl(stores, nowMs, tzOffset)
     private val timers = TimeEngines(stores, nowMs, tzOffset)
@@ -288,9 +289,14 @@ class DefaultCoreApi(
     /** The workspaces as synchronization sees them; closing one here also closes the store the core keeps open. */
     val syncCatalog: WorkspaceCatalog = CoreWorkspaceCatalog(factory, dataDir, stores, registry)
 
-    override suspend fun listWorkspaces(): Result<WorkspaceList> = stores.withApp { store ->
-        stores.appMigrationProblem(store.appliedMigrations())
-            ?: Result.Ok(WorkspaceList(store.workspaces().map { WorkspaceInfo(it.id, it.name, it.createdAt) }))
+    override suspend fun listWorkspaces(): Result<WorkspaceList> {
+        val writable = folder.claimed() && !writer.active()
+        return stores.withApp {
+            if (writable) stores.upgradeApp()
+            val store = stores.appStore()
+            stores.appMigrationProblem(store.appliedMigrations())
+                ?: Result.Ok(WorkspaceList(store.workspaces().map { WorkspaceInfo(it.id, it.name, it.createdAt) }))
+        }
     }
 
     override suspend fun openWorkspace(workspaceId: Int): Result<WorkspaceSession> {

@@ -107,7 +107,7 @@ internal class WorkspaceRegistry(
         try {
             factory.prepareWorkspaceFolder(dataDir, folder)
             populate("$dataDir/workspaces/$folder")
-            factory.migrateWorkspaceFolder(dataDir, folder, createdAt)
+            factory.migrate(dataDir, folder, createdAt)
             val id = store.write { insertWorkspace(named.name, named.key, folder, createdAt) }
             return Result.Ok(WorkspaceInfo(id, named.name, createdAt))
         } catch (@Suppress("TooGenericExceptionCaught") error: Exception) {
