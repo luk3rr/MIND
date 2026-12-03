@@ -157,7 +157,7 @@ private fun EstatisticasSection(
             canWrite,
             onPretest = models::openPretest,
             onTrain = {
-                models.gerar.train(it.id)
+                models.gerar.train(it)
                 onSection(Section.GERAR)
             },
             onSeeItems = {

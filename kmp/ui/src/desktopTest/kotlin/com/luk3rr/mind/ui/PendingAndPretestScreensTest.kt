@@ -76,7 +76,7 @@ class PendingAndPretestScreensTest {
         show(core(pretest = pretest))
         onNodeWithText("Estatísticas").performClick()
         waitForIdle()
-        onNodeWithTag("pretest-1").performClick()
+        onNodeWithTag("pretest-1").performScrollTo().performClick()
         onNodeWithText("Pré-teste: Notas de aula").assertIsDisplayed()
         onNodeWithTag("pretest-count").performTextReplacement("2")
         onNodeWithTag("pretest-start").performClick()
@@ -104,13 +104,13 @@ class PendingAndPretestScreensTest {
         show(core(pretest = pretest))
         onNodeWithText("Estatísticas").performClick()
         waitForIdle()
-        onNodeWithTag("pretest-1").performClick()
+        onNodeWithTag("pretest-1").performScrollTo().performClick()
         onNodeWithTag("pretest-start").performClick()
         waitForIdle()
         onNodeWithText("Gere e aprove questões deste material primeiro.").assertIsDisplayed()
         onNodeWithTag("pretest-back").performClick()
         waitForIdle()
-        onNodeWithTag("pretest-1").assertIsDisplayed()
+        onNodeWithTag("pretest-1").performScrollTo().assertIsDisplayed()
     }
 
     @Test

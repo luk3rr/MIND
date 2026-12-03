@@ -35,6 +35,7 @@ import com.luk3rr.mind.core.contract.CalibrationLevel
 import com.luk3rr.mind.core.contract.CalibrationTopic
 import com.luk3rr.mind.core.contract.CardCreated
 import com.luk3rr.mind.core.contract.CardView
+import com.luk3rr.mind.core.contract.DayTime
 import com.luk3rr.mind.core.contract.EmptyOutput
 import com.luk3rr.mind.core.contract.ErrorCode
 import com.luk3rr.mind.core.contract.ErrorCounts
@@ -51,6 +52,7 @@ import com.luk3rr.mind.core.contract.MakeCardInput
 import com.luk3rr.mind.core.contract.MaterialFocus
 import com.luk3rr.mind.core.contract.MaterialStat
 import com.luk3rr.mind.core.contract.MaterialStats
+import com.luk3rr.mind.core.contract.MaterialTime
 import com.luk3rr.mind.core.contract.OpenFeedbackInput
 import com.luk3rr.mind.core.contract.OpenFeedbackOutput
 import com.luk3rr.mind.core.contract.PendingCount
@@ -81,6 +83,7 @@ import com.luk3rr.mind.core.contract.ReleaseBlockOutput
 import com.luk3rr.mind.core.contract.ReleasedCount
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.Retention
+import com.luk3rr.mind.core.contract.RetentionDay
 import com.luk3rr.mind.core.contract.SecondsBySource
 import com.luk3rr.mind.core.contract.SessionInfo
 import com.luk3rr.mind.core.contract.SessionList
@@ -116,6 +119,7 @@ import com.luk3rr.mind.core.contract.TopicList
 import com.luk3rr.mind.core.contract.TopicMergeInput
 import com.luk3rr.mind.core.contract.TopicRenameInput
 import com.luk3rr.mind.core.contract.TopicStat
+import com.luk3rr.mind.core.contract.TopicTime
 import com.luk3rr.mind.core.contract.WorkspaceCreateInput
 import com.luk3rr.mind.core.contract.WorkspaceDeleteInput
 import com.luk3rr.mind.core.contract.WorkspaceInfo
@@ -275,9 +279,21 @@ class ScriptedTimeReport(var failList: Boolean = false) : TimeReportApi {
         return Result.Ok(settings)
     }
 
-    override suspend fun stats(input: TimeStatsInput) = Result.Ok(
-        TimeStats(2_400, 343, BestDay("2026-03-10", 2_400), emptyList(), emptyList(), emptyList()),
-    )
+    val asked = mutableListOf<Int>()
+
+    override suspend fun stats(input: TimeStatsInput): Result<TimeStats> {
+        asked += input.days
+        return Result.Ok(
+            TimeStats(
+                2_400,
+                343,
+                BestDay("2026-03-10", 2_400),
+                listOf(DayTime("2026-03-09", 0, 0, 0, 0), DayTime("2026-03-10", 1_800, 0, 600, 0)),
+                listOf(TopicTime(1, "Biologia", 1_800), TopicTime(null, null, 600)),
+                listOf(MaterialTime(1, "Notas de aula", 600)),
+            ),
+        )
+    }
 
     override suspend fun sessions(input: TimeSessionsInput): Result<SessionList> =
         if (failList) fail(ErrorCode.OPEN_FAILED, "Disco ilegível.") else Result.Ok(SessionList(sessions.toList()))
@@ -301,8 +317,12 @@ class ScriptedStats(private val empty: Boolean = false) : StatsApi {
         StatsOverview(
             summary,
             listOf(topicStat()),
-            emptyList(),
-            Retention(0.87, 100, emptyList()),
+            listOf(topicStat().copy(accuracy = 0.4)),
+            Retention(
+                0.87,
+                100,
+                listOf(RetentionDay("2026-03-09", 0, 0, null), RetentionDay("2026-03-10", 8, 7, 0.875)),
+            ),
             listOf(ActivityDay("2026-03-10", 12, 0, 12)),
         ),
     )

@@ -104,9 +104,9 @@ class TimeAndStatsTest {
         onNodeWithText("Estatísticas").performClick()
         onNodeWithText("5 dias").assertIsDisplayed()
         onNodeWithText("87%").assertIsDisplayed()
-        onNodeWithText("Certeza: 6 de 10 (60%) · excesso de confiança").assertIsDisplayed()
-        onNodeWithText("Notas de aula  ·  sugerido").assertIsDisplayed()
-        onNodeWithText("Tem cards vencidos").assertIsDisplayed()
+        onNodeWithText("Certeza: 6 de 10 (60%) · excesso de confiança").performScrollTo().assertIsDisplayed()
+        onNodeWithText("Notas de aula  ·  sugerido").performScrollTo().assertIsDisplayed()
+        onNodeWithText("Tem cards vencidos").performScrollTo().assertIsDisplayed()
     }
 
     @Test

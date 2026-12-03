@@ -15,9 +15,17 @@ import com.luk3rr.mind.core.contract.MaterialStat
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.StatsCalibrationInput
 import com.luk3rr.mind.core.contract.StatsOverview
+import com.luk3rr.mind.core.contract.StudySaveSettingsInput
+import com.luk3rr.mind.core.contract.TimeStats
+import com.luk3rr.mind.core.contract.TimeStatsInput
 import com.luk3rr.mind.core.contract.WorkspaceOnlyInput
 
 private const val MATERIALS_PER_PAGE = 10
+private const val WEEK = 7
+private const val MONTH = 30
+
+/** The periods the time studied can be shown for, in days. */
+val TIME_PERIODS: List<Int> = listOf(WEEK, MONTH)
 
 /** Everything the Statistics screen shows. */
 data class StatsData(val overview: StatsOverview, val calibration: Calibration, val materials: List<MaterialStat>)
@@ -40,7 +48,34 @@ class StatsModel(private val core: CoreApi, private val workspaceId: Int) {
 
     val materialsPosition = ListPosition(MATERIALS_PER_PAGE)
 
+    /** The days the time studied covers. */
+    var period: Int by mutableStateOf(WEEK)
+        private set
+
+    /** The time studied in [period]; `null` while it is not read or cannot be. */
+    var time: TimeStats? by mutableStateOf(null)
+        private set
+
+    suspend fun showPeriod(days: Int) {
+        period = days
+        loadTime()
+    }
+
+    private suspend fun loadTime() {
+        time = (core.timeReport.stats(TimeStatsInput(workspaceId, period)) as? Result.Ok)?.data
+    }
+
+    /** Saves the cards a day the person aims for; the message says why it was refused, `null` when saved. */
+    suspend fun saveGoal(goal: Int?): String? {
+        if (goal == null) return "Informe a meta como um número."
+        return when (val result = core.study.saveSettings(StudySaveSettingsInput(workspaceId, dailyGoal = goal))) {
+            is Result.Ok -> null.also { load() }
+            is Result.Fail -> result.error.fields?.joinToString(" ") { it.message } ?: result.error.message
+        }
+    }
+
     suspend fun load() {
+        loadTime()
         val overview = core.stats.overview(WorkspaceOnlyInput(workspaceId))
         val calibration = core.stats.calibration(StatsCalibrationInput(workspaceId))
         val materials = core.stats.materials(WorkspaceOnlyInput(workspaceId))

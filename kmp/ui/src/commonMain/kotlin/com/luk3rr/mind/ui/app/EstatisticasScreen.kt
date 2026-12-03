@@ -27,12 +27,10 @@ import com.luk3rr.mind.core.contract.Calibration
 import com.luk3rr.mind.core.contract.CalibrationFlag
 import com.luk3rr.mind.core.contract.MaterialFocus
 import com.luk3rr.mind.core.contract.MaterialStat
-import com.luk3rr.mind.core.contract.TopicInfo
 import kotlin.math.roundToInt
 
 private const val PERCENT = 100
 private val TOUCH_TARGET = 48.dp
-private const val ACTIVITY_DAYS = 7
 private val LEVEL_NAMES = listOf("Chute", "Acho que sim", "Certeza")
 
 fun days(count: Int): String = if (count == 1) "1 dia" else "$count dias"
@@ -54,7 +52,7 @@ fun EstatisticasScreen(
     topics: TopicsModel,
     canWrite: Boolean,
     onPretest: (MaterialStat) -> Unit,
-    onTrain: (TopicInfo) -> Unit = {},
+    onTrain: (Int) -> Unit = {},
     onSeeItems: (Int) -> Unit = {},
 ) {
     LaunchedEffect(model) { model.load() }
@@ -69,26 +67,32 @@ fun EstatisticasScreen(
         )
         when (val state = model.state) {
             StatsScreenState.Loading -> Text("Carregando…", color = MaterialTheme.colorScheme.onSurfaceVariant)
-
-            StatsScreenState.Empty ->
-                Card(Modifier.fillMaxWidth()) {
-                    Text(
-                        "Ainda não há revisões nem respostas. Estude alguns cards e volte aqui.",
-                        Modifier.padding(24.dp),
-                    )
-                }
-
+            StatsScreenState.Empty -> NothingYet(model)
             is StatsScreenState.Failed -> Text(state.message, color = MaterialTheme.colorScheme.error)
-
-            is StatsScreenState.Ready -> StatsReady(state.data, model.materialsPosition, onPretest)
+            is StatsScreenState.Ready -> StatsReady(state.data, model, canWrite, onPretest) { onTrain(it) }
         }
         val figures = (model.state as? StatsScreenState.Ready)?.data?.overview?.topics.orEmpty()
-        TopicosCard(topics, figures, canWrite, onTrain, onSeeItems)
+        TopicosCard(topics, figures, canWrite, { onTrain(it.id) }, onSeeItems)
     }
 }
 
+/** Without reviews or answers there may still be time studied, by reading for instance. */
 @Composable
-private fun StatsReady(data: StatsData, materials: ListPosition, onPretest: (MaterialStat) -> Unit) {
+private fun NothingYet(model: StatsModel) {
+    Card(Modifier.fillMaxWidth()) {
+        Text("Ainda não há revisões nem respostas. Estude alguns cards e volte aqui.", Modifier.padding(24.dp))
+    }
+    TimeSection(model)
+}
+
+@Composable
+private fun StatsReady(
+    data: StatsData,
+    model: StatsModel,
+    canWrite: Boolean,
+    onPretest: (MaterialStat) -> Unit,
+    onTrain: (Int) -> Unit,
+) {
     val summary = data.overview.summary
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Figure("Sequência", days(summary.currentStreak), Modifier.weight(1f))
@@ -96,16 +100,13 @@ private fun StatsReady(data: StatsData, materials: ListPosition, onPretest: (Mat
         Figure("Retenção", percent(data.overview.retention.rate), Modifier.weight(1f))
         Figure("Revisões", summary.totalReviews.toString(), Modifier.weight(1f))
     }
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("Atividade recente", style = MaterialTheme.typography.titleMedium)
-            data.overview.activity.takeLast(ACTIVITY_DAYS).forEach {
-                Text("${it.day}: ${it.reviews} revisões, ${it.attempts} respostas")
-            }
-        }
-    }
+    TodayCard(summary, model, canWrite)
+    RetentionChart(data.overview.retention)
+    ActivityChart(data.overview.activity)
+    TimeSection(model)
     CalibrationCard(data.calibration)
-    Materials(data.materials, materials, onPretest)
+    Materials(data.materials, model.materialsPosition, onPretest)
+    WeakTopicsCard(data.overview.weakest, canWrite, onTrain)
 }
 
 /** The progress in each material, searched by title and in pages. */
