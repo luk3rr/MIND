@@ -63,7 +63,7 @@ Setas indicam dependência. M1 e M2 são marcos em que o app já é útil no dia
 | R5 | `kmp-reader-ink` | Leitor de PDF e de livros (EPUB), destaques, anotação a caneta, âncoras para cards, anotações no snapshot sincronizado | R4 | M2 |
 | R6 | `kmp-ingestion-generation` | Importar materiais (PDF, Word, Markdown, web), OCR, chunks e busca, geração e verificação com o provedor de IA, importar provas (BL-7), imagens (BL-12), planilhas | R4 | |
 | R7 | `kmp-assistant` | Assistente e chat sobre os materiais, com recuperação | R6 | |
-| R8 | `kmp-parity-cutover` | Lista de paridade fechada, migração dos dados do Electron, aposentar o Electron, documentação e releases | R5, R7 | |
+| R8 | `kmp-parity-cutover` | **Concluída em 2026-12-03** (menos as releases, BL-32). Lista de paridade fechada, migração dos dados do Electron, aposentar o Electron, documentação e releases | R5, R7 | |
 
 M1 ("estudar no tablet com sync") é o primeiro ponto em que o objetivo vira uso real, por isso R3 e R4 vêm antes do leitor e da geração.
 
@@ -260,3 +260,9 @@ Do lado do autor, antes da R4: `git push` para a primeira execução da CI (`.gi
 - **Aprendido:** o teste de paridade compara números com tolerância, então um custo pequeno não gravado só aparece na soma do mês; um canal fora da lista `IMPLEMENTED` é pulado em silêncio.
 - **Fora, de propósito:** busca semântica e "Ver no PDF".
 - **Próximo:** leitor (R5), busca semântica, empacotamento e migração (R8).
+
+## Retrospectiva da intent kmp-cutover (2026-12-03)
+
+- **Entregue:** o Electron saiu do repositório; o app em Kotlin usa a pasta de dados do MIND, o pacote `mind` e as ferramentas do repositório; a documentação descreve o app novo.
+- **Aprendido:** a conferência por nome dos canais não bastava. A revisão tela por tela achou o que faltava em Estudar, Hoje, Biblioteca, no cronômetro e na atualização de bancos de versões anteriores (M-34).
+- **Pendente:** a primeira release (BL-32), a caneta no tablet (BL-19, M-27) e a busca semântica (BL-31).

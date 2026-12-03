@@ -32,3 +32,5 @@
 - M-30: A busca semântica (embeddings) fica fora do corte do Electron: o app novo sai só com a busca BM25 e os embeddings viram item de backlog. [decisão do autor, 2026-12-02]
 - M-31: O app novo mantém o aviso de nova versão como o atual (consulta a release no GitHub, pode ser desligado, abre a página); a instalação continua manual (M-26). [decisão do autor, 2026-12-02]
 - M-32: O leitor de PDF em janela separada precisa existir no app novo antes de aposentar o Electron. [decisão do autor, 2026-12-02]
+- M-33: O Electron foi removido do repositório em 2026-12-03, por decisão do autor, e o app em Kotlin passou a usar a mesma pasta de dados (`~/.config/mind`), depois de uma cópia compactada dela. O código antigo está no histórico até `546ad9c`. A parte do IPC da M-9, as M-14, M-15 e M-18 e o `fixtures/README.md` citado na M-11 deixam de valer; `fixtures/parity/` segue como referência congelada. [decisão do autor, 2026-12-03]
+- M-34: Paridade de interface se confere tela por tela (componentes, campos e atalhos), não só pelo nome dos canais: a conferência por nome deixou passar filtros, o cronômetro em Hoje e a atualização de bancos antigos. [intent kmp-cutover]
