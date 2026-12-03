@@ -137,25 +137,29 @@ private fun KindChips(model: NovoItemModel) {
 
 @Composable
 private fun CardForm(model: NovoItemModel) {
-    TextField("Frente", model.front, "novo-front") { model.front = it }
-    PictureEditor(model.images, "front", "frente") { model.images = it }
-    TextField("Verso", model.back, "novo-back") { model.back = it }
-    PictureEditor(model.images, "back", "verso") { model.images = it }
+    PictureEditor(model.images, "front", "frente", {
+        TextField("Frente", model.front, "novo-front") { model.front = it }
+    }) { model.images = it }
+    PictureEditor(model.images, "back", "verso", {
+        TextField("Verso", model.back, "novo-back") { model.back = it }
+    }) { model.images = it }
 }
 
 @Composable
 private fun QuestionForm(model: NovoItemModel) {
-    TextField("Enunciado", model.statement, "novo-statement") { model.statement = it }
-    PictureEditor(model.images, "statement", "enunciado") { model.images = it }
+    PictureEditor(model.images, "statement", "enunciado", {
+        TextField("Enunciado", model.statement, "novo-statement") { model.statement = it }
+    }) { model.images = it }
     if (model.questionSubtype == QuestionSubtype.MULTIPLE_CHOICE) {
         model.options.forEachIndexed { index, option ->
-            TextField("Alternativa ${option.key}", option.text, "novo-option-${option.key}") {
-                model.options[index] = option.copy(text = it)
-            }
-            TextField("Por quê (${option.key})", option.why, "novo-why-${option.key}") {
-                model.options[index] = option.copy(why = it)
-            }
-            PictureEditor(model.images, "option.${option.key}", "alternativa ${option.key}") { model.images = it }
+            PictureEditor(model.images, "option.${option.key}", "alternativa ${option.key}", {
+                TextField("Alternativa ${option.key}", option.text, "novo-option-${option.key}") {
+                    model.options[index] = option.copy(text = it)
+                }
+                TextField("Por quê (${option.key})", option.why, "novo-why-${option.key}") {
+                    model.options[index] = option.copy(why = it)
+                }
+            }) { model.images = it }
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(model::addOption, Modifier.heightIn(min = TOUCH_TARGET).testTag("novo-add-option")) {
@@ -175,8 +179,9 @@ private fun QuestionForm(model: NovoItemModel) {
         }
         keys.forEach { (key, label) -> Chip(label, model.answer == key, "novo-answer-$key") { model.answer = key } }
     }
-    TextField("Explicação", model.explanation, "novo-explanation") { model.explanation = it }
-    PictureEditor(model.images, "explanation", "explicação") { model.images = it }
+    PictureEditor(model.images, "explanation", "explicação", {
+        TextField("Explicação", model.explanation, "novo-explanation") { model.explanation = it }
+    }) { model.images = it }
 }
 
 @Composable

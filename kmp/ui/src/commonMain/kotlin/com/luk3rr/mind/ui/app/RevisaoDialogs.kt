@@ -58,13 +58,15 @@ private fun EditFields(item: ReviewItem, state: EditState) {
     val optionsEditable = question && item.subtype != "certo_errado"
     val frontField = if (question) "statement" else "front"
     val backField = if (question) "explanation" else "back"
-    Field(if (question) "Enunciado" else "Frente", state.front, "edit-front") { state.front = it }
-    PictureEditor(state.images, frontField, if (question) "enunciado" else "frente") {
+    PictureEditor(state.images, frontField, if (question) "enunciado" else "frente", {
+        Field(if (question) "Enunciado" else "Frente", state.front, "edit-front") { state.front = it }
+    }) {
         state.images = it
         state.imagesChanged = true
     }
-    Field(if (question) "Comentário" else "Verso", state.back, "edit-back") { state.back = it }
-    PictureEditor(state.images, backField, if (question) "comentário" else "verso") {
+    PictureEditor(state.images, backField, if (question) "comentário" else "verso", {
+        Field(if (question) "Comentário" else "Verso", state.back, "edit-back") { state.back = it }
+    }) {
         state.images = it
         state.imagesChanged = true
     }

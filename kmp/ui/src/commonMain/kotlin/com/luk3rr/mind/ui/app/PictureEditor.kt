@@ -6,12 +6,14 @@
 
 package com.luk3rr.mind.ui.app
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -26,6 +28,14 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isMetaPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.contract.ImageRef
@@ -59,7 +69,11 @@ private class FieldPictures(
     /** The position of the picture being cut or turned. */
     var adjusting: Int? by mutableStateOf(null)
 
+    /** Files are being dragged over the field. */
+    var over by mutableStateOf(false)
+
     val canAttach: Boolean get() = loader != null && picker != null
+    val canTake: Boolean get() = loader != null
     val canAdjust: Boolean get() = loader != null
 
     fun adjustment(index: Int): PictureAdjustment? =
@@ -69,6 +83,25 @@ private class FieldPictures(
         scope.launch {
             val bytes = picker?.invoke() ?: return@launch
             store(Waiting(bytes, replaceAt), confirmed = false)
+        }
+    }
+
+    /** Attaches pasted or dropped pictures, in the order they came. */
+    fun take(pictures: List<ByteArray>) {
+        scope.launch {
+            val found = loader ?: return@launch
+            // Saved all at once: the list on the screen only follows after it is drawn again.
+            val stored = mutableListOf<ImageRef>()
+            var refused: String? = null
+            pictures.forEach { bytes ->
+                when (val result = found.attach(bytes, false)) {
+                    is Attached.Stored -> stored += ImageRef(result.hash)
+                    Attached.Large -> large = Waiting(bytes, null)
+                    is Attached.Failed -> refused = result.message
+                }
+            }
+            problem = refused
+            if (stored.isNotEmpty()) save(current() + stored)
         }
     }
 
@@ -105,10 +138,17 @@ private class FieldPictures(
 
 /**
  * The pictures of one field of an item, each with its description and ways to move, cut or turn, replace and take it
- * out, and a way to attach another.
+ * out, and a way to attach another. Pictures may also be dropped on the field, or pasted while writing in [text], the
+ * text of the same field.
  */
 @Composable
-fun PictureEditor(images: JsonObject, field: String, label: String, onChange: (JsonObject) -> Unit) {
+fun PictureEditor(
+    images: JsonObject,
+    field: String,
+    label: String,
+    text: @Composable () -> Unit = {},
+    onChange: (JsonObject) -> Unit,
+) {
     val picker = LocalImagePicker.current
     val loader = LocalPictures.current
     val scope = rememberCoroutineScope()
@@ -120,7 +160,8 @@ fun PictureEditor(images: JsonObject, field: String, label: String, onChange: (J
         }
     }
     val refs = picturesOf(images, field)
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(Modifier.takesPictures(state, field), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        text()
         if (refs.isNotEmpty()) Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant)
         refs.forEachIndexed { index, ref -> PictureRow(state, field, refs, index, ref) }
         if (state.canAttach) {
@@ -148,6 +189,25 @@ fun PictureEditor(images: JsonObject, field: String, label: String, onChange: (J
             onCancel = { state.adjusting = null },
         )
     }
+}
+
+/** Dropping files on the field, and Ctrl+V with a picture on the clipboard, attach to it. */
+@Composable
+private fun Modifier.takesPictures(state: FieldPictures, field: String): Modifier {
+    if (!state.canTake) return this
+    val clipboard = LocalClipboardPictures.current
+    val edge = if (state.over) MaterialTheme.colorScheme.primary else Color.Transparent
+    return testTag("picture-field-$field")
+        .border(1.dp, edge, RoundedCornerShape(8.dp))
+        .droppedPictures({ state.over = it }, state::take)
+        .onPreviewKeyEvent { event ->
+            val paste = event.type == KeyEventType.KeyDown && event.key == Key.V &&
+                (event.isCtrlPressed || event.isMetaPressed)
+            val pictures = if (paste) clipboard() else emptyList()
+            // With no picture on the clipboard the key goes on to the text, which pastes as usual.
+            if (pictures.isNotEmpty()) state.take(pictures)
+            pictures.isNotEmpty()
+        }
 }
 
 @Composable

@@ -12,7 +12,7 @@ import java.awt.FileDialog
 import java.awt.Frame
 import java.io.File
 
-private val PICTURE_EXTENSIONS = setOf("png", "jpg", "jpeg", "gif", "webp")
+internal val PICTURE_EXTENSIONS = setOf("png", "jpg", "jpeg", "gif", "webp")
 
 /** Opens the file chooser of the system and reads the picture the person chose; `null` when they gave up. */
 suspend fun pickImageFile(): ByteArray? = withContext(Dispatchers.IO) {
