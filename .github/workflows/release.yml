@@ -2,17 +2,21 @@
 # Created on: November 14, 2026
 # Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
 
+# Builds the installers of a version tag and attaches them to its GitHub Release. The names of the files do not carry
+# the version, so the "latest release" links of the README keep working.
+
 name: Release
 
 on:
   push:
     tags: ["v*"]
-  release:
-    types: [created]
   workflow_dispatch:
 
 permissions:
   contents: write
+
+env:
+  GRADLE_OPTS: -Dorg.gradle.daemon=false
 
 jobs:
   deb:
@@ -21,39 +25,42 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-java@v4
         with:
-          node-version: 22
-          cache: pnpm
-      - name: Resolve the tag
-        id: tag
-        env:
-          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Install the Android platform the build needs
         run: |
-          TAG="${RELEASE_TAG:-${GITHUB_REF_NAME}}"
-          echo "TAG=$TAG" >> "$GITHUB_OUTPUT"
-      - run: pnpm install --frozen-lockfile
-      - run: sudo apt-get update && sudo apt-get install -y lintian desktop-file-utils
-      - run: pnpm package
-      - run: scripts/verify-deb.sh
+          set +o pipefail
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0"
+      - name: The tag matches the version of the app
+        if: startsWith(github.ref_name, 'v')
+        run: test "v$(sed -n 's/^mind.version=//p' kmp/gradle.properties)" = "$GITHUB_REF_NAME"
+      - name: Build and check the .deb
+        working-directory: kmp
+        run: |
+          ./gradlew :desktopApp:createDistributable :desktopApp:packageDeb --console=plain
+          desktopApp/build/compose/binaries/main/app/mind/bin/mind --self-test "$GITHUB_WORKSPACE/fixtures"
+          cp desktopApp/build/compose/binaries/main/deb/*.deb "$GITHUB_WORKSPACE/mind_amd64.deb"
       - uses: actions/upload-artifact@v4
         with:
           name: mind-deb
-          path: dist/mind_amd64.deb
+          path: mind_amd64.deb
       - name: Restore the annotated tag
         # The checkout turns an annotated tag into a lightweight one, so its message would come
         # out as the message of the commit it points to (the version bump) in the release notes.
-        if: startsWith(steps.tag.outputs.TAG, 'v')
+        if: startsWith(github.ref_name, 'v')
         run: git fetch --force --tags origin
       - name: Attach the .deb to the GitHub Release (created when missing)
-        if: startsWith(steps.tag.outputs.TAG, 'v')
+        if: startsWith(github.ref_name, 'v')
         run: |
-          TAG="${{ steps.tag.outputs.TAG }}"
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" dist/mind_amd64.deb --clobber
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" mind_amd64.deb --clobber
           else
-            gh release create "$TAG" dist/mind_amd64.deb --title "$TAG" --notes "$(git tag -l --format='%(contents)' "$TAG")" --verify-tag
+            gh release create "$GITHUB_REF_NAME" mind_amd64.deb --title "$GITHUB_REF_NAME" \
+              --notes "$(git tag -l --format='%(contents)' "$GITHUB_REF_NAME")" --verify-tag
           fi
         env:
           GH_TOKEN: ${{ github.token }}
@@ -62,33 +69,33 @@ jobs:
     # The release is created by the .deb job, so the installer is attached to the same one.
     needs: deb
     runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
         with:
-          fetch-depth: 0
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
-      - name: Resolve the tag
-        id: tag
-        shell: bash
-        env:
-          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Install the Android platform the build needs
         run: |
-          TAG="${RELEASE_TAG:-${GITHUB_REF_NAME}}"
-          echo "TAG=$TAG" >> "$GITHUB_OUTPUT"
-      - run: pnpm install --frozen-lockfile
-      - name: Build the Windows installer
-        run: pnpm package:win
+          set +o pipefail
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager.bat" --licenses > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager.bat" "platforms;android-37.0"
+      - name: Build and check the Windows installer
+        working-directory: kmp
+        run: |
+          ./gradlew :desktopApp:createDistributable :desktopApp:packageMsi --console=plain
+          desktopApp/build/compose/binaries/main/app/mind/mind.exe --self-test "$GITHUB_WORKSPACE/fixtures"
+          cp desktopApp/build/compose/binaries/main/msi/*.msi "$GITHUB_WORKSPACE/MIND-Setup.msi"
       - uses: actions/upload-artifact@v4
         with:
           name: mind-windows-installer
-          path: dist/MIND-Setup.exe
+          path: MIND-Setup.msi
       - name: Attach the installer to the GitHub Release
-        if: startsWith(steps.tag.outputs.TAG, 'v')
-        shell: bash
-        run: gh release upload "${{ steps.tag.outputs.TAG }}" dist/MIND-Setup.exe --clobber
+        if: startsWith(github.ref_name, 'v')
+        run: gh release upload "$GITHUB_REF_NAME" MIND-Setup.msi --clobber
         env:
           GH_TOKEN: ${{ github.token }}

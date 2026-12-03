@@ -2,8 +2,7 @@
 # Created on: November 28, 2026
 # Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
 
-# CI of the multiplatform app in kmp/. It is separate from ci.yml (the Electron app) and runs only
-# when the app, its parity fixtures or the generator of the fixtures change.
+# Checks of the app in kmp/. It runs only when the app or what its tests read changes.
 
 name: CI (kmp)
 
@@ -18,8 +17,7 @@ on:
       - "fixtures/docx/**"
       - "docs/sync-protocol.md"
       - ".gitattributes"
-      - "scripts/make-parity-fixtures.ts"
-      - "scripts/parity/**"
+      - "scripts/**"
       - ".github/workflows/kmp-ci.yml"
   pull_request:
     paths: *paths
@@ -56,6 +54,9 @@ jobs:
           set +o pipefail
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0"
+      - name: File headers
+        working-directory: .
+        run: scripts/check-headers.sh
       - name: Spotless, detekt, tests and coverage
         run: ./gradlew spotlessCheck detekt allTests koverVerify --console=plain
       - name: Desktop build
@@ -72,18 +73,17 @@ jobs:
           name: mind-linux-deb
           path: kmp/desktopApp/build/compose/binaries/main/deb/*.deb
           retention-days: 7
-      # The databases the multiplatform app wrote in the tests must still open with the Electron core.
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
-      - name: Install the Electron app dependencies
-        working-directory: .
-        run: pnpm install --frozen-lockfile
-      - name: Reopen the written copies with the Electron core
-        working-directory: .
-        run: pnpm exec tsx scripts/parity/reopen.ts kmp/build/reopen
+      # The package replaces the one of the app before the rewrite and must leave the data alone.
+      - name: Install the package, run it and remove it without losing user data
+        run: |
+          mkdir -p "$HOME/.config/mind"
+          echo keep > "$HOME/.config/mind/keep.txt"
+          sudo apt-get install -y ./desktopApp/build/compose/binaries/main/deb/*.deb
+          /opt/mind/bin/mind --self-test "$GITHUB_WORKSPACE/fixtures"
+          test -f "$HOME/.config/mind/keep.txt"
+          sudo apt-get remove -y mind
+          test ! -e /opt/mind/bin/mind
+          test -f "$HOME/.config/mind/keep.txt"
 
   windows:
     name: Windows (desktop tests and build)

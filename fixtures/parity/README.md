@@ -1,15 +1,9 @@
 # Fixtures de paridade
 
-Referências congeladas geradas pelo núcleo TypeScript atual. O app em Kotlin (`kmp/`) as usa para
-provar que se comporta como o Electron. **Não se editam à mão** (M-11): mude o gerador e regenere.
-
-```bash
-pnpm fixtures:parity
-```
-
-A geração é determinística (relógio fixo, sem sorteio, chaves ordenadas); rodar duas vezes dá os
-mesmos arquivos. O teste `tests/parity-fixtures.test.ts` falha se a pasta versionada divergir do que
-o gerador produz.
+Referências congeladas gravadas pelo núcleo TypeScript do MIND antes de ele ser removido do repositório. Os testes
+de `kmp/` as usam para provar que o comportamento se mantém. O gerador não existe mais na árvore: ele está no histórico
+do git, até o commit `546ad9c`. Mudar um arquivo daqui significa mudar de propósito o comportamento do app, junto com o
+teste que o lê.
 
 | Pasta | Conteúdo |
 |---|---|
@@ -21,14 +15,3 @@ o gerador produz.
 | `study/` | cenários do laço de estudo, cada um com a entrada, o relógio, o fuso e a resposta real do núcleo TypeScript: `rate-undo.json` (avaliar e desfazer, com as linhas gravadas e as viradas de dia às 4 h), `queue.json` (fila e contagens por hora, fuso, filtro, mistura e limite de novos), `settings.json` (ajustes válidos e recusados), `time.json` (cronômetro manual e automático, pausa por foco ou ociosidade, virada do dia) e `stats.json` (visão geral, calibração e materiais, com `tolerance` para os números reais) |
 | `catalog/` | `channel-catalog.md` e `channels.json`: os 115 canais e os 5 eventos com a intent que os assume |
 | `catalog-map.json` | **mantido à mão**: prefixo de canal para intent (R4 a R8); o gerador falha se algum canal ficar sem destino |
-
-Para um banco grande (teste de desempenho, não versionado):
-
-```bash
-pnpm fixtures:parity --items 10000 --out /tmp/mind-perf
-```
-
-Cada cenário abre uma **cópia** de `db/sample` ou `db/study` e a muda; as fixtures congeladas nunca são abertas em escrita (M-21).
-
-O app Kotlin lê esta pasta pela tarefa Gradle `:core:syncParityFixtures`, que a copia para os
-recursos de teste.

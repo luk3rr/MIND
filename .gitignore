@@ -3,10 +3,19 @@
 .aidlc/**/archive/
 .aidlc/**/screenshots/
 
-# Build output
+# Gradle
+kmp/.gradle/
+kmp/.kotlin/
+kmp/**/build/
+kmp/local.properties
+
+# Leftovers of the Electron app in old working trees
 node_modules/
 out/
 dist/
+coverage/
+test-results/
+playwright-report/
 
 # Local data and secrets (user materials, database, API keys)
 .env
@@ -18,6 +27,8 @@ dist/
 *.sqlite*
 data/
 uploads/
+# The data/ rule above is for user data; this is the source module of the app
+!kmp/**/data/
 
 # Editors and OS
 .idea/
@@ -26,16 +37,3 @@ uploads/
 
 # Logs
 *.log
-
-# Coverage and test output
-coverage/
-test-results/
-playwright-report/
-
-# Multiplatform app (Gradle)
-kmp/.gradle/
-kmp/.kotlin/
-kmp/**/build/
-kmp/local.properties
-# The data/ rule above is for user data; this is the source module of the multiplatform app
-!kmp/**/data/
