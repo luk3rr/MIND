@@ -86,4 +86,25 @@ class ListsPagingTest {
 
         onNodeWithTag("items-topic-filter").assertTextContains("Tópico: Biologia")
     }
+
+    @Test
+    fun aTopicIsFoundByTypingInTheFilterAndInTheFieldOfAnItem() = runComposeUiTest {
+        val names = (1..12).map { "Tema $it" } + "Citologia"
+        show(ScriptedCore(ScriptedStudy(cards(7)), topics = ScriptedTopics(*names.toTypedArray())))
+        onNodeWithText("Itens").performScrollTo().performClick()
+        waitForIdle()
+
+        tap("items-topic-filter")
+        onNodeWithTag("items-topic-filter-search").performTextReplacement("cito")
+        waitForIdle()
+        onNodeWithTag("items-topic-filter-1").assertDoesNotExist()
+        onNodeWithTag("items-topic-filter-14").performClick()
+        waitForIdle()
+        onNodeWithTag("items-topic-filter").assertTextContains("Tópico: Citologia")
+
+        tap("novo-open")
+        type("novo-topic", "cito")
+        tap("novo-topic-13")
+        onNodeWithTag("novo-topic").assertTextContains("Citologia")
+    }
 }

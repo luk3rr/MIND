@@ -118,6 +118,7 @@ internal fun ReaderEntries(pictures: PictureLoader, models: ShellModels, content
     CompositionLocalProvider(
         LocalPictures provides pictures,
         LocalItemAssist provides models.itemAssist,
+        LocalTopicSource provides models.topicSource,
         LocalPdfReader provides here,
         LocalPdfWindow provides apart,
         content = content,

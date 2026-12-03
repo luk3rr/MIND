@@ -77,7 +77,7 @@ internal fun NovoItemForm(model: NovoItemModel) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         KindChips(model)
         if (model.isQuestion) QuestionForm(model) else CardForm(model)
-        TextField("Tópico (opcional)", model.topic, "novo-topic", singleLine = true) { model.topic = it }
+        TopicField(model.topic, "novo-topic", "Tópico (opcional)") { model.topic = it }
         AssistForm(model, scope)
         SourceForm(model, scope)
         model.problem?.let {

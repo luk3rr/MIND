@@ -11,6 +11,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.luk3rr.mind.core.CoreApi
 import com.luk3rr.mind.core.contract.MaterialStat
+import com.luk3rr.mind.core.contract.Result
+import com.luk3rr.mind.core.contract.TopicInfo
+import com.luk3rr.mind.core.contract.WorkspaceOnlyInput
 
 /**
  * The models of the screens of a workspace and which sub-screen each section shows. They live outside the layout, so
@@ -35,6 +38,9 @@ class ShellModels(
     val revisao = RevisaoModel(core, workspaceId)
     val items = ItemsModel(core, workspaceId)
     val itemAssist = ItemAssist(core, workspaceId)
+    val topicSource: suspend () -> List<TopicInfo> = {
+        (core.topics.list(WorkspaceOnlyInput(workspaceId)) as? Result.Ok)?.data?.topics.orEmpty()
+    }
     val novoItem = NovoItemModel(core, workspaceId)
     val configuracoes = ConfiguracoesModel(core)
     val importer = ImportModel(core, workspaceId)

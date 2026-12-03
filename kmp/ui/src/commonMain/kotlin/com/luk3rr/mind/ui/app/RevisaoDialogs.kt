@@ -70,7 +70,7 @@ private fun EditFields(item: ReviewItem, state: EditState) {
         state.images = it
         state.imagesChanged = true
     }
-    Field("Tópico", state.topic, "edit-topic", singleLine = true) { state.topic = it }
+    TopicField(state.topic, "edit-topic", "Tópico") { state.topic = it }
     if (question) {
         QuestionFields(state.options, optionsEditable, state.answer, { state.answer = it }) { key ->
             PictureEditor(state.images, "option.$key", "alternativa $key") {
@@ -143,7 +143,7 @@ internal fun TopicDialog(onApply: suspend (String?) -> Unit, onClose: () -> Unit
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Deixe vazio para tirar o tópico dos itens.")
-                Field("Tópico", topic, "bulk-topic-text", singleLine = true) { topic = it }
+                TopicField(topic, "bulk-topic-text", "Tópico") { topic = it }
             }
         },
         confirmButton = {

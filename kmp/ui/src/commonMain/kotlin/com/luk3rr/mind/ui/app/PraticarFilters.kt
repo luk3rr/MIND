@@ -10,9 +10,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -24,6 +26,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.contract.Facet
 import com.luk3rr.mind.core.contract.StudyFilter
+import com.luk3rr.mind.core.listing.sliceOf
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonPrimitive
@@ -35,14 +38,29 @@ private val TOUCH_TARGET = 48.dp
 /** One choice of a menu: what it says, and what happens when it is picked. */
 internal class Choice(val label: String, val pick: () -> Unit)
 
+/** From this many choices on, the menu has a field to find one by typing. */
+private const val SEARCHABLE_FROM = 9
+
 /** A button that shows the current choice and opens a menu with all of them. */
 @Composable
 internal fun Chooser(tag: String, title: String, current: String, choices: List<Choice>) {
     var open by remember { mutableStateOf(false) }
+    var query by remember(open) { mutableStateOf("") }
     Box {
         OutlinedButton({ open = true }, Modifier.heightIn(min = TOUCH_TARGET).testTag(tag)) { Text("$title: $current") }
         DropdownMenu(open, { open = false }) {
-            choices.forEachIndexed { index, choice ->
+            if (choices.size >= SEARCHABLE_FROM) {
+                OutlinedTextField(
+                    query,
+                    { query = it },
+                    Modifier.padding(horizontal = 12.dp).testTag("$tag-search"),
+                    label = { Text("Filtrar") },
+                    singleLine = true,
+                )
+            }
+            val found = sliceOf(choices.indices.toList(), query, 1, choices.size) { choices[it].label }.items
+            found.forEach { index ->
+                val choice = choices[index]
                 DropdownMenuItem(
                     { Text(choice.label) },
                     {

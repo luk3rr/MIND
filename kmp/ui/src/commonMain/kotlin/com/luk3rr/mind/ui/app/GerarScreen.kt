@@ -24,7 +24,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -51,7 +50,6 @@ private val TOUCH_TARGET = 48.dp
 private const val ESTIMATE_PAUSE_MS = 300L
 private const val RUNS_POLL_MS = 1000L
 private const val ANALYSIS_POLL_MS = 1500L
-private const val TOPIC_SUGGESTIONS = 6
 
 /** Generate cards or questions from a material (or from the mistakes in a topic) and follow the generations. */
 @Composable
@@ -307,28 +305,13 @@ private fun OutputFields(model: GerarModel) {
 /** The topic every item of the run goes to, with the existing ones that match what was typed. */
 @Composable
 private fun TopicNameField(model: GerarModel) {
-    val typed = model.form.topicName
-    OutlinedTextField(
-        typed,
+    TopicField(
+        model.form.topicName,
+        "generate-topic",
+        "Tópico (opcional)",
+        "Automático: o modelo escolhe",
         model::typeTopicName,
-        Modifier.fillMaxWidth().testTag("generate-topic"),
-        label = { Text("Tópico (opcional)") },
-        placeholder = { Text("Automático: o modelo escolhe") },
-        singleLine = true,
     )
-    val matches = model.topics
-        .filter { typed.isNotBlank() && it.name.contains(typed.trim(), ignoreCase = true) && it.name != typed }
-        .take(TOPIC_SUGGESTIONS)
-    if (matches.isNotEmpty()) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            matches.forEach { topic ->
-                OutlinedButton(
-                    { model.typeTopicName(topic.name) },
-                    Modifier.heightIn(min = TOUCH_TARGET).testTag("generate-topic-${topic.id}"),
-                ) { Text(topic.name) }
-            }
-        }
-    }
     Hint(
         "Todos os itens desta geração entram neste tópico. Deixe vazio para o modelo escolher, reaproveitando os " +
             "tópicos que já existem.",
