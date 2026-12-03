@@ -35,15 +35,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.contract.AssistAction
-import com.luk3rr.mind.core.contract.CardDraft
 import com.luk3rr.mind.core.contract.CardSubtype
-import com.luk3rr.mind.core.contract.ItemDraft
-import com.luk3rr.mind.core.contract.QuestionDraft
 import com.luk3rr.mind.core.contract.QuestionSubtype
 import kotlinx.coroutines.launch
 
 private val TOUCH_TARGET = 48.dp
-private const val CENT = 0.01
 
 private fun cardSubtypeLabel(subtype: CardSubtype) = when (subtype) {
     CardSubtype.QA -> "Pergunta e resposta"
@@ -216,16 +212,6 @@ private fun SourceForm(model: NovoItemModel, scope: kotlinx.coroutines.Coroutine
     }
 }
 
-private fun proposalText(item: ItemDraft): String = when (item) {
-    is CardDraft -> "Frente: ${item.front}\nVerso: ${item.back}"
-
-    is QuestionDraft -> buildString {
-        append("Enunciado: ${item.statement}")
-        item.options.forEach { append("\n${it.key}) ${it.text}") }
-        append("\nResposta: ${item.answer}\nExplicação: ${item.explanation}")
-    }
-}
-
 /** "Pedir ajuda ao modelo": the model proposes a new wording; the person decides whether to use it. */
 @Composable
 private fun AssistForm(model: NovoItemModel, scope: kotlinx.coroutines.CoroutineScope) {
@@ -247,18 +233,14 @@ private fun AssistForm(model: NovoItemModel, scope: kotlinx.coroutines.Coroutine
         model.instruction = it
     }
     if (model.asking) Text("Pedindo ao modelo…", modifier = Modifier.testTag("novo-asking"))
-    model.proposal?.let { item ->
-        Text("Proposta do modelo", style = MaterialTheme.typography.titleSmall)
-        Text(proposalText(item), modifier = Modifier.testTag("novo-proposal"))
-        model.proposalCost?.let {
-            Text("Custo da consulta: " + if (it < CENT / 2) "menos de US$ 0,01" else dollars(it))
-        }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(model::useProposal, Modifier.heightIn(min = TOUCH_TARGET).testTag("novo-use")) { Text("Usar") }
-            OutlinedButton(
-                model::discardProposal,
-                Modifier.heightIn(min = TOUCH_TARGET).testTag("novo-discard"),
-            ) { Text("Descartar") }
-        }
+    if (model.proposal != null) {
+        ProposalView(
+            model.changes,
+            model.proposalCost,
+            "novo",
+            model::acceptField,
+            model::useProposal,
+            model::discardProposal,
+        )
     }
 }

@@ -11,6 +11,9 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.luk3rr.mind.core.CoreApi
+import com.luk3rr.mind.core.assist.ProposedField
+import com.luk3rr.mind.core.assist.applyFields
+import com.luk3rr.mind.core.assist.changedFields
 import com.luk3rr.mind.core.contract.AssistAction
 import com.luk3rr.mind.core.contract.AssistInput
 import com.luk3rr.mind.core.contract.AuthoredOrigin
@@ -227,6 +230,36 @@ class NovoItemModel(private val core: CoreApi, private val workspaceId: Int) {
             null -> Unit
         }
         discardProposal()
+    }
+
+    /** The fields the proposal would change, compared with what is in the form now. */
+    val changes: List<ProposedField>
+        get() = proposal?.let { next -> runCatching { changedFields(draft(), next) }.getOrNull() }.orEmpty()
+
+    /** Takes one field of the proposal; the proposal goes away once nothing of it differs. */
+    fun acceptField(key: String) {
+        val next = proposal ?: return
+        fill(applyFields(draft(), next, setOf(key)))
+        if (changes.isEmpty()) discardProposal()
+    }
+
+    private fun fill(item: ItemDraft) {
+        when (item) {
+            is CardDraft -> {
+                front = item.front
+                back = item.back
+            }
+
+            is QuestionDraft -> {
+                statement = item.statement
+                explanation = item.explanation
+                answer = item.answer
+                if (item.options.isNotEmpty()) {
+                    options.clear()
+                    options.addAll(item.options)
+                }
+            }
+        }
     }
 
     fun discardProposal() {

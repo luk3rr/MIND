@@ -50,11 +50,12 @@ código, ainda sem uso lado a lado), faltam:
 | U4 | Gráficos nas estatísticas e no tempo (o app novo mostra números) | `ChartBlock` |
 | U5 | ~~Ir a uma seção pelo teclado (Ctrl+S)~~ feito (kmp-switcher) | `QuickSwitcher` |
 | U6 | ~~Escolher tema claro ou escuro~~ feito (kmp-theme) | `theme.ts` |
-| U7 | Comparar palavra a palavra a proposta do modelo | `wordDiff.ts` |
+| U7 | ~~Comparar palavra a palavra a proposta do modelo~~ feito (kmp-proposal) | `wordDiff.ts` |
 | U8 | Escolher tópico digitando para filtrar | `SearchCombobox` |
 | U9 | Passo a passo da primeira abertura (chave e consentimento) | `SetupPage` |
 | U10 | ~~Seção "Itens": todos os itens, com filtros, busca, páginas e ações em lote~~ feito (kmp-items); o filtro de tópico não é lembrado entre execuções | `ItemsPage` |
 | U11 | ~~Acerto por tópico e "Ver itens" nas estatísticas~~ feito (kmp-lists) | `StatsPage` |
+| U12 | ~~"Ajuda do modelo" ao editar um item~~ feito (kmp-proposal) | `EditItemDialog` |
 
 ## Eventos (5)
 

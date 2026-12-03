@@ -38,7 +38,7 @@ import kotlinx.coroutines.launch
 private val TOUCH_TARGET = 48.dp
 
 /** What the person has typed in the edit dialog of one item. */
-private class EditState(item: ReviewItem) {
+internal class EditState(item: ReviewItem) {
     var front by mutableStateOf(item.front)
     var back by mutableStateOf(item.back)
     var topic by mutableStateOf(item.topic.orEmpty())
@@ -47,6 +47,7 @@ private class EditState(item: ReviewItem) {
     var images by mutableStateOf(item.images)
     var imagesChanged by mutableStateOf(false)
     var problem: String? by mutableStateOf(null)
+    val help = HelpState()
 }
 
 /** The fields of the edit dialog: the texts, the pictures of each field, the topic and the options of a question. */
@@ -78,6 +79,7 @@ private fun EditFields(item: ReviewItem, state: EditState) {
             }
         }
     }
+    EditAssist(item, state)
     state.problem?.let {
         Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("edit-error"))
     }

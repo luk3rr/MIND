@@ -117,6 +117,7 @@ internal fun ReaderEntries(pictures: PictureLoader, models: ShellModels, content
         if (LocalReaderWindows.current != null && models.readsPdf) models.windows::show else null
     CompositionLocalProvider(
         LocalPictures provides pictures,
+        LocalItemAssist provides models.itemAssist,
         LocalPdfReader provides here,
         LocalPdfWindow provides apart,
         content = content,

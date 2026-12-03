@@ -16,6 +16,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.runComposeUiTest
+import com.luk3rr.mind.core.contract.CardDraft
+import com.luk3rr.mind.core.contract.CardSubtype
 import com.luk3rr.mind.core.contract.FeedbackMode
 import com.luk3rr.mind.core.contract.PracticeSettingsInfo
 import kotlin.test.Test
@@ -127,5 +129,32 @@ class ItemActionsTest {
         answerAQuestion(core(practice))
 
         onNodeWithTag("item-edit").assertDoesNotExist()
+    }
+
+    @Test
+    fun theModelHelpsToFixAnItemAndOnlyWhatIsTakenChanges() = runComposeUiTest {
+        val assist = ScriptedAssist(CardDraft(CardSubtype.QA, "Pergunta melhor", "Resposta melhor"))
+        study(
+            ScriptedCore(
+                ScriptedStudy(cards(7)),
+                practice = ScriptedPractice(listOf(1)),
+                review = review,
+                assist = assist,
+            ),
+        )
+        tap("reveal")
+        tap("item-edit")
+
+        onNodeWithTag("edit-assist").performScrollTo().performClick()
+        onNodeWithTag("edit-assist-improve").performScrollTo().performClick()
+        waitForIdle()
+        onNodeWithTag("edit-use-field-back").performScrollTo().performClick()
+        waitForIdle()
+        onNodeWithTag("edit-use-field-back").assertDoesNotExist()
+        onNodeWithTag("edit-discard").performScrollTo().performClick()
+        press("edit-save")
+
+        assertEquals("Pergunta 7", review.items.first().front)
+        assertEquals("Resposta melhor", review.items.first().back)
     }
 }
