@@ -97,7 +97,8 @@ class LibraryScreensTest {
         onNodeWithText("PDF · 4 trechos · Pronto").assertIsDisplayed()
         onNodeWithText("Disciplina: Biologia celular · Analisado").assertIsDisplayed()
         onNodeWithText("3 questões novas para o pré-teste").assertIsDisplayed()
-        onNodeWithText("PDF · 0 trechos · Falhou: não foi possível ler o arquivo").assertIsDisplayed()
+        // The third card may be below the fold: how tall the others are depends on the fonts of the system.
+        onNodeWithText("PDF · 0 trechos · Falhou: não foi possível ler o arquivo").performScrollTo().assertIsDisplayed()
     }
 
     @Test
