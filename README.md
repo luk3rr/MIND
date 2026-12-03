@@ -5,7 +5,7 @@
 <h1 align="center">MIND</h1>
 
 <p align="center">
-  Aplicativo desktop de estudo que gera flashcards e questões a partir dos seus próprios materiais,
+  Aplicativo de estudo que gera flashcards e questões a partir dos seus próprios materiais,
   sempre citando as referências.
 </p>
 
@@ -22,6 +22,7 @@ questões no estilo de prova e estude tudo com [repetição espaçada](https://s
 - **Estude offline.** Revisão, prática, estatísticas e biblioteca funcionam sem internet. Só geração,
   verificação e chat precisam dela.
 - **Consulte o original e acompanhe o seu tempo.** Abra o PDF original no próprio app e vá direto à página citada por um card ou questão.
+- **Leve para outro aparelho.** Dois aparelhos na mesma rede sincronizam os workspaces entre si, sem nuvem e sem conta.
 - **Interface em português do Brasil** (os materiais podem estar em qualquer idioma).
 
 ## Fundamentação científica
@@ -35,7 +36,12 @@ bem com o MIND](docs/guides/study-guide.md).
 
 ## Instalação
 
-O MIND está disponível para **Linux** (Debian, Ubuntu e derivados) e **Windows** (64 bits).
+O MIND é escrito em Kotlin (Compose Multiplatform) e roda no **Linux** (Debian, Ubuntu e derivados) e no
+**Windows** (64 bits). O app para Android ainda é compilado a partir do código.
+
+> [!IMPORTANT]
+> As releases publicadas até agora são da versão anterior, em Electron. Até sair a primeira release desta versão,
+> instale a partir do código (veja [Compilar do código](#compilar-do-código)). Os comandos abaixo valem a partir dela.
 
 ### Linux
 
@@ -45,55 +51,55 @@ Instale ou atualize com um comando, direto da última release:
 curl -fL -o /tmp/mind.deb https://github.com/luk3rr/MIND/releases/latest/download/mind_amd64.deb && sudo apt install -y /tmp/mind.deb
 ```
 
-O mesmo comando serve para instalar e para atualizar. Seus dados em `~/.config/mind/` não são
-alterados. Depois, abra o **MIND** pelo menu de aplicativos. Remover o pacote
-(`sudo apt remove mind`) também não apaga os seus dados.
+O pacote se chama `mind` (instala em `/opt/mind`) e substitui a versão anterior. Seus dados em `~/.config/mind/` não
+são alterados. Remover o pacote (`sudo apt remove mind`) também não apaga os seus dados.
 
 ### Windows
 
-1. Baixe o `MIND-Setup.exe` da [última release](https://github.com/luk3rr/MIND/releases/latest).
-2. Execute o instalador e siga o assistente.
-3. Abra o **MIND** pelo Menu Iniciar ou pelo atalho na Área de Trabalho.
+1. Se tiver a versão anterior, desinstale-a em **Configurações → Aplicativos** (os dados em `%APPDATA%\mind` ficam).
+2. Baixe o `MIND-Setup.msi` da [última release](https://github.com/luk3rr/MIND/releases/latest) e execute-o.
+3. Abra o **MIND** pelo Menu Iniciar.
 
 > [!NOTE]
 > O instalador ainda não é assinado digitalmente, então o Windows pode mostrar o aviso "O Windows
 > protegeu seu computador" (SmartScreen). Clique em **Mais informações** e depois em **Executar
 > assim mesmo**.
 
-Para atualizar, rode o `MIND-Setup.exe` da versão nova por cima da instalada. Seus dados ficam em
-`%APPDATA%\mind` e não são alterados. Para desinstalar, use **Configurações → Aplicativos →
-Aplicativos instalados → MIND**; a desinstalação também preserva os seus dados (apague a pasta
-`%APPDATA%\mind` se quiser removê-los por completo).
+### Compilar do código
+
+É preciso um JDK para rodar o Gradle e o Android SDK com a plataforma 37.0 (veja [kmp/README.md](kmp/README.md)).
+
+```bash
+make run          # abre o app sem instalar
+make install-deb  # gera o .deb e o instala (pede a senha do sudo)
+```
 
 ## Primeiros passos
 
-1. Abra o MIND e crie um workspace (um por assunto ou prova).
-2. Em **Configurações** (ou no assistente da primeira execução) cole sua chave da
-   [OpenRouter](https://openrouter.ai) e leia o aviso sobre o que é enviado.
+1. Abra o MIND, confirme a pasta de dados em **Abrir** e crie um workspace (um por assunto ou prova). Na primeira
+   vez que abrir um workspace, use **Liberar a gravação**: até lá o MIND só lê a pasta.
+2. No aviso do topo (ou em **Configurações**) cole sua chave da [OpenRouter](https://openrouter.ai) e leia o aviso
+   sobre o que é enviado.
    1. [Como gerar uma chave na OpenRouter?](https://youtu.be/cwg7jUJ7Xx4?si=-Nb_KhuYFJJCoF7H)
-3. Em **Biblioteca**, importe um arquivo ou uma página web. `samples/fotossintese.md` é um texto
-   curto para experimentar.
-4. Em **Gerar**, escolha o material, o tipo (cards ou questões) e a quantidade; o custo estimado
-   aparece antes de começar. Revise os rascunhos e aprove os que quiser.
-5. Em **Itens**, use **Novo item** para escrever um card ou uma questão (a fonte é opcional) e **Importar…** para
-   trazer itens de uma planilha: baixe o template de cards ou de questões (CSV ou XLSX), preencha uma linha por item,
-   confira a prévia, com os erros e as duplicadas apontados linha a linha, e confirme. Nada é gravado antes da
-   confirmação. Ao ler um PDF, selecione um trecho e clique com o botão direito para **Gerar itens** dele (a quantidade e o assunto são opcionais)
-   ou **Criar item** com o trecho já como fonte. O botão **Melhorar com IA** do editor propõe um texto melhor, sem
-   alterar nada até você aceitar.
+3. Em **Biblioteca**, adicione um arquivo ou uma página da web. `samples/fotossintese.md` é um texto curto para
+   experimentar.
+4. Em **Gerar**, escolha o material, o tipo (cards ou questões) e a quantidade; o custo estimado aparece antes de
+   começar. Em **Revisão**, aprove os rascunhos que quiser.
+5. Em **Itens**, use **Novo item** para escrever um card ou uma questão (a fonte é opcional) e **Importar planilha**
+   para trazer itens de um CSV ou XLSX: baixe o template, preencha uma linha por item, confira a prévia, com os erros
+   e as repetidas apontados linha a linha, e confirme. Nada é gravado antes da confirmação. Ao ler um PDF, use
+   **Marcar trecho** e arraste sobre a página para criar um card com a fonte ou **Gerar com o modelo**. A **Ajuda do
+   modelo** do editor propõe um texto melhor, sem alterar nada até você aceitar.
 6. **Estude** a fila do dia e **Pratique** questões.
-7. Acompanhe o progresso em **Estatísticas**, revise os erros em **Erros**, treine os pontos fracos
-   a partir de **Hoje** e pergunte ao **Chat** sobre o seu próprio material.
-
-> A busca semântica opcional (tela do Chat) baixa uma vez um modelo multilíngue pequeno (cerca de 130 MB) e o executa no seu computador.
+7. Acompanhe o progresso em **Estatísticas**, revise os erros em **Caderno**, treine os pontos fracos a partir de
+   **Hoje** e pergunte ao **Chat** sobre o seu próprio material.
 
 ## Onde ficam os dados
 
-Por usuário, na pasta de dados do aplicativo (`~/.config/mind` no Linux e `%APPDATA%\mind` no Windows): `app.db` (configurações,
-custos e consentimento), uma pasta por workspace com o `workspace.db` e os arquivos originais, e
-caches dos dados de OCR e do modelo de busca. A chave de API fica cifrada em um arquivo com
-permissão `0600`. Exporte um workspace para `.zip` (e importe em outra máquina) pelo menu do
-workspace.
+Por usuário, na pasta de dados do aplicativo (`~/.config/mind` no Linux e `%APPDATA%\mind` no Windows): `app.db`
+(configurações, custos e consentimento) e uma pasta por workspace com o `workspace.db` e os arquivos originais. A
+chave de API vem da variável `OPENROUTER_API_KEY` ou fica cifrada em um arquivo na pasta `ai`; ela nunca é
+sincronizada. Exporte um workspace para `.zip` (e importe em outra máquina) pela lista de workspaces.
 
 ## Licença
 

@@ -1,7 +1,7 @@
 # MIND multiplataforma (`kmp/`)
 
-App novo do MIND em Kotlin Multiplatform (Compose Multiplatform), para Linux, Windows e Android.
-Convive com o app em Electron da raiz do repositório até a paridade (ver `.aidlc/roadmap.md`).
+O MIND em Kotlin Multiplatform (Compose Multiplatform), para Linux, Windows e Android. Substituiu o app em Electron,
+que continua no histórico do git até o commit `546ad9c`.
 
 ## Módulos
 
@@ -23,18 +23,22 @@ Convive com o app em Electron da raiz do repositório até a paridade (ver `.aid
 
 Da raiz do repositório, pelo `Makefile` (`make help` lista todos):
 
-| Comando             | O que faz                                                                             |
-| ------------------- | ------------------------------------------------------------------------------------- |
-| `make kmp-run`      | abre a janela desktop                                                                 |
-| `make kmp-android`  | instala no emulador ou no aparelho ligado (`adb devices`) e abre o app                |
-| `make kmp-fmt`      | formata os arquivos Kotlin                                                            |
-| `make kmp-check`    | Spotless, detekt, testes, cobertura e o build de debug do Android                     |
-| `make kmp-licenses` | relatório de licenças em `desktopApp/build/reports/licenses/`                         |
-| `make kmp-clean`    | remove a saída do build                                                               |
-| `make check-all`    | a verificação completa da intent: Electron (`make check`) e `kmp/` (`make kmp-check`) |
+| Comando              | O que faz                                                              |
+| -------------------- | ---------------------------------------------------------------------- |
+| `make run`           | abre a janela desktop                                                  |
+| `make check`         | cabeçalhos, Spotless, detekt, testes, cobertura e os builds            |
+| `make test`          | só os testes                                                           |
+| `make fmt`           | formata os arquivos Kotlin                                             |
+| `make package`       | gera o `.deb`                                                          |
+| `make install-deb`   | gera o `.deb` e o instala nesta máquina                                |
+| `make android`       | instala no emulador ou no aparelho ligado (`adb devices`) e abre o app |
+| `make device-test`   | testes instrumentados no aparelho ou emulador                          |
+| `make licenses`      | relatório de licenças em `desktopApp/build/reports/licenses/`          |
+| `make install-hooks` | liga o pre-commit (cabeçalhos e formatação)                            |
+| `make clean`         | remove a saída do build                                                |
 
 Os alvos chamam o `./gradlew` dentro de `kmp/`; dá para rodar o Gradle direto de lá se preferir.
-`make kmp-android` usa o `adb` do PATH (ou `make kmp-android ADB=~/Android/Sdk/platform-tools/adb`).
+`make android` usa o `adb` do PATH (ou `make android ADB=~/Android/Sdk/platform-tools/adb`).
 
 ## Instaladores
 
@@ -43,12 +47,12 @@ gerado no próprio sistema:
 
 | Comando (em `kmp/`)                         | Saída em `desktopApp/build/compose/binaries/main/` |
 | ------------------------------------------- | -------------------------------------------------- |
-| `./gradlew :desktopApp:packageDeb`          | `deb/mind-kmp_<versão>_amd64.deb` (Linux)          |
+| `./gradlew :desktopApp:packageDeb`          | `deb/mind_<versão>_amd64.deb` (Linux)              |
 | `./gradlew :desktopApp:packageMsi`          | `msi/mind-<versão>.msi` (Windows, por usuário)     |
 | `./gradlew :desktopApp:createDistributable` | `app/mind/`, o app sem instalador                  |
 
-O pacote do Linux se chama `mind-kmp` (instala em `/opt/mind-kmp`) e convive com o `mind` do Electron. O CI gera os
-dois instaladores como artefatos. Antes disso, roda o app empacotado com `--self-test <pasta fixtures>`, que sem
+O pacote do Linux se chama `mind` (instala em `/opt/mind`). O CI gera os
+dois instaladores como artefatos e instala, roda e remove o `.deb`. Antes disso, roda o app empacotado com `--self-test <pasta fixtures>`, que sem
 abrir janela importa os arquivos de exemplo (com OCR), desenha uma página, exporta um backup e pareia dois aparelhos
 pelo próprio computador: é o que mostra um módulo Java ou uma biblioteca que faltou no pacote.
 
@@ -63,21 +67,22 @@ Ctrl+S (⌘S) abre "Ir para": digite parte do nome da seção, escolha com as se
 ## O que o app lembra
 
 No desktop, o app reabre a janela como foi deixada e volta à pasta de dados, ao workspace e à seção da última vez. Isso
-fica em `mind-kmp-session.properties`, na pasta de configuração do usuário (fora da pasta de dados); apagar o arquivo
+fica em `mind-session.properties`, na pasta de configuração do usuário (fora da pasta de dados); apagar o arquivo
 faz o app abrir como na primeira vez. Com `MIND_DATA_DIR`, só vale o que foi lembrado daquela pasta.
 
 ## Pasta de dados e segurança
 
-O app novo **só grava numa pasta marcada como cópia** (arquivo `.mind-kmp-data`). Uma pasta sem a marca abre
-somente leitura, e a marca só é criada depois que você confirma na tela. No desktop o padrão é
-`~/.config/mind-kmp` (a pasta do app em Electron, `~/.config/mind`, é tratada como protegida); no Android é
-`files/mind`. Copie a pasta de dados do Electron para lá antes de abrir; sem dados antigos, abra a pasta vazia
-(ou inexistente) e use "Começar do zero nesta pasta". O app só abre uma porta de rede enquanto a sincronização
-está ligada (veja abaixo); o Android declara apenas a permissão `INTERNET`.
+No desktop o padrão é `~/.config/mind` (`%APPDATA%\mind` no Windows), ou `MIND_DATA_DIR`; no Android é `files/mind`.
+O app **só grava numa pasta liberada** (arquivo `.mind-kmp-data`): uma pasta sem a marca abre somente leitura, e a
+marca só é criada depois que você confirma na tela. Sem dados antigos, abra a pasta vazia (ou inexistente) e use
+"Começar do zero nesta pasta". Um banco de uma versão anterior é atualizado quando a pasta está liberada. O app só abre
+uma porta de rede enquanto a sincronização está ligada (veja abaixo); o Android declara apenas a permissão `INTERNET`.
 
-## Telas (R4, 1ª metade)
+As migrações do esquema ficam em `data/migrations`; uma migração publicada nunca é editada.
 
-A Biblioteca lista os materiais, adiciona arquivos PDF (só no desktop; o escaneado é lido por OCR embutido), Word, texto e Markdown e páginas da web (lidos em segundo plano), analisa-os com o modelo (sozinha depois de importar, quando há chave, consentimento e limite; ou em "Analisar"), abre o arquivo original no programa do sistema (só no desktop), busca nos trechos, mostra os trechos em páginas e corrige o papel e o início de unidade de cada um (os materiais vêm da cópia da pasta de dados). Em um PDF, "Ler" abre o leitor (só no desktop): páginas uma a uma ou em rolagem contínua, zoom (botões ou Ctrl com a roda), busca sem distinguir acentos, retomada na última página e o trecho citado marcado quando se chega por "Ver no PDF" (Estudar, Revisão, Caderno, Prática e Chat); o PDF também abre em janela própria ("Ler em nova janela", "Nova janela" no leitor e "PDF em nova janela"), uma por material, sem pausar o cronômetro quando o foco passa para ela; em "Marcar trecho", arraste sobre a página para criar um card das linhas marcadas (com a fonte), copiar o texto, recortar a área como imagem de um card ou questão novo (ou anexá-la a um campo de um item que já existe), ou "Gerar com o modelo" (cards ou questões do trecho, com custo estimado, em rascunhos que você salva, edita ou descarta). Em Gerar, cria cards ou questões a partir de um material (ou dos erros de um tópico, com "Treinar" nas Estatísticas): disciplina, páginas, tipo, quantidade, tópico, instruções, variações e custo estimado; acompanha as gerações, mostra o que foi descartado e por quê, cancela e leva à revisão. No Chat, pergunte aos materiais: a resposta vem só dos trechos encontrados, com as citações conferidas, e cada fonte abre o trecho. A Revisão lista as gerações com o que falta revisar e, em cada uma, aprova, descarta, restaura, edita (texto, tópico, alternativas e resposta) e age em lote nos itens, com o trecho de origem à vista; as imagens dos itens aparecem nas telas Estudar, Praticar e Revisão (um clique as amplia) e dá para anexá-las, tirá-las, legendá-las, reordená-las, substituí-las, recortar as bordas e girá-las (o original é guardado) ao editar um item ou criar um novo (o arquivo vem do seletor do sistema; no desktop também dá para arrastá-lo para o campo ou colar com Ctrl+V); a Biblioteca mostra o espaço delas e remove as sem uso. Enquanto faltar a chave ou o consentimento, um aviso leva a um passo a passo (chave e modelos, depois privacidade), que pode ficar para depois. Em Configurações, a chave do OpenRouter (variável `OPENROUTER_API_KEY` ou arquivo cifrado na pasta `ai`, no formato do app atual), os modelos, o limite mensal, o consentimento de enviar trechos ao provedor e os custos por mês. Em "Novo item", "Ajuda do modelo" (melhorar, corrigir, ajustar), também ao editar um item, compara o seu texto com a proposta palavra por palavra e só aplica o campo que você pegar, ou tudo com "Usar tudo". Na lista de workspaces, "Exportar" grava o backup do workspace (um .zip com o banco e os arquivos) e "Importar backup" faz um workspace novo de um .zip, igual ao do app atual. Em Revisão, "Importar planilha" lê um .csv, um .xlsx ou um .zip com as imagens, mostra a prévia linha a linha (erros, repetidas, tópicos novos) e só grava depois da confirmação; os templates saem em CSV ou Excel. "Novo item" cria um card ou uma questão à mão, com tópico e a fonte conferida no material. Os campos de tópico sugerem os que já existem enquanto você digita ("Ver todos" lista todos), e os menus com muitas opções têm um campo para filtrá-las. As listas longas (materiais, gerações, itens de uma geração, erros, tópicos, progresso por material e chamadas pagas) têm busca e páginas, e cada tópico das Estatísticas mostra o acerto e leva aos itens dele. As Estatísticas têm a meta diária de cards (editável ali), gráficos de retenção e de atividade em 30 dias, o tempo de estudo em 7 ou 30 dias (gráfico por fonte e divisão por tópico e material) e os tópicos para reforçar; apontar ou tocar num dia do gráfico diz os números, e "Ver em tabela" os lista. Em Itens ficam todos os cards e questões do workspace, em páginas de 20, com filtros por situação, tipo, origem, material e tópico, busca sem distinguir acentos, edição e ações em lote (tópico, aprovar, restaurar, descartar). Praticar tem filtros por tópico, material e tipo e a escolha de como misturar os grupos (os filtros valem para a sessão). No Estudar e no Praticar, com a resposta à vista, dá para editar o item ali mesmo ou descartá-lo. Hoje, Estudar (teclado no desktop: espaço mostra a resposta, 1 a 4 avaliam), Praticar (A a D, Enter e setas no
+## Telas
+
+A Biblioteca lista os materiais, adiciona arquivos PDF (só no desktop; o escaneado é lido por OCR embutido), Word, texto e Markdown e páginas da web (lidos em segundo plano), analisa-os com o modelo (sozinha depois de importar, quando há chave, consentimento e limite; ou em "Analisar"), abre o arquivo original no programa do sistema (só no desktop), busca nos trechos, mostra os trechos em páginas e corrige o papel e o início de unidade de cada um . Em um PDF, "Ler" abre o leitor (só no desktop): páginas uma a uma ou em rolagem contínua, zoom (botões ou Ctrl com a roda), busca sem distinguir acentos, retomada na última página e o trecho citado marcado quando se chega por "Ver no PDF" (Estudar, Revisão, Caderno, Prática e Chat); o PDF também abre em janela própria ("Ler em nova janela", "Nova janela" no leitor e "PDF em nova janela"), uma por material, sem pausar o cronômetro quando o foco passa para ela; em "Marcar trecho", arraste sobre a página para criar um card das linhas marcadas (com a fonte), copiar o texto, recortar a área como imagem de um card ou questão novo (ou anexá-la a um campo de um item que já existe), ou "Gerar com o modelo" (cards ou questões do trecho, com custo estimado, em rascunhos que você salva, edita ou descarta). Em Gerar, cria cards ou questões a partir de um material (ou dos erros de um tópico, com "Treinar" nas Estatísticas): disciplina, páginas, tipo, quantidade, tópico, instruções, variações e custo estimado; acompanha as gerações, mostra o que foi descartado e por quê, cancela e leva à revisão. No Chat, pergunte aos materiais: a resposta vem só dos trechos encontrados, com as citações conferidas, e cada fonte abre o trecho. A Revisão lista as gerações com o que falta revisar e, em cada uma, aprova, descarta, restaura, edita (texto, tópico, alternativas e resposta) e age em lote nos itens, com o trecho de origem à vista; as imagens dos itens aparecem nas telas Estudar, Praticar e Revisão (um clique as amplia) e dá para anexá-las, tirá-las, legendá-las, reordená-las, substituí-las, recortar as bordas e girá-las (o original é guardado) ao editar um item ou criar um novo (o arquivo vem do seletor do sistema; no desktop também dá para arrastá-lo para o campo ou colar com Ctrl+V); a Biblioteca mostra o espaço delas e remove as sem uso. Enquanto faltar a chave ou o consentimento, um aviso leva a um passo a passo (chave e modelos, depois privacidade), que pode ficar para depois. Em Configurações, a chave do OpenRouter (variável `OPENROUTER_API_KEY` ou arquivo cifrado na pasta `ai`, no formato da versão anterior), os modelos, o limite mensal, o consentimento de enviar trechos ao provedor e os custos por mês. Em "Novo item", "Ajuda do modelo" (melhorar, corrigir, ajustar), também ao editar um item, compara o seu texto com a proposta palavra por palavra e só aplica o campo que você pegar, ou tudo com "Usar tudo". Na lista de workspaces, "Exportar" grava o backup do workspace (um .zip com o banco e os arquivos) e "Importar backup" faz um workspace novo de um .zip, no mesmo formato da versão anterior. Em Revisão, "Importar planilha" lê um .csv, um .xlsx ou um .zip com as imagens, mostra a prévia linha a linha (erros, repetidas, tópicos novos) e só grava depois da confirmação; os templates saem em CSV ou Excel. "Novo item" cria um card ou uma questão à mão, com tópico e a fonte conferida no material. Os campos de tópico sugerem os que já existem enquanto você digita ("Ver todos" lista todos), e os menus com muitas opções têm um campo para filtrá-las. As listas longas (materiais, gerações, itens de uma geração, erros, tópicos, progresso por material e chamadas pagas) têm busca e páginas, e cada tópico das Estatísticas mostra o acerto e leva aos itens dele. As Estatísticas têm a meta diária de cards (editável ali), gráficos de retenção e de atividade em 30 dias, o tempo de estudo em 7 ou 30 dias (gráfico por fonte e divisão por tópico e material) e os tópicos para reforçar; apontar ou tocar num dia do gráfico diz os números, e "Ver em tabela" os lista. Em Itens ficam todos os cards e questões do workspace, em páginas de 20, com filtros por situação, tipo, origem, material e tópico, busca sem distinguir acentos, edição e ações em lote (tópico, aprovar, restaurar, descartar). Estudar e Praticar têm filtros por tópico, material e tipo (lembrados entre sessões) e a escolha de como misturar os grupos. No Estudar e no Praticar, com a resposta à vista, dá para editar o item ali mesmo ou descartá-lo. Hoje, Estudar (teclado no desktop: espaço mostra a resposta, 1 a 4 avaliam), Praticar (A a D, Enter e setas no
 desktop), Caderno, Tempo e Estatísticas (com os tópicos e o pré-teste de cada material), mais a gestão de
 workspaces (criar, renomear e excluir digitando o nome). Menu lateral a partir de 840 dp e, abaixo disso, abas embaixo que deslizam
 de lado. As dicas de teclado só aparecem no desktop; no tablet todo botão existe.
@@ -104,25 +109,17 @@ outra vira cópia de segurança em `sync-backups/` dentro do workspace).
   por mDNS nesse período. A chave do provedor de IA, o consentimento e as configurações do aparelho nunca saem dele:
   o estado da sincronização fica em `sync/state.json` e a identidade em `sync/identity.*`, fora dos bancos trocados.
 - Se o IP do aparelho mudar, a descoberta por mDNS o reencontra; sem mDNS, informe o endereço na tela Dispositivos.
-- Provas: `SyncIntegrationTest` (dois aparelhos em um processo), `TwoProcessSyncTest` (dois processos) e o
-  `reopen.ts`, que abre no Electron o banco recebido.
+- Provas: `SyncIntegrationTest` (dois aparelhos em um processo) e `TwoProcessSyncTest` (dois processos).
 
-## Paridade com o app em Electron
+## Referências da versão anterior
 
-As fixtures de `fixtures/parity/` são gravadas pelo código TypeScript e repetidas pelo Kotlin nos testes
-(`StudyScenarioTest`, `TimeScenarioTest`). Os bancos que o Kotlin grava nos testes (`kmp/build/reopen`) precisam
-abrir no núcleo do Electron:
-
-```sh
-make kmp-check && pnpm exec tsx scripts/parity/reopen.ts kmp/build/reopen
-```
-
-A CI (`.github/workflows/kmp-ci.yml`) faz os dois passos no job do Linux.
+As fixtures de `fixtures/parity/` foram gravadas pelo app em Electron e são repetidas nos testes: mudar uma delas é
+mudar de propósito o comportamento do app.
 
 ## Regras
 
 - Código, comentários e commits em inglês; textos ao usuário em pt-BR.
 - Todo arquivo `.kt` e `.kts` começa com o cabeçalho `Filename`, `Created on` e `Author`
-  (verificado por `scripts/check-headers.mjs`).
+  (verificado por `scripts/check-headers.sh`).
 - Cobertura mínima de 80% de linhas no `core` (Kover).
 - Dependências novas precisam de licença compatível com AGPL-3.0.
