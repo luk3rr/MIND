@@ -11,16 +11,15 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.luk3rr.mind.core.CoreApi
+import com.luk3rr.mind.core.clock.instantOf
 import com.luk3rr.mind.core.contract.ActivitySource
 import com.luk3rr.mind.core.contract.CardView
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.StudyCounts
-import com.luk3rr.mind.core.contract.StudyNextInput
 import com.luk3rr.mind.core.contract.StudyRateInput
-import com.luk3rr.mind.core.contract.StudySaveSettingsInput
-import com.luk3rr.mind.core.contract.StudySettingsInfo
 import com.luk3rr.mind.core.contract.StudyTodayInput
 import com.luk3rr.mind.core.contract.TimeActivityInput
+import com.luk3rr.mind.core.contract.TodayStudy
 import com.luk3rr.mind.core.contract.Waiting
 import com.luk3rr.mind.core.contract.WorkspaceOnlyInput
 import com.luk3rr.mind.core.study.Rating
@@ -40,15 +39,22 @@ sealed interface StudyState {
     data class Failed(val message: String) : StudyState
 }
 
-private const val MORE_NEW = 10
 private const val MS_PER_MINUTE = 60_000L
 private const val MAX_DURATION_MS = 86_400_000L
 
 /**
  * A study session: the next card, showing the answer, giving a rating (saved at once), taking it back, and asking for
- * more new cards. A failure while saving keeps the card on the screen so the rating can be sent again.
+ * more than the queue of the day. A failure while saving keeps the card on the screen so the rating can be sent again.
  */
-class StudyRunModel(private val core: CoreApi, private val workspaceId: Int, private val nowMs: () -> Long) {
+class StudyRunModel(
+    private val core: CoreApi,
+    private val workspaceId: Int,
+    private val nowMs: () -> Long,
+    filters: FilterStore = FilterStore(),
+) {
+    /** What is studied: the filter, the mix and what was asked beyond the queue of the day. */
+    val queue = StudyQueue(core, workspaceId, filters)
+
     var state: StudyState by mutableStateOf(StudyState.Loading)
         private set
     var counts: StudyCounts? by mutableStateOf(null)
@@ -59,7 +65,6 @@ class StudyRunModel(private val core: CoreApi, private val workspaceId: Int, pri
         private set
     var rated by mutableIntStateOf(0)
         private set
-    private var extraNew = 0
     private var shownAt = nowMs()
     private val startedAt = nowMs()
     private var pending: Rating? = null
@@ -67,15 +72,27 @@ class StudyRunModel(private val core: CoreApi, private val workspaceId: Int, pri
     /** Editing and discarding the card on the screen. */
     val fix = ItemFix(core, workspaceId)
 
+    /** Entering the screen: the choices of the filter are brought up to date and a first card is asked for. */
+    suspend fun open() {
+        val reset = queue.load()
+        if (reset || state == StudyState.Loading || state is StudyState.Empty) next()
+    }
+
+    /** Changes what is studied and asks the queue again. */
+    suspend fun change(edit: StudyQueue.() -> Unit) {
+        queue.edit()
+        next()
+    }
+
     /** The next card of the queue; with [keep], that card again, as after it is edited. */
     suspend fun next(keep: Int? = null) {
-        val input = StudyNextInput(workspaceId, itemId = keep, extraNew = extraNew.takeIf { it > 0 })
-        when (val result = core.study.next(input)) {
+        when (val result = core.study.next(queue.input(keep))) {
             is Result.Fail -> state = StudyState.Failed(result.error.message)
 
             is Result.Ok -> {
                 counts = result.data.counts
                 val card = result.data.card
+                if (keep == null) queue.shown(result.data.mixKey)
                 shownAt = nowMs()
                 state =
                     if (card != null) {
@@ -121,7 +138,7 @@ class StudyRunModel(private val core: CoreApi, private val workspaceId: Int, pri
         val undone = (core.study.undo(WorkspaceOnlyInput(workspaceId)) as? Result.Ok)?.data?.itemId ?: return
         rated = maxOf(rated - 1, 0)
         saveError = null
-        when (val result = core.study.next(StudyNextInput(workspaceId, itemId = undone))) {
+        when (val result = core.study.next(queue.input(undone))) {
             is Result.Ok -> {
                 counts = result.data.counts
                 result.data.card?.let {
@@ -134,23 +151,17 @@ class StudyRunModel(private val core: CoreApi, private val workspaceId: Int, pri
         }
     }
 
-    /** More new cards than the daily limit allows, the way the Electron app does it. */
-    suspend fun studyMore() {
-        extraNew += MORE_NEW
-        next()
-    }
+    /** How long until a card that is waiting comes back. */
+    fun millisUntil(isoUtc: String): Long = instantOf(isoUtc) - nowMs()
 
-    suspend fun settings(): StudySettingsInfo? =
-        (core.study.today(StudyTodayInput(workspaceId)) as? Result.Ok)?.data?.settings
+    suspend fun settings(): TodayStudy? = (core.study.today(StudyTodayInput(workspaceId)) as? Result.Ok)?.data
 
     /** Saves the settings; the message names what is wrong when something is refused, `null` when all was saved. */
-    suspend fun saveSettings(newPerDay: Int?, dailyGoal: Int?, retention: Double?, learningSteps: String?): String? {
-        val input = StudySaveSettingsInput(workspaceId, newPerDay, dailyGoal, retention, learningSteps = learningSteps)
-        return when (val result = core.study.saveSettings(input)) {
+    suspend fun saveSettings(form: StudyForm): String? =
+        when (val result = core.study.saveSettings(form.toInput(workspaceId))) {
             is Result.Ok -> null
             is Result.Fail -> result.error.fields?.joinToString(" ") { it.message } ?: result.error.message
         }
-    }
 
     /** Every interaction counts as study time while the automatic counting is on. */
     private suspend fun interact(card: CardView) {

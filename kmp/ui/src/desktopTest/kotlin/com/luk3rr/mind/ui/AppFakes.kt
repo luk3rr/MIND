@@ -158,14 +158,18 @@ class ScriptedStudy(cards: List<CardView>, var failRating: Boolean = false, var 
     val savedSettings = mutableListOf<StudySaveSettingsInput>()
     var extraNewAsked = 0
     var waitingDue: String? = null
+    var newWaiting = 0
+    var facets = StudyFacets(emptyList<Facet>(), emptyList(), emptyList(), 3, 0)
+    val asked = mutableListOf<StudyNextInput>()
 
-    private fun counts() = StudyCounts(0, queue.size, 0, 0, rated.size, 0, queue.size)
+    private fun counts() = StudyCounts(0, queue.size, 0, newWaiting, rated.size, 0, queue.size)
 
     override suspend fun today(input: StudyTodayInput) = Result.Ok(
-        TodayStudy(counts(), SETTINGS, SETTINGS, StudyFacets(emptyList<Facet>(), emptyList(), emptyList(), 3, 0)),
+        TodayStudy(counts(), SETTINGS, SETTINGS, facets),
     )
 
     override suspend fun next(input: StudyNextInput): Result<StudyNextOutput> {
+        asked += input
         if (input.extraNew != null) extraNewAsked = input.extraNew!!
         val card = input.itemId?.let { id -> cardOf(id) } ?: queue.firstOrNull()
         val waiting = waitingDue?.let { com.luk3rr.mind.core.contract.Waiting(1, it) }

@@ -25,6 +25,9 @@ private const val DATE_LENGTH = 10
 /** The hour of the local day at which the study day turns over: until 4 a.m. it is still the day before. */
 const val DAY_ROLLOVER_HOUR: Int = 4
 
+/** The instant, in epoch milliseconds, of an ISO date and time in UTC. */
+fun instantOf(isoUtc: String): Long = Iso.parse(isoUtc)
+
 /** The study day an instant belongs to and when it ends, with the rules of the TypeScript core. */
 object StudyDay {
     /** The study day (an ISO date) of an instant; the day turns over at [rolloverHour] local time. */

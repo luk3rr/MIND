@@ -59,6 +59,12 @@ class DesktopMemory(private val file: File, private val pinnedFolder: String? = 
 
     override fun saveTheme(theme: ThemeChoice) = change { setProperty("theme", theme.name) }
 
+    override fun filter(key: String): String? = read().getProperty("filter.$key")
+
+    override fun saveFilter(key: String, value: String?) = change {
+        if (value == null) remove("filter.$key") else setProperty("filter.$key", value)
+    }
+
     fun window(): SavedWindow {
         val saved = read()
         val numbers = saved.getProperty("window").orEmpty().split(',').mapNotNull { it.toIntOrNull() }

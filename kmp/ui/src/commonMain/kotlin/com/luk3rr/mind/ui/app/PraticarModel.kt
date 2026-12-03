@@ -15,7 +15,6 @@ import com.luk3rr.mind.core.contract.ActivitySource
 import com.luk3rr.mind.core.contract.Feedback
 import com.luk3rr.mind.core.contract.FeedbackMode
 import com.luk3rr.mind.core.contract.MakeCardInput
-import com.luk3rr.mind.core.contract.MixBy
 import com.luk3rr.mind.core.contract.MixRequest
 import com.luk3rr.mind.core.contract.PracticeAnswerInput
 import com.luk3rr.mind.core.contract.PracticeCounts
@@ -49,9 +48,6 @@ data class DeckEntry(
     val cardMessage: String? = null,
 )
 
-/** How the questions of the queue are mixed; [SETTING] follows the "alternate topics" practice of the workspace. */
-enum class MixChoice { SETTING, NONE, TOPIC, MATERIAL }
-
 /** The entry with the texts and pictures the item has now; what the person answered stays. */
 private fun DeckEntry.edited(item: ReviewItem): DeckEntry {
     val texts = item.options.associate { it.key to it.text }
@@ -82,7 +78,12 @@ private const val ROUND_TO = 10.0
  * block is released at the end of the queue or when the person asks.
  */
 @Suppress("TooManyFunctions") // one small function per thing the person can do in the session
-class PraticarModel(private val core: CoreApi, private val workspaceId: Int, private val nowMs: () -> Long) {
+class PraticarModel(
+    private val core: CoreApi,
+    private val workspaceId: Int,
+    private val nowMs: () -> Long,
+    private val filters: FilterStore = FilterStore(),
+) {
     var deck: List<DeckEntry> by mutableStateOf(emptyList())
         private set
 
@@ -140,12 +141,14 @@ class PraticarModel(private val core: CoreApi, private val workspaceId: Int, pri
         core.practice.releaseAbandoned(WorkspaceOnlyInput(workspaceId))
         reloadSettings()
         facets = (core.practice.facets(WorkspaceOnlyInput(workspaceId)) as? Result.Ok)?.data
+        facets?.let { filter = filters.load().within(it) }
         restart()
     }
 
     suspend fun setFilter(next: StudyFilter) {
         if (next == filter) return
         filter = next
+        filters.save(next)
         restart()
     }
 
@@ -153,13 +156,6 @@ class PraticarModel(private val core: CoreApi, private val workspaceId: Int, pri
         if (choice == mixChoice) return
         mixChoice = choice
         restart()
-    }
-
-    private fun mixBy(): MixBy? = when (mixChoice) {
-        MixChoice.NONE -> null
-        MixChoice.TOPIC -> MixBy.TOPIC
-        MixChoice.MATERIAL -> MixBy.MATERIAL
-        MixChoice.SETTING -> MixBy.TOPIC.takeIf { settings?.interleave == true }
     }
 
     /** Saves the three practices; the message names what is wrong, `null` when all was saved. */
@@ -191,7 +187,8 @@ class PraticarModel(private val core: CoreApi, private val workspaceId: Int, pri
     }
 
     private suspend fun fetch(shown: List<DeckEntry>, from: Int) {
-        val mix = mixBy()?.let { MixRequest(it, shown.lastOrNull()?.mixKey) }
+        val mix = mixOf(mixChoice, filter, settings?.interleave == true)
+            ?.let { MixRequest(it, shown.lastOrNull()?.mixKey) }
         val input =
             PracticeNextInput(
                 workspaceId,

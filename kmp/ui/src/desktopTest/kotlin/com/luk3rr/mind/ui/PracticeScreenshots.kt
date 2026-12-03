@@ -49,7 +49,7 @@ class PracticeScreenshots {
                 0,
                 19,
             )
-            val model = PraticarModel(ScriptedCore(ScriptedStudy(cards(1)), practice = practice), 1) { NOW }
+            val model = PraticarModel(ScriptedCore(ScriptedStudy(cards(1)), practice = practice), 1, { NOW })
             runBlocking { model.start() }
             if (choose) runBlocking { model.setFilter(com.luk3rr.mind.core.contract.StudyFilter(topicId = 1)) }
             setContent {

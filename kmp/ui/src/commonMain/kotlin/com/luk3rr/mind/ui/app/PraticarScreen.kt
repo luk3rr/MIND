@@ -104,7 +104,15 @@ private fun Header(model: PraticarModel, onSettings: () -> Unit, onPending: () -
             modifier = Modifier.testTag("practice-counts"),
         )
     }
-    FilterRow(model, scope)
+    model.facets?.let { facets ->
+        QueueFilterRow(
+            facets,
+            model.filter,
+            model.mixChoice,
+            onFilter = { scope.launch { model.setFilter(it) } },
+            onMix = { scope.launch { model.setMix(it) } },
+        )
+    }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Checkbox(model.redo, { scope.launch { model.toggleRedo() } }, Modifier.testTag("redo"))
         Text("Refazer certas")

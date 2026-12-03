@@ -74,7 +74,7 @@ class StudySessionTest {
 
     @Test
     fun undoingBringsTheLastCardBackAndAskingForMoreNewCardsRaisesTheLimit() = runComposeUiTest {
-        val study = ScriptedStudy(cards(7, 8))
+        val study = ScriptedStudy(cards(7, 8)).also { it.newWaiting = 20 }
         show(ScriptedCore(study))
         onNodeWithTag("study-now").performClick()
         waitForIdle()
@@ -102,7 +102,7 @@ class StudySessionTest {
         show(ScriptedCore(study))
         onNodeWithTag("study-now").performClick()
         waitForIdle()
-        onNodeWithText("Fila vazia. O próximo card volta às 16:00.").assertIsDisplayed()
+        onNodeWithText("Seu próximo card volta às 16:00", substring = true).assertIsDisplayed()
     }
 
     @Test

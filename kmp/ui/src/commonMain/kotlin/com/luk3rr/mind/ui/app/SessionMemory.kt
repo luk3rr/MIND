@@ -19,4 +19,9 @@ interface SessionMemory {
     fun theme(): ThemeChoice? = null
 
     fun saveTheme(theme: ThemeChoice) = Unit
+
+    /** The filter of a study queue as it was last left; [key] names the folder, the workspace and the screen. */
+    fun filter(key: String): String? = null
+
+    fun saveFilter(key: String, value: String?) = Unit
 }

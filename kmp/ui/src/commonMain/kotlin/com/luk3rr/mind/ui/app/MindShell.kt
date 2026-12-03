@@ -46,7 +46,9 @@ fun MindShell(
     val core = checkNotNull(model.core)
     // The models live outside the layout, so resizing the window (side menu or bottom menu) keeps the session.
     val sync = model.sync
-    val models = remember(workspace.id, sync) { ShellModels(core, workspace.id, nowMs, sync) }
+    val models = remember(workspace.id, sync) {
+        ShellModels(core, workspace.id, nowMs, sync) { screen -> model.filterStore(workspace.id, screen) }
+    }
     val sections = Section.entries.filter { it != Section.DISPOSITIVOS || sync != null }
     // A section remembered from a run that could synchronize may not exist in this one.
     val section = model.section.takeIf { it in sections } ?: Section.HOJE

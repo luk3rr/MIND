@@ -25,10 +25,12 @@ class ShellModels(
     val nowMs: () -> Long,
     /** Synchronization with other devices; `null` while the folder is not the app's own copy. */
     val sync: SyncModel? = null,
+    /** The filter of a study queue of this workspace, by the name of the screen. */
+    filters: (String) -> FilterStore = { FilterStore() },
 ) {
     val today = TodayModel(core, workspaceId)
-    val study = StudyRunModel(core, workspaceId, nowMs)
-    val praticar = PraticarModel(core, workspaceId, nowMs)
+    val study = StudyRunModel(core, workspaceId, nowMs, filters("cards"))
+    val praticar = PraticarModel(core, workspaceId, nowMs, filters("questions"))
     val time = TimeModel(core, workspaceId, nowMs)
     val stats = StatsModel(core, workspaceId)
     val caderno = CadernoModel(core, workspaceId)
