@@ -38,4 +38,9 @@ internal fun SeeInPdf(target: ReaderTarget?, tag: String) {
     val open = LocalPdfReader.current
     if (target == null || open == null) return
     TextButton({ open(target) }, Modifier.heightIn(min = TOUCH_TARGET).testTag(tag)) { Text("Ver no PDF") }
+    LocalPdfWindow.current?.let { window ->
+        TextButton({ window(target) }, Modifier.heightIn(min = TOUCH_TARGET).testTag("$tag-window")) {
+            Text("PDF em nova janela")
+        }
+    }
 }

@@ -1,0 +1,124 @@
+/*
+ * Filename: ReaderWindows.kt
+ * Created on: December 2, 2026
+ * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+ */
+
+package com.luk3rr.mind.ui.app
+
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.unit.dp
+import com.luk3rr.mind.core.CoreApi
+
+/**
+ * Puts [content] in a window of its own, where the platform has windows: [raise] changes each time the window is asked
+ * to come to the front, and [onClose] is called when the person closes it.
+ */
+fun interface ReaderWindowHost {
+    @Composable
+    fun Open(title: String, raise: Int, onClose: () -> Unit, content: @Composable () -> Unit)
+}
+
+val LocalReaderWindows = staticCompositionLocalOf<ReaderWindowHost?> { null }
+
+/** Opens a PDF in a window of its own; `null` where there are no other windows or no reader. */
+val LocalPdfWindow = staticCompositionLocalOf<((ReaderTarget) -> Unit)?> { null }
+
+/** One material open in a window of its own. */
+class DetachedReader(private val core: CoreApi, private val workspaceId: Int, target: ReaderTarget) {
+    val materialId = target.materialId
+    var model by mutableStateOf(ReaderModel(core, workspaceId, target))
+        private set
+    val novo = NovoItemModel(core, workspaceId)
+
+    /** Counts the times the window was asked to come to the front. */
+    var raised by mutableStateOf(0)
+        private set
+
+    /** Whether this window has the focus: reading in it is using the app. */
+    var focused by mutableStateOf(false)
+
+    /** Brings the window forward, going to the page when one is asked for. */
+    fun show(target: ReaderTarget) {
+        if (target.page != null) {
+            novo.close()
+            model = ReaderModel(core, workspaceId, target)
+        }
+        raised += 1
+    }
+}
+
+/** The windows of the reader that are open: at most one for each material. */
+class ReaderWindows(private val core: CoreApi, private val workspaceId: Int) {
+    val open = mutableStateListOf<DetachedReader>()
+
+    val anyFocused get() = open.any { it.focused }
+
+    fun show(target: ReaderTarget) {
+        open.firstOrNull { it.materialId == target.materialId }?.show(target)
+            ?: open.add(DetachedReader(core, workspaceId, target))
+    }
+
+    fun close(reader: DetachedReader) {
+        open.remove(reader)
+    }
+}
+
+@Composable
+private fun Watched(reader: DetachedReader) {
+    val window = LocalWindowInfo.current
+    LaunchedEffect(window, reader) { snapshotFlow { window.isWindowFocused }.collect { reader.focused = it } }
+    DisposableEffect(reader) { onDispose { reader.focused = false } }
+}
+
+/** The windows of the reader, which stay open while the person moves between the sections of the app. */
+@Composable
+internal fun DetachedReaders(windows: ReaderWindows, pictures: PictureLoader, canWrite: Boolean, hints: Boolean) {
+    val host = LocalReaderWindows.current ?: return
+    windows.open.forEach { reader ->
+        key(reader.materialId) {
+            val title = reader.model.info?.title ?: "MIND · Leitor"
+            host.Open(title, reader.raised, { windows.close(reader) }) {
+                Watched(reader)
+                CompositionLocalProvider(LocalPictures provides pictures, LocalPdfReader provides null) {
+                    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                        key(reader.model) {
+                            ReaderScreen(reader.model, reader.novo, canWrite, hints, modifier = Modifier.padding(16.dp))
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** What the screens inside need to show pictures and to open PDFs, here or in a window of their own. */
+@Composable
+internal fun ReaderEntries(pictures: PictureLoader, models: ShellModels, content: @Composable () -> Unit) {
+    val here: ((ReaderTarget) -> Unit)? = remember(models) { models::openReader.takeIf { models.readsPdf } }
+    val apart: ((ReaderTarget) -> Unit)? =
+        if (LocalReaderWindows.current != null && models.readsPdf) models.windows::show else null
+    CompositionLocalProvider(
+        LocalPictures provides pictures,
+        LocalPdfReader provides here,
+        LocalPdfWindow provides apart,
+        content = content,
+    )
+}

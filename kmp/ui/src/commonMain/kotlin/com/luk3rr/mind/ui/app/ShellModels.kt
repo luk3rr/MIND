@@ -52,6 +52,9 @@ class ShellModels(
     var reader: ReaderModel? by mutableStateOf(null)
         private set
 
+    /** The readers that are open in windows of their own. */
+    val windows = ReaderWindows(core, workspaceId)
+
     /** Whether this device can show PDF files. */
     val readsPdf: Boolean get() = core.reader.available
 

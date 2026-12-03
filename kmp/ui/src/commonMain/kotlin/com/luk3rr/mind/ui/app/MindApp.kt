@@ -54,6 +54,7 @@ fun MindApp(
     saveFile: FileSaver? = null,
     saveBackup: BackupSaver? = null,
     chooseBackup: BackupChooser? = null,
+    readerWindow: ReaderWindowHost? = null,
 ) {
     val model = remember { AppModel(openCore, defaultDataDir, protectedFolders, openSync) }
     val scope = rememberCoroutineScope()
@@ -63,6 +64,7 @@ fun MindApp(
         LocalFileSaver provides saveFile,
         LocalBackupSaver provides saveBackup,
         LocalBackupChooser provides chooseBackup,
+        LocalReaderWindows provides readerWindow,
     ) {
         MindTheme {
             Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {

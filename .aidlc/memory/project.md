@@ -29,3 +29,6 @@
 - M-27: O autor usa o app só no PC; o teste com o tablet real (T-8.4) e a caneta fina não bloqueiam o corte do Electron. [decisão do autor, 2026-12-02]
 - M-28: O OCR do app novo usa o Tesseract embutido (bibliotecas nativas da JavaCPP/Bytedeco, com os dados de português e inglês); nada a instalar à parte. [decisão do autor, 2026-12-02]
 - M-29: A importação de páginas da web no app novo usa Readability4J e jsoup. [decisão do autor, 2026-12-02]
+- M-30: A busca semântica (embeddings) fica fora do corte do Electron: o app novo sai só com a busca BM25 e os embeddings viram item de backlog. [decisão do autor, 2026-12-02]
+- M-31: O app novo mantém o aviso de nova versão como o atual (consulta a release no GitHub, pode ser desligado, abre a página); a instalação continua manual (M-26). [decisão do autor, 2026-12-02]
+- M-32: O leitor de PDF em janela separada precisa existir no app novo antes de aposentar o Electron. [decisão do autor, 2026-12-02]

@@ -6,6 +6,8 @@
 
 package com.luk3rr.mind.desktop
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
@@ -16,6 +18,7 @@ import com.luk3rr.mind.data.MindSync
 import com.luk3rr.mind.ui.App
 import com.luk3rr.mind.ui.AppTab
 import com.luk3rr.mind.ui.app.MindApp
+import com.luk3rr.mind.ui.app.ReaderWindowHost
 import com.luk3rr.mind.ui.app.chooseBackupDialog
 import com.luk3rr.mind.ui.app.pickFileDialog
 import com.luk3rr.mind.ui.app.pickImageFile
@@ -44,6 +47,20 @@ private fun defaultDataDir(): String = System.getenv("MIND_DATA_DIR") ?: "${conf
 /** What other devices call this computer: its host name. */
 private fun deviceName(): String = runCatching { java.net.InetAddress.getLocalHost().hostName }.getOrDefault("PC")
 
+/** A window of the reader, which comes to the front each time [raise] changes. */
+@Composable
+private fun ReaderWindow(title: String, raise: Int, onClose: () -> Unit, content: @Composable () -> Unit) {
+    val state = rememberWindowState(width = 900.dp, height = 1000.dp)
+    Window(onCloseRequest = onClose, title = title, state = state) {
+        LaunchedEffect(raise) {
+            state.isMinimized = false
+            window.toFront()
+            window.requestFocus()
+        }
+        content()
+    }
+}
+
 fun main() = application {
     Window(
         onCloseRequest = ::exitApplication,
@@ -69,6 +86,9 @@ fun main() = application {
                 saveFile = ::saveFileDialog,
                 saveBackup = ::saveBackupDialog,
                 chooseBackup = ::chooseBackupDialog,
+                readerWindow = ReaderWindowHost { title, raise, onClose, content ->
+                    ReaderWindow(title, raise, onClose, content)
+                },
             )
         }
     }

@@ -209,13 +209,7 @@ private fun MaterialCard(
                     Modifier.heightIn(min = TOUCH_TARGET).testTag("chunks-${material.id}"),
                     enabled = material.chunkCount > 0,
                 ) { Text("Ver trechos") }
-                val reader = LocalPdfReader.current
-                if (reader != null && material.kind == "pdf") {
-                    OutlinedButton(
-                        { reader(ReaderTarget(material.id)) },
-                        Modifier.heightIn(min = TOUCH_TARGET).testTag("read-${material.id}"),
-                    ) { Text("Ler") }
-                }
+                ReadButtons(material)
                 if (model.opensOriginals) {
                     OutlinedButton(
                         { scope.launch { model.openOriginal(material.id) } },
@@ -244,6 +238,23 @@ private fun MaterialCard(
 }
 
 /** Asks for the analysis of a material that has none, or that did not end. */
+@Composable
+private fun ReadButtons(material: MaterialView) {
+    if (material.kind != "pdf") return
+    val open = listOf(
+        Triple(LocalPdfReader.current, "read", "Ler"),
+        Triple(LocalPdfWindow.current, "read-window", "Ler em nova janela"),
+    )
+    open.forEach { (reader, tag, label) ->
+        if (reader != null) {
+            OutlinedButton(
+                { reader(ReaderTarget(material.id)) },
+                Modifier.heightIn(min = TOUCH_TARGET).testTag("$tag-${material.id}"),
+            ) { Text(label) }
+        }
+    }
+}
+
 @Composable
 private fun AnalyzeButton(material: MaterialView, model: BibliotecaModel, canWrite: Boolean, scope: CoroutineScope) {
     val label = when (material.analysis.state) {

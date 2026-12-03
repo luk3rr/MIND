@@ -680,6 +680,7 @@ fun ComposeUiTest.show(
     saveFile: com.luk3rr.mind.ui.app.FileSaver? = null,
     saveBackup: com.luk3rr.mind.ui.app.BackupSaver? = null,
     chooseBackup: com.luk3rr.mind.ui.app.BackupChooser? = null,
+    readerWindow: com.luk3rr.mind.ui.app.ReaderWindowHost? = null,
 ) {
     setContent {
         Box(Modifier.width(width.dp).fillMaxHeight()) {
@@ -696,6 +697,7 @@ fun ComposeUiTest.show(
                 saveFile = saveFile,
                 saveBackup = saveBackup,
                 chooseBackup = chooseBackup,
+                readerWindow = readerWindow,
             )
         }
     }

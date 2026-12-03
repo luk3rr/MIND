@@ -68,15 +68,14 @@ fun MindShell(
     val models = remember(workspace.id, sync) { ShellModels(core, workspace.id, nowMs, sync) }
     val sections = Section.entries.filter { it != Section.DISPOSITIVOS || sync != null }
     val scope = rememberCoroutineScope()
-    PauseTimerWhenFocusIsLost(core, workspace.id, enabled = !model.readOnly)
+    PauseTimerWhenFocusIsLost(core, workspace.id, enabled = !model.readOnly) { models.windows.anyFocused }
     // While the app may write, the timer looks for idleness and saves the open interval every few seconds.
     LaunchedEffect(model.readOnly, workspace.id) {
         if (!model.readOnly) core.time.runTicker(workspace.id)
     }
     val pictures = remember(core, workspace.id) { PictureLoader(core, workspace.id) }
     val content: @Composable (Modifier) -> Unit = { modifier ->
-        val openReader: ((ReaderTarget) -> Unit)? = remember(models) { models::openReader.takeIf { models.readsPdf } }
-        CompositionLocalProvider(LocalPictures provides pictures, LocalPdfReader provides openReader) {
+        ReaderEntries(pictures, models) {
             Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Banners(model)
                 val reader = models.reader
@@ -118,6 +117,7 @@ fun MindShell(
             }
         }
     }
+    DetachedReaders(models.windows, pictures, !model.readOnly, keyboardHints)
     if (model.askingToClaim) ClaimDialog(onConfirm = { scope.launch { model.claim() } }, onCancel = model::cancelClaim)
 }
 

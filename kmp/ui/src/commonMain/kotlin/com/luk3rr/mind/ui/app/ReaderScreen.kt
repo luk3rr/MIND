@@ -66,7 +66,9 @@ fun ReaderScreen(
     novo: NovoItemModel,
     canWrite: Boolean,
     keyboardHints: Boolean,
-    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    /** Leaves the reader; `null` in a window of its own. */
+    onBack: (() -> Unit)? = null,
 ) {
     val scope = rememberCoroutineScope()
     val keys = remember { FocusRequester() }
@@ -82,7 +84,7 @@ fun ReaderScreen(
     }
     LaunchedEffect(model.info) { if (model.info != null) keys.requestFocus() }
     Column(
-        Modifier.fillMaxSize().focusRequester(keys).onKeyEvent { onShortcut(it, model, shown.value, search) }
+        modifier.fillMaxSize().focusRequester(keys).onKeyEvent { onShortcut(it, model, shown.value, search) }
             .focusable().testTag("reader"),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -155,10 +157,19 @@ private fun pageShortcut(key: Key, model: ReaderModel): (() -> Unit)? = when {
 }
 
 @Composable
-private fun Header(model: ReaderModel, scope: CoroutineScope, onBack: () -> Unit) {
+private fun Header(model: ReaderModel, scope: CoroutineScope, onBack: (() -> Unit)?) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        TextButton(onBack, Modifier.heightIn(min = TOUCH_TARGET).testTag("reader-back")) { Text("‹ Voltar") }
+        onBack?.let {
+            TextButton(it, Modifier.heightIn(min = TOUCH_TARGET).testTag("reader-back")) { Text("‹ Voltar") }
+        }
         Text(model.info?.title ?: "Ler", Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, maxLines = 1)
+        val window = LocalPdfWindow.current
+        if (onBack != null && window != null) {
+            TextButton(
+                { window(ReaderTarget(model.target.materialId, model.page)) },
+                Modifier.heightIn(min = TOUCH_TARGET).testTag("reader-new-window"),
+            ) { Text("Nova janela") }
+        }
         if (model.opensOriginals) {
             TextButton(
                 { scope.launch { model.openOriginal() } },
