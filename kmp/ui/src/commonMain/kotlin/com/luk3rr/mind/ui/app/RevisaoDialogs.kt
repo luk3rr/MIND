@@ -30,7 +30,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
-import com.luk3rr.mind.core.contract.BulkAction
 import com.luk3rr.mind.core.contract.FeedbackOption
 import com.luk3rr.mind.core.contract.ReviewDetail
 import com.luk3rr.mind.core.contract.ReviewItem
@@ -133,7 +132,7 @@ private fun Field(label: String, value: String, tag: String, singleLine: Boolean
 
 /** Asks for the topic the selected items go to; empty takes the topic away. */
 @Composable
-internal fun TopicDialog(model: RevisaoModel, onClose: () -> Unit) {
+internal fun TopicDialog(onApply: suspend (String?) -> Unit, onClose: () -> Unit) {
     val scope = rememberCoroutineScope()
     var topic by remember { mutableStateOf("") }
     AlertDialog(
@@ -149,7 +148,7 @@ internal fun TopicDialog(model: RevisaoModel, onClose: () -> Unit) {
             Button(
                 {
                     scope.launch {
-                        model.bulk(BulkAction.TOPIC, topic.ifBlank { null })
+                        onApply(topic.ifBlank { null })
                         onClose()
                     }
                 },

@@ -18,6 +18,7 @@ import com.luk3rr.mind.core.contract.QuestionSubtype
 import com.luk3rr.mind.core.text.collapseSpaces
 import com.luk3rr.mind.core.text.isJsSpace
 import com.luk3rr.mind.core.text.trimJs
+import com.luk3rr.mind.core.text.withoutMarks
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -28,15 +29,6 @@ private const val MAX_OPTION_TEXT = 2000
 private const val MAX_TOPIC_CHARS = 80
 private const val MAX_KEY = 2
 private val STAND_IN = JsonObject(mapOf("hash" to JsonPrimitive("0".repeat(64))))
-
-private const val ACCENTED = "àáâãäåçèéêëìíîïñòóôõöùúûüýÿÀÁÂÃÄÅÇÈÉÊËÌÍÎÏÑÒÓÔÕÖÙÚÛÜÝ"
-private const val PLAIN = "aaaaaaceeeeiiiinooooouuuuyyAAAAAACEEEEIIIINOOOOOUUUUY"
-
-/** The text without the accents of the Latin letters, as NFD followed by the removal of the marks would leave it. */
-private fun withoutMarks(text: String) = text.map { char ->
-    val at = ACCENTED.indexOf(char)
-    if (at >= 0) PLAIN[at] else char
-}.joinToString("")
 
 /** A column name as the template writes it: no accents, no capitals, `_` instead of spaces. */
 internal fun columnName(raw: String): String {

@@ -53,15 +53,18 @@ private fun filterText(filter: RowFilter) = when (filter) {
     RowFilter.DUPLICATE -> "Repetidas"
 }
 
-/** The import of a spreadsheet: choose the file, see what it says row by row, and confirm. */
+/**
+ * The import of a spreadsheet: choose the file, see what it says row by row, and confirm. [back] names the screen it
+ * returns to; [onShowImported], where there is a list to show them in, takes the person to what was just imported.
+ */
 @Composable
-fun ImportScreen(model: ImportModel) {
+fun ImportScreen(model: ImportModel, back: String = "‹ Revisão", onShowImported: (() -> Unit)? = null) {
     val scope = rememberCoroutineScope()
     Column(
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        TextButton({ scope.launch { model.close() } }, Modifier.testTag("import-back")) { Text("‹ Revisão") }
+        TextButton({ scope.launch { model.close() } }, Modifier.testTag("import-back")) { Text(back) }
         Text(
             "Importar planilha",
             style = MaterialTheme.typography.headlineMedium,
@@ -69,7 +72,14 @@ fun ImportScreen(model: ImportModel) {
         )
         model.error?.let { Notice(it, MaterialTheme.colorScheme.error) }
         model.notice?.let { Notice(it, MaterialTheme.colorScheme.primary, Modifier.testTag("import-notice")) }
-        model.outcome?.let { Outcome(it) }
+        model.outcome?.let {
+            Outcome(it)
+            if (onShowImported != null && it.imported > 0) {
+                Button(onShowImported, Modifier.heightIn(min = TOUCH_TARGET).testTag("import-show")) {
+                    Text("Ver os importados")
+                }
+            }
+        }
         if (model.preview == null) Start(model, scope) else Preview(model, scope)
     }
 }

@@ -197,7 +197,7 @@ private fun Items(model: RevisaoModel, run: RunView, canWrite: Boolean) {
         list.items.forEach { ItemCard(it, model, canWrite, scope) { item -> editing = item } }
     }
     editing?.let { item -> EditDialog(item, { model.edit(item, it) }) { editing = null } }
-    if (topicDialog) TopicDialog(model) { topicDialog = false }
+    if (topicDialog) TopicDialog({ model.bulk(BulkAction.TOPIC, it) }) { topicDialog = false }
     model.source?.let { SourceDialog(it, model::closeSource) }
 }
 

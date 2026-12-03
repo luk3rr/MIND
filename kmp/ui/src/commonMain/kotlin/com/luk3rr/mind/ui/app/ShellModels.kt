@@ -33,6 +33,7 @@ class ShellModels(
     val gerar = GerarModel(core, workspaceId)
     val chat = ChatModel(core, workspaceId)
     val revisao = RevisaoModel(core, workspaceId)
+    val items = ItemsModel(core, workspaceId)
     val novoItem = NovoItemModel(core, workspaceId)
     val configuracoes = ConfiguracoesModel(core)
     val importer = ImportModel(core, workspaceId)

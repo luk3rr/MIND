@@ -1,0 +1,97 @@
+/*
+ * Filename: ListControls.kt
+ * Created on: December 3, 2026
+ * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+ */
+
+package com.luk3rr.mind.ui.app
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
+import com.luk3rr.mind.core.listing.ListSlice
+import com.luk3rr.mind.core.listing.sliceOf
+
+private val TOUCH_TARGET = 48.dp
+
+/** The search box shows up only when a list has at least this many items. */
+private const val SEARCH_MIN = 6
+
+/** What the person typed in the search of a list and the page they are on. */
+class ListPosition(private val pageSize: Int) {
+    var query by mutableStateOf("")
+        private set
+    var page by mutableStateOf(1)
+        private set
+
+    /** A new search starts on the first page. */
+    fun search(text: String) {
+        query = text
+        page = 1
+    }
+
+    fun go(to: Int) {
+        page = to
+    }
+
+    fun reset() = search("")
+
+    fun <T> slice(all: List<T>, text: (T) -> String): ListSlice<T> = sliceOf(all, query, page, pageSize, text)
+}
+
+/** The search box above a list of [total] items; hidden while the list is short. */
+@Composable
+internal fun ListSearch(position: ListPosition, total: Int, label: String, tag: String) {
+    if (total < SEARCH_MIN && position.query.isEmpty()) return
+    OutlinedTextField(
+        position.query,
+        position::search,
+        Modifier.fillMaxWidth().testTag(tag),
+        label = { Text(label) },
+        singleLine = true,
+    )
+}
+
+/** "21–40 de 57" with the way to the other pages, below a list; says so when the search finds nothing. */
+@Composable
+internal fun <T> Pager(position: ListPosition, slice: ListSlice<T>) {
+    if (slice.matched.isEmpty() && position.query.isNotEmpty()) {
+        Text("Nenhum resultado para “${position.query}”.", Modifier.testTag("list-no-matches"))
+    }
+    if (slice.pageCount <= 1) return
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            "${slice.from}–${slice.to} de ${slice.matched.size}",
+            Modifier.testTag("list-range"),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        OutlinedButton(
+            { position.go(slice.page - 1) },
+            Modifier.heightIn(min = TOUCH_TARGET).testTag("list-previous"),
+            enabled = slice.page > 1,
+        ) { Text("Anterior") }
+        Text("Página ${slice.page} de ${slice.pageCount}", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        OutlinedButton(
+            { position.go(slice.page + 1) },
+            Modifier.heightIn(min = TOUCH_TARGET).testTag("list-next"),
+            enabled = slice.page < slice.pageCount,
+        ) { Text("Próxima") }
+    }
+}

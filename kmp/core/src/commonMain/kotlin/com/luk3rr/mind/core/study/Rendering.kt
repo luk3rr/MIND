@@ -11,6 +11,9 @@ import com.luk3rr.mind.core.contract.Piece
 private const val GAP = "[…]"
 private val CLOZE = Regex("""\{\{c\d+::([\s\S]+?)\}\}""")
 
+/** A card text with its cloze gaps readable in one line: `{{c1::term}}` becomes `[term]`. */
+fun clozePlain(text: String): String = CLOZE.replace(text) { "[${it.groupValues[1]}]" }
+
 /** The front and back of a card as pieces; `hit` marks a cloze gap (`cardSides` of the TypeScript core). */
 internal fun cardSides(subtype: String, front: String, back: String): Pair<List<Piece>, List<Piece>> {
     if (subtype != "cloze") return listOf(Piece(front, false)) to listOf(Piece(back, false))

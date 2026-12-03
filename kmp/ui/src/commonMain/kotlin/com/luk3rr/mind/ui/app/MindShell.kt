@@ -123,7 +123,7 @@ private fun SectionContent(
 
         Section.CHAT -> ChatSection(models, canWrite, onSection, longScope)
 
-        Section.REVISAO -> RevisaoScreen(models.revisao, models.novoItem, models.importer, canWrite)
+        Section.REVISAO, Section.ITENS -> ItemsSections(section, models, canWrite)
 
         Section.CONFIGURACOES -> ConfiguracoesScreen(models.configuracoes, canWrite)
 
