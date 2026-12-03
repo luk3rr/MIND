@@ -15,17 +15,14 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
-import com.luk3rr.mind.core.contract.PreviewRow
 import com.luk3rr.mind.core.contract.RowFilter
 import com.luk3rr.mind.core.contract.RowStatus
 import com.luk3rr.mind.core.importing.ImportKind
@@ -40,7 +37,7 @@ import kotlinx.coroutines.launch
 
 private val EXTENSIONS = listOf("csv", "xlsx", "zip")
 
-private fun statusText(status: RowStatus) = when (status) {
+internal fun statusText(status: RowStatus) = when (status) {
     RowStatus.VALID -> "Válida"
     RowStatus.ERROR -> "Erro"
     RowStatus.DUPLICATE -> "Repetida"
@@ -159,7 +156,7 @@ private fun Preview(model: ImportModel, scope: CoroutineScope) {
             )
         }
     }
-    model.rows.forEach { RowCard(it, model) }
+    if (model.rows.isNotEmpty()) ImportRows(model)
     if (model.rows.size < model.total) {
         OutlinedButton(
             { scope.launch { model.more() } },
@@ -176,39 +173,5 @@ private fun Preview(model: ImportModel, scope: CoroutineScope) {
             { scope.launch { model.close() } },
             Modifier.heightIn(min = TOUCH_TARGET).testTag("import-cancel"),
         ) { Text("Cancelar") }
-    }
-}
-
-@Composable
-private fun RowCard(row: PreviewRow, model: ImportModel) {
-    Card(Modifier.fillMaxWidth().testTag("import-row-${row.line}")) {
-        Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (row.status == RowStatus.DUPLICATE) {
-                Checkbox(row.line in model.included, {
-                    model.toggle(row.line)
-                }, Modifier.testTag("import-include-${row.line}"))
-            }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    "Linha ${row.line} · ${statusText(row.status)}" +
-                        (row.topic?.let { " · $it" + if (row.topicIsNew) " (novo)" else "" } ?: ""),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Text(row.text)
-                row.problem?.let {
-                    Text(
-                        it,
-                        color = if (row.status ==
-                            RowStatus.ERROR
-                        ) {
-                            MaterialTheme.colorScheme.error
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        },
-                    )
-                }
-                row.warning?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-            }
-        }
     }
 }

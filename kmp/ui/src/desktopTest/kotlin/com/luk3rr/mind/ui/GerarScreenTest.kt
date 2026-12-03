@@ -73,7 +73,8 @@ class GerarScreenTest {
     }
 
     private fun ComposeUiTest.shows(tag: String, text: String) {
-        onNodeWithTag(tag).performScrollTo().assertTextContains(text, substring = true)
+        // A row that opens reads as one thing; what is written inside it is found in the unmerged tree.
+        onNodeWithTag(tag, useUnmergedTree = true).performScrollTo().assertTextContains(text, substring = true)
     }
 
     @Test
@@ -105,7 +106,8 @@ class GerarScreenTest {
         review.runs[0] = review.runs[0].copy(status = "done", generated = 10)
         mainClock.advanceTimeBy(POLL_MS)
         waitForIdle()
-        shows("generation-status-1", "Concluída · 10/10")
+        shows("generation-status-1", "Concluída")
+        onCell("generation-1", "10/10").assertExists()
     }
 
     private fun com.luk3rr.mind.core.contract.GenerationRequest.texts() = listOf(subtype, kind, topicName, instructions)

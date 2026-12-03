@@ -62,7 +62,7 @@ class ImportScreenTest {
             "import-totals",
         ).assertTextContains("5 linhas: 3 válidas, 1 com erro, 1 repetidas", substring = true)
         onNodeWithTag("import-topics").assertTextContains("Geografia, Figuras", substring = true)
-        onNodeWithText("Linha 4 · Erro", substring = true).assertIsDisplayed()
+        onCell("import-row-4", "Erro").assertIsDisplayed()
         onNodeWithText("O verso do card não pode ficar vazio.").assertIsDisplayed()
         assertEquals("preview:card:cartoes.csv", import.calls.first())
     }

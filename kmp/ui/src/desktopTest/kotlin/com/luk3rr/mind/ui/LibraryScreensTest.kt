@@ -95,11 +95,12 @@ class LibraryScreensTest {
     fun theMenuHasTheLibraryAndItListsTheMaterialsWithWhereEachIs() = runComposeUiTest {
         open(library())
         onNodeWithText("Biologia celular").assertIsDisplayed()
-        onNodeWithText("PDF · 4 trechos · Pronto").assertIsDisplayed()
+        onCell("material-1", "4").assertIsDisplayed()
+        onCell("material-1", "Pronto").assertIsDisplayed()
         onNodeWithText("Disciplina: Biologia celular · Analisado").assertIsDisplayed()
         onNodeWithText("3 questões novas para o pré-teste").assertIsDisplayed()
         // The third card may be below the fold: how tall the others are depends on the fonts of the system.
-        onNodeWithText("PDF · 0 trechos · Falhou: não foi possível ler o arquivo").performScrollTo().assertIsDisplayed()
+        onCell("material-3", "Falhou: não foi possível ler o arquivo").performScrollTo().assertIsDisplayed()
     }
 
     @Test

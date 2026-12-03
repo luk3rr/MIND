@@ -10,7 +10,6 @@ package com.luk3rr.mind.ui.app
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -88,14 +87,14 @@ internal fun analysisLabel(material: MaterialView): String = when (material.anal
 }
 
 /** What the person is doing to a material. */
-private sealed interface Action {
-    data class Rename(val material: MaterialView) : Action
+internal sealed interface MaterialAction {
+    data class Rename(val material: MaterialView) : MaterialAction
 
-    data class Subject(val material: MaterialView) : Action
+    data class Subject(val material: MaterialView) : MaterialAction
 
-    data class Delete(val material: MaterialView) : Action
+    data class Delete(val material: MaterialView) : MaterialAction
 
-    data object AddPage : Action
+    data object AddPage : MaterialAction
 }
 
 /** The library: the materials of the workspace, a search over their text and the way into their chunks. */
@@ -118,7 +117,7 @@ fun BibliotecaScreen(model: BibliotecaModel, canWrite: Boolean, pretests: Librar
 @Composable
 private fun Materials(model: BibliotecaModel, canWrite: Boolean, pretests: LibraryPretests) {
     val scope = rememberCoroutineScope()
-    var action: Action? by remember { mutableStateOf(null) }
+    var action: MaterialAction? by remember { mutableStateOf(null) }
     Column(
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -135,7 +134,7 @@ private fun Materials(model: BibliotecaModel, canWrite: Boolean, pretests: Libra
             AddFile(model, canWrite, scope)
             if (canWrite && model.readsWebPages) {
                 OutlinedButton(
-                    { action = Action.AddPage },
+                    { action = MaterialAction.AddPage },
                     Modifier.heightIn(min = TOUCH_TARGET).testTag("library-add-page"),
                 ) { Text("Adicionar página da web") }
             }
@@ -151,7 +150,9 @@ private fun Materials(model: BibliotecaModel, canWrite: Boolean, pretests: Libra
         ListSearch(model.materialsPosition, model.materials.size, "Filtrar materiais", "materials-search")
         if (model.materials.size > 1) SortButton(model)
         val slice = model.materialsPosition.slice(model.orderedMaterials) { "${it.title} ${it.kind} ${it.filename}" }
-        slice.items.forEach { MaterialCard(it, model, canWrite, pretests) { chosen -> action = chosen } }
+        if (slice.items.isNotEmpty()) {
+            MaterialsTable(slice.items, MaterialHandlers(model, canWrite, pretests) { chosen -> action = chosen })
+        }
         Pager(model.materialsPosition, slice)
         if (canWrite) ImagesCard(model, scope)
     }
@@ -186,103 +187,15 @@ internal fun SearchBox(model: BibliotecaModel, scope: CoroutineScope) {
     }
 }
 
-@Composable
-private fun MaterialCard(
-    material: MaterialView,
-    model: BibliotecaModel,
-    canWrite: Boolean,
-    pretests: LibraryPretests,
-    onAction: (Action) -> Unit,
-) {
-    val scope = rememberCoroutineScope()
-    Card(Modifier.fillMaxWidth().testTag("material-${material.id}")) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(material.title, style = MaterialTheme.typography.titleMedium)
-            Text(
-                "${kindLabel(material.kind)} · ${chunksText(material.chunkCount)} · ${statusLabel(material)}",
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
-                "Disciplina: ${material.subject.value} · ${analysisLabel(material)}",
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            PretestOffer(material, canWrite, pretests)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(
-                    { scope.launch { model.openChunks(material) } },
-                    Modifier.heightIn(min = TOUCH_TARGET).testTag("chunks-${material.id}"),
-                    enabled = material.chunkCount > 0,
-                ) { Text("Ver trechos") }
-                ReadButtons(material)
-                if (model.opensOriginals) {
-                    OutlinedButton(
-                        { scope.launch { model.openOriginal(material.id) } },
-                        Modifier.heightIn(min = TOUCH_TARGET).testTag("original-${material.id}"),
-                    ) { Text("Abrir original") }
-                }
-                AnalyzeButton(material, model, canWrite, scope)
-                OutlinedButton(
-                    { onAction(Action.Rename(material)) },
-                    Modifier.heightIn(min = TOUCH_TARGET).testTag("rename-${material.id}"),
-                    enabled = canWrite,
-                ) { Text("Renomear") }
-                OutlinedButton(
-                    { onAction(Action.Subject(material)) },
-                    Modifier.heightIn(min = TOUCH_TARGET).testTag("subject-${material.id}"),
-                    enabled = canWrite,
-                ) { Text("Disciplina") }
-                OutlinedButton(
-                    { onAction(Action.Delete(material)) },
-                    Modifier.heightIn(min = TOUCH_TARGET).testTag("delete-material-${material.id}"),
-                    enabled = canWrite,
-                ) { Text("Apagar") }
-            }
-        }
-    }
-}
-
-/** Asks for the analysis of a material that has none, or that did not end. */
-@Composable
-private fun ReadButtons(material: MaterialView) {
-    if (material.kind != "pdf") return
-    val open = listOf(
-        Triple(LocalPdfReader.current, "read", "Ler"),
-        Triple(LocalPdfWindow.current, "read-window", "Ler em nova janela"),
-    )
-    open.forEach { (reader, tag, label) ->
-        if (reader != null) {
-            OutlinedButton(
-                { reader(ReaderTarget(material.id)) },
-                Modifier.heightIn(min = TOUCH_TARGET).testTag("$tag-${material.id}"),
-            ) { Text(label) }
-        }
-    }
-}
-
-@Composable
-private fun AnalyzeButton(material: MaterialView, model: BibliotecaModel, canWrite: Boolean, scope: CoroutineScope) {
-    val label = when (material.analysis.state) {
-        AnalysisState.NONE -> "Analisar"
-        AnalysisState.FAILED, AnalysisState.PAUSED -> "Analisar de novo"
-        AnalysisState.ANALYZING, AnalysisState.DONE -> return
-    }
-    if (material.status != "indexed") return
-    OutlinedButton(
-        { scope.launch { model.analyze(material.id) } },
-        Modifier.heightIn(min = TOUCH_TARGET).testTag("analyze-${material.id}"),
-        enabled = canWrite,
-    ) { Text(label) }
-}
-
 /** What a dialog says and starts with, for each thing the person can do to a material. */
 private class Spec(val title: String, val initial: String, val label: String?, val note: String, val confirm: String)
 
-private fun specOf(action: Action): Spec = when (action) {
-    Action.AddPage -> ADD_PAGE
+private fun specOf(action: MaterialAction): Spec = when (action) {
+    MaterialAction.AddPage -> ADD_PAGE
 
-    is Action.Rename -> Spec("Renomear material", action.material.title, "Nome", "", "Salvar")
+    is MaterialAction.Rename -> Spec("Renomear material", action.material.title, "Nome", "", "Salvar")
 
-    is Action.Subject ->
+    is MaterialAction.Subject ->
         Spec(
             "Disciplina do material",
             action.material.subject.informed.orEmpty(),
@@ -292,7 +205,7 @@ private fun specOf(action: Action): Spec = when (action) {
             "Salvar",
         )
 
-    is Action.Delete ->
+    is MaterialAction.Delete ->
         Spec(
             "Apagar material",
             "",
@@ -311,15 +224,15 @@ private val ADD_PAGE = Spec(
     "Adicionar",
 )
 
-private suspend fun submit(action: Action, model: BibliotecaModel, text: String): String? = when (action) {
-    is Action.Rename -> model.rename(action.material.id, text)
-    is Action.Subject -> model.setSubject(action.material.id, text)
-    is Action.Delete -> model.delete(action.material.id)
-    Action.AddPage -> model.addPage(text)
+private suspend fun submit(action: MaterialAction, model: BibliotecaModel, text: String): String? = when (action) {
+    is MaterialAction.Rename -> model.rename(action.material.id, text)
+    is MaterialAction.Subject -> model.setSubject(action.material.id, text)
+    is MaterialAction.Delete -> model.delete(action.material.id)
+    MaterialAction.AddPage -> model.addPage(text)
 }
 
 @Composable
-private fun MaterialDialog(action: Action, model: BibliotecaModel, onClose: () -> Unit) {
+private fun MaterialDialog(action: MaterialAction, model: BibliotecaModel, onClose: () -> Unit) {
     val scope = rememberCoroutineScope()
     val spec = specOf(action)
     var text by remember(action) { mutableStateOf(spec.initial) }

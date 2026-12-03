@@ -1,0 +1,147 @@
+/*
+ * Filename: MaterialsTable.kt
+ * Created on: December 3, 2026
+ * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+ */
+
+package com.luk3rr.mind.ui.app
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
+import com.luk3rr.mind.core.contract.AnalysisState
+import com.luk3rr.mind.core.contract.MaterialView
+import com.luk3rr.mind.ui.controls.Card
+import com.luk3rr.mind.ui.controls.DataTable
+import com.luk3rr.mind.ui.controls.Pill
+import com.luk3rr.mind.ui.controls.TableColumn
+import com.luk3rr.mind.ui.controls.TextButton
+import com.luk3rr.mind.ui.controls.textColumn
+import com.luk3rr.mind.ui.theme.LocalPalette
+import com.luk3rr.mind.ui.theme.Space
+import kotlinx.coroutines.launch
+
+private const val DATE_CHARS = 10
+private val TITLE_WIDTH = 190.dp
+private val KIND_WIDTH = 72.dp
+private val COUNT_WIDTH = 64.dp
+private val STATUS_WIDTH = 92.dp
+private val DATE_WIDTH = 84.dp
+private val ACTIONS_WIDTH = 210.dp
+
+/** What the rows of the table of materials need to act on them. */
+internal class MaterialHandlers(
+    val model: BibliotecaModel,
+    val canWrite: Boolean,
+    val pretests: LibraryPretests,
+    val ask: (MaterialAction) -> Unit,
+)
+
+/** The materials, one in each row, each with what can be done with it. */
+@Composable
+internal fun MaterialsTable(materials: List<MaterialView>, handlers: MaterialHandlers) {
+    val columns = listOf(
+        TableColumn<MaterialView>("Material", TITLE_WIDTH, grow = 1.2f, primary = true) { Title(it, handlers) },
+        textColumn("Tipo", KIND_WIDTH) { kindLabel(it.kind) },
+        textColumn("Trechos", COUNT_WIDTH, numeric = true) { it.chunkCount.toString() },
+        TableColumn("Situação", STATUS_WIDTH, primary = true) { Status(it) },
+        textColumn("Importado", DATE_WIDTH) { it.createdAt.take(DATE_CHARS) },
+        TableColumn("", ACTIONS_WIDTH, grow = 1f, primary = true) { Actions(it, handlers) },
+    )
+    Card(Modifier.fillMaxWidth()) {
+        DataTable(
+            columns,
+            materials,
+            { it.id },
+            Modifier.padding(vertical = Space.xs),
+            rowTag = { "material-${it.id}" },
+        )
+    }
+}
+
+@Composable
+private fun Title(material: MaterialView, handlers: MaterialHandlers) {
+    Column(Modifier.padding(vertical = Space.xs), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(material.title, style = MaterialTheme.typography.titleSmall)
+        Text(
+            "Disciplina: ${material.subject.value} · ${analysisLabel(material)}",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (material.status == "failed") {
+            Text(
+                statusLabel(material),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
+        PretestOffer(material, handlers.canWrite, handlers.pretests)
+    }
+}
+
+@Composable
+private fun Status(material: MaterialView) {
+    val palette = LocalPalette.current
+    when (material.status) {
+        "indexed" -> Pill(statusLabel(material), palette.success)
+        "failed" -> Pill("Falhou", palette.danger)
+        else -> Pill(statusLabel(material), palette.info)
+    }
+}
+
+@Composable
+private fun Actions(material: MaterialView, handlers: MaterialHandlers) {
+    val scope = rememberCoroutineScope()
+    val model = handlers.model
+    val write = handlers.canWrite
+    FlowRow {
+        Action("Ver trechos", "chunks-${material.id}", material.chunkCount > 0) {
+            scope.launch { model.openChunks(material) }
+        }
+        ReadButtons(material)
+        if (model.opensOriginals) {
+            Action("Abrir original", "original-${material.id}") { scope.launch { model.openOriginal(material.id) } }
+        }
+        AnalyzeButton(material, write) { scope.launch { model.analyze(material.id) } }
+        Action("Renomear", "rename-${material.id}", write) { handlers.ask(MaterialAction.Rename(material)) }
+        Action("Disciplina", "subject-${material.id}", write) { handlers.ask(MaterialAction.Subject(material)) }
+        Action("Apagar", "delete-material-${material.id}", write) { handlers.ask(MaterialAction.Delete(material)) }
+    }
+}
+
+@Composable
+private fun ReadButtons(material: MaterialView) {
+    if (material.kind != "pdf") return
+    val open = listOf(
+        Triple(LocalPdfReader.current, "read", "Ler"),
+        Triple(LocalPdfWindow.current, "read-window", "Ler em nova janela"),
+    )
+    open.forEach { (reader, tag, label) ->
+        if (reader != null) Action(label, "$tag-${material.id}") { reader(ReaderTarget(material.id)) }
+    }
+}
+
+/** Asks for the analysis of a material that has none, or that did not end. */
+@Composable
+private fun AnalyzeButton(material: MaterialView, canWrite: Boolean, onAnalyze: () -> Unit) {
+    val label = when (material.analysis.state) {
+        AnalysisState.NONE -> "Analisar"
+        AnalysisState.FAILED, AnalysisState.PAUSED -> "Analisar de novo"
+        AnalysisState.ANALYZING, AnalysisState.DONE -> return
+    }
+    if (material.status == "indexed") Action(label, "analyze-${material.id}", canWrite, onAnalyze)
+}
+
+@Composable
+private fun Action(label: String, tag: String, enabled: Boolean = true, onClick: () -> Unit) {
+    TextButton(onClick, Modifier.testTag(tag), enabled) { Text(label) }
+}
