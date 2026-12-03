@@ -87,12 +87,7 @@ private fun Ready(
             }
         }
     }
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (list.entries.isEmpty()) Text("Nenhum erro neste tópico.")
-            list.entries.forEach { Entry(it) }
-        }
-    }
+    Entries(model, list.entries)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Button(
             { scope.launch { onRedo() } },
@@ -106,6 +101,20 @@ private fun Ready(
             Text("Estudar os cards do caderno")
         }
     }
+}
+
+/** The mistakes of the topic that is chosen, searched and in pages. */
+@Composable
+private fun Entries(model: CadernoModel, entries: List<ErrorEntry>) {
+    ListSearch(model.position, entries.size, "Buscar nos erros", "caderno-search")
+    val slice = model.position.slice(entries) { "${it.front} ${it.topic.orEmpty()} ${it.sourceTitle}" }
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (entries.isEmpty()) Text("Nenhum erro neste tópico.")
+            slice.items.forEach { Entry(it) }
+        }
+    }
+    Pager(model.position, slice)
 }
 
 @Composable

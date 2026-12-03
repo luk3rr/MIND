@@ -34,6 +34,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.contract.TopicInfo
+import com.luk3rr.mind.core.contract.TopicStat
+import com.luk3rr.mind.core.listing.WITHOUT_TOPIC
 import kotlinx.coroutines.launch
 
 private val TOUCH_TARGET = 48.dp
@@ -49,9 +51,18 @@ private sealed interface TopicAction {
     data class Delete(override val topic: TopicInfo) : TopicAction
 }
 
-/** The topics of the workspace, each with the actions to rename, merge and delete it. */
+/**
+ * The topics of the workspace, each with how the answers went (from [figures]), the way to its items and the actions
+ * to train, rename, merge and delete it.
+ */
 @Composable
-fun TopicosCard(model: TopicsModel, canWrite: Boolean, onTrain: (TopicInfo) -> Unit = {}) {
+fun TopicosCard(
+    model: TopicsModel,
+    figures: List<TopicStat>,
+    canWrite: Boolean,
+    onTrain: (TopicInfo) -> Unit = {},
+    onSeeItems: (Int) -> Unit = {},
+) {
     LaunchedEffect(model) { model.load() }
     var action: TopicAction? by remember { mutableStateOf(null) }
     Card(Modifier.fillMaxWidth()) {
@@ -61,10 +72,14 @@ fun TopicosCard(model: TopicsModel, canWrite: Boolean, onTrain: (TopicInfo) -> U
             if (model.topics.isEmpty()) {
                 Text("Ainda não há tópicos neste workspace.", modifier = Modifier.testTag("topics-empty"))
             }
-            model.topics.forEach { topic ->
+            ListSearch(model.position, model.topics.size, "Buscar tópicos", "topics-search")
+            val slice = model.position.slice(model.topics) { it.name }
+            slice.items.forEach { topic ->
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text("${topic.name} · ${topic.cards} cards · ${topic.questions} questões")
+                    Answers(figures.firstOrNull { it.topicId == topic.id })
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TopicButton("Ver itens", "items-of-${topic.id}", true) { onSeeItems(topic.id) }
                         TopicButton("Treinar", "train-${topic.id}", canWrite) { onTrain(topic) }
                         TopicButton("Renomear", "rename-${topic.id}", canWrite) { action = TopicAction.Rename(topic) }
                         TopicButton("Mesclar", "merge-${topic.id}", canWrite && model.topics.size > 1) {
@@ -74,9 +89,32 @@ fun TopicosCard(model: TopicsModel, canWrite: Boolean, onTrain: (TopicInfo) -> U
                     }
                 }
             }
+            Pager(model.position, slice)
+            figures.firstOrNull { it.topicId == null }?.let { WithoutTopic(it) { onSeeItems(WITHOUT_TOPIC) } }
         }
     }
     action?.let { TopicDialog(it, model) { action = null } }
+}
+
+/** How often the cards and questions of a topic were answered right; nothing before the first answer. */
+@Composable
+private fun Answers(figure: TopicStat?) {
+    if (figure == null || figure.events == 0) return
+    Text(
+        "acerto ${percent(figure.accuracy)} em ${figure.events} respostas" +
+            if (figure.smallSample) " (poucos dados)" else "",
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+/** The items that were never given a topic, which are no topic of the list. */
+@Composable
+private fun WithoutTopic(figure: TopicStat, onSee: () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text("Sem tópico · ${figure.cards} cards · ${figure.questions} questões")
+        Answers(figure)
+        TopicButton("Ver itens", "items-without-topic", true, onSee)
+    }
 }
 
 @Composable

@@ -55,6 +55,7 @@ fun EstatisticasScreen(
     canWrite: Boolean,
     onPretest: (MaterialStat) -> Unit,
     onTrain: (TopicInfo) -> Unit = {},
+    onSeeItems: (Int) -> Unit = {},
 ) {
     LaunchedEffect(model) { model.load() }
     Column(
@@ -79,14 +80,15 @@ fun EstatisticasScreen(
 
             is StatsScreenState.Failed -> Text(state.message, color = MaterialTheme.colorScheme.error)
 
-            is StatsScreenState.Ready -> StatsReady(state.data, onPretest)
+            is StatsScreenState.Ready -> StatsReady(state.data, model.materialsPosition, onPretest)
         }
-        TopicosCard(topics, canWrite, onTrain)
+        val figures = (model.state as? StatsScreenState.Ready)?.data?.overview?.topics.orEmpty()
+        TopicosCard(topics, figures, canWrite, onTrain, onSeeItems)
     }
 }
 
 @Composable
-private fun StatsReady(data: StatsData, onPretest: (MaterialStat) -> Unit) {
+private fun StatsReady(data: StatsData, materials: ListPosition, onPretest: (MaterialStat) -> Unit) {
     val summary = data.overview.summary
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Figure("Sequência", days(summary.currentStreak), Modifier.weight(1f))
@@ -103,11 +105,20 @@ private fun StatsReady(data: StatsData, onPretest: (MaterialStat) -> Unit) {
         }
     }
     CalibrationCard(data.calibration)
+    Materials(data.materials, materials, onPretest)
+}
+
+/** The progress in each material, searched by title and in pages. */
+@Composable
+private fun Materials(all: List<MaterialStat>, position: ListPosition, onPretest: (MaterialStat) -> Unit) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("Progresso por material", style = MaterialTheme.typography.titleMedium)
-            if (data.materials.isEmpty()) Text("Nenhum material ainda.")
-            data.materials.forEach { Material(it, onPretest) }
+            if (all.isEmpty()) Text("Nenhum material ainda.")
+            ListSearch(position, all.size, "Filtrar materiais", "progress-search")
+            val slice = position.slice(all) { it.title }
+            slice.items.forEach { Material(it, onPretest) }
+            Pager(position, slice)
         }
     }
 }

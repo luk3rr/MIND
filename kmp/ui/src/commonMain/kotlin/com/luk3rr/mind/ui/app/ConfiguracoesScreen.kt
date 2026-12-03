@@ -31,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import com.luk3rr.mind.core.contract.CostLine
 import com.luk3rr.mind.core.contract.KeySource
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -226,13 +227,22 @@ private fun CostCard(model: ConfiguracoesModel, scope: CoroutineScope) {
                 if (cost.lines.isEmpty()) {
                     Text("Nenhuma chamada paga neste mês.", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                cost.lines.forEach {
-                    Text(
-                        "${it.at.take(DATE_CHARS)} · ${it.purpose} · ${it.model} · ${dollars(it.costUsd)}",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+                Calls(model.callsPosition, cost.lines)
             }
         }
     }
+}
+
+/** The paid calls of the month, searched and in pages. */
+@Composable
+private fun Calls(position: ListPosition, lines: List<CostLine>) {
+    ListSearch(position, lines.size, "Buscar nas chamadas", "calls-search")
+    val slice = position.slice(lines) { "${it.at} ${it.model} ${it.purpose}" }
+    slice.items.forEach {
+        Text(
+            "${it.at.take(DATE_CHARS)} · ${it.purpose} · ${it.model} · ${dollars(it.costUsd)}",
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    Pager(position, slice)
 }

@@ -15,6 +15,8 @@ import com.luk3rr.mind.core.contract.ErrorsListInput
 import com.luk3rr.mind.core.contract.PracticeCountsInput
 import com.luk3rr.mind.core.contract.Result
 
+private const val ERRORS_PER_PAGE = 10
+
 sealed interface CadernoState {
     data object Loading : CadernoState
 
@@ -39,6 +41,8 @@ class CadernoModel(private val core: CoreApi, private val workspaceId: Int) {
     var toRedo: Int by mutableStateOf(0)
         private set
 
+    val position = ListPosition(ERRORS_PER_PAGE)
+
     suspend fun load() {
         when (val result = core.notebook.list(ErrorsListInput(workspaceId, topicId))) {
             is Result.Fail -> state = CadernoState.Failed(result.error.message)
@@ -52,6 +56,7 @@ class CadernoModel(private val core: CoreApi, private val workspaceId: Int) {
 
     suspend fun filter(topic: Int?) {
         topicId = topic
+        position.reset()
         load()
     }
 }

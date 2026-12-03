@@ -41,6 +41,8 @@ internal fun dollars(value: Double): String {
     return "US$ ${cents / CENTS},${(cents % CENTS).toString().padStart(2, '0')}"
 }
 
+private const val CALLS_PER_PAGE = 15
+
 /** The settings of the model provider: the key, the models, the consent and what each month cost. */
 @Suppress("TooManyFunctions") // one small function per thing the person can do in the settings
 class ConfiguracoesModel(private val core: CoreApi) {
@@ -48,6 +50,7 @@ class ConfiguracoesModel(private val core: CoreApi) {
         private set
     var cost: CostOutput? by mutableStateOf(null)
         private set
+    val callsPosition = ListPosition(CALLS_PER_PAGE)
 
     /** The month the costs show, "2026-03"; starts at the current one. */
     var month: String? by mutableStateOf(null)
@@ -96,6 +99,7 @@ class ConfiguracoesModel(private val core: CoreApi) {
         val (year, number) = monthOf(month ?: return)
         val index = year * MONTHS + (number - 1) + step
         month = "%04d-%02d".format(index / MONTHS, index % MONTHS + 1)
+        callsPosition.reset()
         loadCost()
     }
 

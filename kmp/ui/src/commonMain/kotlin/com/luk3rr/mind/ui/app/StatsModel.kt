@@ -17,6 +17,8 @@ import com.luk3rr.mind.core.contract.StatsCalibrationInput
 import com.luk3rr.mind.core.contract.StatsOverview
 import com.luk3rr.mind.core.contract.WorkspaceOnlyInput
 
+private const val MATERIALS_PER_PAGE = 10
+
 /** Everything the Statistics screen shows. */
 data class StatsData(val overview: StatsOverview, val calibration: Calibration, val materials: List<MaterialStat>)
 
@@ -35,6 +37,8 @@ sealed interface StatsScreenState {
 class StatsModel(private val core: CoreApi, private val workspaceId: Int) {
     var state: StatsScreenState by mutableStateOf(StatsScreenState.Loading)
         private set
+
+    val materialsPosition = ListPosition(MATERIALS_PER_PAGE)
 
     suspend fun load() {
         val overview = core.stats.overview(WorkspaceOnlyInput(workspaceId))

@@ -134,7 +134,10 @@ private fun Runs(model: RevisaoModel, novo: NovoItemModel, importer: ImportModel
                 )
             }
         }
-        model.runs.forEach { run -> RunCard(run) { scope.launch { model.open(run) } } }
+        ListSearch(model.runsPosition, model.runs.size, "Buscar nas gerações", "runs-search")
+        val slice = model.runSlice()
+        slice.items.forEach { run -> RunCard(run) { scope.launch { model.open(run) } } }
+        Pager(model.runsPosition, slice)
     }
     if (novo.open) NovoItemDialog(novo)
 }
@@ -194,7 +197,10 @@ private fun Items(model: RevisaoModel, run: RunView, canWrite: Boolean) {
         if (list.items.isEmpty()) {
             Text("Nenhum item aqui.", Modifier.testTag("no-items"), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        list.items.forEach { ItemCard(it, model, canWrite, scope) { item -> editing = item } }
+        ListSearch(model.itemsPosition, list.items.size, "Buscar nos itens", "review-search")
+        val slice = model.itemSlice()
+        slice.items.forEach { ItemCard(it, model, canWrite, scope) { item -> editing = item } }
+        Pager(model.itemsPosition, slice)
     }
     editing?.let { item -> EditDialog(item, { model.edit(item, it) }) { editing = null } }
     if (topicDialog) TopicDialog({ model.bulk(BulkAction.TOPIC, it) }) { topicDialog = false }

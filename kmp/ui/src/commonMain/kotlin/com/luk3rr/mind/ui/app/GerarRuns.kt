@@ -31,22 +31,17 @@ import com.luk3rr.mind.core.contract.RunView
 import kotlinx.coroutines.launch
 
 private val TOUCH_TARGET = 48.dp
-private const val RUNS_SHOWN = 10
 private const val DATE_AND_MINUTES = 16
 
 /** The latest generations, each with what it made, why it made less than asked and what it cost. */
 @Composable
 internal fun RunsList(model: GerarModel, canWrite: Boolean, onReview: (RunView) -> Unit) {
-    var shown by remember { mutableStateOf(RUNS_SHOWN) }
     Text("Gerações recentes", style = MaterialTheme.typography.titleLarge)
     if (model.runs.isEmpty()) Text("Nenhuma geração ainda.", Modifier.testTag("generate-no-runs"))
-    model.runs.take(shown).forEach { GenerationCard(model, it, canWrite, onReview) }
-    if (model.runs.size > shown) {
-        OutlinedButton(
-            { shown += RUNS_SHOWN },
-            Modifier.heightIn(min = TOUCH_TARGET).testTag("generate-more-runs"),
-        ) { Text("Mostrar mais") }
-    }
+    ListSearch(model.runsPosition, model.runs.size, "Buscar nas gerações", "generate-search")
+    val slice = model.runSlice()
+    slice.items.forEach { GenerationCard(model, it, canWrite, onReview) }
+    Pager(model.runsPosition, slice)
 }
 
 @Composable

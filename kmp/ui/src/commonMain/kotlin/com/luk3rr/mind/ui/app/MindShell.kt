@@ -29,6 +29,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.contract.WorkspaceInfo
+import com.luk3rr.mind.core.listing.ItemFilter
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -148,10 +149,20 @@ private fun EstatisticasSection(
     if (pretest != null && material != null) {
         PretestScreen(pretest, material.title, tzOffset, canWrite, onBack = models::closePretest)
     } else {
-        EstatisticasScreen(models.stats, models.topics, canWrite, onPretest = models::openPretest) { topic ->
-            models.gerar.train(topic.id)
-            onSection(Section.GERAR)
-        }
+        EstatisticasScreen(
+            models.stats,
+            models.topics,
+            canWrite,
+            onPretest = models::openPretest,
+            onTrain = {
+                models.gerar.train(it.id)
+                onSection(Section.GERAR)
+            },
+            onSeeItems = {
+                models.items.change(ItemFilter(topicId = it))
+                onSection(Section.ITENS)
+            },
+        )
     }
 }
 

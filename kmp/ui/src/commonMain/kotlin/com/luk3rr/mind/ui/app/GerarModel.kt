@@ -106,6 +106,8 @@ internal data class GenerationForm(
     }
 }
 
+private const val RUNS_PER_PAGE = 10
+
 /** The generation screen of a workspace: the form, what it would cost and the generations made. */
 @Suppress("TooManyFunctions") // one small function per thing the person can do on the screen
 class GerarModel(private val core: CoreApi, private val workspaceId: Int) {
@@ -117,6 +119,14 @@ class GerarModel(private val core: CoreApi, private val workspaceId: Int) {
         private set
     var loaded by mutableStateOf(false)
         private set
+    val runsPosition = ListPosition(RUNS_PER_PAGE)
+
+    /** The page of the generations that the search lets through, which also reads the names of what they came from. */
+    fun runSlice() = runsPosition.slice(runs) { run ->
+        val material = materials.firstOrNull { it.id == run.materialId }?.title.orEmpty()
+        val topic = topics.firstOrNull { it.id == run.topicId }?.name.orEmpty()
+        "$material $topic ${runText(run)}"
+    }
     var error: String? by mutableStateOf(null)
         private set
     internal var form by mutableStateOf(GenerationForm())

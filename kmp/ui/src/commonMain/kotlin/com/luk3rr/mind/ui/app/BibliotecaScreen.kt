@@ -147,7 +147,10 @@ private fun Materials(model: BibliotecaModel, canWrite: Boolean) {
                 )
             }
         }
-        model.materials.forEach { MaterialCard(it, model, canWrite, scope) { chosen -> action = chosen } }
+        ListSearch(model.materialsPosition, model.materials.size, "Filtrar materiais", "materials-search")
+        val slice = model.materialsPosition.slice(model.materials) { "${it.title} ${it.kind} ${it.filename}" }
+        slice.items.forEach { MaterialCard(it, model, canWrite, scope) { chosen -> action = chosen } }
+        Pager(model.materialsPosition, slice)
         if (canWrite) ImagesCard(model, scope)
     }
     action?.let { MaterialDialog(it, model) { action = null } }

@@ -17,10 +17,13 @@ import com.luk3rr.mind.core.contract.TopicMergeInput
 import com.luk3rr.mind.core.contract.TopicRenameInput
 import com.luk3rr.mind.core.contract.WorkspaceOnlyInput
 
+private const val TOPICS_PER_PAGE = 10
+
 /** The topics of the workspace: listing, renaming, merging two into one and deleting. */
 class TopicsModel(private val core: CoreApi, private val workspaceId: Int) {
     var topics: List<TopicInfo> by mutableStateOf(emptyList())
         private set
+    val position = ListPosition(TOPICS_PER_PAGE)
     var error: String? by mutableStateOf(null)
         private set
 

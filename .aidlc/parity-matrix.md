@@ -45,7 +45,7 @@ código, ainda sem uso lado a lado), faltam:
 | # | O que falta | No Electron |
 | --- | --- | --- |
 | U1 | ~~Editar e descartar o item durante o estudo e a prática~~ feito (kmp-item-fix) | `ItemActions` |
-| U2 | Busca e paginação nas listas: feita em Itens; falta em Revisão, Caderno, Gerar, Estatísticas e Configurações | `ListControls` |
+| U2 | ~~Busca e paginação nas listas~~ feito (kmp-items e kmp-lists) | `ListControls` |
 | U3 | Ver a imagem em tamanho cheio | `Lightbox` |
 | U4 | Gráficos nas estatísticas e no tempo (o app novo mostra números) | `ChartBlock` |
 | U5 | Ir a uma seção pelo teclado (Ctrl+S) | `QuickSwitcher` |
@@ -54,6 +54,7 @@ código, ainda sem uso lado a lado), faltam:
 | U8 | Escolher tópico digitando para filtrar | `SearchCombobox` |
 | U9 | Passo a passo da primeira abertura (chave e consentimento) | `SetupPage` |
 | U10 | ~~Seção "Itens": todos os itens, com filtros, busca, páginas e ações em lote~~ feito (kmp-items); o filtro de tópico não é lembrado entre execuções | `ItemsPage` |
+| U11 | ~~Acerto por tópico e "Ver itens" nas estatísticas~~ feito (kmp-lists) | `StatsPage` |
 
 ## Eventos (5)
 

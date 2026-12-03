@@ -81,6 +81,12 @@ internal fun resultText(result: ReviewResult): String {
     return if (parts.isEmpty()) "Nada mudou." else parts.joinToString(", ") + "."
 }
 
+/** What the search of a list of generations reads in one of them. */
+internal fun runText(run: RunView) =
+    listOf(run.createdAt, runKindLabel(run), runStatusLabel(run), pagesText(run.pageFrom, run.pageTo)).joinToString(" ")
+
+private const val PAGE_SIZE = 10
+
 /** The review of what a generation left: the generations, their items and what the person decides about them. */
 @Suppress("TooManyFunctions") // one small function per thing the person can do in the review
 class RevisaoModel(private val core: CoreApi, private val workspaceId: Int) {
@@ -102,6 +108,19 @@ class RevisaoModel(private val core: CoreApi, private val workspaceId: Int) {
         private set
     var selected: Set<Int> by mutableStateOf(emptySet())
         private set
+    val runsPosition = ListPosition(PAGE_SIZE)
+    val itemsPosition = ListPosition(PAGE_SIZE)
+
+    fun runSlice() = runsPosition.slice(runs) { runText(it) }
+
+    /** The page of the items of the open generation that the search lets through. */
+    fun itemSlice() = itemsPosition.slice(list?.items.orEmpty()) { item ->
+        (
+            listOf(item.front, item.back, item.topic.orEmpty(), item.quote, item.sourceTitle) +
+                item.options.map { it.text }
+            )
+            .joinToString(" ")
+    }
 
     /** The item whose source text is open, with that text. */
     var source: ReviewDetail? by mutableStateOf(null)
@@ -123,6 +142,7 @@ class RevisaoModel(private val core: CoreApi, private val workspaceId: Int) {
         filter = ItemStatus.DRAFT
         selected = emptySet()
         notice = null
+        itemsPosition.reset()
         reload(run.id)
     }
 
@@ -147,6 +167,7 @@ class RevisaoModel(private val core: CoreApi, private val workspaceId: Int) {
     suspend fun filterBy(status: ItemStatus?) {
         filter = status
         selected = emptySet()
+        itemsPosition.reset()
         refresh()
     }
 
@@ -155,7 +176,7 @@ class RevisaoModel(private val core: CoreApi, private val workspaceId: Int) {
     }
 
     fun selectAll() {
-        selected = list?.items?.map { it.id }?.toSet().orEmpty()
+        selected = itemSlice().matched.map { it.id }.toSet()
     }
 
     fun clearSelection() {

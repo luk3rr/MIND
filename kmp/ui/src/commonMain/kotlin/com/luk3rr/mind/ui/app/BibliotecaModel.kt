@@ -51,6 +51,8 @@ private fun MaterialView.beingRead() = status == "queued" || status == "importin
 /** What the person is told when a change is refused: the fields' messages, else the general one. */
 private fun <T> Result.Fail.message(): String = error.fields?.joinToString(" ") { it.message } ?: error.message
 
+private const val MATERIALS_PER_PAGE = 10
+
 /** The library of a workspace: the materials, their chunks (with the roles) and the search. */
 @Suppress("TooManyFunctions") // one small function per thing the person can do in the library
 class BibliotecaModel(private val core: CoreApi, private val workspaceId: Int) {
@@ -58,6 +60,7 @@ class BibliotecaModel(private val core: CoreApi, private val workspaceId: Int) {
         private set
     var loaded by mutableStateOf(false)
         private set
+    val materialsPosition = ListPosition(MATERIALS_PER_PAGE)
     var error: String? by mutableStateOf(null)
         private set
     var view: LibraryView by mutableStateOf(LibraryView.Materials)
