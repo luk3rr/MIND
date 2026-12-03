@@ -63,6 +63,7 @@ fun MindApp(
     val model = remember { AppModel(openCore, defaultDataDir, protectedFolders, openSync, memory) }
     LaunchedEffect(model) { model.resume() }
     val scope = rememberCoroutineScope()
+    val appearance = remember { Appearance(memory) }
     // The core exists once a folder is open; the stage is what tells that it changed.
     val notices = updateModel(model.core.takeIf { model.stage != Stage.Folder }, updates)
     androidx.compose.runtime.CompositionLocalProvider(
@@ -74,8 +75,9 @@ fun MindApp(
         LocalBackupChooser provides chooseBackup,
         LocalReaderWindows provides readerWindow,
         LocalQuickSwitch provides quickSwitch,
+        LocalAppearance provides appearance,
     ) {
-        MindTheme {
+        MindTheme(appearance.dark()) {
             Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                 when (val stage = model.stage) {
                     Stage.Folder -> FolderScreen(model) { scope.launch { model.openFolder() } }

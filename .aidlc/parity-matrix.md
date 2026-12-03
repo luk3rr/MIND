@@ -49,7 +49,7 @@ código, ainda sem uso lado a lado), faltam:
 | U3 | ~~Ver a imagem em tamanho cheio~~ feito (kmp-lightbox) | `Lightbox` |
 | U4 | Gráficos nas estatísticas e no tempo (o app novo mostra números) | `ChartBlock` |
 | U5 | ~~Ir a uma seção pelo teclado (Ctrl+S)~~ feito (kmp-switcher) | `QuickSwitcher` |
-| U6 | Escolher tema claro ou escuro (o app novo segue o sistema) | `theme.ts` |
+| U6 | ~~Escolher tema claro ou escuro~~ feito (kmp-theme) | `theme.ts` |
 | U7 | Comparar palavra a palavra a proposta do modelo | `wordDiff.ts` |
 | U8 | Escolher tópico digitando para filtrar | `SearchCombobox` |
 | U9 | Passo a passo da primeira abertura (chave e consentimento) | `SetupPage` |

@@ -38,6 +38,11 @@ private val light =
         surface = Color(0xFFFFFFFF),
         onSurface = Color(0xFF1F2328),
         surfaceVariant = Color(0xFFEEF1F4),
+        // Cards, menus and dialogs: white like the panels of the Electron app, not the tint of the default palette.
+        surfaceContainerLow = Color(0xFFFFFFFF),
+        surfaceContainer = Color(0xFFFFFFFF),
+        surfaceContainerHigh = Color(0xFFFFFFFF),
+        surfaceContainerHighest = Color(0xFFFFFFFF),
         onSurfaceVariant = Color(0xFF5B6472),
         outline = Color(0xFFD8DDE3),
         error = Color(0xFFC62828),

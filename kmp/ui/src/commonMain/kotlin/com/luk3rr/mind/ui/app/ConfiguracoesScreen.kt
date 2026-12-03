@@ -60,6 +60,7 @@ fun ConfiguracoesScreen(model: ConfiguracoesModel, canWrite: Boolean) {
             ConsentCard(model, canWrite, scope)
             CostCard(model, scope)
         }
+        AppearanceCard()
         LocalUpdates.current?.let { UpdateCard(it, canWrite) }
     }
 }

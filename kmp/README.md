@@ -52,6 +52,10 @@ dois instaladores como artefatos. Antes disso, roda o app empacotado com `--self
 abrir janela importa os arquivos de exemplo (com OCR), desenha uma página, exporta um backup e pareia dois aparelhos
 pelo próprio computador: é o que mostra um módulo Java ou uma biblioteca que faltou no pacote.
 
+## Aparência
+
+O app abre no tema escuro. Em Configurações, "Aparência" troca para o claro ou para o do sistema; a escolha vale para o aparelho.
+
 ## Atalhos
 
 Ctrl+S (⌘S) abre "Ir para": digite parte do nome da seção, escolha com as setas e confirme com Enter.

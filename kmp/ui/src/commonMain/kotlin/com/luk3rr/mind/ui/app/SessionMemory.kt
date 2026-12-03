@@ -14,4 +14,9 @@ interface SessionMemory {
     fun load(): LastPlace?
 
     fun save(place: LastPlace)
+
+    /** The theme chosen on this device, `null` before one is. */
+    fun theme(): ThemeChoice? = null
+
+    fun saveTheme(theme: ThemeChoice) = Unit
 }

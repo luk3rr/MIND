@@ -9,20 +9,31 @@ package com.luk3rr.mind.ui
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.runComposeUiTest
 import com.luk3rr.mind.ui.app.LastPlace
 import com.luk3rr.mind.ui.app.MindApp
 import com.luk3rr.mind.ui.app.SCREEN_TITLE_TAG
 import com.luk3rr.mind.ui.app.Section
 import com.luk3rr.mind.ui.app.SessionMemory
+import com.luk3rr.mind.ui.app.ThemeChoice
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 private class Remembered(var place: LastPlace? = null) : SessionMemory {
+    var chosen: ThemeChoice? = null
+
+    override fun theme() = chosen
+
+    override fun saveTheme(theme: ThemeChoice) {
+        chosen = theme
+    }
+
     override fun load() = place
 
     override fun save(place: LastPlace) {
@@ -94,5 +105,18 @@ class SessionMemoryTest {
         start(Remembered(LastPlace("/copy", 1, Section.DISPOSITIVOS)))
 
         onNodeWithTag(SCREEN_TITLE_TAG).assertTextEquals("Hoje")
+    }
+
+    @Test
+    fun theThemeStartsDarkAndTheChoiceIsRemembered() = runComposeUiTest {
+        val memory = Remembered(LastPlace("/dados", 1, Section.CONFIGURACOES))
+        start(memory)
+        onNodeWithTag("theme-DARK").assertIsSelected()
+
+        onNodeWithTag("theme-LIGHT").performScrollTo().performClick()
+        waitForIdle()
+
+        onNodeWithTag("theme-LIGHT").assertIsSelected()
+        assertEquals(ThemeChoice.LIGHT, memory.chosen)
     }
 }
