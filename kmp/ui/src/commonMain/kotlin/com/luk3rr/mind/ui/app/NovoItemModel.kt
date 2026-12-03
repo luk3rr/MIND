@@ -28,7 +28,9 @@ import com.luk3rr.mind.core.contract.ResolvedSource
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.SourceMatch
 import com.luk3rr.mind.core.contract.WorkspaceOnlyInput
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 
 private const val MAX_OPTIONS = 5
 private const val MIN_OPTIONS = 2
@@ -58,6 +60,9 @@ class NovoItemModel(private val core: CoreApi, private val workspaceId: Int) {
     var page by mutableStateOf("")
     var quote by mutableStateOf("")
     var materialId: Int? by mutableStateOf(null)
+
+    /** Whether the item is typed here or made from what was marked in the reader. */
+    private var origin = AuthoredOrigin.MANUAL
 
     /** The pictures of the item by field, already stored; empty when it has none. */
     var images: JsonObject by mutableStateOf(JsonObject(emptyMap()))
@@ -93,11 +98,30 @@ class NovoItemModel(private val core: CoreApi, private val workspaceId: Int) {
         (core.library.list(WorkspaceOnlyInput(workspaceId)) as? Result.Ok)?.let { materials = it.data.materials }
     }
 
+    /** A card about a passage marked in the reader, which stays as its source. */
+    suspend fun startFromPassage(material: Int, at: Int, passage: String) {
+        start()
+        origin = AuthoredOrigin.READER
+        materialId = material
+        page = at.toString()
+        quote = passage
+    }
+
+    /** A card or a question with a picture cut from a page, on its front or statement. */
+    suspend fun startWithPicture(question: Boolean, hash: String) {
+        start()
+        origin = AuthoredOrigin.READER
+        isQuestion = question
+        val field = if (question) "statement" else "front"
+        images = JsonObject(mapOf(field to JsonArray(listOf(JsonObject(mapOf("hash" to JsonPrimitive(hash)))))))
+    }
+
     fun close() {
         open = false
     }
 
     private fun reset() {
+        origin = AuthoredOrigin.MANUAL
         isQuestion = false
         cardSubtype = CardSubtype.QA
         questionSubtype = QuestionSubtype.MULTIPLE_CHOICE
@@ -265,7 +289,7 @@ class NovoItemModel(private val core: CoreApi, private val workspaceId: Int) {
                 draft(),
                 topic.ifBlank { null },
                 if (id != null && quote.isNotBlank()) ItemSource(id, pageValue, quote) else null,
-                AuthoredOrigin.MANUAL,
+                origin,
             )
         } catch (_: IllegalArgumentException) {
             problem = "Algum campo passou do tamanho máximo."

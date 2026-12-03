@@ -61,7 +61,13 @@ internal class ShownZoom {
 
 /** Reads the original PDF of a material inside the app: pages, zoom, search and the cited passage. */
 @Composable
-fun ReaderScreen(model: ReaderModel, canWrite: Boolean, keyboardHints: Boolean, onBack: () -> Unit) {
+fun ReaderScreen(
+    model: ReaderModel,
+    novo: NovoItemModel,
+    canWrite: Boolean,
+    keyboardHints: Boolean,
+    onBack: () -> Unit,
+) {
     val scope = rememberCoroutineScope()
     val keys = remember { FocusRequester() }
     val search = remember { FocusRequester() }
@@ -90,6 +96,8 @@ fun ReaderScreen(model: ReaderModel, canWrite: Boolean, keyboardHints: Boolean, 
             else -> {
                 Toolbar(model, shown, search, scope)
                 model.error?.let { Notice(it, MaterialTheme.colorScheme.error) }
+                SelectionPanel(model, novo, canWrite)
+                novo.created?.let { Text(it, Modifier.testTag("reader-created")) }
                 ReaderPages(model, info, shown, Modifier.weight(1f).fillMaxWidth())
                 Text(
                     "Página ${model.page} de ${model.total}" +
@@ -100,6 +108,7 @@ fun ReaderScreen(model: ReaderModel, canWrite: Boolean, keyboardHints: Boolean, 
             }
         }
     }
+    if (novo.open) NovoItemDialog(novo)
 }
 
 private fun onShortcut(event: KeyEvent, model: ReaderModel, zoom: Float, search: FocusRequester): Boolean {
@@ -164,6 +173,9 @@ private fun Toolbar(model: ReaderModel, shown: ShownZoom, search: FocusRequester
         Action("+", "reader-zoom-in", shown.value < MAX_ZOOM) { model.zoomBy(ZOOM_STEP, shown.value) }
         Action("Ajustar à largura", "reader-fit", model.zoom != null, model::fit)
         Action(if (model.continuous) "Uma página" else "Rolagem contínua", "reader-mode") { model.toggleContinuous() }
+        Action(if (model.selection.active) "Parar de marcar" else "Marcar trecho", "reader-select") {
+            model.selection.toggle()
+        }
         OutlinedTextField(
             model.query,
             model::type,

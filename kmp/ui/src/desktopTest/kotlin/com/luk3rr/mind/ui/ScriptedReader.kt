@@ -10,6 +10,7 @@ import com.luk3rr.mind.core.ReaderApi
 import com.luk3rr.mind.core.contract.CroppedImage
 import com.luk3rr.mind.core.contract.EmptyOutput
 import com.luk3rr.mind.core.contract.ErrorCode
+import com.luk3rr.mind.core.contract.ImageRef
 import com.luk3rr.mind.core.contract.PageBox
 import com.luk3rr.mind.core.contract.PageImage
 import com.luk3rr.mind.core.contract.PageSize
@@ -25,6 +26,8 @@ import com.luk3rr.mind.core.contract.ReaderSearch
 import com.luk3rr.mind.core.contract.ReaderSearchInput
 import com.luk3rr.mind.core.contract.ReaderTargetInput
 import com.luk3rr.mind.core.contract.Result
+import com.luk3rr.mind.core.contract.StoredImageInfo
+import com.luk3rr.mind.core.contract.TextLine
 import com.luk3rr.mind.core.contract.fail
 import java.awt.Color
 import java.awt.image.BufferedImage
@@ -66,7 +69,10 @@ class ScriptedReader(var pages: Int = 3, override var available: Boolean = true)
         return Result.Ok(PageImage(sheet, WIDTH, HEIGHT))
     }
 
-    override suspend fun text(input: ReaderPageInput) = Result.Ok(PageTextView(595.0, 842.0, emptyList()))
+    var lines: List<TextLine> = emptyList()
+    val cropped = mutableListOf<ReaderCropInput>()
+
+    override suspend fun text(input: ReaderPageInput) = Result.Ok(PageTextView(595.0, 842.0, lines))
 
     override suspend fun search(input: ReaderSearchInput): Result<ReaderSearch> {
         searched += input.query
@@ -83,6 +89,8 @@ class ScriptedReader(var pages: Int = 3, override var available: Boolean = true)
         return Result.Ok(EmptyOutput())
     }
 
-    override suspend fun cropRegion(input: ReaderCropInput): Result<CroppedImage> =
-        fail(ErrorCode.INTERNAL_ERROR, "not scripted")
+    override suspend fun cropRegion(input: ReaderCropInput): Result<CroppedImage> {
+        cropped += input
+        return Result.Ok(CroppedImage(ImageRef("a".repeat(64)), StoredImageInfo("image/png", 10, 2, 2, false)))
+    }
 }

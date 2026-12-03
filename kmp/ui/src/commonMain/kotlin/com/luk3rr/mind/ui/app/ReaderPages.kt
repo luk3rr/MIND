@@ -9,6 +9,9 @@ package com.luk3rr.mind.ui.app
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.drag
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -29,6 +32,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -47,6 +51,7 @@ import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.contract.PageBox
 import com.luk3rr.mind.core.contract.PageSize
 import com.luk3rr.mind.core.contract.ReaderInfo
+import kotlinx.coroutines.launch
 import kotlin.math.exp
 import kotlin.math.roundToInt
 
@@ -68,6 +73,7 @@ private const val WHEEL_ZOOM = 0.1f
 private val HIT = Color(0x55FFC107)
 private val CURRENT_HIT = Color(0x88FF7A00)
 private val CITED = Color(0x5543A047)
+private val SELECTED = Color(0x443F8CFF)
 
 /** The sizes of the area and of the pages in it. */
 private class Layout(val info: ReaderInfo, val width: Dp, val height: Dp, private val chosen: Float?) {
@@ -179,6 +185,7 @@ private fun PageView(model: ReaderModel, size: PageSize, number: Int, zoom: Floa
                 contentScale = ContentScale.FillBounds,
             )
         }
+        SelectionLayer(model, size, number, zoom)
         model.citedOn(number).forEach { Mark(it, zoom, CITED, "reader-cited") }
         model.hitsOn(number).forEach { (hit, current) ->
             hit.rects.forEach { Mark(it, zoom, if (current) CURRENT_HIT else HIT, "reader-mark") }
@@ -192,5 +199,43 @@ private fun Mark(box: PageBox, zoom: Float, color: Color, tag: String) {
         Modifier.offset((box.x.toFloat() * zoom).dp, (box.y.toFloat() * zoom).dp)
             .size((box.width.toFloat() * zoom).dp, (box.height.toFloat() * zoom).dp)
             .background(color).testTag(tag),
+    )
+}
+
+/** The rectangle being dragged or already picked on a page; while marking is on, dragging draws it. */
+@Composable
+private fun SelectionLayer(model: ReaderModel, size: PageSize, number: Int, zoom: Float) {
+    val selection = model.selection
+    val scope = rememberCoroutineScope()
+    var dragged: PageBox? by remember { mutableStateOf(null) }
+    val shown = dragged ?: selection.picked?.takeIf { it.page == number }?.area
+    shown?.let {
+        val points = PageBox(it.x * size.width, it.y * size.height, it.width * size.width, it.height * size.height)
+        Mark(points, zoom, SELECTED, "reader-selected")
+    }
+    if (!selection.active) return
+    Box(
+        Modifier.fillMaxSize().testTag("reader-drag-$number").pointerInput(model, number) {
+            awaitEachGesture {
+                val down = awaitFirstDown()
+                down.consume()
+                selection.clear()
+                var to = down.position
+                fun area() = areaBetween(
+                    (down.position.x / this@pointerInput.size.width).toDouble(),
+                    (down.position.y / this@pointerInput.size.height).toDouble(),
+                    (to.x / this@pointerInput.size.width).toDouble(),
+                    (to.y / this@pointerInput.size.height).toDouble(),
+                )
+                val ended = drag(down.id) { change ->
+                    change.consume()
+                    to = change.position
+                    dragged = area()
+                }
+                val chosen = area()
+                dragged = null
+                if (ended && chosen != null) scope.launch { selection.choose(number, chosen, size) }
+            }
+        },
     )
 }

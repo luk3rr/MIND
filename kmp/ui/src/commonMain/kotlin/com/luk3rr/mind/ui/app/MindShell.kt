@@ -81,7 +81,7 @@ fun MindShell(
                 Banners(model)
                 val reader = models.reader
                 if (reader != null) {
-                    ReaderScreen(reader, !model.readOnly, keyboardHints, onBack = models::closeReader)
+                    ReaderScreen(reader, models.novoItem, !model.readOnly, keyboardHints, onBack = models::closeReader)
                 } else {
                     WorkspaceSwitcher(model, scope)
                     SectionContent(section, {

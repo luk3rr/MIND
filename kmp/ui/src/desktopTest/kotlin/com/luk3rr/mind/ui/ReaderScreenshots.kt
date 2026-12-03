@@ -11,7 +11,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.toAwtImage
+import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onNodeWithTag
@@ -19,12 +21,14 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.contract.PageBox
 import com.luk3rr.mind.core.contract.ReaderHit
+import com.luk3rr.mind.core.contract.TextLine
 import com.luk3rr.mind.ui.app.MindApp
 import com.luk3rr.mind.ui.theme.MindTheme
 import java.io.File
@@ -39,10 +43,14 @@ class ReaderScreenshots {
     private fun core() = ScriptedCore(
         ScriptedStudy(cards(1)),
         library = library(),
-        reader = ScriptedReader().apply { hits = listOf(ReaderHit(1, listOf(PageBox(94.0, 50.0, 33.0, 15.0)))) },
+        authoring = ScriptedAuthoring(),
+        reader = ScriptedReader().apply {
+            hits = listOf(ReaderHit(1, listOf(PageBox(94.0, 50.0, 33.0, 15.0))))
+            lines = listOf(TextLine("A membrana controla a passagem.", 50.0, 50.0, 200.0, 15.0))
+        },
     )
 
-    private fun shoot(name: String, dark: Boolean, width: Int, height: Int) {
+    private fun shoot(name: String, dark: Boolean, width: Int, height: Int, marked: Boolean = false) {
         val target = folder ?: return
         runComposeUiTest {
             val core = core()
@@ -64,14 +72,29 @@ class ReaderScreenshots {
             onNodeWithTag("reader-query").performImeAction()
             mainClock.advanceTimeBy(400)
             waitForIdle()
+            if (marked) mark()
             target.mkdirs()
             ImageIO.write(onRoot().captureToImage().toAwtImage(), "png", File(target, "$name.png"))
         }
+    }
+
+    private fun ComposeUiTest.mark() {
+        onNodeWithTag("reader-select").performClick()
+        waitForIdle()
+        onNodeWithTag("reader-drag-1").performMouseInput {
+            moveTo(Offset(width * 0.05f, width * 0.05f))
+            press()
+            moveTo(Offset(width * 0.3f, width * 0.1f))
+            moveTo(Offset(width * 0.55f, width * 0.15f))
+            release()
+        }
+        waitForIdle()
     }
 
     @Test
     fun screens() {
         shoot("reader-1-desktop-escuro", true, 1000, 900)
         shoot("reader-2-estreito-claro", false, 800, 1000)
+        shoot("reader-3-trecho-marcado", true, 1000, 900, marked = true)
     }
 }

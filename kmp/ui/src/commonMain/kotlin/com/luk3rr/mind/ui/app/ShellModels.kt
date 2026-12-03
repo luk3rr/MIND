@@ -60,6 +60,7 @@ class ShellModels(
     }
 
     fun closeReader() {
+        if (reader != null) novoItem.close()
         reader = null
     }
 
