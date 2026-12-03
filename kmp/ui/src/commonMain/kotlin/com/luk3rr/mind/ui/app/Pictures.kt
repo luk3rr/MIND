@@ -28,11 +28,9 @@ import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.CoreApi
 import com.luk3rr.mind.core.contract.ImageGetInput
 import com.luk3rr.mind.core.contract.ImagePutInput
+import com.luk3rr.mind.core.contract.ImageRef
 import com.luk3rr.mind.core.contract.Result
-import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.jsonObject
 import kotlin.io.encoding.Base64
 
 private val MAX_PICTURE_HEIGHT = 320.dp
@@ -40,17 +38,11 @@ private val MAX_PICTURE_HEIGHT = 320.dp
 /** Turns the bytes of a PNG, JPEG, GIF or WebP file into a picture; `null` when they are not a picture. */
 internal expect fun decodePicture(bytes: ByteArray): ImageBitmap?
 
-/** One picture of an item: its hash and the description shown when it cannot be. */
-internal data class PictureRef(val hash: String, val alt: String?)
+/** The pixels of a picture as the bytes of a PNG file. */
+internal expect fun encodePng(picture: ImageBitmap): ByteArray
 
-/** The pictures of [field] of an item, in display order (the `images` map of the contract). */
-internal fun picturesOf(images: JsonObject?, field: String): List<PictureRef> =
-    (images?.get(field) as? JsonArray).orEmpty().mapNotNull {
-        val ref = it.jsonObject
-        (ref["hash"] as? JsonPrimitive)?.content?.let { hash ->
-            PictureRef(hash, (ref["alt"] as? JsonPrimitive)?.content)
-        }
-    }
+/** A stored picture and whether it moves, which is lost when it is cut or turned. */
+internal class LoadedPicture(val bitmap: ImageBitmap, val animated: Boolean)
 
 /** Loads the pictures of a workspace once each; a picture that cannot be read stays `null`. */
 class PictureLoader(private val core: CoreApi, private val workspaceId: Int) {
@@ -64,12 +56,15 @@ class PictureLoader(private val core: CoreApi, private val workspaceId: Int) {
         }
 
     suspend fun load(hash: String): ImageBitmap? {
-        if (hash in cache) return cache[hash]
-        val bitmap = (core.images.get(ImageGetInput(workspaceId, hash)) as? Result.Ok)?.data?.let {
-            decodePicture(Base64.decode(it.dataUrl.substringAfter("base64,")))
-        }
-        cache[hash] = bitmap
-        return bitmap
+        if (hash !in cache) cache[hash] = original(hash)?.bitmap
+        return cache[hash]
+    }
+
+    /** Reads a picture from the workspace; `null` when it cannot be read. */
+    internal suspend fun original(hash: String): LoadedPicture? {
+        val data = (core.images.get(ImageGetInput(workspaceId, hash)) as? Result.Ok)?.data ?: return null
+        val bitmap = decodePicture(Base64.decode(data.dataUrl.substringAfter("base64,"))) ?: return null
+        return LoadedPicture(bitmap, data.mime == "image/gif")
     }
 }
 
@@ -97,7 +92,7 @@ fun Pictures(images: JsonObject?, field: String, modifier: Modifier = Modifier) 
 }
 
 @Composable
-private fun Picture(ref: PictureRef, modifier: Modifier) {
+private fun Picture(ref: ImageRef, modifier: Modifier) {
     val loader = LocalPictures.current
     var bitmap: ImageBitmap? by remember(ref.hash) { mutableStateOf(null) }
     var failed by remember(ref.hash) { mutableStateOf(false) }

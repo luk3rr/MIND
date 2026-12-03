@@ -7,10 +7,13 @@
 package com.luk3rr.mind.ui
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.CompositionLocalProvider
@@ -18,7 +21,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toAwtImage
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
-import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.contract.QuestionOption
@@ -60,6 +67,7 @@ class PicturesScreenshots {
         name: String,
         dark: Boolean,
         width: Int,
+        act: androidx.compose.ui.test.ComposeUiTest.() -> Unit = {},
         content: @androidx.compose.runtime.Composable () -> Unit,
     ) {
         val target = folder ?: return
@@ -78,9 +86,36 @@ class PicturesScreenshots {
                 }
             }
             waitForIdle()
-            ImageIO.write(onRoot().captureToImage().toAwtImage(), "png", File(target.also { it.mkdirs() }, "$name.png"))
+            act()
+            waitForIdle()
+            // A dialog is a root of its own, over the screen.
+            ImageIO.write(
+                onAllNodes(isRoot()).onLast().captureToImage().toAwtImage(),
+                "png",
+                File(
+                    target.also {
+                        it.mkdirs()
+                    },
+                    "$name.png",
+                ),
+            )
         }
     }
+
+    private fun shootAdjustment(suffix: String, dark: Boolean, width: Int) =
+        shoot("imagens-5-ajuste-$suffix", dark, width, act = {
+            onNodeWithTag("picture-edit-front-0").performScrollTo().performClick()
+            waitForIdle()
+            onNodeWithTag("adjust-right").performScrollTo().performClick()
+        }) {
+            val core = ScriptedCore(ScriptedStudy(cards(1)), library = library(), images = ScriptedImages())
+            val novo = NovoItemModel(core, 1)
+            runBlocking {
+                novo.start()
+                novo.images = cardImages
+            }
+            Column(Modifier.verticalScroll(rememberScrollState())) { NovoItemForm(novo) }
+        }
 
     @Test
     fun screens() {
@@ -114,6 +149,7 @@ class PicturesScreenshots {
                 }
                 NovoItemForm(novo)
             }
+            shootAdjustment(suffix, dark, width)
             shoot("imagens-4-biblioteca-$suffix", dark, width) {
                 val one = ScriptedLibrary(materials = mutableListOf(material(1, "Biologia celular", chunks = 4)))
                 val core = ScriptedCore(ScriptedStudy(cards(1)), library = one, images = ScriptedImages())

@@ -7,6 +7,7 @@
 package com.luk3rr.mind.ui.app
 
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asSkiaBitmap
 import androidx.compose.ui.graphics.toComposeImageBitmap
 
 internal actual fun decodePicture(bytes: ByteArray): ImageBitmap? = try {
@@ -16,3 +17,8 @@ internal actual fun decodePicture(bytes: ByteArray): ImageBitmap? = try {
 ) {
     null
 }
+
+internal actual fun encodePng(picture: ImageBitmap): ByteArray = checkNotNull(
+    org.jetbrains.skia.Image.makeFromBitmap(picture.asSkiaBitmap())
+        .encodeToData(org.jetbrains.skia.EncodedImageFormat.PNG),
+) { "the picture could not be encoded" }.bytes

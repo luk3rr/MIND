@@ -16,8 +16,6 @@ import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.ReviewEditInput
 import com.luk3rr.mind.core.contract.ReviewItem
 import com.luk3rr.mind.core.contract.ReviewItemInput
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 
 /** A field of an item that takes pictures: its name in the item and what the person reads. */
@@ -28,13 +26,6 @@ internal fun pictureFields(item: ReviewItem): List<PictureField> {
     if (item.kind == "card") return listOf(PictureField("front", "Frente"), PictureField("back", "Verso"))
     val options = item.options.map { PictureField("option.${it.key}", "Alternativa ${it.key}") }
     return listOf(PictureField("statement", "Enunciado")) + options + PictureField("explanation", "Comentário")
-}
-
-/** [images] with [picture] at the end of [field]. */
-internal fun withPicture(images: JsonObject, field: String, picture: ImageRef): JsonObject {
-    val current = images[field] as? JsonArray ?: JsonArray(emptyList())
-    val added = Json.encodeToJsonElement(ImageRef.serializer(), picture)
-    return JsonObject(images + (field to JsonArray(current + added)))
 }
 
 /** Puts a picture that already exists at the end of a field of an item that is already saved. */
