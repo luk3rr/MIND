@@ -9,11 +9,13 @@ package com.luk3rr.mind.ui
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.sp
 import com.hrm.latex.renderer.model.LatexConfig
 import com.hrm.latex.renderer.model.LatexTheme
+import com.hrm.markdown.parser.MarkdownParserConfig
 import com.hrm.markdown.renderer.Markdown
 import com.hrm.markdown.renderer.MarkdownComponents
 import com.hrm.markdown.renderer.MarkdownDefaults
@@ -43,8 +45,11 @@ fun withoutImages(markdown: String): String = markdown
  */
 @Composable
 fun CardMarkdown(markdown: String, modifier: Modifier = Modifier) {
+    // Read at once: the library reads a string in the background, and a card that grows after it is shown moves the
+    // buttons under it just as the person reaches for them.
+    val document = remember(markdown) { MarkdownParserConfig.Default.newParser().parse(withoutImages(markdown)) }
     Markdown(
-        markdown = withoutImages(markdown),
+        document = document,
         modifier = modifier,
         colors = MarkdownDefaults.material3Colors(),
         latexConfig = LatexConfig(fontSize = MATH_SIZE.sp, theme = LatexTheme.material3()),
