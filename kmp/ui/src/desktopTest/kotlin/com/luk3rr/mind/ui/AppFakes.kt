@@ -685,6 +685,7 @@ fun ComposeUiTest.show(
     saveBackup: com.luk3rr.mind.ui.app.BackupSaver? = null,
     chooseBackup: com.luk3rr.mind.ui.app.BackupChooser? = null,
     readerWindow: com.luk3rr.mind.ui.app.ReaderWindowHost? = null,
+    quickSwitch: com.luk3rr.mind.ui.app.QuickSwitch? = null,
     updates: com.luk3rr.mind.ui.app.UpdateNotices? = null,
 ) {
     setContent {
@@ -703,6 +704,7 @@ fun ComposeUiTest.show(
                 saveBackup = saveBackup,
                 chooseBackup = chooseBackup,
                 readerWindow = readerWindow,
+                quickSwitch = quickSwitch,
                 updates = updates,
             )
         }

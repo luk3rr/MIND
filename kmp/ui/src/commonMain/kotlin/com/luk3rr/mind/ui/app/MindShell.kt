@@ -76,10 +76,12 @@ fun MindShell(
             }
         }
     }
-    ShellFrame(sections, section, {
+    val choose = { next: Section ->
         models.closeSubScreens()
-        model.goTo(it)
-    }, content)
+        model.goTo(next)
+    }
+    ShellFrame(sections, section, choose, content)
+    QuickSwitcher(sections, choose)
     DetachedReaders(models.windows, pictures, !model.readOnly, keyboardHints)
     if (model.askingToClaim) ClaimDialog(onConfirm = { scope.launch { model.claim() } }, onCancel = model::cancelClaim)
 }

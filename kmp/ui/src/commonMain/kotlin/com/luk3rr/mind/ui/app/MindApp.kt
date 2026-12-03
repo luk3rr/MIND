@@ -58,6 +58,7 @@ fun MindApp(
     readerWindow: ReaderWindowHost? = null,
     updates: UpdateNotices? = null,
     memory: SessionMemory? = null,
+    quickSwitch: QuickSwitch? = null,
 ) {
     val model = remember { AppModel(openCore, defaultDataDir, protectedFolders, openSync, memory) }
     LaunchedEffect(model) { model.resume() }
@@ -72,6 +73,7 @@ fun MindApp(
         LocalBackupSaver provides saveBackup,
         LocalBackupChooser provides chooseBackup,
         LocalReaderWindows provides readerWindow,
+        LocalQuickSwitch provides quickSwitch,
     ) {
         MindTheme {
             Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {

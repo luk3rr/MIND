@@ -20,6 +20,7 @@ import com.luk3rr.mind.ui.App
 import com.luk3rr.mind.ui.AppTab
 import com.luk3rr.mind.ui.app.DesktopMemory
 import com.luk3rr.mind.ui.app.MindApp
+import com.luk3rr.mind.ui.app.QuickSwitch
 import com.luk3rr.mind.ui.app.ReaderWindowHost
 import com.luk3rr.mind.ui.app.UpdateNotices
 import com.luk3rr.mind.ui.app.chooseBackupDialog
@@ -88,7 +89,13 @@ private fun sessionMemory(): DesktopMemory =
 
 private fun window() = application {
     val memory = remember { sessionMemory() }
-    Window(onCloseRequest = ::exitApplication, title = "MIND", state = rememberMainWindowState(memory)) {
+    val quickSwitch = remember { QuickSwitch() }
+    Window(
+        onCloseRequest = ::exitApplication,
+        title = "MIND",
+        state = rememberMainWindowState(memory),
+        onPreviewKeyEvent = quickSwitch::onKey,
+    ) {
         val open = { dir: String ->
             MindSync.openCore(dir, System::currentTimeMillis, appVersion = appVersion())
         }
@@ -112,6 +119,7 @@ private fun window() = application {
                 chooseBackup = ::chooseBackupDialog,
                 updates = updateNotices(),
                 memory = memory,
+                quickSwitch = quickSwitch,
                 readerWindow = ReaderWindowHost { title, raise, onClose, content ->
                     ReaderWindow(title, raise, onClose, content)
                 },

@@ -52,6 +52,10 @@ dois instaladores como artefatos. Antes disso, roda o app empacotado com `--self
 abrir janela importa os arquivos de exemplo (com OCR), desenha uma página, exporta um backup e pareia dois aparelhos
 pelo próprio computador: é o que mostra um módulo Java ou uma biblioteca que faltou no pacote.
 
+## Atalhos
+
+Ctrl+S (⌘S) abre "Ir para": digite parte do nome da seção, escolha com as setas e confirme com Enter.
+
 ## O que o app lembra
 
 No desktop, o app reabre a janela como foi deixada e volta à pasta de dados, ao workspace e à seção da última vez. Isso
