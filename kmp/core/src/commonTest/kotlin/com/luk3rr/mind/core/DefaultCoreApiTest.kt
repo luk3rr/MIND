@@ -368,7 +368,7 @@ class DefaultCoreApiTest {
         }
         val failure = assertIs<Result.Fail>(result)
         assertEquals(ErrorCode.VALIDATION_ERROR, failure.error.code)
-        assertEquals("Esta pasta ainda não foi marcada como cópia do app novo.", failure.error.message)
+        assertEquals("A gravação ainda não foi liberada nesta pasta.", failure.error.message)
         assertTrue(factory.writable.writer.states.isEmpty())
     }
 

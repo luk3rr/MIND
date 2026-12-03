@@ -32,18 +32,16 @@ sealed interface Stage {
     data class Inside(val workspace: WorkspaceInfo) : Stage
 }
 
-private const val PROTECTED = "Esta é a pasta do MIND em uso. Copie-a para outro lugar e abra a cópia."
-private const val NOT_CLAIMED_HINT = "Esta pasta ainda não é uma cópia do app novo: ele só lê, não grava."
+private const val NOT_CLAIMED_HINT = "O MIND ainda não grava nesta pasta: por enquanto ele só lê."
 
 /**
  * The state of the whole app: the data folder, the workspace that is open, and whether the app may write in the
- * folder. Writing needs the folder to be marked as the app's own copy, which only happens after the person confirms.
+ * folder. Writing needs the folder to be marked, which only happens after the person confirms.
  */
 @Suppress("TooManyFunctions") // a state holder: one small function per thing the person can do
 class AppModel(
     private val openCore: (String) -> CoreApi,
     defaultDataDir: String,
-    private val protectedFolders: Set<String> = emptySet(),
     /** Makes the synchronization of a data folder; `null` for a folder that is not the app's own copy. */
     private val openSync: ((String, CoreApi) -> SyncApi?)? = null,
     private val memory: SessionMemory? = null,
@@ -138,10 +136,6 @@ class AppModel(
     /** The person asked to start from zero in the empty folder. */
     suspend fun startFolder() {
         val api = core?.takeIf { emptyFolder } ?: return
-        if (isProtected()) {
-            error = PROTECTED
-            return
-        }
         when (val result = api.dataFolder.start()) {
             is Result.Ok -> openFolder()
             is Result.Fail -> error = result.error.message
@@ -163,13 +157,9 @@ class AppModel(
         }
     }
 
-    /** The person asked to use the folder as the app's own copy; the app asks for confirmation first. */
+    /** The person asked the app to write in the folder; it asks for confirmation first. */
     fun askToClaim() {
-        if (isProtected()) {
-            error = PROTECTED
-        } else {
-            askingToClaim = true
-        }
+        askingToClaim = true
     }
 
     fun cancelClaim() {
@@ -256,12 +246,6 @@ class AppModel(
                 null
             }
         }
-    }
-
-    /** Whether the folder the person typed is one the app must never write to. */
-    private fun isProtected(): Boolean {
-        val typed = dataDir.trim().trimEnd('/', '\\')
-        return protectedFolders.any { it.trim().trimEnd('/', '\\') == typed }
     }
 
     /** Back to the choice of the data folder. */

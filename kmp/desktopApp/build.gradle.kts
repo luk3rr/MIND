@@ -54,8 +54,8 @@ compose.desktop {
             vendor = "MIND"
             linux {
                 iconFile.set(project.file("icons/mind.png"))
-                // While the Electron app exists, its package is `mind`: installing this one must not replace it.
-                packageName = "mind-kmp"
+                // The package the app had before it was rewritten: installing this one replaces it.
+                packageName = "mind"
                 shortcut = true
                 menuGroup = "Education"
                 debMaintainer = "araujolucas@dcc.ufmg.br"

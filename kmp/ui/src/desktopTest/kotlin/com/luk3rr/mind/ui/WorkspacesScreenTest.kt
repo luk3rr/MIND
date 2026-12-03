@@ -91,7 +91,7 @@ class WorkspacesScreenTest {
 
     @Test
     fun aFolderThatIsNotTheAppsOwnCopyExplainsWhyNothingChanges() = runComposeUiTest {
-        val registry = twoWorkspaces().also { it.refusal = "Esta pasta ainda não foi marcada como cópia do app novo." }
+        val registry = twoWorkspaces().also { it.refusal = "A gravação ainda não foi liberada nesta pasta." }
         openFolder(core(registry))
         onNodeWithTag("workspace-new").performClick()
         onNodeWithTag("workspace-name").performTextReplacement("Nova")

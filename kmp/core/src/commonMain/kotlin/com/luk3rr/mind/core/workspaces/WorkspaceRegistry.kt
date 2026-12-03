@@ -26,7 +26,7 @@ import com.luk3rr.mind.core.store.WorkspaceRow
 import com.luk3rr.mind.core.time.TimeEngines
 
 private const val NAME_TAKEN = "Já existe um workspace com esse nome."
-private const val NOT_CLAIMED = "Esta pasta ainda não foi marcada como cópia do app novo."
+private const val NOT_CLAIMED = "A gravação ainda não foi liberada nesta pasta."
 
 private fun nameTaken() = fail(ErrorCode.VALIDATION_ERROR, NAME_TAKEN, listOf(FieldError("name", "Nome já em uso.")))
 

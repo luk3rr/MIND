@@ -44,11 +44,8 @@ private fun configBase(): String {
     }
 }
 
-/** The folder where the Electron app keeps its data: the new app must never write there. */
-private fun electronDataDir(): String = "${configBase()}/mind"
-
-/** `MIND_DATA_DIR`, or a folder of the new app, to hold a copy of the data of the Electron app. */
-private fun defaultDataDir(): String = System.getenv("MIND_DATA_DIR") ?: "${configBase()}/mind-kmp"
+/** `MIND_DATA_DIR`, or the data folder of MIND, the same the app used before it was rewritten. */
+private fun defaultDataDir(): String = System.getenv("MIND_DATA_DIR") ?: "${configBase()}/mind"
 
 /** What other devices call this computer: its host name. */
 private fun deviceName(): String = runCatching { java.net.InetAddress.getLocalHost().hostName }.getOrDefault("PC")
@@ -85,7 +82,7 @@ fun main(args: Array<String>) {
 
 /** Where the app remembers the window and where the person was; beside the data folder, never inside it. */
 private fun sessionMemory(): DesktopMemory =
-    DesktopMemory(File("${configBase()}/mind-kmp-session.properties"), System.getenv("MIND_DATA_DIR"))
+    DesktopMemory(File("${configBase()}/mind-session.properties"), System.getenv("MIND_DATA_DIR"))
 
 private fun window() = application {
     val memory = remember { sessionMemory() }
@@ -108,7 +105,6 @@ private fun window() = application {
                 defaultDataDir(),
                 System::currentTimeMillis,
                 MindCore::deviceTzOffset,
-                setOf(electronDataDir()),
                 openSync = { dir, core ->
                     MindSync.open(dir, core, JmdnsDiscovery(), deviceName(), System::currentTimeMillis, appVersion())
                 },

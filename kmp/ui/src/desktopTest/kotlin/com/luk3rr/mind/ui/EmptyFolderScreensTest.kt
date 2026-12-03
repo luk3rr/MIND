@@ -24,8 +24,8 @@ class EmptyFolderScreensTest {
     private val folder = ScriptedDataFolder(empty = true)
     private val core = ScriptedCore(ScriptedStudy(cards(1)), dataFolder = folder)
 
-    private fun ComposeUiTest.openFolder(protectedFolders: Set<String> = emptySet()) {
-        setContent { MindApp({ core }, "/data", { NOW }, { 0 }, protectedFolders) }
+    private fun ComposeUiTest.openFolder() {
+        setContent { MindApp({ core }, "/data", { NOW }, { 0 }) }
         onNodeWithTag("folder-start").assertDoesNotExist()
         onNodeWithText("Abrir").performClick()
         waitForIdle()
@@ -55,15 +55,6 @@ class EmptyFolderScreensTest {
         onNode(hasSetTextAction()).performTextReplacement("/other")
         waitForIdle()
         onNodeWithTag("folder-start").assertDoesNotExist()
-    }
-
-    @Test
-    fun aProtectedFolderIsNeverStarted() = runComposeUiTest {
-        openFolder(setOf("/data"))
-
-        start()
-        assertEquals(0, folder.started)
-        onNodeWithTag("folder-empty").assertIsDisplayed()
     }
 
     @Test

@@ -97,7 +97,7 @@ fun TempoScreen(model: TimeModel, nowMs: () -> Long, canWrite: Boolean) {
         if (!canWrite) {
             Card(Modifier.fillMaxWidth()) {
                 Text(
-                    "O tempo de estudo só funciona numa pasta de cópia. Use o botão acima para marcar esta pasta.",
+                    "O tempo de estudo precisa gravar. Use o botão acima para liberar a gravação nesta pasta.",
                     Modifier.padding(24.dp).testTag("time-read-only"),
                 )
             }
@@ -166,7 +166,7 @@ private fun Stopwatch(model: TimeModel, state: TimeState, extra: Int, canWrite: 
             }
             if (!canWrite) {
                 Text(
-                    "Somente leitura: escolha uma pasta de cópia para gravar o tempo.",
+                    "Somente leitura: libere a gravação nesta pasta para marcar o tempo.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }

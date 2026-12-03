@@ -240,7 +240,7 @@ private fun Banners(model: AppModel) {
         ) {
             Text(model.readOnlyHint, Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant)
             OutlinedButton(onClick = model::askToClaim, modifier = Modifier.testTag("claim-open")) {
-                Text("Usar esta pasta como minha cópia")
+                Text("Liberar a gravação")
             }
         }
     }
@@ -257,20 +257,20 @@ internal fun Notice(text: String, color: Color, modifier: Modifier = Modifier) {
     )
 }
 
-/** Asks before the app starts writing in the folder: it must be a copy, never the data of the app in use. */
+/** Asks before the app starts writing in the folder. */
 @Composable
 fun ClaimDialog(onConfirm: () -> Unit, onCancel: () -> Unit) {
     AlertDialog(
         onDismissRequest = onCancel,
-        title = { Text("Usar esta pasta como minha cópia?") },
+        title = { Text("Gravar nesta pasta?") },
         text = {
             Text(
-                "O app passará a gravar nesta pasta: suas revisões e o tempo de estudo. " +
-                    "Use uma cópia dos seus dados, nunca a pasta do MIND que você usa hoje.",
+                "O MIND passará a gravar nesta pasta: suas revisões, itens e o tempo de estudo. " +
+                    "Se o MIND antigo estiver aberto, feche-o antes.",
             )
         },
         confirmButton = {
-            Button(onClick = onConfirm, modifier = Modifier.testTag("claim-confirm")) { Text("Usar esta pasta") }
+            Button(onClick = onConfirm, modifier = Modifier.testTag("claim-confirm")) { Text("Gravar nesta pasta") }
         },
         dismissButton = { TextButton(onClick = onCancel) { Text("Cancelar") } },
     )

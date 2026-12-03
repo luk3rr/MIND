@@ -19,7 +19,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 internal const val NOT_OPEN = "Abra o workspace antes de usar os itens."
-private const val NOT_CLAIMED = "Esta pasta ainda não foi marcada como cópia do app novo."
+private const val NOT_CLAIMED = "A gravação ainda não foi liberada nesta pasta."
 private const val NEWER_DATABASE = "Este banco de dados foi criado por uma versão mais nova do MIND."
 private const val OLDER_DATABASE =
     "Este banco de dados é de uma versão mais antiga do MIND; abra-o no MIND atual para atualizá-lo."

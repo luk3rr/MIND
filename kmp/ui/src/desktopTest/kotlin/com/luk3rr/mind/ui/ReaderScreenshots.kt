@@ -68,7 +68,7 @@ class ReaderScreenshots {
             setContent {
                 MindTheme(darkTheme = dark) {
                     Surface(Modifier.width(width.dp).height(height.dp), color = MaterialTheme.colorScheme.background) {
-                        MindApp({ core }, "/data", { NOW }, { 0 }, emptySet(), true)
+                        MindApp({ core }, "/data", { NOW }, { 0 }, true)
                     }
                 }
             }

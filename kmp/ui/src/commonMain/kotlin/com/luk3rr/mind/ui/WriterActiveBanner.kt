@@ -17,7 +17,7 @@ import androidx.compose.ui.unit.dp
 
 /** The text of the warning shown when another app may be writing the same data. */
 const val WRITER_ACTIVE_MESSAGE: String =
-    "O MIND (Electron) parece estar aberto sobre estes dados. Este app abre só para leitura."
+    "Outro app parece estar gravando nestes dados. O MIND abre só para leitura."
 
 /** Banner for the `WRITER_ACTIVE` warning of the core: the data is read-only and may be changing. */
 @Composable

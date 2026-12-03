@@ -37,8 +37,8 @@ import kotlinx.coroutines.launch
 const val SCREEN_TITLE_TAG: String = "screen-title"
 
 /**
- * The app: choose the data folder, choose a workspace, then study. [protectedFolders] are folders the app must
- * never write to (the data of the Electron app); [nowMs] and [tzOffset] are the clock and the time zone of the device.
+ * The app: choose the data folder, choose a workspace, then study. [nowMs] and [tzOffset] are the clock and the time
+ * zone of the device.
  */
 @Composable
 fun MindApp(
@@ -46,7 +46,6 @@ fun MindApp(
     defaultDataDir: String,
     nowMs: () -> Long,
     tzOffset: (Long) -> Int,
-    protectedFolders: Set<String> = emptySet(),
     keyboardHints: Boolean = true,
     openSync: ((String, CoreApi) -> SyncApi?)? = null,
     scanQr: (suspend () -> String?)? = null,
@@ -60,7 +59,7 @@ fun MindApp(
     memory: SessionMemory? = null,
     quickSwitch: QuickSwitch? = null,
 ) {
-    val model = remember { AppModel(openCore, defaultDataDir, protectedFolders, openSync, memory) }
+    val model = remember { AppModel(openCore, defaultDataDir, openSync, memory) }
     LaunchedEffect(model) { model.resume() }
     val scope = rememberCoroutineScope()
     val appearance = remember { Appearance(memory) }
@@ -111,7 +110,7 @@ private fun FolderScreen(model: AppModel, onOpen: () -> Unit) {
         Text("MIND", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.testTag(SCREEN_TITLE_TAG))
         Text("Pasta de dados", style = MaterialTheme.typography.titleMedium)
         Text(
-            "Use uma cópia da pasta de dados do MIND. O app novo só grava numa pasta que você marcar como cópia.",
+            "A pasta onde o MIND guarda os seus dados. Ele só grava depois que você liberar a pasta.",
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         OutlinedTextField(

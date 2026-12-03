@@ -697,7 +697,6 @@ fun cards(vararg ids: Int) = ids.map { cardOf(it) }
 fun ComposeUiTest.show(
     core: ScriptedCore,
     width: Int = 1000,
-    protectedFolders: Set<String> = emptySet(),
     keyboardHints: Boolean = true,
     sync: SyncApi? = null,
     scanQr: (suspend () -> String?)? = null,
@@ -716,7 +715,6 @@ fun ComposeUiTest.show(
                 "/data",
                 { NOW },
                 { 0 },
-                protectedFolders,
                 keyboardHints,
                 openSync = sync?.let { api -> { _: String, _: CoreApi -> api } },
                 scanQr = scanQr,

@@ -59,28 +59,17 @@ class MindAppTest {
     }
 
     @Test
-    fun aFolderThatIsNotTheAppsOwnCopyOffersToBecomeOneAfterConfirmation() = runComposeUiTest {
+    fun aFolderNotYetReleasedForWritingIsReleasedOnlyAfterConfirmation() = runComposeUiTest {
         val core = ScriptedCore(ScriptedStudy(cards(1)), readOnly = true)
         show(core)
-        onNodeWithText("Esta pasta ainda não é uma cópia do app novo: ele só lê, não grava.").assertIsDisplayed()
+        onNodeWithText("O MIND ainda não grava nesta pasta: por enquanto ele só lê.").assertIsDisplayed()
         onNodeWithTag("claim-open").performClick()
         waitForIdle()
-        onNodeWithText("Usar esta pasta como minha cópia?").assertIsDisplayed()
+        onNodeWithText("Gravar nesta pasta?").assertIsDisplayed()
         assertEquals(0, core.claimed)
         onNodeWithTag("claim-confirm").performClick()
         waitForIdle()
         assertEquals(1, core.claimed)
         onAllNodesWithTag("claim-open").assertCountEquals(0)
-    }
-
-    @Test
-    fun theFolderOfTheAppInUseCannotBeClaimed() = runComposeUiTest {
-        val core = ScriptedCore(ScriptedStudy(cards(1)), readOnly = true)
-        show(core, protectedFolders = setOf("/data/"))
-        onNodeWithTag("claim-open").performClick()
-        waitForIdle()
-        onNodeWithText("Esta é a pasta do MIND em uso. Copie-a para outro lugar e abra a cópia.").assertIsDisplayed()
-        assertEquals(0, core.claimed)
-        onAllNodesWithTag("claim-confirm").assertCountEquals(0)
     }
 }

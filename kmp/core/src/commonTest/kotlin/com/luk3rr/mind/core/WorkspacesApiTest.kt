@@ -134,7 +134,7 @@ class WorkspacesApiTest {
         val core = openCore(MemoryWorkspace(), factory = factory)
         val refused = assertIs<Result.Fail>(core.workspaces.create(WorkspaceCreateInput("New")))
         assertEquals(ErrorCode.VALIDATION_ERROR, refused.error.code)
-        assertEquals("Esta pasta ainda não foi marcada como cópia do app novo.", refused.error.message)
+        assertEquals("A gravação ainda não foi liberada nesta pasta.", refused.error.message)
         assertIs<Result.Fail>(core.workspaces.rename(WorkspaceRenameInput(1, "X")))
         assertIs<Result.Fail>(core.workspaces.delete(WorkspaceDeleteInput(1)))
         assertEquals(1, factory.app.rows.size)

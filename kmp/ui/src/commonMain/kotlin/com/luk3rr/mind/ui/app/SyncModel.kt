@@ -46,7 +46,7 @@ internal fun syncMessage(error: Throwable): String = when ((error as? SyncExcept
 
     SyncErrorCode.WRITER_ACTIVE -> "Outro programa está gravando neste workspace. Feche-o e tente de novo."
 
-    SyncErrorCode.FOLDER_NOT_CLAIMED -> "Esta pasta ainda não é uma cópia do app novo. Marque-a antes de sincronizar."
+    SyncErrorCode.FOLDER_NOT_CLAIMED -> "A gravação ainda não foi liberada nesta pasta. Libere-a antes de sincronizar."
 
     SyncErrorCode.SYNC_SETUP -> "Ligue a sincronização e conecte-se a uma rede antes de gerar o código."
 
