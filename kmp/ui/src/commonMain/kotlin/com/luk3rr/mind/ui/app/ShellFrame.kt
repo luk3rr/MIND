@@ -11,10 +11,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.PrimaryScrollableTabRow
+import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -54,14 +58,29 @@ internal fun ShellFrame(
         } else {
             Column(Modifier.fillMaxSize()) {
                 content(Modifier.weight(1f).padding(16.dp))
-                NavigationBar(Modifier.testTag(NAV_BAR_TAG)) {
-                    sections.forEach { entry ->
-                        NavigationBarItem(entry == selected, { onSelect(entry) }, icon = {}, label = {
-                            Text(entry.label)
-                        })
-                    }
-                }
+                BottomMenu(sections, selected, onSelect)
             }
+        }
+    }
+}
+
+/**
+ * The menu at the bottom: tabs as wide as their names, which slide sideways, since the sections do not all fit a
+ * narrow window and a name broken in the middle cannot be read.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun BottomMenu(sections: List<Section>, selected: Section, onSelect: (Section) -> Unit) {
+    // The tabs stay above the navigation bar of the system on a phone or tablet.
+    val place = Modifier.windowInsetsPadding(NavigationBarDefaults.windowInsets).testTag(NAV_BAR_TAG)
+    PrimaryScrollableTabRow(sections.indexOf(selected), place, edgePadding = 0.dp) {
+        sections.forEach { entry ->
+            Tab(
+                entry == selected,
+                { onSelect(entry) },
+                text = { Text(entry.label, maxLines = 1) },
+                unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

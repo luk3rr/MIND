@@ -9,13 +9,16 @@ package com.luk3rr.mind.ui
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.runComposeUiTest
 import com.luk3rr.mind.ui.app.NAV_BAR_TAG
 import com.luk3rr.mind.ui.app.NAV_RAIL_TAG
+import com.luk3rr.mind.ui.app.SCREEN_TITLE_TAG
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -33,6 +36,17 @@ class MindAppTest {
         show(ScriptedCore(ScriptedStudy(cards(1))), width = 600)
         onAllNodesWithTag(NAV_BAR_TAG).assertCountEquals(1)
         onAllNodesWithTag(NAV_RAIL_TAG).assertCountEquals(0)
+    }
+
+    @Test
+    fun theLastSectionOfTheBottomMenuIsReachedBySliding() = runComposeUiTest {
+        show(ScriptedCore(ScriptedStudy(cards(1))), width = 600)
+        onNodeWithText("Configurações").performScrollTo().performClick()
+        waitForIdle()
+        onNodeWithTag(SCREEN_TITLE_TAG).assertTextEquals("Configurações")
+        onNodeWithText("Hoje").performScrollTo().performClick()
+        waitForIdle()
+        onNodeWithTag(SCREEN_TITLE_TAG).assertTextEquals("Hoje")
     }
 
     @Test
