@@ -7,10 +7,14 @@
 package com.luk3rr.mind.ui
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.runComposeUiTest
 import com.luk3rr.mind.core.ImageApi
 import com.luk3rr.mind.core.contract.ErrorCode
@@ -29,6 +33,7 @@ import com.luk3rr.mind.core.contract.fail
 import com.luk3rr.mind.ui.app.LocalPictures
 import com.luk3rr.mind.ui.app.PictureLoader
 import com.luk3rr.mind.ui.app.Pictures
+import com.luk3rr.mind.ui.app.STUDY_SCREEN_TAG
 import com.luk3rr.mind.ui.app.picturesOf
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
@@ -127,5 +132,24 @@ class PicturesTest {
         }
         waitForIdle()
         assertEquals(1, api.asked.count { it == THERE })
+    }
+
+    @Test
+    fun aClickShowsThePictureLargeAndTheKeyboardStillStudiesAfterIt() = runComposeUiTest {
+        val card = cardOf(7, images = images)
+        show(ScriptedCore(ScriptedStudy(listOf(card)), images = ScriptedImages()))
+        onNodeWithTag("study-now").performClick()
+        waitForIdle()
+
+        onNodeWithTag("picture-front-0").performClick()
+        waitForIdle()
+        onNodeWithTag("picture-zoom").assertIsDisplayed()
+        onNodeWithTag("picture-zoom-close").performClick()
+        waitForIdle()
+
+        onNodeWithTag("picture-zoom").assertDoesNotExist()
+        onNodeWithTag(STUDY_SCREEN_TAG).performKeyInput { pressKey(Key.Spacebar) }
+        waitForIdle()
+        onNodeWithText("Resposta 7").assertIsDisplayed()
     }
 }

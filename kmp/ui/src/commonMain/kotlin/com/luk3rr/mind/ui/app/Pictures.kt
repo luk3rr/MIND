@@ -7,12 +7,17 @@
 package com.luk3rr.mind.ui.app
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -20,11 +25,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.luk3rr.mind.core.CoreApi
 import com.luk3rr.mind.core.contract.ImageGetInput
 import com.luk3rr.mind.core.contract.ImagePutInput
@@ -34,6 +42,8 @@ import kotlinx.serialization.json.JsonObject
 import kotlin.io.encoding.Base64
 
 private val MAX_PICTURE_HEIGHT = 320.dp
+private val ZOOM_TOUCH_TARGET = 48.dp
+private const val ZOOM_SHARE = 0.95f
 
 /** Turns the bytes of a PNG, JPEG, GIF or WebP file into a picture; `null` when they are not a picture. */
 internal expect fun decodePicture(bytes: ByteArray): ImageBitmap?
@@ -101,14 +111,17 @@ private fun Picture(ref: ImageRef, modifier: Modifier) {
         bitmap = loaded
         failed = loaded == null
     }
+    var zoomed by remember(ref.hash) { mutableStateOf(false) }
     val shown = bitmap
+    if (shown != null && zoomed) PictureZoom(shown, ref.alt) { zoomed = false }
     when {
         shown != null ->
             Image(
                 shown,
                 ref.alt,
-                modifier.fillMaxWidth().heightIn(max = MAX_PICTURE_HEIGHT),
-                alignment = androidx.compose.ui.Alignment.CenterStart,
+                modifier.fillMaxWidth().heightIn(max = MAX_PICTURE_HEIGHT)
+                    .clickable(onClickLabel = "Ampliar") { zoomed = true },
+                alignment = Alignment.CenterStart,
                 contentScale = ContentScale.Fit,
             )
 
@@ -118,5 +131,27 @@ private fun Picture(ref: ImageRef, modifier: Modifier) {
                 modifier,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+    }
+}
+
+/** A picture as large as the window lets it be, over the screen: Esc, a click outside or the button close it. */
+@Composable
+private fun PictureZoom(picture: ImageBitmap, description: String?, onClose: () -> Unit) {
+    Dialog(onClose, DialogProperties(usePlatformDefaultWidth = false)) {
+        Surface(
+            Modifier.fillMaxWidth(ZOOM_SHARE).fillMaxHeight(ZOOM_SHARE).testTag("picture-zoom"),
+            shape = MaterialTheme.shapes.large,
+        ) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(description ?: "Imagem", style = MaterialTheme.typography.titleMedium)
+                Image(picture, description, Modifier.weight(1f).fillMaxWidth(), contentScale = ContentScale.Fit)
+                TextButton(
+                    onClose,
+                    Modifier.align(Alignment.End).heightIn(min = ZOOM_TOUCH_TARGET).testTag("picture-zoom-close"),
+                ) {
+                    Text("Fechar")
+                }
+            }
+        }
     }
 }

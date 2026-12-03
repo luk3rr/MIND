@@ -46,7 +46,7 @@ código, ainda sem uso lado a lado), faltam:
 | --- | --- | --- |
 | U1 | ~~Editar e descartar o item durante o estudo e a prática~~ feito (kmp-item-fix) | `ItemActions` |
 | U2 | ~~Busca e paginação nas listas~~ feito (kmp-items e kmp-lists) | `ListControls` |
-| U3 | Ver a imagem em tamanho cheio | `Lightbox` |
+| U3 | ~~Ver a imagem em tamanho cheio~~ feito (kmp-lightbox) | `Lightbox` |
 | U4 | Gráficos nas estatísticas e no tempo (o app novo mostra números) | `ChartBlock` |
 | U5 | Ir a uma seção pelo teclado (Ctrl+S) | `QuickSwitcher` |
 | U6 | Escolher tema claro ou escuro (o app novo segue o sistema) | `theme.ts` |

@@ -133,7 +133,7 @@ import kotlinx.coroutines.flow.emptyFlow
 private val SETTINGS = StudySettingsInfo(20, 40, 0.9, 36_500, "1m 10m", "10m", true)
 
 /** A card whose question and answer are short texts, with the previews of the four ratings. */
-fun cardOf(id: Int, isNew: Boolean = true) = CardView(
+fun cardOf(id: Int, isNew: Boolean = true, images: kotlinx.serialization.json.JsonObject? = null) = CardView(
     itemId = id,
     subtype = "qa",
     topic = "Biologia",
@@ -142,6 +142,7 @@ fun cardOf(id: Int, isNew: Boolean = true) = CardView(
     isNew = isNew,
     front = listOf(Piece("Pergunta $id", false)),
     back = listOf(Piece("Resposta $id", false)),
+    images = images,
     previews = Previews("1 min", "6 min", "3 d", "9 d"),
 )
 
