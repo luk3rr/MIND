@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -28,10 +27,11 @@ import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.TimeState
 import com.luk3rr.mind.core.contract.TimeStatus
 import com.luk3rr.mind.core.contract.WorkspaceOnlyInput
+import com.luk3rr.mind.ui.controls.TOUCH_TARGET
+import com.luk3rr.mind.ui.controls.TextButton
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-private val TOUCH_TARGET = 48.dp
 private const val REFRESH_MS = 1_000L
 
 /**

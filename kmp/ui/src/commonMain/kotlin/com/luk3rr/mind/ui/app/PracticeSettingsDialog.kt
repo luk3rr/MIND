@@ -13,12 +13,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -31,9 +28,11 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.contract.FeedbackMode
 import com.luk3rr.mind.core.contract.PracticeSettingsInfo
+import com.luk3rr.mind.ui.controls.Button
+import com.luk3rr.mind.ui.controls.OutlinedButton
+import com.luk3rr.mind.ui.controls.TOUCH_TARGET
+import com.luk3rr.mind.ui.controls.TextButton
 import kotlinx.coroutines.launch
-
-private val TOUCH_TARGET = 48.dp
 
 private val MODES =
     listOf(

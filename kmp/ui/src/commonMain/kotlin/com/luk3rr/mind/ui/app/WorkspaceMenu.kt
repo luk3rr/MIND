@@ -7,6 +7,7 @@
 package com.luk3rr.mind.ui.app
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -40,10 +41,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.WorkspaceInfo
-import com.luk3rr.mind.ui.theme.LocalFrameColors
+import com.luk3rr.mind.ui.controls.TOUCH_TARGET
+import com.luk3rr.mind.ui.theme.Corners
+import com.luk3rr.mind.ui.theme.LocalPalette
 import kotlinx.coroutines.launch
-
-private val HEIGHT = 40.dp
 
 const val WORKSPACE_MENU_TAG: String = "workspace-menu"
 
@@ -91,10 +92,11 @@ internal fun WorkspaceMenu(model: AppModel, workspace: WorkspaceInfo, collapsed:
 /** The name of the open workspace, or its first letter while the menu is collapsed. */
 @Composable
 private fun CurrentWorkspace(name: String, collapsed: Boolean, onClick: () -> Unit) {
-    val colors = LocalFrameColors.current
+    val palette = LocalPalette.current
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(colors.menuActive)
-            .clickable(role = Role.DropdownList, onClick = onClick).heightIn(min = HEIGHT)
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(Corners.control)).background(palette.panel)
+            .border(1.dp, palette.line, RoundedCornerShape(Corners.control))
+            .clickable(role = Role.DropdownList, onClick = onClick).heightIn(min = TOUCH_TARGET)
             .padding(horizontal = 10.dp).testTag(WORKSPACE_MENU_TAG)
             .semantics { contentDescription = "Workspace: $name" },
         verticalAlignment = Alignment.CenterVertically,
@@ -103,11 +105,11 @@ private fun CurrentWorkspace(name: String, collapsed: Boolean, onClick: () -> Un
         Text(
             if (collapsed) name.take(1).uppercase() else name,
             if (collapsed) Modifier else Modifier.weight(1f),
-            color = colors.menuInk,
+            color = palette.text,
             style = MaterialTheme.typography.bodyMedium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-        if (!collapsed) Icon(openIcon, contentDescription = null, Modifier.size(16.dp), tint = colors.menuInk)
+        if (!collapsed) Icon(openIcon, contentDescription = null, Modifier.size(16.dp), tint = palette.muted)
     }
 }

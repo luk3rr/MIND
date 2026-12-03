@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.contract.PageBox
 import com.luk3rr.mind.core.contract.PageSize
 import com.luk3rr.mind.core.contract.ReaderInfo
+import com.luk3rr.mind.ui.theme.PageMarks
 import kotlinx.coroutines.launch
 import kotlin.math.exp
 import kotlin.math.roundToInt
@@ -69,11 +70,6 @@ private const val SCALE_STEPS = 20.0
 private const val MIN_SCALE = 0.25
 private const val MAX_SCALE = 4.0
 private const val WHEEL_ZOOM = 0.1f
-
-private val HIT = Color(0x55FFC107)
-private val CURRENT_HIT = Color(0x88FF7A00)
-private val CITED = Color(0x5543A047)
-private val SELECTED = Color(0x443F8CFF)
 
 /** The sizes of the area and of the pages in it. */
 private class Layout(val info: ReaderInfo, val width: Dp, val height: Dp, private val chosen: Float?) {
@@ -186,9 +182,9 @@ private fun PageView(model: ReaderModel, size: PageSize, number: Int, zoom: Floa
             )
         }
         SelectionLayer(model, size, number, zoom)
-        model.citedOn(number).forEach { Mark(it, zoom, CITED, "reader-cited") }
+        model.citedOn(number).forEach { Mark(it, zoom, PageMarks.cited, "reader-cited") }
         model.hitsOn(number).forEach { (hit, current) ->
-            hit.rects.forEach { Mark(it, zoom, if (current) CURRENT_HIT else HIT, "reader-mark") }
+            hit.rects.forEach { Mark(it, zoom, if (current) PageMarks.currentHit else PageMarks.hit, "reader-mark") }
         }
     }
 }
@@ -211,7 +207,7 @@ private fun SelectionLayer(model: ReaderModel, size: PageSize, number: Int, zoom
     val shown = dragged ?: selection.picked?.takeIf { it.page == number }?.area
     shown?.let {
         val points = PageBox(it.x * size.width, it.y * size.height, it.width * size.width, it.height * size.height)
-        Mark(points, zoom, SELECTED, "reader-selected")
+        Mark(points, zoom, PageMarks.selected, "reader-selected")
     }
     if (!selection.active) return
     Box(

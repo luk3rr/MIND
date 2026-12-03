@@ -14,10 +14,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -28,9 +25,12 @@ import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.contract.ErrorEntry
 import com.luk3rr.mind.core.contract.ErrorsList
 import com.luk3rr.mind.ui.CardMarkdown
+import com.luk3rr.mind.ui.controls.Button
+import com.luk3rr.mind.ui.controls.Card
+import com.luk3rr.mind.ui.controls.OutlinedButton
+import com.luk3rr.mind.ui.controls.TOUCH_TARGET
 import kotlinx.coroutines.launch
 
-private val TOUCH_TARGET = 48.dp
 private const val ALL_TOPICS = "Todos os tópicos"
 
 /** The error notebook: what was got wrong, by topic, with ways to redo the questions and study the cards. */

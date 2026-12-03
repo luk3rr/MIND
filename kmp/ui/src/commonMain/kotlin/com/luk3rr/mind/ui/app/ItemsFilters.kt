@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -18,8 +17,9 @@ import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.listing.ItemFilter
 import com.luk3rr.mind.core.listing.StatusChoice
 import com.luk3rr.mind.core.listing.WITHOUT_TOPIC
+import com.luk3rr.mind.ui.controls.TOUCH_TARGET
+import com.luk3rr.mind.ui.controls.TextButton
 
-private val TOUCH_TARGET = 48.dp
 private val KINDS = listOf("card" to "Cards", "question" to "Questões")
 private val ORIGINS = listOf(
     "generated" to "Gerado",

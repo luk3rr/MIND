@@ -19,10 +19,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -44,11 +41,14 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import com.luk3rr.mind.ui.controls.OutlinedButton
+import com.luk3rr.mind.ui.controls.OutlinedTextField
+import com.luk3rr.mind.ui.controls.TOUCH_TARGET
+import com.luk3rr.mind.ui.controls.TextButton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-private val TOUCH_TARGET = 48.dp
 private val PAGE_FIELD = 96.dp
 
 /** How long a page stays on screen before it is remembered as where the person is. */

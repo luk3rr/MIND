@@ -28,20 +28,24 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.luk3rr.mind.ui.theme.LocalFrameColors
+import com.luk3rr.mind.ui.controls.TOUCH_TARGET
+import com.luk3rr.mind.ui.theme.Corners
+import com.luk3rr.mind.ui.theme.LocalPalette
+import com.luk3rr.mind.ui.theme.Space
 
-private val MENU_WIDTH = 220.dp
-private val COLLAPSED_WIDTH = 68.dp
-private val ENTRY_HEIGHT = 40.dp
-private val ICON = 20.dp
-private val BRAND_ICON = 56.dp
-private val SMALL_BRAND_ICON = 36.dp
+private val MENU_WIDTH = 216.dp
+private val COLLAPSED_WIDTH = 56.dp
+private val ICON = 18.dp
+private val BRAND_ICON = 28.dp
+private val SELECTED_BAR = 3.dp
 
 const val MENU_TOGGLE_TAG: String = "menu-toggle"
 
@@ -58,9 +62,9 @@ internal fun SideMenu(selected: Section, onSelect: (Section) -> Unit, switcher: 
     val collapsed = appearance?.menuCollapsed == true
     Column(
         Modifier.width(if (collapsed) COLLAPSED_WIDTH else MENU_WIDTH).fillMaxHeight()
-            .background(LocalFrameColors.current.menu).padding(horizontal = 10.dp, vertical = 12.dp)
+            .background(LocalPalette.current.frame).padding(horizontal = Space.s, vertical = Space.m)
             .testTag(NAV_RAIL_TAG),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(Space.s),
     ) {
         BrandHeader(collapsed)
         switcher(collapsed)
@@ -82,21 +86,16 @@ internal fun SideMenu(selected: Section, onSelect: (Section) -> Unit, switcher: 
 /** The icon and the name of the app. */
 @Composable
 private fun BrandHeader(collapsed: Boolean) {
-    Column(Modifier.fillMaxWidth().padding(bottom = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = Space.xs),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = if (collapsed) Arrangement.Center else Arrangement.spacedBy(10.dp),
+    ) {
         LocalBrand.current.icon?.let {
-            Image(
-                it,
-                contentDescription = null,
-                Modifier.size(if (collapsed) SMALL_BRAND_ICON else BRAND_ICON).clip(RoundedCornerShape(14.dp)),
-            )
+            Image(it, contentDescription = null, Modifier.size(BRAND_ICON).clip(RoundedCornerShape(Corners.dialog)))
         }
         if (!collapsed) {
-            Text(
-                "MIND",
-                color = LocalFrameColors.current.menuInk,
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.ExtraBold,
-            )
+            Text("MIND", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
         }
     }
 }
@@ -110,7 +109,7 @@ private fun Entry(entry: MenuEntry, selected: Section, collapsed: Boolean, onSel
 
 @Composable
 private fun Modifier.menuClick(selected: Boolean, onClick: () -> Unit): Modifier =
-    clip(RoundedCornerShape(10.dp)).selectable(selected, role = Role.Tab, onClick = onClick)
+    clip(RoundedCornerShape(Corners.control)).selectable(selected, role = Role.Tab, onClick = onClick)
 
 /** One line of the menu: an icon and, while the menu is wide, a name. Collapsed, the name is read out instead. */
 @Composable
@@ -121,16 +120,22 @@ private fun MenuRow(
     modifier: Modifier,
     current: Boolean = false,
 ) {
-    val colors = LocalFrameColors.current
+    val palette = LocalPalette.current
+    val ink = if (current) palette.text else palette.muted
+    // The entry that is on the screen is raised and marked at its left edge.
+    val mark = Modifier.drawBehind {
+        if (current) drawRect(palette.accent, size = Size(SELECTED_BAR.toPx(), size.height))
+    }
     Row(
-        modifier.fillMaxWidth().heightIn(min = ENTRY_HEIGHT)
-            .background(if (current) colors.menuActive else Color.Transparent).padding(horizontal = 12.dp),
+        modifier.fillMaxWidth().heightIn(min = TOUCH_TARGET + Space.xs)
+            .background(if (current) palette.raised else Color.Transparent).then(mark)
+            .padding(horizontal = Space.m),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = if (collapsed) Arrangement.Center else Arrangement.spacedBy(10.dp),
     ) {
-        Icon(icon, contentDescription = if (collapsed) label else null, Modifier.size(ICON), tint = colors.menuInk)
+        Icon(icon, contentDescription = if (collapsed) label else null, Modifier.size(ICON), tint = ink)
         if (!collapsed) {
-            Text(label, color = colors.menuInk, style = MaterialTheme.typography.titleSmall, maxLines = 1)
+            Text(label, color = ink, style = MaterialTheme.typography.titleSmall, maxLines = 1)
         }
     }
 }

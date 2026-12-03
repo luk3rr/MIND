@@ -15,13 +15,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -36,9 +31,13 @@ import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.contract.TopicInfo
 import com.luk3rr.mind.core.contract.TopicStat
 import com.luk3rr.mind.core.listing.WITHOUT_TOPIC
+import com.luk3rr.mind.ui.controls.Button
+import com.luk3rr.mind.ui.controls.Card
+import com.luk3rr.mind.ui.controls.OutlinedButton
+import com.luk3rr.mind.ui.controls.OutlinedTextField
+import com.luk3rr.mind.ui.controls.TOUCH_TARGET
+import com.luk3rr.mind.ui.controls.TextButton
 import kotlinx.coroutines.launch
-
-private val TOUCH_TARGET = 48.dp
 
 /** What the person is doing to a topic: renaming it, merging it into another or deleting it. */
 private sealed interface TopicAction {

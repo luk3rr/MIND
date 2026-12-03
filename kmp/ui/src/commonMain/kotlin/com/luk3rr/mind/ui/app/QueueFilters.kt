@@ -13,10 +13,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,8 +27,10 @@ import com.luk3rr.mind.core.contract.MixBy
 import com.luk3rr.mind.core.contract.StudyFacets
 import com.luk3rr.mind.core.contract.StudyFilter
 import com.luk3rr.mind.core.listing.sliceOf
-
-private val TOUCH_TARGET = 48.dp
+import com.luk3rr.mind.ui.controls.OutlinedTextField
+import com.luk3rr.mind.ui.controls.SelectBox
+import com.luk3rr.mind.ui.controls.TOUCH_TARGET
+import com.luk3rr.mind.ui.controls.TextButton
 
 /** How a queue is mixed; [SETTING] follows the "alternate topics" practice of the workspace. */
 enum class MixChoice { SETTING, NONE, TOPIC, MATERIAL }
@@ -59,16 +58,14 @@ internal fun Chooser(tag: String, title: String, current: String, choices: List<
     var open by remember { mutableStateOf(false) }
     var query by remember(open) { mutableStateOf("") }
     Box {
-        OutlinedButton({ open = true }, Modifier.heightIn(min = TOUCH_TARGET).testTag(tag), enabled = enabled) {
-            Text("$title: $current")
-        }
+        SelectBox(title, current, { open = true }, Modifier.testTag(tag), enabled)
         DropdownMenu(open, { open = false }) {
             if (choices.size >= SEARCHABLE_FROM) {
                 OutlinedTextField(
                     query,
                     { query = it },
                     Modifier.padding(horizontal = 12.dp).testTag("$tag-search"),
-                    label = { Text("Filtrar") },
+                    placeholder = { Text("Filtrar") },
                     singleLine = true,
                 )
             }

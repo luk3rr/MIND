@@ -18,14 +18,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -47,12 +43,16 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.contract.FeedbackMode
 import com.luk3rr.mind.core.contract.PracticeSettingsInfo
+import com.luk3rr.mind.ui.controls.Button
+import com.luk3rr.mind.ui.controls.Card
+import com.luk3rr.mind.ui.controls.OutlinedButton
+import com.luk3rr.mind.ui.controls.TOUCH_TARGET
+import com.luk3rr.mind.ui.controls.TextButton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 const val PRACTICE_SCREEN_TAG: String = "practice-screen"
 
-private val TOUCH_TARGET = 48.dp
 private val OPTION_KEYS = mapOf(Key.A to "A", Key.B to "B", Key.C to "C", Key.D to "D", Key.E to "E")
 private val CONFIDENCE_KEYS = mapOf(Key.One to 1, Key.Two to 2, Key.Three to 3)
 

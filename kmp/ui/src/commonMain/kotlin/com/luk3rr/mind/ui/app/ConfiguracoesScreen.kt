@@ -16,11 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,10 +29,13 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.contract.CostLine
 import com.luk3rr.mind.core.contract.KeySource
+import com.luk3rr.mind.ui.controls.Button
+import com.luk3rr.mind.ui.controls.Card
+import com.luk3rr.mind.ui.controls.OutlinedButton
+import com.luk3rr.mind.ui.controls.OutlinedTextField
+import com.luk3rr.mind.ui.controls.TOUCH_TARGET
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-
-private val TOUCH_TARGET = 48.dp
 
 /** The settings of the model provider: the key, the models, the consent to send excerpts and what each month cost. */
 @Composable

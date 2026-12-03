@@ -10,14 +10,15 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
@@ -27,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.CoreApi
 import com.luk3rr.mind.core.contract.WorkspaceInfo
 import com.luk3rr.mind.core.time.runTicker
+import com.luk3rr.mind.ui.theme.LocalPalette
 
 /** From this width on the menu is a rail at the side (a desktop window); below it, a bar at the bottom (a tablet). */
 val WIDE_LAYOUT: Dp = 840.dp
@@ -63,13 +65,15 @@ internal fun ShellFrame(
             Column(Modifier.fillMaxSize()) {
                 Row(Modifier.weight(1f)) {
                     SideMenu(selected, onSelect, chrome.switcher)
-                    content(Modifier.weight(1f).padding(horizontal = 24.dp, vertical = 16.dp), true)
+                    VerticalDivider()
+                    content(Modifier.weight(1f), true)
                 }
+                HorizontalDivider()
                 chrome.statusBar()
             }
         } else {
             Column(Modifier.fillMaxSize()) {
-                content(Modifier.weight(1f).padding(16.dp), false)
+                content(Modifier.weight(1f), false)
                 BottomMenu(selected, onSelect)
             }
         }
@@ -86,7 +90,7 @@ private fun BottomMenu(selected: Section, onSelect: (Section) -> Unit) {
     // The tabs stay above the navigation bar of the system on a phone or tablet.
     val place = Modifier.windowInsetsPadding(NavigationBarDefaults.windowInsets).testTag(NAV_BAR_TAG)
     val current = MenuEntry.of(selected)
-    PrimaryScrollableTabRow(current.ordinal, place, edgePadding = 0.dp) {
+    PrimaryScrollableTabRow(current.ordinal, place, containerColor = LocalPalette.current.frame, edgePadding = 0.dp) {
         MenuEntry.entries.forEach { entry ->
             Tab(
                 entry == current,

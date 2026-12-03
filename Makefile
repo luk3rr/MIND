@@ -22,8 +22,9 @@ run: ## Run the desktop app
 fmt: ## Format the Kotlin files with Spotless
 	$(GRADLE) spotlessApply
 
-check: ## File headers, Spotless, detekt, tests, coverage and the builds
+check: ## File headers, style guide, Spotless, detekt, tests, coverage and the builds
 	scripts/check-headers.sh
+	scripts/check-ui-style.sh
 	$(GRADLE) spotlessCheck detekt allTests koverVerify :desktopApp:build :androidApp:assembleDebug
 
 test: ## Tests only

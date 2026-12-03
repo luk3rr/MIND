@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Card
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -25,8 +24,8 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
-
-private val TOUCH_TARGET = 48.dp
+import com.luk3rr.mind.ui.controls.Card
+import com.luk3rr.mind.ui.controls.TOUCH_TARGET
 
 /** The theme the person wants; dark is what the app starts with. */
 enum class ThemeChoice(val label: String) {
@@ -35,13 +34,13 @@ enum class ThemeChoice(val label: String) {
     SYSTEM("Como o sistema"),
 }
 
-private const val NORMAL_SCALE = 1.1f
-private const val LARGE_SCALE = 1.25f
+private const val COMPACT_SCALE = 0.92f
+private const val LARGE_SCALE = 1.15f
 
-/** How large the letters are, over the sizes of Material. */
+/** How large the letters are, over the sizes of the style guide. */
 enum class TextSize(val label: String, val scale: Float) {
-    COMPACT("Compacto", 1f),
-    NORMAL("Normal", NORMAL_SCALE),
+    COMPACT("Compacto", COMPACT_SCALE),
+    NORMAL("Normal", 1f),
     LARGE("Grande", LARGE_SCALE),
 }
 

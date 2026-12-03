@@ -1,0 +1,117 @@
+# Guia de estilo do MIND
+
+O padrão visual do app. Vale para toda tela nova e para toda mudança em tela existente.
+
+- **Direção:** painéis, no estilo do Obsidian.
+- **Temas:** Dracula (escuro, padrão) e Alucard (a variante clara do Dracula).
+- **Referência visual:** `.aidlc/261203-app-shell/mockups/style-directions.html`, direção C.
+
+## Princípios
+
+1. **Cada coisa tem a sua forma.** Ação, escolha e digitação nunca se parecem.
+2. **Dados que se comparam vão em tabela**, não em parágrafos.
+3. **A cor de destaque é rara:** uma ação principal por área, o item selecionado e os links.
+4. **Compacto no PC, confortável no toque.** O tamanho depende da plataforma; a disposição, da largura.
+5. **Nada depende de passar o mouse**, e todo atalho de teclado tem também um botão.
+
+## Cores
+
+Definidas em `kmp/ui/.../ui/theme/Palette.kt`. As telas usam os papéis do `MaterialTheme.colorScheme` ou o
+`LocalPalette`; nunca escrevem uma cor.
+
+| Papel | Dracula | Alucard | Onde |
+|---|---|---|---|
+| `background` | `#282A36` | `#FFFBEB` | Fundo da tela e aba atual |
+| `panel` | `#21222C` | `#F5F0DC` | Cartões, painéis, diálogos, menus e campos |
+| `frame` | `#191A21` | `#EBE6D1` | Menu lateral, barra de abas e barra de status |
+| `raised` | `#343746` | `#FFFFFF` | Botões e o que está selecionado |
+| `line` | `#44475A` | `#D9D4C0` | Bordas e divisões |
+| `text` | `#F8F8F2` | `#1F1F1F` | Texto |
+| `muted` | `#A7ABBE` | `#5F5A45` | Rótulos, dicas e texto secundário |
+| `accent` | `#BD93F9` | `#644AC9` | Ação principal, seleção e links |
+| `success` | `#50FA7B` | `#14710A` | Aprovado, acerto |
+| `warning` | `#FFB86C` | `#A34D14` | Rascunho, pendente, vencido |
+| `danger` | `#FF5555` | `#CB3A2A` | Erro e ação destrutiva |
+| `info` | `#8BE9FD` | `#036A96` | Em andamento |
+| `highlight` | `#FF79C6` | `#A3144D` | Quarta série dos gráficos |
+
+As quatro cores das notas do estudo (`RatingColors`) têm significado e não mudam com o tema.
+
+## Letra
+
+Definida em `theme/Typography.kt`. Em Configurações, "Aparência" escolhe Compacto (92%), Normal ou Grande (115%).
+
+| Estilo | Tamanho | Uso |
+|---|---|---|
+| `headlineMedium` | 20, seminegrito | Título da tela |
+| `titleMedium` | 14,5, seminegrito | Título de painel |
+| `titleSmall` | 13,5, seminegrito | Abas e menu |
+| `bodyMedium` | 13,5 | Texto comum, campos e tabelas |
+| `bodySmall` | 12,5 | Rótulos de campo e barra de status |
+| `labelLarge` | 13,5 | Botões |
+| `displayMedium` | 38 | Cronômetro |
+
+## Formas e espaços
+
+Definidos em `theme/Sizes.kt`.
+
+- **Cantos:** controles 4, painéis 6, diálogos 8, abas 6 (só em cima).
+- **Espaços:** `xs` 4, `s` 6, `m` 12, `l` 16, `xl` 24.
+- **Altura de controle:** 30 no PC e 48 no Android (`controls/TOUCH_TARGET`). Nenhuma tela fixa outra.
+
+## Componentes
+
+Todos em `com.luk3rr.mind.ui.controls`, com os mesmos nomes e parâmetros dos do Material que substituem.
+
+| Preciso de | Uso | Aparência |
+|---|---|---|
+| A ação principal da área | `Button` | Preenchido com a cor de destaque |
+| Qualquer outra ação | `OutlinedButton` | Elevado, com borda |
+| Ação discreta ou de navegação | `TextButton` | Só o texto, na cor de destaque |
+| Escolher uma entre várias opções | `SelectBox` | Rebaixado, "Rótulo: valor" e seta para baixo |
+| Digitar | `OutlinedTextField` | Rótulo acima e caixa compacta; em buscas e filtros, só o `placeholder` |
+| Agrupar conteúdo | `Card` | Painel com borda fina |
+| Ligar e desligar | `Checkbox` ou `Switch` do Material | |
+
+Regras de uso:
+
+- Uma `Button` por área. Duas ações principais lado a lado é erro.
+- Ação destrutiva pede confirmação, e o botão de confirmar usa `danger`.
+- Um menu de opções nunca é aberto por um botão: é um `SelectBox`.
+
+## Moldura
+
+- **Menu lateral** (a partir de 840 dp): cor `frame`, 216 de largura, recolhível para ícones. A entrada atual é
+  elevada e marcada com um traço na cor de destaque.
+- **Abas:** no topo, como as de um editor; a atual tem a cor da tela.
+- **Barra de status:** versão, provedor, cronômetro, tema e "Ir para".
+- **Abaixo de 840 dp:** abas embaixo no lugar do menu, sem barra de status.
+
+## PC e Android
+
+| Elemento | PC | Tablet deitado | Tablet em pé ou tela estreita |
+|---|---|---|---|
+| Controles | 30 | 48 | 48 |
+| Menu | Lateral | Lateral, recolhível | Abas embaixo |
+| Painel lateral de uma tela | Fixo | Fixo, com botão para esconder | Gaveta sobre o conteúdo |
+| Tabelas | Todas as colunas | Todas, com rolagem lateral | Só as colunas principais |
+| Barra de status | Visível | Visível | Oculta; o cronômetro vai para o topo |
+| Dicas de teclado | Sim | Não | Não |
+
+A tabela e o painel lateral que se adaptam serão componentes de `controls`; até existirem, nenhuma tela cria a sua
+própria versão sem registrar aqui.
+
+## Como o padrão é mantido
+
+- `scripts/check-ui-style.sh` (no pre-commit, no `make check` e no CI) falha se uma tela importar um controle do
+  Material que o app substitui, ou escrever uma cor fora do tema.
+- Componente novo entra em `controls` e ganha uma linha neste guia.
+- Mudança de padrão começa por este guia.
+
+## Ao criar ou mudar uma tela
+
+- [ ] Usa só os controles de `controls` e as cores do tema.
+- [ ] Tem no máximo uma ação principal por área.
+- [ ] Lista com mais de um atributo por linha é uma tabela.
+- [ ] Funciona abaixo de 840 dp e com a letra Grande.
+- [ ] Foi vista nos dois temas.

@@ -11,10 +11,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -28,6 +25,9 @@ import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.contract.Facet
 import com.luk3rr.mind.core.contract.TimeState
 import com.luk3rr.mind.core.contract.TimeStatus
+import com.luk3rr.mind.ui.controls.Button
+import com.luk3rr.mind.ui.controls.Card
+import com.luk3rr.mind.ui.controls.OutlinedButton
 import kotlinx.coroutines.launch
 
 /** The stopwatch on its own, for the Today screen; nothing is shown while the timer cannot be written. */

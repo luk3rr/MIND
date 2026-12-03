@@ -1,0 +1,129 @@
+/*
+ * Filename: ShellContent.kt
+ * Created on: December 3, 2026
+ * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+ */
+
+@file:Suppress("MatchingDeclarationName") // the file is about the composable, not what it is given
+
+package com.luk3rr.mind.ui.app
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
+import com.luk3rr.mind.core.contract.WorkspaceInfo
+import com.luk3rr.mind.ui.controls.OutlinedButton
+import com.luk3rr.mind.ui.controls.TextButton
+import com.luk3rr.mind.ui.theme.Space
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
+
+/** What is on the screen of an open workspace. */
+internal class ShellScreen(
+    val model: AppModel,
+    val workspace: WorkspaceInfo,
+    val models: ShellModels,
+    val sections: List<Section>,
+    val section: Section,
+    val choose: (Section) -> Unit,
+    val keyboardHints: Boolean,
+)
+
+/**
+ * Beside the menu: the tabs of the entry, flush with the top, and under them the notices and the screen, or what covers
+ * it (the reader, the first setup). [wide] says whether the frame already shows the workspace and the stopwatch.
+ */
+@Composable
+internal fun ShellContent(
+    screen: ShellScreen,
+    pictures: PictureLoader,
+    modifier: Modifier,
+    wide: Boolean,
+    section: @Composable () -> Unit,
+) {
+    val model = screen.model
+    val models = screen.models
+    val reader = models.reader
+    val setup = models.setup.step != null
+    ReaderEntries(pictures, models) {
+        Column(modifier) {
+            if (reader == null && !setup) SectionTabs(screen.sections, screen.section, screen.choose)
+            Column(
+                Modifier.weight(1f).fillMaxWidth().padding(horizontal = Space.l, vertical = Space.m),
+                verticalArrangement = Arrangement.spacedBy(Space.s),
+            ) {
+                Banners(model)
+                if (reader != null) {
+                    ReaderScreen(
+                        reader,
+                        models.novoItem,
+                        !model.readOnly,
+                        screen.keyboardHints,
+                        onBack = models::closeReader,
+                    )
+                } else if (setup) {
+                    SetupScreen(models.configuracoes, models.setup) {
+                        models.setup.close()
+                        model.goTo(Section.HOJE)
+                    }
+                } else {
+                    SetupBanner(models.configuracoes, !model.readOnly, models.setup::open)
+                    if (!wide) NarrowExtras(screen)
+                    section()
+                }
+            }
+        }
+    }
+}
+
+/** A narrow window has neither the side menu nor the status bar: the way back and the stopwatch go over the screen. */
+@Composable
+private fun NarrowExtras(screen: ShellScreen) {
+    val model = screen.model
+    BackToWorkspaces(model, rememberCoroutineScope())
+    if (screen.section != Section.HOJE && screen.section != Section.TEMPO) {
+        TimerStrip(checkNotNull(model.core), screen.workspace.id, enabled = !model.readOnly)
+    }
+}
+
+/** A way back to the list of workspaces, to open another one or to make, rename and delete workspaces. */
+@Composable
+private fun BackToWorkspaces(model: AppModel, scope: CoroutineScope) {
+    TextButton({ scope.launch { model.backToWorkspaces() } }, Modifier.testTag("back-to-workspaces")) {
+        Text("‹ Workspaces")
+    }
+}
+
+/** The notices that explain why the app cannot write, and how to fix it when the person can. */
+@Composable
+private fun Banners(model: AppModel) {
+    UpdateBanner()
+    model.error?.let { Notice(it, MaterialTheme.colorScheme.error) }
+    if (model.writerActive) {
+        Notice(
+            "Outro app parece estar usando esta pasta. O MIND novo só lê para não estragar os dados.",
+            MaterialTheme.colorScheme.error,
+        )
+    } else if (model.readOnly) {
+        Row(
+            Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(model.readOnlyHint, Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            OutlinedButton(onClick = model::askToClaim, modifier = Modifier.testTag("claim-open")) {
+                Text("Liberar a gravação")
+            }
+        }
+    }
+}

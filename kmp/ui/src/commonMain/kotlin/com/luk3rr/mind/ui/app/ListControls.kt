@@ -11,8 +11,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -24,8 +22,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.listing.ListSlice
 import com.luk3rr.mind.core.listing.sliceOf
-
-private val TOUCH_TARGET = 48.dp
+import com.luk3rr.mind.ui.controls.OutlinedButton
+import com.luk3rr.mind.ui.controls.OutlinedTextField
+import com.luk3rr.mind.ui.controls.TOUCH_TARGET
 
 /** The search box shows up only when a list has at least this many items. */
 private const val SEARCH_MIN = 6
@@ -60,7 +59,7 @@ internal fun ListSearch(position: ListPosition, total: Int, label: String, tag: 
         position.query,
         position::search,
         Modifier.fillMaxWidth().testTag(tag),
-        label = { Text(label) },
+        placeholder = { Text(label) },
         singleLine = true,
     )
 }

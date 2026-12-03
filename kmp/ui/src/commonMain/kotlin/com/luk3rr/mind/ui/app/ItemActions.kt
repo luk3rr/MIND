@@ -11,10 +11,8 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,9 +26,11 @@ import com.luk3rr.mind.core.CoreApi
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.ReviewItem
 import com.luk3rr.mind.core.contract.ReviewItemInput
+import com.luk3rr.mind.ui.controls.Button
+import com.luk3rr.mind.ui.controls.TOUCH_TARGET
+import com.luk3rr.mind.ui.controls.TextButton
 import kotlinx.coroutines.launch
 
-private val TOUCH_TARGET = 48.dp
 private const val DISCARD_BODY =
     "Ele sai do estudo e da prática. O histórico de respostas é mantido e você pode restaurá-lo na aba " +
         "Descartados da revisão."

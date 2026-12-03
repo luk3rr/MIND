@@ -8,18 +8,17 @@ package com.luk3rr.mind.ui.app
 
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import com.luk3rr.mind.ui.controls.TOUCH_TARGET
+import com.luk3rr.mind.ui.controls.TextButton
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.intOrNull
-
-private val TOUCH_TARGET = 48.dp
 
 /** Opens the reader of a PDF over the screen that asked; `null` where PDFs cannot be shown. */
 val LocalPdfReader = staticCompositionLocalOf<((ReaderTarget) -> Unit)?> { null }

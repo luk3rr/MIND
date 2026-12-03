@@ -90,7 +90,8 @@ Configurações no rodapé e o botão que o recolhe para só ícones. Telas que 
 entrada, em abas: Biblioteca (Materiais, Itens), Gerar (Gerar, Revisão), Estudar (Cards, Questões, Caderno de erros),
 Estatísticas (Desempenho, Tempo) e Configurações (Geral, Dispositivos). Sob a janela larga, a barra de status mostra
 a versão, se o provedor tem chave, o cronômetro em andamento, a troca de tema e o "Ir para" (Ctrl+S). Em Configurações,
-"Aparência" escolhe o tema e o tamanho do texto. As dicas de teclado só aparecem no desktop; no tablet todo botão existe.
+"Aparência" escolhe o tema e o tamanho do texto. O padrão visual (cores, letra, componentes e adaptação
+ao tablet) está em `docs/guides/style-guide.md`, na raiz do repositório. As dicas de teclado só aparecem no desktop; no tablet todo botão existe.
 
 ## Versão e aviso de nova versão
 

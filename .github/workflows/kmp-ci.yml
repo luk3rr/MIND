@@ -57,6 +57,9 @@ jobs:
       - name: File headers
         working-directory: .
         run: scripts/check-headers.sh
+      - name: Style guide
+        working-directory: .
+        run: scripts/check-ui-style.sh
       - name: Spotless, detekt, tests and coverage
         run: ./gradlew spotlessCheck detekt allTests koverVerify --console=plain
       - name: Desktop build

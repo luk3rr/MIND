@@ -7,29 +7,22 @@
 package com.luk3rr.mind.ui.app
 
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
-import com.luk3rr.mind.core.CoreApi
 import com.luk3rr.mind.core.contract.WorkspaceInfo
 import com.luk3rr.mind.core.listing.ItemFilter
+import com.luk3rr.mind.ui.controls.Button
+import com.luk3rr.mind.ui.controls.TextButton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -59,49 +52,14 @@ fun MindShell(
         models.closeSubScreens()
         model.goTo(next)
     }
+    val screen = ShellScreen(model, workspace, models, sections, section, choose, keyboardHints)
     val content: @Composable (Modifier, Boolean) -> Unit = { modifier, wide ->
-        ReaderEntries(pictures, models) {
-            Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Banners(model)
-                val reader = models.reader
-                if (reader != null) {
-                    ReaderScreen(reader, models.novoItem, !model.readOnly, keyboardHints, onBack = models::closeReader)
-                } else if (models.setup.step != null) {
-                    SetupScreen(models.configuracoes, models.setup) {
-                        models.setup.close()
-                        model.goTo(Section.HOJE)
-                    }
-                } else {
-                    SetupBanner(models.configuracoes, !model.readOnly, models.setup::open)
-                    // A wide window has both in the frame: the workspace in the side menu, the stopwatch in the bar.
-                    if (!wide) {
-                        BackToWorkspaces(model, scope)
-                        if (section != Section.HOJE && section != Section.TEMPO) {
-                            TimerStrip(core, workspace.id, enabled = !model.readOnly)
-                        }
-                    }
-                    SectionTabs(sections, section, choose)
-                    SectionContent(
-                        section,
-                        model::goTo,
-                        models,
-                        canWrite = !model.readOnly,
-                        tzOffset,
-                        keyboardHints,
-                        scanQr,
-                        scope,
-                    )
-                }
-            }
+        ShellContent(screen, pictures, modifier, wide) {
+            SectionContent(section, model::goTo, models, !model.readOnly, tzOffset, keyboardHints, scanQr, scope)
         }
     }
     ShellFrame(section, choose, chromeOf(model, workspace, core, models), content)
-    QuickSwitcher(
-        MenuEntry.entries.flatMap { entry ->
-            entry.tabs.map { it.section }
-        }.filter { it in sections },
-        choose,
-    )
+    QuickSwitcher(inMenuOrder(sections), choose)
     DetachedReaders(models.windows, pictures, !model.readOnly, keyboardHints)
     if (model.askingToClaim) ClaimDialog(onConfirm = { scope.launch { model.claim() } }, onCancel = model::cancelClaim)
 }
@@ -229,38 +187,6 @@ internal fun SyncContent(sync: SyncModel, tzOffset: (Long) -> Int, scanQr: (susp
         SyncView.Devices -> DispositivosScreen(sync, tzOffset, canScan = scanQr != null)
         SyncView.Pair -> PairScreen(sync, scanQr)
         is SyncView.Conflict -> ConflictScreen(sync, view.conflict, tzOffset)
-    }
-}
-
-/** A way back to the list of workspaces, to open another one or to make, rename and delete workspaces. */
-@Composable
-private fun BackToWorkspaces(model: AppModel, scope: CoroutineScope) {
-    TextButton({ scope.launch { model.backToWorkspaces() } }, Modifier.testTag("back-to-workspaces")) {
-        Text("‹ Workspaces")
-    }
-}
-
-/** The notices that explain why the app cannot write, and how to fix it when the person can. */
-@Composable
-private fun Banners(model: AppModel) {
-    UpdateBanner()
-    model.error?.let { Notice(it, MaterialTheme.colorScheme.error) }
-    if (model.writerActive) {
-        Notice(
-            "Outro app parece estar usando esta pasta. O MIND novo só lê para não estragar os dados.",
-            MaterialTheme.colorScheme.error,
-        )
-    } else if (model.readOnly) {
-        Row(
-            Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Text(model.readOnlyHint, Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            OutlinedButton(onClick = model::askToClaim, modifier = Modifier.testTag("claim-open")) {
-                Text("Liberar a gravação")
-            }
-        }
     }
 }
 

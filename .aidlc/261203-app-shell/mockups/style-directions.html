@@ -1,0 +1,177 @@
+<!doctype html>
+<!--
+Filename: style-directions.html
+Created on: December 3, 2026
+Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+-->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MIND: direções de estilo</title>
+<style>
+/* Official Dracula colors; the light theme follows its light variant (Alucard). */
+:root{--bg:#282a36;--deep:#21222c;--deeper:#191a21;--raise:#343746;--line:#44475a;--fg:#f8f8f2;--muted:#a7abbe;--comment:#6272a4;--accent:#bd93f9;--on:#21222c;--green:#50fa7b;--orange:#ffb86c;--red:#ff5555;--cyan:#8be9fd;--pink:#ff79c6}
+:root[data-theme=light]{--bg:#fffbeb;--deep:#f5f0dc;--deeper:#ebe6d1;--raise:#ffffff;--line:#d9d4c0;--fg:#1f1f1f;--muted:#5f5a45;--comment:#6c664b;--accent:#644ac9;--on:#ffffff;--green:#14710a;--orange:#a34d14;--red:#cb3a2a;--cyan:#036a96;--pink:#a3144d}
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:var(--deeper);color:var(--fg);font:14px/1.45 Inter,system-ui,sans-serif}
+.picker{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.picker b{margin-right:4px;color:var(--muted);font-weight:600}
+.picker button{font:inherit;cursor:pointer;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:5px 12px}
+.picker button[aria-pressed=true]{background:var(--accent);color:var(--on);border-color:var(--accent)}
+.note{color:var(--muted);max-width:100ch;margin:4px 0 12px}
+
+/* Tokens each direction changes. */
+.app{--h:30px;--r:6px;--gap:8px;--size:13.5px;--side:var(--deep);--panel:var(--bg);--btn:var(--raise);--btnline:var(--line);--field:var(--deep);--row:7px;
+ display:grid;grid-template-columns:216px 1fr;grid-template-rows:1fr auto;height:700px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg);font-size:var(--size)}
+.app.air{--h:34px;--r:6px;--gap:12px;--size:15px;--side:var(--deep);--btn:transparent;--field:transparent;--row:12px}
+.app.panes{--h:30px;--r:4px;--gap:6px;--size:13.5px;--side:var(--deeper);--panel:var(--deep);--row:6px}
+aside{background:var(--side);border-right:1px solid var(--line);padding:12px 8px;display:flex;flex-direction:column;gap:2px}
+.brand{display:flex;gap:10px;align-items:center;font-weight:800;font-size:1.15em;padding:2px 8px 12px}
+.logo{width:28px;height:28px;border-radius:8px;background:var(--accent);color:var(--on);display:grid;place-items:center}
+.nav{padding:7px 10px;border-radius:var(--r);color:var(--muted);cursor:pointer;font-weight:500}
+.nav.on{background:var(--raise);color:var(--fg)}
+.panes .nav.on{box-shadow:inset 3px 0 0 var(--accent)}
+.grow{flex:1}
+main{overflow:auto;padding:16px 24px;display:flex;flex-direction:column;gap:var(--gap)}
+.air main{padding:32px 56px}
+.panes main{padding:0;gap:0}
+.panes .content{padding:12px 16px;display:flex;flex-direction:column;gap:var(--gap);flex:1;min-height:0}
+.content{display:flex;flex-direction:column;gap:var(--gap)}
+footer{grid-column:1/-1;background:var(--deeper);border-top:1px solid var(--line);color:var(--muted);font-size:12px;padding:5px 14px;display:flex;gap:18px}
+footer span:last-child{margin-left:auto}
+h1{margin:0;font-size:1.5em;font-weight:650}
+.air h1{font-size:2em}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line)}
+.tabs span{padding:6px 12px;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs span.on{color:var(--fg);border-color:var(--accent)}
+.panes .tabs{background:var(--deeper);gap:0;padding-top:4px}
+.panes .tabs span{border:0;padding:7px 18px;margin:0}
+.panes .tabs span.on{background:var(--bg);border-radius:6px 6px 0 0}
+.row{display:flex;gap:var(--gap);align-items:center;flex-wrap:wrap}
+.push{margin-left:auto}
+
+/* Controls: an action is raised, a choice is sunken with an arrow, a field is where one types. */
+.btn{height:var(--h);padding:0 12px;border-radius:var(--r);border:1px solid var(--btnline);background:var(--btn);color:var(--fg);font:inherit;font-weight:550;display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on)}
+.btn.quiet{background:transparent;border-color:transparent;color:var(--accent)}
+.btn.danger{background:transparent;border-color:var(--red);color:var(--red)}
+.btn.off{opacity:.42;cursor:default}
+.btn.icon{width:var(--h);padding:0;justify-content:center}
+.air .btn:not(.primary):not(.quiet):not(.danger){border-color:var(--line)}
+.select{height:var(--h);padding:0 8px 0 10px;border-radius:var(--r);border:1px solid var(--line);background:var(--field);display:inline-flex;align-items:center;gap:6px;white-space:nowrap;cursor:pointer}
+.select small{color:var(--muted);font-size:inherit}
+.select::after{content:"▾";color:var(--muted)}
+.air .select{border-color:transparent;border-radius:999px;background:var(--deep)}
+.field{height:var(--h);padding:0 10px;border-radius:var(--r);border:1px solid var(--line);background:var(--field);color:var(--fg);font:inherit;width:240px}
+.field.page{width:52px;text-align:center}
+.air .field{border-width:0 0 1px;border-radius:0}
+
+/* Tables */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
+.air .panel{border:0;background:transparent}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:var(--row) 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:var(--muted);font-weight:600;font-size:.82em;text-transform:uppercase;letter-spacing:.04em}
+.air th{text-transform:none;letter-spacing:0;font-size:.9em;font-weight:500}
+tbody tr:hover{background:var(--raise)}
+tbody tr:last-child td{border-bottom:0}
+.panes tbody tr:nth-child(even){background:color-mix(in srgb,var(--raise) 40%,transparent)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:.82em;border:1px solid currentColor}
+.ok{color:var(--green)}.warn{color:var(--orange)}.info{color:var(--cyan)}.dim{color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--gap)}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px}
+.stat b{display:block;font-size:1.7em}
+.air .stat{border:0;background:var(--deep)}
+.meter{height:6px;border-radius:3px;background:var(--line);width:90px;display:inline-block;vertical-align:middle;margin-right:8px}
+.meter i{display:block;height:100%;border-radius:3px;background:var(--green)}
+
+/* Reader */
+.reader{display:grid;grid-template-columns:230px 1fr;gap:10px;flex:1;min-height:420px}
+.index{background:var(--deep);border:1px solid var(--line);border-radius:var(--r);padding:8px;overflow:auto}
+.index .tabs{margin-bottom:6px}
+.index div.item{padding:5px 8px;border-radius:var(--r);color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+.index div.item.on{background:var(--raise);color:var(--fg)}
+.index div.sub{padding-left:22px}
+.paper{background:var(--deeper);border:1px solid var(--line);border-radius:var(--r);display:flex;justify-content:center;padding:16px;overflow:hidden}
+.sheet{background:#fff;color:#222;width:430px;padding:36px;border-radius:2px;box-shadow:0 6px 24px #0007}
+.sheet p{height:9px;background:#d8d8d8;margin:10px 0;border-radius:3px}
+.kit{display:grid;grid-template-columns:150px 1fr;gap:16px 12px;align-items:center}
+.swatches{display:flex;gap:6px;flex-wrap:wrap}
+.sw{width:74px;height:44px;border-radius:6px;border:1px solid var(--line);font-size:11px;display:flex;align-items:end;padding:3px}
+</style>
+</head>
+<body>
+<div class="picker" id="styles"><b>Direção</b></div>
+<div class="picker" id="screens"><b>Tela</b></div>
+<p class="note" id="note"></p>
+<div class="app" id="app">
+  <aside>
+    <div class="brand"><span class="logo">M</span>MIND</div>
+    <div class="select" style="margin-bottom:8px"><small>Workspace:</small> Português</div>
+    <div class="nav">Hoje</div><div class="nav" data-nav="Biblioteca">Biblioteca</div><div class="nav">Gerar</div><div class="nav">Estudar</div><div class="nav" data-nav="Estatísticas">Estatísticas</div><div class="nav">Chat</div>
+    <div class="grow"></div><div class="nav" data-nav="Componentes">Configurações</div><div class="nav">« Recolher menu</div>
+  </aside>
+  <main id="main"></main>
+  <footer><span>v1.0.0</span><span>Provedor: OpenRouter (chave configurada)</span><span>☾ Tema escuro</span><span>Ir para… (Ctrl+S)</span></footer>
+</div>
+<script>
+const styles = {
+  dense:{name:"A · Linear (denso e plano)", note:"Inspirado no Linear: controles de 30 px, bordas finas, cor de destaque usada só no que importa, tabelas densas. Muita informação por tela sem parecer apertado. É a minha recomendação."},
+  air:{name:"B · Notion (arejado)", note:"Inspirado no Notion: letra maior, muito respiro, poucas caixas e bordas. Mais agradável para ler; cabe menos por tela e os botões chamam menos atenção."},
+  panes:{name:"C · Obsidian (painéis)", note:"Inspirado no Obsidian com o tema Dracula: painéis encostados em tons escuros, abas como de editor, linhas alternadas. Cara de ferramenta de estudo de desktop; é o que menos combina com o tablet."}
+};
+const tabs = (list, on) => `<div class="tabs">${list.map(t=>`<span class="${t===on?"on":""}">${t}</span>`).join("")}</div>`;
+const screens = {
+  "Itens":{nav:"Biblioteca", tabs:["Materiais","Itens"], body:`
+    <div class="row"><h1>Itens</h1><button class="btn push">Importar planilha</button><button class="btn primary">+ Novo item</button></div>
+    <div class="row"><input class="field" placeholder="Buscar nos itens"><span class="select"><small>Situação:</small> em uso</span><span class="select"><small>Tipo:</small> Todos</span><span class="select"><small>Origem:</small> Todos</span><span class="select"><small>Material:</small> Todos</span><button class="btn quiet">Limpar filtros</button></div>
+    <div class="panel"><table><thead><tr><th><input type="checkbox"></th><th>Item</th><th>Tipo</th><th>Tópico</th><th>Origem</th><th>Situação</th><th></th></tr></thead><tbody>
+    ${[["O que é um verbo transitivo direto?","Card","Verbos","Gerado","<span class='pill ok'>Aprovado</span>"],["Assinale a frase com erro de regência.","Questão","Regência","Importado","<span class='pill warn'>Rascunho</span>"],["Diferencie pronome relativo de conjunção.","Card","Pronomes","Manual","<span class='pill ok'>Aprovado</span>"],["A crase é facultativa antes de…","Card","Crase","Do leitor","<span class='pill warn'>Rascunho</span>"],["Julgue o item sobre concordância verbal.","Questão","Concordância","Gerado","<span class='pill dim'>Descartado</span>"]].map(r=>`<tr><td><input type="checkbox"></td><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="dim">${r[3]}</td><td>${r[4]}</td><td class="num"><button class="btn quiet">Editar</button></td></tr>`).join("")}
+    </tbody></table></div>
+    <div class="row"><span class="dim">1–5 de 48</span><button class="btn off push">Anterior</button><button class="btn">Próxima</button></div>`},
+  "Leitor":{nav:"Biblioteca", tabs:null, body:`
+    <div class="row"><button class="btn quiet">‹ Voltar</button><h1 style="font-size:1.2em">Material de exemplo · Verbos</h1><button class="btn quiet push">Nova janela</button><button class="btn quiet">Abrir no sistema</button></div>
+    <div class="row"><button class="btn icon off">‹</button><input class="field page" value="1"><span class="dim">de 154</span><button class="btn icon">›</button><span style="width:12px"></span><button class="btn icon">−</button><span>125%</span><button class="btn icon">+</button><button class="btn">Ajustar à largura</button><span class="select"><small>Rolagem:</small> contínua</span><button class="btn">Marcar trecho</button><input class="field push" placeholder="Buscar no PDF  (Ctrl+F)"></div>
+    <div class="reader"><div class="index">${tabs(["Índice","Páginas"],"Índice")}
+      ${[["1. Introdução",3,"on"],["2. Modos verbais",12,""],["Indicativo",14,"sub"],["Subjuntivo",27,"sub"],["Imperativo",39,"sub"],["3. Vozes do verbo",52,""],["4. Questões comentadas",96,""],["5. Gabarito",148,""]].map(i=>`<div class="item ${i[2]}"><span>${i[0]}</span><span>${i[1]}</span></div>`).join("")}
+    </div><div class="paper"><div class="sheet"><h3>1. Introdução</h3>${"<p></p>".repeat(4)}<p style="width:60%"></p>${"<p></p>".repeat(6)}</div></div></div>`},
+  "Estatísticas":{nav:"Estatísticas", tabs:["Desempenho","Tempo"], body:`
+    <h1>Desempenho</h1>
+    <div class="stats"><div class="stat"><span class="dim">Revisões em 30 dias</span><b>412</b></div><div class="stat"><span class="dim">Acerto</span><b class="ok">81%</b></div><div class="stat"><span class="dim">Vencidos</span><b class="warn">23</b></div><div class="stat"><span class="dim">Tempo em 7 dias</span><b>6h 40</b></div></div>
+    <div class="row"><b>Progresso por material</b><input class="field push" placeholder="Filtrar materiais"></div>
+    <div class="panel"><table><thead><tr><th>Material</th><th class="num">Gerados</th><th class="num">Revisar</th><th class="num">Estudados</th><th class="num">Vencidos</th><th>Acerto</th><th></th></tr></thead><tbody>
+    ${[["Verbos",48,6,"30 / 42",5,84],["Pronomes",36,0,"36 / 36",11,72],["Conectivos",20,20,"0 / 0",0,null],["Interpretação de textos",55,3,"18 / 52",4,66],["Ortografia e acentuação",28,0,"12 / 28",3,91]].map(r=>`<tr><td>${r[0]}</td><td class="num">${r[1]}</td><td class="num ${r[2]?"warn":"dim"}">${r[2]}</td><td class="num">${r[3]}</td><td class="num">${r[4]}</td><td>${r[5]===null?"<span class='dim'>sem dados</span>":`<span class="meter"><i style="width:${r[5]}%"></i></span>${r[5]}%`}</td><td class="num"><button class="btn">Estudar</button></td></tr>`).join("")}
+    </tbody></table></div>`},
+  "Componentes":{nav:"Componentes", tabs:["Geral","Dispositivos"], body:`
+    <h1>Componentes</h1>
+    <div class="kit">
+      <span class="dim">Ações</span><div class="row"><button class="btn primary">Principal</button><button class="btn">Secundária</button><button class="btn quiet">Discreta</button><button class="btn danger">Excluir</button><button class="btn off">Indisponível</button></div>
+      <span class="dim">Escolhas</span><div class="row"><span class="select"><small>Tipo:</small> Todos</span><label><input type="checkbox" checked> Refazer certas</label></div>
+      <span class="dim">Digitação</span><div class="row"><input class="field" placeholder="Buscar"><input class="field page" value="12"></div>
+      <span class="dim">Situação</span><div class="row"><span class="pill ok">Aprovado</span><span class="pill warn">Rascunho</span><span class="pill info">Gerando</span><span class="pill dim">Descartado</span></div>
+      <span class="dim">Cores</span><div class="swatches">${["bg","deep","raise","line","accent","green","orange","red","cyan","pink"].map(c=>`<div class="sw" style="background:var(--${c})"><span style="background:var(--bg);color:var(--fg);padding:0 3px">${c}</span></div>`).join("")}</div>
+    </div>`}
+};
+let style="dense", screen="Itens";
+function picker(id, entries, current, pick){
+  const box=document.getElementById(id), label=box.querySelector("b");
+  box.replaceChildren(label, ...entries.map(([key,text])=>{const b=document.createElement("button");b.textContent=text;b.setAttribute("aria-pressed",key===current);b.onclick=()=>pick(key);return b}));
+  return box;
+}
+function draw(){
+  picker("styles", Object.entries(styles).map(([k,v])=>[k,v.name]), style, k=>{style=k;draw()});
+  const bar=picker("screens", Object.keys(screens).map(k=>[k,k]), screen, k=>{screen=k;draw()});
+  const theme=document.createElement("button");theme.textContent="Alternar claro/escuro";theme.className="push";
+  theme.onclick=()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==="light"?"dark":"light"};bar.append(theme);
+  document.getElementById("note").textContent=styles[style].note;
+  document.getElementById("app").className="app "+style;
+  const s=screens[screen];
+  document.getElementById("main").innerHTML=(s.tabs?tabs(s.tabs,screen==="Estatísticas"?"Desempenho":screen==="Componentes"?"Geral":screen):"")+`<div class="content" style="flex:1">${s.body}</div>`;
+  document.querySelectorAll("[data-nav]").forEach(n=>n.classList.toggle("on",n.dataset.nav===s.nav));
+}
+draw();
+</script>
+</body>
+</html>

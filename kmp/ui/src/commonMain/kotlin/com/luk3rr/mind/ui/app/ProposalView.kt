@@ -10,11 +10,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -31,8 +28,11 @@ import com.luk3rr.mind.core.assist.ProposedField
 import com.luk3rr.mind.core.text.DiffKind
 import com.luk3rr.mind.core.text.DiffSegment
 import com.luk3rr.mind.core.text.wordDiff
+import com.luk3rr.mind.ui.controls.Button
+import com.luk3rr.mind.ui.controls.OutlinedButton
+import com.luk3rr.mind.ui.controls.TOUCH_TARGET
+import com.luk3rr.mind.ui.controls.TextButton
 
-private val TOUCH_TARGET = 48.dp
 private const val CHANGED_BACKGROUND = 0.18f
 private const val CENT = 0.01
 

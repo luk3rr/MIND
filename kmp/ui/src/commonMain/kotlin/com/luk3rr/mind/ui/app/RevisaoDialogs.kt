@@ -4,6 +4,8 @@
  * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
  */
 
+@file:Suppress("MatchingDeclarationName") // the file is about the dialog, not the state it keeps
+
 package com.luk3rr.mind.ui.app
 
 import androidx.compose.foundation.layout.Arrangement
@@ -14,12 +16,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -33,9 +32,11 @@ import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.contract.FeedbackOption
 import com.luk3rr.mind.core.contract.ReviewDetail
 import com.luk3rr.mind.core.contract.ReviewItem
+import com.luk3rr.mind.ui.controls.Button
+import com.luk3rr.mind.ui.controls.OutlinedTextField
+import com.luk3rr.mind.ui.controls.TOUCH_TARGET
+import com.luk3rr.mind.ui.controls.TextButton
 import kotlinx.coroutines.launch
-
-private val TOUCH_TARGET = 48.dp
 
 /** What the person has typed in the edit dialog of one item. */
 internal class EditState(item: ReviewItem) {

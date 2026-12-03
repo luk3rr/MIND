@@ -15,10 +15,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -29,11 +27,12 @@ import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.contract.Feedback
 import com.luk3rr.mind.core.contract.QuestionView
 import com.luk3rr.mind.ui.CardMarkdown
+import com.luk3rr.mind.ui.controls.Card
+import com.luk3rr.mind.ui.controls.OutlinedButton
+import com.luk3rr.mind.ui.controls.TOUCH_TARGET
 import com.luk3rr.mind.ui.theme.RatingColors
 
 /** The smallest height of a thing the finger or the pen can hit (44 dp). */
-private val TOUCH_TARGET = 48.dp
-
 val CONFIDENCE_LABELS = listOf("Chute", "Acho que sim", "Certeza")
 
 /** The statement and the options of a question; the one chosen is marked, and nothing is revealed. */

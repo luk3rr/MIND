@@ -14,12 +14,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,9 +30,11 @@ import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.contract.StudySaveSettingsInput
 import com.luk3rr.mind.core.contract.StudySettingsInfo
 import com.luk3rr.mind.core.contract.TodayStudy
+import com.luk3rr.mind.ui.controls.Button
+import com.luk3rr.mind.ui.controls.OutlinedTextField
+import com.luk3rr.mind.ui.controls.TOUCH_TARGET
+import com.luk3rr.mind.ui.controls.TextButton
 import kotlinx.coroutines.launch
-
-private val TOUCH_TARGET = 48.dp
 
 /** What is not a number is sent as one out of every range, so the core says what the field accepts. */
 private const val NOT_A_NUMBER = -1

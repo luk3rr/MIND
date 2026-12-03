@@ -15,22 +15,22 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import com.luk3rr.mind.ui.controls.Button
+import com.luk3rr.mind.ui.controls.Card
+import com.luk3rr.mind.ui.controls.OutlinedButton
+import com.luk3rr.mind.ui.controls.TOUCH_TARGET
+import com.luk3rr.mind.ui.controls.TextButton
 import kotlinx.coroutines.launch
 
-private val TOUCH = 48.dp
 private const val STAMP_CHARS = 16
 
 /** Tells that a newer version was released, with its page; "Agora não" hides it for that version. */
@@ -48,10 +48,14 @@ internal fun UpdateBanner() {
     ) {
         Text("Nova versão ${release.version} disponível (você usa a ${state.current}).")
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button({ scope.launch { model.openRelease() } }, Modifier.heightIn(min = TOUCH).testTag("update-open")) {
+            Button({
+                scope.launch { model.openRelease() }
+            }, Modifier.heightIn(min = TOUCH_TARGET).testTag("update-open")) {
                 Text("Ver a nova versão")
             }
-            TextButton({ scope.launch { model.later() } }, Modifier.heightIn(min = TOUCH).testTag("update-later")) {
+            TextButton({
+                scope.launch { model.later() }
+            }, Modifier.heightIn(min = TOUCH_TARGET).testTag("update-later")) {
                 Text("Agora não")
             }
         }
@@ -84,7 +88,7 @@ internal fun UpdateCard(model: UpdateModel, canWrite: Boolean) {
             )
             OutlinedButton(
                 { scope.launch { model.checkNow() } },
-                Modifier.heightIn(min = TOUCH).testTag("update-check"),
+                Modifier.heightIn(min = TOUCH_TARGET).testTag("update-check"),
                 enabled = !model.checking,
             ) { Text("Verificar agora") }
             val message = model.message

@@ -10,10 +10,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -37,9 +34,12 @@ import com.luk3rr.mind.core.contract.QuestionDraft
 import com.luk3rr.mind.core.contract.QuestionSubtype
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.ReviewItem
+import com.luk3rr.mind.ui.controls.OutlinedButton
+import com.luk3rr.mind.ui.controls.OutlinedTextField
+import com.luk3rr.mind.ui.controls.TOUCH_TARGET
+import com.luk3rr.mind.ui.controls.TextButton
 import kotlinx.coroutines.launch
 
-private val TOUCH_TARGET = 48.dp
 private const val MAX_QUOTE = 2000
 
 /** The help of the model for the items of a workspace. */

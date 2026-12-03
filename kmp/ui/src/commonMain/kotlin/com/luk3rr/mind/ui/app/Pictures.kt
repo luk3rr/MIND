@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -38,6 +37,7 @@ import com.luk3rr.mind.core.contract.ImageGetInput
 import com.luk3rr.mind.core.contract.ImagePutInput
 import com.luk3rr.mind.core.contract.ImageRef
 import com.luk3rr.mind.core.contract.Result
+import com.luk3rr.mind.ui.controls.TextButton
 import kotlinx.serialization.json.JsonObject
 import kotlin.io.encoding.Base64
 

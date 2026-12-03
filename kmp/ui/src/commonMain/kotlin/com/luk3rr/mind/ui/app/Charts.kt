@@ -18,10 +18,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,18 +28,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.luk3rr.mind.ui.controls.Card
+import com.luk3rr.mind.ui.controls.TOUCH_TARGET
+import com.luk3rr.mind.ui.controls.TextButton
+import com.luk3rr.mind.ui.theme.LocalPalette
 
 private val CHART_HEIGHT = 180.dp
 private val SWATCH = 12.dp
-private val TOUCH_TARGET = 48.dp
-private const val HALF = 0.5f
 
 /** One series of a chart: its name in the legend and its color. */
 data class ChartSeries(val name: String, val color: Color)
@@ -63,16 +62,11 @@ data class ChartData(
 /** The same numbers as text, for who cannot or does not want to read the drawing. */
 data class ChartTable(val header: String, val rows: List<String>)
 
-/** The colors of the series, in the order they are used, readable on the theme in use. */
+/** The colors of the series, in the order they are used. */
 @Composable
 internal fun seriesColors(): List<Color> {
-    val dark = MaterialTheme.colorScheme.background.luminance() < HALF
-    val others = if (dark) {
-        listOf(Color(0xFF8BE9FD), Color(0xFFFFB86C), Color(0xFFFF79C6))
-    } else {
-        listOf(Color(0xFF0277BD), Color(0xFFB35C00), Color(0xFFAD1457))
-    }
-    return listOf(MaterialTheme.colorScheme.primary) + others
+    val palette = LocalPalette.current
+    return listOf(palette.accent, palette.info, palette.warning, palette.highlight)
 }
 
 /**

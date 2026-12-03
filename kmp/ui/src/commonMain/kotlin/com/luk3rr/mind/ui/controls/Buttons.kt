@@ -1,0 +1,115 @@
+/*
+ * Filename: Buttons.kt
+ * Created on: December 3, 2026
+ * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+ */
+
+package com.luk3rr.mind.ui.controls
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ButtonColors
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import com.luk3rr.mind.ui.theme.Corners
+import com.luk3rr.mind.ui.theme.LocalPalette
+import com.luk3rr.mind.ui.theme.Space
+import androidx.compose.material3.Button as MaterialButton
+import androidx.compose.material3.OutlinedButton as MaterialOutlinedButton
+import androidx.compose.material3.TextButton as MaterialTextButton
+
+internal val CONTROL_SHAPE = RoundedCornerShape(Corners.control)
+private val PADDING = PaddingValues(horizontal = Space.m, vertical = Space.xs)
+private val LINK_PADDING = PaddingValues(horizontal = Space.s, vertical = Space.xs)
+private const val DISABLED_FILL = 0.5f
+private const val DISABLED_TEXT = 0.45f
+
+private fun Modifier.control() = defaultMinSize(minWidth = TOUCH_TARGET, minHeight = TOUCH_TARGET)
+
+/** The accent, faded while the action cannot be taken, but still seen to be the main one. */
+@Composable
+private fun mainColors(): ButtonColors {
+    val palette = LocalPalette.current
+    return ButtonDefaults.buttonColors(
+        disabledContainerColor = palette.accent.copy(alpha = DISABLED_TEXT),
+        disabledContentColor = palette.onAccent,
+    )
+}
+
+/** The main action of a place, filled with the accent. */
+@Composable
+fun Button(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    colors: ButtonColors = mainColors(),
+    content: @Composable RowScope.() -> Unit,
+) {
+    MaterialButton(
+        onClick,
+        modifier.control(),
+        enabled,
+        shape = CONTROL_SHAPE,
+        colors = colors,
+        contentPadding = PADDING,
+        content = content,
+    )
+}
+
+/** Any other action: a raised grey button, which is still seen to be a button while it cannot be pressed. */
+@Composable
+fun OutlinedButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    border: BorderStroke? = null,
+    content: @Composable RowScope.() -> Unit,
+) {
+    val palette = LocalPalette.current
+    val text = MaterialTheme.colorScheme.onSurface
+    MaterialOutlinedButton(
+        onClick,
+        modifier.control(),
+        enabled,
+        shape = CONTROL_SHAPE,
+        colors = ButtonDefaults.outlinedButtonColors(
+            containerColor = palette.raised,
+            contentColor = text,
+            disabledContainerColor = palette.raised.copy(alpha = DISABLED_FILL),
+            disabledContentColor = text.copy(alpha = DISABLED_TEXT),
+        ),
+        border = border ?: BorderStroke(1.dp, palette.line),
+        contentPadding = PADDING,
+        content = content,
+    )
+}
+
+/** A quiet action, written like a link. */
+@Composable
+fun TextButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    content: @Composable RowScope.() -> Unit,
+) {
+    MaterialTextButton(
+        onClick,
+        modifier.control(),
+        enabled,
+        shape = CONTROL_SHAPE,
+        colors = ButtonDefaults.textButtonColors(
+            disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = DISABLED_TEXT),
+            contentColor = MaterialTheme.colorScheme.primary,
+            containerColor = Color.Transparent,
+        ),
+        contentPadding = LINK_PADDING,
+        content = content,
+    )
+}

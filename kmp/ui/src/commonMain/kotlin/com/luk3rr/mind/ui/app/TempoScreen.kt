@@ -13,10 +13,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -33,6 +31,8 @@ import com.luk3rr.mind.core.contract.SessionInfo
 import com.luk3rr.mind.core.contract.TimeSource
 import com.luk3rr.mind.core.contract.TimeStats
 import com.luk3rr.mind.core.contract.TimeStatus
+import com.luk3rr.mind.ui.controls.Card
+import com.luk3rr.mind.ui.controls.TextButton
 import kotlinx.coroutines.delay
 
 private const val SECONDS_PER_MINUTE = 60

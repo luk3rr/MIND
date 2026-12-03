@@ -24,7 +24,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.CoreApi
-import com.luk3rr.mind.ui.theme.LocalFrameColors
+import com.luk3rr.mind.ui.theme.LocalPalette
 
 internal val BAR_HEIGHT = 32.dp
 
@@ -38,7 +38,7 @@ const val STATUS_BAR_TAG: String = "status-bar"
 internal fun StatusBar(core: CoreApi, workspaceId: Int, settings: ConfiguracoesModel, enabled: Boolean) {
     LaunchedEffect(settings) { if (settings.view == null) settings.load() }
     Row(
-        Modifier.fillMaxWidth().background(LocalFrameColors.current.bar).heightIn(min = BAR_HEIGHT)
+        Modifier.fillMaxWidth().background(LocalPalette.current.frame).heightIn(min = BAR_HEIGHT)
             .padding(horizontal = 14.dp).testTag(STATUS_BAR_TAG),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(18.dp),
@@ -67,7 +67,7 @@ private fun ThemeButton() {
 
 @Composable
 internal fun BarText(text: String) {
-    Text(text, color = LocalFrameColors.current.barInk, style = MaterialTheme.typography.bodySmall, maxLines = 1)
+    Text(text, color = LocalPalette.current.muted, style = MaterialTheme.typography.bodySmall, maxLines = 1)
 }
 
 @Composable
