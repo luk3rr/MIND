@@ -147,6 +147,17 @@ private fun SaveError(message: String, onRetry: () -> Unit) {
     }
 }
 
+/** Where the card came from, and the way to check it in the PDF. */
+@Composable
+private fun CardSource(card: CardView) {
+    if (card.sourceTitle.isBlank()) return
+    Text(
+        "Fonte: ${card.sourceTitle}" + card.sourcePage?.let { " · página $it" }.orEmpty(),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    SeeInPdf(pdfTarget(card.pdfSource), "see-pdf-card")
+}
+
 @Composable
 private fun Card(
     card: CardView,
@@ -170,6 +181,7 @@ private fun Card(
                 androidx.compose.material3.HorizontalDivider()
                 CardMarkdown(card.back.joinToString("") { it.text })
                 Pictures(card.images, "back")
+                CardSource(card)
             }
         }
     }

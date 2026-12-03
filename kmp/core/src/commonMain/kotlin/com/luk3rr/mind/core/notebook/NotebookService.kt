@@ -17,6 +17,7 @@ import com.luk3rr.mind.core.contract.TopicInfo
 import com.luk3rr.mind.core.contract.fail
 import com.luk3rr.mind.core.fsrs.Iso
 import com.luk3rr.mind.core.practice.QuestionViews
+import com.luk3rr.mind.core.reader.pdfSourceJson
 import com.luk3rr.mind.core.store.ErrorCardRow
 import com.luk3rr.mind.core.store.FailureTally
 import com.luk3rr.mind.core.store.ItemDetail
@@ -57,9 +58,7 @@ internal class NotebookService(private val clock: Clock) {
             sourceTitle = row.sourceTitle,
             sourcePage = row.sourcePage,
             fromQuestion = row.origin == ERROR_NOTE,
-            pdfSource = row.pdfMaterialId?.let { material ->
-                row.sourcePage?.let { pdfSource(material, it, row.quote) }
-            },
+            pdfSource = pdfSourceJson(row.pdfMaterialId, row.sourcePage, row.quote),
             failures = seen?.count ?: 0,
             lastErrorAt = seen?.last ?: row.createdAt,
         )
@@ -132,10 +131,6 @@ internal class NotebookService(private val clock: Clock) {
             }
         return Result.Ok(CardCreated(id, created = true))
     }
-
-    private fun pdfSource(material: Int, page: Int, quote: String) = JsonObject(
-        mapOf("materialId" to JsonPrimitive(material), "page" to JsonPrimitive(page), "quote" to JsonPrimitive(quote)),
-    )
 
     private fun parse(json: String): JsonObject = try {
         Json.parseToJsonElement(json).jsonObject

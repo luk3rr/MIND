@@ -6,6 +6,7 @@
 
 package com.luk3rr.mind.core.study
 
+import com.luk3rr.mind.core.contract.CardView
 import com.luk3rr.mind.core.contract.ErrorCode
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.fsrs.FsrsParameters
@@ -18,6 +19,7 @@ import com.luk3rr.mind.core.store.EmptyReviewReads
 import com.luk3rr.mind.core.store.EmptyStatsReads
 import com.luk3rr.mind.core.store.EmptyStudyReads
 import com.luk3rr.mind.core.store.EmptyTimeReads
+import com.luk3rr.mind.core.store.ItemDetail
 import com.luk3rr.mind.core.store.ItemRow
 import com.luk3rr.mind.core.store.LibraryReads
 import com.luk3rr.mind.core.store.NotebookReads
@@ -30,6 +32,8 @@ import com.luk3rr.mind.core.store.TimeReads
 import com.luk3rr.mind.core.store.TopicReads
 import com.luk3rr.mind.core.store.WorkspaceStore
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -64,6 +68,7 @@ private class FakeStore(
     private val items: List<ItemRow> = emptyList(),
     private val states: Map<Int, CardScheduleRow> = emptyMap(),
     private val settings: Map<String, String> = emptyMap(),
+    private val details: Map<Int, ItemDetail> = emptyMap(),
 ) : WorkspaceStore,
     StudyReads by EmptyStudyReads,
     PracticeReads by EmptyPracticeReads,
@@ -83,6 +88,8 @@ private class FakeStore(
     override suspend fun item(id: Int) = items.firstOrNull { it.id == id }
 
     override suspend fun meta() = settings
+
+    override suspend fun itemDetail(id: Int) = details[id]
 
     override fun close() = Unit
 }
@@ -198,5 +205,24 @@ class StudyServiceTest {
     fun aBrokenPayloadGivesEmptyText() = runTest {
         val view = assertIs<Result.Ok<*>>(service.cardView(FakeStore(listOf(card(3, "qa", "not json"))), 3)).data
         assertTrue(view.toString().contains("text="))
+    }
+}
+
+class CardSourceTest {
+    private fun detail(pdf: Int?) =
+        ItemDetail(1, 1, "card", "qa", "{}", "approved", null, "Notes", 3, "the quote", 7, pdf)
+
+    private suspend fun source(pdf: Int?): JsonElement? {
+        val store = FakeStore(listOf(card(1, "qa", "{}")), details = mapOf(1 to detail(pdf)))
+        return assertIs<Result.Ok<CardView>>(StudyService { NOW }.cardView(store, 1)).data.pdfSource
+    }
+
+    @Test
+    fun aCardCitingAPageOfAPdfSaysWhereToSeeIt() = runTest {
+        assertEquals(
+            Json.parseToJsonElement("""{"materialId":4,"page":3,"quote":"the quote"}"""),
+            source(4),
+        )
+        assertNull(source(null))
     }
 }

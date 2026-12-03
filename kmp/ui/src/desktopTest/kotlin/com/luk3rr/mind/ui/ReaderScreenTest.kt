@@ -25,6 +25,7 @@ import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.test.withKeyDown
 import com.luk3rr.mind.core.contract.PageBox
 import com.luk3rr.mind.core.contract.ReaderHit
+import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -186,6 +187,20 @@ class ReaderScreenTest {
         onNodeWithTag("reader-cited").assertIsDisplayed()
         click("reader-back")
         onNodeWithTag("chat-question").assertExists()
+    }
+
+    @Test
+    fun aCardOfAPdfOpensItsPageAndTheStudyGoesOnAfterwards() = runComposeUiTest {
+        val source = Json.parseToJsonElement("""{"materialId":1,"page":2,"quote":"Primeira página"}""")
+        val study = ScriptedStudy(listOf(cardOf(7).copy(pdfSource = source)))
+        show(ScriptedCore(study, library = library, reader = reader))
+        click("study-now")
+        click("reveal")
+        onNodeWithTag("see-pdf-card").performScrollTo()
+        click("see-pdf-card")
+        shows("reader-position", "Página 2 de 3")
+        click("reader-back")
+        onNodeWithTag("rate-3").assertExists()
     }
 
     @Test

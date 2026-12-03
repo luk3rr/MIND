@@ -10,6 +10,7 @@ import com.luk3rr.mind.core.contract.Feedback
 import com.luk3rr.mind.core.contract.FeedbackOption
 import com.luk3rr.mind.core.contract.QuestionOption
 import com.luk3rr.mind.core.contract.QuestionView
+import com.luk3rr.mind.core.reader.pdfSourceJson
 import com.luk3rr.mind.core.store.AttemptRow
 import com.luk3rr.mind.core.store.ItemDetail
 import kotlinx.serialization.json.Json
@@ -56,7 +57,7 @@ internal object QuestionViews {
             sourceTitle = detail.sourceTitle,
             sourcePage = detail.sourcePage,
             quote = detail.quote,
-            pdfSource = pdfSource(detail),
+            pdfSource = pdfSourceJson(detail.pdfMaterialId, detail.sourcePage, detail.quote),
             options = if (question) options(payload) else emptyList(),
             answer = if (question) text(payload, "answer") else null,
             images = payload["images"] as? JsonObject ?: JsonObject(emptyMap()),
@@ -95,18 +96,6 @@ internal object QuestionViews {
 
     /** The feedback of a pre-test answer: the same text, without the pictures (the summary leaves them out). */
     fun summaryFeedback(info: QuestionInfo, attempt: AttemptRow): Feedback = feedback(info, attempt).copy(images = null)
-
-    private fun pdfSource(detail: ItemDetail): JsonObject? {
-        val material = detail.pdfMaterialId ?: return null
-        val page = detail.sourcePage ?: return null
-        return JsonObject(
-            mapOf(
-                "materialId" to JsonPrimitive(material),
-                "page" to JsonPrimitive(page),
-                "quote" to JsonPrimitive(detail.quote),
-            ),
-        )
-    }
 
     /** Only the pictures of the statement and of the options, without the empty fields; `null` when none is left. */
     private fun beforeAnswer(images: JsonObject): JsonObject? {

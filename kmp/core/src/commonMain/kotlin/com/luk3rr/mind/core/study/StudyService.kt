@@ -12,6 +12,7 @@ import com.luk3rr.mind.core.contract.Previews
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.fail
 import com.luk3rr.mind.core.fsrs.FsrsScheduler
+import com.luk3rr.mind.core.reader.pdfSourceJson
 import com.luk3rr.mind.core.store.CardScheduleRow
 import com.luk3rr.mind.core.store.ItemRow
 import com.luk3rr.mind.core.store.WorkspaceStore
@@ -33,6 +34,7 @@ internal class StudyService(private val nowMs: () -> Long) {
         val previews = scheduler(store).preview(state, now)
         val payload = payloadOf(row)
         val question = row.kind == "question"
+        val source = store.itemDetail(itemId)
         val (front, back) =
             cardSides(
                 row.subtype,
@@ -46,7 +48,7 @@ internal class StudyService(private val nowMs: () -> Long) {
                 topic = row.topic,
                 sourceTitle = row.sourceTitle,
                 sourcePage = row.sourcePage,
-                pdfSource = null,
+                pdfSource = source?.let { pdfSourceJson(it.pdfMaterialId, it.sourcePage, it.quote) },
                 isNew = state == null,
                 front = front,
                 back = back,
