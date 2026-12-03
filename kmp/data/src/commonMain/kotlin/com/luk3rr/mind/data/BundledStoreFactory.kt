@@ -73,6 +73,9 @@ internal expect fun systemTzOffset(epochMs: Long): Int
 /** Writes a small text file in one step (a temporary file, then a rename); the platform modules implement it. */
 internal expect fun writeTextAtomically(path: String, text: String)
 
+/** Whether the folder is not there or has nothing in it. */
+internal expect fun isEmptyFolder(path: String): Boolean
+
 /** Creates a folder and the ones above it; the platform modules implement it. */
 internal expect fun createDirectories(path: String)
 
@@ -123,13 +126,13 @@ internal fun writableDriver(path: String): BundledSqlDriver {
     return BundledSqlDriver(connection, beginSql = "BEGIN IMMEDIATE")
 }
 
-/** A new `workspace.db` in WAL mode with every migration of the TypeScript core applied, then closed. */
-private fun createWorkspaceDatabase(path: String, appliedAt: String) {
+/** A new database in WAL mode with every migration of the TypeScript core applied, then closed. */
+private fun createDatabase(path: String, migrations: List<Migration>, appliedAt: String) {
     val connection = BundledSQLiteDriver().open(path, SQLITE_OPEN_READWRITE or SQLITE_OPEN_CREATE)
     try {
         connection.execSQL("PRAGMA foreign_keys = ON")
         connection.execSQL("PRAGMA journal_mode = WAL")
-        MigrationRunner(BundledSqlDriver(connection)) { appliedAt }.apply(GeneratedMigrations.workspace)
+        MigrationRunner(BundledSqlDriver(connection)) { appliedAt }.apply(migrations)
     } finally {
         connection.close()
     }
@@ -159,10 +162,17 @@ class BundledStoreFactory(
     override suspend fun openWritableApp(dataDir: String): AppWritableStore =
         SqlWritableAppStore(writableDriver("$dataDir/app.db"))
 
+    override suspend fun folderIsEmpty(dataDir: String) = isEmptyFolder(dataDir)
+
+    override suspend fun createAppDatabase(dataDir: String, createdAt: String) {
+        createDirectories(dataDir)
+        createDatabase("$dataDir/app.db", GeneratedMigrations.app, createdAt)
+    }
+
     override suspend fun createWorkspaceFolder(dataDir: String, folder: String, createdAt: String) {
         createDirectories("$dataDir/workspaces/$folder/files")
         try {
-            createWorkspaceDatabase("$dataDir/workspaces/$folder/workspace.db", createdAt)
+            createDatabase("$dataDir/workspaces/$folder/workspace.db", GeneratedMigrations.workspace, createdAt)
         } catch (@Suppress("TooGenericExceptionCaught") error: Exception) {
             deleteRecursively("$dataDir/workspaces/$folder")
             throw error

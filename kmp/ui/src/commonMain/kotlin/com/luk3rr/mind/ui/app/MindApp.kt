@@ -116,6 +116,16 @@ private fun FolderScreen(model: AppModel, onOpen: () -> Unit) {
         )
         model.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         Button(onClick = onOpen) { Text("Abrir") }
+        if (model.emptyFolder) {
+            val scope = rememberCoroutineScope()
+            Text(
+                "Esta pasta está vazia ou não existe. Você pode começar do zero nela.",
+                Modifier.testTag("folder-empty"),
+            )
+            Button({ scope.launch { model.startFolder() } }, Modifier.testTag("folder-start")) {
+                Text("Começar do zero nesta pasta")
+            }
+        }
     }
 }
 

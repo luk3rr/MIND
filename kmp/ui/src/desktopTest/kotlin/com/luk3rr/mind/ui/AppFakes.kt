@@ -638,6 +638,7 @@ class ScriptedCore(
     override val reader: com.luk3rr.mind.core.ReaderApi = ScriptedReader(),
     override val selection: com.luk3rr.mind.core.SelectionApi = ScriptedSelection(),
     override val updates: com.luk3rr.mind.core.UpdateApi = ScriptedUpdates(),
+    override val dataFolder: com.luk3rr.mind.core.DataFolderApi = ScriptedDataFolder(),
 ) : CoreApi {
     var claimed = 0
     var catalog: List<com.luk3rr.mind.core.contract.ItemInfo> = emptyList()

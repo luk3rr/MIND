@@ -84,3 +84,8 @@ internal actual fun systemTzOffset(epochMs: Long): Int = -(
     )
 
 private const val MS_PER_MINUTE = 60_000
+
+internal actual fun isEmptyFolder(path: String): Boolean {
+    val folder = java.io.File(path)
+    return !folder.exists() || folder.list()?.isEmpty() == true
+}

@@ -94,3 +94,8 @@ internal actual fun pdfDocuments(): com.luk3rr.mind.core.reader.PdfDocuments? = 
 
 // Android installs updates by hand from the APK; it does not look for them.
 internal actual fun linkOpener(): com.luk3rr.mind.core.LinkOpener? = null
+
+internal actual fun isEmptyFolder(path: String): Boolean {
+    val folder = java.io.File(path)
+    return !folder.exists() || folder.list()?.isEmpty() == true
+}

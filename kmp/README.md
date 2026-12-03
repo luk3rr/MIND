@@ -36,13 +36,30 @@ Da raiz do repositório, pelo `Makefile` (`make help` lista todos):
 Os alvos chamam o `./gradlew` dentro de `kmp/`; dá para rodar o Gradle direto de lá se preferir.
 `make kmp-android` usa o `adb` do PATH (ou `make kmp-android ADB=~/Android/Sdk/platform-tools/adb`).
 
+## Instaladores
+
+Os instaladores levam o runtime Java, as bibliotecas nativas e o OCR; nada mais precisa ser instalado. Cada um é
+gerado no próprio sistema:
+
+| Comando (em `kmp/`)                         | Saída em `desktopApp/build/compose/binaries/main/` |
+| ------------------------------------------- | -------------------------------------------------- |
+| `./gradlew :desktopApp:packageDeb`          | `deb/mind-kmp_<versão>_amd64.deb` (Linux)          |
+| `./gradlew :desktopApp:packageMsi`          | `msi/mind-<versão>.msi` (Windows, por usuário)     |
+| `./gradlew :desktopApp:createDistributable` | `app/mind/`, o app sem instalador                  |
+
+O pacote do Linux se chama `mind-kmp` (instala em `/opt/mind-kmp`) e convive com o `mind` do Electron. O CI gera os
+dois instaladores como artefatos. Antes disso, roda o app empacotado com `--self-test <pasta fixtures>`, que sem
+abrir janela importa os arquivos de exemplo (com OCR), desenha uma página, exporta um backup e pareia dois aparelhos
+pelo próprio computador: é o que mostra um módulo Java ou uma biblioteca que faltou no pacote.
+
 ## Pasta de dados e segurança
 
 O app novo **só grava numa pasta marcada como cópia** (arquivo `.mind-kmp-data`). Uma pasta sem a marca abre
 somente leitura, e a marca só é criada depois que você confirma na tela. No desktop o padrão é
 `~/.config/mind-kmp` (a pasta do app em Electron, `~/.config/mind`, é tratada como protegida); no Android é
-`files/mind`. Copie a pasta de dados do Electron para lá antes de abrir. O app só abre uma porta de rede enquanto a
-sincronização está ligada (veja abaixo); o Android declara apenas a permissão `INTERNET`.
+`files/mind`. Copie a pasta de dados do Electron para lá antes de abrir; sem dados antigos, abra a pasta vazia
+(ou inexistente) e use "Começar do zero nesta pasta". O app só abre uma porta de rede enquanto a sincronização
+está ligada (veja abaixo); o Android declara apenas a permissão `INTERNET`.
 
 ## Telas (R4, 1ª metade)
 

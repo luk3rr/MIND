@@ -90,9 +90,29 @@ class AppModel(
         error = null
         val api = openCore(dataDir)
         core = api
+        emptyDir = dataDir.takeIf { api.dataFolder.isEmpty() }
+        if (emptyDir != null) return
         startSync(api)
         when (val result = api.listWorkspaces()) {
             is Result.Ok -> stage = Stage.Workspaces(result.data.workspaces)
+            is Result.Fail -> error = result.error.message
+        }
+    }
+
+    private var emptyDir: String? by mutableStateOf(null)
+
+    /** The folder just opened has nothing in it, and is still the one typed: the person may start from zero there. */
+    val emptyFolder: Boolean get() = emptyDir == dataDir
+
+    /** The person asked to start from zero in the empty folder. */
+    suspend fun startFolder() {
+        val api = core?.takeIf { emptyFolder } ?: return
+        if (isProtected()) {
+            error = PROTECTED
+            return
+        }
+        when (val result = api.dataFolder.start()) {
+            is Result.Ok -> openFolder()
             is Result.Fail -> error = result.error.message
         }
     }

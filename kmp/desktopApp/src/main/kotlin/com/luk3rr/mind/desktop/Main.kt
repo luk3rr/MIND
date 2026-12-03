@@ -25,6 +25,8 @@ import com.luk3rr.mind.ui.app.pickFileDialog
 import com.luk3rr.mind.ui.app.pickImageFile
 import com.luk3rr.mind.ui.app.saveBackupDialog
 import com.luk3rr.mind.ui.app.saveFileDialog
+import java.io.File
+import kotlin.system.exitProcess
 
 /** `-Dmind.tab=cards` opens the diagnostic app (skeleton, gallery of cards) instead of the app, for screenshots. */
 private fun diagnosticTab(): AppTab? =
@@ -49,7 +51,7 @@ private fun defaultDataDir(): String = System.getenv("MIND_DATA_DIR") ?: "${conf
 private fun deviceName(): String = runCatching { java.net.InetAddress.getLocalHost().hostName }.getOrDefault("PC")
 
 /** The version of the installer, given by the build. */
-private fun appVersion(): String = System.getProperty("mind.version") ?: "0.0.0"
+internal fun appVersion(): String = System.getProperty("mind.version") ?: "0.0.0"
 
 /** Only the installed app looks for new versions by itself; `MIND_UPDATE_CHECK` forces it on (`1`) or off (`0`). */
 private fun updateNotices(): UpdateNotices {
@@ -72,7 +74,13 @@ private fun ReaderWindow(title: String, raise: Int, onClose: () -> Unit, content
     }
 }
 
-fun main() = application {
+/** `--self-test <fixtures folder>` checks a packaged app and leaves; without arguments the app opens. */
+fun main(args: Array<String>) {
+    if (args.firstOrNull() == "--self-test") exitProcess(selfTest(File(args.getOrElse(1) { "fixtures" })))
+    window()
+}
+
+private fun window() = application {
     Window(
         onCloseRequest = ::exitApplication,
         title = "MIND",

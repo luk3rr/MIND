@@ -155,6 +155,15 @@ interface AppWritableStore : AppStore {
     suspend fun <T> write(block: AppWriter.() -> T): T
 }
 
+/** What starting a data folder from nothing needs from its files. */
+interface DataFolderFiles {
+    /** Whether the folder does not exist or has nothing in it. */
+    suspend fun folderIsEmpty(dataDir: String): Boolean = false
+
+    /** Creates the folder and in it an `app.db` with every migration of the TypeScript core, applied at [createdAt]. */
+    suspend fun createAppDatabase(dataDir: String, createdAt: String): Unit = error("not available here")
+}
+
 /** What creating and deleting workspaces needs from the files of a data folder. */
 interface RegistryFiles {
     /** Opens `<dataDir>/app.db` for writing. */
@@ -210,7 +219,9 @@ interface WritableWorkspaceStore : WorkspaceStore {
 }
 
 /** Opens the stores of a data folder; the platform modules implement it. */
-interface StoreFactory : RegistryFiles {
+interface StoreFactory :
+    RegistryFiles,
+    DataFolderFiles {
     /** Opens `<dataDir>/app.db` read-only; fails with an exception when the file is missing. */
     suspend fun openApp(dataDir: String): AppStore
 

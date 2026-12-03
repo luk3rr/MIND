@@ -14,6 +14,8 @@ on:
       - "kmp/**"
       - "fixtures/parity/**"
       - "fixtures/sync/**"
+      - "fixtures/pdfs/**"
+      - "fixtures/docx/**"
       - "docs/sync-protocol.md"
       - ".gitattributes"
       - "scripts/make-parity-fixtures.ts"
@@ -58,6 +60,18 @@ jobs:
         run: ./gradlew spotlessCheck detekt allTests koverVerify --console=plain
       - name: Desktop build
         run: ./gradlew :desktopApp:build --console=plain
+      # The packaged app carries a trimmed Java runtime: what it lacks only shows when the packaged app runs.
+      - name: Package the app and let it check itself
+        run: |
+          ./gradlew :desktopApp:createDistributable --console=plain
+          desktopApp/build/compose/binaries/main/app/mind/bin/mind --self-test "$GITHUB_WORKSPACE/fixtures"
+      - name: Debian package
+        run: ./gradlew :desktopApp:packageDeb --console=plain
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mind-linux-deb
+          path: kmp/desktopApp/build/compose/binaries/main/deb/*.deb
+          retention-days: 7
       # The databases the multiplatform app wrote in the tests must still open with the Electron core.
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
@@ -93,8 +107,19 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager.bat" "platforms;android-37.0"
       - name: Desktop tests
         run: ./gradlew :core:desktopTest :data:desktopTest :ui:desktopTest --console=plain
-      - name: Desktop build (no installer)
+      - name: Desktop build
         run: ./gradlew :desktopApp:build --console=plain
+      - name: Package the app and let it check itself
+        run: |
+          ./gradlew :desktopApp:createDistributable --console=plain
+          desktopApp/build/compose/binaries/main/app/mind/mind.exe --self-test "$GITHUB_WORKSPACE/fixtures"
+      - name: Windows installer
+        run: ./gradlew :desktopApp:packageMsi --console=plain
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mind-windows-msi
+          path: kmp/desktopApp/build/compose/binaries/main/msi/*.msi
+          retention-days: 7
 
   android:
     name: Android (debug build)

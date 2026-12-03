@@ -121,6 +121,9 @@ interface CoreApi {
     /** The questions asked to the materials. */
     val chat: ChatApi get() = error("not available here")
 
+    /** Starting from nothing in an empty data folder. */
+    val dataFolder: DataFolderApi get() = NoDataFolder
+
     /** The notice of new versions of the app. */
     val updates: UpdateApi get() = error("not available here")
 
@@ -266,6 +269,7 @@ class DefaultCoreApi(
         )
         MaterialImportApiImpl(imports, analysis, jobs)
     }
+    override val dataFolder: DataFolderApi by lazy { DataFolderApiImpl(factory, dataDir, folder, nowMs) }
     override val updates: UpdateApi by lazy {
         UpdateApiImpl(stores, registry, com.luk3rr.mind.core.update.UpdateService(http, appVersion, nowMs), links)
     }
