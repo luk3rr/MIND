@@ -14,6 +14,7 @@ import com.luk3rr.mind.core.store.AppStore
 import com.luk3rr.mind.core.store.AppWritableStore
 import com.luk3rr.mind.core.store.FOLDER_MARKER_FILE
 import com.luk3rr.mind.core.store.ImageFiles
+import com.luk3rr.mind.core.store.PlanningStore
 import com.luk3rr.mind.core.store.StoreFactory
 import com.luk3rr.mind.core.store.WRITER_LOCK_FILE
 import com.luk3rr.mind.core.store.WorkspaceStore
@@ -58,6 +59,9 @@ internal expect fun workspaceArchivesOf(dataDir: String): com.luk3rr.mind.core.b
 internal expect fun writeBytesAtomically(path: String, bytes: ByteArray)
 
 internal expect fun deleteFile(path: String)
+
+/** Gives a file its final name in one step. */
+internal expect fun renameFile(from: String, to: String)
 
 /** The files of a folder as name, size and last change in milliseconds; empty when the folder is not there. */
 internal expect fun listFiles(path: String): List<Triple<String, Long, Long>>
@@ -200,6 +204,26 @@ class BundledStoreFactory(
     } else {
         migrateDatabase("$dataDir/workspaces/$folder/workspace.db", GeneratedMigrations.workspace, appliedAt)
     }
+
+    override suspend fun planningExists(dataDir: String) = fileExists(planningFile(dataDir))
+
+    override suspend fun createPlanning(dataDir: String, appliedAt: String) {
+        // Made aside and renamed, so a failure in between never leaves a database with only part of its tables.
+        val draft = planningFile(dataDir) + ".new"
+        listOf("", "-wal", "-shm").forEach { deleteFile(draft + it) }
+        createDatabase(draft, GeneratedMigrations.planning, appliedAt)
+        renameFile(draft, planningFile(dataDir))
+    }
+
+    override suspend fun openPlanning(dataDir: String, writable: Boolean): PlanningStore {
+        val path = planningFile(dataDir)
+        return SqlPlanningStore(if (writable) writableDriver(path) else readOnlyDriver(path))
+    }
+
+    override suspend fun migratePlanning(dataDir: String, appliedAt: String) =
+        migrateDatabase(planningFile(dataDir), GeneratedMigrations.planning, appliedAt)
+
+    private fun planningFile(dataDir: String) = "$dataDir/planning.db"
 
     override fun workspaceArchives(dataDir: String) = workspaceArchivesOf(dataDir)
 

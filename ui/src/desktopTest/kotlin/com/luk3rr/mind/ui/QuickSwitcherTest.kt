@@ -54,6 +54,7 @@ class QuickSwitcherTest {
         onNodeWithTag("switch-query").performKeyInput {
             pressKey(Key.DirectionDown)
             pressKey(Key.DirectionDown)
+            pressKey(Key.DirectionDown)
             pressKey(Key.DirectionUp)
         }
         waitForIdle()

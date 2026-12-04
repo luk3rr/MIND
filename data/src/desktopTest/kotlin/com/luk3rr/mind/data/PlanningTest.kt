@@ -1,0 +1,216 @@
+/*
+ * Filename: PlanningTest.kt
+ * Created on: December 4, 2026
+ * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+ */
+
+package com.luk3rr.mind.data
+
+import androidx.sqlite.execSQL
+import com.luk3rr.mind.core.CoreApi
+import com.luk3rr.mind.core.contract.ErrorCode
+import com.luk3rr.mind.core.contract.Result
+import com.luk3rr.mind.core.contract.WorkspaceCreateInput
+import com.luk3rr.mind.core.planning.PlanView
+import kotlinx.coroutines.runBlocking
+import java.io.File
+import java.nio.file.Files
+import kotlin.test.AfterTest
+import kotlin.test.Test
+import kotlin.test.assertContentEquals
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertIs
+import kotlin.test.assertTrue
+
+private const val START = 1_773_154_800_000L
+private const val DAY_MS = 86_400_000L
+
+private fun <T> Result<T>.data(): T = assertIs<Result.Ok<T>>(this).data
+
+private fun PlanView.titles() = queue.map { it.title }
+
+/** The study planning over a real `planning.db`, in folders of its own that are removed after each test. */
+class PlanningTest {
+    private val root = Files.createTempDirectory("mind-planning").toFile()
+    private var now = START
+
+    @AfterTest
+    fun remove() {
+        root.deleteRecursively()
+    }
+
+    private fun core(dir: File) = MindCore.open(dir.absolutePath, { now }, { 0 })
+
+    private suspend fun folder(name: String): Pair<File, CoreApi> {
+        val dir = File(root, name)
+        val core = core(dir)
+        core.dataFolder.start().data()
+        return dir to core
+    }
+
+    private fun CoreApi.close() = (this as AutoCloseable).close()
+
+    @Test
+    fun thePlanningAppearsOnTheFirstWriteAndLeavesTheOtherDatabasesAlone() = runBlocking {
+        val (dir, first) = folder("first")
+        first.workspaces.create(WorkspaceCreateInput("Biologia")).data()
+        first.planning.load().data()
+        assertFalse(File(dir, "planning.db").exists())
+        // Closed, so that everything written so far is in the file itself.
+        first.close()
+        val registry = File(dir, "app.db").readBytes()
+
+        val core = core(dir)
+        core.planning.createSubject("Álgebra").data()
+        core.close()
+
+        assertTrue(File(dir, "planning.db").exists())
+        assertFalse(File(dir, "planning.db.new").exists())
+        assertContentEquals(registry, File(dir, "app.db").readBytes())
+    }
+
+    @Test
+    fun theQueueSurvivesClosingTheApp() = runBlocking {
+        val (dir, first) = folder("reopen")
+        listOf("Álgebra", "Biologia", "História").forEach { first.planning.createSubject(it).data() }
+        first.planning.advance().data()
+        first.close()
+        now += DAY_MS
+
+        val again = core(dir)
+        val plan = again.planning.load().data()
+
+        assertEquals(listOf("Álgebra", "Biologia", "História"), plan.titles())
+        assertEquals("Biologia", plan.current?.title)
+        assertEquals(listOf(1, null, null), plan.queue.map { it.daysSinceSeen })
+        val advanced = again.planning.advance().data()
+        assertEquals("Biologia", again.planning.undoAdvance(advanced.undo).data().current?.title)
+        again.close()
+        planningDb(dir) {
+            assertEquals(listOf(listOf("9")), it.texts("SELECT count(*) FROM lane"))
+            assertEquals(
+                listOf(listOf("Teoria"), listOf("Questões")),
+                it.texts("SELECT title FROM marker ORDER BY rank"),
+            )
+        }
+    }
+
+    @Test
+    fun anActionThatFailsInTheMiddleKeepsNothing() = runBlocking {
+        val (dir, core) = folder("atomic")
+        core.planning.createSubject("Álgebra").data()
+        core.close()
+        planningDb(dir) {
+            it.execSQL("CREATE TRIGGER broken BEFORE UPDATE ON queue BEGIN SELECT RAISE(ABORT, 'disk full'); END")
+        }
+        val before = contentOf(dir)
+
+        val again = core(dir)
+        // Advancing saves the date of the subject and then the queue: the first must not stay without the second.
+        val failed = assertIs<Result.Fail>(again.planning.advance())
+
+        assertEquals(ErrorCode.OPEN_FAILED, failed.error.code)
+        again.close()
+        assertEquals(before, contentOf(dir))
+    }
+
+    @Test
+    fun syncedRowsAreNeverRemoved() = runBlocking {
+        val (dir, core) = folder("delete")
+        core.planning.createSubject("Álgebra").data()
+        core.close()
+
+        planningDb(dir) { database ->
+            PLANNING_TABLES.filter { database.texts("SELECT count(*) FROM $it") != listOf(listOf("0")) }.forEach {
+                assertFailsWith<Exception> { database.execSQL("DELETE FROM $it") }
+            }
+        }
+    }
+
+    @Test
+    fun everyChangedRowIsNotedInOrderEvenWhenTheClockGoesBack() = runBlocking {
+        val (dir, core) = folder("changes")
+        core.planning.createSubject("Álgebra").data()
+        planningDb(dir) {
+            // The rows every device starts with are not changes.
+            assertEquals(emptyList(), it.texts("SELECT uid FROM change WHERE entity = 'marker'"))
+        }
+        val first = changesOf(dir)
+        now -= DAY_MS
+
+        core.planning.advance().data()
+        core.close()
+
+        val after = changesOf(dir)
+        // The subject and the queue changed again: one entry per row, moved to the end of the order, with later stamps.
+        assertEquals(first.size, after.size)
+        assertEquals(listOf("subject", "queue"), after.takeLast(2).map { it.entity })
+        assertEquals(after.map { it.seq }.distinct(), after.map { it.seq })
+        assertTrue(after.takeLast(2).all { change -> change.stamp > first.maxOf { it.stamp } })
+        assertEquals(1, after.map { it.device }.distinct().size)
+    }
+
+    @Test
+    fun threeDevicesThatChangedThingsApartEndUpEqual() = runBlocking {
+        val devices = listOf("pc", "tablet", "laptop").map { folder(it) }
+        val dirs = devices.map { it.first }
+        val cores = devices.map { it.second }
+        cores.forEachIndexed { index, core ->
+            now += 1_000
+            core.planning.createSubject("Assunto $index").data()
+        }
+        val seen = mutableMapOf<Pair<Int, Int>, Long>()
+        fun send(from: Int, to: Int) {
+            seen[from to to] = deliver(dirs[from], dirs[to], seen[from to to] ?: 0)
+        }
+
+        // The laptop never talks to the PC: what the PC made reaches it through the tablet.
+        send(0, 1)
+        send(1, 2)
+        send(2, 1)
+        send(1, 0)
+        assertEquals(contentOf(dirs[0]), contentOf(dirs[2]))
+
+        // Apart again: each moves its own queue; the latest change of each row wins everywhere.
+        cores.forEach { core ->
+            now += 1_000
+            core.planning.advance().data()
+        }
+        repeat(2) {
+            send(0, 1)
+            send(1, 2)
+            send(2, 1)
+            send(1, 0)
+        }
+
+        assertEquals(contentOf(dirs[0]), contentOf(dirs[1]))
+        assertEquals(contentOf(dirs[1]), contentOf(dirs[2]))
+        val plans = cores.map { it.planning.load().data() }
+        assertEquals(3, plans[0].queue.size)
+        assertEquals(1, plans.distinct().size)
+        // Asking again changes nothing.
+        val settled = contentOf(dirs[0])
+        seen.clear()
+        send(1, 0)
+        assertEquals(settled, contentOf(dirs[0]))
+        cores.forEach { it.close() }
+    }
+
+    @Test
+    fun aPlanningOfANewerVersionIsRefusedWithoutBeingChanged() = runBlocking {
+        val (dir, core) = folder("newer")
+        core.planning.createSubject("Álgebra").data()
+        core.close()
+        planningDb(dir) { it.execSQL("INSERT INTO _migrations (id, applied_at) VALUES ('9999_future.sql', 'x')") }
+        val bytes = File(dir, "planning.db").readBytes()
+
+        val again = core(dir)
+
+        assertEquals(ErrorCode.ARCHIVE_INCOMPATIBLE, assertIs<Result.Fail>(again.planning.load()).error.code)
+        assertIs<Result.Fail>(again.planning.createSubject("Biologia"))
+        again.close()
+        assertContentEquals(bytes, File(dir, "planning.db").readBytes())
+    }
+}

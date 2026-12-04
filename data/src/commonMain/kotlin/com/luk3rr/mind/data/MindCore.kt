@@ -16,6 +16,7 @@ object MindCore {
         KnownMigrations(
             app = GeneratedMigrations.app.map { it.id },
             workspace = GeneratedMigrations.workspace.map { it.id },
+            planning = GeneratedMigrations.planning.map { it.id },
         )
 
     /**

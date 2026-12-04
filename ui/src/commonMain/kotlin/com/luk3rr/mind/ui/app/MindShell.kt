@@ -41,7 +41,9 @@ fun MindShell(
     // The models live outside the layout, so resizing the window (side menu or bottom menu) keeps the session.
     val sync = model.sync
     val models = remember(workspace.id, sync) {
-        ShellModels(core, workspace.id, nowMs, sync) { screen -> model.filterStore(workspace.id, screen) }
+        ShellModels(core, workspace.id, nowMs, sync, model.planning) { screen ->
+            model.filterStore(workspace.id, screen)
+        }
     }
     val sections = Section.entries.filter { it != Section.DISPOSITIVOS || sync != null }
     // A section remembered from a run that could synchronize may not exist in this one.
@@ -80,6 +82,8 @@ private fun SectionContent(
     when (section) {
         Section.HOJE -> TodaySection(onSection, models, canWrite, tzOffset)
 
+        Section.PLANO -> CicloScreen(models.planning)
+
         Section.ESTUDAR ->
             EstudarScreen(models.study, tzOffset, keyboardHints, canWrite, onBack = { onSection(Section.HOJE) })
 
@@ -111,13 +115,27 @@ private fun SectionContent(
 
         Section.REVISAO, Section.ITENS -> ItemsSections(section, models, canWrite)
 
-        Section.CONFIGURACOES -> ConfiguracoesScreen(models.configuracoes, canWrite)
+        Section.CONFIGURACOES, Section.DISPOSITIVOS -> SettingsSections(section, models, canWrite, tzOffset, scanQr)
 
         Section.TEMPO -> TempoScreen(models.time, models.nowMs, canWrite)
 
-        Section.DISPOSITIVOS -> models.sync?.let { SyncContent(it, tzOffset, scanQr) }
-
         Section.ESTATISTICAS -> EstatisticasSection(models, onSection, canWrite, tzOffset, longScope)
+    }
+}
+
+/** The settings, or the synchronization with other devices where the app has it. */
+@Composable
+private fun SettingsSections(
+    section: Section,
+    models: ShellModels,
+    canWrite: Boolean,
+    tzOffset: (Long) -> Int,
+    scanQr: (suspend () -> String?)?,
+) {
+    if (section == Section.CONFIGURACOES) {
+        ConfiguracoesScreen(models.configuracoes, canWrite)
+    } else {
+        models.sync?.let { SyncContent(it, tzOffset, scanQr) }
     }
 }
 

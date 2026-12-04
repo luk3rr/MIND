@@ -52,6 +52,14 @@ internal actual fun deleteFile(path: String) {
     File(path).delete()
 }
 
+internal actual fun renameFile(from: String, to: String) {
+    java.nio.file.Files.move(
+        File(from).toPath(),
+        File(to).toPath(),
+        java.nio.file.StandardCopyOption.ATOMIC_MOVE,
+    )
+}
+
 internal actual fun listFiles(path: String): List<Triple<String, Long, Long>> =
     File(path).listFiles { file -> file.isFile }.orEmpty().map { Triple(it.name, it.length(), it.lastModified()) }
 

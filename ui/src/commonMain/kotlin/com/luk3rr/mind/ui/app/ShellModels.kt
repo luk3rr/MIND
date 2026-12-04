@@ -25,6 +25,8 @@ class ShellModels(
     val nowMs: () -> Long,
     /** Synchronization with other devices; `null` while the folder is not the app's own copy. */
     val sync: SyncModel? = null,
+    /** The planning of the data folder, which every workspace shares. */
+    val planning: PlanningModel = PlanningModel(core.planning),
     /** The filter of a study queue of this workspace, by the name of the screen. */
     filters: (String) -> FilterStore = { FilterStore() },
 ) {

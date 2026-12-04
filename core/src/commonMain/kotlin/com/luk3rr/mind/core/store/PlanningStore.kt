@@ -1,0 +1,55 @@
+/*
+ * Filename: store/PlanningStore.kt
+ * Created on: December 4, 2026
+ * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+ */
+
+package com.luk3rr.mind.core.store
+
+import com.luk3rr.mind.core.planning.NewLane
+import com.luk3rr.mind.core.planning.PlanRows
+
+/** The reads and writes a use case of the planning makes inside one transaction. */
+interface PlanningWriter {
+    /** What the database holds, as this transaction sees it. */
+    fun rows(): PlanRows
+
+    /** Adds a subject at the position [rank]. */
+    fun insertSubject(uid: String, title: String, rank: String, createdAt: String)
+
+    fun insertLane(lane: NewLane, createdAt: String)
+
+    /** Sets when the queue last moved on from a subject; `null` for never. */
+    fun saveSeen(subjectUid: String, seenAt: String?)
+
+    /** Points the queue to its current subject. */
+    fun saveCurrent(subjectUid: String)
+}
+
+/** The planning database, `planning.db`. */
+interface PlanningStore : AutoCloseable {
+    suspend fun appliedMigrations(): List<String>
+
+    suspend fun rows(): PlanRows
+
+    /**
+     * Runs [block] in one transaction taken up front; anything it throws rolls the whole transaction back. [nowMs] is
+     * the time noted for the changes. A store opened read-only refuses.
+     */
+    suspend fun <T> write(nowMs: Long, block: PlanningWriter.() -> T): T
+}
+
+/** What the planning needs from the files of a data folder. */
+interface PlanningFiles {
+    /** Whether `<dataDir>/planning.db` exists. */
+    suspend fun planningExists(dataDir: String): Boolean = false
+
+    /** Creates `<dataDir>/planning.db` with every migration applied, recorded at [appliedAt]. */
+    suspend fun createPlanning(dataDir: String, appliedAt: String): Unit = error("not available here")
+
+    /** Opens `<dataDir>/planning.db`, which must exist. */
+    suspend fun openPlanning(dataDir: String, writable: Boolean): PlanningStore = error("not available here")
+
+    /** Applies the migrations a planning database of an older version lacks, in place. */
+    suspend fun migratePlanning(dataDir: String, appliedAt: String): Unit = error("not available here")
+}

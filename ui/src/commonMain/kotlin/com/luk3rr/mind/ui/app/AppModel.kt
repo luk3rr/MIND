@@ -10,6 +10,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.luk3rr.mind.core.CoreApi
+import com.luk3rr.mind.core.PlanningApi
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.WorkspaceCreateInput
 import com.luk3rr.mind.core.contract.WorkspaceDeleteInput
@@ -30,6 +31,9 @@ sealed interface Stage {
 
     data class Inside(val workspace: WorkspaceInfo) : Stage
 }
+
+/** What the planning is while no folder is open. */
+private object NoPlanningYet : PlanningApi
 
 private const val NOT_CLAIMED_HINT = "O MIND ainda não grava nesta pasta: por enquanto ele só lê."
 
@@ -63,6 +67,10 @@ class AppModel(
     var core: CoreApi? = null
         private set
 
+    /** The study planning of the open folder, above its workspaces. */
+    var planning: PlanningModel = PlanningModel(NoPlanningYet)
+        private set
+
     /** True while the screens of synchronization are open over the list of workspaces (no workspace needed). */
     var syncOpen by mutableStateOf(false)
         private set
@@ -92,6 +100,7 @@ class AppModel(
         error = null
         val api = openCore(dataDir)
         core = api
+        planning = PlanningModel(api.planning)
         emptyDir = dataDir.takeIf { api.dataFolder.isEmpty() }
         if (emptyDir != null) return
         startSync(api)

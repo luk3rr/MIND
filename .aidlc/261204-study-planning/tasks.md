@@ -21,11 +21,11 @@ Cada unit termina com o comando de verificação verde, commit explicado e CI ve
 
 ## UNIT-1 — formato e faixa (esqueleto)
 
-- [ ] T-1.1 Migração `planning/0000` com tabelas, linhas fixas e gatilhos; `KnownMigrations.planning` — NFR-1; teste: banco novo, banco de versão desconhecida recusado
-- [ ] T-1.2 `rank` entre vizinhos — FR-2, FR-4; teste de unidade com inserções repetidas
-- [ ] T-1.3 `PlanningStore` e `SqlPlanningStore`: criação na primeira gravação, transação por ação, somente leitura — FR-1, NFR-6; testes: reabrir, falha no meio da escrita, `DELETE` recusado, registro de mudanças, três aparelhos convergem
-- [ ] T-1.4 Regras: criar assunto, avançar, desfazer, escolher o atual, "visto há" — FR-4, FR-5, FR-7, FR-9; testes com relógio fixo
-- [ ] T-1.5 `PlanningApi`; menu Plano, faixa, Ciclo mínimo com vazio, carregando, erro e somente leitura — FR-1, FR-5; testes de interface
+- [x] T-1.1 Migração `planning/0000` com tabelas, linhas fixas e gatilhos; `KnownMigrations.planning` — NFR-1; teste: banco novo, banco de versão desconhecida recusado
+- [x] T-1.2 `rank` entre vizinhos — FR-2, FR-4; teste de unidade com inserções repetidas
+- [x] T-1.3 `PlanningStore` e `SqlPlanningStore`: criação na primeira gravação, transação por ação, somente leitura — FR-1, NFR-6; testes: reabrir, falha no meio da escrita, `DELETE` recusado, registro de mudanças, três aparelhos convergem
+- [x] T-1.4 Regras: criar assunto, avançar, desfazer, escolher o atual, "visto há" — FR-4, FR-5, FR-7, FR-9; testes com relógio fixo
+- [x] T-1.5 `PlanningApi`; menu Plano, faixa, Ciclo mínimo com vazio, carregando, erro e somente leitura — FR-1, FR-5; testes de interface
 
 ## UNIT-2 — fila completa
 

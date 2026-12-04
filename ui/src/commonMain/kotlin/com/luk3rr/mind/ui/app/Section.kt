@@ -9,6 +9,7 @@ package com.luk3rr.mind.ui.app
 /** The screens of the app that need a workspace. */
 enum class Section(val label: String) {
     HOJE("Hoje"),
+    PLANO("Plano"),
     ESTUDAR("Estudar"),
     PRATICAR("Praticar"),
     CADERNO("Caderno"),

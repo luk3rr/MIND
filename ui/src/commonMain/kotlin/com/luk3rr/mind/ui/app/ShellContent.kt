@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -57,7 +58,10 @@ internal fun ShellContent(
     val setup = models.setup.step != null
     ReaderEntries(pictures, models) {
         Column(modifier) {
-            if (reader == null && !setup) SectionTabs(screen.sections, screen.section, screen.choose)
+            if (reader == null && !setup) {
+                if (MenuEntry.of(screen.section) == MenuEntry.PLANO) PlanHeader(models.planning, model.readOnly)
+                SectionTabs(screen.sections, screen.section, screen.choose)
+            }
             Column(
                 Modifier.weight(1f).fillMaxWidth().padding(horizontal = Space.l, vertical = Space.m),
                 verticalArrangement = Arrangement.spacedBy(Space.s),
@@ -84,6 +88,13 @@ internal fun ShellContent(
             }
         }
     }
+}
+
+/** What the screens of the planning have over them: the queue, read again when what the app may do changes. */
+@Composable
+private fun PlanHeader(planning: PlanningModel, readOnly: Boolean) {
+    LaunchedEffect(planning, readOnly) { planning.load() }
+    PlanBand(planning)
 }
 
 /** A narrow window has neither the side menu nor the status bar: the way back and the stopwatch go over the screen. */

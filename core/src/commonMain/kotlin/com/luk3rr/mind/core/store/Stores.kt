@@ -224,7 +224,8 @@ interface WritableWorkspaceStore : WorkspaceStore {
 /** Opens the stores of a data folder; the platform modules implement it. */
 interface StoreFactory :
     RegistryFiles,
-    DataFolderFiles {
+    DataFolderFiles,
+    PlanningFiles {
     /** Opens `<dataDir>/app.db` read-only; fails with an exception when the file is missing. */
     suspend fun openApp(dataDir: String): AppStore
 
@@ -251,4 +252,8 @@ interface StoreFactory :
 }
 
 /** The migration ids the app understands, from the SQL files in `data/migrations`. */
-data class KnownMigrations(val app: List<String>, val workspace: List<String>)
+data class KnownMigrations(
+    val app: List<String>,
+    val workspace: List<String>,
+    val planning: List<String> = emptyList(),
+)

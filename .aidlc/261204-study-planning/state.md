@@ -4,10 +4,10 @@
 - Status: IN PROGRESS (retomada em 2026-12-04, até o código verificado)
 - Profile: custom (D-19)   Depth: Standard   Tests: Standard
 - Project type: brownfield   Repos: MIND
-- Switches: collaborators=off reviewers=off plan_approval=on walking_skeleton=on autonomy=unset iteration=unit-major
+- Switches: collaborators=off reviewers=off plan_approval=on walking_skeleton=on autonomy=continue iteration=unit-major
 - Verification command: `make quality && ./gradlew :core:desktopTest :data:desktopTest :ui:desktopTest` (aprovado 2026-12-04; `make check` e CI no fim)
 - Language: chat=pt-BR files=pt-BR
-- Current: phase=construction stage=3.5 UNIT-1 (plano de código)   Updated: 2026-12-04T20:35
+- Current: phase=construction stage=3.5 UNIT-2   Updated: 2026-12-04T20:35
 - Entrega: commits direto na `main` (decisão de 2026-12-04)
 
 ## Route
@@ -33,8 +33,8 @@ Legend: [x] done · [>] current · [ ] pending · [S] skipped (reason) · [!] ne
 
 | Unit | Depends on | Status | Verified |
 |---|---|---|---|
-| UNIT-1 | - | pending | |
-| UNIT-2 | UNIT-1 | pending | |
+| UNIT-1 | - | done | 2026-12-04 |
+| UNIT-2 | UNIT-1 | building | |
 | UNIT-3 | UNIT-2 | pending | |
 | UNIT-4 | UNIT-3 | pending | |
 | UNIT-5 | UNIT-4 | pending | |
@@ -47,4 +47,4 @@ Legend: [x] done · [>] current · [ ] pending · [S] skipped (reason) · [!] ne
 
 ## Memory candidates
 
-- C1: perguntas, gates e aprovações das intents são feitos de forma interativa ao dono, no chat de quem conduz a intent — escopo provável: projeto
+- C1 (perguntas e gates interativos ao dono): gravado como M-40
