@@ -16,14 +16,11 @@ import java.io.File
 internal object ChatRows {
     fun read(dataDir: File, folder: String): JsonObject {
         val file = File(dataDir, "workspaces/$folder/workspace.db")
-        val connection = BundledSQLiteDriver().open(file.absolutePath, 1)
-        try {
-            return buildJsonObject {
+        return BundledSQLiteDriver().open(file.absolutePath, 1).use { connection ->
+            buildJsonObject {
                 put("kind", JsonPrimitive("chat"))
                 put("chat", ReplayRows.query(connection, "SELECT * FROM chat_message ORDER BY id"))
             }
-        } finally {
-            connection.close()
         }
     }
 }

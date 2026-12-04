@@ -36,14 +36,11 @@ internal fun pruneBackups(folder: File?) {
 
 /** Copies a database to a new file with `VACUUM INTO`: consistent, whatever the app is doing. */
 internal fun vacuumInto(source: String, target: String) {
-    val connection = BundledSQLiteDriver().open(source, OPEN_READONLY)
-    try {
+    BundledSQLiteDriver().open(source, OPEN_READONLY).use { connection ->
         connection.prepare("VACUUM INTO ?").use { statement ->
             statement.bindText(1, target)
             statement.step()
         }
-    } finally {
-        connection.close()
     }
 }
 
@@ -79,11 +76,8 @@ internal class SnapshotApplier(
     }
 
     private fun checkAndMigrate(file: File, manifest: SnapshotManifest) {
-        val connection = BundledSQLiteDriver().open(file.path, OPEN_READWRITE)
-        try {
+        BundledSQLiteDriver().open(file.path, OPEN_READWRITE).use { connection ->
             problemIn(connection, manifest)?.let { throw it }
-        } finally {
-            connection.close()
         }
     }
 
@@ -116,8 +110,7 @@ internal class SnapshotApplier(
 
     private fun replace(workspaceDir: File, snapshot: File): AppliedSnapshot {
         val live = File(workspaceDir, "workspace.db")
-        val writer = BundledSQLiteDriver().open(live.path, OPEN_READWRITE)
-        try {
+        BundledSQLiteDriver().open(live.path, OPEN_READWRITE).use { writer ->
             writer.execSQL("PRAGMA busy_timeout = $WRITER_WAIT_MS")
             try {
                 writer.execSQL("BEGIN IMMEDIATE")
@@ -135,8 +128,6 @@ internal class SnapshotApplier(
             File(workspaceDir, "workspace.db-shm").delete()
             snapshot.replaceAtomically(live)
             return AppliedSnapshot(backup.path)
-        } finally {
-            writer.close()
         }
     }
 

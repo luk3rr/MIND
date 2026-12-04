@@ -92,10 +92,7 @@ class FreshFolderTest {
 }
 
 private fun run(database: File, vararg statements: String) {
-    val connection = BundledSQLiteDriver().open(database.absolutePath)
-    try {
+    BundledSQLiteDriver().open(database.absolutePath).use { connection ->
         statements.forEach(connection::execSQL)
-    } finally {
-        connection.close()
     }
 }

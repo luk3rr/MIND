@@ -128,25 +128,19 @@ internal fun writableDriver(path: String): BundledSqlDriver {
 
 /** A new database in WAL mode with every migration applied, then closed. */
 private fun createDatabase(path: String, migrations: List<Migration>, appliedAt: String) {
-    val connection = BundledSQLiteDriver().open(path, SQLITE_OPEN_READWRITE or SQLITE_OPEN_CREATE)
-    try {
+    BundledSQLiteDriver().open(path, SQLITE_OPEN_READWRITE or SQLITE_OPEN_CREATE).use { connection ->
         connection.execSQL("PRAGMA foreign_keys = ON")
         connection.execSQL("PRAGMA journal_mode = WAL")
         MigrationRunner(BundledSqlDriver(connection)) { appliedAt }.apply(migrations)
-    } finally {
-        connection.close()
     }
 }
 
 /** Brings a database of an older version to the current schema, in place. */
 private fun migrateDatabase(path: String, migrations: List<Migration>, appliedAt: String) {
-    val connection = BundledSQLiteDriver().open(path, SQLITE_OPEN_READWRITE)
-    try {
+    BundledSQLiteDriver().open(path, SQLITE_OPEN_READWRITE).use { connection ->
         connection.execSQL("PRAGMA foreign_keys = ON")
         connection.execSQL("PRAGMA journal_mode = WAL")
         MigrationRunner(BundledSqlDriver(connection)) { appliedAt }.apply(migrations)
-    } finally {
-        connection.close()
     }
 }
 

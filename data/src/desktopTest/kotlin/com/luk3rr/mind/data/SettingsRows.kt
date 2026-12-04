@@ -16,10 +16,9 @@ private const val SQLITE_OPEN_READ = 1
 
 /** The rows of `app.db` that the settings scenario records. */
 internal object SettingsRows {
-    fun read(dataDir: File): JsonObject {
-        val connection = BundledSQLiteDriver().open(File(dataDir, "app.db").absolutePath, SQLITE_OPEN_READ)
-        try {
-            return buildJsonObject {
+    fun read(dataDir: File): JsonObject =
+        BundledSQLiteDriver().open(File(dataDir, "app.db").absolutePath, SQLITE_OPEN_READ).use { connection ->
+            buildJsonObject {
                 put("kind", JsonPrimitive("settings"))
                 put("setting", ReplayRows.query(connection, "SELECT key, value FROM setting ORDER BY key"))
                 put(
@@ -27,8 +26,5 @@ internal object SettingsRows {
                     ReplayRows.query(connection, "SELECT provider, accepted_at AS acceptedAt FROM consent"),
                 )
             }
-        } finally {
-            connection.close()
         }
-    }
 }

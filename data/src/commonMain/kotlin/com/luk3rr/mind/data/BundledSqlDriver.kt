@@ -34,12 +34,9 @@ class BundledSqlDriver(
         parameters: Int,
         binders: (SqlPreparedStatement.() -> Unit)?,
     ): QueryResult<R> {
-        val statement = connection.prepare(sql)
-        try {
+        connection.prepare(sql).use { statement ->
             binders?.invoke(Binder(statement))
             return mapper(StatementCursor(statement))
-        } finally {
-            statement.close()
         }
     }
 
@@ -49,32 +46,23 @@ class BundledSqlDriver(
         parameters: Int,
         binders: (SqlPreparedStatement.() -> Unit)?,
     ): QueryResult<Long> {
-        val statement = connection.prepare(sql)
-        try {
+        connection.prepare(sql).use { statement ->
             binders?.invoke(Binder(statement))
             statement.step()
-        } finally {
-            statement.close()
         }
         return QueryResult.Value(changes())
     }
 
     private fun changes(): Long {
-        val statement = connection.prepare("SELECT changes()")
-        try {
+        connection.prepare("SELECT changes()").use { statement ->
             statement.step()
             return statement.getLong(0)
-        } finally {
-            statement.close()
         }
     }
 
     private fun run(sql: String) {
-        val statement = connection.prepare(sql)
-        try {
+        connection.prepare(sql).use { statement ->
             statement.step()
-        } finally {
-            statement.close()
         }
     }
 

@@ -105,9 +105,8 @@ internal object PracticeRows {
 internal object WorkspaceRows {
     fun read(dataDir: File, shape: JsonObject): JsonElement {
         val schemaOf = shape.getValue("schemaOf").takeIf { it != JsonNull }?.jsonPrimitive?.content?.toInt()
-        val app = BundledSQLiteDriver().open(File(dataDir, "app.db").absolutePath, SQLITE_OPEN_READ)
-        try {
-            return buildJsonObject {
+        return BundledSQLiteDriver().open(File(dataDir, "app.db").absolutePath, SQLITE_OPEN_READ).use { app ->
+            buildJsonObject {
                 put("kind", JsonPrimitive("workspaces"))
                 put(
                     "workspaces",
@@ -120,20 +119,17 @@ internal object WorkspaceRows {
                 put("schemaOf", schemaOf?.let { JsonPrimitive(it) } ?: JsonNull)
                 put("schema", schemaOf?.let { schema(app, dataDir, it) } ?: JsonNull)
             }
-        } finally {
-            app.close()
         }
     }
 
     private fun schema(app: SQLiteConnection, dataDir: File, id: Int): JsonElement {
         val folder = ReplayRows.query(app, "SELECT folder FROM workspace WHERE id = $id")
             .firstOrNull()?.jsonObject?.getValue("folder")?.jsonPrimitive?.content ?: return JsonNull
-        val created = BundledSQLiteDriver().open(
+        return BundledSQLiteDriver().open(
             File(dataDir, "workspaces/$folder/workspace.db").absolutePath,
             SQLITE_OPEN_READ,
-        )
-        try {
-            return buildJsonObject {
+        ).use { created ->
+            buildJsonObject {
                 put(
                     "objects",
                     ReplayRows.query(
@@ -147,8 +143,6 @@ internal object WorkspaceRows {
                     JsonPrimitive(File(dataDir, "workspaces/$folder").list().orEmpty().contains("files")),
                 )
             }
-        } finally {
-            created.close()
         }
     }
 }

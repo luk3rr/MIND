@@ -47,8 +47,7 @@ class FileSnapshotStore(
     private fun workspaceDir(folder: String) = File(dataDir, "workspaces/$folder")
 
     override suspend fun stateOf(folder: String): LocalSyncState {
-        val driver = readOnlyDriver(File(workspaceDir(folder), "workspace.db").path)
-        try {
+        readOnlyDriver(File(workspaceDir(folder), "workspace.db").path).use { driver ->
             val database = WorkspaceDatabase(driver)
             return LocalSyncState(
                 database.syncId(),
@@ -56,26 +55,18 @@ class FileSnapshotStore(
                 driver.appliedMigrationIds().lastOrNull().orEmpty(),
                 driver.summary(),
             )
-        } finally {
-            driver.close()
         }
     }
 
     override suspend fun enable(folder: String, syncId: String, deviceId: String) {
-        val driver = writableDriver(File(workspaceDir(folder), "workspace.db").path)
-        try {
+        writableDriver(File(workspaceDir(folder), "workspace.db").path).use { driver ->
             WorkspaceDatabase(driver).transaction { WorkspaceDatabase(driver).enableSync(syncId, deviceId) }
-        } finally {
-            driver.close()
         }
     }
 
     override suspend fun keepLocal(folder: String, remote: VersionVector, deviceId: String) {
-        val driver = writableDriver(File(workspaceDir(folder), "workspace.db").path)
-        try {
+        writableDriver(File(workspaceDir(folder), "workspace.db").path).use { driver ->
             WorkspaceDatabase(driver).transaction { WorkspaceDatabase(driver).keepLocalSync(remote, deviceId) }
-        } finally {
-            driver.close()
         }
     }
 

@@ -130,7 +130,7 @@ internal class ImportService(
     ): ImportPreview {
         val isBundle = fileName.lowercase().endsWith(".zip")
         val bundle = if (isBundle) openBundle(bytes, formats) else null
-        try {
+        bundle.use {
             val table = bundle?.table ?: readTable(fileName, bytes, formats).first
             val mapped = mapColumns(kind, table.header)
             if (mapped.missing.isNotEmpty()) {
@@ -147,8 +147,6 @@ internal class ImportService(
             }.toSet()
             val known = store.topicList().map { it.name.lowercase() }.toMutableSet()
             return judgeRows(workspaceId, kind, fileName, bytes, table, mapped, imageColumns, bundle, existing, known)
-        } finally {
-            bundle?.close()
         }
     }
 

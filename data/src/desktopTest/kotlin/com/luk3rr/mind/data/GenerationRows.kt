@@ -18,9 +18,8 @@ private const val LAST_RUNS = "(SELECT id FROM generation_run WHERE id >= (SELEC
 internal object GenerationRows {
     fun read(dataDir: File, folder: String): JsonObject {
         val file = File(dataDir, "workspaces/$folder/workspace.db")
-        val connection = BundledSQLiteDriver().open(file.absolutePath, 1)
-        try {
-            return buildJsonObject {
+        return BundledSQLiteDriver().open(file.absolutePath, 1).use { connection ->
+            buildJsonObject {
                 put("kind", JsonPrimitive("generation"))
                 put(
                     "run",
@@ -38,8 +37,6 @@ internal object GenerationRows {
                     ),
                 )
             }
-        } finally {
-            connection.close()
         }
     }
 }

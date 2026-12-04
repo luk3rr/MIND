@@ -41,12 +41,11 @@ internal object ReplayRows {
         if (kind == "chat") return ChatRows.read(dataDir, folder)
         val library = kind?.startsWith("library-") == true
         val review = kind == "review"
-        val connection = BundledSQLiteDriver().open(
+        return BundledSQLiteDriver().open(
             File(dataDir, "workspaces/$folder/workspace.db").absolutePath,
             SQLITE_OPEN_READ,
-        )
-        try {
-            return when {
+        ).use { connection ->
+            when {
                 library -> LibraryRows.read(connection, shape.jsonObject)
 
                 review -> ReviewRows.read(connection)
@@ -64,8 +63,6 @@ internal object ReplayRows {
                     },
                 )
             }
-        } finally {
-            connection.close()
         }
     }
 

@@ -40,14 +40,10 @@ private fun fileBytes(name: String): ByteArray = checkNotNull(
 
 private fun without(json: JsonObject, key: String) = JsonObject(json - key)
 
-private fun rowsOf(dir: File, sql: String): JsonElement {
-    val connection = BundledSQLiteDriver().open(File(dir, "workspaces/study/workspace.db").absolutePath, 1)
-    try {
-        return ReplayRows.query(connection, sql)
-    } finally {
-        connection.close()
+private fun rowsOf(dir: File, sql: String): JsonElement =
+    BundledSQLiteDriver().open(File(dir, "workspaces/study/workspace.db").absolutePath, 1).use { connection ->
+        ReplayRows.query(connection, sql)
     }
-}
 
 /** Holds the import of spreadsheets to what the fixtures record about each file. */
 class ImportingTest {

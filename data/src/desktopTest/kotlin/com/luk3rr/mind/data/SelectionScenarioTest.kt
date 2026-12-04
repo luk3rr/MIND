@@ -20,11 +20,8 @@ class SelectionScenarioTest {
     private fun preparedDir(): File {
         val seed = Json.parseToJsonElement(fixtureText("settings/seed.json")).jsonArray.map { it.jsonPrimitive.content }
         val dir = copyFixtureDataDir("review", "study")
-        val connection = BundledSQLiteDriver().open(File(dir, "app.db").absolutePath)
-        try {
+        BundledSQLiteDriver().open(File(dir, "app.db").absolutePath).use { connection ->
             seed.forEach { connection.execSQL(it) }
-        } finally {
-            connection.close()
         }
         return dir
     }

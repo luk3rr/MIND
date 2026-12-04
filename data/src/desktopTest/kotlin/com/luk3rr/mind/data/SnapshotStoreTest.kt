@@ -65,13 +65,8 @@ private fun storeOf(dir: File, onStep: (ApplyStep) -> Unit = {}) =
 private fun coreOf(dir: File, device: String) =
     DefaultCoreApi(BundledStoreFactory { device }, dir.absolutePath, KNOWN) { NOW }
 
-private fun vectorOf(dir: File): VersionVector {
-    val driver = readOnlyDriver(dbOf(dir).path)
-    try {
-        return WorkspaceDatabase(driver).syncVector()
-    } finally {
-        driver.close()
-    }
+private fun vectorOf(dir: File): VersionVector = readOnlyDriver(dbOf(dir).path).use { driver ->
+    WorkspaceDatabase(driver).syncVector()
 }
 
 private fun bytesOf(block: (ByteSink) -> Unit): ByteArray {
@@ -100,21 +95,16 @@ private suspend fun renameFirstTopic(core: com.luk3rr.mind.core.CoreApi, name: S
     check(core.topics.rename(TopicRenameInput(1, topic.id, name)) is Result.Ok)
 }
 
-private fun firstTopicIn(database: File): String {
-    val driver = readOnlyDriver(database.path)
-    try {
-        return driver.executeQuery(
-            null,
-            "SELECT name FROM topic ORDER BY name LIMIT 1",
-            { cursor ->
-                cursor.next()
-                app.cash.sqldelight.db.QueryResult.Value(checkNotNull(cursor.getString(0)))
-            },
-            0,
-        ).value
-    } finally {
-        driver.close()
-    }
+private fun firstTopicIn(database: File): String = readOnlyDriver(database.path).use { driver ->
+    driver.executeQuery(
+        null,
+        "SELECT name FROM topic ORDER BY name LIMIT 1",
+        { cursor ->
+            cursor.next()
+            app.cash.sqldelight.db.QueryResult.Value(checkNotNull(cursor.getString(0)))
+        },
+        0,
+    ).value
 }
 
 private suspend fun firstTopicName(dir: File): String {

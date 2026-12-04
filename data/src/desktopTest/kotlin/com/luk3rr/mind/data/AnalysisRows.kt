@@ -16,9 +16,8 @@ import java.io.File
 internal object AnalysisRows {
     fun read(dataDir: File, folder: String): JsonObject {
         val file = File(dataDir, "workspaces/$folder/workspace.db")
-        val connection = BundledSQLiteDriver().open(file.absolutePath, 1)
-        try {
-            return buildJsonObject {
+        return BundledSQLiteDriver().open(file.absolutePath, 1).use { connection ->
+            buildJsonObject {
                 put("kind", JsonPrimitive("analysis"))
                 put(
                     "material",
@@ -46,8 +45,6 @@ internal object AnalysisRows {
                     ),
                 )
             }
-        } finally {
-            connection.close()
         }
     }
 }

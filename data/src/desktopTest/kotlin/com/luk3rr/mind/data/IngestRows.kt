@@ -22,9 +22,8 @@ private val FOLDER_ID = Regex("files/[0-9a-f]{32}/")
 internal object IngestRows {
     fun read(dataDir: File, folder: String): JsonObject {
         val file = File(dataDir, "workspaces/$folder/workspace.db")
-        val connection = BundledSQLiteDriver().open(file.absolutePath, 1)
-        try {
-            return buildJsonObject {
+        return BundledSQLiteDriver().open(file.absolutePath, 1).use { connection ->
+            buildJsonObject {
                 put("kind", JsonPrimitive("ingest"))
                 put(
                     "material",
@@ -54,8 +53,6 @@ internal object IngestRows {
                     ),
                 )
             }
-        } finally {
-            connection.close()
         }
     }
 

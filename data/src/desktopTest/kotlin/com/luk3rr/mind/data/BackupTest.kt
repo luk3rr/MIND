@@ -46,15 +46,10 @@ private fun sourceOf(bytes: ByteArray) = object : ByteSource {
     override fun close() = Unit
 }
 
-private fun scalar(path: String, sql: String): Int {
-    val connection = BundledSQLiteDriver().open(path, 1)
-    try {
-        return connection.prepare(sql).use {
-            it.step()
-            it.getLong(0).toInt()
-        }
-    } finally {
-        connection.close()
+private fun scalar(path: String, sql: String): Int = BundledSQLiteDriver().open(path, 1).use { connection ->
+    connection.prepare(sql).use {
+        it.step()
+        it.getLong(0).toInt()
     }
 }
 
@@ -68,17 +63,13 @@ private fun filesOf(folder: File, prefix: String = ""): List<String> =
 class BackupTest {
     private val vectors = Json.parseToJsonElement(fixtureText("backup/vectors.json")).jsonArray
 
-    private fun folderOf(dir: File, id: Int): String {
-        val connection = BundledSQLiteDriver().open(File(dir, "app.db").absolutePath, 1)
-        try {
-            return connection.prepare("SELECT folder FROM workspace WHERE id = $id").use {
+    private fun folderOf(dir: File, id: Int): String =
+        BundledSQLiteDriver().open(File(dir, "app.db").absolutePath, 1).use { connection ->
+            connection.prepare("SELECT folder FROM workspace WHERE id = $id").use {
                 it.step()
                 it.getText(0)
             }
-        } finally {
-            connection.close()
         }
-    }
 
     private fun run(vector: JsonObject) = runBlocking {
         val name = vector.getValue("name").jsonPrimitive.content
