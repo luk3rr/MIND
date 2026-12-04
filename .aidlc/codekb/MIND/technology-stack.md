@@ -10,5 +10,5 @@ Status: draft · Confiança: alta · Versões em `gradle/libs.versions.toml`
 | PDF e OCR | PDFBox 3.0.8; Tesseract 5.5.3-1.5.14 (JavaCPP) |
 | Web | jsoup 1.21.2 e Readability4J 1.0.8 |
 | Sincronização | TLS da JVM, Bouncy Castle 1.87, JmDNS 3.6.5, ZXing 3.5.4 |
-| Android | AGP 9.5.3 |
+| Android | AGP 9.4.0 (a mais nova que o IntelliJ IDEA 2026.3.1 importa) |
 | Qualidade | Spotless 8.9.0 (ktlint 1.8.0), detekt 2.0.0-alpha.6, Kover 0.9.9 |
