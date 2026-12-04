@@ -111,4 +111,6 @@ internal fun SQLiteConnection.convertForSync(workspaceKey: String) = transaction
         triggers(table).forEach { run(it) }
     }
     run(DELETE_ALIASES)
+    // Following what uses a deleted row reads the ratings of each card; the current format has no index for that.
+    run("CREATE INDEX ix_sync_review_item ON review_log (item_id)")
 }

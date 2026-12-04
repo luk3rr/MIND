@@ -15,7 +15,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.longOrNull
 
-private fun encode(row: Row): String = JsonObject(
+internal fun encode(row: Row): String = JsonObject(
     row.mapValues { (_, value) ->
         when (value) {
             null -> JsonNull

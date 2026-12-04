@@ -110,7 +110,7 @@ internal fun SQLiteConnection.merge(changes: List<Change>): Merged = transaction
             done == null
         }
     } while (pending.size < before)
-    recount()
+    if (changes.isNotEmpty()) recount()
     run("UPDATE sync_state SET applying = 0")
     Merged(applied, pending.size)
 }

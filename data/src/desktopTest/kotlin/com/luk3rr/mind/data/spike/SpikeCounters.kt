@@ -32,6 +32,8 @@ internal fun SQLiteConnection.recount() = run(RECOUNT)
  */
 internal fun SQLiteConnection.keepApprovalFacts(recording: String) {
     run("ALTER TABLE item ADD COLUMN approved_as_is INTEGER NOT NULL DEFAULT 0")
+    // Counting by run reads the items of each run: without this index every merge scans all items once per run.
+    run("CREATE INDEX ix_sync_item_run ON item (run_id, status, approved_at, approved_as_is)")
     run("UPDATE item SET approved_as_is = 1 WHERE approved_at IS NOT NULL AND NOT edited")
     run(
         "UPDATE item SET approved_as_is = 1 WHERE id IN (SELECT id FROM (SELECT i.id, " +
