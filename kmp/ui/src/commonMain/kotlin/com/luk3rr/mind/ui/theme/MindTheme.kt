@@ -23,6 +23,9 @@ import com.luk3rr.mind.ui.controls.TOUCH_TARGET
 /** The palette in use; for what the roles of Material do not name, such as the frame and the status colors. */
 val LocalPalette = staticCompositionLocalOf { Dracula }
 
+/** How many times the sizes of the style guide the letters are; for the widths that have to hold them. */
+val LocalTextScale = staticCompositionLocalOf { 1f }
+
 /** Every role of Material comes from the palette, so none of the greys of the default theme shows through. */
 private fun ColorScheme.from(p: Palette) = copy(
     primary = p.accent,
@@ -71,6 +74,7 @@ private val shapes = Shapes(
 fun MindTheme(darkTheme: Boolean = isSystemInDarkTheme(), textScale: Float = 1f, content: @Composable () -> Unit) {
     CompositionLocalProvider(
         LocalPalette provides if (darkTheme) Dracula else Alucard,
+        LocalTextScale provides textScale,
         LocalMinimumInteractiveComponentSize provides TOUCH_TARGET,
     ) {
         MaterialTheme(

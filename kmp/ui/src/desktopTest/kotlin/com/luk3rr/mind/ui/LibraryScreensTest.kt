@@ -82,11 +82,11 @@ class LibraryScreensTest {
     fun theOriginalFileIsOpenedAndARefusalIsToldToThePerson() = runComposeUiTest {
         val library = library()
         open(library)
-        onNodeWithTag("original-1").performScrollTo().performClick()
+        chooseFromMenu("more-material-1", "original-1")
         waitForIdle()
         assertTrue("original:1" in library.calls)
         library.openRefusal = "Nenhum programa abre este arquivo."
-        onNodeWithTag("original-1").performScrollTo().performClick()
+        chooseFromMenu("more-material-1", "original-1")
         waitForIdle()
         onNodeWithText("Nenhum programa abre este arquivo.").assertExists()
     }
@@ -137,14 +137,21 @@ class LibraryScreensTest {
         show(ScriptedCore(ScriptedStudy(cards(1)), library = library, materials = materials))
         goTo(Section.BIBLIOTECA)
         waitForIdle()
-        onNodeWithTag("analyze-1").assertDoesNotExist()
-        onNodeWithTag("analyze-3").assertDoesNotExist()
-        onNodeWithTag("analyze-2").performScrollTo().performClick()
+        // An analyzed material and a failed one are not offered the analysis.
+        for (id in listOf(1, 3)) {
+            onNodeWithTag("more-material-$id").performScrollTo().performClick()
+            onNodeWithTag("analyze-$id").assertDoesNotExist()
+            onNodeWithTag("rename-$id").performClick()
+            onNodeWithText("Cancelar").performClick()
+            waitForIdle()
+        }
+        chooseFromMenu("more-material-2", "analyze-2")
         waitForIdle()
         onNodeWithText("Nenhuma chave configurada.").assertExists()
         materials.refusal = null
-        onNodeWithTag("analyze-2").performScrollTo().performClick()
+        chooseFromMenu("more-material-2", "analyze-2")
         waitForIdle()
+        onNodeWithTag("more-material-2").performScrollTo().performClick()
         onNodeWithTag("analyze-2").assertDoesNotExist()
         assertEquals(listOf(2, 2), materials.analyzed)
     }
@@ -187,7 +194,7 @@ class LibraryScreensTest {
     fun renamingNeedsAName() = runComposeUiTest {
         val library = library()
         open(library)
-        onNodeWithTag("rename-2").performScrollTo().performClick()
+        chooseFromMenu("more-material-2", "rename-2")
         onNodeWithTag("material-text").performTextReplacement("  ")
         onNodeWithTag("material-confirm").performClick()
         waitForIdle()
@@ -203,7 +210,7 @@ class LibraryScreensTest {
     fun theSubjectIsNamedByThePerson() = runComposeUiTest {
         val library = library()
         open(library)
-        onNodeWithTag("subject-2").performScrollTo().performClick()
+        chooseFromMenu("more-material-2", "subject-2")
         onNodeWithTag("material-text").performTextReplacement("Geologia")
         onNodeWithTag("material-confirm").performClick()
         waitForIdle()
@@ -214,7 +221,7 @@ class LibraryScreensTest {
     fun deletingAsksFirstAndRemovesTheMaterial() = runComposeUiTest {
         val library = library()
         open(library)
-        onNodeWithTag("delete-material-2").performScrollTo().performClick()
+        chooseFromMenu("more-material-2", "delete-material-2")
         assertTrue(library.calls.none { it.startsWith("delete") })
         onNodeWithTag("material-confirm").performClick()
         waitForIdle()
@@ -224,15 +231,16 @@ class LibraryScreensTest {
     @Test
     fun withoutPermissionToWriteTheChangesAreOff() = runComposeUiTest {
         open(library(), readOnly = true)
-        onNodeWithTag("rename-1").performScrollTo().assertIsNotEnabled()
-        onNodeWithTag("delete-material-1").performScrollTo().assertIsNotEnabled()
+        onNodeWithTag("more-material-1").performScrollTo().performClick()
+        onNodeWithTag("rename-1").assertIsNotEnabled()
+        onNodeWithTag("delete-material-1").assertIsNotEnabled()
     }
 
     @Test
     fun theChunksOpenInPagesAndTheRoleFilterNarrowsThem() = runComposeUiTest {
         val library = library()
         open(library)
-        onNodeWithTag("chunks-1").performScrollTo().performClick()
+        chooseFromMenu("more-material-1", "chunks-1")
         waitForIdle()
         onNodeWithText("5 trechos · mostrando 1 a 2").assertIsDisplayed()
         onNodeWithTag("chunks-next").performScrollTo().performClick()
@@ -247,7 +255,7 @@ class LibraryScreensTest {
     @Test
     fun aMaterialThatWasNotAnalyzedCannotHaveItsRolesCorrected() = runComposeUiTest {
         open(library())
-        onNodeWithTag("chunks-2").performScrollTo().performClick()
+        chooseFromMenu("more-material-2", "chunks-2")
         waitForIdle()
         onNodeWithTag("not-analyzed").assertIsDisplayed()
         onNodeWithTag("role-21").performScrollTo().assertIsNotEnabled()
@@ -257,7 +265,7 @@ class LibraryScreensTest {
     fun theRoleAndTheStartOfAUnitAreCorrectedChunkByChunk() = runComposeUiTest {
         val library = library()
         open(library)
-        onNodeWithTag("chunks-1").performScrollTo().performClick()
+        chooseFromMenu("more-material-1", "chunks-1")
         waitForIdle()
         onNodeWithTag("role-11").performScrollTo().performClick()
         onNodeWithTag("role-11-example").performClick()

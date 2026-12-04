@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.ui.theme.LocalPalette
+import com.luk3rr.mind.ui.theme.LocalTextScale
 import com.luk3rr.mind.ui.theme.Space
 
 private val NARROWEST_COLUMN = 40.dp
@@ -24,8 +25,9 @@ internal val COLUMN_GAP = Space.m
 internal const val STRIPE = 0.35f
 
 /**
- * One column of a [DataTable]. [width] is the room it needs and [grow] its share of what is left over, or of what is
- * missing. Numbers are [numeric] and line up on the right; [primary] columns stay however narrow the window is.
+ * One column of a [DataTable]. [width] is the room it needs with letters of the normal size, and [grow] its share of
+ * what is left over, or of what is missing. Numbers are [numeric] and line up on the right; [primary] columns stay
+ * however narrow the window is.
  */
 class TableColumn<T>(
     val title: String,
@@ -47,20 +49,21 @@ internal class TableLayout<T>(val shown: List<TableColumn<T>>, val widths: List<
  * Fits [columns] in the room there is: while they do not fit, the last one that is not primary leaves the header and
  * opens under the row that is pressed, so nothing is ever out of sight to the side.
  */
-internal fun <T> layoutOf(columns: List<TableColumn<T>>, available: Dp): TableLayout<T> {
+internal fun <T> layoutOf(columns: List<TableColumn<T>>, available: Dp, textScale: Float = 1f): TableLayout<T> {
+    fun needed(column: TableColumn<T>) = column.width * textScale
     var shown = columns
     var hidden = emptyList<TableColumn<T>>()
-    var natural = TableLayout(shown, shown.map { it.width }, hidden)
+    var natural = TableLayout(shown, shown.map(::needed), hidden)
     while (natural.total > available) {
         val leaving = shown.lastOrNull { !it.primary } ?: break
         shown = shown - leaving
         hidden = columns.filter { it !in shown }
-        natural = TableLayout(shown, shown.map { it.width }, hidden)
+        natural = TableLayout(shown, shown.map(::needed), hidden)
     }
     val spare = available - natural.total
     val shares = shown.fold(0f) { sum, column -> sum + column.grow }
     if (shares == 0f) return natural
-    val widths = shown.map { (it.width + spare * (it.grow / shares)).coerceAtLeast(NARROWEST_COLUMN) }
+    val widths = shown.map { (needed(it) + spare * (it.grow / shares)).coerceAtLeast(NARROWEST_COLUMN) }
     return TableLayout(shown, widths, hidden)
 }
 
@@ -77,8 +80,9 @@ fun <T> DataTable(
     rowTag: (T) -> String? = { null },
 ) {
     val line = LocalPalette.current.line
+    val textScale = LocalTextScale.current
     BoxWithConstraints(modifier.fillMaxWidth()) {
-        val layout = layoutOf(columns, maxWidth)
+        val layout = layoutOf(columns, maxWidth, textScale)
         Column(Modifier.fillMaxWidth()) {
             TableHeader(layout)
             HorizontalDivider(color = line)

@@ -89,7 +89,7 @@ internal fun WorkspaceMenu(model: AppModel, workspace: WorkspaceInfo, collapsed:
     }
 }
 
-/** The name of the open workspace, or its first letter while the menu is collapsed. */
+/** The name of the open workspace or, while the menu is collapsed, the sign of switching to another. */
 @Composable
 private fun CurrentWorkspace(name: String, collapsed: Boolean, onClick: () -> Unit) {
     val palette = LocalPalette.current
@@ -102,14 +102,19 @@ private fun CurrentWorkspace(name: String, collapsed: Boolean, onClick: () -> Un
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = if (collapsed) Arrangement.Center else Arrangement.SpaceBetween,
     ) {
-        Text(
-            if (collapsed) name.take(1).uppercase() else name,
-            if (collapsed) Modifier else Modifier.weight(1f),
-            color = palette.text,
-            style = MaterialTheme.typography.bodyMedium,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        if (!collapsed) Icon(openIcon, contentDescription = null, Modifier.size(16.dp), tint = palette.muted)
+        if (collapsed) {
+            // No letter of the name says anything by itself; the arrows say that there are others to go to.
+            Icon(switchIcon, contentDescription = null, Modifier.size(18.dp), tint = palette.text)
+        } else {
+            Text(
+                name,
+                Modifier.weight(1f),
+                color = palette.text,
+                style = MaterialTheme.typography.bodyMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Icon(openIcon, contentDescription = null, Modifier.size(16.dp), tint = palette.muted)
+        }
     }
 }

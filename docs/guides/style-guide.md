@@ -72,6 +72,7 @@ Todos em `com.luk3rr.mind.ui.controls`, com os mesmos nomes e parâmetros dos do
 | Digitar | `OutlinedTextField` | Rótulo acima e caixa compacta; em buscas e filtros, só o `placeholder` |
 | Agrupar conteúdo | `Card` | Painel com borda fina |
 | Ligar e desligar | `Checkbox` ou `Switch` do Material | |
+| As ações menos usadas de uma linha ou cartão | `ActionMenu` com `MenuAction` | "Mais" com seta; a ação destrutiva em `danger` |
 | Comparar dados | `DataTable` com `TableColumn` | Cabeçalho discreto em maiúsculas, linhas listradas, números à direita |
 | Estado de algo | `Pill` | Etiqueta na cor do estado; nunca se clica |
 | Comparar uma taxa | `Meter`, junto do número | Barra curta |
@@ -81,7 +82,11 @@ Regras de uso:
 
 - Uma `Button` por área. Duas ações principais lado a lado é erro.
 - Ação destrutiva pede confirmação, e o botão de confirmar usa `danger`.
-- Um menu de opções nunca é aberto por um botão: é um `SelectBox`.
+- Um menu de **escolhas** nunca é aberto por um botão: é um `SelectBox`. Um menu de **ações** é um `ActionMenu`.
+- Numa linha de tabela ficam à vista no máximo duas ou três ações, as do dia a dia; as demais vão para o `ActionMenu`.
+- Um campo ao lado de um botão tem de ficar alinhado com ele: busca usa só o `placeholder`; campo com rótulo alinha a
+  linha pela base.
+- Comparar "antes" e "proposta" é um bloco para cada um, com nome em `Pill` e um traço da cor (`danger` e `success`).
 
 ## Tabelas
 
@@ -90,10 +95,12 @@ Regras de uso:
   da linha tocada. Uma tabela nunca rola para o lado: nada fica escondido fora da vista.
 - São principais o que identifica a linha, o que se compara com mais frequência e as ações dela.
 - Números vão à direita, com algarismos de mesma largura.
+- As larguras das colunas crescem junto com a letra escolhida.
 
 ## Moldura
 
-- **Menu lateral** (a partir de 840 dp): cor `frame`, 216 de largura, recolhível para ícones. A entrada atual é
+- **Menu lateral** (a partir de 840 dp): cor `frame`, 216 de largura, recolhível para ícones. O ícone do app tem 52
+  (40 recolhido); o workspace recolhido é um sinal de troca, nunca a primeira letra do nome. A entrada atual é
   elevada e marcada com um traço na cor de destaque.
 - **Abas:** no topo, como as de um editor; a atual tem a cor da tela.
 - **Barra de status:** versão, provedor, cronômetro, tema e "Ir para".

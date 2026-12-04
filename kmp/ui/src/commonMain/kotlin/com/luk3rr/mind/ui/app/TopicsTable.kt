@@ -15,7 +15,9 @@ import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.contract.TopicInfo
 import com.luk3rr.mind.core.contract.TopicStat
 import com.luk3rr.mind.core.listing.WITHOUT_TOPIC
+import com.luk3rr.mind.ui.controls.ActionMenu
 import com.luk3rr.mind.ui.controls.DataTable
+import com.luk3rr.mind.ui.controls.MenuAction
 import com.luk3rr.mind.ui.controls.TableColumn
 import com.luk3rr.mind.ui.controls.TextButton
 import com.luk3rr.mind.ui.controls.textColumn
@@ -67,11 +69,18 @@ private fun Actions(topic: TopicInfo?, handlers: TopicHandlers) {
             val write = handlers.canWrite
             Action("Ver itens", "items-of-${topic.id}", true) { handlers.seeItems(topic.id) }
             Action("Treinar", "train-${topic.id}", write) { handlers.train(topic) }
-            Action("Renomear", "rename-${topic.id}", write) { handlers.ask(TopicAction.Rename(topic)) }
-            Action("Mesclar", "merge-${topic.id}", write && handlers.canMerge) {
-                handlers.ask(TopicAction.Merge(topic))
-            }
-            Action("Excluir", "delete-${topic.id}", write) { handlers.ask(TopicAction.Delete(topic)) }
+            ActionMenu(
+                listOf(
+                    MenuAction("Renomear", "rename-${topic.id}", write) { handlers.ask(TopicAction.Rename(topic)) },
+                    MenuAction("Mesclar", "merge-${topic.id}", write && handlers.canMerge) {
+                        handlers.ask(TopicAction.Merge(topic))
+                    },
+                    MenuAction("Excluir", "delete-${topic.id}", write, destructive = true) {
+                        handlers.ask(TopicAction.Delete(topic))
+                    },
+                ),
+                "more-topic-${topic.id}",
+            )
         }
     }
 }

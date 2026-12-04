@@ -47,3 +47,4 @@ internal fun iconOf(entry: MenuEntry): ImageVector = icons.getValue(entry)
 internal val collapseIcon: ImageVector by lazy { lines("M11 7 L6 12 L11 17 M18 7 L13 12 L18 17") }
 internal val expandIcon: ImageVector by lazy { lines("M6 7 L11 12 L6 17 M13 7 L18 12 L13 17") }
 internal val openIcon: ImageVector by lazy { lines("M6 9 L12 15 L18 9") }
+internal val switchIcon: ImageVector by lazy { lines("M7 9 L12 4 L17 9 M7 15 L12 20 L17 15") }

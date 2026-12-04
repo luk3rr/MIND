@@ -36,7 +36,7 @@ private val ITEM_WIDTH = 180.dp
 private val NAME_WIDTH = 96.dp
 private val SHORT_WIDTH = 72.dp
 private val STATUS_WIDTH = 80.dp
-private val EDIT_WIDTH = 60.dp
+private val EDIT_WIDTH = 68.dp
 
 /** One page of the items, one in each row. */
 @Composable

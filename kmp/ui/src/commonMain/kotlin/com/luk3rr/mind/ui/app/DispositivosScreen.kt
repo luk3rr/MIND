@@ -221,7 +221,7 @@ private fun LabeledCheck(label: String, checked: Boolean, tag: String, onChange:
 private fun AddressRow(device: DeviceView, model: SyncModel, scope: kotlinx.coroutines.CoroutineScope) {
     var host by remember(device.deviceId) { mutableStateOf("") }
     var port by remember(device.deviceId) { mutableStateOf("") }
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
         OutlinedTextField(
             host,
             { host = it },

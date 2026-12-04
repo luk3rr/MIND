@@ -44,7 +44,8 @@ import com.luk3rr.mind.ui.theme.Space
 private val MENU_WIDTH = 216.dp
 private val COLLAPSED_WIDTH = 56.dp
 private val ICON = 18.dp
-private val BRAND_ICON = 28.dp
+private val BRAND_ICON = 52.dp
+private val COLLAPSED_BRAND_ICON = 40.dp
 private val SELECTED_BAR = 3.dp
 
 const val MENU_TOGGLE_TAG: String = "menu-toggle"
@@ -87,15 +88,16 @@ internal fun SideMenu(selected: Section, onSelect: (Section) -> Unit, switcher: 
 @Composable
 private fun BrandHeader(collapsed: Boolean) {
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = Space.xs),
+        Modifier.fillMaxWidth().padding(horizontal = if (collapsed) 0.dp else Space.xs),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = if (collapsed) Arrangement.Center else Arrangement.spacedBy(10.dp),
+        horizontalArrangement = if (collapsed) Arrangement.Center else Arrangement.spacedBy(Space.m),
     ) {
         LocalBrand.current.icon?.let {
-            Image(it, contentDescription = null, Modifier.size(BRAND_ICON).clip(RoundedCornerShape(Corners.dialog)))
+            val size = if (collapsed) COLLAPSED_BRAND_ICON else BRAND_ICON
+            Image(it, contentDescription = null, Modifier.size(size))
         }
         if (!collapsed) {
-            Text("MIND", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+            Text("MIND", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
         }
     }
 }

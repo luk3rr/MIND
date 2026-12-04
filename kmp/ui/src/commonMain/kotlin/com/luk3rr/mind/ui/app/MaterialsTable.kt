@@ -20,8 +20,10 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.contract.AnalysisState
 import com.luk3rr.mind.core.contract.MaterialView
+import com.luk3rr.mind.ui.controls.ActionMenu
 import com.luk3rr.mind.ui.controls.Card
 import com.luk3rr.mind.ui.controls.DataTable
+import com.luk3rr.mind.ui.controls.MenuAction
 import com.luk3rr.mind.ui.controls.Pill
 import com.luk3rr.mind.ui.controls.TableColumn
 import com.luk3rr.mind.ui.controls.TextButton
@@ -36,7 +38,7 @@ private val KIND_WIDTH = 72.dp
 private val COUNT_WIDTH = 64.dp
 private val STATUS_WIDTH = 92.dp
 private val DATE_WIDTH = 84.dp
-private val ACTIONS_WIDTH = 210.dp
+private val ACTIONS_WIDTH = 200.dp
 
 /** What the rows of the table of materials need to act on them. */
 internal class MaterialHandlers(
@@ -98,50 +100,56 @@ private fun Status(material: MaterialView) {
     }
 }
 
+/** Reading comes first, in sight; what is done now and then is in the menu. */
 @Composable
 private fun Actions(material: MaterialView, handlers: MaterialHandlers) {
     val scope = rememberCoroutineScope()
     val model = handlers.model
     val write = handlers.canWrite
+    val readers = readersOf(material)
+    val chunks = MenuAction("Ver trechos", "chunks-${material.id}", material.chunkCount > 0) {
+        scope.launch { model.openChunks(material) }
+    }
+    val more = listOfNotNull(
+        chunks.takeIf { readers.isNotEmpty() },
+        MenuAction("Abrir original", "original-${material.id}") { scope.launch { model.openOriginal(material.id) } }
+            .takeIf { model.opensOriginals },
+        analyzeText(material)?.let { label ->
+            MenuAction(label, "analyze-${material.id}", write) { scope.launch { model.analyze(material.id) } }
+        },
+        MenuAction("Renomear", "rename-${material.id}", write) { handlers.ask(MaterialAction.Rename(material)) },
+        MenuAction("Disciplina", "subject-${material.id}", write) { handlers.ask(MaterialAction.Subject(material)) },
+        MenuAction("Apagar", "delete-material-${material.id}", write, destructive = true) {
+            handlers.ask(MaterialAction.Delete(material))
+        },
+    )
     FlowRow {
-        Action("Ver trechos", "chunks-${material.id}", material.chunkCount > 0) {
-            scope.launch { model.openChunks(material) }
-        }
-        ReadButtons(material)
-        if (model.opensOriginals) {
-            Action("Abrir original", "original-${material.id}") { scope.launch { model.openOriginal(material.id) } }
-        }
-        AnalyzeButton(material, write) { scope.launch { model.analyze(material.id) } }
-        Action("Renomear", "rename-${material.id}", write) { handlers.ask(MaterialAction.Rename(material)) }
-        Action("Disciplina", "subject-${material.id}", write) { handlers.ask(MaterialAction.Subject(material)) }
-        Action("Apagar", "delete-material-${material.id}", write) { handlers.ask(MaterialAction.Delete(material)) }
+        readers.forEach { Action(it.label, it.tag, true, it.run) }
+        if (readers.isEmpty()) Action(chunks.label, chunks.tag, chunks.enabled, chunks.run)
+        ActionMenu(more, "more-material-${material.id}")
     }
 }
 
+/** The ways of reading the PDF inside the app that this device has. */
 @Composable
-private fun ReadButtons(material: MaterialView) {
-    if (material.kind != "pdf") return
-    val open = listOf(
+private fun readersOf(material: MaterialView): List<MenuAction> {
+    if (material.kind != "pdf") return emptyList()
+    return listOf(
         Triple(LocalPdfReader.current, "read", "Ler"),
         Triple(LocalPdfWindow.current, "read-window", "Ler em nova janela"),
-    )
-    open.forEach { (reader, tag, label) ->
-        if (reader != null) Action(label, "$tag-${material.id}") { reader(ReaderTarget(material.id)) }
+    ).mapNotNull { (reader, tag, label) ->
+        reader?.let { open -> MenuAction(label, "$tag-${material.id}") { open(ReaderTarget(material.id)) } }
     }
 }
 
-/** Asks for the analysis of a material that has none, or that did not end. */
-@Composable
-private fun AnalyzeButton(material: MaterialView, canWrite: Boolean, onAnalyze: () -> Unit) {
-    val label = when (material.analysis.state) {
-        AnalysisState.NONE -> "Analisar"
-        AnalysisState.FAILED, AnalysisState.PAUSED -> "Analisar de novo"
-        AnalysisState.ANALYZING, AnalysisState.DONE -> return
-    }
-    if (material.status == "indexed") Action(label, "analyze-${material.id}", canWrite, onAnalyze)
-}
+/** How asking for the analysis is called, for a material that has none or whose analysis did not end. */
+private fun analyzeText(material: MaterialView): String? = when (material.analysis.state) {
+    AnalysisState.NONE -> "Analisar"
+    AnalysisState.FAILED, AnalysisState.PAUSED -> "Analisar de novo"
+    AnalysisState.ANALYZING, AnalysisState.DONE -> null
+}?.takeIf { material.status == "indexed" }
 
 @Composable
-private fun Action(label: String, tag: String, enabled: Boolean = true, onClick: () -> Unit) {
+private fun Action(label: String, tag: String, enabled: Boolean, onClick: () -> Unit) {
     TextButton(onClick, Modifier.testTag(tag), enabled) { Text(label) }
 }

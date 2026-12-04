@@ -147,7 +147,7 @@ private fun Materials(model: BibliotecaModel, canWrite: Boolean, pretests: Libra
                 )
             }
         }
-        ListSearch(model.materialsPosition, model.materials.size, "Filtrar materiais", "materials-search")
+        ListSearch(model.materialsPosition, model.materials.size, "Filtrar materiais pelo nome", "materials-search")
         if (model.materials.size > 1) SortButton(model)
         val slice = model.materialsPosition.slice(model.orderedMaterials) { "${it.title} ${it.kind} ${it.filename}" }
         if (slice.items.isNotEmpty()) {
@@ -176,7 +176,7 @@ internal fun SearchBox(model: BibliotecaModel, scope: CoroutineScope) {
             model.query,
             { model.query = it },
             Modifier.weight(1f).testTag("library-query"),
-            label = { Text("Buscar nos materiais") },
+            placeholder = { Text("Buscar no texto dos materiais") },
             singleLine = true,
         )
         Button(
