@@ -16,12 +16,17 @@ import java.nio.file.Files
 
 private const val WHEN = "2026-12-01T10:00:00.000Z"
 
+/** Every database of a run lives under one folder, removed when the tests end. */
+private val TEMPORARY = Files.createTempDirectory("mind-spike").also { root ->
+    Runtime.getRuntime().addShutdownHook(Thread { root.toFile().deleteRecursively() })
+}
+
 internal fun openDatabase(file: File): SQLiteConnection =
     BundledSQLiteDriver().open(file.absolutePath).also { it.run("PRAGMA foreign_keys = ON") }
 
 /** A fictitious workspace in the current format, made with the real migrations, with a row in every synced table. */
 internal fun currentWorkspace(): File {
-    val folder = Files.createTempDirectory("mind-spike").toFile().also { it.deleteOnExit() }
+    val folder = Files.createTempDirectory(TEMPORARY, "workspace").toFile()
     val file = File(folder, "workspace.db")
     openDatabase(file).use { db ->
         MigrationRunner(BundledSqlDriver(db)) { WHEN }.apply(GeneratedMigrations.workspace)
@@ -104,7 +109,7 @@ internal fun SQLiteConnection.lastId(): Any? = value("SELECT last_insert_rowid()
 
 /** One copy of a workspace on one device, remembering how far it has read the other. */
 internal class Replica(val device: String, source: File) : AutoCloseable {
-    private val folder = Files.createTempDirectory("mind-replica").toFile().also { it.deleteOnExit() }
+    private val folder = Files.createTempDirectory(TEMPORARY, "replica").toFile()
     val db = openDatabase(source.copyTo(File(folder, "workspace.db")))
     private val read = mutableMapOf<String, Long>()
 
@@ -132,7 +137,10 @@ internal class Replica(val device: String, source: File) : AutoCloseable {
     /** Sets the wall clock of this device [minutes] away from the real one. */
     fun clockOff(minutes: Int) = db.run("UPDATE sync_state SET skew = ?", minutes * MINUTE)
 
-    override fun close() = db.close()
+    override fun close() {
+        db.close()
+        folder.deleteRecursively()
+    }
 }
 
 /** Exchanges until neither side finds anything new; returns the number of rounds it took. */
@@ -149,5 +157,9 @@ internal fun converted(): File = currentWorkspace().also { file -> openDatabase(
 /** Two devices that start from the same converted workspace. */
 internal fun twoDevices(block: (Replica, Replica) -> Unit) {
     val base = converted()
-    Replica("pc", base).use { pc -> Replica("tablet", base).use { tablet -> block(pc, tablet) } }
+    try {
+        Replica("pc", base).use { pc -> Replica("tablet", base).use { tablet -> block(pc, tablet) } }
+    } finally {
+        base.parentFile.deleteRecursively()
+    }
 }
