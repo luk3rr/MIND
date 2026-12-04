@@ -2,12 +2,12 @@
 
 Status: draft · Confiança: alta
 
-**Propósito.** Ferramenta de estudo local-first: importa materiais próprios (PDF, DOCX, Markdown, texto, páginas web), gera flashcards e questões que citam o trecho de origem, e agenda revisões com FSRS. [src: package.json:5; README.md]
+**Propósito.** Ferramenta de estudo local-first: importa materiais próprios (PDF, Word, Markdown, texto, páginas web), gera flashcards e questões que citam o trecho de origem e agenda revisões com FSRS. [src: README.md]
 
-**Forma.** Aplicativo desktop Electron (um processo principal + janela React), empacotado como `.deb`; não abre porta de rede. [src: electron-builder.yml; src/main/index.ts]
+**Forma.** App em Kotlin Multiplatform (Compose) para Linux, Windows e Android. O uso hoje é no desktop; o Android compila, mas ainda não foi usado num tablet. [src: settings.gradle.kts; mem: M-27]
 
-**Telas (seções).** Hoje, Biblioteca, Gerar, Estudar (e Praticar), Estatísticas, Erros, Chat, Configurações; mais boas-vindas e configuração inicial. [src: src/renderer/src/sections.ts; pages/]
+**Telas.** Menu com Hoje, Biblioteca (Materiais, Itens), Gerar (Gerar, Revisão), Estudar (Cards, Questões, Caderno de erros), Estatísticas (Desempenho, Tempo) e Chat; Configurações (Geral, Dispositivos) no rodapé. [src: docs/development.md]
 
-**Vocabulário.** *workspace* (conjunto isolado de materiais e estudo, com banco e pasta próprios); *material* (arquivo importado); *chunk* (trecho de um material, com página e seção); *item* (cartão ou questão gerada, sempre com `quote` e página de origem); *tópico* (rótulo de item); *job* (tarefa em segundo plano). [src: src/core/db/workspace-schema.ts]
+**Vocabulário.** *workspace* (conjunto isolado de materiais e estudo, com banco e pasta próprios); *material* (arquivo importado); *chunk* (trecho de um material, com página e seção); *item* (cartão ou questão); *run* (uma geração); *tópico* (rótulo de item); *job* (tarefa em segundo plano).
 
-**Estado.** Reescrita Python→TypeScript concluída; o Python só existe na tag `legacy-python`. [mem: M-11]
+**História.** Houve uma versão em Python (tag `legacy-python`) e uma em Electron/TypeScript (até o commit `546ad9c`). O app atual mantém o formato de dados da versão em Electron e usa a mesma pasta. [mem: M-11, M-33]

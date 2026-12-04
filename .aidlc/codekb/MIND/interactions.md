@@ -1,44 +1,28 @@
-# Interações principais
+# Fluxos principais
 
 Status: draft · Confiança: média
 
-**Importar material.** Biblioteca → `material:import` → diálogo nativo (`pickFiles`) → `MaterialService.importFile` copia para `files/`, cria `material` em fila → job extrai em worker (mupdf, OCR se preciso) → chunker grava `chunk` → eventos `job:*` atualizam a lista. [src: handlers.ts:83-96; src/core/ingestion/service.ts]
+## Estudar
 
-**Ver trechos.** `MaterialPreviewPage` → `material:chunks` (paginado, destaca `chunkId`) — só texto extraído; o arquivo original nunca chega à janela. [src: pages/MaterialPreviewPage.tsx]
+```mermaid
+sequenceDiagram
+  participant T as Tela
+  participant S as StudyApi
+  participant B as Banco
+  T->>S: proximo card
+  S->>B: fila (aprendendo vencidos, revisoes do dia, novos ate o limite)
+  S-->>T: frente, verso e previas
+  T->>S: avaliar (1 a 4)
+  S->>B: card_state e review_log, numa transacao
+  T->>S: desfazer, se pedido
+```
 
-**Estudar.** `study:today` / `study:next` / `study:rate` (FSRS; grava `review_log.duration_ms`) e `practice:*` (grava `attempt.seconds`). `stats:overview` agrega por dia e tópico. [src: src/core/study, src/core/stats]
+O dia de estudo vira às 4 h no fuso local. [src: core/clock/StudyDay.kt; core/study/QueueBuilder.kt]
 
-**Fonte citada.** Itens guardam `chunk_id`, `source_page` e `quote`; busca e chat levam a `.../library/<id>?chunk=<id>`. [inferred: pelo uso de chunkId em router.tsx e LibraryPage]
+## Sincronizar
 
-**Adições do intent study-time-pdf-viewer (2026-11-14).**
+Dois aparelhos pareados comparam vetores de versão por workspace e trocam o banco inteiro (e as imagens por hash); em conflito o usuário escolhe, e a versão trocada vai para `sync-backups/`. [src: core/sync/; docs/sync-protocol.md]
 
-- **Tempo.** `useActivity(fonte, contexto)` (Estudar, Praticar, prévia e leitor) envia `time:activity` (no máx. a cada 5 s) e `time:blur`; o `TimeService` abre, mantém ou fecha o intervalo (fim = última interação; ociosidade padrão 120 s). O cronômetro manual absorve os pings. Hoje, barra de status, Configurações e Estatísticas leem `time:*`.
-- **Leitor.** Biblioteca → **Ler** → `reader:info/page/text` (worker mupdf, PNG em data URL); busca e destaque por glifos; **Nova janela** (`reader:openWindow`, uma por material), **Abrir no sistema** e **Abrir original** (`material:openOriginal`, só por id). **Ver no PDF** em cards, questões, erros, buscas e Chat abre na página citada e destaca o trecho (`reader:locate`).
+## Geração
 
-**Navegação e leitor (2026-11-14).** `RouterProvider` mantém uma pilha de telas (até 50, reiniciada ao trocar de workspace); `BackLink` volta à tela de origem com o nome dela, ou à tela de reserva quando não há histórico; `Alt+←` volta. O leitor tem dois modos, página a página (padrão) e **rolagem contínua** (`ScrollPages`: todas as páginas com o tamanho final, só as vizinhas da área visível desenham imagem e texto; a escolha fica em `localStorage` `mind.reader.mode`). [src: src/renderer/src/router.tsx; src/renderer/src/pages/ReaderPage.tsx]
-
-**Tela inicial.** O menu do workspace tem **Sair do workspace**, que vai para `/welcome`; com workspaces existentes a tela mostra a lista para abrir, mais "Novo workspace" e importar backup (sem workspaces, é o convite do primeiro uso). O histórico de telas reinicia ao sair. [src: src/renderer/src/pages/WelcomePage.tsx]
-
-**Questões de cálculo.** Perfis `calculation_4` e `calculation_5` (subtipo gravado: `multiple_choice`). O modelo devolve, além do enunciado e das alternativas, `calculation { expression, decimals, unit }` e `value` em cada alternativa; o app avalia a expressão com um avaliador aritmético próprio (sem `eval`) e só guarda a questão se exatamente uma alternativa tiver o valor calculado, em `value` e no texto, e a chave do gabarito for essa (`checkCalculation`). O revisor (juiz) usa instruções próprias, que não refazem a conta. O payload guarda `calculation.result` e a explicação ganha a linha "Conta conferida pelo app". [src: src/core/generation/calc.ts; questions.ts; question-prompts.ts]
-
-**Pedido do usuário na geração.** `generation:start` e `generation:estimate` aceitam `instructions` (até 500 caracteres, texto livre) e `variations` (booleano). O texto entra no prompt depois dos trechos ("Extra instructions from the user…"), sem afrouxar as regras de fonte e citação; `variations` usa até 15 itens aprovados do material (ou do tópico, no treino) como modelos de "novas variações" e substitui a lista "não repita"; sem itens aprovados a validação falha no campo `variations`. [src: src/core/generation/prompts.ts; service.ts]
-
-**Estudar.** As telas de cards (`/w/:id/study`) e de questões (`/w/:id/study/practice`) mostram as abas **Cards** e **Questões** (`StudyTabs`, com a contagem de cada uma e uma linha explicando o modo); trocar de aba substitui a entrada do histórico em vez de empilhar. **Recarregamento.** `useInvoke` mantém os dados na tela quando a mesma chamada é recarregada (pollers da Biblioteca, da Geração e do painel semântico), mostrando o esqueleto só quando o canal ou o payload mudam. [src: src/renderer/src/hooks.ts; components/StudyTabs.tsx]
-
-**Prática de questões (2026-11-15).** A sessão guarda a lista das questões já mostradas (`deck`): **Pular** avança sem responder, **Anterior** volta a qualquer uma (respondida aparece como estava, não respondida continua aberta) e, no fim da fila, as puladas podem ser retomadas. O combobox de filtro (tópico, material, tipo) é o mesmo `FilterSelect` dos cards, alimentado por `practice:facets` (facetas só de questões); trocar o filtro ou "Refazer certas" recomeça a sessão. **Gerações incompletas.** A tabela "Gerações recentes" mostra por que uma geração ficou abaixo do pedido: contagem por motivo (sem fonte, inválido, repetido, reprovado pela revisão), quanto o modelo simplesmente deixou de devolver e a lista traduzida dos descartes (`discardLog`, até 20). [src: src/renderer/src/pages/PracticePage.tsx; GeneratePage.tsx]
-
-**Aviso de nova versão (2026-11-15).** O processo principal consulta uma vez por dia (e 10 s depois de abrir) a API pública de releases do GitHub (`UpdateService`, `startUpdateChecks`), só no app instalado (`app.isPackaged`; `MIND_UPDATE_CHECK=1/0` força e `MIND_UPDATE_URL` troca o endereço, este só fora do pacote). É um único GET anônimo (`User-Agent: MIND`, timeout de 10 s, sem dados do usuário), registrado como as demais chamadas de rede. Ignora rascunhos, pré-lançamentos, tags que não sejam versão e páginas fora de `github.com/luk3rr/MIND/`. Se a versão é maior que a instalada e não foi dispensada, o evento `update:available` mostra o banner (`UpdateBanner`, em todas as telas do workspace) com **Ver a nova versão** (abre a página da release no navegador pelo próprio núcleo, nunca por endereço vindo da janela) e **Agora não** (guarda a versão dispensada). Configurações → Atualizações liga e desliga o aviso (`update.enabled`, padrão ligado), mostra a versão instalada e faz **Verificar agora** mesmo com o aviso desligado. [src: src/core/update/service.ts; src/main/update-scheduler.ts]
-
-**Criar, melhorar e importar itens (2026-11-16).**
-
-- **Editor.** Itens → **Novo item** (ou **Criar item** no leitor) abre o `ItemEditor` num painel lateral, com o cursor no primeiro campo; `Ctrl+Enter` salva. **Melhorar com IA** pede `assist:improve` e mostra a proposta lado a lado (`ImproveProposal`, diferença por palavra); só **Salvar** grava. A fonte é opcional e vem de `SourcePicker`/`source:resolve`. [src: components/ItemEditor.tsx]
-- **Leitor.** Ao selecionar um trecho (`usePassageSelection`; aceita arrastar e triplo clique), a `SelectionBar` oferece **Gerar itens** (`GenerateFromSelection`: tipo, quantidade e assunto opcionais, estimativa de custo; rascunhos só na tela até serem salvos) e **Criar item**. Tab leva à primeira ação e Esc fecha a barra. [src: components/SelectionBar.tsx]
-- **Importação.** Itens → **Importar…** (`ImportPanel`): templates CSV/XLSX, escolher arquivo (diálogo aberto pelo núcleo; a janela nunca vê o caminho), prévia com erros e duplicadas por linha, **Importar N válidas** (transação única) e resultado. Limites: `.csv`/`.xlsx`, 10 MB, 5.000 linhas, central do zip checada antes de abrir. [src: components/ImportPanel.tsx; src/core/importing]
-
-**Estudar: cards que voltam hoje (2026-11-16, commit eb9a6b8).** `study:next` aceita `early` (estudar já os cards em aprendizado que vencem mais tarde no mesmo dia) e, quando não há card a mostrar, devolve `waiting { count, due }` (quantos voltam hoje e quando o primeiro vence). `StudyService.queue` monta a fila nesta ordem: cards em aprendizado vencidos, revisões vencidas até a virada do dia de estudo e, por fim, cards novos até o limite diário (`new_per_day`, com `extraNew` para pedir mais). Cards novos entram por `approved_at, id`, sem mistura de tópicos. [src: src/core/study/service.ts; src/main/ipc/handlers.ts] [inferred: ordem lida no código, sem confirmação do autor]
-
-**Prática de questões: como uma resposta é gravada (verificado em 2026-11-17, commit 4e7cc4e).** `practice:answer` chama `PracticeService.answer`, que valida a alternativa, calcula `correct` na hora, grava uma linha em `attempt` (`answer`, `correct`, `seconds`, `answered_at`, `day`) e devolve na mesma resposta o gabarito, o comentário e o `why` de cada alternativa. As questões não têm estado FSRS: a fila (`PracticeService.queue`) ordena por **nunca respondidas**, depois **erradas na última tentativa** (a mais antiga primeiro) e, com "Refazer certas", as acertadas. `attempt` é lido por cinco consumidores: estatísticas por tópico e por material (`StatsService`), retenção e atividade diária, o treino de pontos fracos (`generation/training.ts`), o caderno de erros (`ErrorNotebook`) e a própria fila e contagens da prática. [src: src/core/practice/service.ts; src/core/stats/service.ts; src/core/generation/training.ts; src/core/notebook/service.ts]
-
-**Por que as questões não passam pelo FSRS.** [user, 2026-11-17] É intencional: os cards servem para memorizar com repetição espaçada; as questões servem para praticar no estilo de prova, sem agendamento próprio. Isso não muda no intent study-techniques.
-
-**Práticas de estudo (2026-11-19).** *Intercalação:* `Interleaver.pick(items, keyOf, afterKey)` faz o rodízio por tópico ou material dentro de cada parte das filas de Estudar e Praticar; o servidor não guarda estado, o renderer devolve o `mixKey` do último item. *Feedback:* `FeedbackPolicy.releaseFor` decide `release_at` (imediato, bloco ou próxima virada às 4h); `PracticeService.releaseBlock/releaseAbandoned/pendingCount/openFeedback`; tela `/w/:id/study/feedback` e aviso em Hoje. *Pré-teste:* `PretestService` (rota `/w/:id/library/:materialId/pretest?count=N`), questões do material sem nenhuma linha em `attempt`, até 20 por rodada. *Calibração:* `StatsService.calibration` (80% para "tenho certeza", 60% para "acho que sei", mínimo de 5 respostas). e2e pode adiantar o relógio com `MIND_E2E_CLOCK_SHIFT_HOURS` no app não empacotado. [src: src/core/practice; src/core/study/interleave.ts; src/core/stats/service.ts]
+Ver [areas/generation.md](areas/generation.md).

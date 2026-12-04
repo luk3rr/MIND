@@ -1,28 +1,20 @@
 # Arquitetura
 
-Status: human-reviewed (2026-11-14) · Confiança: alta
+Status: draft · Confiança: alta
 
 ```mermaid
 flowchart TB
-  subgraph Renderer["Renderer (React + Vite, sandbox, CSP self)"]
-    UI[Páginas e componentes] --> Hook[useInvoke / window.mind.invoke]
-  end
-  Hook -->|"ipcRenderer.invoke('mind:invoke', canal, payload)"| Pre[preload/index.ts]
-  Pre --> Rt[main/ipc/router.ts: valida zod entrada e saída]
-  Rt --> H[main/ipc/handlers.ts]
-  H --> Core[core/core.ts]
-  Core --> Reg[WorkspaceRegistry]
-  Core --> Ing[MaterialService + workers de extração]
-  Core --> Svc[generation · review · study · practice · stats · chat · retrieval]
-  Core --> LLM[llm: OpenRouter, consentimento, custos]
-  Reg --> DB[(app.db + workspace.db por workspace)]
-  Reg --> FS[(workspaces/uuid/files)]
-  Core -. eventos job:* e window:focus-requested .-> UI
+  D[desktopApp: janela e plataforma] --> UI
+  A[androidApp: atividades] --> UI
+  UI[ui: telas Compose, modelos de tela] -->|CoreApi| C[core: regras, contrato e portas]
+  DATA[data: SQLite, arquivos, PDF, OCR, rede] -->|implementa as portas| C
+  D --> DATA
+  A --> DATA
+  C --> LLM[OpenRouter]
 ```
 
-- **Um único canal IPC** (`mind:invoke`); o preload só repassa nomes de `CHANNEL_NAMES`. [src: src/preload/index.ts:15-25; mem: M-9]
-- **Núcleo sem Electron**: diálogos nativos entram por `UiBridge`; o núcleo é testável em Vitest. [src: src/main/ipc/handlers.ts:46-55]
-- **Uma `BrowserWindow`**: `setWindowOpenHandler` nega novas janelas e `will-navigate` bloqueia URLs fora do app. [src: src/main/index.ts:56-60]
-- **Segurança**: `contextIsolation`, `sandbox`, sem `nodeIntegration`; CSP `default-src 'self'` sem `blob:`; permissões do Chromium negadas. [src: src/main/security.ts; src/main/index.ts:63-73]
-- **Instância única** (`requestSingleInstanceLock`); ao fechar, o `core` fecha bancos e jobs antes de sair. [src: src/main/index.ts:76-95,170-184]
-- **Jobs** em fila com eventos `job:progress` e `job:finished`; extração de PDF/DOCX em worker threads. [src: src/core/jobs; src/main/extract-worker.ts; src/core/ingestion/pdf.worker.ts]
+- `core` não conhece SQLite, Compose nem plataforma: declara portas (`core/store`, `core/sync/Ports.kt`, `core/llm/Llm.kt`) que `data` implementa. [src: core/src/commonMain]
+- A tela fala com as regras só pela interface `CoreApi` e suas partes (`study`, `practice`, `library`, `generation`, `reader` etc.); as respostas são `Result<T>` com códigos de erro estáveis. [src: core/src/commonMain/kotlin/com/luk3rr/mind/core/CoreApi.kt]
+- Partes que só o desktop tem (leitor de PDF, importação de documentos, OCR) ficam em `data/src/desktopMain`; o que é comum às duas JVMs fica em `data/src/jvmShared` (arquivos, backup, sincronização). [src: data/src]
+- Escrita protegida: uma pasta de dados só é gravada depois de marcada (`.mind-kmp-data`) com confirmação na tela; sem a marca, abre somente leitura. [src: core/store/FolderGuard.kt]
+- Rede: só o provedor de modelos, a importação de páginas, o aviso de versão e, com a sincronização ligada, a rede local (TLS 1.3 com certificado fixado). [mem: M-9; src: docs/sync-protocol.md]
