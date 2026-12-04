@@ -222,7 +222,7 @@ internal class ImportService(
             val label = row.topic
             val isNew = label != null && label.lowercase() !in known
             if (!repeated) seen[key] = line.line
-            if (isNew && label != null) {
+            if (isNew) {
                 known += label.lowercase()
                 newTopics += label
             }

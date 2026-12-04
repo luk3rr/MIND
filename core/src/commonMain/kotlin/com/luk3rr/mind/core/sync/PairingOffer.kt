@@ -71,7 +71,7 @@ private fun offerOf(fields: JsonObject): PairingOffer? {
     val name = fields.text("n")
     val expires = fields.number("e")
     val complete = listOf(address, fingerprint, secret, deviceId, name).all { it != null } && expires != null
-    return if (complete) PairingOffer(address!!, fingerprint!!, secret!!, deviceId!!, name!!, expires!!) else null
+    return if (complete) PairingOffer(address!!, fingerprint!!, secret!!, deviceId!!, name!!, expires) else null
 }
 
 private fun JsonObject.text(key: String): String? = (this[key] as? JsonPrimitive)?.takeIf { it.isString }?.contentOrNull

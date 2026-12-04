@@ -104,7 +104,7 @@ internal class ReaderService(
         stores.reading(workspaceId) { store ->
             val material = store.material(materialId)
                 ?: return@reading fail(ErrorCode.MATERIAL_NOT_FOUND, "Material não encontrado.")
-            val path = material.storedPath?.let { resolve(workspaceId, it) }
+            val path = resolve(workspaceId, material.storedPath)
             when {
                 path == null -> fail(ErrorCode.FILE_MISSING, "O arquivo original não foi encontrado.")
                 material.kind != "pdf" -> fail(ErrorCode.UNSUPPORTED_FILE, "O leitor abre apenas arquivos PDF.")

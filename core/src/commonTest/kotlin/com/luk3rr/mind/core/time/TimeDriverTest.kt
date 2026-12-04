@@ -14,6 +14,7 @@ import com.luk3rr.mind.core.contract.WorkspaceOnlyInput
 import com.luk3rr.mind.core.data
 import com.luk3rr.mind.core.openCore
 import com.luk3rr.mind.core.study.MemoryWorkspace
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceTimeBy
@@ -22,6 +23,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class TimeDriverTest {
     @Test
     fun theTickerSavesTheOpenIntervalEveryFewSeconds() = runTest {

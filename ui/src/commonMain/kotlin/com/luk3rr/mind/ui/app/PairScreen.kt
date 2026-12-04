@@ -26,9 +26,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.sync.PairingInvite
@@ -70,7 +69,8 @@ fun PairScreen(model: SyncModel, scanQr: (suspend () -> String?)? = null) {
 /** The device that is already set up: the code to type, where it listens and the QR code. */
 @Composable
 private fun InviteCard(invite: PairingInvite?) {
-    val clipboard = LocalClipboardManager.current
+    val clipboard = LocalClipboard.current
+    val scope = rememberCoroutineScope()
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("No aparelho que já está configurado", style = MaterialTheme.typography.titleMedium)
@@ -96,7 +96,7 @@ private fun InviteCard(invite: PairingInvite?) {
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         OutlinedButton(
-                            { clipboard.setText(AnnotatedString(invite.code)) },
+                            { scope.launch { clipboard.setClipEntry(textClip(invite.code)) } },
                             Modifier.heightIn(min = TOUCH_TARGET).testTag("invite-copy"),
                         ) { Text("Copiar código") }
                     }

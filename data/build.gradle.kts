@@ -76,6 +76,8 @@ kotlin {
         }
     }
 
+    // Applied explicitly because the dependsOn edges below would otherwise switch the default template off.
+    applyDefaultHierarchyTemplate()
     sourceSets {
         // Code that uses the JVM API (files, hashes) and runs the same on the desktop and on Android.
         val jvmShared by creating {

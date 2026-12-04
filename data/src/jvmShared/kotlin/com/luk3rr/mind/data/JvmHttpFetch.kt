@@ -11,7 +11,7 @@ import com.luk3rr.mind.core.settings.HttpReply
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.net.HttpURLConnection
-import java.net.URL
+import java.net.URI
 
 /** Asks over the network with the HTTP client every JVM and Android has. */
 internal object JvmHttpFetch : HttpFetch {
@@ -28,7 +28,7 @@ internal object JvmHttpFetch : HttpFetch {
         body: String?,
         timeoutMs: Int,
     ): HttpReply = withContext(Dispatchers.IO) {
-        val connection = URL(url).openConnection() as HttpURLConnection
+        val connection = URI.create(url).toURL().openConnection() as HttpURLConnection
         try {
             connection.requestMethod = method
             connection.connectTimeout = timeoutMs

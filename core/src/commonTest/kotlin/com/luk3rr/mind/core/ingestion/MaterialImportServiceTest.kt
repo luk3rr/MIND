@@ -180,7 +180,7 @@ class MaterialImportServiceTest {
         assertEquals("EXTRACTION_FAILED", second.errorCode)
         assertEquals("failed", second.status)
         assertTrue(rows.jobs.getValue(second.jobId!!).last().startsWith("failed:EXTRACTION_FAILED"))
-        assertTrue(rows.jobs.getValue(second.jobId!!).any { it.startsWith("progress 1.0") })
+        assertTrue(rows.jobs.getValue(second.jobId).any { it.startsWith("progress 1.0") })
         api.close()
     }
 

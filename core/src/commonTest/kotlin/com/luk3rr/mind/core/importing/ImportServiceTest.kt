@@ -119,7 +119,7 @@ class ImportServiceTest {
         assertEquals(ErrorCode.UNSUPPORTED_FILE, assertIs<Result.Fail>(wrong).error.code)
         val zip = service.preview(store, 1, ImportKind.CARD, "x.zip", ByteArray(4))
         assertEquals(ErrorCode.IMPORT_FILE_INVALID, assertIs<Result.Fail>(zip).error.code)
-        assertNull((missing as Result.Fail).error.fields)
+        assertNull(missing.error.fields)
     }
 
     @Test

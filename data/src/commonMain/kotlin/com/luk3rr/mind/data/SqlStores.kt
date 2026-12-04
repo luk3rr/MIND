@@ -418,7 +418,7 @@ internal class SqlTopicReads(private val database: WorkspaceDatabase, private va
     override suspend fun topicList(): List<TopicRow> = lock.withLock {
         val counts =
             database.topicQueries.approvedPerTopic { topicId, kind, total ->
-                (topicId!!.toInt() to kind) to total.toInt()
+                (topicId.toInt() to kind) to total.toInt()
             }.executeAsList().toMap()
         database.topicQueries.topics { id, name ->
             TopicRow(id.toInt(), name, counts[id.toInt() to "card"] ?: 0, counts[id.toInt() to "question"] ?: 0)
@@ -483,14 +483,14 @@ internal class SqlTimeReads(private val database: WorkspaceDatabase, private val
 
     override suspend fun secondsPerDay(firstDay: String): List<DayTotal> = lock.withLock {
         database.studySessionQueries.perDay(firstDay) { day, source, total ->
-            DayTotal(day, source, (total ?: 0).toInt())
+            DayTotal(day, source, total.toInt())
         }
             .executeAsList()
     }
 
     override suspend fun secondsByTopic(firstDay: String): List<TopicTotal> = lock.withLock {
         database.studySessionQueries.byTopic(firstDay) { id, name, total ->
-            TopicTotal(id?.toInt(), name, (total ?: 0).toInt())
+            TopicTotal(id?.toInt(), name, total.toInt())
         }
             .executeAsList()
     }
@@ -500,10 +500,7 @@ internal class SqlTimeReads(private val database: WorkspaceDatabase, private val
             MaterialTotal(
                 id.toInt(),
                 title,
-                (
-                    total
-                        ?: 0
-                    ).toInt(),
+                total.toInt(),
             )
         }
             .executeAsList()
@@ -538,7 +535,7 @@ internal class SqlStatsReads(private val database: WorkspaceDatabase, private va
         MaterialFigures(
             materials = q.materialList { id, title -> id.toInt() to title }.executeAsList(),
             items = q.materialItems { id, kind, status, material ->
-                MaterialItem(id.toInt(), kind, status, material!!.toInt())
+                MaterialItem(id.toInt(), kind, status, material.toInt())
             }
                 .executeAsList(),
             cardEvents = q.cardEvents { item, total, good ->
@@ -552,14 +549,14 @@ internal class SqlStatsReads(private val database: WorkspaceDatabase, private va
 
     override suspend fun reviewedCards(firstDay: String): List<ReviewedCard> = lock.withLock {
         database.statsQueries.reviewedCards(firstDay) { day, rating, previous ->
-            ReviewedCard(day, rating.toInt(), previous!!)
+            ReviewedCard(day, rating.toInt(), previous)
         }
             .executeAsList()
     }
 
     override suspend fun confidenceTallies(firstDay: String): List<ConfidenceTally> = lock.withLock {
         database.statsQueries.confidenceTallies(firstDay) { level, answers, correct ->
-            ConfidenceTally(level!!.toInt(), answers.toInt(), correct.toInt())
+            ConfidenceTally(level.toInt(), answers.toInt(), correct.toInt())
         }.executeAsList()
     }
 

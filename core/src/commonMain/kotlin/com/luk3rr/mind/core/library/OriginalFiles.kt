@@ -32,7 +32,7 @@ internal class OriginalFiles(
         if (material == null) {
             fail(ErrorCode.MATERIAL_NOT_FOUND, "Material não encontrado.")
         } else {
-            material.storedPath?.let { resolve(input.workspaceId, it) }?.let { Result.Ok(it) }
+            resolve(input.workspaceId, material.storedPath)?.let { Result.Ok(it) }
                 ?: fail(ErrorCode.FILE_MISSING, "O arquivo original não foi encontrado.")
         }
     }

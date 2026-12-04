@@ -253,7 +253,7 @@ internal class StatsService(private val clock: Clock, private val tz: TzOffset) 
         val parts =
             listOf(
                 MaterialFocus.DUE to due.toDouble(),
-                MaterialFocus.WEAK to if (weak) WEAK_BONUS + events * (WEAK_ACCURACY - (accuracy ?: 0.0)) else 0.0,
+                MaterialFocus.WEAK to if (weak) WEAK_BONUS + events * (WEAK_ACCURACY - accuracy) else 0.0,
                 MaterialFocus.UNSEEN to unseen * UNSEEN_WEIGHT,
                 MaterialFocus.REVIEW to if (approved.isEmpty()) toReview * REVIEW_WEIGHT else 0.0,
             )

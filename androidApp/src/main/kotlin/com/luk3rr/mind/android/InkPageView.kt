@@ -86,6 +86,7 @@ class InkPageView(context: Context) : FrameLayout(context) {
         addView(live, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         // The low-latency (front buffer) path is unstable on the emulator's software GPU: it throws or hangs
         // when two strokes follow each other. Real devices keep it; only the emulator uses the other helper.
+        @Suppress("DEPRECATION") // No other way to choose the helper.
         live.useHighLatencyRenderHelper = isEmulator()
         // Without this, a second view in the same process (a recreated activity) never hands its strokes over.
         live.eagerInit()

@@ -18,9 +18,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.ui.controls.Card
@@ -48,7 +47,7 @@ internal fun SelectionPanel(model: ReaderModel, novo: NovoItemModel, canWrite: B
         return
     }
     val scope = rememberCoroutineScope()
-    val clipboard = LocalClipboardManager.current
+    val clipboard = LocalClipboard.current
     Card(Modifier.fillMaxWidth().testTag("selection-panel")) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
@@ -72,7 +71,7 @@ internal fun SelectionPanel(model: ReaderModel, novo: NovoItemModel, canWrite: B
                         model.startGeneration(picked)
                     }
                     Choice("Copiar texto", "selection-copy", written) {
-                        clipboard.setText(AnnotatedString(picked.text))
+                        scope.launch { clipboard.setClipEntry(textClip(picked.text)) }
                     }
                     Choice("Recortar imagem", "selection-cut", canWrite) { scope.launch { selection.cut() } }
                 } else {

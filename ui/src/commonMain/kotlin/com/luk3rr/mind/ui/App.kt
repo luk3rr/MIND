@@ -11,9 +11,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -43,7 +43,7 @@ fun App(initialTab: AppTab = AppTab.SKELETON, openCore: ((String) -> CoreApi)? =
     MaterialTheme {
         Surface(modifier = Modifier.fillMaxSize()) {
             Column {
-                TabRow(selectedTabIndex = tab.ordinal) {
+                SecondaryTabRow(selectedTabIndex = tab.ordinal) {
                     AppTab.entries.filter { it != AppTab.STUDY || openCore != null }.forEach { entry ->
                         Tab(selected = entry == tab, onClick = { tab = entry }, text = { Text(entry.label) })
                     }

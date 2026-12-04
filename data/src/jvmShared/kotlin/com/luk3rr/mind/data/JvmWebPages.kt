@@ -89,6 +89,8 @@ private fun InputStream.upTo(limit: Int): ByteArray {
 }
 
 /** Web pages over the HTTP client every JVM and Android has. */
+// The deprecated URL constructors accept addresses as people paste them (spaces, accents); URI rejects those.
+@Suppress("DEPRECATION")
 internal object JvmWebPages : WebPages {
     override fun parse(url: String): WebAddress? = try {
         addressOf(URL(url))

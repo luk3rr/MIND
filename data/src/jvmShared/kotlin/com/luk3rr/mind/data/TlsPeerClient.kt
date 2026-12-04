@@ -106,7 +106,7 @@ class TlsPeerClient(
             val status = statusOf(head)
             val toSink = sink != null && status < STATUS_BAD_REQUEST
             readBody(reply, head) { bytes, length ->
-                if (toSink) sink?.write(bytes, 0, length) else collected.write(bytes, 0, length)
+                if (toSink) sink.write(bytes, 0, length) else collected.write(bytes, 0, length)
             }
             if (status >= STATUS_BAD_REQUEST) throw failureOf(status, collected.toByteArray())
             return collected.toByteArray()
