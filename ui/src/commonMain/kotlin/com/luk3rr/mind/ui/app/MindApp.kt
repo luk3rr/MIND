@@ -6,14 +6,11 @@
 
 package com.luk3rr.mind.ui.app
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -27,7 +24,6 @@ import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.CoreApi
 import com.luk3rr.mind.core.sync.SyncApi
 import com.luk3rr.mind.ui.controls.Button
-import com.luk3rr.mind.ui.controls.Card
 import com.luk3rr.mind.ui.controls.OutlinedTextField
 import com.luk3rr.mind.ui.controls.TextButton
 import com.luk3rr.mind.ui.theme.MindTheme

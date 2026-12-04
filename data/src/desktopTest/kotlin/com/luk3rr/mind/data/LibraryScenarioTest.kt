@@ -8,11 +8,9 @@ package com.luk3rr.mind.data
 
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
-import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import java.io.File
 import kotlin.test.Test
 
 private fun libraryScenario(name: String): JsonArray =

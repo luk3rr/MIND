@@ -10,7 +10,6 @@ import com.luk3rr.mind.core.contract.DiscardNote
 import com.luk3rr.mind.core.llm.CompleteOptions
 import com.luk3rr.mind.core.llm.LlmProvider
 import com.luk3rr.mind.core.llm.Message
-import com.luk3rr.mind.core.review.text
 import com.luk3rr.mind.core.store.NewDraft
 import com.luk3rr.mind.core.store.WorkspaceStore
 import com.luk3rr.mind.core.store.WorkspaceWriter

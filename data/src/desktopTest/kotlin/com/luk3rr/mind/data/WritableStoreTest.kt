@@ -7,7 +7,6 @@
 package com.luk3rr.mind.data
 
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
-import androidx.sqlite.execSQL
 import com.luk3rr.mind.core.DefaultCoreApi
 import com.luk3rr.mind.core.contract.ErrorCode
 import com.luk3rr.mind.core.contract.Result
@@ -23,9 +22,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.runBlocking
-import kotlinx.serialization.json.buildJsonArray
-import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.put
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals

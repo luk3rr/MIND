@@ -6,7 +6,6 @@
 
 package com.luk3rr.mind.core.generation
 
-import com.luk3rr.mind.core.review.text
 import com.luk3rr.mind.core.text.trimJs
 
 private const val OUT_OF_SCOPE = "out_of_scope"

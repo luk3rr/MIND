@@ -7,8 +7,6 @@
 package com.luk3rr.mind.core.stats
 
 import com.luk3rr.mind.core.StatsApi
-import com.luk3rr.mind.core.TEST_NOW
-import com.luk3rr.mind.core.clock.UTC
 import com.luk3rr.mind.core.contract.CalibrationFlag
 import com.luk3rr.mind.core.contract.MaterialFocus
 import com.luk3rr.mind.core.contract.StatsCalibrationInput

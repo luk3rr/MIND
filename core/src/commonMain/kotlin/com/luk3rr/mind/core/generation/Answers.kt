@@ -7,7 +7,6 @@
 package com.luk3rr.mind.core.generation
 
 import kotlinx.serialization.json.JsonElement
-import kotlinx.serialization.json.JsonObject
 
 internal val CARD_SUBTYPES = listOf("qa", "cloze", "compare", "true_false")
 private val QUESTION_SHAPES = listOf("certo_errado", "multiple_choice")

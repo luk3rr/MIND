@@ -9,9 +9,7 @@ package com.luk3rr.mind.core
 import com.luk3rr.mind.core.clock.Clock
 import com.luk3rr.mind.core.clock.TzOffset
 import com.luk3rr.mind.core.contract.EmptyOutput
-import com.luk3rr.mind.core.contract.Facet
 import com.luk3rr.mind.core.contract.Result
-import com.luk3rr.mind.core.contract.StudyFacets
 import com.luk3rr.mind.core.contract.StudyFilter
 import com.luk3rr.mind.core.contract.StudyNextInput
 import com.luk3rr.mind.core.contract.StudyNextOutput

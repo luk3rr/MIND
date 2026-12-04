@@ -20,7 +20,6 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runComposeUiTest
@@ -30,7 +29,6 @@ import com.luk3rr.mind.core.sync.NearbyView
 import com.luk3rr.mind.core.sync.PeerAddress
 import com.luk3rr.mind.core.sync.SyncProblem
 import com.luk3rr.mind.core.sync.SyncSummary
-import com.luk3rr.mind.core.sync.toText
 import com.luk3rr.mind.ui.app.ConflictScreen
 import com.luk3rr.mind.ui.app.DispositivosScreen
 import com.luk3rr.mind.ui.app.PairScreen

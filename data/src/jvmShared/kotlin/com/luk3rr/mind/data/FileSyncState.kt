@@ -13,7 +13,6 @@ import com.luk3rr.mind.core.sync.SyncJson
 import com.luk3rr.mind.core.sync.SyncProblem
 import com.luk3rr.mind.core.sync.SyncState
 import com.luk3rr.mind.core.sync.SyncSummary
-import com.luk3rr.mind.core.sync.VersionVector
 import com.luk3rr.mind.core.sync.toJson
 import com.luk3rr.mind.core.sync.versionVectorOf
 import kotlinx.coroutines.sync.Mutex

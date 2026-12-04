@@ -44,7 +44,6 @@ import com.luk3rr.mind.core.contract.TodayStudy
 import com.luk3rr.mind.core.study.Rating
 import com.luk3rr.mind.ui.CardMarkdown
 import com.luk3rr.mind.ui.controls.Button
-import com.luk3rr.mind.ui.controls.Card
 import com.luk3rr.mind.ui.controls.OutlinedButton
 import com.luk3rr.mind.ui.theme.RatingColors
 import kotlinx.coroutines.launch

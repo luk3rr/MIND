@@ -25,7 +25,6 @@ import com.luk3rr.mind.core.sync.SyncException
 import com.luk3rr.mind.core.sync.VersionVector
 import com.luk3rr.mind.data.workspace.WorkspaceDatabase
 import kotlinx.coroutines.runBlocking
-import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
