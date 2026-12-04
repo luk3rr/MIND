@@ -20,7 +20,6 @@ import com.luk3rr.mind.core.store.RunRow
 import com.luk3rr.mind.core.store.WritableWorkspaceStore
 import com.luk3rr.mind.core.text.trimJs
 import com.luk3rr.mind.core.topics.cleanTopic
-import com.luk3rr.mind.core.workspaces.TextNormalizer
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll

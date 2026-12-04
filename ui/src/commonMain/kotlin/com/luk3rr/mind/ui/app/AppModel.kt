@@ -15,7 +15,6 @@ import com.luk3rr.mind.core.contract.WorkspaceCreateInput
 import com.luk3rr.mind.core.contract.WorkspaceDeleteInput
 import com.luk3rr.mind.core.contract.WorkspaceInfo
 import com.luk3rr.mind.core.contract.WorkspaceRenameInput
-import com.luk3rr.mind.core.store.FOLDER_NOT_CLAIMED
 import com.luk3rr.mind.core.store.WRITER_ACTIVE
 import com.luk3rr.mind.core.sync.SyncApi
 import kotlinx.coroutines.CoroutineScope

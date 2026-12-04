@@ -7,12 +7,12 @@ GRADLE := ./gradlew
 ADB ?= adb
 DEB_DIR := desktopApp/build/compose/binaries/main/deb
 
-.PHONY: help install-hooks run fmt check test package install-deb android device-test licenses clean
+.PHONY: help install-hooks run fmt quality check test package install-deb android device-test licenses clean
 
 help: ## Show the available commands
 	@grep -E '^[a-zA-Z_-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  \033[35m%-14s\033[0m %s\n", $$1, $$2}'
 
-install-hooks: ## Enable the git pre-commit hook (file headers and formatting)
+install-hooks: ## Enable the git pre-commit hook (headers, style, format, detekt, compiler warnings)
 	git config core.hooksPath .githooks
 	chmod +x .githooks/pre-commit
 
@@ -21,6 +21,9 @@ run: ## Run the desktop app
 
 fmt: ## Format the Kotlin files with Spotless
 	$(GRADLE) spotlessApply
+
+quality: ## Count the code issues: headers, style, format, detekt and compiler warnings
+	scripts/quality.sh
 
 check: ## File headers, style guide, Spotless, detekt, tests, coverage and the builds
 	scripts/check-headers.sh

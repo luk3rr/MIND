@@ -4,6 +4,8 @@
  * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
  */
 
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask
+
 plugins {
     alias(libs.plugins.kotlin.multiplatform) apply false
     alias(libs.plugins.kotlin.jvm) apply false
@@ -18,16 +20,19 @@ plugins {
     alias(libs.plugins.kover)
 }
 
+// The unused import rule is off by default in ktlint and is only honoured when set here.
+val ktlintRules = mapOf("max_line_length" to "120", "ktlint_standard_no-unused-imports" to "enabled")
+
 spotless {
     kotlin {
         target("**/*.kt")
         targetExclude("**/build/**", "**/.kotlin/**")
-        ktlint(libs.versions.ktlint.get()).editorConfigOverride(mapOf("max_line_length" to "120"))
+        ktlint(libs.versions.ktlint.get()).editorConfigOverride(ktlintRules)
     }
     kotlinGradle {
         target("**/*.gradle.kts")
         targetExclude("**/build/**", "**/.kotlin/**")
-        ktlint(libs.versions.ktlint.get()).editorConfigOverride(mapOf("max_line_length" to "120"))
+        ktlint(libs.versions.ktlint.get()).editorConfigOverride(ktlintRules)
     }
 }
 
@@ -61,6 +66,15 @@ kover {
                 minBound(80)
             }
         }
+    }
+}
+
+// `-Pmind.strict=true` turns compiler warnings into errors; the pre-commit hook builds like that.
+val strict = providers.gradleProperty("mind.strict").orNull.toBoolean()
+
+subprojects {
+    tasks.withType<KotlinCompilationTask<*>>().configureEach {
+        compilerOptions.allWarningsAsErrors.set(strict)
     }
 }
 

@@ -26,6 +26,7 @@ Da raiz do repositório, pelo `Makefile` (`make help` lista todos):
 | Comando              | O que faz                                                              |
 | -------------------- | ---------------------------------------------------------------------- |
 | `make run`           | abre a janela desktop                                                  |
+| `make quality`       | conta os problemas de código (formato, imports, detekt e compilador)   |
 | `make check`         | cabeçalhos, Spotless, detekt, testes, cobertura e os builds            |
 | `make test`          | só os testes                                                           |
 | `make fmt`           | formata os arquivos Kotlin                                             |
@@ -34,7 +35,7 @@ Da raiz do repositório, pelo `Makefile` (`make help` lista todos):
 | `make android`       | instala no emulador ou no aparelho ligado (`adb devices`) e abre o app |
 | `make device-test`   | testes instrumentados no aparelho ou emulador                          |
 | `make licenses`      | relatório de licenças em `desktopApp/build/reports/licenses/`          |
-| `make install-hooks` | liga o pre-commit (cabeçalhos e formatação)                            |
+| `make install-hooks` | liga o pre-commit (cabeçalhos, estilo, formato, detekt e avisos)       |
 | `make clean`         | remove a saída do build                                                |
 
 Os alvos chamam o `./gradlew` da raiz; dá para rodar o Gradle direto se preferir.
