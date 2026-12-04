@@ -29,7 +29,7 @@ private val unicode = object : TextNormalizer {
     override fun nfd(text: String) = Normalizer.normalize(text, Normalizer.Form.NFD)
 }
 
-/** The pure rules of the generation give what the TypeScript core gives for the same input. */
+/** The pure rules of the generation give what is recorded for the same input. */
 class GenerationRulesTest {
     private val rules = Json.parseToJsonElement(readFixture("generation/rules.json")).jsonObject
 

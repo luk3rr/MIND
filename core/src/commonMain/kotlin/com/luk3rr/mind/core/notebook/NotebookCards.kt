@@ -31,7 +31,7 @@ internal fun text(payload: JsonObject, key: String): String {
 
 private fun hasImages(images: JsonObject, field: String): Boolean = (images[field] as? JsonArray)?.isNotEmpty() == true
 
-/** The text of the card that revisits a question answered wrongly (`errorCardText` of the TypeScript core). */
+/** The text of the card that revisits a question answered wrongly. */
 internal fun errorCardText(subtype: String, payload: JsonObject, options: List<FeedbackOption>): ErrorCardText {
     val statement = text(payload, "statement").trim()
     val explanation = text(payload, "explanation").trim()

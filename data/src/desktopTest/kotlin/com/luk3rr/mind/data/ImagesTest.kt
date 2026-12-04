@@ -32,10 +32,10 @@ private fun pictureFile(name: String): ByteArray = checkNotNull(
     ImagesTest::class.java.getResourceAsStream("/parity/images/files/$name"),
 ) { "missing $name" }.use { it.readBytes() }
 
-/** Holds the picture probe and the picture channels to what the TypeScript core does with the same files. */
+/** Holds the picture probe and the picture channels to what the fixtures record for the same files. */
 class ImagesTest {
     @Test
-    fun theProbeReadsEveryTestPictureLikeTheTypeScriptProbeDoes() {
+    fun theProbeReadsEveryTestPictureAsRecorded() {
         val vectors = Json.parseToJsonElement(fixtureText("images/probe.json")).jsonArray
         assertTrue(vectors.size >= 9)
         for (vector in vectors) {
@@ -102,7 +102,7 @@ class ImagesTest {
     }
 
     @Test
-    fun whatIsNotAPictureIsRefusedWithTheCodeOfTheTypeScriptCore() = with { replay ->
+    fun whatIsNotAPictureIsRefusedWithTheRecordedCode() = with { replay ->
         for ((file, code) in listOf(
             "vector.svg" to ErrorCode.IMAGE_UNSUPPORTED,
             "truncated.png" to ErrorCode.IMAGE_CORRUPT,

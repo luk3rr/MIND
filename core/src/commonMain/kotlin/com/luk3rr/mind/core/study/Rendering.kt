@@ -14,7 +14,7 @@ private val CLOZE = Regex("""\{\{c\d+::([\s\S]+?)\}\}""")
 /** A card text with its cloze gaps readable in one line: `{{c1::term}}` becomes `[term]`. */
 fun clozePlain(text: String): String = CLOZE.replace(text) { "[${it.groupValues[1]}]" }
 
-/** The front and back of a card as pieces; `hit` marks a cloze gap (`cardSides` of the TypeScript core). */
+/** The front and back of a card as pieces; `hit` marks a cloze gap. */
 internal fun cardSides(subtype: String, front: String, back: String): Pair<List<Piece>, List<Piece>> {
     if (subtype != "cloze") return listOf(Piece(front, false)) to listOf(Piece(back, false))
     val extra = if (back.isBlank()) emptyList() else listOf(Piece("\n\n" + back.trim(), false))

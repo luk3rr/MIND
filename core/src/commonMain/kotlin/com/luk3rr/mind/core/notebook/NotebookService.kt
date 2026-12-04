@@ -33,7 +33,7 @@ import kotlinx.serialization.json.jsonObject
 private const val ONLY_APPROVED = "Só questões aprovadas têm caderno de erros."
 private const val NEVER_MISSED = "Só é possível virar card uma questão que você errou."
 
-/** Turns mistakes into cards and lists everything the student got wrong (`ErrorNotebook` of the TypeScript core). */
+/** Turns mistakes into cards and lists everything the student got wrong. */
 internal class NotebookService(private val clock: Clock) {
     /** Error cards from questions plus cards rated "Errei" at least once, the latest error first. */
     private suspend fun entries(store: WorkspaceStore, topicId: Int?): List<ErrorEntry> {

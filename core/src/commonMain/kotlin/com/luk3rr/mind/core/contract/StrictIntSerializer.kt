@@ -19,7 +19,7 @@ import kotlinx.serialization.json.int
 
 /**
  * An integer that refuses text and fractions. kotlinx.serialization accepts `"1"` for an `Int`, but
- * the TypeScript contract (`z.number().int()`) does not, so the two sides would disagree.
+ * the contract does not.
  */
 object StrictIntSerializer : KSerializer<Int> {
     override val descriptor: SerialDescriptor =

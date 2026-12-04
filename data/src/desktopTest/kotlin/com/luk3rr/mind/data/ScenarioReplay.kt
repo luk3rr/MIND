@@ -176,7 +176,7 @@ data class Answer(val ok: Boolean, val output: JsonElement?, val code: String?, 
 private val pages = ScriptedPages()
 
 /**
- * Replays the calls the TypeScript core recorded (the files of `fixtures/parity/study`) against the multiplatform core
+ * Replays the recorded calls (the files of `fixtures/parity/study`) against the multiplatform core
  * over a copy of the frozen workspace, moving the clock and the time zone like the scenario did.
  */
 @Suppress("TooManyFunctions")

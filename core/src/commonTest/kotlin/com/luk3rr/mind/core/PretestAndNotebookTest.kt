@@ -95,7 +95,7 @@ class PretestAndNotebookTest {
     }
 
     @Test
-    fun startingARoundRefusesWhatTheTypeScriptCoreRefuses() = runTest {
+    fun startingARoundRefusesInvalidInput() = runTest {
         val core = openCore(workspace(question(1)), fixedIds())
         val noMaterial = assertIs<Result.Fail>(core.pretest.start(PretestStartInput(1, 9, 3)))
         assertEquals(ErrorCode.MATERIAL_NOT_FOUND, noMaterial.error.code)

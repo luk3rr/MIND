@@ -10,7 +10,7 @@ import com.luk3rr.mind.core.contract.SelectionRequest
 import com.luk3rr.mind.core.llm.Message
 import com.luk3rr.mind.core.text.trimJs
 
-// The prompts that write items from one passage, character for character the ones of the TypeScript core.
+// The prompts that write items from one passage; the tests hold them to the recorded ones.
 
 /** Most items one request can ask for. */
 internal const val MAX_SELECTION_ITEMS = 20

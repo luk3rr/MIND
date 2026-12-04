@@ -10,7 +10,7 @@ import com.luk3rr.mind.core.CoreApi
 import com.luk3rr.mind.core.DefaultCoreApi
 import com.luk3rr.mind.core.store.KnownMigrations
 
-/** Builds the core over the bundled SQLite and the migrations of the TypeScript core. */
+/** Builds the core over the bundled SQLite and its migrations. */
 object MindCore {
     internal val known =
         KnownMigrations(

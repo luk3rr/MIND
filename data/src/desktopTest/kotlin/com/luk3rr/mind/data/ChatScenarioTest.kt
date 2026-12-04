@@ -16,7 +16,7 @@ import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Replays the chat the TypeScript core recorded, asking the model exactly what it asked. */
+/** Replays the recorded chat, asking the model exactly what it asked. */
 class ChatScenarioTest {
     private fun preparedDir(): File {
         val seed = Json.parseToJsonElement(fixtureText("settings/seed.json")).jsonArray.map { it.jsonPrimitive.content }
@@ -31,12 +31,12 @@ class ChatScenarioTest {
     }
 
     @Test
-    fun theAnswerSchemaIsTheOneOfTheTypeScriptCore() {
+    fun theAnswerSchemaIsTheRecordedOne() {
         assertEquals(Json.parseToJsonElement(fixtureText("chat/schema.json")), CHAT_SCHEMA)
     }
 
     @Test
-    fun questionsAreAnsweredLikeTheTypeScriptCoreDoes() {
+    fun questionsAreAnsweredAsRecorded() {
         val steps = Json.parseToJsonElement(fixtureText("chat/chat.json")).jsonArray
         val provider = RecordedProvider(Json.parseToJsonElement(fixtureText("chat/calls.json")).jsonArray)
         try {
@@ -44,6 +44,6 @@ class ChatScenarioTest {
         } finally {
             assertEquals(emptyList(), provider.unmatched.take(1))
         }
-        assertEquals(0, provider.unused, "questions the TypeScript core asked and this one did not")
+        assertEquals(0, provider.unused, "recorded questions that were not asked")
     }
 }

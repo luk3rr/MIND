@@ -14,7 +14,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Replays the Word and PDF files the TypeScript core imported and checks the materials and chunks. */
+/** Replays the recorded import of Word and PDF files and checks the materials and chunks. */
 class DocumentIngestScenarioTest {
     @Test
     fun wordAndPdfFilesBecomeTheSameMaterialsAndChunks() {

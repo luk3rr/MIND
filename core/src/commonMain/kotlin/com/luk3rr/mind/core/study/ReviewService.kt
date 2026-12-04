@@ -29,7 +29,7 @@ private data class StoredSchedule(val fsrsJson: String, val due: String, val sta
 
 private const val NOT_STUDIABLE = "Só cards aprovados podem ser estudados."
 
-/** Rating a card and taking the rating back, with the rules of the `rate` and `undo` of the TypeScript core. */
+/** Rating a card and taking the rating back. */
 internal class ReviewService(private val clock: Clock, private val tz: TzOffset) {
     /**
      * Gives a rating to an approved card: the new schedule and a line in the review log are saved together,

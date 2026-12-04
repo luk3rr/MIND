@@ -9,8 +9,8 @@ package com.luk3rr.mind.core.contract
 import kotlinx.serialization.Serializable
 
 /**
- * Stable error codes shared with the TypeScript core (`ERROR_CODES`). The names are the wire values,
- * so a code is never renamed here without changing the other side.
+ * Stable error codes. The names are the wire values,
+ * so a code is never renamed.
  */
 @Serializable
 enum class ErrorCode {

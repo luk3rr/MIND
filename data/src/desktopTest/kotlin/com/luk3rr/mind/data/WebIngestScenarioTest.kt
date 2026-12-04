@@ -15,7 +15,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Replays the web pages the TypeScript core imported and checks the materials and chunks. */
+/** Replays the recorded import of web pages and checks the materials and chunks. */
 class WebIngestScenarioTest {
     @Test
     fun webPagesBecomeTheSameMaterialsAndChunks() {

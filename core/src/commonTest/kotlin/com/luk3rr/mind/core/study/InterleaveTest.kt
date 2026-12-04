@@ -54,7 +54,7 @@ class InterleaveTest {
     }
 
     @Test
-    fun aKeyThatIsNotWellFormedActsLikeTheTypeScriptCoreDoes() {
+    fun aKeyThatIsNotWellFormedActsAsRecorded() {
         // "1" has no number after the prefix: it counts as 0, so every group is after it.
         assertEquals("a1", pick(items, ::key, "1")?.name)
         // Text that is no number is after no numbered group; only the group without a key counts as after it.

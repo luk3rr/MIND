@@ -23,7 +23,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** The Kotlin port against the vectors the TypeScript scheduler produced (fuzz off). */
+/** The Kotlin port against the reference vectors (fuzz off). */
 class FsrsParityTest {
     private val vectors = Json.parseToJsonElement(readFixture("fsrs/vectors.json")).jsonObject
 
@@ -58,7 +58,7 @@ class FsrsParityTest {
     }
 
     @Test
-    fun everyVectorMatchesTheTypeScriptScheduler() {
+    fun everyRecordedVectorMatches() {
         val cases = vectors.getValue("cases").jsonArray.map { it.jsonObject }
         assertTrue(cases.size >= 45)
         assertTrue(cases.any { it.getValue("params").jsonPrimitive.content == "fuzz-default" })

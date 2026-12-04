@@ -14,10 +14,10 @@ import kotlinx.serialization.json.jsonPrimitive
 import java.io.File
 import kotlin.test.Test
 
-/** Replays the settings scenario the TypeScript core recorded, over an `app.db` with the same costs and prices. */
+/** Replays the recorded settings scenario, over an `app.db` with the same costs and prices. */
 class SettingsScenarioTest {
     @Test
-    fun settingsConsentAndCostsAreSavedAndReadLikeTheTypeScriptCoreDoes() {
+    fun settingsConsentAndCostsAreSavedAndReadAsRecorded() {
         val seed = Json.parseToJsonElement(fixtureText("settings/seed.json")).jsonArray.map { it.jsonPrimitive.content }
         val dir = copyFixtureDataDir("review", "study")
         val connection = BundledSQLiteDriver().open(File(dir, "app.db").absolutePath)

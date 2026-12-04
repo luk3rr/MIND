@@ -64,7 +64,7 @@ private fun filesOf(folder: File, prefix: String = ""): List<String> =
         if (it.isDirectory) filesOf(it, relative) else listOf(relative)
     }
 
-/** Holds the backup of a workspace to what the TypeScript core does with the same archives. */
+/** Holds the backup of a workspace to what the fixtures record for the same archives. */
 class BackupTest {
     private val vectors = Json.parseToJsonElement(fixtureText("backup/vectors.json")).jsonArray
 
@@ -125,13 +125,13 @@ class BackupTest {
     }
 
     @Test
-    fun everyArchiveIsImportedOrRefusedLikeTheTypeScriptCoreDoes() {
+    fun everyArchiveIsImportedOrRefusedAsRecorded() {
         assertTrue(vectors.size >= 10)
         for (vector in vectors) run(vector.jsonObject)
     }
 
     @Test
-    fun theNameOfTheFileIsTheOneTheTypeScriptCoreOffers() = runBlocking {
+    fun theNameOfTheFileIsTheRecordedOne() = runBlocking {
         val replay = ScenarioReplay(copyFixtureDataDir("review", "study"), "study")
         replay.start()
         try {
@@ -161,11 +161,6 @@ class BackupTest {
             assertIs<Result.Ok<*>>(replay.core.backup.export(1, sink))
             val copy = assertIs<Result.Ok<WorkspaceInfo>>(replay.core.backup.import(sourceOf(out.toByteArray()))).data
             assertEquals("Study workspace (importado)", copy.name)
-            // The archive the Electron core must be able to import: see `scripts/parity/reopen.ts`.
-            val target =
-                File(checkNotNull(System.getProperty("mind.reopenDir")) { "mind.reopenDir is not set" }, "backup-files")
-            target.mkdirs()
-            File(target, "kotlin.zip").writeBytes(out.toByteArray())
             replay.close()
             val folder = folderOf(replay.dir, copy.id)
             assertEquals(

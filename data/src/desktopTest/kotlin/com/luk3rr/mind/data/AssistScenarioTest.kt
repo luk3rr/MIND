@@ -22,7 +22,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 
-/** Replays what the TypeScript core recorded for the model's help with an item, with the same scripted model. */
+/** Replays what was recorded for the model's help with an item, with the same scripted model. */
 class AssistScenarioTest {
     private fun preparedDir(): File {
         val seed = Json.parseToJsonElement(fixtureText("settings/seed.json")).jsonArray.map { it.jsonPrimitive.content }
@@ -37,13 +37,13 @@ class AssistScenarioTest {
     }
 
     @Test
-    fun theHelpOfTheModelAnswersLikeTheTypeScriptCoreDoes() {
+    fun theHelpOfTheModelAnswersAsRecorded() {
         val steps = Json.parseToJsonElement(fixtureText("assist/assist.json")).jsonArray
         replayOver(preparedDir(), "assist", "study", steps, ScriptedProvider()).close()
     }
 
     @Test
-    fun theMessagesSentToTheModelAreTheSameAsTheTypeScriptCoreSends() {
+    fun theMessagesSentToTheModelAreTheRecordedOnes() {
         val recorded = Json.parseToJsonElement(fixtureText("assist/prompts.json")).jsonArray
         val provider = ScriptedProvider()
         val replay = ScenarioReplay(preparedDir(), "study", model = provider)

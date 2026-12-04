@@ -37,7 +37,7 @@ private fun commonSizes(a: List<String>, b: List<String>): Array<IntArray> {
 
 /**
  * The words that stay, go and come between two texts (longest common subsequence of words, with the spaces kept so
- * both texts can be put back together), as `wordDiff` of the TypeScript app does.
+ * both texts can be put back together).
  */
 fun wordDiff(before: String, after: String): List<DiffSegment> {
     val a = tokens(before)

@@ -17,7 +17,7 @@ private const val MARKER_TEXT: String = "mind-kmp-data v1"
 
 /**
  * Decides whether the app may write in a data folder. A folder is writable only when the app itself marked
- * it, so a folder that belongs to the Electron app, or any other copy, is never written by accident.
+ * it, so a folder that belongs to another version of the app, or any copy, is never written by accident.
  */
 internal class FolderGuard(private val factory: StoreFactory, private val dataDir: String) {
     /** Whether the folder carries a valid marker. */

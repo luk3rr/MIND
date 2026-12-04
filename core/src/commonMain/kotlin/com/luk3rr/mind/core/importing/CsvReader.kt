@@ -122,7 +122,7 @@ private fun guessDelimiter(text: String, newline: String): Char {
     return best ?: ','
 }
 
-/** The rows of a CSV text, the way the TypeScript core reads them (BOM dropped, separator guessed). */
+/** The rows of a CSV text, with the BOM dropped and the separator guessed. */
 internal fun readCsv(raw: String): List<List<String>> {
     val text = if (raw.startsWith(BOM)) raw.substring(1) else raw
     val newline = guessNewline(text)

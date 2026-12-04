@@ -44,7 +44,7 @@ import kotlin.test.assertTrue
 
 private const val NOW = 1_773_154_800_000L
 
-/** How far, in PDF points, a box may be from the one the TypeScript reader found with its own engine. */
+/** How far, in PDF points, a box may be from the recorded one, which another engine found. */
 private const val ACROSS = 2.0
 private const val DOWN = 4.0
 
@@ -134,7 +134,7 @@ private suspend fun call(core: CoreApi, channel: String, input: JsonObject): Res
     }
 }
 
-/** The study workspace with the example PDFs added as the TypeScript scenario added them. */
+/** The study workspace with the example PDFs added as the recorded scenario has them. */
 private suspend fun prepared(): File {
     val dir = copyFixtureDataDir("study", "study")
     File(dir, FOLDER_MARKER_FILE).writeText("mind-kmp-data v1\n")
@@ -156,10 +156,10 @@ private suspend fun prepared(): File {
     return dir
 }
 
-/** Replays what the TypeScript reader answered about the example PDFs, over the PDFBox reader. */
+/** Replays the recorded answers about the example PDFs, over the PDFBox reader. */
 class ReaderScenarioTest {
     @Test
-    fun theReaderAnswersAsTheTypeScriptOneDid() = runBlocking {
+    fun theReaderAnswersAsRecorded() = runBlocking {
         val dir = prepared()
         val core = DefaultCoreApi(
             BundledStoreFactory(),

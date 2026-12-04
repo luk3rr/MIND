@@ -29,7 +29,7 @@ fun jsonDifference(expected: JsonElement, actual: JsonElement, path: String = ""
     else -> "$path: $expected != $actual"
 }
 
-/** A field that is `null` counts as absent: the TypeScript contract leaves some optional fields out, others null. */
+/** A field that is `null` counts as absent: the recordings leave some optional fields out and others null. */
 private fun JsonObject.withoutNulls() = filterValues { it != JsonNull }
 
 private fun objectDifference(expected: JsonObject, actual: JsonObject, path: String): String? {

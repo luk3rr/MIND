@@ -50,7 +50,7 @@ private fun codeOf(point: String): Int = if (point.length == 2) {
 private fun foldCase(piece: String) = if (piece == "ß") "ss" else piece.lowercase()
 
 /**
- * Normalizes text for comparison, as the TypeScript core does: ligatures expanded (NFKC), typographic quotes and
+ * Normalizes text for comparison: ligatures expanded (NFKC), typographic quotes and
  * dashes made ASCII, invisible characters dropped, whitespace runs collapsed to one space and case folded.
  */
 internal fun normalizeForQuote(text: String, normalizer: TextNormalizer): String = buildString {

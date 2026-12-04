@@ -10,7 +10,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 
-// The JSON Schemas of the answers asked of the model, as the TypeScript core derives them.
+// The JSON Schemas of the answers asked of the model.
 
 private fun schema(text: String): JsonObject = Json.parseToJsonElement(text).jsonObject
 

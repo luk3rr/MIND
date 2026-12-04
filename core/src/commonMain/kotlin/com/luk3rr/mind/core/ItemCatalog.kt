@@ -16,7 +16,7 @@ import kotlinx.serialization.json.jsonObject
 
 private const val CATALOG_TEXT = 400
 
-/** Turns a stored item into the row `items:list` answers, as the TypeScript `catalog()` does. */
+/** Turns a stored item into the row `items:list` answers. */
 internal object ItemCatalog {
     fun toInfo(row: ItemRow): ItemInfo {
         val payload = parsePayload(row.payloadJson)

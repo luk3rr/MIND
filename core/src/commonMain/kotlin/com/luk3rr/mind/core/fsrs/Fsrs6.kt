@@ -16,7 +16,7 @@ import kotlin.math.pow
 /**
  * The FSRS-6 model, ported from `ts-fsrs` 6.0.0 (MIT, `models/fsrs-6`; see `THIRD-PARTY-NOTICES.md`):
  * the same formulas and the same rounding, so a card gets the same stability and difficulty as in the
- * TypeScript core.
+ * original.
  */
 internal class Fsrs6(
     private val weights: List<Double> = DEFAULT_WEIGHTS,

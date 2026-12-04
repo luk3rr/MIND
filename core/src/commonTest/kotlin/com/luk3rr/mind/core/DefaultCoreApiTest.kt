@@ -268,7 +268,7 @@ class DefaultCoreApiTest {
     }
 
     @Test
-    fun mapsItemsLikeTheTypeScriptCatalog() = runTest {
+    fun mapsStoredItemsToCatalogRows() = runTest {
         val rows =
             listOf(
                 item(1, "card", """{"front":"F","back":"B"}"""),

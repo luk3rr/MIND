@@ -33,9 +33,9 @@ private fun nameTaken() = fail(ErrorCode.VALIDATION_ERROR, NAME_TAKEN, listOf(Fi
 private fun notFound(id: Int) = fail(ErrorCode.WORKSPACE_NOT_FOUND, "Não existe workspace com id $id.")
 
 /**
- * Creating, renaming and deleting workspaces over `app.db` and the folders of the data folder (`WorkspaceRegistry` of
- * the TypeScript core). Two things change at once (the registry and a folder), so a failure in between undoes what was
- * done. Folders that are not in the registry are left alone.
+ * Creating, renaming and deleting workspaces over `app.db` and the folders of the data folder. Two things change at
+ * once (the registry and a folder), so a failure in between undoes what was done. Folders that are not in the registry
+ * are left alone.
  */
 internal class WorkspaceRegistry(
     private val factory: StoreFactory,

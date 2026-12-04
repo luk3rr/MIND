@@ -23,7 +23,7 @@ import java.util.zip.ZipOutputStream
 
 private const val BUFFER = 64 * 1024
 
-/** The files of a folder as paths relative to it, sorted like the TypeScript core sorts them. */
+/** The files of a folder as paths relative to it, sorted. */
 private fun listRelative(folder: File, prefix: String = ""): List<String> =
     folder.listFiles().orEmpty().sortedBy { it.name }.flatMap {
         val relative = if (prefix.isEmpty()) it.name else "$prefix/${it.name}"

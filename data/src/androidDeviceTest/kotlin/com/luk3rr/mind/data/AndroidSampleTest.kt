@@ -72,7 +72,7 @@ class AndroidSampleTest {
     }
 
     @Test
-    fun listsTheItemsLikeTheTypeScriptHandlersAndLeavesTheFilesUntouched() = runBlocking {
+    fun listsTheRecordedItemsAndLeavesTheFilesUntouched() = runBlocking {
         val dir = copySample()
         val files = listOf(File(dir, "app.db"), File(dir, "workspaces/sample/workspace.db"))
         val before = files.map(::sha256)
@@ -166,7 +166,7 @@ class AndroidSampleTest {
     }
 
     @Test
-    fun everyGoldenCardOfTheTypeScriptHandlerIsReproducedOnAndroid() = runBlocking {
+    fun everyGoldenCardIsReproducedOnAndroid() = runBlocking {
         val dir = copySample()
         val core = DefaultCoreApi(BundledStoreFactory(), dir.absolutePath, KNOWN) { SAMPLE_NOW }
         core.openWorkspace(1)

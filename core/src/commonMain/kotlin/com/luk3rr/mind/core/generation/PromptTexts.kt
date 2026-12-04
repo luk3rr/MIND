@@ -6,7 +6,7 @@
 
 package com.luk3rr.mind.core.generation
 
-// The texts sent to the model, the same as the TypeScript core sends.
+// The texts sent to the model; the tests hold them to the recorded ones.
 
 internal const val MIN_QUOTE = 15
 

@@ -35,7 +35,7 @@ private fun copyKeyFiles(): File {
 
 class SettingsTest {
     @Test
-    fun theKeyTheElectronAppStoredIsReadHereAndTheEnvironmentWins() {
+    fun theKeyAnEarlierVersionStoredIsReadHereAndTheEnvironmentWins() {
         val dir = copyKeyFiles()
         val store = FileKeyStore(dir) { null }
         assertEquals(COMPAT_KEY, store.apiKey())
@@ -52,11 +52,6 @@ class SettingsTest {
         assertNull(store.apiKey())
         store.save("sk-or-kotlin-key-9876")
         assertEquals("sk-or-kotlin-key-9876", FileKeyStore(dir) { null }.apiKey())
-        // The file the Electron code must be able to read: see `scripts/parity/reopen.ts`.
-        val target =
-            File(checkNotNull(System.getProperty("mind.reopenDir")) { "mind.reopenDir is not set" }, "ai-files")
-        target.deleteRecursively()
-        dir.copyRecursively(target)
         store.clear()
         assertNull(FileKeyStore(dir) { null }.apiKey())
         assertNull(store.source())

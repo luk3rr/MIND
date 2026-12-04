@@ -147,7 +147,7 @@ class PracticeApiTest {
     }
 
     @Test
-    fun answeringRefusesWhatTheTypeScriptCoreRefuses() = runTest {
+    fun answeringRefusesInvalidInput() = runTest {
         val memory = workspace(question(1), question(2, status = "draft"), question(3, kind = "card"))
         val practice = openCore(memory).practice
         assertEquals(

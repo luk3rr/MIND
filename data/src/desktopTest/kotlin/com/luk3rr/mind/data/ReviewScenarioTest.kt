@@ -14,40 +14,40 @@ import kotlin.test.Test
 private fun reviewScenario(name: String): JsonArray =
     Json.parseToJsonElement(fixtureText("review/$name.json")).jsonArray
 
-/** Replays the review scenarios the TypeScript core recorded over a copy of the review workspace. */
+/** Replays the recorded review scenarios over a copy of the review workspace. */
 class ReviewScenarioTest {
     @Test
-    fun theRunsAndItemsAreReadLikeTheTypeScriptCoreDoes() {
+    fun theRunsAndItemsAreReadAsRecorded() {
         replay("reading", "review", "study", reviewScenario("reading")).close()
     }
 
     @Test
-    fun decidingChangesTheItemsAndTheCountersLikeTheTypeScriptCoreDoes() {
-        keepForTheElectronCore("review-deciding", replay("deciding", "review", "study", reviewScenario("deciding")))
+    fun decidingChangesTheItemsAndTheCountersAsRecorded() {
+        replay("deciding", "review", "study", reviewScenario("deciding")).close()
     }
 
     @Test
-    fun editingWritesTheSamePayloadAndTopicLikeTheTypeScriptCoreDoes() {
-        keepForTheElectronCore("review-editing", replay("editing", "review", "study", reviewScenario("editing")))
+    fun editingWritesTheSamePayloadAndTopicAsRecorded() {
+        replay("editing", "review", "study", reviewScenario("editing")).close()
     }
 
     @Test
-    fun itemsWrittenByHandAndSourcesPlacedLikeTheTypeScriptCoreDoes() {
-        keepForTheElectronCore("review-authoring", replay("authoring", "review", "study", reviewScenario("authoring")))
+    fun itemsWrittenByHandAndSourcesPlacedAsRecorded() {
+        replay("authoring", "review", "study", reviewScenario("authoring")).close()
     }
 
     @Test
-    fun aStoredPictureIsReadCountedAndSweptLikeTheTypeScriptCoreDoes() {
-        keepForTheElectronCore("review-images", replay("images", "review", "study", reviewScenario("images")))
+    fun aStoredPictureIsReadCountedAndSweptAsRecorded() {
+        replay("images", "review", "study", reviewScenario("images")).close()
     }
 
     @Test
-    fun picturesOnItemsAreCheckedAndKeptLikeTheTypeScriptCoreDoes() {
-        keepForTheElectronCore("review-pictures", replay("pictures", "review", "study", reviewScenario("pictures")))
+    fun picturesOnItemsAreCheckedAndKeptAsRecorded() {
+        replay("pictures", "review", "study", reviewScenario("pictures")).close()
     }
 
     @Test
-    fun bulkActionsChangeTheSameItemsLikeTheTypeScriptCoreDoes() {
-        keepForTheElectronCore("review-bulk", replay("bulk", "review", "study", reviewScenario("bulk")))
+    fun bulkActionsChangeTheSameItemsAsRecorded() {
+        replay("bulk", "review", "study", reviewScenario("bulk")).close()
     }
 }

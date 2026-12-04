@@ -109,8 +109,8 @@ internal fun readOnlyDriver(path: String): BundledSqlDriver {
 }
 
 /**
- * A connection that may write, set up like the one of the Electron app (`foreign_keys` on, WAL journal) so the
- * file it leaves behind opens there without a difference. A write transaction takes the lock up front.
+ * A connection that may write, set up for the data format (`foreign_keys` on, WAL journal), the same earlier
+ * versions of the app used. A write transaction takes the lock up front.
  */
 internal fun writableDriver(path: String): BundledSqlDriver {
     require(fileExists(path)) { "missing database: $path" }
@@ -126,7 +126,7 @@ internal fun writableDriver(path: String): BundledSqlDriver {
     return BundledSqlDriver(connection, beginSql = "BEGIN IMMEDIATE")
 }
 
-/** A new database in WAL mode with every migration of the TypeScript core applied, then closed. */
+/** A new database in WAL mode with every migration applied, then closed. */
 private fun createDatabase(path: String, migrations: List<Migration>, appliedAt: String) {
     val connection = BundledSQLiteDriver().open(path, SQLITE_OPEN_READWRITE or SQLITE_OPEN_CREATE)
     try {

@@ -25,7 +25,7 @@ private const val TAG_BITS = 128
 private const val KEY_BYTES = 32
 
 /**
- * Keeps the provider key encrypted at rest with a local AES-256-GCM key, in the format of the Electron app
+ * Keeps the provider key encrypted at rest with a local AES-256-GCM key, in the format earlier versions wrote
  * (`credentials.enc` is the IV, the cipher text and the tag; `keystore.key` is the 32 bytes of the key), both private
  * to the user. The environment variable wins over the stored key.
  */

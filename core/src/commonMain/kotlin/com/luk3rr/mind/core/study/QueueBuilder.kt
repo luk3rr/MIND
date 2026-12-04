@@ -33,7 +33,7 @@ internal class QueueRequest(
 )
 
 /**
- * The cards to study, in the order of the TypeScript core: learning cards that are due, then reviews due before the
+ * The cards to study, in order: learning cards that are due, then reviews due before the
  * day ends, then new cards up to the daily limit. A learning card that is not due yet comes back when its time comes.
  */
 internal class QueueBuilder(private val tz: TzOffset) {

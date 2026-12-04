@@ -137,7 +137,7 @@ fun extractText(bytes: ByteArray, markdown: Boolean, progress: (Double, String) 
     } catch (_: CharacterCodingException) {
         throw ExtractionException(ErrorCode.EXTRACTION_FAILED, "O arquivo não está em UTF-8.")
     }
-    // The decoder drops one byte order mark and the text drops another one, as in the TypeScript core.
+    // The decoder drops one byte order mark and the text drops another one.
     val content = decoded.removePrefix("").removePrefix("﻿")
     val segments = markdownSegments(content, markdown)
     progress(1.0, "texto lido")

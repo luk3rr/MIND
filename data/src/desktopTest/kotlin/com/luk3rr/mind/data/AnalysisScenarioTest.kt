@@ -18,7 +18,7 @@ import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Replays the analyses the TypeScript core recorded: by itself after an import, and asked for. */
+/** Replays the recorded analyses: by itself after an import, and asked for. */
 class AnalysisScenarioTest {
     private fun preparedDir(): File {
         val seed = Json.parseToJsonElement(fixtureText("settings/seed.json")).jsonArray.map { it.jsonPrimitive.content }
@@ -33,13 +33,13 @@ class AnalysisScenarioTest {
     }
 
     @Test
-    fun materialsAreAnalyzedLikeTheTypeScriptCoreDoes() {
+    fun materialsAreAnalyzedAsRecorded() {
         val steps = Json.parseToJsonElement(fixtureText("analysis/analysis.json")).jsonArray
         replayOver(preparedDir(), "analysis", "study", steps, ScriptedProvider()).close()
     }
 
     @Test
-    fun theMessagesOfAWindowAreTheSameAsTheTypeScriptCoreSends() {
+    fun theMessagesOfAWindowAreTheRecordedOnes() {
         val recorded = Json.parseToJsonElement(fixtureText("analysis/prompts.json")).jsonArray.map { it.jsonObject }
         for (entry in recorded) {
             val window = entry.getValue("window").jsonObject

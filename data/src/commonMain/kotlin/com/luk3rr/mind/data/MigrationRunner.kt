@@ -34,7 +34,7 @@ fun SqlDriver.appliedMigrationIds(): List<String> = try {
 
 /**
  * Applies pending migrations in order, each in its own transaction, and records them in
- * `_migrations` like the TypeScript core does. A database that holds an id this version does not
+ * `_migrations`. A database that holds an id this version does not
  * know is refused instead of changed.
  */
 class MigrationRunner(private val driver: SqlDriver, private val appliedAt: () -> String) {

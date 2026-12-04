@@ -24,7 +24,7 @@ import kotlinx.serialization.json.jsonObject
 
 private const val OPTION_IMAGES = "option."
 
-/** An item of the workspace as the practice reads it from its payload (`ItemInfo` of the TypeScript review service). */
+/** An item of the workspace as the practice reads it from its payload. */
 internal class QuestionInfo(
     val id: Int,
     val subtype: String,

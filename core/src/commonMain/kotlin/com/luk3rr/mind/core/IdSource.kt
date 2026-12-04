@@ -15,7 +15,7 @@ fun interface IdSource {
     fun newId(): String
 }
 
-/** Identifiers that nobody can guess: the UUIDs the TypeScript core makes with `randomUUID()`. */
+/** Identifiers that nobody can guess: random UUIDs. */
 @OptIn(ExperimentalUuidApi::class)
 object RandomIds : IdSource {
     override fun newId(): String = Uuid.random().toString()

@@ -133,7 +133,7 @@ data class TimeActivityInput(
     }
 }
 
-/** The settings of the timer; the limits are those the TypeScript core enforces. */
+/** The settings of the timer; the limits are checked by the use case. */
 @Serializable
 data class TimeSettings(val dailyGoalMin: Int, val idleSeconds: Int, val autoEnabled: Boolean) {
     init {
@@ -142,7 +142,7 @@ data class TimeSettings(val dailyGoalMin: Int, val idleSeconds: Int, val autoEna
     }
 }
 
-/** `time:saveSettings` input; the limits are checked by the use case, not by the schema (like the TypeScript one). */
+/** `time:saveSettings` input; the limits are checked by the use case, not by the schema. */
 @Serializable
 data class TimeSaveSettingsInput(
     val workspaceId: Int,

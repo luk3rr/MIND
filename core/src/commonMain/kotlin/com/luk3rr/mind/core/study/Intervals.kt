@@ -49,7 +49,7 @@ private fun years(years: Double): String {
     return text + if (years < ONE_AND_A_HALF_YEARS && text == "1,0") " ano" else " anos"
 }
 
-/** Python's `round` (halves to even) for non-negative numbers, as the TypeScript core does. */
+/** Python's `round` (halves to even) for non-negative numbers. */
 private fun pyRound(value: Double): Long {
     val whole = floor(value)
     val diff = value - whole

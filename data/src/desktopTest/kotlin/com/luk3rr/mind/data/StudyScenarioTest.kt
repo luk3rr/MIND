@@ -23,7 +23,7 @@ import kotlin.test.assertTrue
 internal fun scenarioFile(name: String): JsonObject =
     Json.parseToJsonElement(fixtureText("study/$name.json")).jsonObject
 
-/** Replays one list of recorded steps and checks every answer and every recorded row against the TypeScript core. */
+/** Replays one list of recorded steps and checks every answer and every recorded row against the reference. */
 internal fun replay(label: String, set: String, folder: String, steps: JsonArray): ScenarioReplay =
     replayOver(copyFixtureDataDir(set, folder), label, folder, steps)
 
@@ -62,35 +62,18 @@ internal fun replayOver(
     replay
 }
 
-/** Keeps the copy the replay wrote where `scripts/parity/reopen.ts` can open it with the TypeScript core. */
-private fun keepForTheElectronCore(name: String, replay: ScenarioReplay, last: JsonObject) {
-    replay.close()
-    val target = File(checkNotNull(System.getProperty("mind.reopenDir")) { "mind.reopenDir is not set" }, name)
-    target.deleteRecursively()
-    replay.dir.copyRecursively(target)
-    val rows = last.getValue("rows").jsonObject
-    File(target, "expected.json").writeText(
-        buildJsonObject {
-            put("workspaceFolder", kotlinx.serialization.json.JsonPrimitive("study"))
-            put("cardState", rows.getValue("cardState"))
-            put("reviewLog", rows.getValue("reviewLog"))
-        }.toString(),
-    )
-}
-
 class StudyScenarioTest {
     private val rateUndo = scenarioFile("rate-undo")
 
     @Test
-    fun ratingAndUndoingGiveWhatTheTypeScriptCoreGaveAndWriteTheSameRows() {
+    fun ratingAndUndoingGiveTheRecordedAnswersAndRows() {
         replay("history", "study", "study", rateUndo.getValue("history").jsonArray).close()
     }
 
     @Test
     fun theStudyDayTurnsOverAtFourInTheLocalTime() {
         val steps = rateUndo.getValue("boundary").jsonArray
-        val replay = replay("boundary", "study", "study", steps)
-        keepForTheElectronCore("rate-undo-boundary", replay, steps.last().jsonObject)
+        replay("boundary", "study", "study", steps).close()
     }
 
     @Test
@@ -100,7 +83,7 @@ class StudyScenarioTest {
     }
 
     @Test
-    fun theSettingsOfTheStudyAreCheckedAndSavedLikeTheTypeScriptCoreDoes() {
+    fun theSettingsOfTheStudyAreCheckedAndSavedAsRecorded() {
         val steps = scenarioFile("settings").getValue("study").jsonArray
         replay("settings", "study", "study", steps).close()
     }

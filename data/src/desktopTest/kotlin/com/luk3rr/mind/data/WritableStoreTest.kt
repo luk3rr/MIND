@@ -143,7 +143,7 @@ class WritableStoreTest {
     }
 
     @Test
-    fun theJournalIsWalLikeInTheElectronApp() = runBlocking {
+    fun theJournalIsWal() = runBlocking {
         val dir = copySampleDataDir().also(::claim)
         open(dir).close()
         val connection = BundledSQLiteDriver().open(workspaceFile(dir).absolutePath)
@@ -184,66 +184,5 @@ class WritableStoreTest {
         }.close()
         assertEquals(untouched, sha256(workspaceFile(second)))
         assertNull(File(second, FOLDER_MARKER_FILE).takeIf { it.exists() })
-    }
-
-    /**
-     * Leaves a copy written by the app in `build/reopen`, with what was written, for the TypeScript core to open
-     * (`scripts/parity/reopen.ts`): the proof that the file the app writes opens in the Electron app.
-     */
-    @Test
-    fun aCopyWrittenByTheAppIsLeftForTheElectronCoreToOpen() = runBlocking {
-        val target =
-            File(checkNotNull(System.getProperty("mind.reopenDir")) { "mind.reopenDir is not set" }, "rate-one-card")
-        target.deleteRecursively()
-        val dir = copySampleDataDir()
-        claim(dir)
-        val schedule = FsrsScheduler().review(null, Rating.GOOD, SAMPLE_NOW)
-        val row = CardScheduleRow(3, schedule.fsrsJson, schedule.due, schedule.state, schedule.reps, schedule.lapses)
-        val core = core(dir)
-        core.openWorkspace(1)
-        core.writing(1) { store ->
-            store.write {
-                saveCardState(row, "2026-03-10T15:00:00.000Z")
-                addReview(ReviewLogRow(3, 3, "2026-03-10T15:00:00.000Z", null, 4_200L, "2026-03-10"))
-            }
-            Result.Ok(Unit)
-        }
-        core.close()
-        dir.copyRecursively(target)
-        File(target, "expected.json").writeText(
-            buildJsonObject {
-                put("workspaceFolder", "sample")
-                put(
-                    "cardState",
-                    buildJsonArray {
-                        add(
-                            buildJsonObject {
-                                put("itemId", row.itemId)
-                                put("fsrsJson", row.fsrsJson)
-                                put("due", row.due)
-                                put("state", row.state)
-                                put("reps", row.reps)
-                                put("lapses", row.lapses)
-                            },
-                        )
-                    },
-                )
-                put(
-                    "reviewLog",
-                    buildJsonArray {
-                        add(
-                            buildJsonObject {
-                                put("itemId", 3)
-                                put("rating", 3)
-                                put("reviewedAt", "2026-03-10T15:00:00.000Z")
-                                put("durationMs", 4_200)
-                                put("day", "2026-03-10")
-                            },
-                        )
-                    },
-                )
-            }.toString(),
-        )
-        assertTrue(File(target, "expected.json").isFile)
     }
 }

@@ -10,7 +10,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlin.test.Test
 
-/** Replays the files the TypeScript core imported (Markdown and text) and checks the materials and chunks. */
+/** Replays the recorded import of Markdown and text files and checks the materials and chunks. */
 class TextIngestScenarioTest {
     @Test
     fun textAndMarkdownFilesBecomeTheSameMaterialsAndChunks() {

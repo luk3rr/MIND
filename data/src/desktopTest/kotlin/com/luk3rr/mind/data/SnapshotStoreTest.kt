@@ -118,25 +118,6 @@ private fun firstTopicIn(database: File): String {
     }
 }
 
-/** Keeps the data folder a snapshot was applied to where `scripts/parity/reopen.ts` opens it with the Electron core. */
-private suspend fun keepForTheElectronCore(name: String, dir: File) {
-    val core = coreOf(dir, "reader")
-    check(core.openWorkspace(1) is Result.Ok)
-    val topics = (core.topics.list(WorkspaceOnlyInput(1)) as Result.Ok).data.topics
-    core.close()
-    val target = File(checkNotNull(System.getProperty("mind.reopenDir")) { "mind.reopenDir is not set" }, name)
-    target.deleteRecursively()
-    dir.copyRecursively(target)
-    File(target, "workspaces/$FOLDER").listFiles { file -> file.name.endsWith("-wal") || file.name.endsWith("-shm") }
-        ?.forEach { it.delete() }
-    val rows = topics.joinToString(",") {
-        """{"id":${it.id},"name":${Json.encodeToString(String.serializer(), it.name)}}"""
-    }
-    File(target, "expected.json").writeText(
-        """{"workspaceFolder":"$FOLDER","cardState":[],"reviewLog":[],"topics":[$rows]}""",
-    )
-}
-
 private suspend fun firstTopicName(dir: File): String {
     val core = coreOf(dir, "reader")
     check(core.openWorkspace(1) is Result.Ok)
@@ -289,7 +270,6 @@ class SnapshotStoreTest {
         assertEquals(manifest.vector.normalized(), vectorOf(pair.target))
         assertTrue(File(applied.backupPath).isFile)
         assertEquals(before, firstTopicIn(File(applied.backupPath)))
-        keepForTheElectronCore("synced-snapshot", pair.target)
     }
 
     @Test

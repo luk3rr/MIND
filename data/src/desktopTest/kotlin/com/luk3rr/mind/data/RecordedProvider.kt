@@ -32,7 +32,7 @@ private class Recorded(val entry: JsonObject) {
 }
 
 /**
- * Answers each question with what the TypeScript core got for exactly the same one, so a prompt that differs in a
+ * Answers each question with the answer recorded for exactly the same one, so a prompt that differs in a
  * single character finds no answer. The analysis of materials goes to [others].
  */
 internal class RecordedProvider(calls: JsonArray, private val others: LlmProvider = ScriptedProvider()) :

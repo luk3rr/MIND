@@ -138,7 +138,7 @@ private fun render(snapshot: Snapshot): String = buildJsonObject {
 
 /**
  * The state of synchronization of this device, in `<dataDir>/sync/state.json`: outside the databases that are
- * exchanged, so nothing in it can travel in a snapshot (and the Electron app never reads it).
+ * exchanged, so nothing in it can travel in a snapshot.
  */
 @Suppress("TooManyFunctions")
 class FileSyncState(dataDir: String) : SyncState {

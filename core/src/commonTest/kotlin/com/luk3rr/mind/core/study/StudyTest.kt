@@ -96,7 +96,7 @@ private class FakeStore(
 
 class IntervalsTest {
     @Test
-    fun formatsWaitsLikeTheTypeScriptCore() {
+    fun formatsWaitsAsRecorded() {
         assertEquals("< 1 min", formatInterval(30_000))
         assertEquals("1 min", formatInterval(MINUTE))
         assertEquals("2 min", formatInterval(150_000)) // 2.5 rounds to the even number

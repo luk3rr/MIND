@@ -9,12 +9,12 @@ package com.luk3rr.mind.core.contract
 import kotlinx.serialization.DeserializationStrategy
 import kotlinx.serialization.json.Json
 
-/** Shared vocabulary between the Electron app and the multiplatform app. */
+/** The version of the contract and the way its payloads are read. */
 object Contract {
-    /** Mirrors `CONTRACT_VERSION` of the TypeScript core; changes are additive while both exist. */
+    /** The number of this version. */
     const val VERSION: Int = 2
 
-    /** Unknown keys and loose types are refused, like the strict schemas of the TypeScript core. */
+    /** Unknown keys and loose types are refused. */
     private val strictJson =
         Json {
             ignoreUnknownKeys = false

@@ -20,7 +20,7 @@ import java.io.IOException
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Answers each request with what GitHub answered the TypeScript core, expecting the same address and headers. */
+/** Answers each request with the recorded answer of GitHub, expecting the same address and headers. */
 private class RecordedReleases(requests: JsonArray) : HttpFetch {
     private val pending = requests.map { it.jsonObject }.toMutableList()
     val unused get() = pending.size
@@ -38,10 +38,10 @@ private class RecordedReleases(requests: JsonArray) : HttpFetch {
     }
 }
 
-/** Replays the notice of new versions the TypeScript core recorded. */
+/** Replays the recorded notices of new versions. */
 class UpdateScenarioTest {
     @Test
-    fun newVersionsAreAnnouncedLikeTheTypeScriptCoreDoes() = runBlocking {
+    fun newVersionsAreAnnouncedAsRecorded() = runBlocking {
         val recorded = Json.parseToJsonElement(fixtureText("update/update.json")).jsonObject
         val releases = RecordedReleases(recorded.getValue("requests").jsonArray)
         val opened = mutableListOf<String>()
@@ -67,7 +67,7 @@ class UpdateScenarioTest {
             }
         }
         assertEquals(recorded.getValue("opened").jsonArray.map { it.jsonPrimitive.content }, opened)
-        assertEquals(0, releases.unused, "requests the TypeScript core made and this one did not")
+        assertEquals(0, releases.unused, "recorded requests that were not made")
         replay.close()
     }
 }

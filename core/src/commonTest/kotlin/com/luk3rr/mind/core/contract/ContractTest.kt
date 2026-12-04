@@ -11,7 +11,7 @@ import kotlin.test.assertEquals
 
 class ContractTest {
     @Test
-    fun versionMatchesTheTypeScriptCore() {
+    fun versionIsTheCurrentOne() {
         assertEquals(2, Contract.VERSION)
     }
 

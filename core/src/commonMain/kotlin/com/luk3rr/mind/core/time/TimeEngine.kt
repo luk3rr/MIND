@@ -30,12 +30,12 @@ private const val MS_PER_SECOND = 1_000L
 internal class OpenInterval(val id: Long, val startedAt: Long, val day: String, val source: TimeSource)
 
 /**
- * The state machine of the study timer, with the rules of the `TimeService` of the TypeScript core: a manual timer
+ * The state machine of the study timer: a manual timer
  * and an automatic counting driven by study activity, pauses by hand, by lost focus and by idleness, and sessions
  * saved as intervals. It knows nothing about screens or timers: the clock and the time zone are injected, and the
  * rows are written through the [WorkspaceWriter] each call receives, so a call is one transaction.
  */
-// One function per operation of the TypeScript `TimeService` it mirrors, plus the small steps they share.
+// One function per operation of the timer, plus the small steps they share.
 @Suppress("TooManyFunctions")
 internal class TimeEngine(private val clock: Clock, private val tz: TzOffset) {
     var status = TimeStatus.IDLE

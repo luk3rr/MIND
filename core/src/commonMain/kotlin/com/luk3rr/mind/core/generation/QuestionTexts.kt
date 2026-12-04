@@ -6,7 +6,7 @@
 
 package com.luk3rr.mind.core.generation
 
-// The texts sent to the model about questions and their reviewers, the same as the TypeScript core sends.
+// The texts sent to the model about questions and their reviewers.
 
 private const val SCOPE_QUESTION_RULES =
     "- Each question makes the student APPLY a rule, concept or procedure of the subject (named in " +

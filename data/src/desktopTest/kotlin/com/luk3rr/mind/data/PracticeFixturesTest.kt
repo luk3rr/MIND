@@ -27,7 +27,7 @@ private fun stepsOf(value: JsonElement): List<JsonObject> = when (value) {
     else -> emptyList()
 }
 
-/** The practice database and its scenario files, as the TypeScript generator wrote them. */
+/** The practice database and its scenario files, as they were recorded. */
 class PracticeFixturesTest {
     private val manifest = Json.parseToJsonElement(fixtureText("db/practice/manifest.json")).jsonObject
 

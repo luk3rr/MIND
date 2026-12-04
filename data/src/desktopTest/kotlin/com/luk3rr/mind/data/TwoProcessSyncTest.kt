@@ -126,36 +126,9 @@ class TwoProcessSyncTest {
 
             assertEquals("null", a.ask("DISABLE"))
             assertFailsWith<ConnectException> { Socket("127.0.0.1", port) }
-            keepForTheElectronCore(bDir, b.ask("TOPICS"))
         } finally {
             a.quit()
             b.quit()
         }
-    }
-
-    /** Keeps the folder of the second device where `scripts/parity/reopen.ts` opens it with the Electron core. */
-    private fun keepForTheElectronCore(dir: File, topics: String) {
-        val target =
-            File(
-                checkNotNull(System.getProperty("mind.reopenDir")) {
-                    "mind.reopenDir is not set"
-                },
-                "synced-two-processes",
-            )
-        target.deleteRecursively()
-        dir.copyRecursively(target)
-        File(target, "workspaces/$DEVICE_FOLDER").listFiles { file ->
-            file.name.endsWith("-wal") ||
-                file.name.endsWith("-shm")
-        }
-            ?.forEach { it.delete() }
-        File(target, "process.err").delete()
-        val rows = topics.split("|").joinToString(",") {
-            """{"id":${it.substringBefore('=')},"name":"${it.substringAfter('=')}"}"""
-        }
-        File(
-            target,
-            "expected.json",
-        ).writeText("""{"workspaceFolder":"$DEVICE_FOLDER","cardState":[],"reviewLog":[],"topics":[$rows]}""")
     }
 }

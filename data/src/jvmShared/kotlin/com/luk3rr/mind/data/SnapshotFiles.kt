@@ -28,7 +28,7 @@ private val STAMP = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'").
 /** The folder of the image files of a workspace folder. */
 internal fun imagesDir(workspaceDir: File) = File(workspaceDir, "files/images")
 
-/** The timestamp in the format of the TypeScript core (`toISOString`). */
+/** The timestamp in ISO 8601 with milliseconds, in UTC. */
 internal fun isoOf(epochMs: Long): String = STAMP.format(java.time.Instant.ofEpochMilli(epochMs))
 
 internal fun sha256Hex(file: File): String {

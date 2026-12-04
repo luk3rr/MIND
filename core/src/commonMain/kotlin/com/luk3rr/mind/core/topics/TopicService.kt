@@ -24,7 +24,7 @@ private fun notFound(topicId: Int) = fail(ErrorCode.TOPIC_NOT_FOUND, "Não exist
 /** The name of a topic as the generation cleans it: spaces collapsed and at most 80 characters; `null` when empty. */
 internal fun cleanTopic(raw: String): String? = collapseSpaces(raw).take(MAX_TOPIC_CHARS).ifEmpty { null }
 
-/** Topic management: list, rename, merge and delete (`TopicService` of the TypeScript core). */
+/** Topic management: list, rename, merge and delete. */
 internal class TopicService {
     suspend fun list(store: WorkspaceStore): TopicList =
         TopicList(store.topicList().map { TopicInfo(it.id, it.name, it.cards, it.questions) })

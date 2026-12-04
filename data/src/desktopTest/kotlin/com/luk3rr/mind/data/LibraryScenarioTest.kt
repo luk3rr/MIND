@@ -18,40 +18,21 @@ import kotlin.test.Test
 private fun libraryScenario(name: String): JsonArray =
     Json.parseToJsonElement(fixtureText("library/$name.json")).jsonArray
 
-/** Keeps the copy the replay wrote where `scripts/parity/reopen.ts` can open it with the TypeScript core. */
-internal fun keepForTheElectronCore(name: String, replay: ScenarioReplay) {
-    replay.close()
-    val target = File(checkNotNull(System.getProperty("mind.reopenDir")) { "mind.reopenDir is not set" }, name)
-    target.deleteRecursively()
-    replay.dir.copyRecursively(target)
-    File(target, "expected.json").writeText(
-        JsonObject(
-            mapOf(
-                "workspaceFolder" to kotlinx.serialization.json.JsonPrimitive("study"),
-                "cardState" to JsonArray(emptyList()),
-                "reviewLog" to JsonArray(emptyList()),
-            ),
-        ).toString(),
-    )
-}
-
-/** Replays the library scenarios the TypeScript core recorded over a copy of the library workspace. */
+/** Replays the recorded library scenarios over a copy of the library workspace. */
 class LibraryScenarioTest {
     @Test
-    fun materialsAreListedRenamedNamedAndDeletedLikeTheTypeScriptCoreDoes() {
-        val replay = replay("materials", "library", "study", libraryScenario("materials"))
-        keepForTheElectronCore("library-materials", replay)
+    fun materialsAreListedRenamedNamedAndDeletedAsRecorded() {
+        replay("materials", "library", "study", libraryScenario("materials")).close()
     }
 
     @Test
-    fun chunksArePagedFilteredAndLocatedLikeTheTypeScriptCoreDoes() {
+    fun chunksArePagedFilteredAndLocatedAsRecorded() {
         replay("chunks", "library", "study", libraryScenario("chunks")).close()
     }
 
     @Test
-    fun chunkLabelsAreCorrectedAndTheUnitsNumberedAgainLikeTheTypeScriptCoreDoes() {
-        val replay = replay("labels", "library", "study", libraryScenario("labels"))
-        keepForTheElectronCore("library-labels", replay)
+    fun chunkLabelsAreCorrectedAndTheUnitsNumberedAgainAsRecorded() {
+        replay("labels", "library", "study", libraryScenario("labels")).close()
     }
 
     @Test

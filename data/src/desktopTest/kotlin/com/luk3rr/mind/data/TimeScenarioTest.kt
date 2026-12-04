@@ -9,10 +9,10 @@ package com.luk3rr.mind.data
 import kotlinx.serialization.json.jsonArray
 import kotlin.test.Test
 
-/** The study timer against the scenarios the TypeScript core recorded. */
+/** The study timer against the recorded scenarios. */
 class TimeScenarioTest {
     @Test
-    fun theManualTimerAndItsReportsAreTheSameAsTheTypeScriptCore() {
+    fun theManualTimerAndItsReportsAreTheRecordedOnes() {
         replay("manual", "study", "study", scenarioFile("time").getValue("manual").jsonArray).close()
     }
 
@@ -27,12 +27,12 @@ class TimeScenarioTest {
     }
 
     @Test
-    fun theTimerRefusesWhatTheTypeScriptCoreRefuses() {
+    fun theTimerRefusesTheRecordedInvalidCalls() {
         replay("refused", "study", "study", scenarioFile("time").getValue("refused").jsonArray).close()
     }
 
     @Test
-    fun theSettingsOfTheTimerAreCheckedAndSavedLikeTheTypeScriptCoreDoes() {
+    fun theSettingsOfTheTimerAreCheckedAndSavedAsRecorded() {
         replay("time settings", "study", "study", scenarioFile("settings").getValue("time").jsonArray).close()
     }
 }

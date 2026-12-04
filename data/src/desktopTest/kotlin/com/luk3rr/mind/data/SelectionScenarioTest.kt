@@ -15,7 +15,7 @@ import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Replays the generation from a passage the TypeScript core recorded, asking the model exactly what it asked. */
+/** Replays the recorded generation from a passage, asking the model exactly what it asked. */
 class SelectionScenarioTest {
     private fun preparedDir(): File {
         val seed = Json.parseToJsonElement(fixtureText("settings/seed.json")).jsonArray.map { it.jsonPrimitive.content }
@@ -30,7 +30,7 @@ class SelectionScenarioTest {
     }
 
     @Test
-    fun passagesBecomeTheDraftsTheTypeScriptCoreWrites() {
+    fun passagesBecomeTheRecordedDrafts() {
         val steps = Json.parseToJsonElement(fixtureText("selection/selection.json")).jsonArray
         val provider = RecordedProvider(Json.parseToJsonElement(fixtureText("selection/calls.json")).jsonArray)
         try {
@@ -38,6 +38,6 @@ class SelectionScenarioTest {
         } finally {
             assertEquals(emptyList(), provider.unmatched.take(1))
         }
-        assertEquals(0, provider.unused, "questions the TypeScript core asked and this one did not")
+        assertEquals(0, provider.unused, "recorded questions that were not asked")
     }
 }

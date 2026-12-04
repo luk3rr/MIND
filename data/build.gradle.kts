@@ -140,13 +140,6 @@ kotlin {
     }
 }
 
-// The data folders the tests write are kept here, to be inspected after a run.
-tasks.withType<Test>().configureEach {
-    systemProperty("mind.reopenDir", rootProject.layout.buildDirectory.dir("reopen").get().asFile.absolutePath)
-    // The copies are written by the tests, so a result restored from the build cache would leave them missing.
-    outputs.cacheIf { false }
-}
-
 sqldelight {
     databases {
         create("AppDatabase") {

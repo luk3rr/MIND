@@ -11,7 +11,7 @@ data class ReferenceCard(val title: String, val markdown: String)
 
 /**
  * Invented cards that cover what the study cards need: text styles, lists, code, tables, and math in
- * line and in block. They stand for the content the Electron app renders with KaTeX.
+ * line and in block. The math in them is written as for KaTeX.
  */
 val REFERENCE_CARDS: List<ReferenceCard> =
     listOf(

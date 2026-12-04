@@ -20,7 +20,7 @@ import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
-/** Answers like the scripted provider of the TypeScript core (`AssistCard`, `AssistQuestion`), offline. */
+/** Answers like the provider of the recordings (`AssistCard`, `AssistQuestion`), offline. */
 internal class ScriptedProvider : LlmProvider {
     override val name = "fake"
     override val requiresConsent = false

@@ -30,7 +30,7 @@ private fun idOf(key: String): Double =
 
 /**
  * Group order: by identifier, ascending, with the group that has no key last. The result is NaN when a key that came
- * from outside (`afterKey`) is not well formed; the TypeScript core treats that as "not after", and so does this.
+ * from outside (`afterKey`) is not well formed, which counts as "not after".
  */
 private fun compareKeys(a: String, b: String): Double = when {
     a == b -> 0.0

@@ -50,7 +50,7 @@ private fun rowsOf(dir: File, sql: String): JsonElement {
     }
 }
 
-/** Holds the import of spreadsheets to what the TypeScript core says about each file the fixtures hold. */
+/** Holds the import of spreadsheets to what the fixtures record about each file. */
 class ImportingTest {
     private val vectors = Json.parseToJsonElement(fixtureText("importing/vectors.json")).jsonArray
 
@@ -140,25 +140,18 @@ class ImportingTest {
     }
 
     @Test
-    fun everyFileGivesTheSamePreviewPagingAndCommitAsTheTypeScriptCore() {
+    fun everyFileGivesTheSamePreviewPagingAndCommitAsRecorded() {
         assertTrue(vectors.size >= 20)
         for (vector in vectors) run(vector.jsonObject)
     }
 
     @Test
-    fun theTemplatesKeepTheTextOfTheTypeScriptOnes() {
+    fun theTemplatesKeepTheRecordedText() {
         for (kind in listOf("cards" to ImportKind.CARD, "questions" to ImportKind.QUESTION)) {
             val core = ScenarioReplay(copyFixtureDataDir("review", "study"), "study").core
             val csv = core.imports.template(kind.second, TemplateFormat.CSV).decodeToString()
             assertEquals(fileBytes("template-${kind.first}.csv").decodeToString(), csv, kind.first)
-            // The file the Electron code must read back: see `scripts/parity/reopen.ts`.
-            val target =
-                File(checkNotNull(System.getProperty("mind.reopenDir")) { "mind.reopenDir is not set" }, "import-files")
-            target.mkdirs()
-            File(
-                target,
-                "template-${kind.first}.xlsx",
-            ).writeBytes(core.imports.template(kind.second, TemplateFormat.XLSX))
+            assertTrue(core.imports.template(kind.second, TemplateFormat.XLSX).isNotEmpty(), kind.first)
         }
     }
 

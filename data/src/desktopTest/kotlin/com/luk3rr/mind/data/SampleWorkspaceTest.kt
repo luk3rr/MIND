@@ -69,7 +69,7 @@ private fun rows(driver: SqlDriver, sql: String, columns: Int): List<List<String
 
 class CardViewParityTest {
     @Test
-    fun everyGoldenCardOfTheTypeScriptHandlerIsReproduced() = runBlocking {
+    fun everyGoldenCardIsReproduced() = runBlocking {
         val core = api(copySampleDataDir())
         core.openWorkspace(1)
         val outputs = Json.parseToJsonElement(fixtureText("contract/study-next.json")).jsonObject
@@ -89,7 +89,7 @@ class CardViewParityTest {
 
 class SampleWorkspaceTest {
     @Test
-    fun listsTheWorkspacesAndItemsLikeTheTypeScriptHandlers() = runBlocking {
+    fun listsTheRecordedWorkspacesAndItems() = runBlocking {
         val core = api(copySampleDataDir())
         val workspaces = assertIs<Result.Ok<WorkspaceList>>(core.listWorkspaces()).data
         val expected = Contract.decode(WorkspaceList.serializer(), goldenPayload("workspace-list"))

@@ -79,8 +79,8 @@ private fun textProblem(row: ReviewRow, input: ReviewEditInput, images: JsonObje
 }
 
 /**
- * The payload an item gets from an edit, in the key order the old one had so the stored text matches what the
- * TypeScript app writes; or the field that is wrong.
+ * The payload an item gets from an edit, in the key order the old one had so that only what was edited
+ * changes in the stored text; or the field that is wrong.
  */
 internal fun editedPayload(row: ReviewRow, input: ReviewEditInput): Result<JsonObject> {
     val old = parse(row.payloadJson)

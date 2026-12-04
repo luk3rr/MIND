@@ -57,7 +57,7 @@ internal fun matchQuery(query: String): String? {
     return terms.takeIf { it.isNotEmpty() }?.joinToString(" OR ") { "\"$it\"" }
 }
 
-/** Materials, their chunks and the search (`MaterialService` and the BM25 retriever of the TypeScript core). */
+/** Materials, their chunks and the search (BM25). */
 internal class LibraryService {
     suspend fun list(store: WorkspaceStore): MaterialList =
         MaterialList(store.materials().map { viewOf(it, store.eligibleQuestions(it.id).size) })

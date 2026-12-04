@@ -17,7 +17,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.jsonObject
 
-// The answers asked of the model for a passage, with the JSON Schemas the TypeScript core derives.
+// The answers asked of the model for a passage, with their JSON Schemas.
 
 internal val SELECTION_CARD_SCHEMA by lazy {
     Json.parseToJsonElement(

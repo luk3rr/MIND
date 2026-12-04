@@ -22,7 +22,7 @@ private fun pdf(name: String) = File("../fixtures/pdfs/$name.pdf").readBytes()
 private fun plain(text: String) =
     Normalizer.normalize(text.lowercase(), Normalizer.Form.NFD).replace(Regex("\\p{Mn}"), "")
 
-/** Like the OCR tests of the TypeScript core, with an engine of the script and with the real one. */
+/** The OCR, with an engine of the script and with the real one. */
 class OcrTest {
     private fun read(name: String, ocr: OcrEngine) = readPdf(pdf(name), ocr) { _, _ -> }
 

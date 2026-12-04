@@ -13,8 +13,8 @@ import com.luk3rr.mind.core.study.Scheduler
 import kotlin.math.max
 
 /**
- * The scheduler of the app over the FSRS-6 port. It keeps the bookkeeping of the TypeScript
- * `Scheduler`: `reps` grows by one per review and `lapses` only when a card in review is forgotten.
+ * The scheduler of the app over the FSRS-6 port. In its bookkeeping, `reps` grows by one per review and `lapses` only
+ * when a card in review is forgotten.
  */
 class FsrsScheduler(parameters: FsrsParameters = FsrsParameters()) : Scheduler {
     private val engine = FsrsEngine(parameters)

@@ -82,7 +82,7 @@ interface WorkspaceStore :
     AutoCloseable {
     suspend fun appliedMigrations(): List<String>
 
-    /** Every item in the order and with the joins of the TypeScript `catalog()`. */
+    /** Every item in the order and with the joins the item catalog needs. */
     suspend fun items(): List<ItemRow>
 
     suspend fun cardState(itemId: Int): CardScheduleRow?
@@ -149,7 +149,7 @@ interface AppWriter : SettingsWriter {
     fun deleteWorkspace(id: Int)
 }
 
-/** `app.db` open for writing, with the pragmas of the Electron app. */
+/** `app.db` open for writing, with the pragmas of the data format. */
 interface AppWritableStore : AppStore {
     /** Runs [block] in one transaction taken up front; anything it throws rolls the whole transaction back. */
     suspend fun <T> write(block: AppWriter.() -> T): T
@@ -160,7 +160,7 @@ interface DataFolderFiles {
     /** Whether the folder does not exist or has nothing in it. */
     suspend fun folderIsEmpty(dataDir: String): Boolean = false
 
-    /** Creates the folder and in it an `app.db` with every migration of the TypeScript core, applied at [createdAt]. */
+    /** Creates the folder and in it an `app.db` with every migration, applied at [createdAt]. */
     suspend fun createAppDatabase(dataDir: String, createdAt: String): Unit = error("not available here")
 }
 
@@ -170,7 +170,7 @@ interface RegistryFiles {
     suspend fun openWritableApp(dataDir: String): AppWritableStore
 
     /**
-     * Creates `<dataDir>/workspaces/<folder>/files` and a `workspace.db` with every migration of the TypeScript core
+     * Creates `<dataDir>/workspaces/<folder>/files` and a `workspace.db` with every migration
      * applied (recorded at [createdAt]).
      */
     suspend fun createWorkspaceFolder(dataDir: String, folder: String, createdAt: String)
@@ -231,7 +231,7 @@ interface StoreFactory :
     /** Opens `<dataDir>/workspaces/<folder>/workspace.db` read-only. */
     suspend fun openWorkspace(dataDir: String, folder: String): WorkspaceStore
 
-    /** Opens `<dataDir>/workspaces/<folder>/workspace.db` for writing, with the pragmas of the Electron app. */
+    /** Opens `<dataDir>/workspaces/<folder>/workspace.db` for writing, with the pragmas of the data format. */
     suspend fun openWritableWorkspace(dataDir: String, folder: String): WritableWorkspaceStore
 
     /** The text of `<dataDir>/.mind-kmp-data`, or `null` when the folder has not been claimed. */
@@ -250,5 +250,5 @@ interface StoreFactory :
     fun processAlive(pid: Int): Boolean
 }
 
-/** The migration ids the app understands, from the shared SQL files of the TypeScript core. */
+/** The migration ids the app understands, from the SQL files in `data/migrations`. */
 data class KnownMigrations(val app: List<String>, val workspace: List<String>)
