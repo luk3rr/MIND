@@ -49,3 +49,4 @@ Prioridade em MoSCoW. Situação: `Aberto`, `Em intent` (com o nome da pasta) ou
 | BL-35 | Padrão de estilo em painéis (Dracula e Alucard), guia e componentes próprios | pedido do autor, 2026-12-03 | Must | Feito (261203-app-shell) | Guia em `docs/guides/style-guide.md` |
 | BL-36 | Tabelas onde o app antigo tinha tabela (progresso por material, itens, biblioteca, tópicos, gerações, custos) | pedido do autor, 2026-12-03 | Must | Feito (261203-app-shell) | Componente `DataTable` em `ui/controls` |
 | BL-37 | Leitor: barra compacta, painel lateral com páginas e índice do PDF | pedido do autor, 2026-12-03 | Must | Feito (261203-app-shell) | Índice lido dos marcadores do PDF |
+| BL-38 | Sincronização contínua: criações e edições refletem entre dispositivos, em vez de trocar o workspace inteiro (estudo de viabilidade primeiro) | pedido do autor, 2026-12-03 | Should | Em intent (261203-sync-live-feasibility) | Retoma a questão da fusão por linha (BL-28) |
