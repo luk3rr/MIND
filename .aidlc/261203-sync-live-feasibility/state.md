@@ -1,7 +1,7 @@
 # AI-DLC State — sync-live-feasibility
 
 - Intent: 261203-sync-live-feasibility
-- Status: IN_PROGRESS
+- Status: PAUSED (antes da UNIT-3; falta aprovar o plano de código dela)
 - Profile: custom (estudo de viabilidade com protótipo descartável)   Depth: Standard   Tests: Minimal
 - Project type: brownfield   Repos: MIND
 - Switches: collaborators=off reviewers=off plan_approval=on walking_skeleton=on autonomy=continue iteration=unit-major
@@ -27,7 +27,7 @@ Legend: [x] done · [>] current · [ ] pending · [S] skipped (reason) · [!] ne
 
 - UNIT-1: verificada e aprovada (2026-12-04)
 - UNIT-2: verificada (2026-12-04)
-- UNIT-3: pendente
+- UNIT-3: pendente, plano de código apresentado e não aprovado (pausa)
 
 ## Memory candidates
 

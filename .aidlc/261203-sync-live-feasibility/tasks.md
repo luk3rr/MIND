@@ -59,6 +59,17 @@ Achados para a estimativa:
 
 ### UNIT-3 — Revisões e convergência
 
+Plano de código apresentado em 2026-12-04, ainda não aprovado (pausa):
+
+1. O histórico de revisões junta tudo; a agenda do card é a da revisão mais recente; o estado do card não entra na
+   lista de perdedoras.
+2. Contadores das gerações recalculados a partir dos itens depois de cada troca, como o app os conta hoje.
+3. Convergência com sequências aleatórias (sementes fixas): criar, editar, apagar e revisar, com relógios errados e
+   trocas parciais, repetidas e fora de ordem.
+4. Medidas num workspace fictício grande e `construction/build-and-test.md` com a recomendação e a estimativa.
+
+O protótipo está no ramo `spike/sync-live`.
+
 - [ ] T-3.1 Histórico unido e estado do card pela revisão mais recente (FR-7, PR-3)
 - [ ] T-3.2 Contadores derivados recalculados (FR-9)
 - [ ] T-3.3 Convergência com alterações aleatórias, trocas repetidas e fora de ordem (NFR-2, NFR-3)
