@@ -19,6 +19,7 @@ private const val UNAVAILABLE = "O planejamento não está disponível aqui."
 private fun unavailable() = fail(ErrorCode.OPEN_FAILED, UNAVAILABLE)
 
 /** The study planning, above the workspaces: a queue of subjects. Every change answers the planning after it. */
+@Suppress("TooManyFunctions") // one function per thing the person can do with the planning
 interface PlanningApi {
     suspend fun load(): Result<PlanView> = unavailable()
 
@@ -32,11 +33,32 @@ interface PlanningApi {
 
     /** Makes a subject the current one without counting the one left as seen. */
     suspend fun makeCurrent(subjectUid: String): Result<PlanView> = unavailable()
+
+    suspend fun renameSubject(subjectUid: String, title: String): Result<PlanView> = unavailable()
+
+    /** Moves a subject one place up or down the queue. */
+    suspend fun moveSubject(subjectUid: String, up: Boolean): Result<PlanView> = unavailable()
+
+    /** Takes a subject out of the queue, keeping what it has. */
+    suspend fun completeSubject(subjectUid: String): Result<PlanView> = unavailable()
+
+    /** Puts a concluded subject back in the queue. */
+    suspend fun returnSubject(subjectUid: String): Result<PlanView> = unavailable()
+
+    /** Deletes a subject with its lanes and tasks. */
+    suspend fun deleteSubject(subjectUid: String): Result<PlanView> = unavailable()
+
+    /** Links a subject to a workspace of this device; `null` removes the link. */
+    suspend fun linkWorkspace(subjectUid: String, workspaceId: Int?): Result<PlanView> = unavailable()
+
+    /** Folds the queue over the screens into one line, or opens it, and remembers it on this device. */
+    suspend fun foldBand(collapsed: Boolean): Result<PlanView> = unavailable()
 }
 
 /** For cores without a planning. */
 internal object NoPlanning : PlanningApi
 
+@Suppress("TooManyFunctions") // one line per function of the port
 internal class PlanningApiImpl(private val service: PlanningService) : PlanningApi {
     override suspend fun load() = service.load()
 
@@ -47,4 +69,19 @@ internal class PlanningApiImpl(private val service: PlanningService) : PlanningA
     override suspend fun undoAdvance(undo: AdvanceUndo) = service.undoAdvance(undo)
 
     override suspend fun makeCurrent(subjectUid: String) = service.makeCurrent(subjectUid)
+
+    override suspend fun renameSubject(subjectUid: String, title: String) = service.renameSubject(subjectUid, title)
+
+    override suspend fun moveSubject(subjectUid: String, up: Boolean) = service.moveSubject(subjectUid, up)
+
+    override suspend fun completeSubject(subjectUid: String) = service.completeSubject(subjectUid)
+
+    override suspend fun returnSubject(subjectUid: String) = service.returnSubject(subjectUid)
+
+    override suspend fun deleteSubject(subjectUid: String) = service.deleteSubject(subjectUid)
+
+    override suspend fun linkWorkspace(subjectUid: String, workspaceId: Int?) =
+        service.linkWorkspace(subjectUid, workspaceId)
+
+    override suspend fun foldBand(collapsed: Boolean) = service.foldBand(collapsed)
 }

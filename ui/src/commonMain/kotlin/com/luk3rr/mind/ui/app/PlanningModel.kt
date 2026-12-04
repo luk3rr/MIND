@@ -11,8 +11,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.luk3rr.mind.core.PlanningApi
 import com.luk3rr.mind.core.contract.Result
+import com.luk3rr.mind.core.contract.WorkspaceInfo
 import com.luk3rr.mind.core.planning.AdvanceUndo
 import com.luk3rr.mind.core.planning.PlanView
+import com.luk3rr.mind.core.planning.SubjectView
 
 sealed interface PlanningState {
     data object Loading : PlanningState
@@ -26,7 +28,12 @@ sealed interface PlanningState {
  * The study planning. There is one for the whole data folder, above the workspaces, so switching workspace keeps it,
  * with the advance that can still be taken back.
  */
-class PlanningModel(private val api: PlanningApi) {
+@Suppress("TooManyFunctions") // a state holder: one small function per thing the person can do
+class PlanningModel(
+    private val api: PlanningApi,
+    /** The workspaces a subject can be linked to. */
+    val workspaces: suspend () -> List<WorkspaceInfo> = { emptyList() },
+) {
     var state: PlanningState by mutableStateOf(PlanningState.Loading)
         private set
 
@@ -48,6 +55,81 @@ class PlanningModel(private val api: PlanningApi) {
     val plan: PlanView? get() = (state as? PlanningState.Ready)?.plan
 
     val canWrite: Boolean get() = plan?.writable == true && !saving
+
+    /** The subject whose board is open over the cycle. */
+    var board: String? by mutableStateOf(null)
+        private set
+
+    /** The subject whose deletion waits to be confirmed. */
+    var deleting: SubjectView? by mutableStateOf(null)
+        private set
+
+    private var folded: Boolean? by mutableStateOf(null)
+
+    /** Whether the band is one line; what the person chose here wins, even where it cannot be saved. */
+    val bandFolded: Boolean get() = folded ?: (plan?.bandCollapsed == true)
+
+    fun openBoard(subjectUid: String) {
+        problem = null
+        board = subjectUid
+    }
+
+    fun closeBoard() {
+        problem = null
+        board = null
+    }
+
+    fun askToDelete(subject: SubjectView) {
+        problem = null
+        deleting = subject
+    }
+
+    fun keep() {
+        deleting = null
+    }
+
+    suspend fun delete() {
+        val subject = deleting ?: return
+        if (act({ api.deleteSubject(subject.uid) }) { show(it) }) {
+            forget(subject.uid)
+            deleting = null
+        }
+    }
+
+    suspend fun rename(subjectUid: String, title: String): Boolean = change { api.renameSubject(subjectUid, title) }
+
+    suspend fun move(subjectUid: String, up: Boolean) {
+        change { api.moveSubject(subjectUid, up) }
+    }
+
+    suspend fun complete(subjectUid: String): Boolean =
+        change { api.completeSubject(subjectUid) }.also { if (it) forget(subjectUid) }
+
+    suspend fun giveBack(subjectUid: String) {
+        change { api.returnSubject(subjectUid) }
+    }
+
+    /** Makes a subject the current one; the advance made before can no longer be taken back. */
+    suspend fun studyNow(subjectUid: String) {
+        if (change { api.makeCurrent(subjectUid) }) undo = null
+    }
+
+    suspend fun link(subjectUid: String, workspaceId: Int?) {
+        change { api.linkWorkspace(subjectUid, workspaceId) }
+    }
+
+    suspend fun fold(collapsed: Boolean) {
+        folded = collapsed
+        if (plan?.writable == true) change { api.foldBand(collapsed) }
+    }
+
+    private suspend fun change(action: suspend () -> Result<PlanView>): Boolean = act(action) { show(it) }
+
+    /** A subject that left the queue takes with it the advance that would bring it back. */
+    private fun forget(subjectUid: String) {
+        if (undo?.subjectUid == subjectUid) undo = null
+        if (board == subjectUid) board = null
+    }
 
     suspend fun load() {
         state = when (val result = api.load()) {

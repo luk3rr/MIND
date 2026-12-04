@@ -225,6 +225,120 @@ class PlanningServiceTest {
     }
 
     @Test
+    fun aConcludedSubjectLeavesTheQueueAndCanComeBackToItsPlace() = runTest {
+        val planning = Planning()
+        val plan = planning.queueOf("A", "B", "C")
+
+        val concluded = planning.api.completeSubject(plan.queue[0].uid).data()
+        assertEquals(listOf("B", "C"), concluded.titles())
+        assertEquals("B", concluded.current?.title)
+        assertEquals(listOf("A"), concluded.concluded.map { it.title })
+        assertEquals(ErrorCode.VALIDATION_ERROR, failure(planning.api.completeSubject(plan.queue[0].uid)).code)
+
+        val back = planning.api.returnSubject(plan.queue[0].uid).data()
+        assertEquals(listOf("A", "B", "C"), back.titles())
+        assertEquals("B", back.current?.title)
+    }
+
+    @Test
+    fun aQueueThatRanOutStartsAgainWithTheSubjectThatComesBack() = runTest {
+        val planning = Planning()
+        val plan = planning.queueOf("A", "B")
+        plan.queue.forEach { planning.api.completeSubject(it.uid) }
+        assertNull(planning.api.load().data().current)
+
+        val back = planning.api.returnSubject(plan.queue[0].uid).data()
+
+        assertEquals("A", back.current?.title)
+    }
+
+    @Test
+    fun deletingTheCurrentSubjectMovesOnToTheNext() = runTest {
+        val planning = Planning()
+        val plan = planning.queueOf("A", "B", "C")
+        planning.api.makeCurrent(plan.queue[2].uid)
+
+        val left = planning.api.deleteSubject(plan.queue[2].uid).data()
+
+        assertEquals(listOf("A", "B"), left.titles())
+        assertEquals("A", left.current?.title)
+        assertNull(left.subject(plan.queue[2].uid))
+        assertEquals("Este assunto não existe mais.", failure(planning.api.deleteSubject(plan.queue[2].uid)).message)
+    }
+
+    @Test
+    fun aSubjectCanBeRenamed() = runTest {
+        val planning = Planning()
+        val uid = planning.queueOf("A").queue[0].uid
+
+        assertEquals(listOf("Z"), planning.api.renameSubject(uid, " Z ").data().titles())
+        assertEquals(ErrorCode.VALIDATION_ERROR, failure(planning.api.renameSubject(uid, " ")).code)
+        assertEquals(ErrorCode.VALIDATION_ERROR, failure(planning.api.renameSubject("nobody", "Z")).code)
+    }
+
+    @Test
+    fun movingASubjectKeepsTheCurrentOne() = runTest {
+        val planning = Planning()
+        val plan = planning.queueOf("A", "B", "C")
+        val (a, b, c) = plan.queue.map { it.uid }
+
+        assertEquals(listOf("A", "C", "B"), planning.api.moveSubject(c, up = true).data().titles())
+        assertEquals(listOf("C", "A", "B"), planning.api.moveSubject(c, up = true).data().titles())
+        assertEquals(listOf("C", "A", "B"), planning.api.moveSubject(c, up = true).data().titles())
+        val moved = planning.api.moveSubject(a, up = false).data()
+        assertEquals(listOf("C", "B", "A"), moved.titles())
+        assertEquals("A", moved.current?.title)
+        assertEquals(listOf("C", "A", "B"), planning.api.moveSubject(b, up = false).data().titles())
+    }
+
+    @Test
+    fun subjectsThatShareAPlaceCanStillBeMoved() = runTest {
+        val planning = Planning()
+        planning.queueOf("A", "B", "C")
+        val rows = checkNotNull(planning.files.rows)
+        // Two devices put their subjects in the same place; the identifier orders them.
+        planning.files.rows = rows.copy(subjects = rows.subjects.map { it.copy(rank = "n") })
+        val last = planning.api.load().data().queue[2]
+
+        val moved = planning.api.moveSubject(last.uid, up = true).data()
+
+        assertEquals(listOf("A", "C", "B"), moved.titles())
+        assertEquals(3, checkNotNull(planning.files.rows).subjects.map { it.rank }.distinct().size)
+    }
+
+    @Test
+    fun aSubjectLeadsToAWorkspaceByItsIdentityAcrossDevices() = runTest {
+        val planning = Planning()
+        val uid = planning.queueOf("A").queue[0].uid
+
+        val linked = planning.api.linkWorkspace(uid, 1).data()
+
+        assertEquals(LinkedWorkspace(1, "One"), linked.queue[0].workspace)
+        val identity = planning.files.memory.workspace.settings.getValue("sync.workspace_id")
+        assertEquals(identity, checkNotNull(planning.files.rows).subjects[0].workspaceUid)
+        planning.api.linkWorkspace(uid, 1)
+        assertEquals(identity, planning.files.memory.workspace.settings.getValue("sync.workspace_id"))
+
+        planning.files.memory.app.rows.clear()
+        assertNull(planning.api.load().data().queue[0].workspace)
+        assertEquals(ErrorCode.WORKSPACE_NOT_FOUND, failure(planning.api.linkWorkspace(uid, 1)).code)
+        assertNull(planning.api.linkWorkspace(uid, null).data().queue[0].workspace)
+        assertNull(checkNotNull(planning.files.rows).subjects[0].workspaceUid)
+    }
+
+    @Test
+    fun theFoldedBandIsRememberedOnTheDevice() = runTest {
+        val planning = Planning()
+        planning.queueOf("A")
+
+        assertEquals(true, planning.api.foldBand(true).data().bandCollapsed)
+        assertEquals(true, planning.api.load().data().bandCollapsed)
+        assertEquals(false, planning.api.foldBand(false).data().bandCollapsed)
+        planning.files.failSettings = true
+        assertEquals(ErrorCode.OPEN_FAILED, failure(planning.api.foldBand(true)).code)
+    }
+
+    @Test
     fun aCoreWithoutAPlanningSaysSo() = runTest {
         val undo = AdvanceUndo("a", "A", null)
         val answers = listOf(
@@ -233,6 +347,13 @@ class PlanningServiceTest {
             NoPlanning.advance(),
             NoPlanning.undoAdvance(undo),
             NoPlanning.makeCurrent("a"),
+            NoPlanning.renameSubject("a", "A"),
+            NoPlanning.moveSubject("a", true),
+            NoPlanning.completeSubject("a"),
+            NoPlanning.returnSubject("a"),
+            NoPlanning.deleteSubject("a"),
+            NoPlanning.linkWorkspace("a", 1),
+            NoPlanning.foldBand(true),
         )
 
         answers.forEach { assertEquals(ErrorCode.OPEN_FAILED, failure(it).code) }

@@ -11,6 +11,7 @@ import com.luk3rr.mind.core.CoreApi
 import com.luk3rr.mind.core.contract.ErrorCode
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.WorkspaceCreateInput
+import com.luk3rr.mind.core.contract.WorkspaceDeleteInput
 import com.luk3rr.mind.core.planning.PlanView
 import kotlinx.coroutines.runBlocking
 import java.io.File
@@ -32,6 +33,7 @@ private fun <T> Result<T>.data(): T = assertIs<Result.Ok<T>>(this).data
 private fun PlanView.titles() = queue.map { it.title }
 
 /** The study planning over a real `planning.db`, in folders of its own that are removed after each test. */
+@Suppress("TooManyFunctions") // one test per behaviour
 class PlanningTest {
     private val root = Files.createTempDirectory("mind-planning").toFile()
     private var now = START
@@ -196,6 +198,37 @@ class PlanningTest {
         send(1, 0)
         assertEquals(settled, contentOf(dirs[0]))
         cores.forEach { it.close() }
+    }
+
+    @Test
+    fun theQueueIsOrganizedAndTheWorkspaceLinkSurvivesClosingTheApp() = runBlocking {
+        val (dir, first) = folder("organize")
+        val workspace = first.workspaces.create(WorkspaceCreateInput("Biologia")).data()
+        first.openWorkspace(workspace.id).data()
+        listOf("A", "B", "C").forEach { first.planning.createSubject(it).data() }
+        val (a, b, c) = first.planning.load().data().queue.map { it.uid }
+        first.planning.moveSubject(c, up = true).data()
+        first.planning.completeSubject(a).data()
+        first.planning.deleteSubject(b).data()
+        first.planning.linkWorkspace(c, workspace.id).data()
+        first.planning.foldBand(true).data()
+        first.close()
+
+        val again = core(dir)
+        val plan = again.planning.load().data()
+
+        assertEquals(listOf("C"), plan.titles())
+        assertEquals(listOf("A"), plan.concluded.map { it.title })
+        assertEquals("Biologia", plan.queue[0].workspace?.name)
+        assertTrue(plan.bandCollapsed)
+        again.openWorkspace(workspace.id).data()
+        again.workspaces.delete(WorkspaceDeleteInput(workspace.id)).data()
+        assertEquals(null, again.planning.load().data().queue[0].workspace)
+        again.close()
+        planningDb(dir) {
+            // The deleted subject is only marked.
+            assertEquals(listOf(listOf("3")), it.texts("SELECT count(*) FROM subject"))
+        }
     }
 
     @Test

@@ -7,6 +7,7 @@
 package com.luk3rr.mind.ui.app
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -29,6 +30,7 @@ import com.luk3rr.mind.ui.controls.Button
 import com.luk3rr.mind.ui.controls.Card
 import com.luk3rr.mind.ui.controls.OutlinedButton
 import com.luk3rr.mind.ui.controls.Pill
+import com.luk3rr.mind.ui.controls.TextButton
 import com.luk3rr.mind.ui.theme.LocalPalette
 import com.luk3rr.mind.ui.theme.Space
 import kotlinx.coroutines.launch
@@ -55,7 +57,7 @@ internal fun CicloScreen(model: PlanningModel) {
                 style = MaterialTheme.typography.headlineMedium,
             )
             val plan = model.plan
-            if (plan != null && plan.queue.isNotEmpty()) {
+            if (plan != null && plan.subjects.isNotEmpty()) {
                 OutlinedButton(model::organize, Modifier.testTag("plan-organize"), enabled = model.canWrite) {
                     Text("Organizar fila")
                 }
@@ -78,13 +80,12 @@ internal fun CicloScreen(model: PlanningModel) {
             is PlanningState.Ready -> Subjects(model, state.plan)
         }
     }
-    if (model.organizing) QueueDialog(model)
 }
 
 @Composable
 private fun Subjects(model: PlanningModel, plan: PlanView) {
-    if (plan.queue.isEmpty()) {
-        Notice(
+    when {
+        plan.subjects.isEmpty() -> Notice(
             "Nenhum assunto ainda",
             "Um assunto é qualquer coisa que você queira acompanhar. Crie o primeiro e a faixa aparece no topo.",
             "plan-empty",
@@ -93,26 +94,37 @@ private fun Subjects(model: PlanningModel, plan: PlanView) {
                 Text("Criar o primeiro assunto")
             }
         }
-    } else {
-        FlowRow(
+
+        plan.queue.isEmpty() -> Notice(
+            "A fila acabou",
+            "Todos os assuntos foram concluídos. Devolva um à fila ou crie outro.",
+            "plan-finished",
+        ) {}
+
+        else -> FlowRow(
             horizontalArrangement = Arrangement.spacedBy(Space.m),
             verticalArrangement = Arrangement.spacedBy(Space.m),
         ) {
-            plan.queue.forEachIndexed { index, subject -> SubjectPanel(index + 1, subject) }
+            plan.queue.forEachIndexed { index, subject -> SubjectPanel(model, index + 1, subject) }
         }
     }
+    if (plan.concluded.isNotEmpty()) Concluded(model, plan.concluded)
 }
 
 @Composable
-private fun SubjectPanel(position: Int, subject: SubjectView) {
+private fun SubjectPanel(model: PlanningModel, position: Int, subject: SubjectView) {
     val palette = LocalPalette.current
     Card(Modifier.width(SUBJECT_WIDTH).testTag("subject-${subject.uid}")) {
         Row(
-            Modifier.fillMaxWidth().padding(Space.m),
+            Modifier.fillMaxWidth().padding(Space.s),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Space.s),
         ) {
-            Text("$position. ${subject.title}", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+            Box(Modifier.weight(1f)) {
+                TextButton({ model.openBoard(subject.uid) }, Modifier.testTag("open-board-${subject.uid}")) {
+                    Text("$position. ${subject.title}", style = MaterialTheme.typography.titleMedium)
+                }
+            }
             if (subject.current) {
                 Pill("atual", palette.accent)
             } else {
@@ -121,6 +133,38 @@ private fun SubjectPanel(position: Int, subject: SubjectView) {
                     color = palette.muted,
                     style = MaterialTheme.typography.bodySmall,
                 )
+            }
+        }
+    }
+}
+
+@Composable
+private fun Concluded(model: PlanningModel, subjects: List<SubjectView>) {
+    val scope = rememberCoroutineScope()
+    Card(Modifier.fillMaxWidth().testTag("plan-concluded")) {
+        Column(Modifier.padding(Space.m), verticalArrangement = Arrangement.spacedBy(Space.s)) {
+            Text("Concluídos", style = MaterialTheme.typography.titleMedium)
+            subjects.forEach { subject ->
+                FlowRow(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(Space.m),
+                    itemVerticalAlignment = Alignment.CenterVertically,
+                ) {
+                    TextButton({ model.openBoard(subject.uid) }, Modifier.testTag("open-board-${subject.uid}")) {
+                        Text(subject.title)
+                    }
+                    Text(
+                        seenLabel(subject.daysSinceSeen),
+                        Modifier.weight(1f),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                    OutlinedButton(
+                        { scope.launch { model.giveBack(subject.uid) } },
+                        Modifier.testTag("return-${subject.uid}"),
+                        enabled = model.canWrite,
+                    ) { Text("Devolver à fila") }
+                }
             }
         }
     }

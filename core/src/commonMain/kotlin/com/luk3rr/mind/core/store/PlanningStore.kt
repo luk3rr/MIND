@@ -24,6 +24,19 @@ interface PlanningWriter {
 
     /** Points the queue to its current subject. */
     fun saveCurrent(subjectUid: String)
+
+    fun renameSubject(subjectUid: String, title: String)
+
+    fun saveRank(subjectUid: String, rank: String)
+
+    /** Sets when a subject was concluded; `null` puts it back in the queue. */
+    fun saveCompleted(subjectUid: String, completedAt: String?)
+
+    /** Sets the identifier of the workspace a subject leads to; `null` for none. */
+    fun saveWorkspace(subjectUid: String, workspaceUid: String?)
+
+    /** Marks a subject as deleted; what belongs to it is no longer read. */
+    fun deleteSubject(subjectUid: String, deletedAt: String)
 }
 
 /** The planning database, `planning.db`. */

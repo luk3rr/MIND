@@ -58,7 +58,9 @@ fun MindShell(
     val screen = ShellScreen(model, workspace, models, sections, section, choose, keyboardHints)
     val content: @Composable (Modifier, Boolean) -> Unit = { modifier, wide ->
         ShellContent(screen, pictures, modifier, wide) {
-            SectionContent(section, model::goTo, models, !model.readOnly, tzOffset, keyboardHints, scanQr, scope)
+            SectionContent(section, model::goTo, models, !model.readOnly, tzOffset, keyboardHints, scanQr, scope) {
+                scope.launch { model.openLinked(it, workspace.id) }
+            }
         }
     }
     ShellFrame(section, choose, chromeOf(model, workspace, core, models), content)
@@ -78,11 +80,12 @@ private fun SectionContent(
     keyboardHints: Boolean,
     scanQr: (suspend () -> String?)?,
     longScope: CoroutineScope,
+    openWorkspace: (Int) -> Unit,
 ) {
     when (section) {
         Section.HOJE -> TodaySection(onSection, models, canWrite, tzOffset)
 
-        Section.PLANO -> CicloScreen(models.planning)
+        Section.PLANO -> PlanSection(models.planning, openWorkspace)
 
         Section.ESTUDAR ->
             EstudarScreen(models.study, tzOffset, keyboardHints, canWrite, onBack = { onSection(Section.HOJE) })

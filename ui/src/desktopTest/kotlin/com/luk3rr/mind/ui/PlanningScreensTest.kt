@@ -6,6 +6,7 @@
 
 package com.luk3rr.mind.ui
 
+import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -14,12 +15,16 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runComposeUiTest
 import com.luk3rr.mind.ui.app.PLAN_BAND_TAG
+import com.luk3rr.mind.ui.app.SCREEN_TITLE_TAG
 import com.luk3rr.mind.ui.app.Section
 import kotlin.test.Test
+import kotlin.test.assertEquals
 
 @OptIn(ExperimentalTestApi::class)
+@Suppress("TooManyFunctions") // one test per behaviour
 class PlanningScreensTest {
     private fun core(planning: ScriptedPlanning) = ScriptedCore(ScriptedStudy(cards(1)), planning = planning)
 
@@ -116,5 +121,112 @@ class PlanningScreensTest {
         onNodeWithTag("plan-retry").performClick()
         waitForIdle()
         onNodeWithTag(PLAN_BAND_TAG).assertIsDisplayed()
+    }
+
+    private fun ComposeUiTest.openPlan(planning: ScriptedPlanning, width: Int = 1000) {
+        show(core(planning), width = width)
+        goTo(Section.PLANO)
+        waitForIdle()
+    }
+
+    private fun ComposeUiTest.press(tag: String) {
+        onNodeWithTag(tag).performClick()
+        waitForIdle()
+    }
+
+    @Test
+    fun theQueueIsOrderedRenamedAndDeletedWithConfirmation() = runComposeUiTest {
+        openPlan(subjects())
+        press("plan-organize")
+
+        press("queue-up-s1")
+        onNodeWithTag("open-board-s1").assertTextContains("1. Biologia")
+        onNodeWithTag("queue-name-s1").performTextReplacement("Citologia")
+        press("queue-close")
+        onNodeWithTag("open-board-s1").assertTextContains("1. Citologia")
+
+        press("plan-organize")
+        press("queue-delete-s0")
+        onNodeWithTag("delete-text").assertTextContains("As raias dele serão apagadas.", substring = true)
+        press("delete-cancel")
+        onNodeWithTag("band-s0").assertExists()
+        press("queue-delete-s0")
+        press("delete-confirm")
+        onNodeWithTag("band-s0").assertDoesNotExist()
+    }
+
+    @Test
+    fun aNameThatIsRefusedKeepsTheDialogOpen() = runComposeUiTest {
+        openPlan(subjects())
+        press("plan-organize")
+        onNodeWithTag("queue-name-s0").performTextReplacement(" ")
+        press("queue-close")
+
+        onNodeWithTag("queue-problem").assertTextContains("Dê um nome ao assunto.")
+        onNodeWithTag("queue-dialog").assertExists()
+    }
+
+    @Test
+    fun aSubjectIsConcludedOnItsBoardAndReturnedFromTheCycle() = runComposeUiTest {
+        openPlan(subjects())
+        press("band-s0")
+        onNodeWithTag(SCREEN_TITLE_TAG).assertTextContains("Álgebra")
+        press("board-complete")
+
+        onNodeWithTag("plan-concluded").assertIsDisplayed()
+        onNodeWithTag("band-s1").assertTextContains("● atual")
+        press("open-board-s1")
+        press("board-complete")
+        onNodeWithTag("plan-finished").assertIsDisplayed()
+        onNodeWithText("A fila acabou: todos os assuntos foram concluídos.").assertIsDisplayed()
+
+        press("return-s0")
+        onNodeWithTag("band-s0").assertTextContains("● atual")
+    }
+
+    @Test
+    fun theBoardMakesASubjectTheCurrentAndLeadsToItsWorkspace() = runComposeUiTest {
+        val planning = subjects()
+        openPlan(planning)
+        press("plan-organize")
+        onNodeWithTag("board-open-workspace").assertDoesNotExist()
+        press("queue-workspace-s1")
+        press("queue-workspace-s1-1")
+        press("queue-close")
+
+        press("band-s1")
+        press("board-study-now")
+        onNodeWithTag("band-s1").assertTextContains("● atual")
+        onNodeWithTag("board-study-now").assertDoesNotExist()
+        press("board-open-workspace")
+
+        onNodeWithTag(PLAN_BAND_TAG).assertDoesNotExist()
+        assertEquals(listOf<Pair<String, Int?>>("s1" to 1), planning.linked)
+    }
+
+    @Test
+    fun theMenuClosesTheBoard() = runComposeUiTest {
+        openPlan(subjects())
+        press("band-s0")
+        press("menu-PLANO")
+        onNodeWithTag("board-s0").assertDoesNotExist()
+        press("band-s0")
+        press("board-back")
+        onNodeWithTag("board-s0").assertDoesNotExist()
+    }
+
+    @Test
+    fun theBandFoldsIntoOneLine() = runComposeUiTest {
+        val planning = subjects()
+        openPlan(planning, width = 600)
+
+        press("plan-fold")
+
+        onNodeWithTag("band-s1").assertDoesNotExist()
+        onNodeWithText("· depois: Biologia").assertIsDisplayed()
+        onNodeWithTag("plan-advance").assertIsDisplayed()
+        assertEquals(true, planning.folded)
+        press("plan-fold")
+        onNodeWithTag("band-s1").assertIsDisplayed()
     }
 }

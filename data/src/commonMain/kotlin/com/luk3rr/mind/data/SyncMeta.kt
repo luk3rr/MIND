@@ -8,6 +8,7 @@ package com.luk3rr.mind.data
 
 import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlDriver
+import com.luk3rr.mind.core.store.WORKSPACE_SYNC_ID_KEY
 import com.luk3rr.mind.core.sync.SyncSummary
 import com.luk3rr.mind.core.sync.VersionVector
 import com.luk3rr.mind.core.sync.toJson
@@ -15,7 +16,7 @@ import com.luk3rr.mind.core.sync.versionVectorOf
 import com.luk3rr.mind.data.workspace.WorkspaceDatabase
 
 /** The `meta` key of the identity of the workspace across devices. */
-internal const val META_SYNC_ID = "sync.workspace_id"
+internal const val META_SYNC_ID = WORKSPACE_SYNC_ID_KEY
 
 /** The `meta` key of the version vector. */
 internal const val META_SYNC_VECTOR = "sync.vector"

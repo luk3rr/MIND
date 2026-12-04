@@ -7,6 +7,9 @@
 package com.luk3rr.mind.core.planning
 
 import com.luk3rr.mind.core.Memory
+import com.luk3rr.mind.core.store.AppStore
+import com.luk3rr.mind.core.store.AppWritableStore
+import com.luk3rr.mind.core.store.AppWriter
 import com.luk3rr.mind.core.store.PlanningStore
 import com.luk3rr.mind.core.store.PlanningWriter
 import com.luk3rr.mind.core.store.StoreFactory
@@ -22,6 +25,28 @@ internal class MemoryPlanning(val memory: Memory = Memory(MemoryWorkspace())) : 
     var failWrites = false
     var migrated = 0
     var lock: String? = null
+
+    /** The settings of `app.db` on this device. */
+    val deviceSettings = mutableMapOf<String, String>()
+    var failSettings = false
+
+    private val app = object : AppWritableStore by memory.app.store {
+        override suspend fun settingValues(): Map<String, String> = deviceSettings.toMap()
+
+        override suspend fun <T> write(block: AppWriter.() -> T): T = memory.app.store.write {
+            val writer = this
+            object : AppWriter by writer {
+                override fun saveSetting(key: String, value: String) {
+                    check(!failSettings) { "the registry is locked" }
+                    deviceSettings[key] = value
+                }
+            }.block()
+        }
+    }
+
+    override suspend fun openApp(dataDir: String): AppStore = app
+
+    override suspend fun openWritableApp(dataDir: String): AppWritableStore = app
     private var opened = 0
 
     val openStores: Int get() = opened
@@ -70,6 +95,7 @@ internal class MemoryPlanning(val memory: Memory = Memory(MemoryWorkspace())) : 
         }
     }
 
+    @Suppress("TooManyFunctions") // one function per write of the port
     private inner class Writer : PlanningWriter {
         override fun rows() = checkNotNull(this@MemoryPlanning.rows)
 
@@ -84,6 +110,18 @@ internal class MemoryPlanning(val memory: Memory = Memory(MemoryWorkspace())) : 
         override fun saveSeen(subjectUid: String, seenAt: String?) = edit(subjectUid) { copy(seenAt = seenAt) }
 
         override fun saveCurrent(subjectUid: String) = change { copy(currentUid = subjectUid) }
+
+        override fun renameSubject(subjectUid: String, title: String) = edit(subjectUid) { copy(title = title) }
+
+        override fun saveRank(subjectUid: String, rank: String) = edit(subjectUid) { copy(rank = rank) }
+
+        override fun saveCompleted(subjectUid: String, completedAt: String?) =
+            edit(subjectUid) { copy(completedAt = completedAt) }
+
+        override fun saveWorkspace(subjectUid: String, workspaceUid: String?) =
+            edit(subjectUid) { copy(workspaceUid = workspaceUid) }
+
+        override fun deleteSubject(subjectUid: String, deletedAt: String) = edit(subjectUid) { copy(deleted = true) }
 
         private fun edit(uid: String, block: SubjectRow.() -> SubjectRow) =
             change { copy(subjects = subjects.map { if (it.uid == uid) it.block() else it }) }

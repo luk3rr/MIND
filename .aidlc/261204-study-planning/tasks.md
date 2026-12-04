@@ -29,10 +29,10 @@ Cada unit termina com o comando de verificação verde, commit explicado e CI ve
 
 ## UNIT-2 — fila completa
 
-- [ ] T-2.1 Diálogo "Organizar fila": renomear, reordenar, apagar com a contagem de tarefas — FR-2
-- [ ] T-2.2 Concluir, devolver, fila acabada — FR-8
-- [ ] T-2.3 Recolher e abrir a faixa, lembrado no aparelho — FR-6
-- [ ] T-2.4 Ligar a um workspace e "Abrir workspace"; workspace apagado tira o atalho — FR-3
+- [x] T-2.1 Diálogo "Organizar fila": renomear, reordenar, apagar com a contagem de tarefas — FR-2
+- [x] T-2.2 Concluir, devolver, fila acabada — FR-8
+- [x] T-2.3 Recolher e abrir a faixa, lembrado no aparelho — FR-6
+- [x] T-2.4 Ligar a um workspace e "Abrir workspace"; workspace apagado tira o atalho — FR-3
 
 ## UNIT-3 — board e raias
 

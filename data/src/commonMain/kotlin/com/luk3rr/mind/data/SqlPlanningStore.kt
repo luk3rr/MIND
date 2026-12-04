@@ -21,7 +21,9 @@ private const val QUEUE_ROW = "queue"
 /** What `planning.db` holds. */
 internal fun SqlDriver.planRows(): PlanRows {
     val subjects = rows(
-        "SELECT uid, title, rank, workspace_uid, seen_at, completed_at, deleted_at FROM subject ORDER BY rank, uid",
+        "SELECT s.uid, s.title, s.rank, s.workspace_uid, s.seen_at, s.completed_at, s.deleted_at, " +
+            "(SELECT count(*) FROM task t WHERE t.subject_uid = s.uid AND t.deleted_at IS NULL) " +
+            "FROM subject s ORDER BY s.rank, s.uid",
     ) {
         with(Columns(it)) {
             SubjectRow(
@@ -32,6 +34,7 @@ internal fun SqlDriver.planRows(): PlanRows {
                 seenAt = text(),
                 completedAt = text(),
                 deleted = text() != null,
+                taskCount = checkNotNull(int()),
             )
         }
     }
@@ -61,6 +64,7 @@ internal class SqlPlanningStore(private val driver: SqlDriver) : PlanningStore {
     override fun close() = driver.close()
 }
 
+@Suppress("TooManyFunctions") // one small function per write of the port
 private class SqlPlanningWriter(private val driver: SqlDriver) : PlanningWriter {
     override fun rows() = driver.planRows()
 
@@ -78,11 +82,25 @@ private class SqlPlanningWriter(private val driver: SqlDriver) : PlanningWriter 
         )
     }
 
-    override fun saveSeen(subjectUid: String, seenAt: String?) {
-        driver.run("UPDATE subject SET seen_at = ? WHERE uid = ?", listOf(seenAt, subjectUid))
-    }
+    override fun saveSeen(subjectUid: String, seenAt: String?) = saveColumn(subjectUid, "seen_at", seenAt)
 
     override fun saveCurrent(subjectUid: String) {
         driver.run("UPDATE queue SET current_uid = ? WHERE uid = ?", listOf(subjectUid, QUEUE_ROW))
+    }
+
+    override fun renameSubject(subjectUid: String, title: String) = saveColumn(subjectUid, "title", title)
+
+    override fun saveRank(subjectUid: String, rank: String) = saveColumn(subjectUid, "rank", rank)
+
+    override fun saveCompleted(subjectUid: String, completedAt: String?) =
+        saveColumn(subjectUid, "completed_at", completedAt)
+
+    override fun saveWorkspace(subjectUid: String, workspaceUid: String?) =
+        saveColumn(subjectUid, "workspace_uid", workspaceUid)
+
+    override fun deleteSubject(subjectUid: String, deletedAt: String) = saveColumn(subjectUid, "deleted_at", deletedAt)
+
+    private fun saveColumn(subjectUid: String, column: String, value: String?) {
+        driver.run("UPDATE subject SET $column = ? WHERE uid = ?", listOf(value, subjectUid))
     }
 }

@@ -6,6 +6,9 @@
 
 package com.luk3rr.mind.core.store
 
+/** The `meta` key of the identity of a workspace across devices. */
+const val WORKSPACE_SYNC_ID_KEY: String = "sync.workspace_id"
+
 /** A row of the `workspace` table of `app.db`. */
 data class WorkspaceRow(val id: Int, val name: String, val folder: String, val createdAt: String)
 

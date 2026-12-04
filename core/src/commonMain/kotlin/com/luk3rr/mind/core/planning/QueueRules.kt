@@ -45,24 +45,58 @@ internal object QueueRules {
     /** The rank that puts a subject at the end of the list. */
     fun lastRank(rows: PlanRows): String = Ranks.between(rows.subjects.maxOfOrNull { it.rank }, null)
 
+    /** The subjects concluded, in the order of the list. */
+    fun concluded(rows: PlanRows): List<SubjectRow> =
+        rows.subjects.filter { !it.deleted && it.completedAt != null }.sortedWith(ORDER)
+
+    /**
+     * The ranks that move a subject one place up or down the queue: only its own, unless neighbours share a rank (two
+     * devices placed them there), when the whole queue is numbered again. Empty when it cannot move that way.
+     */
+    fun moved(rows: PlanRows, subjectUid: String, up: Boolean): Map<String, String> {
+        val queue = queue(rows)
+        val from = queue.indexOfFirst { it.uid == subjectUid }
+        val to = if (up) from - 1 else from + 1
+        if (from < 0 || to !in queue.indices) return emptyMap()
+        val order = queue.toMutableList().apply { add(to, removeAt(from)) }
+        val low = order.getOrNull(to - 1)?.rank
+        val high = order.getOrNull(to + 1)?.rank
+        if (high == null || low.orEmpty() < high) return mapOf(subjectUid to Ranks.between(low, high))
+        var rank: String? = null
+        return order.associate { subject -> subject.uid to Ranks.between(rank, null).also { rank = it } }
+    }
+
     /** How many study days passed since [seenAt]. */
     fun daysSince(seenAt: String, nowMs: Long, tz: TzOffset): Int {
         fun dayOf(instant: Long) = instantOf("${StudyDay.of(instant, tz)}T00:00:00.000Z")
         return ((dayOf(nowMs) - dayOf(instantOf(seenAt))) / DAY_MS).toInt().coerceAtLeast(0)
     }
 
-    fun view(rows: PlanRows, writable: Boolean, nowMs: Long, tz: TzOffset): PlanView {
+    fun view(rows: PlanRows, context: ViewContext): PlanView {
         val current = current(rows)?.uid
+        fun viewOf(subject: SubjectRow) = SubjectView(
+            subject.uid,
+            subject.title,
+            subject.seenAt?.let { daysSince(it, context.nowMs, context.tz) },
+            subject.uid == current,
+            subject.workspaceUid?.let(context.workspaces::get),
+            subject.taskCount,
+        )
         return PlanView(
-            queue(rows).map { subject ->
-                SubjectView(
-                    subject.uid,
-                    subject.title,
-                    subject.seenAt?.let { daysSince(it, nowMs, tz) },
-                    subject.uid == current,
-                )
-            },
-            writable,
+            queue(rows).map(::viewOf),
+            context.writable,
+            concluded(rows).map(::viewOf),
+            context.bandCollapsed,
         )
     }
 }
+
+/** What the view needs besides the rows. */
+internal data class ViewContext(
+    val writable: Boolean,
+    val nowMs: Long,
+    val tz: TzOffset,
+    /** The workspaces of this device by their identifier across devices. */
+    val workspaces: Map<String, LinkedWorkspace> = emptyMap(),
+    val bandCollapsed: Boolean = false,
+)

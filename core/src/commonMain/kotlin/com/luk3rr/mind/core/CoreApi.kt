@@ -278,9 +278,15 @@ class DefaultCoreApi(
         GenerationApiImpl(stores, GenerationService(stores, jobs, provider, book, normalizer, nowMs))
     }
     private val planningService =
-        com.luk3rr.mind.core.planning.PlanningService(factory, dataDir, known.planning, nowMs, tzOffset, ids) {
-            folder.claimed() && !writer.active()
-        }
+        com.luk3rr.mind.core.planning.PlanningService(
+            factory,
+            dataDir,
+            known.planning,
+            nowMs,
+            tzOffset,
+            ids,
+            com.luk3rr.mind.core.planning.PlanningDevice(factory, dataDir, stores, registry, ids),
+        ) { folder.claimed() && !writer.active() }
     override val planning: PlanningApi = PlanningApiImpl(planningService)
     override val backup: BackupApi by lazy {
         BackupApiImpl(BackupService(registry, factory.workspaceArchives(dataDir), known, appVersion, nowMs))

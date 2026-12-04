@@ -18,6 +18,8 @@ data class SubjectRow(
     val seenAt: String?,
     val completedAt: String?,
     val deleted: Boolean,
+    /** How many tasks the subject has. */
+    val taskCount: Int = 0,
 )
 
 /** A lane to be made. */
@@ -33,14 +35,29 @@ data class SubjectView(
     /** How many study days ago the queue last moved on from it; `null` when it never did. */
     val daysSinceSeen: Int?,
     val current: Boolean,
+    /** The workspace the subject leads to, while it is there. */
+    val workspace: LinkedWorkspace? = null,
+    val taskCount: Int = 0,
 )
+
+/** A workspace of this device a subject is linked to. */
+data class LinkedWorkspace(val id: Int, val name: String)
 
 /** The planning as the screens show it: the subjects still in the queue, in its order. */
 data class PlanView(
     val queue: List<SubjectView> = emptyList(),
     /** Whether the app may change the planning now. */
     val writable: Boolean = false,
+    /** The subjects concluded: out of the queue, with everything they have. */
+    val concluded: List<SubjectView> = emptyList(),
+    /** Whether this device shows the queue over the screens folded into one line. */
+    val bandCollapsed: Boolean = false,
 ) {
+    /** Every subject, those in the queue first. */
+    val subjects: List<SubjectView> get() = queue + concluded
+
+    fun subject(uid: String): SubjectView? = subjects.firstOrNull { it.uid == uid }
+
     val current: SubjectView? get() = queue.firstOrNull { it.current }
 
     /** The subject that comes after the current one; `null` when there is no other. */

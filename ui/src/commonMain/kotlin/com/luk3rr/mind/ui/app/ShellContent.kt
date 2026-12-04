@@ -59,7 +59,7 @@ internal fun ShellContent(
     ReaderEntries(pictures, models) {
         Column(modifier) {
             if (reader == null && !setup) {
-                if (MenuEntry.of(screen.section) == MenuEntry.PLANO) PlanHeader(models.planning, model.readOnly)
+                if (MenuEntry.of(screen.section) == MenuEntry.PLANO) PlanHeader(screen)
                 SectionTabs(screen.sections, screen.section, screen.choose)
             }
             Column(
@@ -92,9 +92,16 @@ internal fun ShellContent(
 
 /** What the screens of the planning have over them: the queue, read again when what the app may do changes. */
 @Composable
-private fun PlanHeader(planning: PlanningModel, readOnly: Boolean) {
-    LaunchedEffect(planning, readOnly) { planning.load() }
-    PlanBand(planning)
+private fun PlanHeader(screen: ShellScreen) {
+    val planning = screen.models.planning
+    LaunchedEffect(planning, screen.model.readOnly) { planning.load() }
+    PlanBand(planning) { subject ->
+        // Choosing the section closes what was open over it, so the board is opened after.
+        screen.choose(Section.PLANO)
+        planning.openBoard(subject)
+    }
+    if (planning.organizing) QueueDialog(planning)
+    planning.deleting?.let { DeleteSubjectDialog(planning, it) }
 }
 
 /** A narrow window has neither the side menu nor the status bar: the way back and the stopwatch go over the screen. */

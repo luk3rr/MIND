@@ -26,7 +26,9 @@ class ShellModels(
     /** Synchronization with other devices; `null` while the folder is not the app's own copy. */
     val sync: SyncModel? = null,
     /** The planning of the data folder, which every workspace shares. */
-    val planning: PlanningModel = PlanningModel(core.planning),
+    val planning: PlanningModel = PlanningModel(core.planning) {
+        (core.listWorkspaces() as? Result.Ok)?.data?.workspaces.orEmpty()
+    },
     /** The filter of a study queue of this workspace, by the name of the screen. */
     filters: (String) -> FilterStore = { FilterStore() },
 ) {
@@ -104,6 +106,7 @@ class ShellModels(
         pendente = null
         setup.close()
         closeReader()
+        planning.closeBoard()
         sync?.back()
         biblioteca.back()
         gerar.stopTraining()

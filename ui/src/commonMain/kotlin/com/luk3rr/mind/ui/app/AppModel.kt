@@ -100,7 +100,9 @@ class AppModel(
         error = null
         val api = openCore(dataDir)
         core = api
-        planning = PlanningModel(api.planning)
+        planning = PlanningModel(api.planning) {
+            (api.listWorkspaces() as? Result.Ok)?.data?.workspaces.orEmpty()
+        }
         emptyDir = dataDir.takeIf { api.dataFolder.isEmpty() }
         if (emptyDir != null) return
         startSync(api)
@@ -167,6 +169,13 @@ class AppModel(
                 show(Stage.Inside(workspace))
             }
         }
+    }
+
+    /** Goes to the workspace a subject of the planning leads to; [openId] is the one already open. */
+    suspend fun openLinked(workspaceId: Int, openId: Int) {
+        if (workspaceId == openId) return goTo(Section.HOJE)
+        val listed = (core?.listWorkspaces() as? Result.Ok)?.data?.workspaces.orEmpty()
+        listed.firstOrNull { it.id == workspaceId }?.let { open(it) }
     }
 
     /** The person asked the app to write in the folder; it asks for confirmation first. */
