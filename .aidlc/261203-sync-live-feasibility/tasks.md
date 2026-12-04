@@ -17,7 +17,7 @@ para a `main`. Os documentos da intent vão para a `main`.
 - [x] T-1.3 Exportar e fundir criações com tradução de referências, inclusive o JSON das citações (FR-3, PR-1)
 - [x] T-1.4 Tópicos de mesmo nome unificados (FR-8, PR-1)
 
-**Resultado da UNIT-1** (verificada em 2026-12-04, aguarda aprovação do esqueleto andante)
+**Resultado da UNIT-1** (verificada e aprovada em 2026-12-04)
 
 - Arquivos, no ramo `spike/sync-live`: `SpikeSql.kt`, `SpikeSchema.kt`, `SpikeConversion.kt`, `Change.kt`,
   `SpikeMerge.kt`, `SpikeDevices.kt`, `SyncSpikeTest.kt`. Nenhum arquivo do produto mudou.
@@ -33,8 +33,29 @@ para a `main`. Os documentos da intent vão para a `main`.
 
 ### UNIT-2 — Choques
 
-- [ ] T-2.1 Carimbo lógico híbrido, com teste de relógio adiantado (FR-4, PR-2)
-- [ ] T-2.2 Edição contra edição e apagar contra editar, com perdedoras guardadas e restauráveis (FR-4, FR-5, FR-6, PR-2)
+- [x] T-2.1 Carimbo lógico híbrido, com teste de relógio adiantado (FR-4, PR-2)
+- [x] T-2.2 Edição contra edição e apagar contra editar, com perdedoras guardadas e restauráveis (FR-4, FR-5, FR-6, PR-2)
+
+**Resultado da UNIT-2** (verificada em 2026-12-04)
+
+- Arquivos novos no ramo: `Version.kt`, `SpikeLosers.kt`, `Dependent.kt`, `SpikeTopics.kt`, `ConflictSpikeTest.kt`;
+  ajustados os demais. Nenhum arquivo do produto mudou.
+- Verificação: o comando aprovado, com `-Pmind.strict=true` a mais, terminou com `BUILD SUCCESSFUL`; os 12 testes do
+  protótipo passaram, também em 3 repetições. Os casos de choque rodam com cada aparelho começando a troca.
+- Provado: a edição mais recente vence nos dois; a perdedora de um choque real é guardada e restaurada; editar o que
+  chegou não gera perdedora; um relógio adiantado não vence quem já viu a mudança; apagar depois de editar vence e
+  guarda a edição; usar um material depois de apagado o traz de volta com os vínculos; desfazer uma revisão vale nos
+  dois.
+
+Achados para a estimativa:
+
+- Em choque entre mudanças que não se viram, um relógio adiantado vence mesmo tendo agido antes.
+- No app, apagar um material remove só os trechos; cards, questões e sessões ficam sem o vínculo.
+- As citações do chat são referências dentro de um JSON: foi preciso guardar o número local de cada linha apagada
+  para elas voltarem a apontar certo quando a linha revive.
+- A lista de perdedoras fica no aparelho onde a versão foi substituída; restaurar um filho exige o pai antes, e
+  restaurar um material não restaura os trechos junto.
+- Renomear um tópico para o nome de outro já existente não foi tratado.
 
 ### UNIT-3 — Revisões e convergência
 

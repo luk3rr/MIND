@@ -4,7 +4,7 @@
 - Status: IN_PROGRESS
 - Profile: custom (estudo de viabilidade com protótipo descartável)   Depth: Standard   Tests: Minimal
 - Project type: brownfield   Repos: MIND
-- Switches: collaborators=off reviewers=off plan_approval=on walking_skeleton=on autonomy=unset iteration=unit-major
+- Switches: collaborators=off reviewers=off plan_approval=on walking_skeleton=on autonomy=continue iteration=unit-major
 - Verification command: `scripts/check-headers.sh && ./gradlew spotlessCheck detekt :data:desktopTest` (aprovado 2026-12-04)
 - Language: chat=pt-BR files=pt-BR
 - Current: phase=construction stage=3.5 Code generation   Updated: 2026-12-04T23:59
@@ -25,8 +25,8 @@ Legend: [x] done · [>] current · [ ] pending · [S] skipped (reason) · [!] ne
 
 ## Units
 
-- UNIT-1: verificada (2026-12-04), aguarda aprovação do esqueleto andante
-- UNIT-2: pendente
+- UNIT-1: verificada e aprovada (2026-12-04)
+- UNIT-2: verificada (2026-12-04)
 - UNIT-3: pendente
 
 ## Memory candidates
