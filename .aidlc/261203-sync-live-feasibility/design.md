@@ -117,3 +117,40 @@ flowchart LR
 ### Assumptions & open questions
 
 - ASSUMPTION A-7: a troca no protótipo é uma chamada entre dois bancos no mesmo processo; a rede fica estimada.
+
+## 3.5 O que a construção mudou no desenho
+
+O protótipo confirmou a alternativa A com a identidade I-A, mas mostrou que o apagamento físico é a parte cara. O fluxo
+de fusão que saiu dele:
+
+```mermaid
+flowchart TD
+  C[Mudanca que chegou] --> T{topico com nome ja usado?}
+  T -->|sim| U[unificar no menor uid e guardar o apelido]
+  T -->|nao| D{e um apagamento?}
+  D -->|sim| N{algo usou a linha depois?}
+  N -->|sim| R[reviver e devolver vinculos ao outro lado]
+  N -->|nao| X[apagar e guardar perdedoras]
+  D -->|nao| P{o que ela aponta esta aqui?}
+  P -->|ainda nao| W[esperar]
+  P -->|sim| V{versao mais nova?}
+  V -->|sim| A[aplicar e guardar a perdedora]
+```
+
+| Ajuste | O que mudou | Motivo |
+| ------ | ----------- | ------ |
+| ADR-3 e ADR-5 | O estado do card nunca entra nas perdedoras; "a mais recente" é a gravação de carimbo mais alto, não o horário escrito na revisão | A revisão perdedora continua no histórico |
+| ADR-4 | Esvaziar um vínculo porque o alvo foi apagado não conta como edição; reviver devolve só o que o apagamento tirou ou desligou, sem passar por cima do que o outro lado escreveu depois | Antes, reviver sobrescrevia uma nota posterior |
+| ADR-4 | Uma linha que chega antes daquilo que ela aponta espera | Aplicar na hora perdia o vínculo para sempre |
+| ADR-6 | Os apelidos de tópico se encadeiam, apagar um tópico unificado apaga também os apelidos, e um apagamento anterior à unificação não desfaz o tópico | Sem isso as cópias divergiam |
+| ADR-7 | Os três contadores de revisão não viajam; cada aparelho os calcula dos itens. "Aprovado sem editar" vira um fato guardado no item | O formato de hoje não permite deduzir esse fato depois |
+| ADR-10 | A conversão também refaz o gatilho do índice de busca (`chunk_au` só no texto) e cria índices em `item (run_id, ...)` e `review_log (item_id)` | O preenchimento do `uid` corrompia o índice; sem os índices a fusão levava segundos |
+
+**Revisão recomendada para o produto (ADR-11, não prototipada):** nas tabelas sincronizadas, apagar passa a ser marcar
+(`deleted_at`) em vez de remover a linha. Reviver vira desmarcar, e somem as peças em que se concentraram os defeitos:
+devolver vínculos, guardar números de linhas apagadas e parte das regras de tópicos. É uma hipótese a provar.
+
+### Assumptions & open questions
+
+- ASSUMPTION A-8: com apagamento por marca, as divergências que sobraram desaparecem. Não foi provado.
+

@@ -2,8 +2,8 @@
 
 ## 2.9 Delivery plan
 
-**Comando de verificação** (aprovado em 2026-12-04):
-`scripts/check-headers.sh && ./gradlew spotlessCheck detekt :data:desktopTest`
+**Comando de verificação** (aprovado em 2026-12-04; o modo estrito foi acrescentado na retomada, com aprovação):
+`scripts/check-headers.sh && ./gradlew spotlessCheck detekt :data:desktopTest -Pmind.strict=true`
 
 **Onde fica o código:** ramo `spike/sync-live`, em `data/src/desktopTest/kotlin/com/luk3rr/mind/data/spike/`; não vai
 para a `main`. Os documentos da intent vão para a `main`.
@@ -59,7 +59,7 @@ Achados para a estimativa:
 
 ### UNIT-3 — Revisões e convergência
 
-Plano de código apresentado em 2026-12-04, ainda não aprovado (pausa):
+Plano de código (aprovado na retomada, em 2026-12-04):
 
 1. O histórico de revisões junta tudo; a agenda do card é a da revisão mais recente; o estado do card não entra na
    lista de perdedoras.
@@ -68,12 +68,23 @@ Plano de código apresentado em 2026-12-04, ainda não aprovado (pausa):
    trocas parciais, repetidas e fora de ordem.
 4. Medidas num workspace fictício grande e `construction/build-and-test.md` com a recomendação e a estimativa.
 
-O protótipo está no ramo `spike/sync-live`.
+- [x] T-3.1 Histórico unido e estado do card pela revisão mais recente (FR-7, PR-3) — `fff8596`
+- [x] T-3.2 Contadores derivados recalculados (FR-9) — `9486cc0`
+- [x] T-3.3 Convergência com alterações aleatórias, trocas repetidas e fora de ordem (NFR-2, NFR-3) — `e71d4bc`, com
+      ressalva: fora das sementes fixas, trocas aplicadas em parte ou fora de ordem ainda divergem em alguns casos
+- [x] T-3.4 Medir tamanho e tempo de uma troca num workspace fictício grande; estimar o trabalho no produto e
+      recomendar — `35ed8a6` (medidas) e `4f12b57` (limpeza dos bancos temporários)
 
-- [ ] T-3.1 Histórico unido e estado do card pela revisão mais recente (FR-7, PR-3)
-- [ ] T-3.2 Contadores derivados recalculados (FR-9)
-- [ ] T-3.3 Convergência com alterações aleatórias, trocas repetidas e fora de ordem (NFR-2, NFR-3)
-- [ ] T-3.4 Medir tamanho e tempo de uma troca num workspace fictício grande; estimar o trabalho no produto e recomendar
+**Resultado da UNIT-3** (verificada em 2026-12-04)
+
+- Arquivos novos no ramo: `Revival.kt`, `SpikeActions.kt`, `SpikeAsserts.kt`, `SpikeRefs.kt`, `SpikeCounters.kt`,
+  `SpikeReviewActions.kt`, `SpikeWire.kt`, `LargeWorkspace.kt`, `RandomWork.kt`, `ReviewSpikeTest.kt`,
+  `CounterSpikeTest.kt`, `ConvergenceSpikeTest.kt`, `MeasureSpikeTest.kt`; ajustados os demais. Nenhum arquivo do
+  produto mudou.
+- Verificação: o comando aprovado, com `--rerun-tasks` a mais, terminou com `BUILD SUCCESSFUL` no código de `4f12b57`.
+- Medidas, convergência e recomendação: `construction/build-and-test.md`.
+- Desvio: a T-3.3 achou defeitos no que as UNIT-1 e UNIT-2 já davam por verificado (índice de busca, nota
+  sobrescrita ao reviver um material, citação perdida, vínculos perdidos); foram corrigidos dentro do protótipo.
 
 ### Bolts
 
