@@ -1,4 +1,4 @@
-# MIND multiplataforma (`kmp/`)
+# Desenvolvimento do MIND
 
 O MIND em Kotlin Multiplatform (Compose Multiplatform), para Linux, Windows e Android. Substituiu o app em Electron,
 que continua no histórico do git até o commit `546ad9c`.
@@ -17,7 +17,7 @@ que continua no histórico do git até o commit `546ad9c`.
 
 - JDK para rodar o Gradle (o JDK 21 do projeto é baixado pelo Gradle sozinho).
 - Android SDK com a plataforma 37.0 (`sdkmanager "platforms;android-37.0"`); aponte `sdk.dir` em
-  `kmp/local.properties` (arquivo ignorado pelo git) ou defina `ANDROID_HOME`.
+  `local.properties`, na raiz (arquivo ignorado pelo git) ou defina `ANDROID_HOME`.
 
 ## Comandos
 
@@ -37,7 +37,7 @@ Da raiz do repositório, pelo `Makefile` (`make help` lista todos):
 | `make install-hooks` | liga o pre-commit (cabeçalhos e formatação)                            |
 | `make clean`         | remove a saída do build                                                |
 
-Os alvos chamam o `./gradlew` dentro de `kmp/`; dá para rodar o Gradle direto de lá se preferir.
+Os alvos chamam o `./gradlew` da raiz; dá para rodar o Gradle direto se preferir.
 `make android` usa o `adb` do PATH (ou `make android ADB=~/Android/Sdk/platform-tools/adb`).
 
 ## Instaladores
@@ -45,7 +45,7 @@ Os alvos chamam o `./gradlew` dentro de `kmp/`; dá para rodar o Gradle direto d
 Os instaladores levam o runtime Java, as bibliotecas nativas e o OCR; nada mais precisa ser instalado. Cada um é
 gerado no próprio sistema:
 
-| Comando (em `kmp/`)                         | Saída em `desktopApp/build/compose/binaries/main/` |
+| Comando (na raiz)                           | Saída em `desktopApp/build/compose/binaries/main/` |
 | ------------------------------------------- | -------------------------------------------------- |
 | `./gradlew :desktopApp:packageDeb`          | `deb/mind_<versão>_amd64.deb` (Linux)              |
 | `./gradlew :desktopApp:packageMsi`          | `msi/mind-<versão>.msi` (Windows, por usuário)     |
@@ -91,7 +91,7 @@ entrada, em abas: Biblioteca (Materiais, Itens), Gerar (Gerar, Revisão), Estuda
 Estatísticas (Desempenho, Tempo) e Configurações (Geral, Dispositivos). Sob a janela larga, a barra de status mostra
 a versão, se o provedor tem chave, o cronômetro em andamento, a troca de tema e o "Ir para" (Ctrl+S). Em Configurações,
 "Aparência" escolhe o tema e o tamanho do texto. O padrão visual (cores, letra, componentes e adaptação
-ao tablet) está em `docs/guides/style-guide.md`, na raiz do repositório. As dicas de teclado só aparecem no desktop; no tablet todo botão existe.
+ao tablet) está em [guides/style-guide.md](guides/style-guide.md). As dicas de teclado só aparecem no desktop; no tablet todo botão existe.
 
 ## Versão e aviso de nova versão
 
@@ -107,7 +107,7 @@ nuvem e sem conta. A tela **Dispositivos** liga a sincronização, pareia (códi
 escolhe quais workspaces vão para cada aparelho, sincroniza e resolve conflitos (você escolhe qual versão manter; a
 outra vira cópia de segurança em `sync-backups/` dentro do workspace).
 
-- O protocolo e o formato do snapshot estão em `docs/sync-protocol.md`, com vetores de teste em
+- O protocolo e o formato do snapshot estão em [sync-protocol.md](sync-protocol.md), com vetores de teste em
   `fixtures/sync/vectors.json`; qualquer implementação que passe nos vetores conversa com esta.
 - Canal: HTTPS com TLS 1.3, certificado de cada aparelho fixado pela impressão digital (nada de autoridades do
   sistema). O segredo do pareamento nunca vai pela rede: cada lado manda uma prova HMAC amarrada aos dois certificados.

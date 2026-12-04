@@ -7,7 +7,7 @@
 # has its own version of, or a color written outside the theme.
 set -eu
 
-cd "$(git rev-parse --show-toplevel)/kmp/ui/src"
+cd "$(git rev-parse --show-toplevel)/ui/src"
 
 wrapped='Button|OutlinedButton|TextButton|ElevatedButton|FilledTonalButton|Card|OutlinedCard|ElevatedCard|TextField|OutlinedTextField'
 status=0

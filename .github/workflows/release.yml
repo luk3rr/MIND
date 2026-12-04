@@ -37,9 +37,8 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0"
       - name: The tag matches the version of the app
         if: startsWith(github.ref_name, 'v')
-        run: test "v$(sed -n 's/^mind.version=//p' kmp/gradle.properties)" = "$GITHUB_REF_NAME"
+        run: test "v$(sed -n 's/^mind.version=//p' gradle.properties)" = "$GITHUB_REF_NAME"
       - name: Build and check the .deb
-        working-directory: kmp
         run: |
           ./gradlew :desktopApp:createDistributable :desktopApp:packageDeb --console=plain
           desktopApp/build/compose/binaries/main/app/mind/bin/mind --self-test "$GITHUB_WORKSPACE/fixtures"
@@ -85,7 +84,6 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager.bat" --licenses > /dev/null
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager.bat" "platforms;android-37.0"
       - name: Build and check the Windows installer
-        working-directory: kmp
         run: |
           ./gradlew :desktopApp:createDistributable :desktopApp:packageMsi --console=plain
           desktopApp/build/compose/binaries/main/app/mind/mind.exe --self-test "$GITHUB_WORKSPACE/fixtures"

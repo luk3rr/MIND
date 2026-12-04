@@ -17,7 +17,7 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-private fun pdf(name: String) = File("../../fixtures/pdfs/$name.pdf").readBytes()
+private fun pdf(name: String) = File("../fixtures/pdfs/$name.pdf").readBytes()
 
 private fun plain(text: String) =
     Normalizer.normalize(text.lowercase(), Normalizer.Form.NFD).replace(Regex("\\p{Mn}"), "")

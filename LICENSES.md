@@ -1,4 +1,4 @@
-# Licenças das dependências do `kmp/`
+# Licenças das dependências
 
 Verificado em 2026-11-28 (UNIT-1) com `./gradlew :desktopApp:generateLicenseReport`, sobre o
 `runtimeClasspath` do `desktopApp`.

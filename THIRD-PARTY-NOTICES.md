@@ -1,4 +1,4 @@
-# Avisos de terceiros (`kmp/`)
+# Avisos de terceiros
 
 ## ts-fsrs 6.0.0 (porte para Kotlin em `core/.../fsrs/`)
 

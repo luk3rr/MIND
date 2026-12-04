@@ -67,7 +67,7 @@ são alterados. Remover o pacote (`sudo apt remove mind`) também não apaga os 
 
 ### Compilar do código
 
-É preciso um JDK para rodar o Gradle e o Android SDK com a plataforma 37.0 (veja [kmp/README.md](kmp/README.md)).
+É preciso um JDK para rodar o Gradle e o Android SDK com a plataforma 37.0 (veja [docs/development.md](docs/development.md)).
 
 ```bash
 make run          # abre o app sem instalar

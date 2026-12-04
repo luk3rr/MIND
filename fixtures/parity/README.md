@@ -1,7 +1,7 @@
 # Fixtures de paridade
 
 Referências congeladas gravadas pelo núcleo TypeScript do MIND antes de ele ser removido do repositório. Os testes
-de `kmp/` as usam para provar que o comportamento se mantém. O gerador não existe mais na árvore: ele está no histórico
+do app as usam para provar que o comportamento se mantém. O gerador não existe mais na árvore: ele está no histórico
 do git, até o commit `546ad9c`. Mudar um arquivo daqui significa mudar de propósito o comportamento do app, junto com o
 teste que o lê.
 

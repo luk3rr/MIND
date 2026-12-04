@@ -12,5 +12,5 @@ cd "$(git rev-parse --show-toplevel)"
 scripts/check-headers.sh
 scripts/check-ui-style.sh
 if git diff --cached --name-only --diff-filter=ACMR | grep -qE '\.kts?$'; then
-  (cd kmp && ./gradlew spotlessCheck --console=plain -q)
+  ./gradlew spotlessCheck --console=plain -q
 fi

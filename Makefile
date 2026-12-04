@@ -3,9 +3,9 @@
 # Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
 
 .DEFAULT_GOAL := help
-GRADLE := cd kmp && ./gradlew
+GRADLE := ./gradlew
 ADB ?= adb
-DEB_DIR := kmp/desktopApp/build/compose/binaries/main/deb
+DEB_DIR := desktopApp/build/compose/binaries/main/deb
 
 .PHONY: help install-hooks run fmt check test package install-deb android device-test licenses clean
 

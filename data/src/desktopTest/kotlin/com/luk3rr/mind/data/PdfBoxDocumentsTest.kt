@@ -24,7 +24,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
-private fun pdf(name: String) = File("../../fixtures/pdfs/$name.pdf").path
+private fun pdf(name: String) = File("../fixtures/pdfs/$name.pdf").path
 
 class PdfBoxDocumentsTest {
     private val documents = PdfBoxDocuments()

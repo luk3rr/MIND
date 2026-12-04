@@ -1,16 +1,27 @@
-# Filename: kmp-ci.yml
+# Filename: ci.yml
 # Created on: November 28, 2026
 # Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
 
-# Checks of the app in kmp/. It runs only when the app or what its tests read changes.
+# Checks of the app. It runs only when the app or what its tests read changes.
 
-name: CI (kmp)
+name: CI
 
 on:
   push:
     branches: [main]
     paths: &paths
-      - "kmp/**"
+      - "core/**"
+      - "data/**"
+      - "ui/**"
+      - "desktopApp/**"
+      - "androidApp/**"
+      - "gradle/**"
+      - "config/**"
+      - "gradlew"
+      - "gradlew.bat"
+      - "*.gradle.kts"
+      - "gradle.properties"
+      - ".editorconfig"
       - "fixtures/parity/**"
       - "fixtures/sync/**"
       - "fixtures/pdfs/**"
@@ -18,12 +29,12 @@ on:
       - "docs/sync-protocol.md"
       - ".gitattributes"
       - "scripts/**"
-      - ".github/workflows/kmp-ci.yml"
+      - ".github/workflows/ci.yml"
   pull_request:
     paths: *paths
 
 concurrency:
-  group: kmp-ci-${{ github.ref }}
+  group: ci-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -37,9 +48,6 @@ jobs:
   linux:
     name: Linux (lint, tests, coverage)
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: kmp
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -48,17 +56,14 @@ jobs:
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
       - name: Install the Android platform the build needs
-        working-directory: .
         shell: bash
         run: |
           set +o pipefail
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0"
       - name: File headers
-        working-directory: .
         run: scripts/check-headers.sh
       - name: Style guide
-        working-directory: .
         run: scripts/check-ui-style.sh
       - name: Spotless, detekt, tests and coverage
         run: ./gradlew spotlessCheck detekt allTests koverVerify --console=plain
@@ -74,7 +79,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: mind-linux-deb
-          path: kmp/desktopApp/build/compose/binaries/main/deb/*.deb
+          path: desktopApp/build/compose/binaries/main/deb/*.deb
           retention-days: 7
       # The package replaces the one of the app before the rewrite and must leave the data alone.
       - name: Install the package, run it and remove it without losing user data
@@ -96,7 +101,6 @@ jobs:
     defaults:
       run:
         shell: bash
-        working-directory: kmp
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -105,7 +109,6 @@ jobs:
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
       - name: Install the Android platform the build needs
-        working-directory: .
         run: |
           set +o pipefail
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager.bat" --licenses > /dev/null
@@ -123,15 +126,12 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: mind-windows-msi
-          path: kmp/desktopApp/build/compose/binaries/main/msi/*.msi
+          path: desktopApp/build/compose/binaries/main/msi/*.msi
           retention-days: 7
 
   android:
     name: Android (debug build)
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: kmp
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -140,7 +140,6 @@ jobs:
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
       - name: Install the Android platform the build needs
-        working-directory: .
         shell: bash
         run: |
           set +o pipefail
@@ -153,5 +152,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: mind-debug-apk
-          path: kmp/androidApp/build/outputs/apk/debug/*.apk
+          path: androidApp/build/outputs/apk/debug/*.apk
           retention-days: 7

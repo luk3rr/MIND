@@ -50,9 +50,9 @@ ${render("workspace")},
 // The reference data frozen from the app MIND was rewritten from (fixtures/parity).
 val parityResources = layout.buildDirectory.dir("parity-resources")
 val syncParityFixtures by tasks.registering(Sync::class) {
-    from(rootProject.layout.projectDirectory.dir("../fixtures/parity"))
+    from(rootProject.layout.projectDirectory.dir("fixtures/parity"))
     // The static test vectors of the LAN sync protocol (docs/sync-protocol.md).
-    from(rootProject.layout.projectDirectory.dir("../fixtures/sync")) { into("sync") }
+    from(rootProject.layout.projectDirectory.dir("fixtures/sync")) { into("sync") }
     into(parityResources.map { it.dir("parity") })
 }
 

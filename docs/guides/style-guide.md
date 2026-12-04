@@ -16,7 +16,7 @@ O padrão visual do app. Vale para toda tela nova e para toda mudança em tela e
 
 ## Cores
 
-Definidas em `kmp/ui/.../ui/theme/Palette.kt`. As telas usam os papéis do `MaterialTheme.colorScheme` ou o
+Definidas em `ui/.../ui/theme/Palette.kt`. As telas usam os papéis do `MaterialTheme.colorScheme` ou o
 `LocalPalette`; nunca escrevem uma cor.
 
 | Papel | Dracula | Alucard | Onde |

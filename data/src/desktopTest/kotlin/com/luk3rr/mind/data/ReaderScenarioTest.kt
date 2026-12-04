@@ -144,7 +144,7 @@ private suspend fun prepared(): File {
         val stored = "files/reader$index/$name"
         val target = File(dir, "workspaces/study/$stored").apply { parentFile.mkdirs() }
         if (name.endsWith(".pdf")) {
-            File("../../fixtures/pdfs/$name").copyTo(target)
+            File("../fixtures/pdfs/$name").copyTo(target)
         } else {
             target.writeText("Texto simples.\n")
         }

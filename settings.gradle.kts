@@ -23,6 +23,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "mind-kmp"
+rootProject.name = "mind"
 
 include(":core", ":data", ":ui", ":desktopApp", ":androidApp")
