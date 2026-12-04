@@ -75,12 +75,13 @@ internal fun SQLiteConnection.study(title: String, topic: String) {
 
 private fun SQLiteConnection.card(run: Any?, topic: Any?, chunk: Any?, title: String) {
     run(
-        "INSERT INTO item (run_id, kind, subtype, payload_json, status, topic_id, chunk_id, created_at) " +
-            "VALUES (?, 'card', 'basic', ?, 'approved', ?, ?, ?)",
+        "INSERT INTO item (run_id, kind, subtype, payload_json, status, topic_id, chunk_id, created_at, approved_at) " +
+            "VALUES (?, 'card', 'basic', ?, 'approved', ?, ?, ?, ?)",
         run,
         """{"front":"$title"}""",
         topic,
         chunk,
+        WHEN,
         WHEN,
     )
     val item = lastId()
@@ -111,13 +112,22 @@ internal class Replica(val device: String, source: File) : AutoCloseable {
         db.run("UPDATE sync_state SET device = ?", device)
     }
 
-    /** Takes what [other] changed since the last time; returns how many rows were different here. */
-    fun pull(other: Replica): Int {
+    /**
+     * Takes what [other] changed since the last time. While something is left waiting for a row that the other device
+     * has yet to send back, the same changes are read again the next time.
+     */
+    fun pull(other: Replica): Merged {
         val upTo = other.db.sequence()
-        val changes = other.db.changesSince(read[other.device] ?: 0)
-        read[other.device] = upTo
-        return db.merge(changes)
+        val merged = db.merge(pending(other))
+        if (merged.waiting == 0) read[other.device] = upTo
+        return merged
     }
+
+    /** What [other] has to say since the last whole exchange; reading it moves nothing. */
+    fun pending(other: Replica): List<Change> = other.db.changesSince(read[other.device] ?: 0)
+
+    /** Stops the wall clock of this device at [millis], which also makes the new `uid`s repeatable. */
+    fun timeIs(millis: Long) = db.run("UPDATE sync_state SET wall = ?", millis)
 
     /** Sets the wall clock of this device [minutes] away from the real one. */
     fun clockOff(minutes: Int) = db.run("UPDATE sync_state SET skew = ?", minutes * MINUTE)
@@ -126,9 +136,11 @@ internal class Replica(val device: String, source: File) : AutoCloseable {
 }
 
 /** Exchanges until neither side finds anything new; returns the number of rounds it took. */
-internal fun settle(one: Replica, two: Replica): Int = (1..MAX_ROUNDS).first { one.pull(two) + two.pull(one) == 0 }
+internal fun settle(one: Replica, two: Replica): Int = (1..MAX_ROUNDS).first {
+    listOf(one.pull(two), two.pull(one)).all { it == Merged(0, 0) }
+}
 
-private const val MAX_ROUNDS = 5
+private const val MAX_ROUNDS = 20
 private const val MINUTE = 60_000L
 internal const val KEY = "ws-1"
 

@@ -53,7 +53,7 @@ private fun SQLiteConnection.sendBack(dependent: Dependent, revived: Set<String>
  * The row stays although the other device deleted it: it goes back there, and so does everything that the delete
  * removed or unlinked over there.
  */
-private fun SQLiteConnection.revive(change: Change, uid: String, used: List<Dependent>, batch: Batch) {
+internal fun SQLiteConnection.revive(change: Change, uid: String, used: List<Dependent>, batch: Batch) {
     touch(change.table, uid, change.version)
     val changed = used.filter { it.changed }
     val revived = changed.filter { it.owned }.map { it.uid }.toSet() + uid
@@ -64,9 +64,9 @@ private fun SQLiteConnection.revive(change: Change, uid: String, used: List<Depe
  * The other device took a row written here over its own delete of it. It has the row again, but not what the delete
  * removed or unlinked there: the row is revived from here, once.
  */
-internal fun SQLiteConnection.answerUndone(change: Change, uid: String, batch: Batch): Boolean {
+internal fun SQLiteConnection.answerUndone(change: Change, uid: String, seen: Version, batch: Batch): Boolean {
     val table = tableNamed(change.table)
-    val pending = baseOf(table.name, uid) < change.undone && wireRow(table, uid) != null
+    val pending = seen < change.undone && wireRow(table, uid) != null
     if (pending) revive(change.copy(version = change.undone), uid, dependents(table.name, uid), batch)
     return pending
 }

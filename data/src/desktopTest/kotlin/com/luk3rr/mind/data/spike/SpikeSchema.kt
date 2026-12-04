@@ -9,13 +9,20 @@ package com.luk3rr.mind.data.spike
 /** A column that holds the local id of a row of [table]; on the wire it holds that row's `uid`. */
 internal class Ref(val column: String, val table: String)
 
+/**
+ * A `uid` nobody else will make. While a test holds the clock of the device, it is made from the device and its
+ * sequence instead, scrambled, so that a random run can be repeated exactly.
+ */
+private const val RANDOM_UID = "COALESCE((SELECT printf('%08x', (seq * 2654435761 + unicode(device) * 40503) % " +
+    "4294967296) || '-' || device || '-' || seq FROM sync_state WHERE wall IS NOT NULL), lower(hex(randomblob(16))))"
+
 /** A table whose rows travel between devices. [local] columns belong to this device and stay here. */
 internal class SyncedTable(
     val name: String,
     val refs: List<Ref> = emptyList(),
     val local: List<String> = emptyList(),
     /** The `uid` of a new row, as SQL over the row itself. */
-    val newUid: String = "lower(hex(randomblob(16)))",
+    val newUid: String = RANDOM_UID,
     /** The column that is a local row number, if any; it never travels. */
     val localId: String? = "id",
     /** Whether a version that loses a conflict goes to the list of losers, to be restored by the person. */
@@ -58,5 +65,8 @@ internal val SYNCED = listOf(
     SyncedTable("chat_message"),
     SyncedTable("image", newUid = "hash", localId = null),
 )
+
+/** What can be done with a row that arrived, given the rows it points at. */
+internal enum class Parents { READY, NOT_YET, GONE }
 
 internal fun tableNamed(name: String) = SYNCED.first { it.name == name }

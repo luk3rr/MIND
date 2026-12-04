@@ -83,9 +83,32 @@ class SyncSpikeTest {
         pc.db.study("Mitocôndria", "Citologia")
         settle(pc, tablet)
         val settled = tablet.db.contents()
-        assertEquals(0, tablet.db.merge(pc.db.changesSince(0)))
+        assertEquals(Merged(0, 0), tablet.db.merge(pc.db.changesSince(0)))
         assertEquals(settled, tablet.db.contents())
         assertNull(tablet.db.value("SELECT 1 FROM item GROUP BY uid HAVING COUNT(*) > 1"))
+    }
+
+    @Test
+    fun aChunkWrittenAfterTheConversionIsSearchable() = twoDevices { pc, tablet ->
+        pc.db.study("Mitocôndria", "Citologia")
+        settle(pc, tablet)
+
+        for (replica in listOf(pc, tablet)) {
+            val found = replica.db.value("SELECT COUNT(*) FROM chunk_fts WHERE chunk_fts MATCH 'mitocondria'")
+            assertEquals(1L, found)
+            replica.db.run("INSERT INTO chunk_fts (chunk_fts, rank) VALUES ('integrity-check', 1)")
+        }
+    }
+
+    @Test
+    fun aRowThatArrivesBeforeWhatItPointsAtWaits() = twoDevices { pc, tablet ->
+        pc.db.study("Mitocôndria", "Citologia")
+        val early = tablet.pending(pc).filter { it.table == "item" }
+
+        assertEquals(Merged(0, 1), tablet.db.merge(early))
+        settle(pc, tablet)
+
+        assertConverged(pc, tablet)
     }
 
     private fun assertCitationsPointAtTheirText(db: SQLiteConnection) {

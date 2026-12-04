@@ -10,21 +10,22 @@ import androidx.sqlite.SQLiteConnection
 
 private val BOOKKEEPING = listOf(
     "CREATE TABLE sync_state (device TEXT NOT NULL, seq INTEGER NOT NULL, clock INTEGER NOT NULL, " +
-        "skew INTEGER NOT NULL, applying INTEGER NOT NULL)",
+        "skew INTEGER NOT NULL, applying INTEGER NOT NULL, wall INTEGER)",
     "CREATE TABLE sync_row (tbl TEXT NOT NULL, uid TEXT NOT NULL, seq INTEGER NOT NULL, stamp INTEGER NOT NULL, " +
         "device TEXT NOT NULL, base_stamp INTEGER NOT NULL, base_device TEXT NOT NULL, deleted INTEGER NOT NULL, " +
         "undone_stamp INTEGER NOT NULL DEFAULT 0, undone_device TEXT NOT NULL DEFAULT '', PRIMARY KEY (tbl, uid))",
     "CREATE TABLE sync_loser (id INTEGER PRIMARY KEY AUTOINCREMENT, tbl TEXT NOT NULL, uid TEXT NOT NULL, " +
         "row_json TEXT NOT NULL, stamp INTEGER NOT NULL, device TEXT NOT NULL)",
     "CREATE TABLE sync_gone (tbl TEXT NOT NULL, uid TEXT NOT NULL, id INTEGER NOT NULL, PRIMARY KEY (tbl, uid))",
-    "CREATE TABLE sync_alias (tbl TEXT NOT NULL, old TEXT NOT NULL, uid TEXT NOT NULL, PRIMARY KEY (tbl, old))",
-    "INSERT INTO sync_state VALUES ('unset', 0, 0, 0, 0)",
+    "CREATE TABLE sync_alias (tbl TEXT NOT NULL, old TEXT NOT NULL, uid TEXT NOT NULL, " +
+        "answered INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (tbl, old))",
+    "INSERT INTO sync_state VALUES ('unset', 0, 0, 0, 0, NULL)",
 )
 
 private const val RECORDING = "(SELECT applying FROM sync_state) = 0"
 
-/** The wall clock of the device in milliseconds; `skew` lets a test set it wrong. */
-private const val NOW = "CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) + skew"
+/** The wall clock of the device in milliseconds; a test may stop it at `wall` and set it wrong by `skew`. */
+private const val NOW = "COALESCE(wall, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER)) + skew"
 
 /** Moves the hybrid clock forward: the wall clock, but never behind anything this replica has seen. */
 internal const val TICK = "UPDATE sync_state SET seq = seq + 1, clock = MAX(clock + 1, $NOW)"
@@ -74,6 +75,23 @@ private fun SQLiteConnection.triggers(table: SyncedTable): List<String> {
 }
 
 /**
+ * The search index follows the text of a chunk only. As the schema has it today, any update of a chunk reindexes it,
+ * and filling the `uid` of a new chunk would take out of the index a row that is not there yet, corrupting it.
+ */
+private val SEARCH_FOLLOWS_TEXT = listOf(
+    "DROP TRIGGER chunk_au",
+    "CREATE TRIGGER chunk_au AFTER UPDATE OF text ON chunk BEGIN " +
+        "INSERT INTO chunk_fts (chunk_fts, rowid, text) VALUES ('delete', old.id, old.text); " +
+        "INSERT INTO chunk_fts (rowid, text) VALUES (new.id, new.text); END",
+)
+
+/** The other device may still hold a unified topic under the other `uid`, so deleting it deletes that one too. */
+private const val DELETE_ALIASES = "CREATE TRIGGER sync_topic_aliases_ad AFTER DELETE ON topic WHEN $RECORDING " +
+    "BEGIN $TICK; INSERT OR REPLACE INTO sync_row (tbl, uid, seq, stamp, device, base_stamp, base_device, deleted) " +
+    "SELECT a.tbl, a.old, s.seq, s.clock, s.device, 0, '', 1 FROM sync_alias a, sync_state s " +
+    "WHERE a.tbl = 'topic' AND a.uid = OLD.uid; END"
+
+/**
  * Turns a workspace database of the current format into one that can be synchronized row by row. The rows that
  * already exist get a `uid` derived from the workspace, the table and the local id (ADR-10), so two copies of the
  * same workspace converted apart still agree.
@@ -81,6 +99,7 @@ private fun SQLiteConnection.triggers(table: SyncedTable): List<String> {
 internal fun SQLiteConnection.convertForSync(workspaceKey: String) = transaction {
     BOOKKEEPING.forEach { run(it) }
     keepApprovalFacts(RECORDING)
+    SEARCH_FOLLOWS_TEXT.forEach { run(it) }
     for (table in SYNCED) {
         run("ALTER TABLE ${table.name} ADD COLUMN uid TEXT")
         val existing = when {
@@ -91,4 +110,5 @@ internal fun SQLiteConnection.convertForSync(workspaceKey: String) = transaction
         run("CREATE UNIQUE INDEX ux_${table.name}_uid ON ${table.name} (uid)")
         triggers(table).forEach { run(it) }
     }
+    run(DELETE_ALIASES)
 }

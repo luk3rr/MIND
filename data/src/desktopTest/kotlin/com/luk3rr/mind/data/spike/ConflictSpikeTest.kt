@@ -139,6 +139,16 @@ class ConflictSpikeTest {
     )
 
     @Test
+    fun anAnswerCitingWhatTheOtherNeverSawKeepsItsCitation() = twoDevices { pc, tablet ->
+        pc.db.study("Mitocôndria", "Citologia")
+        pc.db.run("DELETE FROM material WHERE title = 'Mitocôndria'")
+
+        settle(pc, tablet)
+
+        assertConverged(pc, tablet)
+    }
+
+    @Test
     fun anUndoneReviewStaysUndone() = eitherFirst(
         arrange = { pc, _ -> pc.db.run("DELETE FROM review_log") },
         check = { pc, tablet ->

@@ -63,10 +63,17 @@ internal fun SQLiteConnection.losers(): List<Loser> = rows("SELECT * FROM sync_l
     )
 }
 
-/** Brings a lost version back as a new change made here; `false` when what it belongs to is gone. */
+/** Whether another topic has taken the name that the lost version would bring back. */
+private fun SQLiteConnection.nameTaken(loser: Loser): Boolean = loser.table == "topic" &&
+    value("SELECT 1 FROM topic WHERE lower(name) = lower(?) AND uid != ?", loser.row["name"], loser.uid) != null
+
+/**
+ * Brings a lost version back as a new change made here; `false` when what it belongs to is gone, or when its name
+ * now belongs to another topic.
+ */
 internal fun SQLiteConnection.restore(loser: Loser): Boolean = transaction {
     val table = tableNamed(loser.table)
-    val possible = hasParents(table, loser.row)
+    val possible = hasParents(table, loser.row) && !nameTaken(loser)
     if (possible) {
         write(table, loser.uid, loser.row)
         recount()
