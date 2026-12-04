@@ -12,7 +12,7 @@ import kotlin.math.max
 import kotlin.math.min
 
 /**
- * The deterministic fuzz of `ts-fsrs` 6.0.0 (MIT, see `THIRD-PARTY-NOTICES.md`): a long interval is moved
+ * The deterministic fuzz of `ts-fsrs` 6.0.0 (MIT, see `LICENSES.md`): a long interval is moved
  * a few days, by a random draw seeded with the review time, the repetition and the memory state, so the
  * same review always gets the same interval.
  */

@@ -44,7 +44,7 @@ data class FsrsParameters(
 }
 
 /**
- * The basic scheduler of `ts-fsrs` 6.0.0 (MIT, see `THIRD-PARTY-NOTICES.md`) with learning steps on and
+ * The basic scheduler of `ts-fsrs` 6.0.0 (MIT, see `LICENSES.md`) with learning steps on and
  * the fuzz as an option, ported for one rating.
  * The fuzz uses a seeded generator in the original and is left for the study intent.
  */

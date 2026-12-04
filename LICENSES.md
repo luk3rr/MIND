@@ -7,7 +7,7 @@ Verificado em 2026-11-28 (UNIT-1) com `./gradlew :desktopApp:generateLicenseRepo
 | --------------------------------------------------- | ------------ |
 | Apache License 2.0 (com três grafias nos metadados) | 98 de 98     |
 
-Apache-2.0 é compatível com a AGPL-3.0-or-later do projeto [mem: M-6]. Os plugins de build
+Apache-2.0 é compatível com a AGPL-3.0-or-later do projeto [mem: M-37]. Os plugins de build
 (Spotless, detekt, Kover, relatório de licenças) não entram no aplicativo distribuído.
 
 O app Android usa as bibliotecas AndroidX e do Compose, também Apache-2.0. O relatório dele ainda não
@@ -29,7 +29,7 @@ depender dele (UNIT-6).
 
 | Origem                                                          | Licença                                      |
 | --------------------------------------------------------------- | -------------------------------------------- |
-| Porte do `ts-fsrs` 6.0.0 para Kotlin (código no próprio `core`) | MIT, com o aviso em `THIRD-PARTY-NOTICES.md` |
+| Porte do `ts-fsrs` 6.0.0 para Kotlin (código no próprio `core`) | MIT, com o [aviso abaixo](#avisos-de-terceiros) |
 
 A `FsrsKt` (GPL-3.0) foi avaliada e **não** foi adotada: a GPL-3.0 pode ser combinada com a AGPL-3.0 (§ 13 da
 GPLv3), mas o código dela não tem etapas de aprendizado e não reproduz o agendamento do `ts-fsrs`.
@@ -65,3 +65,41 @@ Lê o texto dos PDFs (decisão M-26). O Word é lido pelo próprio app, sem bibl
 | Tesseract 5.5.3 e Leptonica 1.87.0 (bibliotecas nativas, só no desktop)                               | Apache-2.0 e BSD de 2 cláusulas            |
 | JavaCPP e presets 1.5.14                                                                              | Apache-2.0 (escolhida entre as oferecidas) |
 | Dados de língua `por` e `eng` (4.0.0_best_int), copiados em `data/src/desktopMain/resources/tessdata` | Apache-2.0                                 |
+
+## Avisos de terceiros
+
+### ts-fsrs 6.0.0 (porte para Kotlin em `core/.../fsrs/`)
+
+O agendador FSRS-6 (`Fsrs6.kt`, `FsrsEngine.kt`, `FsrsCardJson.kt`) é um **porte** do `ts-fsrs` 6.0.0 para
+Kotlin. As fórmulas, o arredondamento e as etapas de aprendizado seguem o original. Projeto original:
+<https://github.com/open-spaced-repetition/ts-fsrs>.
+
+```text
+MIT License
+
+Copyright (c) 2026 Open Spaced Repetition
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+### Bouncy Castle 1.87
+
+Copyright (c) 2000 - 2026 The Legion of the Bouncy Castle Inc. (https://www.bouncycastle.org).
+Licença no estilo MIT: https://www.bouncycastle.org/licence.html. Usada para criar o certificado auto-assinado
+de cada dispositivo na sincronização por rede local.
