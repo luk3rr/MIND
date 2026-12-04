@@ -9,7 +9,7 @@ package com.luk3rr.mind.data.spike
 /** A column that holds the local id of a row of [table]; on the wire it holds that row's `uid`. */
 internal class Ref(val column: String, val table: String)
 
-/** A table whose rows travel between devices. [local] columns describe work of this device and stay here. */
+/** A table whose rows travel between devices. [local] columns belong to this device and stay here. */
 internal class SyncedTable(
     val name: String,
     val refs: List<Ref> = emptyList(),
@@ -32,7 +32,7 @@ internal val SYNCED = listOf(
     SyncedTable(
         "generation_run",
         listOf(Ref("material_id", "material"), Ref("topic_id", "topic")),
-        local = listOf("job_id"),
+        local = listOf("job_id") + COUNTERS,
     ),
     SyncedTable(
         "item",

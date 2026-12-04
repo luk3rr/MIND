@@ -10,6 +10,7 @@ import kotlin.test.assertEquals
 
 internal fun assertConverged(one: Replica, two: Replica) {
     assertEquals(one.db.contents(), two.db.contents())
+    assertEquals(one.db.counters(), two.db.counters())
     listOf(one, two).forEach { assertEquals(emptyList(), it.db.rows("PRAGMA foreign_key_check")) }
 }
 

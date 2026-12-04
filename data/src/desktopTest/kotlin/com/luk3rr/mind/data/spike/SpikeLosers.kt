@@ -69,6 +69,7 @@ internal fun SQLiteConnection.restore(loser: Loser): Boolean = transaction {
     val possible = hasParents(table, loser.row)
     if (possible) {
         write(table, loser.uid, loser.row)
+        recount()
         run("DELETE FROM sync_loser WHERE id = ?", loser.id)
     }
     possible

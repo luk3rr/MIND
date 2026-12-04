@@ -41,14 +41,16 @@ private fun remember(table: String) = "CREATE TRIGGER sync_${table}_gone AFTER D
     "BEGIN INSERT OR REPLACE INTO sync_gone VALUES ('$table', OLD.uid, OLD.id); END"
 
 /**
- * An update that only empties links whose target was just deleted is the database cleaning up after that delete,
- * which travels by itself. Recording it would make the row look edited, and newer than edits made elsewhere.
+ * An update that only writes columns of this device, or empties links whose target was just deleted, changes nothing
+ * that travels: the delete travels by itself. Recording it would make the row look edited, and newer than edits made
+ * elsewhere.
  */
 private fun SQLiteConnection.cleanUp(table: SyncedTable): String? {
     val emptied = table.refs.filter { onDelete(table, it) == "SET NULL" }.associateBy { it.column }
-    if (emptied.isEmpty()) return null
-    return rows("PRAGMA table_info(${table.name})").joinToString(" AND ") {
-        val column = it.getValue("name") as String
+    if (emptied.isEmpty() && table.local.isEmpty()) return null
+    val travelling =
+        rows("PRAGMA table_info(${table.name})").map { it.getValue("name") as String } - table.local.toSet()
+    return travelling.joinToString(" AND ") { column ->
         val same = "NEW.$column IS OLD.$column"
         emptied[column]?.let { ref ->
             "($same OR (NEW.$column IS NULL AND NOT EXISTS (SELECT 1 FROM ${ref.table} WHERE id = OLD.$column)))"
@@ -78,6 +80,7 @@ private fun SQLiteConnection.triggers(table: SyncedTable): List<String> {
  */
 internal fun SQLiteConnection.convertForSync(workspaceKey: String) = transaction {
     BOOKKEEPING.forEach { run(it) }
+    keepApprovalFacts(RECORDING)
     for (table in SYNCED) {
         run("ALTER TABLE ${table.name} ADD COLUMN uid TEXT")
         val existing = when {

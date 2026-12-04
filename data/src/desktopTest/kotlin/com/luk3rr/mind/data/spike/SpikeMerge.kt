@@ -102,6 +102,7 @@ internal fun SQLiteConnection.merge(changes: List<Change>): Int = transaction {
             it.uid,
         )
     }
+    recount()
     run("UPDATE sync_state SET applying = 0")
     applied
 }
