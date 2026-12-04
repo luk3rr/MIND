@@ -1,13 +1,14 @@
 # AI-DLC State — study-planning
 
 - Intent: 261204-study-planning
-- Status: PAUSED (requisitos e mockups aprovados; retomar em 2.6 depois da recomendação da 261203-sync-live-feasibility)
-- Profile: custom (até requisitos e mockups)   Depth: Standard   Tests: Standard
+- Status: IN PROGRESS (retomada em 2026-12-04, até o código verificado)
+- Profile: custom (D-19)   Depth: Standard   Tests: Standard
 - Project type: brownfield   Repos: MIND
 - Switches: collaborators=off reviewers=off plan_approval=on walking_skeleton=on autonomy=unset iteration=unit-major
-- Verification command: deferred (esta entrega não tem código)
+- Verification command: `make quality && ./gradlew :core:desktopTest :data:desktopTest :ui:desktopTest` (aprovado 2026-12-04; `make check` e CI no fim)
 - Language: chat=pt-BR files=pt-BR
-- Current: phase=inception stage=2.6 Domain design (não iniciado)   Updated: 2026-12-04T19:30
+- Current: phase=construction stage=3.5 UNIT-1 (plano de código)   Updated: 2026-12-04T20:35
+- Entrega: commits direto na `main` (decisão de 2026-12-04)
 
 ## Route
 Legend: [x] done · [>] current · [ ] pending · [S] skipped (reason) · [!] needs redo
@@ -20,17 +21,29 @@ Legend: [x] done · [>] current · [ ] pending · [S] skipped (reason) · [!] ne
 - [x] 2.3 Requirements
 - [x] 2.4 User stories
 - [x] 2.5 Refined mockups
-- [ ] 2.6 Domain design (espera a OQ-1; a rota daqui em diante é confirmada na retomada)
+- [x] 2.6 Domain design
+- [x] 2.7 Units of work
+- [x] 2.9 Delivery planning
+
+### Construction
+- [>] 3.5 Code generation
+- [ ] 3.6 Build and test
 
 ## Units (filled by 2.7)
 
 | Unit | Depends on | Status | Verified |
 |---|---|---|---|
+| UNIT-1 | - | pending | |
+| UNIT-2 | UNIT-1 | pending | |
+| UNIT-3 | UNIT-2 | pending | |
+| UNIT-4 | UNIT-3 | pending | |
+| UNIT-5 | UNIT-4 | pending | |
 
 ## Open assumptions
 
 - A-1 (1.4), A-2 e A-3 (2.3) — confirmed: yes
-- OQ-1 e OQ-2: ver requirements.md
+- OQ-1 e OQ-2: respondidas (D-16 a D-18)
+- A-4, A-5 (2.6): confirmed: yes
 
 ## Memory candidates
 

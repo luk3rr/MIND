@@ -94,6 +94,7 @@ const SCREENS = [
   ["tarefa","Tarefa","Criar ou editar uma tarefa. Só o título é obrigatório."],
   ["fila","Fila","Organizar a fila: ordem, assuntos e vínculo opcional com workspace."],
   ["raias","Raias","Raias do assunto: nome, estado e ordem."],
+  ["marcadores","Marcadores","Marcadores do que foi feito: nome, ordem e apagar. Valem para todo o planejamento."],
   ["apagar","Apagar","Confirmação de ação destrutiva."],
   ["recolhida","Faixa recolhida","A faixa em uma linha. Fora do Plano ela não aparece."],
   ["hoje","Fora do Plano","Nas outras telas, como Hoje, a faixa não aparece."],
@@ -303,7 +304,7 @@ function dialog(title, kids, actions) {
 const opt = list => `<select style="width:100%">${list.map(o=>`<option>${o}</option>`).join("")}</select>`;
 function taskDialog() {
   const two = (a,b) => { const d = el("div","two"); d.append(a,b); return d; };
-  const marks = field("O que foi feito", `<div class="bar"><label class="check"><input type="checkbox" checked> Teoria</label><label class="check"><input type="checkbox" checked> Questões</label><button class="text">Editar marcadores</button></div><span class="muted small">Os marcadores valem para todo o planejamento.</span>`);
+  const marks = field("O que foi feito", `<div class="bar"><label class="check"><input type="checkbox" checked> Teoria</label><label class="check"><input type="checkbox" checked> Questões</label><button class="text" onclick="go('marcadores')">Editar marcadores</button></div><span class="muted small">Os marcadores valem para todo o planejamento.</span>`);
   return dialog("Tarefa", [
     field("Título", '<input type="text" value="Função inversa">'),
     two(field("Assunto", opt(["Álgebra","Biologia","História","Inglês"])), field("Raia", opt(["Revisando","A fazer","Fazendo","Feito"]))),
@@ -339,6 +340,16 @@ function laneDialog() {
     field("Ao apagar uma raia com tarefas, mover para", opt(["A fazer","Fazendo","Feito"])),
     bar(btn("Adicionar raia",""))], [space(), btn("Fechar","primary",()=>go("board"))]);
 }
+function markerDialog() {
+  const lines = MARKS.map(n => {
+    const l = el("div","line");
+    l.innerHTML = `<input type="text" value="${n}" aria-label="Nome do marcador"><span class="grow"></span><button>↑</button><button>↓</button><button class="text">Apagar</button>`;
+    return l;
+  });
+  return dialog("Marcadores", [el("span","muted small","Valem para todo o planejamento. Apagar um marcador o tira de todas as tarefas."), ...lines,
+    field("Novo marcador", '<div class="bar"><input type="text" placeholder="Resumo, Flashcards…" style="width:240px"><button>Adicionar</button></div>')],
+    [space(), btn("Fechar","primary",()=>go("tarefa"))]);
+}
 function deleteDialog() {
   return dialog("Apagar o assunto Álgebra?", [el("span","","As 5 tarefas e as raias dele serão apagadas. Para só tirá-lo da fila, use Concluir assunto.")],
     [space(), btn("Cancelar","text",()=>go("fila")), btn("Apagar assunto e tarefas","danger",()=>go("ciclo"))]);
@@ -369,7 +380,7 @@ function draw() {
   if (readOnly()) m.append(el("div","banner","Outro processo está gravando neste momento. O planejamento está somente para leitura."));
   if (["ciclo","fila","leitura","recolhida"].includes(screen)) cycle(m);
   else if (screen === "tarefas") allTasks(m);
-  else if (["board","tarefa","raias","apagar"].includes(screen)) board(m);
+  else if (["board","tarefa","raias","marcadores","apagar"].includes(screen)) board(m);
   else if (screen === "hoje") {
     m.append(head("Hoje"));
     const p = el("div","panel"); p.append(el("h2","","Conteúdo atual da tela Hoje"), el("span","muted","Nada muda fora do Plano: a faixa não aparece aqui.")); m.append(p);
@@ -397,6 +408,7 @@ function draw() {
   if (screen === "tarefa") w.append(taskDialog());
   if (screen === "fila") w.append(queueDialog());
   if (screen === "raias") w.append(laneDialog());
+  if (screen === "marcadores") w.append(markerDialog());
   if (screen === "apagar") w.append(deleteDialog());
 }
 $("theme").onclick = () => { const r = document.documentElement; r.dataset.theme = r.dataset.theme === "light" ? "dark" : "light"; };

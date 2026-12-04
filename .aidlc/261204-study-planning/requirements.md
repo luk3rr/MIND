@@ -1,6 +1,6 @@
 # Requisitos — study-planning (BL-39)
 
-> **Situação: requisitos aprovados pelo dono em 2026-12-04.** Falta o desenho técnico (OQ-1).
+> **Situação: requisitos aprovados pelo dono em 2026-12-04.** OQ-1 e OQ-2 respondidas na retomada (D-16 a D-18).
 
 ## Original request
 
@@ -52,6 +52,10 @@ calendário) e um board de tarefas por assunto, com uma visão global. [src: BL-
 | D-13 | Tarefa pai só no mesmo assunto e com um nível: uma filha não tem filhas                                           | Q12 |
 | D-14 | Ligar tarefas a tópicos, materiais e caderno de erros fica para depois                                            | Q13 |
 | D-15 | Entrada nova **Plano** no menu, depois de Hoje, com as abas Ciclo e Tarefas                                       | Q14 |
+| D-16 | O planejamento fica num banco próprio, `planning.db`, na pasta de dados                                           | OQ-1 |
+| D-17 | O formato nasce completo para a sincronização por linha (identificador global, apagado por marca, registro de mudanças, três aparelhos); a troca fica para o BL-42 e até lá o planejamento fica só no aparelho | OQ-1 |
+| D-18 | Backup do planejamento fica fora da primeira versão (BL-43); o dono aceita perdê-lo se o disco for perdido ou a pasta de dados apagada | OQ-2 |
+| D-19 | Rota da retomada: 2.6, 2.7, 2.9, 3.5 e 3.6; sem fase de Operations                                                 | rota |
 
 As escolhas D-9 (faixa só no planejamento) e D-7 (textos do botão e do destaque) mudam o desenho registrado em BL-39.
 
@@ -166,5 +170,5 @@ Persona única: **quem estuda** vários assuntos e quer ver o todo.
 
 | ID   | Pergunta                                                                                            | Situação |
 |------|-----------------------------------------------------------------------------------------------------|----------|
-| OQ-1 | Onde guardar o planejamento (cruza workspaces e o `app.db` não sincroniza) e como sincronizá-lo?     | Espera a recomendação da intent 261203-sync-live-feasibility; precede o desenho técnico |
-| OQ-2 | O planejamento entra no backup?                                                                      | Decidir junto com a OQ-1 |
+| OQ-1 | Onde guardar o planejamento (cruza workspaces e o `app.db` não sincroniza) e como sincronizá-lo?     | Respondida em 2026-12-04: D-16 e D-17 |
+| OQ-2 | O planejamento entra no backup?                                                                      | Respondida em 2026-12-04: D-18 |
