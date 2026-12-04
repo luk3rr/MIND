@@ -12,17 +12,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
-private const val KEY = "ws-1"
-
 private fun SQLiteConnection.counts(): Map<String, Any?> =
     SYNCED.associate { it.name to value("SELECT COUNT(*) FROM ${it.name}") }
-
-private fun converted(): File = currentWorkspace().also { file -> openDatabase(file).use { it.convertForSync(KEY) } }
-
-private fun twoDevices(block: (Replica, Replica) -> Unit) {
-    val base = converted()
-    Replica("pc", base).use { pc -> Replica("tablet", base).use { tablet -> block(pc, tablet) } }
-}
 
 class SyncSpikeTest {
     @Test
@@ -92,7 +83,7 @@ class SyncSpikeTest {
         pc.db.study("Mitocôndria", "Citologia")
         settle(pc, tablet)
         val settled = tablet.db.contents()
-        assertEquals(0, tablet.db.merge(pc.db.changesSince(0), "pc"))
+        assertEquals(0, tablet.db.merge(pc.db.changesSince(0)))
         assertEquals(settled, tablet.db.contents())
         assertNull(tablet.db.value("SELECT 1 FROM item GROUP BY uid HAVING COUNT(*) > 1"))
     }

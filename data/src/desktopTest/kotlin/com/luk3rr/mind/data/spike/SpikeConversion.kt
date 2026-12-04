@@ -9,28 +9,47 @@ package com.luk3rr.mind.data.spike
 import androidx.sqlite.SQLiteConnection
 
 private val BOOKKEEPING = listOf(
-    "CREATE TABLE sync_state (device TEXT NOT NULL, seq INTEGER NOT NULL, applying INTEGER NOT NULL)",
-    "CREATE TABLE sync_row (tbl TEXT NOT NULL, uid TEXT NOT NULL, seq INTEGER NOT NULL, device TEXT NOT NULL, " +
-        "deleted INTEGER NOT NULL, PRIMARY KEY (tbl, uid))",
+    "CREATE TABLE sync_state (device TEXT NOT NULL, seq INTEGER NOT NULL, clock INTEGER NOT NULL, " +
+        "skew INTEGER NOT NULL, applying INTEGER NOT NULL)",
+    "CREATE TABLE sync_row (tbl TEXT NOT NULL, uid TEXT NOT NULL, seq INTEGER NOT NULL, stamp INTEGER NOT NULL, " +
+        "device TEXT NOT NULL, base_stamp INTEGER NOT NULL, base_device TEXT NOT NULL, deleted INTEGER NOT NULL, " +
+        "PRIMARY KEY (tbl, uid))",
+    "CREATE TABLE sync_loser (id INTEGER PRIMARY KEY AUTOINCREMENT, tbl TEXT NOT NULL, uid TEXT NOT NULL, " +
+        "row_json TEXT NOT NULL, stamp INTEGER NOT NULL, device TEXT NOT NULL)",
+    "CREATE TABLE sync_gone (tbl TEXT NOT NULL, uid TEXT NOT NULL, id INTEGER NOT NULL, PRIMARY KEY (tbl, uid))",
     "CREATE TABLE sync_alias (tbl TEXT NOT NULL, old TEXT NOT NULL, uid TEXT NOT NULL, PRIMARY KEY (tbl, old))",
-    "INSERT INTO sync_state VALUES ('unset', 0, 0)",
+    "INSERT INTO sync_state VALUES ('unset', 0, 0, 0, 0)",
 )
 
 private const val RECORDING = "(SELECT applying FROM sync_state) = 0"
 
-private fun record(table: String, uid: String, from: String, deleted: Int) = "UPDATE sync_state SET seq = seq + 1; " +
-    "INSERT OR REPLACE INTO sync_row SELECT '$table', $uid, seq, device, $deleted FROM sync_state$from;"
+/** The wall clock of the device in milliseconds; `skew` lets a test set it wrong. */
+private const val NOW = "CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) + skew"
+
+/** Moves the hybrid clock forward: the wall clock, but never behind anything this replica has seen. */
+internal const val TICK = "UPDATE sync_state SET seq = seq + 1, clock = MAX(clock + 1, $NOW)"
+
+/** Notes a change made here, keeping the base of the row: the last version of it that came from elsewhere. */
+private fun record(table: String, uid: String, deleted: Int, from: String = "", filter: String = "true") =
+    "$TICK; INSERT INTO sync_row SELECT '$table', $uid, seq, clock, device, 0, '', $deleted " +
+        "FROM sync_state$from WHERE $filter ON CONFLICT (tbl, uid) DO UPDATE SET " +
+        "seq = excluded.seq, stamp = excluded.stamp, device = excluded.device, deleted = excluded.deleted;"
+
+/** Keeps the local number of a deleted row, also when the delete came from elsewhere. */
+private fun remember(table: String) = "CREATE TRIGGER sync_${table}_gone AFTER DELETE ON $table " +
+    "BEGIN INSERT OR REPLACE INTO sync_gone VALUES ('$table', OLD.uid, OLD.id); END"
 
 private fun triggers(table: SyncedTable): List<String> {
     val name = table.name
     val fill = "UPDATE $name SET uid = COALESCE(uid, ${table.newUid}) WHERE rowid = NEW.rowid;"
-    val ofNewRow = record(name, "t.uid", ", $name t WHERE t.rowid = NEW.rowid", 0)
-    return listOf(
+    val ofNewRow = record(name, "t.uid", 0, ", $name t", "t.rowid = NEW.rowid")
+    return listOfNotNull(
+        table.localId?.let { remember(name) },
         "CREATE TRIGGER sync_${name}_ai AFTER INSERT ON $name WHEN $RECORDING BEGIN $fill $ofNewRow END",
         "CREATE TRIGGER sync_${name}_au AFTER UPDATE ON $name WHEN $RECORDING AND NEW.uid IS NOT NULL " +
-            "BEGIN ${record(name, "NEW.uid", "", 0)} END",
+            "BEGIN ${record(name, "NEW.uid", 0)} END",
         "CREATE TRIGGER sync_${name}_ad AFTER DELETE ON $name WHEN $RECORDING " +
-            "BEGIN ${record(name, "OLD.uid", "", 1)} END",
+            "BEGIN ${record(name, "OLD.uid", 1)} END",
     )
 }
 

@@ -116,8 +116,11 @@ internal class Replica(val device: String, source: File) : AutoCloseable {
         val upTo = other.db.sequence()
         val changes = other.db.changesSince(read[other.device] ?: 0)
         read[other.device] = upTo
-        return db.merge(changes, other.device)
+        return db.merge(changes)
     }
+
+    /** Sets the wall clock of this device [minutes] away from the real one. */
+    fun clockOff(minutes: Int) = db.run("UPDATE sync_state SET skew = ?", minutes * MINUTE)
 
     override fun close() = db.close()
 }
@@ -126,3 +129,13 @@ internal class Replica(val device: String, source: File) : AutoCloseable {
 internal fun settle(one: Replica, two: Replica): Int = (1..MAX_ROUNDS).first { one.pull(two) + two.pull(one) == 0 }
 
 private const val MAX_ROUNDS = 5
+private const val MINUTE = 60_000L
+internal const val KEY = "ws-1"
+
+internal fun converted(): File = currentWorkspace().also { file -> openDatabase(file).use { it.convertForSync(KEY) } }
+
+/** Two devices that start from the same converted workspace. */
+internal fun twoDevices(block: (Replica, Replica) -> Unit) {
+    val base = converted()
+    Replica("pc", base).use { pc -> Replica("tablet", base).use { tablet -> block(pc, tablet) } }
+}

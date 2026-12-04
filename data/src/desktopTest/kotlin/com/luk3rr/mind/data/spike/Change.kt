@@ -15,8 +15,17 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
-/** One row as it travels: references are `uid`s. [values] is `null` for a deleted row. */
-internal data class Change(val table: String, val uid: String, val values: Row?)
+/**
+ * One row as it travels: references are `uid`s. [values] is `null` for a deleted row. [base] is the version from the
+ * other device that this one was written over.
+ */
+internal data class Change(
+    val table: String,
+    val uid: String,
+    val values: Row?,
+    val version: Version,
+    val base: Version,
+)
 
 private val CITED = mapOf("chunkId" to "chunk", "materialId" to "material")
 
@@ -32,8 +41,10 @@ internal fun mapCitations(json: String, translate: (table: String, id: String) -
     return JsonArray(cited).toString()
 }
 
+/** The `uid` of a local number, also of a row that was deleted: the JSON of old answers may still cite it. */
 private fun SQLiteConnection.uidOf(table: String, id: Any?): String? =
     value("SELECT uid FROM $table WHERE id = ?", id) as String?
+        ?: value("SELECT uid FROM sync_gone WHERE tbl = ? AND id = ?", table, id) as String?
 
 /** The row of [uid] as it travels, or `null` when it is not there. */
 internal fun SQLiteConnection.wireRow(table: SyncedTable, uid: String): Row? {
@@ -50,9 +61,15 @@ internal fun SQLiteConnection.wireRow(table: SyncedTable, uid: String): Row? {
 
 /** What changed after the local sequence [since], in the order the tables can be created. */
 internal fun SQLiteConnection.changesSince(since: Long): List<Change> = SYNCED.flatMap { table ->
-    rows("SELECT uid FROM sync_row WHERE tbl = ? AND seq > ? ORDER BY seq", table.name, since).map {
+    rows("SELECT * FROM sync_row WHERE tbl = ? AND seq > ? ORDER BY seq", table.name, since).map {
         val uid = it.getValue("uid") as String
-        Change(table.name, uid, wireRow(table, uid))
+        Change(
+            table.name,
+            uid,
+            wireRow(table, uid),
+            Version(it.getValue("stamp") as Long, it.getValue("device") as String),
+            Version(it.getValue("base_stamp") as Long, it.getValue("base_device") as String),
+        )
     }
 }
 
