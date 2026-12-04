@@ -40,7 +40,6 @@ internal class QuestionInfo(
     val options: List<FeedbackOption>,
     val answer: String?,
     val images: JsonObject,
-    val isQuestion: Boolean,
 )
 
 /** Turns the stored item into the question the window sees before answering and the feedback it sees after. */
@@ -61,7 +60,6 @@ internal object QuestionViews {
             options = if (question) options(payload) else emptyList(),
             answer = if (question) text(payload, "answer") else null,
             images = payload["images"] as? JsonObject ?: JsonObject(emptyMap()),
-            isQuestion = question,
         )
     }
 

@@ -52,7 +52,7 @@ internal fun clockOf(epochMs: Long, tzOffset: (Long) -> Int): String {
 
 /** The devices this one paired with: turn synchronization on, pair, choose what goes where, exchange, resolve. */
 @Composable
-fun DispositivosScreen(model: SyncModel, tzOffset: (Long) -> Int, canScan: Boolean = false) {
+fun DispositivosScreen(model: SyncModel, tzOffset: (Long) -> Int) {
     val status by model.status.collectAsState()
     val scope = rememberCoroutineScope()
     Column(
@@ -84,7 +84,7 @@ fun DispositivosScreen(model: SyncModel, tzOffset: (Long) -> Int, canScan: Boole
                 Button(
                     { scope.launch { model.showPairing() } },
                     Modifier.heightIn(min = TOUCH_TARGET).testTag("sync-pair-new"),
-                ) { Text(if (canScan) "Parear novo" else "Parear novo") }
+                ) { Text("Parear novo") }
             }
             if (status.devices.isEmpty()) {
                 Card(Modifier.fillMaxWidth()) {

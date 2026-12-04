@@ -356,10 +356,6 @@ class PraticarModel(
         if (exhausted) restart()
     }
 
-    fun closeBlock() {
-        block = null
-    }
-
     /** At the end of the queue the waiting feedback is released by itself. */
     private suspend fun releaseAtTheEnd() {
         val atTheEnd = loaded && exhausted && index >= deck.size

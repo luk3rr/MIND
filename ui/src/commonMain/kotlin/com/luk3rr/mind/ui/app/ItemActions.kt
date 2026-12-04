@@ -7,7 +7,6 @@
 package com.luk3rr.mind.ui.app
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.AlertDialog
@@ -73,7 +72,6 @@ class ItemFix(private val core: CoreApi, private val workspaceId: Int) {
 }
 
 /** "Editar" and "Descartar" for the item with [itemId], so a mistake found while studying is fixed on the spot. */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ItemActions(
     fix: ItemFix,

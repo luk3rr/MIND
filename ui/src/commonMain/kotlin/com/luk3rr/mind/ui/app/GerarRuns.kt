@@ -13,8 +13,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import com.luk3rr.mind.core.contract.RunView
 
-private const val DATE_AND_MINUTES = 16
-
 /** The latest generations, each with what it made, why it made less than asked and what it cost. */
 @Composable
 internal fun RunsList(model: GerarModel, canWrite: Boolean, onReview: (RunView) -> Unit) {

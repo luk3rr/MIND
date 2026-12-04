@@ -19,9 +19,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.ui.controls.Card
 
-/** Test tag of the gallery list. */
-const val GALLERY_TAG: String = "gallery"
-
 /** Renders the reference cards, one under the other, with the Markdown and LaTeX engine. */
 @Composable
 fun CardGallery(cards: List<ReferenceCard> = REFERENCE_CARDS) {

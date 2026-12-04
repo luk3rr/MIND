@@ -272,7 +272,4 @@ class AppModel(
         (core as? AutoCloseable)?.close()
         core = null
     }
-
-    /** Warnings that mean the session cannot write; [FOLDER_NOT_CLAIMED] is the one the person can fix. */
-    val canClaim: Boolean get() = readOnly && !writerActive
 }

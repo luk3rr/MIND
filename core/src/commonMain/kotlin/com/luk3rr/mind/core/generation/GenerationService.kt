@@ -104,7 +104,6 @@ internal class GenerationService(
         stores,
         jobs,
         BatchGenerator(provider, normalizer, { normalizeForQuote(it, normalizer) }) { Iso.format(nowMs()) },
-        normalizer,
     ) { Iso.format(nowMs()) }
 
     private suspend fun planned(request: GenerationRequest): Result<Plan> =

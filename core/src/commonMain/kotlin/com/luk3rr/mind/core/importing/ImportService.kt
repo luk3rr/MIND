@@ -52,7 +52,6 @@ private class StoredRow(val shown: PreviewRow, val draft: ItemDraft?, val files:
 
 private class Stored(
     val workspaceId: Int,
-    val fileName: String,
     val expiresAt: Long,
     val rows: List<StoredRow>,
     /** The `.zip` the rows came from, read again at the confirmation for its pictures. */
@@ -259,7 +258,6 @@ internal class ImportService(
         val token = ids.newId()
         previews[token] = Stored(
             workspaceId,
-            fileName,
             nowMs() + PREVIEW_MINUTES * MS_PER_MINUTE,
             rows,
             if (bundle != null) bytes else null,

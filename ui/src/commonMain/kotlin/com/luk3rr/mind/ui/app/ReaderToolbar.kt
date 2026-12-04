@@ -7,7 +7,6 @@
 package com.luk3rr.mind.ui.app
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.width
@@ -46,7 +45,6 @@ internal class ToolbarState(
 )
 
 /** The controls of the reader, in groups: the panel, the page, the zoom, the way of reading and the search. */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ReaderToolbar(model: ReaderModel, state: ToolbarState, scope: CoroutineScope) {
     FlowRow(

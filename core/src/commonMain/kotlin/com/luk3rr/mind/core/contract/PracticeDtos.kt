@@ -42,10 +42,7 @@ data class QuestionView(
     val options: List<QuestionOption>,
     /** Only the pictures of the statement and of the options. */
     val images: JsonObject? = null,
-) {
-    /** Whether the statement or an option carries a picture. */
-    val hasImages: Boolean get() = images?.isNotEmpty() == true
-}
+)
 
 /** An alternative with the reason it is right or wrong, shown in the feedback. */
 @Serializable

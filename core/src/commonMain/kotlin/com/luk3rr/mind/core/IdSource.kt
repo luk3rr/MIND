@@ -6,7 +6,6 @@
 
 package com.luk3rr.mind.core
 
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 /** Where the random identifiers come from (a pre-test round, a workspace folder); tests fix them. */
@@ -16,7 +15,6 @@ fun interface IdSource {
 }
 
 /** Identifiers that nobody can guess: random UUIDs. */
-@OptIn(ExperimentalUuidApi::class)
 object RandomIds : IdSource {
     override fun newId(): String = Uuid.random().toString()
 }

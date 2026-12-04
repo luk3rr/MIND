@@ -49,7 +49,7 @@ sealed interface LibraryView {
 private fun MaterialView.beingRead() = status == "queued" || status == "importing"
 
 /** What the person is told when a change is refused: the fields' messages, else the general one. */
-private fun <T> Result.Fail.message(): String = error.fields?.joinToString(" ") { it.message } ?: error.message
+private fun Result.Fail.message(): String = error.fields?.joinToString(" ") { it.message } ?: error.message
 
 private const val MATERIALS_PER_PAGE = 10
 
@@ -118,7 +118,7 @@ class BibliotecaModel(private val core: CoreApi, private val workspaceId: Int) {
             null
         }
 
-        is Result.Fail -> result.message<Unit>()
+        is Result.Fail -> result.message()
     }
 
     /** Whether a material is still being read or analyzed, so the list is asked again until it ends. */
@@ -129,7 +129,7 @@ class BibliotecaModel(private val core: CoreApi, private val workspaceId: Int) {
     suspend fun analyze(id: Int) {
         val refusal = when (val result = core.materials.analyze(MaterialIdInput(workspaceId, id))) {
             is Result.Ok -> null
-            is Result.Fail -> result.message<Unit>()
+            is Result.Fail -> result.message()
         }
         load()
         if (refusal != null) error = refusal
@@ -204,7 +204,7 @@ class BibliotecaModel(private val core: CoreApi, private val workspaceId: Int) {
     suspend fun delete(id: Int): String? {
         val result = core.library.delete(MaterialIdInput(workspaceId, id))
         return when (result) {
-            is Result.Fail -> result.message<Unit>()
+            is Result.Fail -> result.message()
 
             is Result.Ok -> {
                 if ((view as? LibraryView.Chunks)?.material?.id == id) back()
@@ -215,7 +215,7 @@ class BibliotecaModel(private val core: CoreApi, private val workspaceId: Int) {
     }
 
     private suspend fun <T> change(block: suspend () -> Result<T>): String? = when (val result = block()) {
-        is Result.Fail -> result.message<T>()
+        is Result.Fail -> result.message()
 
         is Result.Ok -> {
             load()
@@ -257,7 +257,7 @@ class BibliotecaModel(private val core: CoreApi, private val workspaceId: Int) {
     suspend fun label(chunkId: Int, role: ChunkRole?, startsUnit: Boolean?): String? {
         val result = core.library.setChunkLabel(ChunkLabelInput(workspaceId, chunkId, role, startsUnit))
         return when (result) {
-            is Result.Fail -> result.message<Unit>()
+            is Result.Fail -> result.message()
 
             is Result.Ok -> {
                 val shown = view as? LibraryView.Chunks

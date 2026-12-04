@@ -8,7 +8,6 @@ package com.luk3rr.mind.ui.app
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -90,7 +89,6 @@ private fun ItemChoice(model: PictureAttachment) {
     if (found.size > SHOWN_ITEMS) Text("Há mais itens; escreva um trecho para encontrá-los.")
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun FieldChoice(model: PictureAttachment, item: ReviewItem) {
     Text(item.front.ifBlank { "(só imagem)" }, maxLines = SHOWN_LINES, overflow = TextOverflow.Ellipsis)

@@ -9,7 +9,6 @@ package com.luk3rr.mind.ui.app
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -232,7 +231,6 @@ private fun PictureRow(state: FieldPictures, field: String, refs: List<ImageRef>
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Buttons(content: @Composable () -> Unit) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { content() }

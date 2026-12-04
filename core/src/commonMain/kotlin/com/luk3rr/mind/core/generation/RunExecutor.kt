@@ -87,7 +87,6 @@ internal class RunExecutor(
     private val stores: OpenWorkspaces,
     private val jobs: JobRunner,
     private val generator: BatchGenerator,
-    private val normalizer: TextNormalizer,
     private val now: () -> String,
 ) {
     /** The store of the run. What is asked of the model runs outside `writing`, which would hide why it failed. */

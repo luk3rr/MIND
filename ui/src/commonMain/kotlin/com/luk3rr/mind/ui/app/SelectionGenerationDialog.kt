@@ -8,7 +8,6 @@ package com.luk3rr.mind.ui.app
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -51,7 +50,6 @@ private fun Chip(label: String, selected: Boolean, tag: String, onClick: () -> U
     FilterChip(selected, onClick, { Text(label) }, Modifier.heightIn(min = TOUCH_TARGET).testTag(tag))
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Choices(model: SelectionGeneration) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -100,7 +98,6 @@ private fun Fields(model: SelectionGeneration) {
     )
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Draft(model: SelectionGeneration, row: DraftRow, scope: CoroutineScope, onEdit: (DraftRow) -> Unit) {
     val draft = row.suggestion.draft

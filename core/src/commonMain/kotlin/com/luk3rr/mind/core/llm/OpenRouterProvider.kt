@@ -33,7 +33,6 @@ private const val FORBIDDEN = 403
 private const val ERROR_FROM = 400
 private const val REQUEST_ATTEMPTS = 2
 private const val ERROR_CHARS = 200
-private const val MS_PER_SECOND = 1000
 private const val DEFAULT_RETRY_DELAY_MS = 1000L
 private const val DEFAULT_TIMEOUT_MS = 120_000
 

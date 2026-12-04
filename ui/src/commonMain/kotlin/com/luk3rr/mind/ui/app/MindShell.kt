@@ -193,7 +193,7 @@ private fun ChatSection(models: ShellModels, canWrite: Boolean, onSection: (Sect
 @Composable
 internal fun SyncContent(sync: SyncModel, tzOffset: (Long) -> Int, scanQr: (suspend () -> String?)?) {
     when (val view = sync.view) {
-        SyncView.Devices -> DispositivosScreen(sync, tzOffset, canScan = scanQr != null)
+        SyncView.Devices -> DispositivosScreen(sync, tzOffset)
         SyncView.Pair -> PairScreen(sync, scanQr)
         is SyncView.Conflict -> ConflictScreen(sync, view.conflict, tzOffset)
     }

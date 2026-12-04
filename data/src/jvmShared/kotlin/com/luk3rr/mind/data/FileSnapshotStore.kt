@@ -118,7 +118,7 @@ class FileSnapshotStore(
         val name = imagesDir(workspaceDir(folder)).listFiles().orEmpty().firstOrNull { it.name.startsWith("$hash.") }
         val valid = name != null && imageName(hash, name.extension) == name.name
         if (!valid) throw SyncException(SyncErrorCode.SNAPSHOT_GONE, "The file is not here.")
-        sendFile(checkNotNull(name), sink)
+        sendFile(name, sink)
     }
 
     override suspend fun missingFiles(folder: String, manifest: SnapshotManifest): List<ManifestFile> =

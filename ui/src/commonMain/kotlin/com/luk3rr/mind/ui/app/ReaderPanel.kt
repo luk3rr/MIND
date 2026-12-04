@@ -8,7 +8,6 @@ package com.luk3rr.mind.ui.app
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -37,7 +36,6 @@ private fun Choice(label: String, tag: String, enabled: Boolean = true, onClick:
 }
 
 /** What can be done with the rectangle marked on a page. */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun SelectionPanel(model: ReaderModel, novo: NovoItemModel, canWrite: Boolean) {
     val selection = model.selection

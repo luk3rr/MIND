@@ -15,7 +15,6 @@ import com.luk3rr.mind.core.store.AppStore
 import com.luk3rr.mind.core.store.CostRow
 import com.luk3rr.mind.core.workspaces.WorkspaceRegistry
 
-private const val PROVIDER = "openrouter"
 private const val DEFAULT_LIMIT = 5.0
 private const val DEFAULT_GENERATION = "anthropic/claude-haiku-5.5"
 private const val DEFAULT_ANALYSIS = "anthropic/claude-haiku-5.5"

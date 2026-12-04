@@ -4,6 +4,8 @@
  * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
  */
 
+@file:Suppress("MatchingDeclarationName")
+
 package com.luk3rr.mind.ui
 
 import androidx.compose.foundation.layout.Arrangement
@@ -25,9 +27,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.CoreApi
 import com.luk3rr.mind.core.contract.Contract
-
-/** Test tag of the app title, used by the composition tests. */
-const val TITLE_TAG: String = "title"
 
 /** The screens of the diagnostic app: the skeleton page and the rendering gallery. */
 enum class AppTab(val label: String) {

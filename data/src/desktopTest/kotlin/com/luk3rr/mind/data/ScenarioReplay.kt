@@ -146,7 +146,6 @@ import kotlinx.serialization.json.jsonPrimitive
 import java.io.File
 import java.time.Instant
 import kotlin.io.encoding.Base64
-import kotlin.io.encoding.ExperimentalEncodingApi
 
 private const val SQLITE_OPEN_READ = 1
 private const val UUID_TAIL = 12
@@ -370,7 +369,6 @@ class ScenarioReplay(
     }
 
     /** `material:import` with the files the scenario handed over; the answer comes once they have been read. */
-    @OptIn(ExperimentalEncodingApi::class)
     private suspend fun importChannel(channel: String, input: JsonObject, step: JsonObject): Answer? = when (channel) {
         "material:import" -> importFiles(input, step.getValue("files").jsonArray)
         "material:importUrl" -> importUrl(input, step["pages"]?.jsonObject)

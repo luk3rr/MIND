@@ -110,7 +110,7 @@ internal class BackupService(
     }
 
     /** The first refusal of the archive, or `null` when it can be imported. */
-    private suspend fun check(staged: StagedArchive): Result.Fail? {
+    private fun check(staged: StagedArchive): Result.Fail? {
         val members = staged.members
         if (members.size > MAX_MEMBERS) return invalid(TOO_BIG)
         if (members.any { unsafe(it.name) }) return invalid(NOT_ZIP)

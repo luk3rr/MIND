@@ -97,8 +97,7 @@ private fun guessDelimiter(text: String, newline: String): Char {
     var bestDelta = 0.0
     var maxFields = 0.0
     for (delimiter in DELIMITERS) {
-        val preview = parse(text, delimiter, newline, PREVIEW_ROWS)
-        val rows = preview
+        val rows = parse(text, delimiter, newline, PREVIEW_ROWS)
         var delta = 0.0
         var average = 0.0
         var previous: Int? = null

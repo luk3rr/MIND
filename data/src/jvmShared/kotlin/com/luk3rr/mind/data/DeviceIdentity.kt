@@ -60,9 +60,6 @@ class DeviceIdentity private constructor(
             .keyManagers
     }
 
-    /** The same device under another display name. */
-    fun renamed(newName: String) = DeviceIdentity(deviceId, newName, key, certificate)
-
     companion object {
         /** Reads the identity of the data folder, or makes it the first time. */
         fun loadOrCreate(dataDir: String, name: String, ids: IdSource, nowMs: () -> Long): DeviceIdentity {

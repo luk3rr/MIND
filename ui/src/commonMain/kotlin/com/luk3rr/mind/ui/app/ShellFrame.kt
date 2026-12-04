@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBarDefaults
@@ -84,7 +83,6 @@ internal fun ShellFrame(
  * The menu at the bottom: tabs as wide as their names, which slide sideways where they do not all fit a narrow window,
  * since a name broken in the middle cannot be read.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun BottomMenu(selected: Section, onSelect: (Section) -> Unit) {
     // The tabs stay above the navigation bar of the system on a phone or tablet.

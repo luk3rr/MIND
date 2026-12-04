@@ -9,7 +9,6 @@ package com.luk3rr.mind.ui.app
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -98,7 +97,6 @@ internal fun PictureAdjustDialog(model: PictureAdjustment, onUse: (ImageRef) -> 
     )
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Controls(model: PictureAdjustment, original: LoadedPicture) {
     // The preview is the result itself, drawn again at each change.

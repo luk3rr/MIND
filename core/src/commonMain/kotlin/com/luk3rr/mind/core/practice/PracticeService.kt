@@ -252,4 +252,4 @@ private fun optionKeys(payload: JsonObject): List<String> =
         (entry as? JsonObject)?.get("key")?.contentText()
     }
 
-private fun JsonElement.contentText(): String? = runCatching { jsonPrimitive.contentOrNull }.getOrNull() ?: toString()
+private fun JsonElement.contentText(): String = runCatching { jsonPrimitive.contentOrNull }.getOrNull() ?: toString()

@@ -18,6 +18,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 
 /** A failure of a job, with the code and the message its row keeps. */
@@ -29,7 +30,6 @@ class JobCancelled : Exception("Job cancelled")
 /** The job rows of one workspace and the work behind them. */
 internal class JobRunner(private val stores: OpenWorkspaces, private val nowMs: Clock) {
     // One thread at a time: the jobs of this process take turns, so what a job shares with its parts needs no locks.
-    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default.limitedParallelism(1))
 
     // Also read and written by whoever starts a job or opens a workspace, so it is guarded.
@@ -50,7 +50,7 @@ internal class JobRunner(private val stores: OpenWorkspaces, private val nowMs: 
         while (true) {
             val pending = scopeJobs().filter { it.isActive }
             if (pending.isEmpty()) return
-            pending.forEach { it.join() }
+            pending.joinAll()
         }
     }
 
