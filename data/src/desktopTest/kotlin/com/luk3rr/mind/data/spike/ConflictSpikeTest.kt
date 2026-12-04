@@ -24,23 +24,6 @@ private fun SQLiteConnection.count(table: String): Any? = value("SELECT COUNT(*)
 
 private fun Replica.lost(): List<Any?> = db.losers().filter { it.table == "item" }.map { it.row["payload_json"] }
 
-private fun assertConverged(one: Replica, two: Replica) {
-    assertEquals(one.db.contents(), two.db.contents())
-    listOf(one, two).forEach { assertEquals(emptyList(), it.db.rows("PRAGMA foreign_key_check")) }
-}
-
-/** Runs the same conflict with either device taking the changes of the other first. */
-private fun eitherFirst(arrange: (Replica, Replica) -> Unit, check: (Replica, Replica) -> Unit) {
-    for (swapped in listOf(false, true)) {
-        twoDevices { pc, tablet ->
-            arrange(pc, tablet)
-            if (swapped) settle(tablet, pc) else settle(pc, tablet)
-            assertConverged(pc, tablet)
-            check(pc, tablet)
-        }
-    }
-}
-
 class ConflictSpikeTest {
     @Test
     fun theLatestEditWinsAndTheOtherCanBeRestored() = eitherFirst(
@@ -136,6 +119,22 @@ class ConflictSpikeTest {
             assertEquals(1L, pc.db.value("SELECT COUNT(*) FROM item WHERE chunk_id IS NOT NULL"))
             assertEquals(1L, pc.db.value("SELECT COUNT(*) FROM study_session WHERE material_id IS NOT NULL"))
             assertEquals(1L, pc.db.value("SELECT COUNT(*) FROM generation_run WHERE material_id IS NOT NULL"))
+        },
+    )
+
+    @Test
+    fun editingAMaterialAfterItWasDeletedBringsItsPartsBack() = eitherFirst(
+        arrange = { pc, tablet ->
+            pc.db.deleteMaterial()
+            tablet.clockOff(1)
+            tablet.db.run("UPDATE material SET title = 'renomeado depois'")
+        },
+        check = { pc, tablet ->
+            for (replica in listOf(pc, tablet)) {
+                assertEquals(1L, replica.db.count("chunk"))
+                assertEquals(1L, replica.db.value("SELECT COUNT(*) FROM item WHERE chunk_id IS NOT NULL"))
+                assertEquals(1L, replica.db.value("SELECT COUNT(*) FROM study_session WHERE material_id IS NOT NULL"))
+            }
         },
     )
 

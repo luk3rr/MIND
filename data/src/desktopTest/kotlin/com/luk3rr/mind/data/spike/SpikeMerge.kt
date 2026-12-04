@@ -74,9 +74,9 @@ private fun SQLiteConnection.applyUpsert(change: Change, values: Row, uid: Strin
 private fun SQLiteConnection.applyOne(change: Change, batch: Batch): Boolean {
     if (change.table == "topic" && unifyTopic(change)) return false
     val uid = resolve(change.table, change.uid)
-    if (change.version <= versionOf(change.table, uid)) return false
     val values = change.values ?: return applyDelete(change, uid, batch)
-    return applyUpsert(change, values, uid)
+    val applied = change.version > versionOf(change.table, uid) && applyUpsert(change, values, uid)
+    return answerUndone(change, uid, batch) || applied
 }
 
 /** What arrived in one exchange. */

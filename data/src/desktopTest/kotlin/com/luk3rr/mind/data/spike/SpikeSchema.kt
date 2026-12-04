@@ -18,6 +18,8 @@ internal class SyncedTable(
     val newUid: String = "lower(hex(randomblob(16)))",
     /** The column that is a local row number, if any; it never travels. */
     val localId: String? = "id",
+    /** Whether a version that loses a conflict goes to the list of losers, to be restored by the person. */
+    val listsLosers: Boolean = true,
 )
 
 private val ofItem = Ref("item_id", "item")
@@ -41,7 +43,14 @@ internal val SYNCED = listOf(
             Ref("origin_item_id", "item"),
         ),
     ),
-    SyncedTable("card_state", listOf(ofItem), newUid = "(SELECT uid FROM item WHERE id = item_id)", localId = null),
+    // A schedule is the result of a rating, and every rating stays in the history: an older one is not listed.
+    SyncedTable(
+        "card_state",
+        listOf(ofItem),
+        newUid = "(SELECT uid FROM item WHERE id = item_id)",
+        localId = null,
+        listsLosers = false,
+    ),
     SyncedTable("review_log", listOf(ofItem)),
     SyncedTable("attempt", listOf(ofItem)),
     SyncedTable("pretest_attempt", listOf(ofItem)),

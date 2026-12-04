@@ -43,7 +43,7 @@ internal data class Loser(val id: Long, val table: String, val uid: String, val 
  */
 internal fun SQLiteConnection.keepIfLost(table: String, uid: String, current: Row, base: Version?) {
     val version = versionOf(table, uid)
-    if (version.device != deviceName() || version == base) return
+    if (!tableNamed(table).listsLosers || version.device != deviceName() || version == base) return
     run(
         "INSERT INTO sync_loser (tbl, uid, row_json, stamp, device) VALUES (?, ?, ?, ?, ?)",
         table,

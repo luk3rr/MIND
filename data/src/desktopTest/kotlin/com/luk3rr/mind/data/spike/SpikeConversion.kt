@@ -13,7 +13,7 @@ private val BOOKKEEPING = listOf(
         "skew INTEGER NOT NULL, applying INTEGER NOT NULL)",
     "CREATE TABLE sync_row (tbl TEXT NOT NULL, uid TEXT NOT NULL, seq INTEGER NOT NULL, stamp INTEGER NOT NULL, " +
         "device TEXT NOT NULL, base_stamp INTEGER NOT NULL, base_device TEXT NOT NULL, deleted INTEGER NOT NULL, " +
-        "PRIMARY KEY (tbl, uid))",
+        "undone_stamp INTEGER NOT NULL DEFAULT 0, undone_device TEXT NOT NULL DEFAULT '', PRIMARY KEY (tbl, uid))",
     "CREATE TABLE sync_loser (id INTEGER PRIMARY KEY AUTOINCREMENT, tbl TEXT NOT NULL, uid TEXT NOT NULL, " +
         "row_json TEXT NOT NULL, stamp INTEGER NOT NULL, device TEXT NOT NULL)",
     "CREATE TABLE sync_gone (tbl TEXT NOT NULL, uid TEXT NOT NULL, id INTEGER NOT NULL, PRIMARY KEY (tbl, uid))",
@@ -31,7 +31,8 @@ internal const val TICK = "UPDATE sync_state SET seq = seq + 1, clock = MAX(cloc
 
 /** Notes a change made here, keeping the base of the row: the last version of it that came from elsewhere. */
 private fun record(table: String, uid: String, deleted: Int, from: String = "", filter: String = "true") =
-    "$TICK; INSERT INTO sync_row SELECT '$table', $uid, seq, clock, device, 0, '', $deleted " +
+    "$TICK; INSERT INTO sync_row (tbl, uid, seq, stamp, device, base_stamp, base_device, deleted) " +
+        "SELECT '$table', $uid, seq, clock, device, 0, '', $deleted " +
         "FROM sync_state$from WHERE $filter ON CONFLICT (tbl, uid) DO UPDATE SET " +
         "seq = excluded.seq, stamp = excluded.stamp, device = excluded.device, deleted = excluded.deleted;"
 
@@ -39,14 +40,31 @@ private fun record(table: String, uid: String, deleted: Int, from: String = "", 
 private fun remember(table: String) = "CREATE TRIGGER sync_${table}_gone AFTER DELETE ON $table " +
     "BEGIN INSERT OR REPLACE INTO sync_gone VALUES ('$table', OLD.uid, OLD.id); END"
 
-private fun triggers(table: SyncedTable): List<String> {
+/**
+ * An update that only empties links whose target was just deleted is the database cleaning up after that delete,
+ * which travels by itself. Recording it would make the row look edited, and newer than edits made elsewhere.
+ */
+private fun SQLiteConnection.cleanUp(table: SyncedTable): String? {
+    val emptied = table.refs.filter { onDelete(table, it) == "SET NULL" }.associateBy { it.column }
+    if (emptied.isEmpty()) return null
+    return rows("PRAGMA table_info(${table.name})").joinToString(" AND ") {
+        val column = it.getValue("name") as String
+        val same = "NEW.$column IS OLD.$column"
+        emptied[column]?.let { ref ->
+            "($same OR (NEW.$column IS NULL AND NOT EXISTS (SELECT 1 FROM ${ref.table} WHERE id = OLD.$column)))"
+        } ?: same
+    }
+}
+
+private fun SQLiteConnection.triggers(table: SyncedTable): List<String> {
     val name = table.name
     val fill = "UPDATE $name SET uid = COALESCE(uid, ${table.newUid}) WHERE rowid = NEW.rowid;"
     val ofNewRow = record(name, "t.uid", 0, ", $name t", "t.rowid = NEW.rowid")
+    val edited = cleanUp(table)?.let { " AND NOT ($it)" }.orEmpty()
     return listOfNotNull(
         table.localId?.let { remember(name) },
         "CREATE TRIGGER sync_${name}_ai AFTER INSERT ON $name WHEN $RECORDING BEGIN $fill $ofNewRow END",
-        "CREATE TRIGGER sync_${name}_au AFTER UPDATE ON $name WHEN $RECORDING AND NEW.uid IS NOT NULL " +
+        "CREATE TRIGGER sync_${name}_au AFTER UPDATE ON $name WHEN $RECORDING AND NEW.uid IS NOT NULL$edited " +
             "BEGIN ${record(name, "NEW.uid", 0)} END",
         "CREATE TRIGGER sync_${name}_ad AFTER DELETE ON $name WHEN $RECORDING " +
             "BEGIN ${record(name, "OLD.uid", 1)} END",

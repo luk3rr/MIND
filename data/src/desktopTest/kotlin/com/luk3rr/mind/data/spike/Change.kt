@@ -17,7 +17,7 @@ import kotlinx.serialization.json.jsonPrimitive
 
 /**
  * One row as it travels: references are `uid`s. [values] is `null` for a deleted row. [base] is the version from the
- * other device that this one was written over.
+ * other device that this one was written over. [undone] is a delete that the sender replaced with this row.
  */
 internal data class Change(
     val table: String,
@@ -25,6 +25,7 @@ internal data class Change(
     val values: Row?,
     val version: Version,
     val base: Version,
+    val undone: Version = Version.ORIGINAL,
 )
 
 private val CITED = mapOf("chunkId" to "chunk", "materialId" to "material")
@@ -63,12 +64,14 @@ internal fun SQLiteConnection.wireRow(table: SyncedTable, uid: String): Row? {
 internal fun SQLiteConnection.changesSince(since: Long): List<Change> = SYNCED.flatMap { table ->
     rows("SELECT * FROM sync_row WHERE tbl = ? AND seq > ? ORDER BY seq", table.name, since).map {
         val uid = it.getValue("uid") as String
+        val values = wireRow(table, uid)
         Change(
             table.name,
             uid,
-            wireRow(table, uid),
+            values,
             Version(it.getValue("stamp") as Long, it.getValue("device") as String),
             Version(it.getValue("base_stamp") as Long, it.getValue("base_device") as String),
+            if (values == null) Version.ORIGINAL else undoneBy(table.name, uid),
         )
     }
 }
