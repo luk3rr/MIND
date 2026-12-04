@@ -1,3 +1,55 @@
 # Tarefas — sync-live-feasibility
 
 ## 2.9 Delivery plan
+
+**Comando de verificação** (aprovado em 2026-12-04):
+`scripts/check-headers.sh && ./gradlew spotlessCheck detekt :data:desktopTest`
+
+**Onde fica o código:** ramo `spike/sync-live`, em `data/src/desktopTest/kotlin/com/luk3rr/mind/data/spike/`; não vai
+para a `main`. Os documentos da intent vão para a `main`.
+
+**Esqueleto andante:** UNIT-1 é a primeira fatia de ponta a ponta (converter, criar nos dois lados, trocar, comparar).
+
+### UNIT-1 — Formato e criações
+
+- [x] T-1.1 Bancos fictícios no formato atual, com linhas em todas as tabelas sincronizadas (PR-4)
+- [x] T-1.2 Conversão: `uid`, registro de mudanças e gatilhos; teste de contagens e referências preservadas (FR-11, PR-4)
+- [x] T-1.3 Exportar e fundir criações com tradução de referências, inclusive o JSON das citações (FR-3, PR-1)
+- [x] T-1.4 Tópicos de mesmo nome unificados (FR-8, PR-1)
+
+**Resultado da UNIT-1** (verificada em 2026-12-04, aguarda aprovação do esqueleto andante)
+
+- Arquivos, no ramo `spike/sync-live`: `SpikeSql.kt`, `SpikeSchema.kt`, `SpikeConversion.kt`, `Change.kt`,
+  `SpikeMerge.kt`, `SpikeDevices.kt`, `SyncSpikeTest.kt`. Nenhum arquivo do produto mudou.
+- Como rodar: `./gradlew :data:desktopTest --tests '*SyncSpikeTest'`.
+- Verificação: o comando aprovado, com `-Pmind.strict=true` a mais, terminou com `BUILD SUCCESSFUL`; os 5 testes do
+  protótipo passaram.
+- Provado: converter um banco atual mantém contagens e referências; duas cópias convertidas em separado dão o mesmo
+  `uid` às mesmas linhas; criações nos dois lados aparecem nos dois, mesmo com os mesmos ids locais; citações do chat
+  continuam apontando para o trecho certo; tópicos de mesmo nome viram um; repetir a troca não muda nada.
+- Ajuste sobre a ADR-6: além do menor `uid`, a grafia do nome desse tópico passa a valer nos dois lados.
+- Ainda não coberto: edições e apagamentos (UNIT-2); estado do card e contadores (UNIT-3); a cópia de segurança antes
+  da conversão (FR-11); os ajustes guardados em `meta`; os arquivos de imagem (só as linhas viajam).
+
+### UNIT-2 — Choques
+
+- [ ] T-2.1 Carimbo lógico híbrido, com teste de relógio adiantado (FR-4, PR-2)
+- [ ] T-2.2 Edição contra edição e apagar contra editar, com perdedoras guardadas e restauráveis (FR-4, FR-5, FR-6, PR-2)
+
+### UNIT-3 — Revisões e convergência
+
+- [ ] T-3.1 Histórico unido e estado do card pela revisão mais recente (FR-7, PR-3)
+- [ ] T-3.2 Contadores derivados recalculados (FR-9)
+- [ ] T-3.3 Convergência com alterações aleatórias, trocas repetidas e fora de ordem (NFR-2, NFR-3)
+- [ ] T-3.4 Medir tamanho e tempo de uma troca num workspace fictício grande; estimar o trabalho no produto e recomendar
+
+### Bolts
+
+| Bolt | Units          | Pronto quando |
+| ---- | -------------- | ------------- |
+| B-1  | UNIT-1         | PR-1 e PR-4 passam; nada do produto mudou (NFR-4, NFR-5) |
+| B-2  | UNIT-2, UNIT-3 | PR-2 e PR-3 passam; convergência e repetição passam; recomendação escrita (NFR-6 conferida no desenho) |
+
+### Assumptions & open questions
+
+- NFR-1 (5 s na rede) fica estimado, não provado.

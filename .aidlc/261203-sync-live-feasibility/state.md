@@ -23,6 +23,12 @@ Legend: [x] done · [>] current · [ ] pending · [S] skipped (reason) · [!] ne
 - [>] 3.5 Code generation (protótipo descartável)
 - [ ] 3.6 Build and test (evidências e decisão de seguir ou não)
 
+## Units
+
+- UNIT-1: verificada (2026-12-04), aguarda aprovação do esqueleto andante
+- UNIT-2: pendente
+- UNIT-3: pendente
+
 ## Memory candidates
 
 - O app ainda não está em produção: o formato do banco pode mudar sem compatibilidade; a próxima release é de quebra. [Q6, 1.3]
