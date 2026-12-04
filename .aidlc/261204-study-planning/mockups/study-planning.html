@@ -1,0 +1,413 @@
+<!doctype html>
+<!--
+Filename: study-planning.html
+Created on: December 4, 2026
+Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+-->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MIND: planejamento de estudos</title>
+<style>
+:root{--bg:#282A36;--panel:#21222C;--frame:#191A21;--raised:#343746;--line:#44475A;--text:#F8F8F2;--muted:#A7ABBE;--accent:#BD93F9;--on:#21222C;--ok:#50FA7B;--warn:#FFB86C;--danger:#FF5555;--info:#8BE9FD}
+:root[data-theme=light]{--bg:#FFFBEB;--panel:#F5F0DC;--frame:#EBE6D1;--raised:#FFFFFF;--line:#D9D4C0;--text:#1F1F1F;--muted:#5F5A45;--accent:#644AC9;--on:#FFFFFF;--ok:#14710A;--warn:#A34D14;--danger:#CB3A2A;--info:#036A96}
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:var(--frame);color:var(--text);font:13.5px/1.45 Inter,system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:var(--text)}
+button{cursor:pointer;min-height:30px;border-radius:4px;border:1px solid var(--line);background:var(--raised);padding:4px 12px}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:600}
+button.text{background:none;border-color:transparent;color:var(--accent)}
+button.danger{background:var(--danger);border-color:var(--danger);color:var(--on);font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+select{min-height:30px;border-radius:4px;border:1px solid var(--line);background:var(--panel);padding:4px 8px;max-width:100%}
+input[type=text],textarea{width:100%;border-radius:4px;border:1px solid var(--line);background:var(--panel);padding:5px 8px}
+textarea{min-height:64px;resize:vertical}
+label.field{display:block;font-size:12.5px;color:var(--muted);margin-bottom:2px}
+label.check{display:inline-flex;gap:6px;align-items:center;min-height:30px}
+h1{margin:0;font-size:20px;font-weight:600}
+h2{margin:0;font-size:14.5px;font-weight:600}
+.muted{color:var(--muted)}
+.small{font-size:12.5px}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.grow{flex:1}
+.controls{margin-bottom:12px}
+.controls button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+.window{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg);margin:0 auto;position:relative;min-height:720px;display:flex;flex-direction:column}
+.window.narrow{max-width:420px}
+.row{display:flex;flex:1;min-height:0}
+aside{width:216px;flex:none;background:var(--frame);border-right:1px solid var(--line);padding:12px 8px;display:flex;flex-direction:column;gap:2px}
+.logo{width:52px;height:52px;border-radius:8px;background:var(--raised);margin:0 auto 8px;display:grid;place-items:center;font-size:26px}
+aside button{background:none;border:0;border-left:3px solid transparent;text-align:left;font-weight:600}
+aside button.on{background:var(--raised);border-left-color:var(--accent)}
+.content{flex:1;min-width:0;display:flex;flex-direction:column}
+.band{background:var(--frame);border-bottom:1px solid var(--line);padding:8px 12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.subject{text-align:left;min-width:108px;line-height:1.25;padding:5px 10px}
+.subject.today{border:2px solid var(--accent)}
+.subject.open{outline:2px dashed var(--muted);outline-offset:1px}
+.apptabs{display:flex;gap:2px;background:var(--frame);padding:6px 12px 0}
+.apptabs button{border:0;border-radius:6px 6px 0 0;background:none;font-weight:600;color:var(--muted)}
+.apptabs button.on{background:var(--bg);color:var(--text)}
+main{padding:16px;display:flex;flex-direction:column;gap:12px;flex:1}
+.cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;align-items:start}
+.narrow .cols{grid-template-columns:1fr}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.panel.today{border:2px solid var(--accent)}
+.task{background:var(--raised);border:1px solid var(--line);border-radius:6px;padding:8px;display:flex;flex-direction:column;gap:4px;cursor:pointer}
+.pill{display:inline-block;border:1px solid currentColor;border-radius:4px;padding:0 6px;font-size:12px}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--danger)}.info{color:var(--info)}.acc{color:var(--accent)}
+.note{border-left:2px solid var(--warn);padding-left:8px;font-size:12.5px}
+.meter{display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--line)}
+.meter i{display:block}
+.meter i:first-child{background:var(--ok)}.meter i+i{background:var(--info)}
+.status{background:var(--frame);border-top:1px solid var(--line);padding:5px 12px;font-size:12.5px;color:var(--muted);display:flex;gap:16px}
+.bottom{display:flex;flex-wrap:wrap;justify-content:space-around;background:var(--frame);border-top:1px solid var(--line);padding:6px}
+.bottom button{border:0;background:none;min-height:48px;padding:4px 6px;font-size:12.5px}
+.bottom button.on{color:var(--accent);font-weight:600}
+.narrow button,.narrow select{min-height:48px}
+.shade{position:absolute;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-start;justify-content:center;padding:32px 12px;overflow:auto}
+.dialog{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;width:560px;max-width:100%;display:flex;flex-direction:column;gap:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.narrow .two{grid-template-columns:1fr}
+.line{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:6px}
+.line input[type=text]{width:150px}
+.empty{align-items:flex-start;padding:24px}
+.banner{border:1px solid var(--warn);color:var(--warn);border-radius:6px;padding:8px 12px}
+.skeleton{height:56px;border-radius:6px;background:var(--raised);opacity:.6}
+.doc{max-width:80ch;color:var(--muted);margin:0 0 12px}
+</style>
+</head>
+<body>
+<div class="bar controls" id="screens"></div>
+<div class="bar controls">
+  <button id="theme">Alternar tema</button>
+  <button id="narrow" aria-pressed="false">Janela estreita</button>
+  <span class="muted">Rascunho com dados fictícios. Clique: faixa, filtros, tarefas e botões respondem.</span>
+</div>
+<p class="doc" id="doc"></p>
+<div class="window" id="window"></div>
+<script>
+const SCREENS = [
+  ["ciclo","Ciclo","Visão do ciclo: um painel por assunto, com progresso, tarefas e filtros."],
+  ["tarefas","Tarefas","Todas as tarefas, por estado. Os filtros combinam."],
+  ["board","Board","Board de um assunto, com as raias criadas por quem usa. Cada raia mostra o estado a que pertence."],
+  ["tarefa","Tarefa","Criar ou editar uma tarefa. Só o título é obrigatório."],
+  ["fila","Fila","Organizar a fila: ordem, assuntos e vínculo opcional com workspace."],
+  ["raias","Raias","Raias do assunto: nome, estado e ordem."],
+  ["apagar","Apagar","Confirmação de ação destrutiva."],
+  ["recolhida","Faixa recolhida","A faixa em uma linha. Fora do Plano ela não aparece."],
+  ["hoje","Fora do Plano","Nas outras telas, como Hoje, a faixa não aparece."],
+  ["acabou","Fila acabada","Todos os assuntos concluídos."],
+  ["vazio","Vazio","Primeira vez: nenhum assunto."],
+  ["carregando","Carregando","Enquanto o planejamento é lido."],
+  ["erro","Erro","Falha ao ler o planejamento."],
+  ["leitura","Somente leitura","Outro processo está gravando: nada se altera."]
+];
+const STATES = ["A fazer","Fazendo","Feito"];
+const initial = () => ({
+  subjects: [
+    {name:"Álgebra", seen:"ainda não visto", ws:"", done:false, lanes:[["A fazer",0],["Fazendo",1],["Revisando",1],["Feito",2]]},
+    {name:"Biologia", seen:"há 5 dias", ws:"Biologia", done:false, lanes:[["A fazer",0],["Fazendo",1],["Feito",2]]},
+    {name:"História", seen:"há 4 dias", ws:"", done:false, lanes:[["A fazer",0],["Fazendo",1],["Feito",2]]},
+    {name:"Inglês", seen:"há 2 dias", ws:"", done:false, lanes:[["A fazer",0],["Fazendo",1],["Feito",2]]},
+    {name:"Redação", seen:"há 20 dias", ws:"", done:true, lanes:[["A fazer",0],["Fazendo",1],["Feito",2]]}
+  ],
+  current:0, collapsed:false, undo:null
+});
+const MARKS = ["Teoria","Questões"];
+const task = (id,s,lane,title,marks,stop,review,tags,due,parent) => ({id,s,lane,title,marks,stop,review,tags,due,parent});
+const tasks = [
+  task(1,0,"Fazendo","Funções",["Teoria"],"Parei na composição de funções","",["base"],"",0),
+  task(2,0,"Feito","Domínio e imagem",["Teoria","Questões"],"","",["base"],"",1),
+  task(3,0,"Revisando","Função inversa",["Teoria","Questões"],"","Condição para existir a inversa",[],"",1),
+  task(4,0,"A fazer","Logaritmos",[],"","",[],"vence em 3 dias",1),
+  task(5,0,"A fazer","Matrizes",[],"","",[],"",0),
+  task(6,1,"Fazendo","Citologia",["Teoria"],"Parei em organelas","",["prova"],"venceu ontem",0),
+  task(7,1,"Feito","Bioquímica",["Teoria","Questões"],"","Estrutura das proteínas",["prova"],"",0),
+  task(8,1,"A fazer","Genética",[],"","",[],"",0),
+  task(9,2,"Fazendo","Era Moderna",["Questões"],"","Errei as de cronologia",[],"",0),
+  task(10,2,"A fazer","Era Contemporânea",[],"","",[],"",0),
+  task(11,3,"Feito","Tempos verbais",["Teoria","Questões"],"","",["gramática"],"",0)
+];
+let S = initial(), screen = "ciclo", open = 0, narrow = false;
+let F = {subject:"", lane:"", tag:"", review:false, due:"", parent:""};
+
+const $ = id => document.getElementById(id);
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; };
+const btn = (label, cls, click, off) => { const b = el("button", cls, label); b.onclick = click || null; b.disabled = !!off; return b; };
+const bar = (...kids) => { const d = el("div","bar"); d.append(...kids.filter(Boolean)); return d; };
+const space = () => el("span","grow");
+const go = s => { screen = s; draw(); };
+const readOnly = () => screen === "leitura";
+const stateOf = t => (S.subjects[t.s].lanes.find(l => l[0] === t.lane) || ["",0])[1];
+const active = () => S.subjects.map((x,i) => i).filter(i => !S.subjects[i].done);
+
+function advance() {
+  const list = active(), at = list.indexOf(S.current);
+  const next = list[(at+1) % list.length];
+  S.undo = {current:S.current, seen:S.subjects[S.current].seen, text:S.subjects[S.current].name};
+  S.subjects[S.current].seen = "hoje";
+  S.current = next;
+  draw();
+}
+function undo() {
+  const u = S.undo; if (!u) return;
+  S.current = u.current; S.subjects[u.current].seen = u.seen; S.undo = null; draw();
+}
+
+const seen = x => x.seen.startsWith("ainda") ? "ainda não visto" : "visto " + x.seen;
+
+function band() {
+  const b = el("div","band");
+  const list = active(), off = readOnly();
+  if (!list.length) { b.append(el("span","muted","A fila acabou: todos os assuntos foram concluídos."), space(), btn("Organizar fila","text",()=>go("fila"))); return b; }
+  if (S.collapsed) {
+    const next = list[(list.indexOf(S.current)+1) % list.length];
+    b.append(el("span","", `<span class="acc">● Atual:</span> <b>${S.subjects[S.current].name}</b> <span class="muted">· depois: ${S.subjects[next].name}</span>`), space());
+  } else {
+    list.forEach((i,k) => {
+      const x = S.subjects[i], today = i === S.current;
+      const sub = today ? '<span class="acc small">● atual</span>' : `<span class="muted small">${seen(x)}</span>`;
+      const c = btn(`${sub}<br>${x.name}`, "subject" + (today ? " today" : "") + (screen === "board" && open === i ? " open" : ""), () => { open = i; go("board"); });
+      b.append(c, el("span","muted", k < list.length-1 ? "→" : "↻"));
+    });
+    b.append(space());
+  }
+  b.append(btn("Avançar","",advance,off));
+  if (S.undo) b.append(btn(`Desfazer (${S.undo.text})`,"text",undo,off));
+  b.append(btn(S.collapsed ? "Abrir faixa ▾" : "Recolher ▴","text",()=>{S.collapsed=!S.collapsed;draw();}));
+  return b;
+}
+
+function select(label, key, options) {
+  const s = el("select");
+  s.setAttribute("aria-label", label);
+  options.forEach(([v,t]) => s.add(new Option(`${label}: ${t}`, v)));
+  s.value = F[key]; s.onchange = () => { F[key] = s.value; draw(); };
+  return s;
+}
+function filters() {
+  const lanes = [...new Set(S.subjects.flatMap(x => x.lanes.map(l => l[0])))];
+  const tags = [...new Set(tasks.flatMap(t => t.tags))];
+  const parents = tasks.filter(p => tasks.some(t => t.parent === p.id));
+  const check = el("label","check",'<input type="checkbox"> Só com revisão pendente');
+  check.firstChild.checked = F.review; check.firstChild.onchange = e => { F.review = e.target.checked; draw(); };
+  return bar(
+    select("Assunto","subject",[["","todos"],...S.subjects.map((x,i)=>[String(i),x.name])]),
+    select("Raia","lane",[["","todas"],...lanes.map(l=>[l,l])]),
+    select("Tag","tag",[["","todas"],...tags.map(t=>[t,"#"+t])]),
+    select("Prazo","due",[["","todos"],["venceu","vencido"],["vence","a vencer"],["sem","sem prazo"]]),
+    select("Tarefa pai","parent",[["","todas"],...parents.map(p=>[String(p.id),p.title])]),
+    check,
+    btn("Limpar filtros","text",()=>{F={subject:"",lane:"",tag:"",review:false,due:"",parent:""};draw();})
+  );
+}
+const matches = t =>
+  (F.subject === "" || t.s === +F.subject) && (!F.lane || t.lane === F.lane) && (!F.tag || t.tags.includes(F.tag)) &&
+  (!F.review || t.review) && (!F.due || (F.due === "sem" ? !t.due : t.due.startsWith(F.due))) &&
+  (F.parent === "" || t.parent === +F.parent);
+
+function card(t, where, move) {
+  const c = el("div","task");
+  const kids = tasks.filter(k => k.parent === t.id), par = tasks.find(p => p.id === t.parent);
+  let h = "";
+  if (where) h += `<span class="muted small">${S.subjects[t.s].name} · ${t.lane}</span>`;
+  h += `<b>${t.title}</b>`;
+  if (par) h += `<span class="muted small">↳ em ${par.title}</span>`;
+  h += `<div class="bar">${MARKS.map(m => t.marks.includes(m) ? `<span class="pill ok">✓ ${m}</span>` : `<span class="pill muted">${m}: falta</span>`).join("")}</div>`;
+  if (t.stop) h += `<span class="small"><span class="muted">Onde parei:</span> ${t.stop}</span>`;
+  if (t.review) h += `<div class="note"><span class="warn">Revisar:</span> ${t.review}</div>`;
+  if (kids.length) h += `<span class="muted small">${kids.filter(k=>stateOf(k)===2).length} de ${kids.length} filhas feitas</span>`;
+  const foot = [...t.tags.map(x => `<span class="info small">#${x}</span>`)];
+  if (t.due) foot.push(`<span class="pill ${t.due.startsWith("venceu") && stateOf(t) !== 2 ? "bad" : "warn"}">prazo ${t.due}</span>`);
+  if (foot.length) h += `<div class="bar">${foot.join("")}</div>`;
+  c.innerHTML = h; c.tabIndex = 0; c.onclick = () => go("tarefa");
+  if (move) {
+    const s = el("select"); s.setAttribute("aria-label","Mover"); s.disabled = readOnly();
+    s.add(new Option("Mover para…",""));
+    S.subjects[t.s].lanes.filter(l => l[0] !== t.lane).forEach(l => s.add(new Option(l[0], l[0])));
+    s.onclick = e => e.stopPropagation(); s.onchange = () => { t.lane = s.value; draw(); };
+    c.append(bar(space(), s));
+  }
+  return c;
+}
+function meter(i) {
+  const all = tasks.filter(t => t.s === i), n = k => all.filter(t => stateOf(t) === k).length;
+  const d = el("div","");
+  if (!all.length) { d.innerHTML = '<span class="muted small">sem tarefas</span>'; return d; }
+  d.innerHTML = `<div class="meter"><i style="width:${n(2)/all.length*100}%"></i><i style="width:${n(1)/all.length*100}%"></i></div><span class="muted small">${n(2)} de ${all.length} feitas · ${n(1)} em andamento</span>`;
+  return d;
+}
+function head(title, ...actions) { return bar(el("h1","",title), space(), ...actions); }
+function emptyPanel(title, text, ...actions) {
+  const p = el("div","panel empty"); p.append(el("h2","",title), el("span","muted",text), bar(...actions)); return p;
+}
+
+function cycle(m) {
+  m.append(head("Ciclo", btn("Organizar fila","",()=>go("fila"),readOnly()), btn("Novo assunto","primary",()=>go("fila"),readOnly())), filters());
+  const g = el("div","cols");
+  active().filter(i => F.subject === "" || +F.subject === i).forEach((i,k) => {
+    const x = S.subjects[i], p = el("div","panel" + (i === S.current ? " today" : ""));
+    const title = btn(`${active().indexOf(i)+1}. ${x.name}`,"text",()=>{open=i;go("board")});
+    p.append(bar(title, space(), el("span", i === S.current ? "pill acc" : "muted small", i === S.current ? "atual" : seen(x))), meter(i));
+    const mine = tasks.filter(t => t.s === i && matches(t));
+    p.append(...mine.map(t => card(t,false,false)));
+    if (!mine.length) p.append(el("span","muted small","Nenhuma tarefa neste filtro."));
+    g.append(p);
+  });
+  m.append(g);
+  const done = S.subjects.map((x,i)=>i).filter(i => S.subjects[i].done);
+  if (done.length) {
+    const p = el("div","panel"); p.append(el("h2","","Concluídos"));
+    done.forEach(i => p.append(bar(el("span","",S.subjects[i].name), el("span","muted small",seen(S.subjects[i])), space(),
+      btn("Devolver à fila","",()=>{S.subjects[i].done=false;draw()},readOnly()))));
+    m.append(p);
+  }
+}
+function allTasks(m) {
+  const found = tasks.filter(matches);
+  m.append(head("Tarefas", el("span","muted",`${found.length} de ${tasks.length}`)), filters());
+  const g = el("div","cols");
+  STATES.forEach((n,k) => {
+    const p = el("div","panel"), mine = found.filter(t => stateOf(t) === k);
+    p.append(bar(el("h2","",n), el("span","muted small",mine.length)), ...mine.map(t => card(t,true,false)));
+    if (!mine.length) p.append(el("span","muted small","Nenhuma tarefa."));
+    g.append(p);
+  });
+  m.append(g);
+}
+function board(m) {
+  const x = S.subjects[open], off = readOnly();
+  m.append(head(x.name,
+    open === S.current ? el("span","pill acc","atual") : btn("Estudar este agora","",()=>{S.current=open;S.undo=null;draw()},off),
+    x.ws ? btn("Abrir workspace","",()=>go("hoje")) : null,
+    btn("Raias","",()=>go("raias"),off),
+    btn("Concluir assunto","",()=>{x.done=true;if(open===S.current&&active().length)S.current=active().find(i=>i>open)??active()[0];go(active().length?"ciclo":"acabou")},off),
+    btn("Nova tarefa","primary",()=>go("tarefa"),off)));
+  m.append(meter(open));
+  const g = el("div","cols");
+  x.lanes.forEach(([name,state]) => {
+    const p = el("div","panel"), mine = tasks.filter(t => t.s === open && t.lane === name);
+    p.append(bar(el("h2","",name), space(), el("span",["pill muted","pill info","pill ok"][state],STATES[state].toLowerCase())),
+      ...mine.map(t => card(t,false,true)));
+    p.append(btn("+ Tarefa","text",()=>go("tarefa"),off));
+    g.append(p);
+  });
+  m.append(g);
+}
+function field(label, html) { const d = el("div",""); d.innerHTML = `<label class="field">${label}</label>${html}`; return d; }
+function dialog(title, kids, actions) {
+  const sh = el("div","shade"), d = el("div","dialog"); d.setAttribute("role","dialog");
+  d.append(el("h2","",title), ...kids, bar(...actions)); sh.append(d); return sh;
+}
+const opt = list => `<select style="width:100%">${list.map(o=>`<option>${o}</option>`).join("")}</select>`;
+function taskDialog() {
+  const two = (a,b) => { const d = el("div","two"); d.append(a,b); return d; };
+  const marks = field("O que foi feito", `<div class="bar"><label class="check"><input type="checkbox" checked> Teoria</label><label class="check"><input type="checkbox" checked> Questões</label><button class="text">Editar marcadores</button></div><span class="muted small">Os marcadores valem para todo o planejamento.</span>`);
+  return dialog("Tarefa", [
+    field("Título", '<input type="text" value="Função inversa">'),
+    two(field("Assunto", opt(["Álgebra","Biologia","História","Inglês"])), field("Raia", opt(["Revisando","A fazer","Fazendo","Feito"]))),
+    marks,
+    field("Onde parei", "<textarea></textarea>"),
+    field("O que revisar", '<textarea placeholder="Enquanto houver texto aqui, a revisão fica pendente">Condição para existir a inversa</textarea>'),
+    field("Tags", '<div class="bar"><span class="pill info">#base ×</span><input type="text" placeholder="Nova tag" style="width:160px"></div>'),
+    field("Prazo (opcional)", '<input type="text" placeholder="dd/mm/aaaa" style="width:180px">'),
+    field("Tarefa pai (opcional)", opt(["Funções","Nenhuma","Matrizes"]) + '<span class="muted small">Um só nível: tarefas que já são filhas não aparecem aqui.</span>')
+  ], [btn("Apagar","text",()=>go("apagar")), btn("Marcar como revisada","",()=>go("board")), space(), btn("Cancelar","text",()=>go("board")), btn("Salvar","primary",()=>go("board"))]);
+}
+function queueDialog() {
+  const lines = active().map(i => {
+    const x = S.subjects[i], l = el("div","line");
+    l.innerHTML = `<input type="text" value="${x.name}" aria-label="Nome">${opt(["Workspace: "+(x.ws||"nenhum"),"Workspace: Biologia","Workspace: Línguas"])}`;
+    const swap = d => { const a = active(), k = a.indexOf(i), j = a[k+d]; if (j === undefined) return;
+      [S.subjects[i],S.subjects[j]] = [S.subjects[j],S.subjects[i]];
+      tasks.forEach(t => t.s = t.s === i ? j : t.s === j ? i : t.s);
+      S.current = S.current === i ? j : S.current === j ? i : S.current; draw(); };
+    l.append(space(), btn("↑","",()=>swap(-1)), btn("↓","",()=>swap(1)), btn("Apagar","text",()=>go("apagar")));
+    return l;
+  });
+  return dialog("Organizar fila", [...lines, field("Novo assunto", '<div class="bar"><input type="text" placeholder="Qualquer nome: matéria, idioma, projeto…" style="width:280px"><button>Adicionar</button></div>')],
+    [space(), btn("Fechar","primary",()=>go("ciclo"))]);
+}
+function laneDialog() {
+  const lines = S.subjects[open].lanes.map(([n,s]) => {
+    const l = el("div","line");
+    l.innerHTML = `<input type="text" value="${n}" aria-label="Nome da raia"><select>${STATES.map((x,k)=>`<option ${k===s?"selected":""}>Estado: ${x.toLowerCase()}</option>`).join("")}</select><span class="grow"></span><button>↑</button><button>↓</button><button class="text">Apagar</button>`;
+    return l;
+  });
+  return dialog(`Raias de ${S.subjects[open].name}`, [...lines,
+    field("Ao apagar uma raia com tarefas, mover para", opt(["A fazer","Fazendo","Feito"])),
+    bar(btn("Adicionar raia",""))], [space(), btn("Fechar","primary",()=>go("board"))]);
+}
+function deleteDialog() {
+  return dialog("Apagar o assunto Álgebra?", [el("span","","As 5 tarefas e as raias dele serão apagadas. Para só tirá-lo da fila, use Concluir assunto.")],
+    [space(), btn("Cancelar","text",()=>go("fila")), btn("Apagar assunto e tarefas","danger",()=>go("ciclo"))]);
+}
+
+const MENU = ["Hoje","Plano","Biblioteca","Gerar","Estudar","Estatísticas","Chat"];
+function draw() {
+  $("screens").replaceChildren(...SCREENS.map(([id,label]) => {
+    const b = btn(label,"",()=>{
+      S = initial(); open = 0; S.collapsed = id === "recolhida";
+      if (id === "acabou") { S.subjects.forEach(x => { x.done = true; x.seen = "hoje"; }); }
+      go(id);
+    });
+    b.setAttribute("aria-pressed", id === screen); return b;
+  }));
+  $("doc").textContent = SCREENS.find(s => s[0] === screen)[2];
+  const w = $("window"); w.className = "window" + (narrow ? " narrow" : "");
+  const here = screen === "hoje" ? "Hoje" : "Plano";
+  const entry = n => btn(n, n === here ? "on" : "", () => go(n === "Hoje" ? "hoje" : n === "Plano" ? "ciclo" : screen));
+  const content = el("div","content"), m = el("main");
+  if (here === "Plano" && !["vazio","carregando","erro"].includes(screen)) content.append(band());
+  if (here === "Plano") {
+    const tabs = el("div","apptabs");
+    const onTasks = screen === "tarefas";
+    tabs.append(btn("Ciclo", onTasks ? "" : "on", ()=>go("ciclo")), btn("Tarefas", onTasks ? "on" : "", ()=>go("tarefas")));
+    content.append(tabs);
+  }
+  if (readOnly()) m.append(el("div","banner","Outro processo está gravando neste momento. O planejamento está somente para leitura."));
+  if (["ciclo","fila","leitura","recolhida"].includes(screen)) cycle(m);
+  else if (screen === "tarefas") allTasks(m);
+  else if (["board","tarefa","raias","apagar"].includes(screen)) board(m);
+  else if (screen === "hoje") {
+    m.append(head("Hoje"));
+    const p = el("div","panel"); p.append(el("h2","","Conteúdo atual da tela Hoje"), el("span","muted","Nada muda fora do Plano: a faixa não aparece aqui.")); m.append(p);
+  } else if (screen === "acabou") {
+    m.append(head("Ciclo"), emptyPanel("A fila acabou","Todos os assuntos foram concluídos. Devolva um à fila ou crie outro.", btn("Novo assunto","primary",()=>go("fila"))));
+    const p = el("div","panel"); p.append(el("h2","","Concluídos"), ...S.subjects.map(x => bar(el("span","",x.name), space(), btn("Devolver à fila","",()=>{x.done=false;S.current=S.subjects.indexOf(x);go("ciclo")})))); m.append(p);
+  } else if (screen === "vazio") {
+    m.append(head("Ciclo"), emptyPanel("Nenhum assunto ainda","Um assunto é qualquer coisa que você queira acompanhar. Crie o primeiro e a faixa aparece no topo.", btn("Criar o primeiro assunto","primary",()=>go("fila"))));
+  } else if (screen === "carregando") {
+    m.append(head("Ciclo"), el("span","muted","Carregando…"), el("div","skeleton"), el("div","skeleton"), el("div","skeleton"));
+  } else if (screen === "erro") {
+    m.append(head("Ciclo"), emptyPanel("Não foi possível abrir o planejamento","Nada foi alterado. Tente de novo.", btn("Tentar de novo","primary",()=>go("ciclo"))));
+    m.lastChild.firstChild.className = "bad";
+  }
+  content.append(m);
+  const row = el("div","row");
+  if (!narrow) {
+    const a = el("aside"); a.append(el("div","logo","🧠"), btn("Biologia ⌄",""), ...MENU.map(entry), space(), btn("Configurações","")); row.append(a);
+  }
+  row.append(content);
+  const foot = el("div", narrow ? "bottom" : "status");
+  if (narrow) foot.append(...[...MENU,"Config."].map(entry));
+  else foot.innerHTML = "<span>v1.0.0</span><span>00:00 cronômetro</span><span class='grow'></span><span>Ir para…</span>";
+  w.replaceChildren(row, foot);
+  if (screen === "tarefa") w.append(taskDialog());
+  if (screen === "fila") w.append(queueDialog());
+  if (screen === "raias") w.append(laneDialog());
+  if (screen === "apagar") w.append(deleteDialog());
+}
+$("theme").onclick = () => { const r = document.documentElement; r.dataset.theme = r.dataset.theme === "light" ? "dark" : "light"; };
+$("narrow").onclick = e => { narrow = !narrow; e.target.setAttribute("aria-pressed", narrow); draw(); };
+const q = new URLSearchParams(location.search);
+if (q.get("theme")) document.documentElement.dataset.theme = q.get("theme");
+if (q.get("narrow")) narrow = true;
+if (q.get("screen")) screen = q.get("screen");
+if (screen === "acabou") S.subjects.forEach(x => x.done = true);
+if (screen === "recolhida") S.collapsed = true;
+draw();
+</script>
+</body>
+</html>
