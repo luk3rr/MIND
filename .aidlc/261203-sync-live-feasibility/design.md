@@ -99,3 +99,21 @@ flowchart LR
 - A confirmar no protótipo: ordem de aplicação com chaves estrangeiras ativas e referências cruzadas entre itens.
 
 ## 2.7 Units of work
+
+O protótipo é descartável: só testes, sobre bancos fictícios criados com as migrações reais, sem tocar no código do
+produto.
+
+```mermaid
+flowchart LR
+  U1[UNIT-1 formato e criacoes] --> U2[UNIT-2 choques] --> U3[UNIT-3 revisoes e convergencia]
+```
+
+| Unit   | Entrega                                                                                       | Casos       | ADRs |
+| ------ | --------------------------------------------------------------------------------------------- | ----------- | ---- |
+| UNIT-1 | Conversão de um banco atual (`uid`, registro, gatilhos) e troca de criações entre duas cópias | PR-4, PR-1  | 1, 2, 6, 8, 10 |
+| UNIT-2 | Relógio, edições e apagamentos em choque, perdedoras                                          | PR-2        | 3, 4 |
+| UNIT-3 | Histórico, estado do card, contadores, repetição e ordem de entrega; medidas e recomendação   | PR-3, NFR-3 | 5, 7 |
+
+### Assumptions & open questions
+
+- ASSUMPTION A-7: a troca no protótipo é uma chamada entre dois bancos no mesmo processo; a rede fica estimada.

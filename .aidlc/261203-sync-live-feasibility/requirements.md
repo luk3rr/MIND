@@ -94,3 +94,53 @@ protótipo.
 - Nenhuma pendente (A-3 confirmada).
 
 ## 2.3 Requirements
+
+Os FR-1 a FR-12 descrevem a sincronização contínua que o estudo avalia. Os NFR-4 e NFR-5 e os critérios PR valem para
+esta intent, que não muda o produto.
+
+### Funcionais
+
+| ID    | Requisito                                                                                                                              | Origem |
+| ----- | -------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| FR-1  | Com a sincronização ligada e os dois apps abertos, uma criação ou alteração salva num aparelho aparece no outro sem ação da pessoa     | [src: D-1, Q11] |
+| FR-2  | A pessoa pode pausar o envio automático e pode pedir a sincronização na hora                                                           | [src: Q11] |
+| FR-3  | O que foi criado em separado em cada aparelho aparece nos dois, sem uma criação sobrescrever outra                                     | [src: D-2] |
+| FR-4  | Quando o mesmo item foi alterado nos dois lados, fica a alteração mais recente, igual nos dois                                         | [src: D-3] |
+| FR-5  | Quando um lado apaga o que o outro altera ou usa, vale a ação mais recente                                                             | [src: C-5] |
+| FR-6  | Toda versão substituída ou apagada pela sincronização aparece numa lista no app, de onde pode ser restaurada uma a uma                 | [src: Q10] |
+| FR-7  | As revisões feitas nos dois lados ficam todas no histórico; a agenda do card é a resultante da revisão mais recente                     | [src: Q9] |
+| FR-8  | Tópicos de mesmo nome criados nos dois lados viram um só, com os itens de ambos                                                        | [src: F-7, FR-3] |
+| FR-9  | Contagens exibidas (por exemplo, as das gerações) ficam coerentes com os itens depois da junção                                        | [src: F-8] |
+| FR-10 | Imagens e arquivos originais dos materiais passam a existir nos dois lados, transferindo só o que falta                                | [src: C-4] |
+| FR-11 | Os dados de estudo atuais são convertidos para o formato novo sem perda, com cópia antes                                               | [src: A-3] |
+| FR-12 | As telas abertas passam a mostrar o que chegou sem apagar o que a pessoa está digitando                                                | [src: 2.1] |
+
+### Não funcionais
+
+| ID    | Requisito                                                                                                               | Origem |
+| ----- | ----------------------------------------------------------------------------------------------------------------------- | ------ |
+| NFR-1 | Numa rede doméstica, uma alteração aparece no outro aparelho em até 5 s                                                  | [src: A-1] |
+| NFR-2 | Depois de trocar tudo o que havia a trocar, as duas cópias têm o mesmo conteúdo, em qualquer ordem de entrega           | [src: D-2] |
+| NFR-3 | Uma troca interrompida ou repetida não duplica nem perde dados                                                          | [src: R-2] |
+| NFR-4 | Provas só com dados fictícios, em cópias temporárias; nada do produto nem das fixtures congeladas é alterado            | [mem: M-21, M-39] |
+| NFR-5 | O protótipo não acrescenta dependência ao app                                                                           | [src: C-3] |
+| NFR-6 | Continuam valendo os limites de rede e o que nunca sincroniza                                                           | [src: C-1] |
+
+### O que o protótipo precisa provar
+
+| ID   | Caso                                                                                                                     | Cobre |
+| ---- | ------------------------------------------------------------------------------------------------------------------------ | ----- |
+| PR-1 | Cards, questões e tópicos novos nas duas cópias aparecem nas duas, sem colisão de identificadores                        | FR-3, FR-8, NFR-2 |
+| PR-2 | Mesmo item editado ou apagado nos dois lados, inclusive com um relógio adiantado, termina igual e com a perdedora guardada | FR-4, FR-5, FR-6, NFR-2 |
+| PR-3 | Mesmo card revisado nos dois lados: histórico unido e a mesma agenda nas duas cópias, a da revisão mais recente           | FR-7, NFR-2 |
+| PR-4 | Um banco fictício no formato de hoje é convertido sem perder linhas nem referências                                      | FR-11, NFR-4 |
+
+Em todos os casos, aplicar a mesma troca duas vezes não muda o resultado (NFR-3).
+
+**Não provado pelo protótipo** (fica estimado no estudo): transporte pela rede e o prazo de 5 s (NFR-1), arquivos
+originais (FR-10), telas (FR-2, FR-6, FR-12) e o Android.
+
+### Assumptions & open questions
+
+- ASSUMPTION A-5: "vale a mais recente" para revisões significa que a outra revisão continua no histórico (e nas
+  estatísticas), mas não altera a agenda; no caso PR-3 não há recálculo.
