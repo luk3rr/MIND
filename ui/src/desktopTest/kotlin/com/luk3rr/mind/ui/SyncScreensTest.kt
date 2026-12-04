@@ -15,7 +15,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
-import androidx.compose.ui.test.runComposeUiTest
+import androidx.compose.ui.test.v2.runComposeUiTest
 import com.luk3rr.mind.core.sync.DeviceOutcome
 import com.luk3rr.mind.core.sync.DeviceView
 import com.luk3rr.mind.core.sync.KeepVersion
@@ -342,6 +342,7 @@ class SyncScreensTest {
         open(sync)
         goToDevices()
         onNodeWithTag("sync-pair-new").performClick()
+        waitForIdle()
         sync.failure = SyncException(SyncErrorCode.PAIR_REFUSED, "x")
         onNodeWithTag("pair-code").performScrollTo().performTextReplacement("AAAABBBBCCCC")
         onNodeWithTag("pair-address").performScrollTo().performTextReplacement("192.168.0.10:47653")

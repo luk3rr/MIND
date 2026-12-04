@@ -9,7 +9,7 @@ package com.luk3rr.mind.ui
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.runComposeUiTest
+import androidx.compose.ui.test.v2.runComposeUiTest
 import com.luk3rr.mind.core.CoreApi
 import com.luk3rr.mind.core.StatsApi
 import com.luk3rr.mind.core.StudyApi

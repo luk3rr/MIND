@@ -17,7 +17,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.runComposeUiTest
+import androidx.compose.ui.test.v2.runComposeUiTest
 import com.luk3rr.mind.ui.app.LocalImagePicker
 import com.luk3rr.mind.ui.app.LocalPictures
 import com.luk3rr.mind.ui.app.PictureEditor

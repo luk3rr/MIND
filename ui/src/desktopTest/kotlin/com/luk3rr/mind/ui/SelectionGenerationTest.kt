@@ -18,7 +18,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
-import androidx.compose.ui.test.runComposeUiTest
+import androidx.compose.ui.test.v2.runComposeUiTest
 import com.luk3rr.mind.core.contract.AuthoredOrigin
 import com.luk3rr.mind.core.contract.CardDraft
 import com.luk3rr.mind.core.contract.ErrorCode

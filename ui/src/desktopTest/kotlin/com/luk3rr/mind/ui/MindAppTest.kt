@@ -16,7 +16,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.runComposeUiTest
+import androidx.compose.ui.test.v2.runComposeUiTest
 import com.luk3rr.mind.ui.app.NAV_BAR_TAG
 import com.luk3rr.mind.ui.app.NAV_RAIL_TAG
 import com.luk3rr.mind.ui.app.SCREEN_TITLE_TAG
