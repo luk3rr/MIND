@@ -18,5 +18,5 @@ erDiagram
 
 - `app.db`: `workspace`, `setting`, `consent`, `cost_ledger`, `model_price`.
 - `workspace.db`: `material`, `chunk`, `chunk_fts` (FTS5), `generation_run`, `item`, `topic`, `card_state`, `review_log`, `attempt`, `pretest_attempt`, `study_session`, `image`, `job`, `chat_message`, `meta`, `chunk_embedding` (criada pela versão anterior; a busca semântica não existe no app atual). [mem: M-30]
-- Fora dos bancos: arquivos originais e imagens na pasta do workspace; chave do provedor cifrada em `ai/`; estado e identidade da sincronização em `sync/`. Nada disso de chave, consentimento ou configurações do aparelho sincroniza. [mem: M-9, M-25]
+- Fora dos bancos: arquivos originais e imagens na pasta do workspace; chave do provedor cifrada em `ai/`; estado e identidade da sincronização em `sync/`. Nada disso de chave, consentimento ou configurações do aparelho sincroniza. [mem: M-38, M-25]
 - Migrações aplicadas ficam em `_migrations`; um banco com um id desconhecido é recusado, não alterado. [src: data/.../MigrationRunner.kt]

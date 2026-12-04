@@ -10,4 +10,4 @@ Status: draft · Confiança: alta
 
 **Vocabulário.** *workspace* (conjunto isolado de materiais e estudo, com banco e pasta próprios); *material* (arquivo importado); *chunk* (trecho de um material, com página e seção); *item* (cartão ou questão); *run* (uma geração); *tópico* (rótulo de item); *job* (tarefa em segundo plano).
 
-**História.** Houve uma versão em Python (tag `legacy-python`) e uma em Electron/TypeScript (até o commit `546ad9c`). O app atual mantém o formato de dados da versão em Electron e usa a mesma pasta. [mem: M-11, M-33]
+**História.** Houve uma versão em Python (tag `legacy-python`) e uma em Electron/TypeScript (até o commit `546ad9c`). O app atual mantém o formato de dados da versão em Electron e usa a mesma pasta. [mem: M-33]
