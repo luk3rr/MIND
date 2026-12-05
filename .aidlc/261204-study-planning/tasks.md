@@ -61,4 +61,4 @@ Cada unit termina com o comando de verificação verde, commit explicado e CI ve
 - [x] T-6.2 Retirar a revisão pendente — FR-16 retirado, FR-20
 - [x] T-6.3 `DateField` e o prazo pelo calendário — FR-15; testes das contas do mês e de interface
 - [x] T-6.4 Guia de estilo, requisitos e desenho
-
+- [x] T-6.5 Marcadores apresentados como categorias; o cartão mostra só as da tarefa — FR-13; testes de interface

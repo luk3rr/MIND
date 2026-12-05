@@ -33,15 +33,8 @@ internal fun dueText(due: DueView): String =
 internal fun TaskSummary(task: TaskView, markers: List<MarkerView>, done: Boolean) {
     val palette = LocalPalette.current
     task.parent?.let { Small("↳ em ${it.title}", palette.muted) }
-    Wrapped {
-        markers.forEach { marker ->
-            val checked = marker.uid in task.markers
-            Pill(
-                if (checked) "✓ ${marker.title}" else "${marker.title}: falta",
-                if (checked) palette.success else palette.muted,
-            )
-        }
-    }
+    val categories = markers.filter { it.uid in task.markers }
+    if (categories.isNotEmpty()) Wrapped { categories.forEach { Pill(it.title, palette.accent) } }
     if (task.description.isNotBlank()) Description(task.description)
     if (task.children > 0) Small("${task.childrenDone} de ${task.children} filhas feitas", palette.muted)
     if (task.tags.isNotEmpty() || task.due != null) Footer(task, done)

@@ -34,7 +34,7 @@ import com.luk3rr.mind.ui.controls.TextButton
 import com.luk3rr.mind.ui.theme.Space
 import kotlinx.coroutines.launch
 
-/** Where the markers of what was done are organized, for the whole planning. */
+/** Where the categories of tasks (markers, in the code) are organized, for the whole planning. */
 @Composable
 internal fun MarkerDialog(model: PlanningModel, organizer: MarkerOrganizer) {
     val markers = model.plan?.markers.orEmpty()
@@ -52,14 +52,14 @@ private fun MarkerList(model: PlanningModel, organizer: MarkerOrganizer, markers
     }
     AlertDialog(
         onDismissRequest = close,
-        title = { Text("Marcadores") },
+        title = { Text("Categorias") },
         text = {
             Column(
                 Modifier.verticalScroll(rememberScrollState()).testTag("marker-dialog"),
                 verticalArrangement = Arrangement.spacedBy(Space.m),
             ) {
                 Text(
-                    "Valem para todo o planejamento. Apagar um marcador o tira de todas as tarefas.",
+                    "Valem para todo o planejamento. Apagar uma categoria a tira de todas as tarefas.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodySmall,
                 )
@@ -119,8 +119,8 @@ private fun NewMarker(model: PlanningModel) {
             title,
             { title = it },
             Modifier.weight(1f).testTag("marker-title"),
-            label = { Text("Novo marcador") },
-            placeholder = { Text("Resumo, Flashcards…") },
+            label = { Text("Nova categoria") },
+            placeholder = { Text("Leitura, Projeto…") },
             singleLine = true,
         )
         OutlinedButton(
@@ -136,10 +136,10 @@ private fun DeleteMarkerDialog(model: PlanningModel, organizer: MarkerOrganizer,
     val scope = rememberCoroutineScope()
     AlertDialog(
         onDismissRequest = { organizer.deleting = null },
-        title = { Text("Apagar o marcador ${marker.title}?") },
+        title = { Text("Apagar a categoria ${marker.title}?") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
-                Text("Ele sai de todas as tarefas.")
+                Text("Ela sai de todas as tarefas.")
                 Problem(model, "marker-problem")
             }
         },
@@ -149,7 +149,7 @@ private fun DeleteMarkerDialog(model: PlanningModel, organizer: MarkerOrganizer,
                 Modifier.testTag("marker-delete-confirm"),
                 enabled = model.canWrite,
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
-            ) { Text("Apagar marcador") }
+            ) { Text("Apagar categoria") }
         },
         dismissButton = {
             TextButton({ organizer.deleting = null }, Modifier.testTag("marker-delete-cancel")) { Text("Cancelar") }

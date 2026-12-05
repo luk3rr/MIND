@@ -12,18 +12,18 @@ import com.luk3rr.mind.core.contract.ErrorCode
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.store.PlanningWriter
 
-private const val NO_MARKER = "Este marcador não existe mais."
+private const val NO_MARKER = "Esta categoria não existe mais."
 
-/** The use cases of the markers of what was done. */
+/** The use cases of the categories of tasks, which the code calls markers. */
 internal class DetailService(private val session: PlanningSession, private val ids: IdSource) : DetailApi {
-    override suspend fun addMarker(title: String): Result<PlanView> = session.titled(title, "ao marcador") { name ->
+    override suspend fun addMarker(title: String): Result<PlanView> = session.titled(title, "à categoria") { name ->
         session.changing { now ->
             insertMarker(MarkerRow(ids.newId(), name, BoardRules.lastMarkerRank(rows())), now)
         }
     }
 
     override suspend fun renameMarker(markerUid: String, title: String): Result<PlanView> =
-        session.titled(title, "ao marcador") { name ->
+        session.titled(title, "à categoria") { name ->
             session.changing {
                 requireMarker(markerUid)
                 renameMarker(markerUid, name)

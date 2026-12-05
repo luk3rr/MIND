@@ -227,7 +227,7 @@ class ScriptedPlanning(
     }
 
     override suspend fun renameMarker(markerUid: String, title: String): Result<PlanView> {
-        if (title.isBlank()) return fail(ErrorCode.VALIDATION_ERROR, "Dê um nome ao marcador.")
+        if (title.isBlank()) return fail(ErrorCode.VALIDATION_ERROR, "Dê um nome à categoria.")
         markers = markers.map { if (it.uid == markerUid) it.copy(title = title) else it }
         return done()
     }

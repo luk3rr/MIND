@@ -166,8 +166,8 @@ class DetailServiceTest {
 
         plan = tasks.planning.api.deleteMarker("marker-theory").data()
         assertEquals(emptySet(), plan.task(task.title).markers)
-        assertEquals("Este marcador não existe mais.", refused(tasks.planning.api.deleteMarker("marker-theory")))
-        assertEquals("Dê um nome ao marcador.", refused(tasks.planning.api.addMarker(" ")))
+        assertEquals("Esta categoria não existe mais.", refused(tasks.planning.api.deleteMarker("marker-theory")))
+        assertEquals("Dê um nome à categoria.", refused(tasks.planning.api.addMarker(" ")))
     }
 
     @Test

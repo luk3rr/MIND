@@ -88,8 +88,11 @@ class TaskDetailsScreensTest {
         pickDay(8)
         press("task-save")
 
-        assertCard("t0", "✓ Teoria")
-        assertCard("t0", "Questões: falta")
+        assertCard("t0", "Teoria")
+        onNode(
+            hasText("Questões") and hasAnyAncestor(hasTestTag("task-t0")),
+            useUnmergedTree = true,
+        ).assertDoesNotExist()
         assertCard("t0", "Parei na composição")
         assertCard("t0", "#base")
         assertCard("t0", "#prova")
@@ -172,8 +175,10 @@ class TaskDetailsScreensTest {
         onNodeWithTag("task-title").assertTextContains("um")
         onNodeWithTag("task-marker-m1").assertDoesNotExist()
         onNodeWithTag("task-marker-m2").assertExists()
+        pressInside("task-marker-m0")
+        pressInside("task-marker-m2")
         press("task-save")
-        assertCard("t0", "Aula: falta")
-        assertCard("t0", "Resumo: falta")
+        assertCard("t0", "Aula")
+        assertCard("t0", "Resumo")
     }
 }

@@ -20,6 +20,8 @@ com `make quality`, testes de core, data e ui, `koverVerify` e o app empacotado:
 anterior abriu com os textos juntos na descrição; calendário e prazo vistos nos temas claro e escuro e em janela
 estreita.
 
+Depois (D-21), os marcadores passaram a se chamar categorias e o cartão mostra só as da tarefa.
+
 ## Requisitos e prova
 
 | Requisito | Prova |
@@ -41,7 +43,7 @@ estreita.
 ## Acréscimos ao mockup
 
 "‹ Ciclo" no quadro do assunto; campo "Nova raia" e confirmação ao apagar raia; menu "Mover para" no cartão;
-confirmação ao apagar marcador; trocar o assunto no diálogo da tarefa tira a tarefa pai.
+confirmação ao apagar categoria; trocar o assunto no diálogo da tarefa tira a tarefa pai.
 
 ## Sem prova
 

@@ -49,7 +49,7 @@ internal fun TaskFields(model: PlanningModel, editor: TaskEditor) {
 @Composable
 private fun Markers(model: PlanningModel, editor: TaskEditor) {
     Column {
-        Text("O que foi feito", style = MaterialTheme.typography.bodySmall)
+        Text("Categorias", style = MaterialTheme.typography.bodySmall)
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(Space.m),
             itemVerticalAlignment = Alignment.CenterVertically,
@@ -63,7 +63,7 @@ private fun Markers(model: PlanningModel, editor: TaskEditor) {
                 model.boards::organizeMarkers,
                 Modifier.testTag("task-edit-markers"),
                 enabled = model.canWrite,
-            ) { Text("Editar marcadores") }
+            ) { Text("Editar categorias") }
         }
     }
 }

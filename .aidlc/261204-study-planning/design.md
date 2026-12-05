@@ -52,7 +52,7 @@ Arquivo: `mockups/study-planning.html` (autocontido, dados fictícios, temas esc
 | Ciclo               | Colunas por assunto com posição, barra e número, tarefas e filtros; "Concluídos" | FR-8, FR-18, FR-20 |
 | Tarefas             | Todas as tarefas por estado, com assunto e raia, e os seis filtros | FR-19, FR-20 |
 | Board               | Raias do assunto, cartões, "Estudar este agora", "Abrir workspace", "Concluir assunto" | FR-3, FR-8 a FR-12, FR-17 |
-| Tarefa              | Diálogo com raia, marcadores, descrição, tags, prazo (calendário) e tarefa pai | FR-12 a FR-15, FR-17 |
+| Tarefa              | Diálogo com raia, categorias, descrição, tags, prazo (calendário) e tarefa pai | FR-12 a FR-15, FR-17 |
 | Fila                | Diálogo: ordem, novo assunto, vínculo com workspace, apagar | FR-2 a FR-4 |
 | Raias               | Diálogo: nome, estado, ordem, apagar com destino | FR-11 |
 | Faixa recolhida     | A faixa em uma linha, com o atual, o próximo e Avançar | FR-5 a FR-7 |
@@ -207,3 +207,4 @@ flowchart LR
 - O prazo usa o controle novo `DateField` (guia de estilo): o calendário abre embaixo do botão, no mês da data ou no
   de hoje; `core/planning/CalendarMonth` faz as contas do mês.
 - Onde este desenho e o mockup aprovado ainda mostram "onde parei", "o que revisar" ou a data digitada, vale esta seção.
+- D-21: na tela, os marcadores se chamam categorias; o código e o banco continuam com `marker`.
