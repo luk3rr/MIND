@@ -19,7 +19,10 @@ private const val STEPS = 120
 /** One step in this many is an exchange between two devices drawn at random. */
 private const val EXCHANGE_ONE_IN = 8
 
-/** Environment variables that widen the sweep, run by hand: `MIND_SWEEP_SEEDS=1000 MIND_SWEEP_STEPS=200`. */
+/**
+ * Environment variables that change the size of the sweeps: wider by hand (`MIND_SWEEP_SEEDS=1000
+ * MIND_SWEEP_STEPS=200`), fewer seeds on the Windows job of the CI.
+ */
 private fun setting(name: String, otherwise: Int) = System.getenv(name)?.toIntOrNull() ?: otherwise
 
 /** What the app shows, told by global identifiers, so copies with other local numbers can be compared. */

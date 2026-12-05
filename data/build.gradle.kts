@@ -146,6 +146,14 @@ kotlin {
     }
 }
 
+// The size of the random sweeps comes from the environment: a run of another size is another result, never one
+// taken from the build cache.
+tasks.withType<Test>().configureEach {
+    listOf("MIND_SWEEP_SEEDS", "MIND_SWEEP_STEPS").forEach { name ->
+        inputs.property(name, providers.environmentVariable(name).orElse(""))
+    }
+}
+
 sqldelight {
     databases {
         create("AppDatabase") {
