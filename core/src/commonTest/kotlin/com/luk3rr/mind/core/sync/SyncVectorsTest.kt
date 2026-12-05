@@ -24,55 +24,6 @@ class SyncVectorsTest {
 
     private fun list(key: String): List<JsonObject> = (vectors.getValue(key) as JsonArray).map { it.jsonObject }
 
-    private fun vector(value: kotlinx.serialization.json.JsonElement) =
-        VersionVector(value.jsonObject.mapValues { it.value.jsonPrimitive.long })
-
-    private fun decision(name: String) = SyncDecision.valueOf(name.uppercase())
-
-    @Test
-    fun `compares vectors as the vectors say`() {
-        for (case in list("compare")) {
-            val local = vector(case.getValue("local"))
-            val remote = vector(case.getValue("remote"))
-            val expected = decision(case.getValue("expected").jsonPrimitive.content)
-            assertEquals(expected, local.compareTo(remote), case.getValue("name").jsonPrimitive.content)
-        }
-    }
-
-    @Test
-    fun `swapping the sides swaps local newer and remote newer`() {
-        val swapped = mapOf(
-            SyncDecision.EQUAL to SyncDecision.EQUAL,
-            SyncDecision.CONFLICT to SyncDecision.CONFLICT,
-            SyncDecision.LOCAL_NEWER to SyncDecision.REMOTE_NEWER,
-            SyncDecision.REMOTE_NEWER to SyncDecision.LOCAL_NEWER,
-        )
-        for (case in list("compare")) {
-            val expected = decision(case.getValue("expected").jsonPrimitive.content)
-            val local = vector(case.getValue("local"))
-            val remote = vector(case.getValue("remote"))
-            assertEquals(swapped.getValue(expected), remote.compareTo(local))
-        }
-    }
-
-    @Test
-    fun `merges with the maximum of each counter`() {
-        for (case in list("merge")) {
-            val merged = vector(case.getValue("a")).merge(vector(case.getValue("b")))
-            assertEquals(vector(case.getValue("expected")).normalized(), merged)
-        }
-    }
-
-    @Test
-    fun `bumps only the counter of the writing device`() {
-        for (case in list("bump")) {
-            val before = vector(case.getValue("vector"))
-            val after = before.bump(case.getValue("device").jsonPrimitive.content)
-            assertEquals(vector(case.getValue("expected")).normalized(), after)
-            assertEquals(SyncDecision.LOCAL_NEWER, after.compareTo(before))
-        }
-    }
-
     @Test
     fun `writes the offers exactly as the vectors have them and reads them back`() {
         for (case in list("offers")) {

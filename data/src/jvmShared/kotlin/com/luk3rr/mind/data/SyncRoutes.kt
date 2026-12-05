@@ -7,11 +7,15 @@
 package com.luk3rr.mind.data
 
 import com.luk3rr.mind.core.sync.ByteSink
+import com.luk3rr.mind.core.sync.ChangeBatch
+import com.luk3rr.mind.core.sync.ChangesRequest
+import com.luk3rr.mind.core.sync.ExchangeResult
 import com.luk3rr.mind.core.sync.Hello
 import com.luk3rr.mind.core.sync.PairReply
 import com.luk3rr.mind.core.sync.PairRequest
 import com.luk3rr.mind.core.sync.PullRequest
 import com.luk3rr.mind.core.sync.SnapshotManifest
+import com.luk3rr.mind.core.sync.SnapshotRequest
 import com.luk3rr.mind.core.sync.SyncError
 import com.luk3rr.mind.core.sync.SyncErrorCode
 import com.luk3rr.mind.core.sync.SyncException
@@ -98,8 +102,22 @@ internal class SyncRoutes(private val handlers: SyncHandlers) {
             "GET workspaces" ->
                 answer(out, ListSerializer(WorkspaceEntry.serializer()), blocking { handlers.workspaces(caller) })
 
-            "POST workspaces/{}/snapshots" ->
-                answer(out, SnapshotManifest.serializer(), blocking { handlers.createSnapshot(caller, parts[ID_PART]) })
+            "POST workspaces/{}/changes" -> {
+                val wanted = SyncJson.decodeFromString(ChangesRequest.serializer(), body.decodeToString())
+                answer(out, ChangeBatch.serializer(), blocking { handlers.changes(caller, parts[ID_PART], wanted) })
+            }
+
+            "POST workspaces/{}/result" -> {
+                val result = SyncJson.decodeFromString(ExchangeResult.serializer(), body.decodeToString())
+                blocking { handlers.result(caller, parts[ID_PART], result) }
+                writeResponseHead(out, STATUS_ACCEPTED, JSON, 0)
+            }
+
+            "POST workspaces/{}/snapshots" -> {
+                val wanted = SyncJson.decodeFromString(SnapshotRequest.serializer(), body.decodeToString())
+                val manifest = blocking { handlers.createSnapshot(caller, parts[ID_PART], wanted) }
+                answer(out, SnapshotManifest.serializer(), manifest)
+            }
 
             "GET snapshots/{}" -> stream(out) { sink -> handlers.download(caller, parts[ID_PART], sink) }
 

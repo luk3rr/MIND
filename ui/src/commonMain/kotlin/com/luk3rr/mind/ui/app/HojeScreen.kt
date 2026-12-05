@@ -165,7 +165,7 @@ private fun Figure(label: String, value: Int, modifier: Modifier) {
     }
 }
 
-/** What synchronization did since the app opened, and the conflicts that wait for a choice. */
+/** What synchronization did since the app opened, and the device whose last exchange failed. */
 @Composable
 private fun SyncNotice(sync: SyncModel, tzOffset: (Long) -> Int, onOpen: () -> Unit) {
     val status by sync.status.collectAsState()
@@ -201,22 +201,6 @@ private fun SyncNotice(sync: SyncModel, tzOffset: (Long) -> Int, onOpen: () -> U
                     color = MaterialTheme.colorScheme.error,
                 )
                 OutlinedButton(onClick = onOpen, modifier = Modifier.testTag("sync-problem-open")) { Text("Ver") }
-            }
-        }
-    }
-    status.conflicts.firstOrNull()?.let {
-        Card(Modifier.fillMaxWidth()) {
-            Row(
-                Modifier.padding(16.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    "Conflito em \"${it.workspaceName}\": escolha qual versão manter.",
-                    Modifier.weight(1f).testTag("sync-conflict-notice"),
-                    color = MaterialTheme.colorScheme.error,
-                )
-                OutlinedButton(onClick = onOpen, modifier = Modifier.testTag("sync-conflict-open")) { Text("Resolver") }
             }
         }
     }

@@ -85,12 +85,12 @@ class TwoProcessSyncTest {
         }
         scope.cancel()
         val b = java.nio.file.Files.createTempDirectory("mind-process-b-").toFile().also { a.copyRecursively(it, true) }
-        File(b, "sync").deleteRecursively()
+        forgetWhoItWas(b)
         return a to b
     }
 
     @Test
-    fun twoProcessesPairSyncResolveAConflictAndLeaveNoPortOpen() {
+    fun twoProcessesPairMergeBothSidesAndLeaveNoPortOpen() {
         val (aDir, bDir) = twoFolders()
         val a = DeviceProcess(aDir, "a")
         val b = DeviceProcess(bDir, "b")
@@ -108,21 +108,16 @@ class TwoProcessSyncTest {
             assertTrue("Chemistry_from_a" in names(b.ask("TOPICS")))
 
             b.ask("RENAME Geology Geology_from_b")
-            assertEquals("ASKED_PEER", b.ask("SYNC"))
-            // polling the topics would open the workspace over and over, and Windows will not swap an open file
-            waitFor("a receives the change of b", { "a syncing by hand says: ${a.ask("SYNC")}" }) {
-                // a read can meet the swap of the file on Windows; the next try sees the new one
-                val first = runCatching { a.ask("VECTOR") }.getOrNull()
-                first != null && first == runCatching { b.ask("VECTOR") }.getOrNull()
-            }
-            assertEquals(a.ask("TOPICS"), b.ask("TOPICS"))
+            b.ask("SYNC")
+            fun same() = names(a.ask("TOPICS")).sorted() == names(b.ask("TOPICS")).sorted()
+            waitFor("a receives the change of b", { "a syncing by hand says: ${a.ask("SYNC")}" }) { same() }
 
             a.ask("RENAME Chemistry_from_a Chemistry_again_a")
             b.ask("RENAME Geology_from_b Geology_again_b")
-            assertEquals("CONFLICT", b.ask("SYNC"))
-            assertEquals("1", b.ask("CONFLICTS"))
-            b.ask("RESOLVE ${a.deviceId} $syncId REMOTE")
-            assertEquals(a.ask("TOPICS"), b.ask("TOPICS"))
+            // The exchange a asked for may already have brought part of it, so only the end is fixed.
+            assertTrue("FAILED" !in b.ask("SYNC"))
+            waitFor("both receive what the other wrote", { "b syncing by hand says: ${b.ask("SYNC")}" }) { same() }
+            assertTrue(names(a.ask("TOPICS")).containsAll(listOf("Chemistry_again_a", "Geology_again_b")))
 
             assertEquals("null", a.ask("DISABLE"))
             assertFailsWith<ConnectException> { Socket("127.0.0.1", port) }

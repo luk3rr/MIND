@@ -64,6 +64,8 @@ internal class OpenWorkspaces(
         else -> null
     }
 
+    val knownWorkspace: List<String> get() = known.workspace
+
     fun appMigrationProblem(applied: List<String>) = migrationProblem(applied, known.app)
 
     /** Whether a database lacks migrations and has none the app does not know, so it can be brought up to date. */
@@ -83,8 +85,9 @@ internal class OpenWorkspaces(
         row: WorkspaceRow,
         writable: Boolean,
         waitForSwap: Boolean = true,
-    ): Result<WorkspaceSession> {
-        if (waitForSwap) swaps[row.id]?.withLock { }
+    ): Result<WorkspaceSession> = if (waitForSwap) swapping(row.id) { reopen(row, writable) } else reopen(row, writable)
+
+    private suspend fun reopen(row: WorkspaceRow, writable: Boolean): Result<WorkspaceSession> {
         open.remove(row.id)?.store?.close()
         if (writable) upgradeWorkspace(row.folder)
         val workspace =
@@ -104,7 +107,7 @@ internal class OpenWorkspaces(
     }
 
     /** Applies what a workspace of an older version lacks, in place, before it is opened for writing. */
-    private suspend fun upgradeWorkspace(folder: String) {
+    suspend fun upgradeWorkspace(folder: String) {
         val current = factory.openWorkspace(dataDir, folder)
         val older = try {
             isOlder(current.appliedMigrations(), known.workspace)
@@ -135,8 +138,8 @@ internal class OpenWorkspaces(
     }
 
     /**
-     * Runs [block] while the database of the workspace is being replaced (a synchronization): opening it waits until
-     * the block ends, so nothing holds the file open while it is swapped.
+     * Runs [block] while a synchronization replaces the database of the workspace or exchanges its changes: opening
+     * it waits until the block ends, so nothing replaces the file or the connection meanwhile.
      */
     suspend fun <T> swapping(workspaceId: Int, block: suspend () -> T): T =
         swaps.getOrPut(workspaceId) { Mutex() }.withLock { block() }

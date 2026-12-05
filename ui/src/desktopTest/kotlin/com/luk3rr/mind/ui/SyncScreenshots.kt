@@ -28,8 +28,6 @@ import com.luk3rr.mind.core.sync.LastExchange
 import com.luk3rr.mind.core.sync.NearbyView
 import com.luk3rr.mind.core.sync.PeerAddress
 import com.luk3rr.mind.core.sync.SyncProblem
-import com.luk3rr.mind.core.sync.SyncSummary
-import com.luk3rr.mind.ui.app.ConflictScreen
 import com.luk3rr.mind.ui.app.DispositivosScreen
 import com.luk3rr.mind.ui.app.PairScreen
 import com.luk3rr.mind.ui.app.SyncModel
@@ -107,10 +105,10 @@ class SyncScreenshots {
     )
 
     @Test
-    fun devicesWithConflictAndNotice() = both(
-        "sync-3-conflito-aviso",
+    fun devicesWithNotice() = both(
+        "sync-3-aviso",
         { DispositivosScreen(it, { 0 }) },
-        status(conflicts = listOf(CONFLICT), last = LastExchange("Tablet-Lucas", NOW, listOf("Biologia"))),
+        status(last = LastExchange("Tablet-Lucas", NOW, listOf("Biologia"))),
     )
 
     @Test
@@ -128,20 +126,6 @@ class SyncScreenshots {
     )
 
     @Test
-    fun conflictWithCounts() = both(
-        "sync-7-conflito-contagens",
-        {
-            ConflictScreen(
-                it,
-                CONFLICT.copy(localSummary = SyncSummary(120, 30, 340), remoteSummary = SyncSummary(118, 30, 352)),
-            ) {
-                0
-            }
-        },
-        status(conflicts = listOf(CONFLICT)),
-    )
-
-    @Test
     fun pairing() = both(
         "sync-4-parear",
         { PairScreen(it, null) },
@@ -154,9 +138,4 @@ class SyncScreenshots {
         onNodeWithTag("pair-code").performScrollTo().performTextReplacement("K7QD-M2PX-9WTF")
         onNodeWithTag("pair-address").performScrollTo().performTextReplacement("192.168.0.10:47653")
     }
-
-    @Test
-    fun conflict() = both("sync-5-conflito", {
-        ConflictScreen(it, CONFLICT) { 0 }
-    }, status(conflicts = listOf(CONFLICT)))
 }

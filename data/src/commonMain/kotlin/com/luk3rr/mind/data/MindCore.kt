@@ -28,9 +28,8 @@ object MindCore {
         nowMs: () -> Long,
         tzOffset: (Long) -> Int = ::systemTzOffset,
         appVersion: String = "0.0.0",
-        syncDevice: () -> String? = { null },
     ): CoreApi = DefaultCoreApi(
-        BundledStoreFactory(nowMs = nowMs, syncDevice = syncDevice),
+        BundledStoreFactory(nowMs = nowMs),
         dataDir,
         known,
         tzOffset,

@@ -115,16 +115,19 @@ verificação automática (`MIND_UPDATE_CHECK=1` liga, `0` desliga).
 
 ## Sincronização por rede local (R3)
 
-Dois aparelhos com o app aberto trocam o banco de cada workspace (mais as imagens, por hash) pela rede local, sem
-nuvem e sem conta. A tela **Dispositivos** liga a sincronização, pareia (código curto de 12 caracteres e QR code),
-escolhe quais workspaces vão para cada aparelho, sincroniza e resolve conflitos (você escolhe qual versão manter; a
-outra vira cópia de segurança em `sync-backups/` dentro do workspace).
+Aparelhos com o app aberto trocam, pela rede local e sem nuvem nem conta, o que mudou em cada workspace (mais as
+imagens, por hash) e juntam os dois lados linha a linha; um aparelho que ainda não tem o workspace recebe uma cópia
+inteira. A tela **Dispositivos** liga a sincronização, pareia (código curto de 12 caracteres e QR code), escolhe quais
+workspaces vão para cada aparelho e sincroniza; não há escolha de versão. Quando duas cópias mexeram na mesma linha,
+vale a mudança mais nova, e o que foi apagado continua apagado. Antes de uma troca alterar algo que já existia, o app
+grava uma cópia em `sync-backups/` dentro do workspace (ficam as 5 mais novas). Relógios que diferem em mais de 5
+minutos recusam a troca. Os arquivos originais dos materiais não vão, e as telas abertas não se atualizam sozinhas.
 
 Antes de converter um workspace para um formato novo, o app grava uma cópia do banco em `format-backups/`, dentro da
 pasta do workspace, e não a apaga; sem a cópia, nada é convertido. O arquivo `writer-id`, na pasta de dados, é o
-identificador com que as mudanças deste aparelho são registradas (preparo da sincronização contínua).
+identificador com que as mudanças deste aparelho são registradas.
 
-- O protocolo e o formato do snapshot estão em [sync-protocol.md](sync-protocol.md), com vetores de teste em
+- O protocolo e as regras da fusão estão em [sync-protocol.md](sync-protocol.md), com vetores de teste em
   `fixtures/sync/vectors.json`; qualquer implementação que passe nos vetores conversa com esta.
 - Canal: HTTPS com TLS 1.3, certificado de cada aparelho fixado pela impressão digital (nada de autoridades do
   sistema). O segredo do pareamento nunca vai pela rede: cada lado manda uma prova HMAC amarrada aos dois certificados.

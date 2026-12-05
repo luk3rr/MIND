@@ -8,15 +8,14 @@ package com.luk3rr.mind.data
 
 import com.luk3rr.mind.core.sync.PairedDevice
 import com.luk3rr.mind.core.sync.PeerAddress
-import com.luk3rr.mind.core.sync.PendingConflict
 import com.luk3rr.mind.core.sync.SyncProblem
-import com.luk3rr.mind.core.sync.SyncSummary
-import com.luk3rr.mind.core.sync.VersionVector
 import kotlinx.coroutines.runBlocking
+import java.io.File
 import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class FileSyncStateTest {
     private fun state() = FileSyncState(Files.createTempDirectory("mind-state-").toFile().path)
@@ -33,21 +32,10 @@ class FileSyncStateTest {
     }
 
     @Test
-    fun aConflictKeepsTheSummariesOfBothSides() = runBlocking {
-        val state = state()
-        val conflict = PendingConflict(
-            "tablet",
-            "sync-1",
-            "Study",
-            VersionVector(mapOf("a" to 2L)),
-            VersionVector(mapOf("b" to 1L)),
-            7L,
-            SyncSummary(120, 30, 340),
-            SyncSummary(118, 30, 352),
-        )
-        state.saveConflict(conflict)
-        assertEquals(conflict, state.conflicts().single())
-        state.saveConflict(conflict.copy(localSummary = null, remoteSummary = null))
-        assertNull(state.conflicts().single().localSummary)
+    fun aStateWrittenWithConflictsIsStillRead() = runBlocking {
+        val dir = Files.createTempDirectory("mind-state-").toFile()
+        File(dir, "sync").mkdirs()
+        File(dir, "sync/state.json").writeText("{\"enabled\":true,\"conflicts\":[{\"deviceId\":\"tablet\"}]}")
+        assertTrue(FileSyncState(dir.path).enabled())
     }
 }

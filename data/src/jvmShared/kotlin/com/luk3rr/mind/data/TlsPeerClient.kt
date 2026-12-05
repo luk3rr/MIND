@@ -7,6 +7,9 @@
 package com.luk3rr.mind.data
 
 import com.luk3rr.mind.core.sync.ByteSink
+import com.luk3rr.mind.core.sync.ChangeBatch
+import com.luk3rr.mind.core.sync.ChangesRequest
+import com.luk3rr.mind.core.sync.ExchangeResult
 import com.luk3rr.mind.core.sync.Hello
 import com.luk3rr.mind.core.sync.PairReply
 import com.luk3rr.mind.core.sync.PairRequest
@@ -14,10 +17,10 @@ import com.luk3rr.mind.core.sync.PeerAddress
 import com.luk3rr.mind.core.sync.PeerClient
 import com.luk3rr.mind.core.sync.PullRequest
 import com.luk3rr.mind.core.sync.SnapshotManifest
+import com.luk3rr.mind.core.sync.SnapshotRequest
 import com.luk3rr.mind.core.sync.SyncError
 import com.luk3rr.mind.core.sync.SyncException
 import com.luk3rr.mind.core.sync.SyncJson
-import com.luk3rr.mind.core.sync.VersionVector
 import com.luk3rr.mind.core.sync.WorkspaceEntry
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -36,6 +39,7 @@ private const val READ_TIMEOUT_MS = 30_000
  * [expectedFingerprint] (the one pinned when pairing) and it shows its own certificate. Failures of the protocol are
  * [SyncException]s; a network failure is an [IOException].
  */
+@Suppress("TooManyFunctions") // one function per route of the protocol
 class TlsPeerClient(
     private val identity: DeviceIdentity,
     private val address: PeerAddress,
@@ -58,10 +62,15 @@ class TlsPeerClient(
     override suspend fun workspaces(): List<WorkspaceEntry> =
         get("/v1/workspaces", ListSerializer(WorkspaceEntry.serializer()))
 
-    override suspend fun createSnapshot(syncId: String): SnapshotManifest = withContext(Dispatchers.IO) {
-        val reply = exchange("POST", "/v1/workspaces/$syncId/snapshots", null) { ByteArray(0) }
-        SyncJson.decodeFromString(SnapshotManifest.serializer(), reply.decodeToString())
+    override suspend fun changes(syncId: String, request: ChangesRequest): ChangeBatch =
+        post("/v1/workspaces/$syncId/changes", ChangesRequest.serializer(), request, ChangeBatch.serializer())
+
+    override suspend fun result(syncId: String, result: ExchangeResult) {
+        send("/v1/workspaces/$syncId/result", ExchangeResult.serializer(), result)
     }
+
+    override suspend fun createSnapshot(syncId: String, request: SnapshotRequest): SnapshotManifest =
+        post("/v1/workspaces/$syncId/snapshots", SnapshotRequest.serializer(), request, SnapshotManifest.serializer())
 
     override suspend fun download(snapshotId: String, sink: ByteSink) {
         withContext(Dispatchers.IO) { exchange("GET", "/v1/snapshots/$snapshotId", sink) { null } }
@@ -71,12 +80,18 @@ class TlsPeerClient(
         withContext(Dispatchers.IO) { exchange("GET", "/v1/workspaces/$syncId/files/$hash", sink) { null } }
     }
 
-    override suspend fun requestPull(syncId: String, vector: VersionVector, port: Int) {
-        withContext(Dispatchers.IO) {
-            val body = SyncJson.encodeToString(PullRequest.serializer(), PullRequest(vector, port)).encodeToByteArray()
-            exchange("POST", "/v1/workspaces/$syncId/pull-request", null) { body }
-        }
+    override suspend fun requestPull(syncId: String, port: Int) {
+        send("/v1/workspaces/$syncId/pull-request", PullRequest.serializer(), PullRequest(port))
     }
+
+    private suspend fun <S> send(path: String, serializer: KSerializer<S>, value: S): ByteArray =
+        withContext(Dispatchers.IO) {
+            val body = SyncJson.encodeToString(serializer, value).encodeToByteArray()
+            exchange("POST", path, null) { body }
+        }
+
+    private suspend fun <S, R> post(path: String, serializer: KSerializer<S>, value: S, answer: KSerializer<R>): R =
+        SyncJson.decodeFromString(answer, send(path, serializer, value).decodeToString())
 
     private suspend fun <R> get(path: String, answer: KSerializer<R>): R = withContext(Dispatchers.IO) {
         SyncJson.decodeFromString(answer, exchange("GET", path, null) { null }.decodeToString())

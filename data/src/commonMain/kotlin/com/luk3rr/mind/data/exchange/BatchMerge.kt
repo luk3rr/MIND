@@ -7,25 +7,14 @@
 package com.luk3rr.mind.data.exchange
 
 import app.cash.sqldelight.db.SqlDriver
+import com.luk3rr.mind.core.sync.Applied
 import com.luk3rr.mind.core.sync.ChangeBatch
+import com.luk3rr.mind.core.sync.Effect
+import com.luk3rr.mind.core.sync.Merged
 import com.luk3rr.mind.core.sync.RowChange
 import com.luk3rr.mind.data.run
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-
-/** What happened to one row when a batch was applied. */
-internal enum class Effect { CREATED, CHANGED, DELETED }
-
-internal data class Applied(val change: RowChange, val effect: Effect)
-
-/** The result of applying a batch. */
-internal sealed interface Merged {
-    /** Everything was applied: the rows that changed here and how many versions that lost were set aside. */
-    data class Whole(val applied: List<Applied>, val discarded: Int) : Merged
-
-    /** Something pointed at rows that are not here, so nothing was applied. */
-    data class Waiting(val rows: Int) : Merged
-}
 
 /** Thrown to undo the transaction of a batch that cannot be applied whole. */
 internal class Incomplete(val rows: Int) : RuntimeException()

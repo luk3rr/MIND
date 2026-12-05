@@ -26,29 +26,16 @@ const val DEFAULT_SYNC_PORT = 47_653
 
 /**
  * Puts the synchronization together over the real files and the network for a data folder. Nothing here writes in
- * a folder the app does not own: the identity is made only after the folder carries the marker of the app, and
- * [deviceIdOf] only reads.
+ * a folder the app does not own: the identity is made only after the folder carries the marker of the app.
  */
 object MindSync {
-    private val known = mutableMapOf<String, String>()
-
-    /** The id of this device in [dataDir] when it already has an identity; never creates one. */
-    fun deviceIdOf(dataDir: String): String? = known[dataDir] ?: runCatching {
-        val certificate = File(dataDir, "sync/identity.crt")
-        if (certificate.isFile) {
-            DeviceIdentity.loadOrCreate(dataDir, "", RandomIds) { 0L }.deviceId.also { known[dataDir] = it }
-        } else {
-            null
-        }
-    }.getOrNull()
-
-    /** A core whose writes count in the version vector of the workspaces that take part in synchronization. */
+    /** The core the app uses, whose open workspaces the synchronization exchanges. */
     fun openCore(
         dataDir: String,
         nowMs: () -> Long,
         tzOffset: (Long) -> Int = MindCore::deviceTzOffset,
         appVersion: String = "0.0.0",
-    ): CoreApi = MindCore.open(dataDir, nowMs, tzOffset, appVersion) { deviceIdOf(dataDir) }
+    ): CoreApi = MindCore.open(dataDir, nowMs, tzOffset, appVersion)
 
     /**
      * The synchronization of a data folder, or `null` while the folder is not the app's own copy. [discovery] is the
@@ -64,7 +51,6 @@ object MindSync {
     ): SyncApi? {
         if (!File(dataDir, FOLDER_MARKER_FILE).isFile || core !is DefaultCoreApi) return null
         val identity = DeviceIdentity.loadOrCreate(dataDir, deviceName, RandomIds, nowMs)
-        known[dataDir] = identity.deviceId
         val state = FileSyncState(dataDir)
         val server = TlsSyncServer(
             identity,

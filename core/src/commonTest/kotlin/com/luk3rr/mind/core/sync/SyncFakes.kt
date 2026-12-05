@@ -11,9 +11,99 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 
-/** One workspace of a fake device: what the app would hold, reduced to a text and the vector. */
-class FakeWorkspace(var syncId: String?, var vector: VersionVector, var content: String)
+private const val FORMAT = "0012"
+private const val ENTITY = "item"
+private const val TEXT = "text"
+
+/**
+ * A log of changes reduced to texts by key, where the later write wins: enough for the engine, which only moves
+ * batches and cursors around. The real merge is proved over real databases.
+ */
+class FakeLog(private val writer: String, private val clock: () -> Long, born: LogPosition? = null) : ChangeLog {
+    private class Row(val seq: Long, val change: RowChange)
+
+    private val id = "log-${++made}"
+    private val origin = born
+    private val rows = mutableMapOf<String, Row>()
+    private val received = mutableMapOf<String, Long>()
+    private val seen = mutableMapOf<String, Long>()
+    private var lastSeq = born?.seq ?: 0
+    var failure: SyncException? = null
+    var incomplete = false
+    var repairs = true
+
+    fun write(key: String, text: String) {
+        val values = JsonObject(mapOf(TEXT to JsonPrimitive(text)))
+        put(RowChange(ENTITY, key, clock(), writer, values))
+    }
+
+    fun content(): Map<String, String> =
+        rows.mapValues { (_, row) -> (row.change.values.getValue(TEXT) as JsonPrimitive).content }
+
+    fun stamps(): List<Long> = rows.values.map { it.change.stamp }
+
+    private fun put(change: RowChange) {
+        rows[change.uid] = Row(++lastSeq, change)
+    }
+
+    /** Takes the rows of a whole copy of the log at [source], as they were there. */
+    fun copyOf(source: ChangeBatch) {
+        source.changes.forEachIndexed { index, change -> rows[change.uid] = Row(index + 1L, change) }
+        received[source.logId] = source.upTo
+        seen[source.logId] = source.upTo
+    }
+
+    override fun head() = LogHead(id, writer, lastSeq, origin)
+
+    override fun resume(peer: LogHead): Long? {
+        val born = peer.born?.takeIf { it.logId == id }?.seq
+        return received[peer.logId] ?: born?.also {
+            received[peer.logId] = it
+            seen[peer.logId] = maxOf(it, seen[peer.logId] ?: 0)
+        }
+    }
+
+    override fun export(since: Long?, peerWriter: String): ChangeBatch {
+        val wanted = rows.values.filter { since == null || (it.seq > since && it.change.device != peerWriter) }
+        return ChangeBatch(id, since, lastSeq, wanted.sortedBy { it.seq }.map { it.change })
+    }
+
+    override fun merge(batch: ChangeBatch): Merged {
+        failure?.let { throw it }
+        if (incomplete) return Merged.Waiting(1)
+        val applied = batch.changes.filter { change ->
+            val here = rows[change.uid]?.change
+            here == null || here.stamp < change.stamp
+        }
+        applied.forEach(::put)
+        received[batch.logId] = batch.upTo
+        return Merged.Whole(applied.map { Applied(it, Effect.CHANGED) }, 0)
+    }
+
+    override fun noteSeen(peerLog: String, upTo: Long) {
+        seen[peerLog] = maxOf(upTo, seen[peerLog] ?: 0)
+    }
+
+    override fun pending(peer: LogHead) = export(seen[peer.logId] ?: 0, peer.writer).changes.isNotEmpty()
+
+    override fun repairClock() {
+        if (!repairs) return
+        val now = clock()
+        rows.replaceAll { _, row ->
+            val change = row.change
+            if (change.stamp > now + CLOCK_TOLERANCE_MS) Row(row.seq, change.copy(stamp = now)) else row
+        }
+    }
+
+    private companion object {
+        var made = 0
+    }
+}
+
+class FakeWorkspace(var syncId: String?, var log: FakeLog, var format: String = FORMAT)
 
 class FakeIncoming : Incoming {
     val bytes = mutableListOf<Byte>()
@@ -23,96 +113,88 @@ class FakeIncoming : Incoming {
     }
 
     override fun close() = Unit
+
+    fun batch() = SyncJson.decodeFromString(ChangeBatch.serializer(), bytes.toByteArray().decodeToString())
 }
 
-/** Snapshots over texts in memory; a snapshot is the content of the workspace at the moment it was made. */
-class FakeSnapshots(private val deviceId: String) : SnapshotStore {
+/** Snapshots over the logs in memory; a snapshot is the whole content at the moment it was made. */
+class FakeSnapshots(private val writer: String, private val clock: () -> Long) : SnapshotStore {
     val workspaces = mutableMapOf<String, FakeWorkspace>()
-    val backups = mutableListOf<String>()
-    private val held = mutableMapOf<String, SnapshotManifest>()
-    private val contents = mutableMapOf<String, String>()
+    private val contents = mutableListOf<String>()
     var applyFailure: SyncException? = null
 
-    /** What the app does when it writes: the content changes and this device's counter goes up. */
-    fun write(folder: String, text: String) {
-        val workspace = workspaces.getValue(folder)
-        workspace.content = text
-        if (workspace.syncId != null) workspace.vector = workspace.vector.bump(deviceId)
-    }
+    /** How many whole copies were made to be sent. */
+    val sent get() = contents.size
 
-    override suspend fun stateOf(folder: String): LocalSyncState {
-        val workspace = workspaces.getValue(folder)
-        return LocalSyncState(workspace.syncId, workspace.vector, "0008", SyncSummary(workspace.content.length, 0, 1))
-    }
+    override suspend fun stateOf(folder: String) =
+        workspaces.getValue(folder).let { LocalSyncState(it.syncId, it.format) }
 
-    override suspend fun enable(folder: String, syncId: String, deviceId: String) {
+    override suspend fun enable(folder: String, syncId: String) {
         val workspace = workspaces.getValue(folder)
         if (workspace.syncId == null) workspace.syncId = syncId
-        workspace.vector = workspace.vector.bump(deviceId)
-    }
-
-    override suspend fun keepLocal(folder: String, remote: VersionVector, deviceId: String) {
-        val workspace = workspaces.getValue(folder)
-        workspace.vector = workspace.vector.merge(remote).bump(deviceId)
     }
 
     override suspend fun create(folder: String, name: String): SnapshotManifest {
         val workspace = workspaces.getValue(folder)
-        val id = "snapshot-${held.size + 1}"
-        val manifest = SnapshotManifest(
-            id,
+        val text = SyncJson.encodeToString(ChangeBatch.serializer(), workspace.log.export(null, ""))
+        contents += text
+        return SnapshotManifest(
+            "${contents.size - 1}",
             checkNotNull(workspace.syncId),
             name,
-            "0008",
-            workspace.vector,
-            workspace.content.length.toLong(),
+            workspace.format,
+            writer,
+            text.length.toLong(),
             "0".repeat(64),
             emptyList(),
         )
-        held[id] = manifest
-        contents[id] = workspace.content
-        return manifest
     }
 
     override suspend fun readSnapshot(snapshotId: String, sink: ByteSink) {
-        val bytes = contents[snapshotId]?.encodeToByteArray()
+        val bytes = contents.getOrNull(snapshotId.toInt())?.encodeToByteArray()
             ?: throw SyncException(SyncErrorCode.SNAPSHOT_GONE, "gone")
         sink.write(bytes, 0, bytes.size)
     }
 
     override suspend fun readFile(folder: String, hash: String, sink: ByteSink) = Unit
 
-    override suspend fun missingFiles(folder: String, manifest: SnapshotManifest) = emptyList<ManifestFile>()
+    override suspend fun missingFiles(folder: String, files: List<ManifestFile>) = emptyList<ManifestFile>()
 
     override suspend fun openIncoming(folder: String): Incoming = FakeIncoming()
 
     override suspend fun storeFile(folder: String, file: ManifestFile, incoming: Incoming) = Unit
 
+    override suspend fun contentOf(manifest: SnapshotManifest, incoming: Incoming, readerWriter: String) =
+        (incoming as FakeIncoming).batch()
+
     override suspend fun apply(folder: String, manifest: SnapshotManifest, incoming: Incoming): AppliedSnapshot {
         applyFailure?.let { throw it }
+        val batch = (incoming as FakeIncoming).batch()
         val workspace = workspaces.getValue(folder)
-        backups += workspace.content
-        workspace.content = (incoming as FakeIncoming).bytes.toByteArray().decodeToString()
         workspace.syncId = manifest.syncId
-        workspace.vector = manifest.vector
-        return AppliedSnapshot("backup-${backups.size}")
+        workspace.log = FakeLog(writer, clock, LogPosition(batch.logId, batch.upTo)).also { it.copyOf(batch) }
+        return AppliedSnapshot("backup")
     }
 }
 
-class FakeCatalog(private val snapshots: FakeSnapshots) : WorkspaceCatalog {
+class FakeCatalog(private val snapshots: FakeSnapshots, private val writer: String, private val clock: () -> Long) :
+    WorkspaceCatalog {
     private val all = mutableListOf<LocalWorkspace>()
     val closedFolders = mutableListOf<String>()
 
-    fun add(name: String, content: String = ""): LocalWorkspace {
+    fun add(name: String): LocalWorkspace {
         val workspace = LocalWorkspace(all.size + 1, name, "folder-${all.size + 1}")
         all += workspace
-        snapshots.workspaces[workspace.folder] = FakeWorkspace(null, VersionVector(), content)
+        snapshots.workspaces[workspace.folder] = FakeWorkspace(null, FakeLog(writer, clock))
         return workspace
     }
 
     override suspend fun list() = all.toList()
 
     override suspend fun create(name: String) = add(name)
+
+    override suspend fun <T> exchanging(workspace: LocalWorkspace, block: (ChangeLog) -> T): T =
+        block(snapshots.workspaces.getValue(workspace.folder).log)
 
     override suspend fun <T> closed(workspace: LocalWorkspace, block: suspend () -> T): T {
         closedFolders += workspace.folder
@@ -124,7 +206,6 @@ class MemoryState : SyncState {
     private var on = false
     private val devices = mutableMapOf<String, PairedDevice>()
     private val links = mutableSetOf<Pair<String, String>>()
-    private val pending = mutableListOf<PendingConflict>()
 
     override suspend fun enabled() = on
 
@@ -147,17 +228,6 @@ class MemoryState : SyncState {
 
     override suspend fun setLinked(deviceId: String, syncId: String, linked: Boolean) {
         if (linked) links += deviceId to syncId else links -= deviceId to syncId
-    }
-
-    override suspend fun conflicts() = pending.toList()
-
-    override suspend fun saveConflict(conflict: PendingConflict) {
-        pending.removeAll { it.deviceId == conflict.deviceId && it.syncId == conflict.syncId }
-        pending += conflict
-    }
-
-    override suspend fun clearConflict(deviceId: String, syncId: String) {
-        pending.removeAll { it.deviceId == deviceId && it.syncId == syncId }
     }
 }
 
@@ -229,14 +299,19 @@ private class LoopClient(
 
     override suspend fun workspaces() = handlers.workspaces(caller)
 
-    override suspend fun createSnapshot(syncId: String) = handlers.createSnapshot(caller, syncId)
+    override suspend fun changes(syncId: String, request: ChangesRequest) = handlers.changes(caller, syncId, request)
+
+    override suspend fun result(syncId: String, result: ExchangeResult) = handlers.result(caller, syncId, result)
+
+    override suspend fun createSnapshot(syncId: String, request: SnapshotRequest) =
+        handlers.createSnapshot(caller, syncId, request)
 
     override suspend fun download(snapshotId: String, sink: ByteSink) = handlers.download(caller, snapshotId, sink)
 
     override suspend fun file(syncId: String, hash: String, sink: ByteSink) = handlers.file(caller, syncId, hash, sink)
 
-    override suspend fun requestPull(syncId: String, vector: VersionVector, port: Int) =
-        handlers.pullRequested(caller, syncId, PullRequest(vector, port), callerHost)
+    override suspend fun requestPull(syncId: String, port: Int) =
+        handlers.pullRequested(caller, syncId, PullRequest(port), callerHost)
 }
 
 /** One fake device with everything the engine needs. */
@@ -244,8 +319,12 @@ class Node(val name: String, val world: World, scope: CoroutineScope, index: Int
     val id = "dev-$name"
     val fingerprint = name.repeat(64).take(64)
     val host = "10.0.0.$index"
-    val snapshots = FakeSnapshots(id)
-    val catalog = FakeCatalog(snapshots)
+
+    /** How far the clock of this device is from the one of the world. */
+    var skewMs = 0L
+    private val clock = { world.nowMs + skewMs }
+    val snapshots = FakeSnapshots(id, clock)
+    val catalog = FakeCatalog(snapshots, id, clock)
     val state = MemoryState()
     val discovery = FakeDiscovery()
     val server = FakeServer(world, host, 4000 + index, fingerprint)
@@ -270,7 +349,7 @@ class Node(val name: String, val world: World, scope: CoroutineScope, index: Int
         proofs = FakeProofs,
         ids = ids,
         scope = scope,
-        nowMs = { world.nowMs },
+        nowMs = clock,
         appVersion = "test",
         localHost = { host },
     )

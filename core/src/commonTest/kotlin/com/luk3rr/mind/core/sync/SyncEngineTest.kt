@@ -23,9 +23,9 @@ import kotlin.test.assertTrue
 
 private const val SYNC_ID = "sync-id-1"
 
-/** Two fake devices that paired and share the workspace "Study"; both start with the same data. */
+/** Two fake devices that paired and share the workspace "Study", which the second received from the first. */
 @OptIn(ExperimentalCoroutinesApi::class)
-private class Pairing(scope: TestScope) {
+private class Pairing(private val scope: TestScope) {
     val world = World()
     private var n = 0
     private val ids = IdSource { "id-${++n}" }
@@ -35,26 +35,26 @@ private class Pairing(scope: TestScope) {
     lateinit var wb: LocalWorkspace
 
     suspend fun paired(): Pairing {
-        wa = a.catalog.add("Study", "v0")
-        wb = b.catalog.add("Study", "v0")
+        wa = a.catalog.add("Study")
         a.engine.setEnabled(true)
         b.engine.setEnabled(true)
         b.engine.pair(a.engine.offerPairing().qrText)
         a.engine.syncIdOf(wa.id)
         a.snapshots.workspaces.getValue(wa.folder).syncId = SYNC_ID
-        // b gets the same identity and the same data as a, as if a snapshot had already been applied
-        b.snapshots.workspaces.getValue(wb.folder).also {
-            it.syncId = SYNC_ID
-            it.vector = a.snapshots.workspaces.getValue(wa.folder).vector
-        }
+        logA().write("base", "v0")
         a.engine.link(b.id, SYNC_ID, true)
         b.engine.link(a.id, SYNC_ID, true)
+        b.engine.syncNow()
+        scope.runCurrent()
+        wb = b.catalog.list().single()
         return this
     }
 
-    fun contentA() = a.snapshots.workspaces.getValue(wa.folder).content
+    fun logA() = a.snapshots.workspaces.getValue(wa.folder).log
 
-    fun contentB() = b.snapshots.workspaces.getValue(wb.folder).content
+    fun logB() = b.snapshots.workspaces.getValue(wb.folder).log
+
+    fun actionsOfB(outcome: DeviceOutcome) = outcome.workspaces.map { it.action }
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -180,77 +180,120 @@ class SyncEngineTest {
     }
 
     @Test
-    fun `the newer side replaces the older and keeps a safety copy`() = runTest {
+    fun `a workspace a device does not have arrives whole and is not sent whole again`() = runTest {
         val pairing = Pairing(this).paired()
-        pairing.a.snapshots.write(pairing.wa.folder, "v1 from a")
-        val outcome = pairing.b.engine.syncNow().single()
-        assertEquals(listOf(SyncAction.PULLED), outcome.workspaces.map { it.action })
-        assertEquals("v1 from a", pairing.contentB())
-        assertEquals(listOf("v0"), pairing.b.snapshots.backups)
+        assertEquals(mapOf("base" to "v0"), pairing.logB().content())
         assertEquals(listOf(pairing.wb.folder), pairing.b.catalog.closedFolders)
-        assertEquals(
-            pairing.a.snapshots.workspaces.getValue(pairing.wa.folder).vector,
-            pairing.b.snapshots.workspaces.getValue(pairing.wb.folder).vector,
-        )
-        assertEquals(listOf(SyncAction.NOTHING), pairing.a.engine.syncNow().single().workspaces.map { it.action })
+        assertEquals(1, pairing.a.snapshots.sent)
+        pairing.logA().write("x", "from a")
+        assertEquals(listOf(SyncAction.PULLED), pairing.actionsOfB(pairing.b.engine.syncNow().single()))
+        assertEquals(1, pairing.a.snapshots.sent)
+        assertEquals("from a", pairing.logB().content()["x"])
         assertEquals(listOf("Study"), pairing.b.engine.status.value.lastExchange?.workspaces)
     }
 
     @Test
-    fun `the device with newer data asks the other to fetch it`() = runTest {
+    fun `changes of both sides end on both after one request`() = runTest {
         val pairing = Pairing(this).paired()
-        pairing.b.snapshots.write(pairing.wb.folder, "v1 from b")
-        val outcome = pairing.b.engine.syncNow().single()
-        assertEquals(listOf(SyncAction.ASKED_PEER), outcome.workspaces.map { it.action })
-        runCurrent()
-        assertEquals("v1 from b", pairing.contentA())
-    }
-
-    @Test
-    fun `a conflict changes nothing until the person chooses, and keeping the other side applies it`() = runTest {
-        val pairing = Pairing(this).paired()
-        pairing.a.snapshots.write(pairing.wa.folder, "from a")
-        pairing.b.snapshots.write(pairing.wb.folder, "from b")
-        val outcome = pairing.b.engine.syncNow().single()
-        assertEquals(listOf(SyncAction.CONFLICT), outcome.workspaces.map { it.action })
-        assertEquals("from b", pairing.contentB())
-        val pending = pairing.b.engine.status.value.conflicts.single()
-        assertEquals(pairing.a.id, pending.deviceId)
-        assertEquals("Study", pending.workspaceName)
-
-        pairing.b.engine.resolve(pairing.a.id, SYNC_ID, KeepVersion.REMOTE)
-        assertEquals("from a", pairing.contentB())
-        assertEquals(listOf("from b"), pairing.b.snapshots.backups)
-        assertTrue(pairing.b.engine.status.value.conflicts.isEmpty())
-    }
-
-    @Test
-    fun `keeping this side makes it the newer one and the other device fetches it`() = runTest {
-        val pairing = Pairing(this).paired()
-        pairing.a.snapshots.write(pairing.wa.folder, "from a")
-        pairing.b.snapshots.write(pairing.wb.folder, "from b")
+        pairing.logA().write("x", "from a")
+        pairing.logB().write("y", "from b")
         pairing.b.engine.syncNow()
-        pairing.b.engine.resolve(pairing.a.id, SYNC_ID, KeepVersion.LOCAL)
         runCurrent()
-        assertEquals("from b", pairing.contentA())
-        assertEquals(listOf("from a"), pairing.a.snapshots.backups)
-        assertTrue(pairing.b.engine.status.value.conflicts.isEmpty())
+        assertEquals(pairing.logA().content(), pairing.logB().content())
+        assertEquals(3, pairing.logA().content().size)
+        assertEquals(listOf(SyncAction.NOTHING), pairing.actionsOfB(pairing.b.engine.syncNow().single()))
+        assertEquals(1, pairing.a.snapshots.sent)
+    }
+
+    @Test
+    fun `the device with news asks the other to fetch them`() = runTest {
+        val pairing = Pairing(this).paired()
+        pairing.logB().write("y", "from b")
+        assertEquals(listOf(SyncAction.ASKED_PEER), pairing.actionsOfB(pairing.b.engine.syncNow().single()))
+        runCurrent()
+        assertEquals("from b", pairing.logA().content()["y"])
+    }
+
+    @Test
+    fun `clocks far apart exchange nothing and say why`() = runTest {
+        val pairing = Pairing(this).paired()
+        pairing.a.skewMs = CLOCK_TOLERANCE_MS + 1
+        pairing.logA().write("x", "from a")
+        val outcome = pairing.b.engine.syncNow().single()
+        assertEquals(SyncErrorCode.CLOCK_SKEW, outcome.refusal)
+        assertTrue(outcome.problem.orEmpty().contains("data e a hora"))
+        assertNull(pairing.logB().content()["x"])
+    }
+
+    @Test
+    fun `once the date is right again what was written under the wrong one travels`() = runTest {
+        val pairing = Pairing(this).paired()
+        val day = 86_400_000L
+        pairing.a.skewMs = day
+        pairing.logA().write("x", "written tomorrow")
+        pairing.a.skewMs = 0
+        pairing.b.engine.syncNow()
+        assertEquals("written tomorrow", pairing.logB().content()["x"])
+        assertTrue(pairing.logB().stamps().all { it <= pairing.world.nowMs + CLOCK_TOLERANCE_MS })
+    }
+
+    @Test
+    fun `a change dated ahead of this clock is refused`() = runTest {
+        val pairing = Pairing(this).paired()
+        pairing.a.skewMs = 86_400_000L
+        pairing.logA().write("x", "from the future")
+        pairing.a.skewMs = 0
+        pairing.logA().repairs = false
+        val workspace = pairing.b.engine.syncNow().single().workspaces.single()
+        assertEquals(SyncAction.FAILED, workspace.action)
+        assertNull(pairing.logB().content()["x"])
+    }
+
+    @Test
+    fun `two devices that write under one identifier are told apart and exchange nothing`() = runTest {
+        val pairing = Pairing(this).paired()
+        pairing.logA().write("x", "from a")
+        pairing.b.snapshots.workspaces.getValue(pairing.wb.folder).log = FakeLog(pairing.a.id, { pairing.world.nowMs })
+        val workspace = pairing.b.engine.syncNow().single().workspaces.single()
+        assertEquals(SyncAction.FAILED, workspace.action)
+        assertTrue(pairing.logB().content().isEmpty())
+    }
+
+    @Test
+    fun `devices with different formats exchange nothing`() = runTest {
+        val pairing = Pairing(this).paired()
+        pairing.logA().write("x", "from a")
+        pairing.a.snapshots.workspaces.getValue(pairing.wa.folder).format = "9999"
+        val workspace = pairing.b.engine.syncNow().single().workspaces.single()
+        assertEquals(SyncAction.FAILED, workspace.action)
+        assertNull(pairing.logB().content()["x"])
+    }
+
+    @Test
+    fun `an exchange that cannot be applied whole is reported`() = runTest {
+        val pairing = Pairing(this).paired()
+        pairing.logA().write("x", "from a")
+        pairing.logB().incomplete = true
+        val workspace = pairing.b.engine.syncNow().single().workspaces.single()
+        assertEquals(SyncAction.FAILED, workspace.action)
+        assertNotNull(workspace.message)
     }
 
     @Test
     fun `a workspace that is not turned on for a device is neither listed nor served`() = runTest {
         val pairing = Pairing(this).paired()
         pairing.a.engine.link(pairing.b.id, SYNC_ID, false)
-        pairing.a.snapshots.write(pairing.wa.folder, "secret")
+        pairing.logA().write("x", "secret")
         val outcome = pairing.b.engine.syncNow().single()
         assertTrue(outcome.workspaces.isEmpty())
-        assertEquals("v0", pairing.contentB())
+        assertNull(pairing.logB().content()["x"])
     }
 
     @Test
     fun `a workspace the other device offers can be received as a new one`() = runTest {
         val pairing = Pairing(this).paired()
-        val extra = pairing.a.catalog.add("Law", "law data")
+        val extra = pairing.a.catalog.add("Law")
+        pairing.a.snapshots.workspaces.getValue(extra.folder).log.write("l", "law data")
         val extraId = pairing.a.engine.syncIdOf(extra.id)
         pairing.a.engine.link(pairing.b.id, extraId, true)
         pairing.b.engine.syncNow()
@@ -260,40 +303,29 @@ class SyncEngineTest {
         pairing.b.engine.link(pairing.a.id, extraId, true)
         pairing.b.engine.syncNow()
         val received = pairing.b.catalog.list().first { it.name == "Law" }
-        assertEquals("law data", pairing.b.snapshots.workspaces.getValue(received.folder).content)
-    }
-
-    @Test
-    fun `a failure while applying is reported and nothing else stops`() = runTest {
-        val pairing = Pairing(this).paired()
-        pairing.a.snapshots.write(pairing.wa.folder, "v1")
-        pairing.b.snapshots.applyFailure = SyncException(SyncErrorCode.FOLDER_NOT_CLAIMED, "not claimed")
-        val workspace = pairing.b.engine.syncNow().single().workspaces.single()
-        assertEquals(SyncAction.FAILED, workspace.action)
-        assertEquals("not claimed", workspace.message)
-        assertEquals("v0", pairing.contentB())
+        assertEquals(mapOf("l" to "law data"), pairing.b.snapshots.workspaces.getValue(received.folder).log.content())
     }
 
     @Test
     fun `a failed exchange leaves its reason on the device until one works`() = runTest {
         val pairing = Pairing(this).paired()
-        pairing.a.snapshots.write(pairing.wa.folder, "v1")
-        pairing.b.snapshots.applyFailure = SyncException(SyncErrorCode.FOLDER_NOT_CLAIMED, "not claimed")
+        pairing.logA().write("x", "v1")
+        pairing.logB().failure = SyncException(SyncErrorCode.FOLDER_NOT_CLAIMED, "not claimed")
         pairing.b.engine.syncNow()
         val problem = pairing.b.engine.status.value.devices.single().problem
         assertEquals("Study: not claimed", problem?.message)
         assertEquals(pairing.world.nowMs, problem?.atMs)
-        pairing.b.snapshots.applyFailure = null
+        pairing.logB().failure = null
         pairing.b.engine.syncNow()
         assertNull(pairing.b.engine.status.value.devices.single().problem)
-        assertEquals("v1", pairing.contentB())
+        assertEquals("v1", pairing.logB().content()["x"])
     }
 
     @Test
     fun `a failure of the exchange the other device asked for is not lost`() = runTest {
         val pairing = Pairing(this).paired()
-        pairing.b.snapshots.write(pairing.wb.folder, "v1 from b")
-        pairing.a.snapshots.applyFailure = SyncException(SyncErrorCode.WRITER_ACTIVE, "busy")
+        pairing.logB().write("y", "from b")
+        pairing.logA().failure = SyncException(SyncErrorCode.WRITER_ACTIVE, "busy")
         pairing.b.engine.syncNow()
         runCurrent()
         assertEquals("Study: busy", pairing.a.engine.status.value.devices.single().problem?.message)
@@ -305,17 +337,6 @@ class SyncEngineTest {
         pairing.world.unreachable = true
         pairing.b.engine.syncNow()
         assertNotNull(pairing.b.engine.status.value.devices.single().problem)
-    }
-
-    @Test
-    fun `a conflict keeps how much each side had`() = runTest {
-        val pairing = Pairing(this).paired()
-        pairing.a.snapshots.write(pairing.wa.folder, "from a, longer")
-        pairing.b.snapshots.write(pairing.wb.folder, "from b")
-        pairing.b.engine.syncNow()
-        val conflict = pairing.b.engine.status.value.conflicts.single()
-        assertEquals(6, conflict.localSummary?.cards)
-        assertEquals(14, conflict.remoteSummary?.cards)
     }
 
     @Test
@@ -339,20 +360,21 @@ class SyncEngineTest {
     @Test
     fun `finding a paired device syncs it once, not again within half a minute`() = runTest {
         val pairing = Pairing(this).paired()
-        pairing.a.snapshots.write(pairing.wa.folder, "v1")
+        pairing.logA().write("x", "v1")
         val found = DiscoveredPeer(pairing.a.id, "Device a", PeerAddress(pairing.a.host, 4001))
         runCurrent()
         pairing.b.discovery.flow.emit(found)
         runCurrent()
-        assertEquals("v1", pairing.contentB())
-        pairing.a.snapshots.write(pairing.wa.folder, "v2")
+        assertEquals("v1", pairing.logB().content()["x"])
+        pairing.world.nowMs += 1
+        pairing.logA().write("x", "v2")
         pairing.b.discovery.flow.emit(found)
         runCurrent()
-        assertEquals("v1", pairing.contentB())
+        assertEquals("v1", pairing.logB().content()["x"])
         pairing.world.nowMs += 31_000
         pairing.b.discovery.flow.emit(found)
         runCurrent()
-        assertEquals("v2", pairing.contentB())
+        assertEquals("v2", pairing.logB().content()["x"])
     }
 
     @Test
@@ -369,6 +391,5 @@ class SyncEngineTest {
         val extra = pairing.a.catalog.add("Law")
         val first = pairing.a.engine.syncIdOf(extra.id)
         assertEquals(first, pairing.a.engine.syncIdOf(extra.id))
-        assertEquals(1L, pairing.a.snapshots.workspaces.getValue(extra.folder).vector[pairing.a.id])
     }
 }

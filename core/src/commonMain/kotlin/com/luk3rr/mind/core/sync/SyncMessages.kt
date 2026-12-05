@@ -10,7 +10,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 /** The protocol version spoken by this app (docs/sync-protocol.md, section 10). */
-const val SYNC_PROTOCOL = 1
+const val SYNC_PROTOCOL = 2
 
 /** The JSON of the protocol: fields the receiver does not know are ignored, so new ones can be added. */
 val SyncJson: Json = Json {
@@ -26,6 +26,18 @@ enum class SyncErrorCode {
     SYNC_OFF,
     PAIR_REFUSED,
     SCHEMA_NEWER,
+
+    /** The two devices do not keep their data in the same format. */
+    SCHEMA_DIFFERENT,
+
+    /** The clocks of the two devices, or the date of a change that arrived, are too far apart. */
+    CLOCK_SKEW,
+
+    /** Both devices write their changes under the same identifier, as after copying a whole data folder. */
+    SAME_WRITER,
+
+    /** What arrived pointed at data this device does not have; nothing was applied. */
+    EXCHANGE_INCOMPLETE,
     WRITER_ACTIVE,
     SNAPSHOT_GONE,
     HASH_MISMATCH,
@@ -62,25 +74,26 @@ data class PairReply(val deviceId: String, val name: String, val proof: String)
 
 /** `GET /v1/hello` answer. */
 @Serializable
-data class Hello(val protocol: Int, val deviceId: String, val name: String, val appVersion: String)
-
-/** How much a workspace holds, for the person to compare two versions; optional in the protocol. */
-@Serializable
-data class SyncSummary(val cards: Int, val questions: Int, val attempts: Int)
+data class Hello(
+    val protocol: Int,
+    val deviceId: String,
+    val name: String,
+    val appVersion: String,
+    /** The clock of the device, in epoch milliseconds. */
+    val nowMs: Long = 0,
+)
 
 /** One workspace turned on for the caller, in the `GET /v1/workspaces` answer. */
 @Serializable
-data class WorkspaceEntry(
-    val syncId: String,
-    val name: String,
-    val schemaRevision: String,
-    val vector: VersionVector,
-    val summary: SyncSummary? = null,
-)
+data class WorkspaceEntry(val syncId: String, val name: String, val schemaRevision: String, val log: LogHead)
 
-/** An image file the snapshot refers to, named `<hash>.<ext>`. */
+/** An image file the data refers to, named `<hash>.<ext>`. */
 @Serializable
 data class ManifestFile(val hash: String, val ext: String, val size: Long)
+
+/** `POST /v1/workspaces/{syncId}/snapshots` body. */
+@Serializable
+data class SnapshotRequest(val nowMs: Long)
 
 /** What a snapshot holds and how to check it (docs/sync-protocol.md, section 7). */
 @Serializable
@@ -89,12 +102,13 @@ data class SnapshotManifest(
     val syncId: String,
     val name: String,
     val schemaRevision: String,
-    val vector: VersionVector,
+    /** Who writes the database the snapshot was taken from. */
+    val writer: String,
     val dbSize: Long,
     val dbSha256: String,
     val files: List<ManifestFile>,
 )
 
-/** `POST /v1/workspaces/{syncId}/pull-request` body. */
+/** `POST /v1/workspaces/{syncId}/pull-request` body: where the caller listens, `0` when it does not. */
 @Serializable
-data class PullRequest(val vector: VersionVector, val port: Int)
+data class PullRequest(val port: Int)

@@ -41,14 +41,18 @@ interface PeerClient {
 
     suspend fun workspaces(): List<WorkspaceEntry>
 
-    suspend fun createSnapshot(syncId: String): SnapshotManifest
+    suspend fun changes(syncId: String, request: ChangesRequest): ChangeBatch
+
+    suspend fun result(syncId: String, result: ExchangeResult)
+
+    suspend fun createSnapshot(syncId: String, request: SnapshotRequest): SnapshotManifest
 
     suspend fun download(snapshotId: String, sink: ByteSink)
 
     suspend fun file(syncId: String, hash: String, sink: ByteSink)
 
-    /** Asks the device to fetch the data of [syncId]; [port] is where this device listens, `0` if it does not. */
-    suspend fun requestPull(syncId: String, vector: VersionVector, port: Int)
+    /** Asks the device to fetch the changes of [syncId]; [port] is where this device listens, `0` if it does not. */
+    suspend fun requestPull(syncId: String, port: Int)
 }
 
 /**
@@ -63,7 +67,11 @@ interface SyncHandlers {
 
     suspend fun workspaces(caller: String): List<WorkspaceEntry>
 
-    suspend fun createSnapshot(caller: String, syncId: String): SnapshotManifest
+    suspend fun changes(caller: String, syncId: String, request: ChangesRequest): ChangeBatch
+
+    suspend fun result(caller: String, syncId: String, result: ExchangeResult)
+
+    suspend fun createSnapshot(caller: String, syncId: String, request: SnapshotRequest): SnapshotManifest
 
     suspend fun download(caller: String, snapshotId: String, sink: ByteSink)
 

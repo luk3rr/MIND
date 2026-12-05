@@ -52,11 +52,23 @@ Resultado (2026-12-05): `make quality` sem achados; testes de `:core`, `:data` e
 
 ## UNIT-3 — troca no app
 
-- [ ] T-3.1 Mensagens do protocolo 2 (`workspaces`, `changes`, `result`) e `docs/sync-protocol.md` — FR-17
-- [ ] T-3.2 Motor: cursor, cópia inteira para aparelho novo, estado inteiro sem cursor, imagens, pedido de volta sem laço — FR-9, FR-10, FR-17
-- [ ] T-3.3 Aplicação no workspace aberto com cópia antes — FR-11, FR-12, NFR-3; testes: falha da cópia não aplica, gravação durante a troca
-- [ ] T-3.5 Relógio: recusa por diferença ou carimbo adiantado e reparo dos carimbos próprios — FR-18; testes: aparelho adiantado, data corrigida, carimbo de terceiro
-- [ ] T-3.4 `ui`: conflito sai e textos da troca — FR-12; teste com dois processos por TLS e três aparelhos
+- [x] T-3.1 Mensagens do protocolo 2 (`workspaces`, `changes`, `result`) e `docs/sync-protocol.md` — FR-17
+- [x] T-3.2 Motor: cursor, cópia inteira para aparelho novo, estado inteiro sem cursor, imagens, pedido de volta sem laço — FR-9, FR-10, FR-17
+- [x] T-3.3 Aplicação no workspace aberto com cópia antes — FR-11, FR-12, NFR-3; testes: falha da cópia não aplica, gravação durante a troca
+- [x] T-3.5 Relógio: recusa por diferença ou carimbo adiantado e reparo dos carimbos próprios — FR-18; testes: aparelho adiantado, data corrigida, carimbo de terceiro
+- [x] T-3.4 `ui`: conflito sai e textos da troca — FR-12; teste com dois processos por TLS e três aparelhos
+
+Resultado (2026-12-05): `make quality` sem achados; desktop verde (`:core` 398, `:data` 248, `:ui` 350 testes); o teste
+de aparelho de `:data` compila e não foi executado.
+- O app troca pelo protocolo 2: botão e descoberta juntam os dois lados; conflito e vetor de versões saíram.
+- Provado em processo e entre dois processos por TLS: junção nos dois sentidos, cópia antes de alterar, falha da cópia
+  não aplica, gravação durante a troca, aparelho novo (cópia inteira e depois só mudanças), três aparelhos em cadeia,
+  recusa por relógio e reparo depois de corrigida a data.
+- Achados corrigidos: duas leituras simultâneas do mesmo aparelho podiam encontrar o banco ocupado e falhar uma vez
+  (conexões agora esperam a trava); um teste de rede dependia da ordem entre duas trocas.
+- Sem tela nova nesta unit: saíram a tela e o aviso de conflito; recusa por relógio ou versão aparece com o motivo.
+- Falta: telas abertas não se atualizam quando algo chega; troca só pelo botão e pela descoberta.
+
 
 ## UNIT-4 — histórico
 

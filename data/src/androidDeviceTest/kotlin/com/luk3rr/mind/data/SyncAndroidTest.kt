@@ -9,6 +9,9 @@ package com.luk3rr.mind.data
 import androidx.test.platform.app.InstrumentationRegistry
 import com.luk3rr.mind.core.IdSource
 import com.luk3rr.mind.core.sync.ByteSink
+import com.luk3rr.mind.core.sync.ChangeBatch
+import com.luk3rr.mind.core.sync.ChangesRequest
+import com.luk3rr.mind.core.sync.ExchangeResult
 import com.luk3rr.mind.core.sync.Hello
 import com.luk3rr.mind.core.sync.PROOF_CLIENT
 import com.luk3rr.mind.core.sync.PROOF_SERVER
@@ -18,8 +21,8 @@ import com.luk3rr.mind.core.sync.PairingWindow
 import com.luk3rr.mind.core.sync.PeerAddress
 import com.luk3rr.mind.core.sync.PullRequest
 import com.luk3rr.mind.core.sync.SnapshotManifest
+import com.luk3rr.mind.core.sync.SnapshotRequest
 import com.luk3rr.mind.core.sync.SyncHandlers
-import com.luk3rr.mind.core.sync.VersionVector
 import com.luk3rr.mind.core.sync.WorkspaceEntry
 import com.luk3rr.mind.core.sync.sameText
 import kotlinx.coroutines.runBlocking
@@ -55,7 +58,13 @@ private class Handlers(private val self: DeviceIdentity) : SyncHandlers {
 
     override suspend fun workspaces(caller: String) = emptyList<WorkspaceEntry>()
 
-    override suspend fun createSnapshot(caller: String, syncId: String): SnapshotManifest = error("not here")
+    override suspend fun createSnapshot(caller: String, syncId: String, request: SnapshotRequest): SnapshotManifest =
+        error("not here")
+
+    override suspend fun changes(caller: String, syncId: String, request: ChangesRequest): ChangeBatch =
+        error("not here")
+
+    override suspend fun result(caller: String, syncId: String, result: ExchangeResult) = Unit
 
     override suspend fun download(caller: String, snapshotId: String, sink: ByteSink) = Unit
 
@@ -121,6 +130,5 @@ class SyncAndroidTest {
     fun theLocalAddressCanBeAskedFor() {
         val host = localNetworkHost()
         assertEquals(true, host == null || host.count { it == '.' } == 3)
-        assertEquals(VersionVector(), VersionVector())
     }
 }

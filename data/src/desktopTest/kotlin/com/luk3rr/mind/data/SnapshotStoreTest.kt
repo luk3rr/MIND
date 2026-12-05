@@ -22,8 +22,8 @@ import com.luk3rr.mind.core.sync.SnapshotManifest
 import com.luk3rr.mind.core.sync.SnapshotStore
 import com.luk3rr.mind.core.sync.SyncErrorCode
 import com.luk3rr.mind.core.sync.SyncException
-import com.luk3rr.mind.core.sync.VersionVector
-import com.luk3rr.mind.data.workspace.WorkspaceDatabase
+import com.luk3rr.mind.data.exchange.RowExchange
+import com.luk3rr.mind.data.exchange.WORKSPACE_RULES
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
@@ -32,6 +32,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.security.MessageDigest
+import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -53,8 +54,11 @@ private fun counter(prefix: String): IdSource {
     return IdSource { "$prefix-${++n}" }
 }
 
+private val folders = mutableListOf<File>()
+
 private fun claimed(): File = copyFixtureDataDir("practice", FOLDER).also {
     File(it, FOLDER_MARKER_FILE).writeText("mind-kmp-data v1\n")
+    folders += it
 }
 
 private fun dbOf(dir: File) = File(dir, "workspaces/$FOLDER/workspace.db")
@@ -62,11 +66,10 @@ private fun dbOf(dir: File) = File(dir, "workspaces/$FOLDER/workspace.db")
 private fun storeOf(dir: File, onStep: (ApplyStep) -> Unit = {}) =
     FileSnapshotStore(dir.absolutePath, KNOWN, { NOW }, counter("id-${System.nanoTime()}"), onStep)
 
-private fun coreOf(dir: File, device: String) =
-    DefaultCoreApi(BundledStoreFactory { device }, dir.absolutePath, KNOWN) { NOW }
+private fun coreOf(dir: File) = DefaultCoreApi(BundledStoreFactory { NOW }, dir.absolutePath, KNOWN) { NOW }
 
-private fun vectorOf(dir: File): VersionVector = readOnlyDriver(dbOf(dir).path).use { driver ->
-    WorkspaceDatabase(driver).syncVector()
+private fun <T> exchangeOf(dir: File, block: (RowExchange) -> T): T = writableDriver(dbOf(dir).path).use {
+    block(RowExchange(it, WORKSPACE_RULES, ChangeWriter(writerId(dir.absolutePath)) { NOW }))
 }
 
 private fun bytesOf(block: (ByteSink) -> Unit): ByteArray {
@@ -108,7 +111,7 @@ private fun firstTopicIn(database: File): String = readOnlyDriver(database.path)
 }
 
 private suspend fun firstTopicName(dir: File): String {
-    val core = coreOf(dir, "reader")
+    val core = coreOf(dir)
     check(core.openWorkspace(1) is Result.Ok)
     val name = (core.topics.list(WorkspaceOnlyInput(1)) as Result.Ok).data.topics.first().name
     core.close()
@@ -121,54 +124,35 @@ private class Pair2 {
     val target = claimed()
 
     suspend fun linked(): Pair2 {
-        storeOf(source).enable(FOLDER, SYNC_ID, "dev-a")
-        storeOf(target).enable(FOLDER, SYNC_ID, "dev-b")
+        storeOf(source).enable(FOLDER, SYNC_ID)
+        storeOf(target).enable(FOLDER, SYNC_ID)
+        exchangeOf(source) { it.head() }
         return this
     }
 }
 
 @Suppress("TooManyFunctions")
 class SnapshotStoreTest {
-    @Test
-    fun theVectorCountsEveryWriteOfTheDeviceAndNothingBeforeSyncIsOn() = runBlocking {
-        val dir = claimed()
-        val core = coreOf(dir, "dev-a")
-        renameFirstTopic(core, "Before sync")
-        assertEquals(VersionVector(), vectorOf(dir))
-        assertEquals(null, storeOf(dir).stateOf(FOLDER).syncId)
-
-        storeOf(dir).enable(FOLDER, SYNC_ID, "dev-a")
-        assertEquals(1L, vectorOf(dir)["dev-a"])
-        renameFirstTopic(core, "One")
-        renameFirstTopic(core, "Two")
-        core.close()
-        assertEquals(3L, vectorOf(dir)["dev-a"])
-        assertEquals(SYNC_ID, storeOf(dir).stateOf(FOLDER).syncId)
-    }
-
-    @Test
-    fun aWriteThatFailsDoesNotCountInTheVector() = runBlocking {
-        val dir = claimed()
-        storeOf(dir).enable(FOLDER, SYNC_ID, "dev-a")
-        val store = BundledStoreFactory { "dev-a" }.openWritableWorkspace(dir.absolutePath, FOLDER)
-        assertFailsWith<IllegalStateException> { store.write { error("boom") } }
-        store.close()
-        assertEquals(1L, vectorOf(dir)["dev-a"])
+    @AfterTest
+    fun remove() {
+        folders.forEach { it.deleteRecursively() }
+        folders.clear()
     }
 
     @Test
     fun aSnapshotHoldsOnlyTheWorkspaceAndTheLatestWrite() = runBlocking {
         val dir = claimed()
-        val core = coreOf(dir, "dev-a")
-        storeOf(dir).enable(FOLDER, SYNC_ID, "dev-a")
+        val core = coreOf(dir)
+        storeOf(dir).enable(FOLDER, SYNC_ID)
+        exchangeOf(dir) { it.head() }
         renameFirstTopic(core, "Latest")
         val store = storeOf(dir)
         val manifest = store.create(FOLDER, "Study")
         val bytes = bytesOf { sink -> runBlocking { store.readSnapshot(manifest.snapshotId, sink) } }
         assertEquals(manifest.dbSize, bytes.size.toLong())
         assertEquals(manifest.dbSha256, sha(bytes))
-        assertEquals(2L, manifest.vector["dev-a"])
-        val copy = File.createTempFile("mind-snapshot-", ".db").also { it.writeBytes(bytes) }
+        assertEquals(writerId(dir.absolutePath), manifest.writer)
+        val copy = File.createTempFile("mind-snapshot-", ".db").also { folders += it }.also { it.writeBytes(bytes) }
         val driver = readOnlyDriver(copy.path)
         val tables = driver.executeQuery(
             null,
@@ -195,7 +179,8 @@ class SnapshotStoreTest {
     @Test
     fun aSnapshotThatIsUnknownOrOldIsGone() = runBlocking {
         val dir = claimed()
-        storeOf(dir).enable(FOLDER, SYNC_ID, "dev-a")
+        storeOf(dir).enable(FOLDER, SYNC_ID)
+        exchangeOf(dir) { it.head() }
         var now = NOW
         val store = FileSnapshotStore(dir.absolutePath, KNOWN, { now }, counter("s"))
         val manifest = store.create(FOLDER, "Study")
@@ -221,7 +206,7 @@ class SnapshotStoreTest {
     @Test
     fun onlyTheNewestSafetyCopiesAreKept() = runBlocking {
         val pair = Pair2().linked()
-        val core = coreOf(pair.source, "dev-a")
+        val core = coreOf(pair.source)
         var last = ""
         repeat(KEEP_BACKUPS + 3) { round ->
             renameFirstTopic(core, "Round $round")
@@ -235,20 +220,9 @@ class SnapshotStoreTest {
     }
 
     @Test
-    fun theSummaryCountsWhatTheWorkspaceHolds() = runBlocking {
-        val dir = claimed()
-        val summary = storeOf(dir).stateOf(FOLDER).summary
-        val driver = readOnlyDriver(dbOf(dir).path)
-        val expected = driver.summary()
-        driver.close()
-        assertEquals(expected, summary)
-        assertTrue(expected.cards + expected.questions > 0)
-    }
-
-    @Test
     fun aNewerSnapshotReplacesTheDatabaseAndKeepsASafetyCopy() = runBlocking {
         val pair = Pair2().linked()
-        val core = coreOf(pair.source, "dev-a")
+        val core = coreOf(pair.source)
         renameFirstTopic(core, "A renamed on the source")
         core.close()
         val before = firstTopicName(pair.target)
@@ -256,7 +230,10 @@ class SnapshotStoreTest {
         val applied = storeOf(pair.target).apply(FOLDER, manifest, incoming)
         assertFalse(File(pair.target, "workspaces/$FOLDER/workspace.db-wal").exists())
         assertEquals("A renamed on the source", firstTopicName(pair.target))
-        assertEquals(manifest.vector.normalized(), vectorOf(pair.target))
+        val source = exchangeOf(pair.source) { it.head() }
+        val copy = exchangeOf(pair.target) { it.head() }
+        assertEquals(source.logId, copy.born?.logId)
+        assertEquals(source.lastSeq, exchangeOf(pair.target) { it.resume(source) })
         assertTrue(File(applied.backupPath).isFile)
         assertEquals(before, firstTopicIn(File(applied.backupPath)))
     }
@@ -316,6 +293,38 @@ class SnapshotStoreTest {
     }
 
     @Test
+    fun aSnapshotOfAnOlderSchemaOrDatedAheadIsRefused() = runBlocking {
+        val older = Pair2().linked()
+        writableDriver(dbOf(older.source).path).use {
+            it.execute(null, "DELETE FROM _migrations WHERE id = '${KNOWN.workspace.last()}'", 0)
+        }
+        val (first, one) = transfer(older.source, older.target)
+        assertEquals(
+            SyncErrorCode.SCHEMA_DIFFERENT,
+            assertFailsWith<SyncException> { storeOf(older.target).apply(FOLDER, first, one) }.code,
+        )
+        val ahead = Pair2().linked()
+        writableDriver(dbOf(ahead.source).path).use {
+            it.execute(null, "UPDATE writer SET now_ms = ${NOW + 86_400_000}", 0)
+            it.execute(null, "UPDATE topic SET name = 'Tomorrow' WHERE id = (SELECT min(id) FROM topic)", 0)
+        }
+        val (second, two) = transfer(ahead.source, ahead.target)
+        assertEquals(
+            SyncErrorCode.CLOCK_SKEW,
+            assertFailsWith<SyncException> { storeOf(ahead.target).contentOf(second, two, "other") }.code,
+        )
+    }
+
+    @Test
+    fun theWholeContentOfASnapshotCanBeReadToBeMerged() = runBlocking {
+        val pair = Pair2().linked()
+        val (manifest, incoming) = transfer(pair.source, pair.target)
+        val content = storeOf(pair.target).contentOf(manifest, incoming, "reader")
+        assertEquals(exchangeOf(pair.source) { it.head() }.logId, content.logId)
+        assertTrue(content.changes.any { it.entity == "item" })
+    }
+
+    @Test
     fun anotherWorkspaceIsNotAcceptedUnderThisIdentity() = runBlocking {
         val pair = Pair2().linked()
         val (manifest, incoming) = transfer(pair.source, pair.target)
@@ -352,7 +361,7 @@ class SnapshotStoreTest {
         assertEquals(listOf(ManifestFile(hash, "png", content.size.toLong())), manifest.files)
 
         val target = storeOf(pair.target)
-        assertEquals(manifest.files, target.missingFiles(FOLDER, manifest))
+        assertEquals(manifest.files, target.missingFiles(FOLDER, manifest.files))
         val received = bytesOf { sink -> runBlocking { source.readFile(FOLDER, hash, sink) } }
         assertEquals(content.toList(), received.toList())
 
@@ -363,10 +372,10 @@ class SnapshotStoreTest {
                 target.storeFile(FOLDER, manifest.files[0], wrong)
             }.code,
         )
-        assertEquals(manifest.files, target.missingFiles(FOLDER, manifest))
+        assertEquals(manifest.files, target.missingFiles(FOLDER, manifest.files))
 
         target.storeFile(FOLDER, manifest.files[0], target.openIncoming(FOLDER).fill(content))
-        assertEquals(emptyList(), target.missingFiles(FOLDER, manifest))
+        assertEquals(emptyList(), target.missingFiles(FOLDER, manifest.files))
     }
 
     @Test

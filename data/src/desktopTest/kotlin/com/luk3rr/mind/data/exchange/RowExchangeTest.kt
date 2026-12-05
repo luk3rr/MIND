@@ -6,6 +6,7 @@
 
 package com.luk3rr.mind.data.exchange
 
+import com.luk3rr.mind.core.sync.Merged
 import kotlinx.serialization.json.JsonObject
 import java.io.File
 import java.nio.file.Files
@@ -210,7 +211,7 @@ class RowExchangeTest {
 
         assertIs<Merged.Waiting>(tablet.exchange { it.merge(broken) })
         assertEquals(before, tablet.content())
-        assertNull(tablet.exchange { it.cursor(head.logId) })
+        assertNull(tablet.exchange { it.resume(head) })
     }
 
     @Test

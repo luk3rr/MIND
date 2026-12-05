@@ -31,7 +31,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.sync.DeviceView
-import com.luk3rr.mind.core.sync.PendingConflict
 import com.luk3rr.mind.ui.controls.Button
 import com.luk3rr.mind.ui.controls.Card
 import com.luk3rr.mind.ui.controls.OutlinedButton
@@ -50,7 +49,7 @@ internal fun clockOf(epochMs: Long, tzOffset: (Long) -> Int): String {
     return "%02d:%02d".format(minutes / MINUTES_PER_HOUR, minutes % MINUTES_PER_HOUR)
 }
 
-/** The devices this one paired with: turn synchronization on, pair, choose what goes where, exchange, resolve. */
+/** The devices this one paired with: turn synchronization on, pair, choose what goes where, exchange. */
 @Composable
 fun DispositivosScreen(model: SyncModel, tzOffset: (Long) -> Int) {
     val status by model.status.collectAsState()
@@ -78,7 +77,6 @@ fun DispositivosScreen(model: SyncModel, tzOffset: (Long) -> Int) {
         if (!status.enabled) {
             Disabled(model, scope)
         } else {
-            status.conflicts.forEach { Conflict(it, status.devices, model) }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text("Aparelhos pareados", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
                 Button(
@@ -108,28 +106,6 @@ private fun Disabled(model: SyncModel, scope: kotlinx.coroutines.CoroutineScope)
                 { scope.launch { model.setEnabled(true) } },
                 Modifier.heightIn(min = TOUCH_TARGET).testTag("sync-enable"),
             ) { Text("Ligar a sincronização") }
-        }
-    }
-}
-
-@Composable
-private fun Conflict(conflict: PendingConflict, devices: List<DeviceView>, model: SyncModel) {
-    val device = devices.firstOrNull { it.deviceId == conflict.deviceId }?.name ?: "outro aparelho"
-    Card(Modifier.fillMaxWidth()) {
-        Row(
-            Modifier.padding(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                "Conflito em \"${conflict.workspaceName}\": os dois aparelhos mudaram (este e $device).",
-                Modifier.weight(1f),
-                color = MaterialTheme.colorScheme.error,
-            )
-            OutlinedButton(
-                { model.openConflict(conflict) },
-                Modifier.heightIn(min = TOUCH_TARGET).testTag("conflict-open-${conflict.syncId}"),
-            ) { Text("Resolver") }
         }
     }
 }

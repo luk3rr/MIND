@@ -12,6 +12,8 @@ internal class SyncHost(
     private val state: SyncState,
     private val snapshots: SnapshotStore,
     private val links: LocalLinks,
+    private val catalog: WorkspaceCatalog,
+    private val nowMs: () -> Long,
     private val window: PairingWindow,
     private val proofs: PairingProofs,
     private val appVersion: String,
@@ -30,21 +32,38 @@ internal class SyncHost(
         return PairReply(identity.deviceId, identity.name, proof)
     }
 
-    override suspend fun hello(caller: String) = Hello(SYNC_PROTOCOL, identity.deviceId, identity.name, appVersion)
+    override suspend fun hello(caller: String) =
+        Hello(SYNC_PROTOCOL, identity.deviceId, identity.name, appVersion, nowMs())
 
     override suspend fun workspaces(caller: String): List<WorkspaceEntry> = links.linkedTo(caller).map {
-        WorkspaceEntry(
-            checkNotNull(it.state.syncId),
-            it.workspace.name,
-            it.state.schemaRevision,
-            it.state.vector,
-            it.state.summary,
-        )
+        val head = catalog.exchanging(it.workspace) { log -> log.head() }
+        val state = snapshots.stateOf(it.workspace.folder)
+        WorkspaceEntry(checkNotNull(state.syncId), it.workspace.name, state.schemaRevision, head)
     }
 
-    override suspend fun createSnapshot(caller: String, syncId: String): SnapshotManifest {
-        val linked = links.find(caller, syncId)
-        return snapshots.create(linked.workspace.folder, linked.workspace.name)
+    override suspend fun changes(caller: String, syncId: String, request: ChangesRequest): ChangeBatch {
+        requireSameClock(request.nowMs, nowMs())
+        return catalog.exchanging(links.find(caller, syncId).workspace) { log ->
+            log.repairClock()
+            // Who asks for what came after a position has everything up to it.
+            log.noteSeen(request.reader.logId, request.since)
+            log.export(request.since, request.reader.writer)
+        }
+    }
+
+    override suspend fun result(caller: String, syncId: String, result: ExchangeResult) {
+        val workspace = links.find(caller, syncId).workspace
+        if (result.applied) catalog.exchanging(workspace) { it.noteSeen(result.logId, result.upTo) }
+    }
+
+    override suspend fun createSnapshot(caller: String, syncId: String, request: SnapshotRequest): SnapshotManifest {
+        requireSameClock(request.nowMs, nowMs())
+        val workspace = links.find(caller, syncId).workspace
+        catalog.exchanging(workspace) {
+            it.repairClock()
+            it.head()
+        }
+        return snapshots.create(workspace.folder, workspace.name)
     }
 
     override suspend fun download(caller: String, snapshotId: String, sink: ByteSink) =

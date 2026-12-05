@@ -8,24 +8,18 @@ package com.luk3rr.mind.data
 
 import com.luk3rr.mind.core.sync.PairedDevice
 import com.luk3rr.mind.core.sync.PeerAddress
-import com.luk3rr.mind.core.sync.PendingConflict
 import com.luk3rr.mind.core.sync.SyncJson
 import com.luk3rr.mind.core.sync.SyncProblem
 import com.luk3rr.mind.core.sync.SyncState
-import com.luk3rr.mind.core.sync.SyncSummary
-import com.luk3rr.mind.core.sync.toJson
-import com.luk3rr.mind.core.sync.versionVectorOf
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.JsonArray
-import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
-import kotlinx.serialization.json.int
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -39,10 +33,7 @@ private class Snapshot(
     val enabled: Boolean = false,
     val paired: List<PairedDevice> = emptyList(),
     val links: Map<String, Set<String>> = emptyMap(),
-    val conflicts: List<PendingConflict> = emptyList(),
 )
-
-private fun String?.vector() = versionVectorOf(this)
 
 private fun JsonObject.text(key: String) = this[key]?.jsonPrimitive?.contentOrNull
 
@@ -74,42 +65,6 @@ private fun writeDevice(device: PairedDevice) = buildJsonObject {
     }
 }
 
-private fun readConflict(json: JsonObject) = PendingConflict(
-    deviceId = json.getValue("deviceId").jsonPrimitive.content,
-    syncId = json.getValue("syncId").jsonPrimitive.content,
-    workspaceName = json.getValue("workspaceName").jsonPrimitive.content,
-    localVector = json.text("localVector").vector(),
-    remoteVector = json.text("remoteVector").vector(),
-    detectedAtMs = json.getValue("detectedAtMs").jsonPrimitive.longOrNull ?: 0L,
-    localSummary = readSummary(json["localSummary"]),
-    remoteSummary = readSummary(json["remoteSummary"]),
-)
-
-private fun readSummary(element: JsonElement?): SyncSummary? = (element as? JsonObject)?.let {
-    SyncSummary(
-        it.getValue("cards").jsonPrimitive.int,
-        it.getValue("questions").jsonPrimitive.int,
-        it.getValue("attempts").jsonPrimitive.int,
-    )
-}
-
-private fun writeSummary(summary: SyncSummary) = buildJsonObject {
-    put("cards", summary.cards)
-    put("questions", summary.questions)
-    put("attempts", summary.attempts)
-}
-
-private fun writeConflict(conflict: PendingConflict) = buildJsonObject {
-    put("deviceId", conflict.deviceId)
-    put("syncId", conflict.syncId)
-    put("workspaceName", conflict.workspaceName)
-    put("localVector", conflict.localVector.toJson())
-    put("remoteVector", conflict.remoteVector.toJson())
-    put("detectedAtMs", conflict.detectedAtMs)
-    conflict.localSummary?.let { put("localSummary", writeSummary(it)) }
-    conflict.remoteSummary?.let { put("remoteSummary", writeSummary(it)) }
-}
-
 private fun parse(text: String?): Snapshot {
     val root = text?.let { runCatching { SyncJson.parseToJsonElement(it).jsonObject }.getOrNull() } ?: return Snapshot()
     return Snapshot(
@@ -117,7 +72,6 @@ private fun parse(text: String?): Snapshot {
         paired = root["paired"]?.jsonArray.orEmpty().map { readDevice(it.jsonObject) },
         links = root["links"]?.jsonObject.orEmpty()
             .mapValues { (_, ids) -> ids.jsonArray.map { it.jsonPrimitive.content }.toSet() },
-        conflicts = root["conflicts"]?.jsonArray.orEmpty().map { readConflict(it.jsonObject) },
     )
 }
 
@@ -132,7 +86,6 @@ private fun render(snapshot: Snapshot): String = buildJsonObject {
             }
         },
     )
-    put("conflicts", JsonArray(snapshot.conflicts.map(::writeConflict)))
 }.toString()
 
 /**
@@ -156,8 +109,7 @@ class FileSyncState(dataDir: String) : SyncState {
         enabled: Boolean = this.enabled,
         paired: List<PairedDevice> = this.paired,
         links: Map<String, Set<String>> = this.links,
-        conflicts: List<PendingConflict> = this.conflicts,
-    ) = Snapshot(enabled, paired, links, conflicts)
+    ) = Snapshot(enabled, paired, links)
 
     override suspend fun enabled() = reading { it.enabled }
 
@@ -172,7 +124,6 @@ class FileSyncState(dataDir: String) : SyncState {
         it.copy(
             paired = it.paired.filter { d -> d.deviceId != deviceId },
             links = it.links - deviceId,
-            conflicts = it.conflicts.filter { c -> c.deviceId != deviceId },
         )
     }
 
@@ -182,16 +133,4 @@ class FileSyncState(dataDir: String) : SyncState {
         val current = it.links[deviceId].orEmpty()
         it.copy(links = it.links + (deviceId to if (linked) current + syncId else current - syncId))
     }
-
-    override suspend fun conflicts() = reading { it.conflicts }
-
-    override suspend fun saveConflict(conflict: PendingConflict) = changing {
-        it.copy(
-            conflicts =
-            it.conflicts.filter { c -> c.deviceId != conflict.deviceId || c.syncId != conflict.syncId } + conflict,
-        )
-    }
-
-    override suspend fun clearConflict(deviceId: String, syncId: String) =
-        changing { it.copy(conflicts = it.conflicts.filter { c -> c.deviceId != deviceId || c.syncId != syncId }) }
 }

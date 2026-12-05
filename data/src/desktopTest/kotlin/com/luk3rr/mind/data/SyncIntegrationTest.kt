@@ -10,15 +10,18 @@ package com.luk3rr.mind.data
 
 import com.luk3rr.mind.core.DefaultCoreApi
 import com.luk3rr.mind.core.store.FOLDER_MARKER_FILE
-import com.luk3rr.mind.core.sync.KeepVersion
 import com.luk3rr.mind.core.sync.SyncAction
+import com.luk3rr.mind.core.sync.WorkspaceOutcome
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import java.io.File
+import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -27,9 +30,16 @@ import kotlin.test.assertTrue
 private const val FOLDER = DEVICE_FOLDER
 private const val WAIT_MS = 10_000L
 private const val PAD_ROWS = 50
+private const val ROUNDS = 40
 private const val NANOS_PER_MS = 1_000_000L
 private const val BIG_LIMIT_MS = 20_000L
 private const val QUICK_LIMIT_MS = 1_000L
+
+/** A folder copied from another device gets an identity and a writer of its own. */
+internal fun forgetWhoItWas(dir: File) {
+    File(dir, "sync").deleteRecursively()
+    File(dir, WRITER_ID_FILE).delete()
+}
 
 private fun test(block: suspend () -> Unit) = runBlocking { block() }
 
@@ -44,19 +54,32 @@ private suspend fun eventually(what: String, check: suspend () -> Boolean) {
 
 class SyncIntegrationTest {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val folders = mutableListOf<File>()
+
+    @AfterTest
+    fun remove() {
+        scope.cancel()
+        folders.forEach { it.deleteRecursively() }
+    }
+
+    private fun fresh(): File = copyFixtureDataDir("practice", FOLDER).also {
+        File(it, FOLDER_MARKER_FILE).writeText("mind-kmp-data v1\n")
+        folders += it
+    }
+
+    private fun scratch(prefix: String): File =
+        java.nio.file.Files.createTempDirectory(prefix).toFile().also { folders += it }
 
     /** Two devices that start from the same data folder, paired over real TLS on this machine. */
     private suspend fun pairedDevices(): Pair<Device, Device> {
-        val aDir = copyFixtureDataDir("practice", FOLDER).also {
-            File(it, FOLDER_MARKER_FILE).writeText("mind-kmp-data v1\n")
-        }
+        val aDir = fresh()
         val first = Device(aDir, "a", scope)
         val syncId = first.engine.syncIdOf(1)
         first.stop()
-        val bDir = java.nio.file.Files.createTempDirectory("mind-device-b-").toFile().also {
+        val bDir = scratch("mind-device-b-").also {
             aDir.copyRecursively(it, true)
         }
-        File(bDir, "sync").deleteRecursively()
+        forgetWhoItWas(bDir)
         val a = Device(aDir, "a", scope)
         val b = Device(bDir, "b", scope)
         a.engine.setEnabled(true)
@@ -67,47 +90,127 @@ class SyncIntegrationTest {
         return a to b
     }
 
+    private suspend fun same(vararg devices: Device) = devices.map { it.topics().sorted() }.distinct().size == 1
+
+    private fun copiesOf(device: Device) = File(device.dir, "workspaces/$FOLDER/sync-backups").list().orEmpty()
+
+    private suspend fun Device.sync(from: Device): WorkspaceOutcome {
+        val outcome = engine.syncNow(from.identity.deviceId).single()
+        return checkNotNull(outcome.workspaces.singleOrNull()) { "$name from ${from.name}: $outcome" }
+    }
+
     @Test
     fun twoDevicesConvergeInBothDirectionsOverRealTls() = test {
         val (a, b) = pairedDevices()
-        assertEquals(a.vector(), b.vector())
-
         a.rename("Chemistry", "Chemistry from a")
-        val first = b.engine.syncNow().single().workspaces.single()
-        assertEquals(SyncAction.PULLED, first.action)
+        assertEquals(SyncAction.PULLED, b.sync(a).action)
         assertTrue("Chemistry from a" in b.topics())
-        assertEquals(a.vector(), b.vector())
+        eventually("a compared the whole content of b") { b.engine.status.value.devices.single().problem == null }
 
         b.rename("Geology", "Geology from b")
-        assertEquals(SyncAction.ASKED_PEER, b.engine.syncNow().single().workspaces.single().action)
-        eventually("a receives the change of b") { a.vector() == b.vector() }
-        assertTrue("Geology from b" in a.topics())
-        assertEquals(a.vector(), b.vector())
-
-        assertEquals(SyncAction.NOTHING, b.engine.syncNow().single().workspaces.single().action)
+        b.sync(a)
+        eventually("a receives the change of b") { "Geology from b" in a.topics() }
+        assertTrue(same(a, b))
+        eventually("nothing is left to exchange") { b.sync(a).action == SyncAction.NOTHING }
         a.stop()
         b.stop()
     }
 
     @Test
-    fun aConflictWaitsForTheChoiceAndThenBothEndTheSame() = test {
+    fun changesMadeOnBothSidesAreMergedAndACopyIsKeptFirst() = test {
         val (a, b) = pairedDevices()
         a.rename("Chemistry", "Chemistry from a")
         b.rename("Geology", "Geology from b")
-        val outcome = b.engine.syncNow().single().workspaces.single()
-        assertEquals(SyncAction.CONFLICT, outcome.action)
-        assertTrue("Geology from b" in b.topics() && "Chemistry from a" !in b.topics())
-        val conflict = b.engine.status.value.conflicts.single()
-
-        b.engine.resolve(conflict.deviceId, conflict.syncId, KeepVersion.REMOTE)
-        assertTrue("Chemistry from a" in b.topics() && "Geology from b" !in b.topics())
-        assertTrue(File(b.dir, "workspaces/$FOLDER/sync-backups").list().orEmpty().isNotEmpty())
+        assertEquals(SyncAction.PULLED, b.sync(a).action)
+        eventually("a receives the change of b") { "Geology from b" in a.topics() }
+        assertTrue("Chemistry from a" in b.topics() && "Geology from b" in b.topics())
+        assertTrue(same(a, b))
+        assertTrue(copiesOf(b).isNotEmpty())
         a.stop()
         b.stop()
     }
 
     @Test
-    fun aWorkspaceOfFiftyMegabytesTravelsInTimeAndAnUnchangedOneIsQuick() = test {
+    fun nothingIsAppliedWhenTheCopyCannotBeKept() = test {
+        val (a, b) = pairedDevices()
+        a.rename("Chemistry", "Chemistry from a")
+        File(b.dir, "workspaces/$FOLDER/sync-backups").writeText("in the way")
+        val before = b.topics()
+        val outcome = b.engine.syncNow().single()
+        assertTrue(outcome.problem != null || outcome.workspaces.single().action == SyncAction.FAILED)
+        assertEquals(before, b.topics())
+        a.stop()
+        b.stop()
+    }
+
+    @Test
+    fun theAppKeepsWritingWhileChangesArrive() = test {
+        val (a, b) = pairedDevices()
+        b.sync(a)
+        a.rename("Chemistry", "Chemistry from a")
+        coroutineScope {
+            val writing = async(Dispatchers.Default) {
+                var name = "Geology"
+                repeat(ROUNDS) { round -> b.rename(name, "Geology $round").also { name = "Geology $round" } }
+            }
+            repeat(3) { assertTrue(b.sync(a).action != SyncAction.FAILED) }
+            writing.await()
+        }
+        b.sync(a)
+        eventually("both end the same") { same(a, b) }
+        assertTrue("Chemistry from a" in a.topics() && "Geology ${ROUNDS - 1}" in a.topics())
+        a.stop()
+        b.stop()
+    }
+
+    @Test
+    fun aDeviceWithoutTheWorkspaceReceivesItWholeAndThenOnlyChanges() = test {
+        val (a, b) = pairedDevices()
+        val dir = fresh()
+        val c = Device(dir, "c", scope)
+        c.engine.setEnabled(true)
+        c.engine.pair(a.engine.offerPairing().qrText)
+        val syncId = a.engine.syncIdOf(1)
+        a.engine.link(c.identity.deviceId, syncId, true)
+        c.engine.link(a.identity.deviceId, syncId, true)
+        assertEquals(SyncAction.PULLED, c.sync(a).action)
+        val received = (c.core as DefaultCoreApi).syncCatalog.list().last()
+        a.rename("Chemistry", "Chemistry after the copy")
+        assertEquals(SyncAction.PULLED, c.sync(a).action)
+        assertTrue("Chemistry after the copy" in c.topicsOf(received.id))
+        a.stop()
+        b.stop()
+        c.stop()
+    }
+
+    @Test
+    fun threeDevicesPassChangesAlong() = test {
+        val (a, b) = pairedDevices()
+        val dir = scratch("mind-device-c-")
+        a.dir.copyRecursively(dir, true)
+        forgetWhoItWas(dir)
+        val c = Device(dir, "c", scope)
+        c.engine.setEnabled(true)
+        c.engine.pair(b.engine.offerPairing().qrText)
+        val syncId = a.engine.syncIdOf(1)
+        b.engine.link(c.identity.deviceId, syncId, true)
+        c.engine.link(b.identity.deviceId, syncId, true)
+        a.rename("Chemistry", "Chemistry from a")
+        c.rename("Geology", "Geology from c")
+        // a and c never meet: b carries what each one wrote.
+        b.sync(a)
+        c.sync(b)
+        eventually("b receives the change of c") { "Geology from c" in b.topics() }
+        b.sync(a)
+        eventually("all three end the same") { same(a, b, c) }
+        assertTrue("Chemistry from a" in c.topics() && "Geology from c" in a.topics())
+        a.stop()
+        b.stop()
+        c.stop()
+    }
+
+    @Test
+    fun aWorkspaceOfFiftyMegabytesIsComparedInTimeAndAnUnchangedOneIsQuick() = test {
         val (a, b) = pairedDevices()
         (a.core as DefaultCoreApi).close()
         val driver = writableDriver(File(a.dir, "workspaces/$FOLDER/workspace.db").path)
@@ -116,12 +219,13 @@ class SyncIntegrationTest {
         driver.close()
         a.rename("Chemistry", "Chemistry big")
         val started = System.nanoTime()
-        assertEquals(SyncAction.PULLED, b.engine.syncNow().single().workspaces.single().action)
+        assertEquals(SyncAction.PULLED, b.sync(a).action)
         val big = (System.nanoTime() - started) / NANOS_PER_MS
         assertTrue(big < BIG_LIMIT_MS, "50 MB took $big ms")
+        eventually("a has compared too") { b.sync(a).action == SyncAction.NOTHING }
 
         val again = System.nanoTime()
-        assertEquals(SyncAction.NOTHING, b.engine.syncNow().single().workspaces.single().action)
+        assertEquals(SyncAction.NOTHING, b.sync(a).action)
         val quick = (System.nanoTime() - again) / NANOS_PER_MS
         assertTrue(quick < QUICK_LIMIT_MS, "an unchanged workspace took $quick ms")
         println("SYNC-TIMING big=$big ms unchanged=$quick ms")
@@ -131,11 +235,9 @@ class SyncIntegrationTest {
 
     @Test
     fun aTypedCodeAndTheAddressPairTwoDevicesOverRealTls() = test {
-        val aDir = copyFixtureDataDir("practice", FOLDER).also {
-            File(it, FOLDER_MARKER_FILE).writeText("mind-kmp-data v1\n")
-        }
+        val aDir = fresh()
         val a = Device(aDir, "a", scope)
-        val b = Device(copyFixtureDataDir("practice", FOLDER), "b", scope)
+        val b = Device(fresh(), "b", scope)
         a.engine.setEnabled(true)
         b.engine.setEnabled(true)
         val invite = a.engine.offerPairing()
@@ -164,7 +266,7 @@ class SyncIntegrationTest {
         b.engine.setAddress(a.identity.deviceId, "127.0.0.1", port)
         assertEquals(port, b.state.paired().single().address?.port)
         // another device listening where the person typed: its certificate is not the paired one
-        val stranger = Device(copyFixtureDataDir("practice", FOLDER), "c", scope)
+        val stranger = Device(fresh(), "c", scope)
         stranger.engine.setEnabled(true)
         val strangerPort = checkNotNull(stranger.engine.status.value.port)
         assertFailsWith<java.io.IOException> { b.engine.setAddress(a.identity.deviceId, "127.0.0.1", strangerPort) }
@@ -177,6 +279,7 @@ class SyncIntegrationTest {
     @Test
     fun theStateLivesOutsideTheExchangedDatabases() = test {
         val (a, b) = pairedDevices()
+        b.engine.syncNow()
         assertTrue(File(a.dir, "sync/state.json").isFile)
         assertTrue(File(a.dir, "sync/identity.key").isFile)
         val manifest = a.snapshots.create(FOLDER, "Study")

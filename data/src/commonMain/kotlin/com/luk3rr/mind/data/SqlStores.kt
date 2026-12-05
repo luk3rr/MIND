@@ -78,7 +78,11 @@ import com.luk3rr.mind.core.store.WorkspaceRow
 import com.luk3rr.mind.core.store.WorkspaceStore
 import com.luk3rr.mind.core.store.WorkspaceWriter
 import com.luk3rr.mind.core.store.WritableWorkspaceStore
+import com.luk3rr.mind.core.sync.ChangeLog
+import com.luk3rr.mind.core.sync.ExchangingStore
 import com.luk3rr.mind.data.app.AppDatabase
+import com.luk3rr.mind.data.exchange.RowExchange
+import com.luk3rr.mind.data.exchange.WORKSPACE_RULES
 import com.luk3rr.mind.data.workspace.WorkspaceDatabase
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -643,30 +647,34 @@ class SqlWritableWorkspaceStore private constructor(
     private val driver: SqlDriver,
     private val lock: Mutex,
     private val reader: SqlWorkspaceStore,
-    private val syncDevice: () -> String?,
     private val writer: ChangeWriter?,
+    private val keepCopy: (String) -> Unit,
 ) : WritableWorkspaceStore,
+    ExchangingStore,
     WorkspaceStore by reader {
     /**
-     * [syncDevice] is this device's id while it takes part in sync: every write then counts in the vector. [writer]
-     * says who and when the changes of this connection are; without it they keep the identifier the database has.
+     * [writer] says who and when the changes of this connection are; without it they keep the identifier the database
+     * has, and nothing can be exchanged. [keepCopy] is what keeps a copy before an exchange replaces something.
      */
     constructor(
         driver: SqlDriver,
         lock: Mutex = Mutex(),
-        syncDevice: () -> String? = { null },
         writer: ChangeWriter? = null,
-    ) : this(driver, lock, SqlWorkspaceStore(driver, lock), syncDevice, writer)
+        keepCopy: (String) -> Unit = {},
+    ) : this(driver, lock, SqlWorkspaceStore(driver, lock), writer, keepCopy)
 
     internal val database: WorkspaceDatabase get() = reader.database
 
     override suspend fun <T> write(block: WorkspaceWriter.() -> T): T = lock.withLock {
         reader.database.transactionWithResult {
             writer?.let { driver.run("UPDATE writer SET device = ?, now_ms = ?", listOf(it.device, it.nowMs())) }
-            SqlWorkspaceWriter(reader.database, driver).block().also {
-                syncDevice()?.let(reader.database::bumpSyncVector)
-            }
+            SqlWorkspaceWriter(reader.database, driver).block()
         }
+    }
+
+    override suspend fun <T> exchanging(block: (ChangeLog) -> T): T = lock.withLock {
+        val who = checkNotNull(writer) { "an exchange needs to know who writes" }
+        block(RowExchange(driver, WORKSPACE_RULES, who, keepCopy))
     }
 
     override fun close() = driver.close()

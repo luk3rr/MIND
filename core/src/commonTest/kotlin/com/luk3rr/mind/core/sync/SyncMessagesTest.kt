@@ -6,6 +6,8 @@
 
 package com.luk3rr.mind.core.sync
 
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -17,7 +19,7 @@ class SyncMessagesTest {
             syncId = "sync-1",
             name = "Concursos",
             schemaRevision = "0008_item_images",
-            vector = VersionVector(mapOf("a" to 2L)),
+            writer = "a",
             dbSize = 10,
             dbSha256 = "0".repeat(64),
             files = listOf(ManifestFile("ab", "png", 3)),
@@ -29,21 +31,25 @@ class SyncMessagesTest {
     }
 
     @Test
-    fun `the vector is a plain JSON object`() {
-        val text = SyncJson.encodeToString(VersionVector.serializer(), VersionVector(mapOf("a" to 1L, "b" to 2L)))
-        assertEquals("{\"a\":1,\"b\":2}", text)
+    fun `a batch of changes survives the wire`() {
+        val change = RowChange("topic", "u1", 7, "a", JsonObject(mapOf("name" to JsonPrimitive("Law"))))
+        val batch = ChangeBatch("log", 3, 9, listOf(change))
+        val text = SyncJson.encodeToString(ChangeBatch.serializer(), batch)
+        assertEquals(batch, SyncJson.decodeFromString(ChangeBatch.serializer(), text))
+    }
+
+    @Test
+    fun `a peer of the first protocol is still understood well enough to be refused`() {
+        val hello = SyncJson.decodeFromString(
+            Hello.serializer(),
+            "{\"protocol\":1,\"deviceId\":\"a\",\"name\":\"A\",\"appVersion\":\"0\"}",
+        )
+        assertEquals(1, hello.protocol)
     }
 
     @Test
     fun `errors keep their code names on the wire`() {
         val text = SyncJson.encodeToString(SyncError.serializer(), SyncError(SyncErrorCode.SYNC_OFF, "off"))
         assertEquals("{\"code\":\"SYNC_OFF\",\"message\":\"off\"}", text)
-    }
-
-    @Test
-    fun `zero counters do not change what a vector means`() {
-        val withZero = VersionVector(mapOf("a" to 2L, "b" to 0L))
-        assertEquals(SyncDecision.EQUAL, withZero.compareTo(VersionVector(mapOf("a" to 2L))))
-        assertEquals(VersionVector(mapOf("a" to 2L)), withZero.normalized())
     }
 }

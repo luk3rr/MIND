@@ -1,12 +1,13 @@
-# MIND LAN sync protocol, version 1
+# MIND LAN sync protocol, version 2
 
 This document is the contract of the local-network synchronization between MIND devices. It is neutral: any implementation that follows the rules and passes the test vectors in `fixtures/sync/vectors.json` interoperates. The vectors are a static JSON file, written once and independent of any implementation; the Kotlin tests read them as they are.
 
 ## 1. Scope and goals
 
 - Two or more devices that belong to the same person exchange the study data of a workspace over the local network, with both apps open.
-- The unit of exchange is a **snapshot** of one workspace database plus the image files it references, identified by hash.
-- Never exchanged: the AI provider key, the consent record, the device settings, the cost ledger and the model prices. They live in the device-local `app.db` and in the system secret store, and the snapshot contains only `workspace.db`.
+- What is exchanged is the **rows that changed** in a workspace database, merged one by one; a whole copy of the database (a **snapshot**) goes to a device that does not have the workspace yet. Image files go with them, identified by hash.
+- Never exchanged: the AI provider key, the consent record, the device settings, the cost ledger and the model prices. They live in the device-local `app.db` and in the system secret store; only `workspace.db` is read or copied.
+- The original files of the materials are not exchanged.
 - No cloud, no accounts. The protocol is only offered while the user has turned synchronization on.
 
 ## 2. Identities
@@ -15,18 +16,38 @@ This document is the contract of the local-network synchronization between MIND 
 - **Certificate**: a self-signed certificate per device. The **fingerprint** is the SHA-256 of the DER certificate in lowercase hexadecimal (64 characters).
 - **Workspace sync id**: a UUID stored in the `meta` table of `workspace.db` under `sync.workspace_id`, created when synchronization is first turned on for the workspace. It identifies the workspace on every device; the integer id of `app.db` is local.
 
-## 3. Version vector
+## 3. Changes, order and logs
 
-A version vector is a JSON object that maps a device id to a non-negative integer counter. A missing device counts as zero. It is stored in the `meta` table of `workspace.db` under `sync.vector`, so it travels inside the snapshot and changes in the same transaction as the data it describes.
+### Rows and changes
 
-- **Bump**: every write the app makes to the workspace increments the counter of the writing device by one, in the same transaction.
-- **Compare** `(local, remote)`, over the union of device ids:
-  - `equal`: every counter is equal.
-  - `local_newer`: every local counter is greater than or equal to the remote one, and at least one is greater.
-  - `remote_newer`: the mirror case.
-  - `conflict`: each side is greater on at least one device.
-- **Merge**: the maximum of each counter.
+The synced tables of a workspace are, in this order (each after the ones its rows point to): `topic`, `material`, `chunk`, `generation_run`, `item`, `card_state`, `review_log`, `attempt`, `pretest_attempt`, `study_session`, `chat_message`, `image`, `meta` (only the study settings and the reading positions). The columns of each that travel are those of the workspace format; local numbers (`id`, job ids) never travel.
 
+- A row is told apart on every device by its **uid**: its own column `uid`; for `card_state`, the uid of its item; for `image`, the hash; for `meta`, the key.
+- A column that points at another row travels as that row's uid. So do the `chunkId` and `materialId` inside the citations of a chat answer; a citation of something that is no longer in the sender's database holds `null` on the wire and `0` in a database.
+- Each database keeps, per row, only its **last change**: `seq` (the order in this database), `stamp` and `device`. `stamp` is `max(now, last stamp of this database + 1)` in epoch milliseconds; `device` is the writer of the copy. A row unchanged since the format got marks travels with stamp `0` and an empty device.
+- Rows are never removed: deleting writes `deleted_at`.
+
+A change is `{ entity, uid, stamp, device, values }`, where `values` holds every column of the row that travels. A batch is `{ logId, since, upTo, changes }`.
+
+### Which version stays
+
+Two versions of a row are compared the same way on every device, and the greater one stays:
+
+1. For topics, a version that was joined into another topic (`merged_into` set) is above one that was not; of two joins, the one into the smaller uid is greater.
+2. For `topic`, `material`, `review_log`, `study_session` and `chat_message`, a deleted version is above any live one: deletion wins.
+3. Then the greater `stamp`, then the greater `device`, then the greater content (the columns by name, written as `name=value` and joined by U+0000).
+
+The order is total, so devices that received the same versions in any order hold the same rows. A version that loses to one that did not see it is kept on the device that merges (never for `card_state`, which follows from the reviews).
+
+### Topics with one name
+
+At most one live topic has a given name, compared without case. When two meet, the one with the greater uid is joined into the one with the smaller: it is marked deleted with `merged_into`, and that is a change like any other. Joining on the screen writes the same. A topic joined into two others on two devices makes the three one (the destination that lost follows the one that won); topics joined into each other are replaced by one new topic whose uid is `!` followed by the smallest uid of the ring. Every device points the rows that name a joined topic (`item`, `generation_run`, `study_session`) at the topic that stayed, without recording a change.
+
+### Logs and cursors
+
+Each database has a **log identity** (a random id) made for its writer. A database that finds an identity made for another writer, or that is told it was replaced, takes a new one and forgets what it knew about the peers. A database made from a snapshot records where it was **born**: the log it was copied from and the position of it.
+
+A device remembers, per peer log: `received`, the last position of that log applied here, and `seen`, the last position of its own log the peer is known to have.
 ## 4. Pairing
 
 Pairing joins two devices that are side by side. The secret that proves they are meant for each other is short enough to type and never crosses the network: each side sends only a proof computed from it.
@@ -46,52 +67,78 @@ The transport is behind an interface in the app; replacing it does not change th
 
 ## 6. Messages
 
-All bodies are JSON (UTF-8) unless stated. Errors are `{ "code": "...", "message": "..." }`.
+All bodies are JSON (UTF-8) unless stated. Errors are `{ "code": "...", "message": "..." }`. A **log head** is `{ logId, writer, lastSeq, born? }`, with `born` as `{ logId, seq }`.
 
-| Request                                                             | Response                                                                                   |
-| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `POST /v1/pair` `{ proof, deviceId, name, certFingerprint, port? }` | `{ deviceId, name, proof }`                                                                |
-| `GET /v1/hello`                                                     | `{ protocol: 1, deviceId, name, appVersion }`                                              |
-| `GET /v1/workspaces`                                                | `[{ syncId, name, schemaRevision, vector }]`, only the workspaces turned on for the caller |
-| `POST /v1/workspaces/{syncId}/snapshots`                            | manifest, see 7                                                                            |
-| `GET /v1/snapshots/{snapshotId}`                                    | the database bytes (`application/octet-stream`)                                            |
-| `GET /v1/workspaces/{syncId}/files/{hash}`                          | the file bytes                                                                             |
-| `POST /v1/workspaces/{syncId}/pull-request` `{ vector }`            | `202`; the receiver pulls when the vector is newer than its own                            |
+| Request                                                             | Response                                                                                |
+| ------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `POST /v1/pair` `{ proof, deviceId, name, certFingerprint, port? }` | `{ deviceId, name, proof }`                                                             |
+| `GET /v1/hello`                                                     | `{ protocol: 2, deviceId, name, appVersion, nowMs }`                                    |
+| `GET /v1/workspaces`                                                | `[{ syncId, name, schemaRevision, log: <log head> }]`, only those turned on for the caller |
+| `POST /v1/workspaces/{syncId}/changes` `{ reader, since, nowMs }`   | a batch: the changes after `since`; `reader` is the log head of who asks                |
+| `POST /v1/workspaces/{syncId}/result` `{ logId, upTo, applied, message? }` | `202`; whether the caller applied what it read up to `upTo`; `logId` is the caller's log |
+| `POST /v1/workspaces/{syncId}/snapshots` `{ nowMs }`                | manifest, see 7                                                                         |
+| `GET /v1/snapshots/{snapshotId}`                                    | the database bytes (`application/octet-stream`)                                         |
+| `GET /v1/workspaces/{syncId}/files/{hash}`                          | the file bytes                                                                          |
+| `POST /v1/workspaces/{syncId}/pull-request` `{ port }`              | `202`; the receiver then runs an exchange with the caller                               |
 
-Error codes: `PROTOCOL_VERSION`, `NOT_PAIRED`, `SYNC_OFF`, `PAIR_REFUSED`, `SCHEMA_NEWER`, `WRITER_ACTIVE`, `SNAPSHOT_GONE`, `HASH_MISMATCH`, `FOLDER_NOT_CLAIMED`, `OFFER_INVALID`, `OFFER_EXPIRED`.
+Error codes: `PROTOCOL_VERSION`, `NOT_PAIRED`, `SYNC_OFF`, `PAIR_REFUSED`, `SCHEMA_NEWER`, `SCHEMA_DIFFERENT`, `CLOCK_SKEW`, `SAME_WRITER`, `EXCHANGE_INCOMPLETE`, `WRITER_ACTIVE`, `SNAPSHOT_GONE`, `HASH_MISMATCH`, `FOLDER_NOT_CLAIMED`, `OFFER_INVALID`, `OFFER_EXPIRED`.
 
-`summary` is optional, `{ cards, questions, attempts }` counted from the workspace, so the person can compare two versions in a conflict; a device that does not send it stays compatible and the screen falls back to the number of changes registered. `port` is where the caller's own server listens; the receiver combines it with the address the request came from to connect back. In `pair` it is optional (absent when the caller's server is not running); in `pull-request` it is required and `0` means "unknown", in which case the receiver does nothing.
+A batch answered to `changes` leaves out the changes written by `reader.writer`. A request for the changes after `since` also tells the answering device that the reader has everything up to there. `port` is where the caller's own server listens; the receiver combines it with the address the request came from to connect back. In `pair` it is optional (absent when the caller's server is not running); in `pull-request` it is required and `0` means "unknown", in which case the receiver does nothing.
+
+### Clocks
+
+The order of section 3 trusts the clocks, so they are checked, with a tolerance of 5 minutes:
+
+- the caller compares `nowMs` of `hello` with its own clock, and a device asked for `changes` or a snapshot compares the `nowMs` of the request; beyond the tolerance the answer is `CLOCK_SKEW` and nothing is exchanged;
+- a batch or a snapshot with a stamp more than the tolerance ahead of the receiver's clock is refused (`CLOCK_SKEW`) before anything is applied;
+- once a device found its clock to agree with another's, it brings the stamps of its own database that are more than the tolerance ahead down to now: they were written while its date was wrong. Because such stamps are never accepted elsewhere, no device holds a different version of them.
 
 ## 7. Snapshot and manifest
 
 - The snapshot is a consistent copy of `workspace.db` taken while the app keeps running (`VACUUM INTO` a temporary file). It is kept for 5 minutes under a `snapshotId` and then discarded.
-- The manifest: `{ snapshotId, syncId, name, schemaRevision, vector, dbSize, dbSha256, files: [{ hash, ext, size }] }`. `dbSha256` is the SHA-256 of the database bytes in lowercase hexadecimal. `files` lists the files in `files/images/` that the database references, named `<hash>.<ext>`.
+- The manifest: `{ snapshotId, syncId, name, schemaRevision, writer, dbSize, dbSha256, files: [{ hash, ext, size }] }`. `writer` is the writer of the database the copy was taken from; `dbSha256` is the SHA-256 of the database bytes in lowercase hexadecimal. `files` lists the files in `files/images/` that the database references, named `<hash>.<ext>`.
 - Image files are fetched only when missing locally and verified against their hash before they are stored.
 
 ## 8. Exchange procedure
 
-The device that starts the exchange (by the manual button or automatically when a paired device is online) does, for each workspace turned on for both sides:
+The device that starts an exchange (by the button, or when a paired device shows up) calls `hello`, checks the protocol and the clock, calls `GET /v1/workspaces` and then, for each workspace turned on for both sides:
 
-1. `GET /v1/workspaces` and compare the remote vector with the local one.
-2. `equal`: nothing to do.
-3. `remote_newer`: create a snapshot, download it and the missing files, then **apply** it (section 9).
-4. `local_newer`: send `pull-request` with the local vector; the other device then does step 3 against this one.
-5. `conflict`: apply nothing. Record a pending conflict. When the user chooses **keep remote**, do step 3; when the user chooses **keep local**, the vector becomes the merge of both and a `pull-request` is sent. Either way the discarded version is kept as a local safety copy.
+- **It does not have the workspace**: it creates a snapshot, downloads it and its files, applies it (section 9) and sends `result` with the position the copy was born at.
+- **It has it**:
+  1. The two schema revisions must be equal (`SCHEMA_DIFFERENT`) and the two writers different (`SAME_WRITER`).
+  2. It picks where to read from: the `received` it holds for the peer's log, unless that is ahead of the peer's `lastSeq`; with nothing received yet from a peer born from this log, the position of the birth. Otherwise there is no position and it **compares the whole content**: it downloads a snapshot and reads all its rows as a batch with `since: null`.
+  3. With a position, it calls `changes`.
+  4. It fetches the image files the batch refers to and does not have, merges the batch (section 9) and, when the batch had anything, sends `result`.
+  5. When it holds changes the peer is not known to have, or the whole content was compared, it sends `pull-request`; the peer then runs this procedure in the other direction. A device that has nothing to tell sends none, so the two do not loop.
 
-## 9. Applying a snapshot
+Exchanges with more than two devices need nothing else: a change keeps its stamp and writer wherever it goes and takes a new `seq` there, so it is passed on, and is not sent back to who wrote it.
 
-The receiver must, in order, and leave the workspace unchanged if any step fails:
+## 9. Applying
 
-1. Check that the data folder is claimed by the app and that no other writer holds the workspace lock (`FOLDER_NOT_CLAIMED`, `WRITER_ACTIVE`).
+### A batch
+
+A batch is applied in one transaction, through the same connection and lock as the app's own writes, and either whole or not at all:
+
+1. When a row of the batch differs from one the database already has, a copy of the database is first kept in `sync-backups/` inside the workspace (the 5 newest stay). Without the copy nothing is applied.
+2. The stamp of this database moves up to the greatest stamp received.
+3. Rows are written following section 3, topics first. A row that points at a row not yet there waits for it. If some row can never be written, nothing is applied (`EXCHANGE_INCOMPLETE`), the reader sends `result` with `applied: false` and the next exchange with that peer compares the whole content.
+4. `received` for the peer's log becomes `upTo`. A row applied is recorded in this log with a new `seq` and the stamp and writer it came with.
+
+Applying a batch again changes nothing.
+
+### A whole copy
+
+A device that did not have the workspace puts the snapshot in its place; it must, in order, and leave the workspace unchanged if any step fails:
+
+1. Check that the data folder is claimed by the app (`FOLDER_NOT_CLAIMED`).
 2. Write the bytes to a temporary file in the workspace folder and verify `dbSha256` (`HASH_MISMATCH`).
-3. Run `PRAGMA integrity_check` on it and read its schema revision. Newer than the app knows: refuse (`SCHEMA_NEWER`). Older: migrate it with the app migrations first.
-4. Copy the current `workspace.db` to `sync-backups/` inside the workspace and delete the oldest copies beyond the 5 newest.
-5. Replace `workspace.db` with the temporary file by an atomic rename.
+3. Run `PRAGMA integrity_check` on it; check its schema revision (`SCHEMA_NEWER`, `SCHEMA_DIFFERENT`), its workspace id (`HASH_MISMATCH`) and its stamps (`CLOCK_SKEW`). The same checks apply to a snapshot read to compare the whole content.
+4. Give the copy a log identity of its own, born at the position of the log it came from.
+5. Take the write lock of the current `workspace.db` (`WRITER_ACTIVE`), copy it to `sync-backups/` and replace it with the temporary file by an atomic rename.
 
 ## 10. Versioning
 
-`protocol` is `1`. A device that receives a request for a different protocol answers `PROTOCOL_VERSION`. New optional fields may be added to messages; receivers ignore fields they do not know.
-
+`protocol` is `2`. A device does not exchange with one that answers another number in `hello`, and a request it cannot read is answered `PROTOCOL_VERSION`. New optional fields may be added to messages; receivers ignore fields they do not know. Version 1, which exchanged whole databases ordered by version vectors, is not spoken any more.
 ## 11. Test vectors
 
-`fixtures/sync/vectors.json` holds: `compare` (vector comparison), `merge`, `bump`, `sha256` (snapshot hashing), `pairingProofs` (the client and server proofs for a secret and two fingerprints), `offers` (valid pairing offers with their exact text) and `invalidOffers` (with the expected error). The file is static: change it only together with this document and bump the protocol version when a rule changes.
+`fixtures/sync/vectors.json` holds: `sha256` (snapshot hashing), `pairingProofs` (the client and server proofs for a secret and two fingerprints), `offers` (valid pairing offers with their exact text), `invalidOffers` (with the expected error) and `errorCodes`. The file is static: change it only together with this document and bump the protocol version when a rule changes. The rules of section 3 are proven by tests over real databases, not by these vectors.

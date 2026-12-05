@@ -10,10 +10,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.luk3rr.mind.core.sync.DeviceOutcome
-import com.luk3rr.mind.core.sync.KeepVersion
 import com.luk3rr.mind.core.sync.PairingInvite
 import com.luk3rr.mind.core.sync.PeerAddress
-import com.luk3rr.mind.core.sync.PendingConflict
 import com.luk3rr.mind.core.sync.SyncAction
 import com.luk3rr.mind.core.sync.SyncApi
 import com.luk3rr.mind.core.sync.SyncErrorCode
@@ -27,8 +25,6 @@ sealed interface SyncView {
     data object Devices : SyncView
 
     data object Pair : SyncView
-
-    data class Conflict(val conflict: PendingConflict) : SyncView
 }
 
 /** What a failure of synchronization says to the person, in plain words. */
@@ -70,16 +66,23 @@ internal fun parseAddress(text: String): PeerAddress {
 
 private const val MAX_PORT = 65_535
 
+/** Refusals of a whole device whose message is already written for the person. */
+private val EXPLAINED = setOf(SyncErrorCode.CLOCK_SKEW, SyncErrorCode.PROTOCOL_VERSION)
+
+private fun unexchanged(outcome: DeviceOutcome) = if (outcome.refusal in EXPLAINED) {
+    "${outcome.name}: ${outcome.problem?.trimEnd('.')}."
+} else {
+    "${outcome.name}: aparelho não encontrado na rede."
+}
+
 /** The words for what an exchange did with each workspace. */
 internal fun outcomeText(outcome: DeviceOutcome): String {
-    if (outcome.problem != null) return "${outcome.name}: aparelho não encontrado na rede."
+    if (outcome.problem != null) return unexchanged(outcome)
     val changed = outcome.workspaces.filter { it.action == SyncAction.PULLED }.map { it.name }
     val sent = outcome.workspaces.count { it.action == SyncAction.ASKED_PEER }
-    val conflicts = outcome.workspaces.count { it.action == SyncAction.CONFLICT }
     val failed = outcome.workspaces.firstOrNull { it.action == SyncAction.FAILED }
     return when {
         failed != null -> "${failed.name}: ${failed.message ?: "falhou"}."
-        conflicts > 0 -> "$conflicts workspace(s) mudaram nos dois aparelhos: escolha qual versão manter."
         changed.isNotEmpty() -> "Recebido de ${outcome.name}: ${changed.joinToString()}."
         sent > 0 -> "${outcome.name} vai buscar as suas mudanças."
         else -> "Tudo igual com ${outcome.name}."
@@ -155,16 +158,6 @@ class SyncModel(val api: SyncApi) {
     suspend fun addAddress(deviceId: String, host: String, port: String) = attempt {
         api.setAddress(deviceId, host.trim(), port.trim().toInt())
         "Endereço guardado."
-    }
-
-    suspend fun resolve(conflict: PendingConflict, keep: KeepVersion) = attempt {
-        api.resolve(conflict.deviceId, conflict.syncId, keep)
-        view = SyncView.Devices
-        "Pronto: a versão escolhida foi mantida e a outra ficou como cópia de segurança."
-    }
-
-    fun openConflict(conflict: PendingConflict) {
-        view = SyncView.Conflict(conflict)
     }
 
     fun back() {

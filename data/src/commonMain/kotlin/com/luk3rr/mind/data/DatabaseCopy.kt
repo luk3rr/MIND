@@ -17,9 +17,16 @@ private const val OPEN_READWRITE = 2
 /** Where the copies taken before a workspace changes format stay; the app never removes them. */
 internal const val FORMAT_BACKUPS = "format-backups"
 
+/** Where the copies taken before something replaces data of a workspace by synchronization stay. */
+internal const val SYNC_BACKUPS = "sync-backups"
+
+/** How many of those copies a workspace keeps: the newest ones. */
+internal const val KEEP_BACKUPS = 5
+
 /** Copies a database to a new file with `VACUUM INTO`: consistent, whatever the app is doing. */
 internal fun vacuumInto(source: String, target: String) {
     BundledSQLiteDriver().open(source, OPEN_READONLY).use { connection ->
+        waitForLocks(connection)
         connection.prepare("VACUUM INTO ?").use { statement ->
             statement.bindText(1, target)
             statement.step()
@@ -61,4 +68,34 @@ internal fun keepCopyBeforeMigrating(workspaceDir: String, migrations: List<Migr
     deleteFile(draft)
     vacuumInto(database, draft)
     renameFile(draft, target)
+}
+
+/** The path of a new copy in [SYNC_BACKUPS] of [workspaceDir], named after [stamp]; makes the folder. */
+internal fun newSyncBackup(workspaceDir: String, stamp: String): String {
+    val folder = "$workspaceDir/$SYNC_BACKUPS"
+    createDirectories(folder)
+    val name = "workspace-${stamp.replace(':', '-')}"
+    return generateSequence(0) { it + 1 }
+        .map { n -> if (n == 0) "$folder/$name.db" else "$folder/$name-$n.db" }
+        .first { !fileExists(it) }
+}
+
+/** Deletes the oldest copies beyond [KEEP_BACKUPS]; one that cannot be deleted is left for the next time. */
+internal fun pruneSyncBackups(workspaceDir: String) {
+    val folder = "$workspaceDir/$SYNC_BACKUPS"
+    listFiles(folder)
+        .filter { (name) -> name.startsWith("workspace-") && name.endsWith(".db") }
+        .sortedWith(compareBy({ it.third }, { it.first }))
+        .dropLast(KEEP_BACKUPS)
+        .forEach { (name) -> deleteFile("$folder/$name") }
+}
+
+/** Keeps a copy of `workspace.db` of [workspaceDir] as it is; throws when it cannot be made. */
+internal fun keepCopyBeforeExchange(workspaceDir: String, stamp: String) {
+    val target = newSyncBackup(workspaceDir, stamp)
+    val draft = "$target.part"
+    deleteFile(draft)
+    vacuumInto("$workspaceDir/workspace.db", draft)
+    renameFile(draft, target)
+    pruneSyncBackups(workspaceDir)
 }

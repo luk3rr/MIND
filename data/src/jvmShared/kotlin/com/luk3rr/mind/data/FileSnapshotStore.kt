@@ -18,9 +18,9 @@ import com.luk3rr.mind.core.sync.SnapshotManifest
 import com.luk3rr.mind.core.sync.SnapshotStore
 import com.luk3rr.mind.core.sync.SyncErrorCode
 import com.luk3rr.mind.core.sync.SyncException
-import com.luk3rr.mind.core.sync.VersionVector
 import com.luk3rr.mind.data.workspace.WorkspaceDatabase
 import java.io.File
+import java.util.concurrent.ConcurrentHashMap
 
 /** How long a snapshot waits to be downloaded. */
 private const val SNAPSHOT_LIFETIME_MS = 5 * 60_000L
@@ -41,32 +41,23 @@ class FileSnapshotStore(
     private val ids: IdSource = RandomIds,
     onStep: (ApplyStep) -> Unit = {},
 ) : SnapshotStore {
-    private val held = mutableMapOf<String, Held>()
+    private val held = ConcurrentHashMap<String, Held>()
     private val applier = SnapshotApplier(dataDir, known, nowMs, onStep)
 
     private fun workspaceDir(folder: String) = File(dataDir, "workspaces/$folder")
 
     override suspend fun stateOf(folder: String): LocalSyncState {
         readOnlyDriver(File(workspaceDir(folder), "workspace.db").path).use { driver ->
-            val database = WorkspaceDatabase(driver)
             return LocalSyncState(
-                database.syncId(),
-                database.syncVector(),
+                WorkspaceDatabase(driver).syncId(),
                 driver.appliedMigrationIds().lastOrNull().orEmpty(),
-                driver.summary(),
             )
         }
     }
 
-    override suspend fun enable(folder: String, syncId: String, deviceId: String) {
+    override suspend fun enable(folder: String, syncId: String) {
         writableDriver(File(workspaceDir(folder), "workspace.db").path).use { driver ->
-            WorkspaceDatabase(driver).transaction { WorkspaceDatabase(driver).enableSync(syncId, deviceId) }
-        }
-    }
-
-    override suspend fun keepLocal(folder: String, remote: VersionVector, deviceId: String) {
-        writableDriver(File(workspaceDir(folder), "workspace.db").path).use { driver ->
-            WorkspaceDatabase(driver).transaction { WorkspaceDatabase(driver).keepLocalSync(remote, deviceId) }
+            WorkspaceDatabase(driver).transaction { WorkspaceDatabase(driver).enableSync(syncId) }
         }
     }
 
@@ -79,13 +70,15 @@ class FileSnapshotStore(
         val file = File(workspaceDir(folder), "sync-tmp/$id.db").also { it.absoluteFile.parentFile?.mkdirs() }
         vacuumInto(File(workspaceDir(folder), "workspace.db").path, file.path)
         held[id] = Held(file, nowMs())
-        val vector = readOnlyDriver(file.path).let { WorkspaceDatabase(it).syncVector().also { _ -> it.close() } }
+        val writer = readOnlyDriver(file.path).use { driver ->
+            driver.rows("SELECT owner FROM sync_log") { checkNotNull(Columns(it).text()) }.single()
+        }
         return SnapshotManifest(
             snapshotId = id,
             syncId = syncId,
             name = name,
             schemaRevision = state.schemaRevision,
-            vector = vector,
+            writer = writer,
             dbSize = file.length(),
             dbSha256 = sha256Hex(file),
             files = listImages(workspaceDir(folder)),
@@ -112,8 +105,8 @@ class FileSnapshotStore(
         sendFile(name, sink)
     }
 
-    override suspend fun missingFiles(folder: String, manifest: SnapshotManifest): List<ManifestFile> =
-        manifest.files.filter { !File(imagesDir(workspaceDir(folder)), imageName(it.hash, it.ext)).exists() }
+    override suspend fun missingFiles(folder: String, files: List<ManifestFile>): List<ManifestFile> =
+        files.filter { !File(imagesDir(workspaceDir(folder)), imageName(it.hash, it.ext)).exists() }
 
     override suspend fun openIncoming(folder: String): Incoming =
         FileIncoming(File(workspaceDir(folder), "sync-tmp/in-${ids.newId()}.part"))
@@ -127,6 +120,9 @@ class FileSnapshotStore(
         }
         download.file.replaceAtomically(File(imagesDir(workspaceDir(folder)), name))
     }
+
+    override suspend fun contentOf(manifest: SnapshotManifest, incoming: Incoming, readerWriter: String) =
+        applier.contentOf(manifest, incoming as FileIncoming, readerWriter)
 
     override suspend fun apply(folder: String, manifest: SnapshotManifest, incoming: Incoming): AppliedSnapshot =
         applier.apply(workspaceDir(folder), manifest, incoming as FileIncoming)

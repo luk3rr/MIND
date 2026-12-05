@@ -13,14 +13,11 @@ enum class SyncAction {
     /** Both sides already had the same data. */
     NOTHING,
 
-    /** The data of the other device replaced this one's. */
+    /** Changes of the other device arrived here, or the whole workspace for the first time. */
     PULLED,
 
-    /** This device had the newer data and asked the other to fetch it. */
+    /** Nothing arrived, and the other device was asked to fetch what it lacks. */
     ASKED_PEER,
-
-    /** Both sides changed: the person has to choose. */
-    CONFLICT,
 
     /** Something went wrong; nothing was changed. */
     FAILED,
@@ -28,16 +25,17 @@ enum class SyncAction {
 
 data class WorkspaceOutcome(val syncId: String, val name: String, val action: SyncAction, val message: String? = null)
 
-/** What a synchronization with one device did. [problem] is set when the device could not be reached. */
+/**
+ * What a synchronization with one device did. [problem] is set when no workspace was exchanged: the device could not be
+ * reached, or [refusal] says why the exchange with it was refused.
+ */
 data class DeviceOutcome(
     val deviceId: String,
     val name: String,
     val workspaces: List<WorkspaceOutcome>,
     val problem: String? = null,
+    val refusal: SyncErrorCode? = null,
 )
-
-/** Which version a person keeps when both sides changed. */
-enum class KeepVersion { LOCAL, REMOTE }
 
 /** A workspace of this device, and whether it goes to a given device. [syncId] is `null` until it is first linked. */
 data class LinkView(val workspaceId: Int, val name: String, val syncId: String?, val linked: Boolean)
@@ -69,7 +67,6 @@ data class SyncStatus(
     val port: Int?,
     val devices: List<DeviceView>,
     val nearby: List<NearbyView>,
-    val conflicts: List<PendingConflict>,
     /** A short sentence about the last exchange that changed something, for the notice of the home screen. */
     val lastExchange: LastExchange?,
 )
@@ -110,6 +107,4 @@ interface SyncApi {
 
     /** Tells where a paired device is when discovery does not find it; the certificate is checked on the first call. */
     suspend fun setAddress(deviceId: String, host: String, port: Int)
-
-    suspend fun resolve(deviceId: String, syncId: String, keep: KeepVersion)
 }

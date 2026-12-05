@@ -19,8 +19,8 @@ private const val CODE_GROUP = 4
 private const val CODE_LENGTH = 12
 
 /**
- * Synchronization as the app uses it: turning it on and off, pairing, choosing what goes where, exchanging and
- * resolving conflicts. The port is open (and the device announced) only while it is on.
+ * Synchronization as the app uses it: turning it on and off, pairing, choosing what goes where and
+ * exchanging. The port is open (and the device announced) only while it is on.
  */
 @Suppress("TooManyFunctions")
 class SyncEngine(
@@ -46,13 +46,14 @@ class SyncEngine(
     private val nearby = mutableMapOf<String, DiscoveredPeer>()
     private val lastAuto = mutableMapOf<String, Long>()
     private val mutableStatus =
-        MutableStateFlow(SyncStatus(false, identity.name, null, emptyList(), emptyList(), emptyList(), null))
+        MutableStateFlow(SyncStatus(false, identity.name, null, emptyList(), emptyList(), null))
     private var port: Int? = null
     private var last: LastExchange? = null
     private val runner = SyncRunner(identity, state, snapshots, catalog, links, connector, nowMs) { port }
-    private val host = SyncHost(identity, state, snapshots, links, window, proofs, appVersion, ::pullRequested) {
-        scope.launch { refresh() }
-    }
+    private val host =
+        SyncHost(identity, state, snapshots, links, catalog, nowMs, window, proofs, appVersion, ::pullRequested) {
+            scope.launch { refresh() }
+        }
 
     override val status: StateFlow<SyncStatus> = mutableStatus
 
@@ -167,7 +168,7 @@ class SyncEngine(
     override suspend fun syncIdOf(workspaceId: Int): String {
         val workspace = catalog.list().first { it.id == workspaceId }
         val current = snapshots.stateOf(workspace.folder).syncId
-        return current ?: ids.newId().also { snapshots.enable(workspace.folder, it, identity.deviceId) }
+        return current ?: ids.newId().also { snapshots.enable(workspace.folder, it) }
     }
 
     override suspend fun link(deviceId: String, syncId: String, linked: Boolean) {
@@ -190,6 +191,8 @@ class SyncEngine(
         } else {
             try {
                 runner.exchange(device, address)
+            } catch (error: SyncException) {
+                DeviceOutcome(device.deviceId, device.name, emptyList(), error.message, error.code)
             } catch (@Suppress("TooGenericExceptionCaught") error: Exception) {
                 DeviceOutcome(device.deviceId, device.name, emptyList(), error.message ?: "Could not reach the device.")
             }
@@ -231,14 +234,6 @@ class SyncEngine(
         refresh()
     }
 
-    override suspend fun resolve(deviceId: String, syncId: String, keep: KeepVersion) = gate.withLock {
-        val device = state.paired().first { it.deviceId == deviceId }
-        val address = seen[deviceId] ?: device.address
-            ?: throw SyncException(SyncErrorCode.NOT_PAIRED, "Device not found on the network.")
-        runner.resolve(device, address, syncId, keep)
-        refresh()
-    }
-
     private suspend fun refresh() {
         val local = catalog.list()
         val devices = state.paired().map { device ->
@@ -268,6 +263,6 @@ class SyncEngine(
         val around = nearby.values.filter {
             it.deviceId !in paired
         }.map { NearbyView(it.deviceId, it.name, it.address) }
-        mutableStatus.value = SyncStatus(state.enabled(), identity.name, port, devices, around, state.conflicts(), last)
+        mutableStatus.value = SyncStatus(state.enabled(), identity.name, port, devices, around, last)
     }
 }

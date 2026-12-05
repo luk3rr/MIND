@@ -8,18 +8,27 @@ package com.luk3rr.mind.data.exchange
 
 import app.cash.sqldelight.TransacterImpl
 import app.cash.sqldelight.db.SqlDriver
+import com.luk3rr.mind.core.sync.CLOCK_TOLERANCE_MS
 import com.luk3rr.mind.core.sync.ChangeBatch
+import com.luk3rr.mind.core.sync.ChangeLog
 import com.luk3rr.mind.core.sync.LogHead
 import com.luk3rr.mind.core.sync.LogPosition
+import com.luk3rr.mind.core.sync.Merged
 import com.luk3rr.mind.data.ChangeWriter
 import com.luk3rr.mind.data.run
+import com.luk3rr.mind.data.writeTime
 
 /**
  * The exchange of changes of one database: what it has to tell a peer, and the merge of what a peer tells. Every
  * operation is one transaction of [driver], which must be a connection that may write. [writer] says who writes
- * here and when.
+ * here and when; [keepCopy] keeps the database as it is, under a name made from the time it is given.
  */
-internal class RowExchange(private val driver: SqlDriver, rules: List<EntityRules>, private val writer: ChangeWriter) {
+internal class RowExchange(
+    private val driver: SqlDriver,
+    rules: List<EntityRules>,
+    private val writer: ChangeWriter,
+    private val keepCopy: (String) -> Unit = {},
+) : ChangeLog {
     private val links = Links(driver)
     private val tables = rules.map { RowTable(driver, it, links) }.associateBy { it.rules.table }
     private val log = SyncLog(driver, writer.device)
@@ -30,7 +39,7 @@ internal class RowExchange(private val driver: SqlDriver, rules: List<EntityRule
         block()
     }
 
-    fun head(): LogHead = transaction { log.head() }
+    override fun head(): LogHead = transaction { log.head() }
 
     /**
      * Makes a database that has just arrived as a whole copy of the log at [source] a log of its own: it already has
@@ -43,26 +52,38 @@ internal class RowExchange(private val driver: SqlDriver, rules: List<EntityRule
 
     fun cursor(peerLog: String): Cursor? = transaction { log.cursor(peerLog) }
 
-    /** The next exchange with [peerLog] starts from the whole content again. */
-    fun forget(peerLog: String) = transaction { log.forget(peerLog) }
+    override fun resume(peer: LogHead): Long? = transaction {
+        val mine = log.head()
+        val known = log.cursor(peer.logId)
+        // A peer that began as a copy of this database has what it was copied with.
+        val born = peer.born?.takeIf { it.logId == mine.logId && it.seq <= mine.lastSeq }?.seq
+        when {
+            known != null && known.received != Cursor.NOTHING ->
+                known.received.takeIf { it >= 0 && it <= peer.lastSeq }
 
-    /** The peer of [peerLog] has our log up to [upTo]. */
-    fun noteSeen(peerLog: String, upTo: Long) = transaction {
+            born != null && born <= peer.lastSeq -> born.also {
+                log.remember(peer.logId, Cursor(received = it, seen = maxOf(it, known?.seen ?: 0)))
+            }
+
+            else -> null
+        }
+    }
+
+    override fun noteSeen(peerLog: String, upTo: Long) = transaction {
         val known = log.cursor(peerLog) ?: Cursor(received = Cursor.NOTHING, seen = 0)
         log.remember(peerLog, known.copy(seen = maxOf(known.seen, upTo)))
     }
 
-    /**
-     * What this copy has to tell the peer written by [peerWriter]: everything when [since] is `null`, else the changes
-     * after that position that did not come from the peer itself.
-     */
-    fun export(since: Long?, peerWriter: String): ChangeBatch = transaction {
+    override fun export(since: Long?, peerWriter: String): ChangeBatch = transaction {
         val head = log.head()
         val rows = tables.values.flatMap { table ->
             if (since == null) table.all() else table.changedSince(since, peerWriter)
         }
         ChangeBatch(head.logId, since, head.lastSeq, rows.map { it.change })
     }
+
+    override fun pending(peer: LogHead): Boolean =
+        export(cursor(peer.logId)?.seen ?: 0, peer.writer).changes.isNotEmpty()
 
     /** Whether applying [batch] may replace or delete something this copy already has. */
     fun touchesExisting(batch: ChangeBatch): Boolean = transaction {
@@ -72,19 +93,28 @@ internal class RowExchange(private val driver: SqlDriver, rules: List<EntityRule
         }
     }
 
-    /**
-     * Merges [batch] into this database, whole or not at all, and remembers how far the log of the peer was read.
-     * Applying a batch again changes nothing.
-     */
-    fun merge(batch: ChangeBatch): Merged = try {
-        transaction {
-            log.head()
-            val seen = log.cursor(batch.logId)?.seen ?: 0
-            BatchMerge(driver, tables, seen).apply(batch)
-                .also { log.remember(batch.logId, Cursor(batch.upTo, seen)) }
+    override fun merge(batch: ChangeBatch): Merged {
+        if (touchesExisting(batch)) keepCopy(transaction { driver.writeTime() })
+        return try {
+            transaction {
+                log.head()
+                val seen = log.cursor(batch.logId)?.seen ?: 0
+                BatchMerge(driver, tables, seen).apply(batch)
+                    .also { log.remember(batch.logId, Cursor(batch.upTo, seen)) }
+            }
+        } catch (waiting: Incomplete) {
+            transaction { log.forget(batch.logId) }
+            Merged.Waiting(waiting.rows)
         }
-    } catch (waiting: Incomplete) {
-        forget(batch.logId)
-        Merged.Waiting(waiting.rows)
+    }
+
+    override fun repairClock() = transaction {
+        val limit = writer.nowMs() + CLOCK_TOLERANCE_MS
+        driver.run("UPDATE change SET stamp = (SELECT now_ms FROM writer) WHERE stamp > ?", listOf(limit))
+        driver.run(
+            "UPDATE writer SET last_stamp = max(now_ms, (SELECT coalesce(max(stamp), 0) FROM change)) " +
+                "WHERE last_stamp > ?",
+            listOf(limit),
+        )
     }
 }

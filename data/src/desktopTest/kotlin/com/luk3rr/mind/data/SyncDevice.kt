@@ -16,7 +16,6 @@ import com.luk3rr.mind.core.store.KnownMigrations
 import com.luk3rr.mind.core.sync.PairingWindow
 import com.luk3rr.mind.core.sync.PeerConnector
 import com.luk3rr.mind.core.sync.SyncEngine
-import com.luk3rr.mind.core.sync.VersionVector
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.runBlocking
@@ -40,7 +39,7 @@ internal class Device(val dir: File, val name: String, private val scope: Corout
         },
     ) { DEVICE_NOW }
     val state = FileSyncState(dir.path)
-    val core: CoreApi = DefaultCoreApi(BundledStoreFactory { identity.deviceId }, dir.path, DEVICE_KNOWN) { DEVICE_NOW }
+    val core: CoreApi = DefaultCoreApi(BundledStoreFactory { DEVICE_NOW }, dir.path, DEVICE_KNOWN) { DEVICE_NOW }
     val snapshots = FileSnapshotStore(dir.path, DEVICE_KNOWN, { DEVICE_NOW })
     val server = TlsSyncServer(identity, { fingerprint ->
         runBlocking { state.paired().firstOrNull { it.fingerprint == fingerprint }?.deviceId }
@@ -68,9 +67,11 @@ internal class Device(val dir: File, val name: String, private val scope: Corout
         localHost = { "127.0.0.1" },
     )
 
-    suspend fun topics(): List<String> {
-        check(core.openWorkspace(1) is Result.Ok)
-        return (core.topics.list(WorkspaceOnlyInput(1)) as Result.Ok).data.topics.map { it.name }
+    suspend fun topics(): List<String> = topicsOf(1)
+
+    suspend fun topicsOf(workspaceId: Int): List<String> {
+        check(core.openWorkspace(workspaceId) is Result.Ok)
+        return (core.topics.list(WorkspaceOnlyInput(workspaceId)) as Result.Ok).data.topics.map { it.name }
     }
 
     suspend fun rename(from: String, to: String) {
@@ -78,8 +79,6 @@ internal class Device(val dir: File, val name: String, private val scope: Corout
         val topic = (core.topics.list(WorkspaceOnlyInput(1)) as Result.Ok).data.topics.first { it.name == from }
         check(core.topics.rename(TopicRenameInput(1, topic.id, to)) is Result.Ok)
     }
-
-    fun vector(): VersionVector = runBlocking { snapshots.stateOf(DEVICE_FOLDER).vector }
 
     fun stop() {
         server.stop()

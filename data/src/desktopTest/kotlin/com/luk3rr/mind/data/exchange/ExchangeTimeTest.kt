@@ -6,6 +6,7 @@
 
 package com.luk3rr.mind.data.exchange
 
+import com.luk3rr.mind.core.sync.Merged
 import com.luk3rr.mind.data.fillLarge
 import com.luk3rr.mind.data.frozenMigrations
 import com.luk3rr.mind.data.migrateFile

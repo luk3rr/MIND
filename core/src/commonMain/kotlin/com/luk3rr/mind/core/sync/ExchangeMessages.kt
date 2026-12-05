@@ -31,3 +31,18 @@ data class LogHead(val logId: String, val writer: String, val lastSeq: Long, val
 /** A position in a log. */
 @Serializable
 data class LogPosition(val logId: String, val seq: Long)
+
+/** `POST /v1/workspaces/{syncId}/changes`: the changes after [since]; [reader] is the log of who asks. */
+@Serializable
+data class ChangesRequest(val reader: LogHead, val since: Long, val nowMs: Long)
+
+/** `POST /v1/workspaces/{syncId}/result`: whether what was read from this device was applied by the reader. */
+@Serializable
+data class ExchangeResult(
+    /** The log of the reader. */
+    val logId: String,
+    /** The position of this device's log the reader reached. */
+    val upTo: Long,
+    val applied: Boolean,
+    val message: String? = null,
+)

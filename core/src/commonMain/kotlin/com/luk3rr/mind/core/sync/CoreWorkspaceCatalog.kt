@@ -37,6 +37,25 @@ internal class CoreWorkspaceCatalog(
         throw SyncException(SyncErrorCode.FOLDER_NOT_CLAIMED, "A workspace could not be created for \"$name\".")
     }
 
+    override suspend fun <T> exchanging(workspace: LocalWorkspace, block: (ChangeLog) -> T): T =
+        stores.swapping(workspace.id) {
+            val open = stores[workspace.id]?.store as? ExchangingStore
+            open?.exchanging(block) ?: opening(workspace, block)
+        }
+
+    private suspend fun <T> opening(workspace: LocalWorkspace, block: (ChangeLog) -> T): T {
+        stores.upgradeWorkspace(workspace.folder)
+        val store = factory.openWritableWorkspace(dataDir, workspace.folder)
+        return try {
+            if (stores.migrationProblem(store.appliedMigrations(), stores.knownWorkspace) != null) {
+                throw SyncException(SyncErrorCode.SCHEMA_NEWER, "O workspace foi criado por uma versão mais nova.")
+            }
+            checkNotNull(store as? ExchangingStore) { "this store cannot exchange changes" }.exchanging(block)
+        } finally {
+            store.close()
+        }
+    }
+
     override suspend fun <T> closed(workspace: LocalWorkspace, block: suspend () -> T): T =
         stores.swapping(workspace.id) {
             val open = stores[workspace.id]

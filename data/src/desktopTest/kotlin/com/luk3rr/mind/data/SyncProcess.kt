@@ -8,7 +8,6 @@ package com.luk3rr.mind.data
 
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.WorkspaceOnlyInput
-import com.luk3rr.mind.core.sync.KeepVersion
 import com.luk3rr.mind.core.sync.PeerAddress
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -22,7 +21,7 @@ import kotlin.system.exitProcess
  * per line from the standard input and answers with one line (`OK ...` or `ERROR ...`); `QUIT` ends it.
  *
  *     ENABLE | DISABLE | SYNCID | INVITE | PAIR <code> <host:port> | LINK <device> <syncId> | RENAME <from> <to>
- *     | SYNC | RESOLVE <device> <syncId> LOCAL|REMOTE | TOPICS | VECTOR | CONFLICTS | QUIT
+ *     | SYNC | TOPICS | QUIT
  */
 fun main(args: Array<String>) {
     val device = Device(File(args[0]), args[1], CoroutineScope(SupervisorJob() + Dispatchers.Default))
@@ -53,10 +52,7 @@ private class SyncCommands(private val device: Device) {
         "LINK" -> link(words[1], words[2])
         "RENAME" -> rename(words[1], words[2])
         "SYNC" -> sync()
-        "RESOLVE" -> resolve(words[1], words[2], KeepVersion.valueOf(words[3]))
         "TOPICS" -> topics()
-        "VECTOR" -> "OK ${device.vector().counters.toSortedMap()}"
-        "CONFLICTS" -> "OK ${device.engine.status.value.conflicts.size}"
         else -> "OK"
     }
 
@@ -85,11 +81,6 @@ private class SyncCommands(private val device: Device) {
             listOfNotNull(it.problem) + it.workspaces.map { w -> w.action.name + (w.message?.let { m -> ":$m" } ?: "") }
         }
         return "OK ${outcome.joinToString(",")}"
-    }
-
-    private suspend fun resolve(deviceId: String, syncId: String, keep: KeepVersion): String {
-        device.engine.resolve(deviceId, syncId, keep)
-        return "OK"
     }
 
     private suspend fun topics(): String {

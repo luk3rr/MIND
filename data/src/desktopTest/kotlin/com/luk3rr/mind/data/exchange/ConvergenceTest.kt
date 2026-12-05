@@ -6,6 +6,7 @@
 
 package com.luk3rr.mind.data.exchange
 
+import com.luk3rr.mind.core.sync.Merged
 import java.nio.file.Files
 import kotlin.random.Random
 import kotlin.test.Test

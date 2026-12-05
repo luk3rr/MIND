@@ -10,7 +10,11 @@ package com.luk3rr.mind.data
 
 import com.luk3rr.mind.core.IdSource
 import com.luk3rr.mind.core.sync.ByteSink
+import com.luk3rr.mind.core.sync.ChangeBatch
+import com.luk3rr.mind.core.sync.ChangesRequest
+import com.luk3rr.mind.core.sync.ExchangeResult
 import com.luk3rr.mind.core.sync.Hello
+import com.luk3rr.mind.core.sync.LogHead
 import com.luk3rr.mind.core.sync.PROOF_CLIENT
 import com.luk3rr.mind.core.sync.PROOF_SERVER
 import com.luk3rr.mind.core.sync.PairReply
@@ -18,11 +22,12 @@ import com.luk3rr.mind.core.sync.PairRequest
 import com.luk3rr.mind.core.sync.PairingWindow
 import com.luk3rr.mind.core.sync.PeerAddress
 import com.luk3rr.mind.core.sync.PullRequest
+import com.luk3rr.mind.core.sync.SYNC_PROTOCOL
 import com.luk3rr.mind.core.sync.SnapshotManifest
+import com.luk3rr.mind.core.sync.SnapshotRequest
 import com.luk3rr.mind.core.sync.SyncErrorCode
 import com.luk3rr.mind.core.sync.SyncException
 import com.luk3rr.mind.core.sync.SyncHandlers
-import com.luk3rr.mind.core.sync.VersionVector
 import com.luk3rr.mind.core.sync.WorkspaceEntry
 import com.luk3rr.mind.core.sync.sameText
 import kotlinx.coroutines.runBlocking
@@ -73,12 +78,20 @@ private class FakeHandlers(private val self: DeviceIdentity) : SyncHandlers {
 
     override suspend fun hello(caller: String): Hello {
         calls += "hello:$caller"
-        return Hello(1, self.deviceId, self.name, "test")
+        return Hello(SYNC_PROTOCOL, self.deviceId, self.name, "test", NOW)
     }
 
-    override suspend fun workspaces(caller: String) = listOf(WorkspaceEntry("w", "Study", "0008", VersionVector()))
+    override suspend fun workspaces(caller: String) =
+        listOf(WorkspaceEntry("w", "Study", "0012", LogHead("log", "writer", 3)))
 
-    override suspend fun createSnapshot(caller: String, syncId: String): SnapshotManifest =
+    override suspend fun changes(caller: String, syncId: String, request: ChangesRequest) =
+        ChangeBatch("log", request.since, request.since + 1, emptyList())
+
+    override suspend fun result(caller: String, syncId: String, result: ExchangeResult) {
+        calls += "result:$caller:$syncId:${result.upTo}:${result.applied}"
+    }
+
+    override suspend fun createSnapshot(caller: String, syncId: String, request: SnapshotRequest): SnapshotManifest =
         throw SyncException(SyncErrorCode.SYNC_OFF, "off")
 
     override suspend fun download(caller: String, snapshotId: String, sink: ByteSink) {
@@ -90,7 +103,7 @@ private class FakeHandlers(private val self: DeviceIdentity) : SyncHandlers {
     override suspend fun file(caller: String, syncId: String, hash: String, sink: ByteSink) = Unit
 
     override suspend fun pullRequested(caller: String, syncId: String, request: PullRequest, remoteHost: String) {
-        calls += "pull:$caller:$syncId:${request.vector["x"]}:${request.port}:$remoteHost"
+        calls += "pull:$caller:$syncId:${request.port}:$remoteHost"
     }
 }
 
@@ -237,9 +250,13 @@ class TlsSyncTest {
         assertEquals(BIG.toLong(), counter.bytes)
         val gone = assertFailsWith<SyncException> { client.download("gone", Counter()) }
         assertEquals(SyncErrorCode.SNAPSHOT_GONE, gone.code)
-        assertEquals(SyncErrorCode.SYNC_OFF, assertFailsWith<SyncException> { client.createSnapshot("w") }.code)
-        client.requestPull("w", VersionVector(mapOf("x" to 4L)), 4321)
-        assertTrue("pull:${pair.b.deviceId}:w:4:4321:127.0.0.1" in pair.handlers.calls)
+        val refused = assertFailsWith<SyncException> { client.createSnapshot("w", SnapshotRequest(NOW)) }
+        assertEquals(SyncErrorCode.SYNC_OFF, refused.code)
+        assertEquals(8, client.changes("w", ChangesRequest(LogHead("mine", "b", 1), 7, NOW)).upTo)
+        client.result("w", ExchangeResult("mine", 8, applied = true))
+        assertTrue("result:${pair.b.deviceId}:w:8:true" in pair.handlers.calls)
+        client.requestPull("w", 4321)
+        assertTrue("pull:${pair.b.deviceId}:w:4321:127.0.0.1" in pair.handlers.calls)
         pair.server.stop()
     }
 

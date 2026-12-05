@@ -16,10 +16,14 @@ import kotlin.random.Random
 
 private const val LOG_ID_BYTES = 16
 
-/** What this database remembers about the log of a peer; [received] is negative while nothing was applied from it. */
+/** What this database remembers about the log of a peer; [received] is negative while there is nowhere to resume. */
 internal data class Cursor(val received: Long, val seen: Long) {
     companion object {
+        /** Nothing was applied from the peer yet. */
         const val NOTHING = -1L
+
+        /** What came from the peer could not be applied: the next exchange compares the whole content. */
+        const val WHOLE = -2L
     }
 }
 
@@ -45,6 +49,7 @@ internal class SyncLog(private val driver: SqlDriver, private val writer: String
     fun renew(born: LogPosition?): LogHead {
         val id = Random.nextBytes(LOG_ID_BYTES).toHexString()
         driver.run("DELETE FROM sync_peer")
+        driver.run("DELETE FROM sync_discarded")
         driver.run(
             "INSERT OR REPLACE INTO sync_log (id, log_id, owner, born_log, born_seq) VALUES (1, ?, ?, ?, ?)",
             listOf(id, writer, born?.logId, born?.seq),
@@ -62,5 +67,6 @@ internal class SyncLog(private val driver: SqlDriver, private val writer: String
         listOf(peerLog, cursor.received, cursor.seen),
     )
 
-    fun forget(peerLog: String) = driver.run("DELETE FROM sync_peer WHERE log_id = ?", listOf(peerLog))
+    /** The next exchange with the peer compares the whole content. */
+    fun forget(peerLog: String) = remember(peerLog, Cursor(received = Cursor.WHOLE, seen = 0))
 }

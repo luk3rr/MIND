@@ -7,6 +7,7 @@
 package com.luk3rr.mind.data.exchange
 
 import com.luk3rr.mind.core.sync.ChangeBatch
+import com.luk3rr.mind.core.sync.Merged
 import com.luk3rr.mind.data.ChangeWriter
 import com.luk3rr.mind.data.migrateFile
 import com.luk3rr.mind.data.open
@@ -47,7 +48,7 @@ internal class Replica(root: File, val device: String, source: File? = null) {
     fun pull(other: Replica): Merged {
         val mine = exchange { it.head() }
         val theirs = other.exchange { it.head() }
-        val since = exchange { it.cursor(theirs.logId) }?.received?.takeIf { it >= 0 }
+        val since = exchange { it.resume(theirs) }
         val batch = other.exchange { it.export(since, mine.writer) }
         val merged = exchange { it.merge(batch) }
         if (merged is Merged.Whole) other.exchange { it.noteSeen(mine.logId, batch.upTo) }

@@ -18,7 +18,6 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runComposeUiTest
 import com.luk3rr.mind.core.sync.DeviceOutcome
 import com.luk3rr.mind.core.sync.DeviceView
-import com.luk3rr.mind.core.sync.KeepVersion
 import com.luk3rr.mind.core.sync.LastExchange
 import com.luk3rr.mind.core.sync.LinkView
 import com.luk3rr.mind.core.sync.NearbyView
@@ -26,7 +25,6 @@ import com.luk3rr.mind.core.sync.PairedDevice
 import com.luk3rr.mind.core.sync.PairingInvite
 import com.luk3rr.mind.core.sync.PairingOffer
 import com.luk3rr.mind.core.sync.PeerAddress
-import com.luk3rr.mind.core.sync.PendingConflict
 import com.luk3rr.mind.core.sync.RemoteView
 import com.luk3rr.mind.core.sync.SyncAction
 import com.luk3rr.mind.core.sync.SyncApi
@@ -34,8 +32,6 @@ import com.luk3rr.mind.core.sync.SyncErrorCode
 import com.luk3rr.mind.core.sync.SyncException
 import com.luk3rr.mind.core.sync.SyncProblem
 import com.luk3rr.mind.core.sync.SyncStatus
-import com.luk3rr.mind.core.sync.SyncSummary
-import com.luk3rr.mind.core.sync.VersionVector
 import com.luk3rr.mind.core.sync.WorkspaceOutcome
 import com.luk3rr.mind.core.sync.toText
 import com.luk3rr.mind.ui.app.Section
@@ -54,15 +50,6 @@ internal val OFFER = PairingOffer(
     "PC-sala",
     NOW + 120_000,
 )
-internal val CONFLICT = PendingConflict(
-    "tablet",
-    "sync-1",
-    "Biologia",
-    VersionVector(mapOf("pc" to 4L, "tablet" to 1L)),
-    VersionVector(mapOf("pc" to 3L, "tablet" to 2L)),
-    NOW,
-)
-
 internal fun device(
     online: Boolean = true,
     linked: Boolean = false,
@@ -81,10 +68,9 @@ internal fun device(
 internal fun status(
     enabled: Boolean = true,
     devices: List<DeviceView> = listOf(device()),
-    conflicts: List<PendingConflict> = emptyList(),
     last: LastExchange? = null,
     nearby: List<NearbyView> = emptyList(),
-) = SyncStatus(enabled, "PC-sala", if (enabled) 47653 else null, devices, nearby, conflicts, last)
+) = SyncStatus(enabled, "PC-sala", if (enabled) 47653 else null, devices, nearby, last)
 
 /** A synchronization that answers from a script and remembers what it was asked. */
 internal class ScriptedSync(initial: SyncStatus) : SyncApi {
@@ -141,9 +127,6 @@ internal class ScriptedSync(initial: SyncStatus) : SyncApi {
     }
 
     override suspend fun setAddress(deviceId: String, host: String, port: Int) = note("address:$deviceId:$host:$port")
-
-    override suspend fun resolve(deviceId: String, syncId: String, keep: KeepVersion) =
-        note("resolve:$deviceId:$syncId:$keep")
 }
 
 @OptIn(ExperimentalTestApi::class)
@@ -371,30 +354,6 @@ class SyncScreensTest {
     }
 
     @Test
-    fun aConflictIsResolvedByChoosingAVersion() = runComposeUiTest {
-        val sync = ScriptedSync(status(conflicts = listOf(CONFLICT)))
-        open(sync)
-        goToDevices()
-        onNodeWithTag("conflict-open-sync-1").performScrollTo().performClick()
-        onNodeWithText("Conflito em \"Biologia\"").assertIsDisplayed()
-        onNodeWithTag("keep-remote").performScrollTo().performClick()
-        waitForIdle()
-        assertTrue("resolve:tablet:sync-1:REMOTE" in sync.calls)
-    }
-
-    @Test
-    fun decidingLaterChangesNothing() = runComposeUiTest {
-        val sync = ScriptedSync(status(conflicts = listOf(CONFLICT)))
-        open(sync)
-        goToDevices()
-        onNodeWithTag("conflict-open-sync-1").performScrollTo().performClick()
-        onNodeWithTag("conflict-later").performScrollTo().performClick()
-        waitForIdle()
-        assertTrue(sync.calls.none { it.startsWith("resolve") })
-        onNodeWithTag("sync-pair-new").assertIsDisplayed()
-    }
-
-    @Test
     fun aFailedExchangeIsShownOnTheDeviceAndOnToday() = runComposeUiTest {
         val problem = SyncProblem("Biologia: o outro aparelho está ocupado", NOW)
         val sync = ScriptedSync(status(devices = listOf(device(problem = problem))))
@@ -407,30 +366,24 @@ class SyncScreensTest {
     }
 
     @Test
-    fun theConflictShowsWhatEachSideHolds() = runComposeUiTest {
-        val withCounts = CONFLICT.copy(
-            localSummary = SyncSummary(120, 30, 340),
-            remoteSummary = SyncSummary(118, 30, 352),
-        )
-        val sync = ScriptedSync(status(conflicts = listOf(withCounts)))
+    fun todayTellsWhatWasSynced() = runComposeUiTest {
+        val sync = ScriptedSync(status(last = LastExchange("Tablet-Lucas", NOW, listOf("Biologia"))))
         open(sync)
-        goToDevices()
-        onNodeWithTag("conflict-open-sync-1").performScrollTo().performClick()
-        onNodeWithText("120 cards · 30 questões · 340 tentativas").assertIsDisplayed()
-        onNodeWithText("118 cards · 30 questões · 352 tentativas").assertIsDisplayed()
+        onNodeWithTag("sync-notice").assertIsDisplayed()
+        onNodeWithTag("sync-notice-open").performClick()
+        waitForIdle()
+        onNodeWithText("Aparelhos pareados").assertIsDisplayed()
     }
 
     @Test
-    fun todayTellsWhatWasSyncedAndWhatWaitsForAChoice() = runComposeUiTest {
-        val sync =
-            ScriptedSync(
-                status(conflicts = listOf(CONFLICT), last = LastExchange("Tablet-Lucas", NOW, listOf("Biologia"))),
-            )
+    fun aRefusalOfTheWholeDeviceSaysWhy() = runComposeUiTest {
+        val sync = ScriptedSync(status())
+        val why = "Os relógios dos dois aparelhos diferem em mais de 5 minutos. Confira a data e a hora nos dois"
+        sync.outcomes = listOf(DeviceOutcome("tablet", "Tablet-Lucas", emptyList(), why, SyncErrorCode.CLOCK_SKEW))
         open(sync)
-        onNodeWithTag("sync-notice").assertIsDisplayed()
-        onNodeWithTag("sync-conflict-notice").assertIsDisplayed()
-        onNodeWithTag("sync-conflict-open").performClick()
+        goToDevices()
+        onNodeWithTag("sync-now-tablet").performScrollTo().performClick()
         waitForIdle()
-        onNodeWithText("Aparelhos pareados").assertIsDisplayed()
+        onNodeWithText("Tablet-Lucas: $why.").performScrollTo().assertIsDisplayed()
     }
 }

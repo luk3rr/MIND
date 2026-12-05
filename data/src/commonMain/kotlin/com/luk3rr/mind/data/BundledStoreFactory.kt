@@ -8,6 +8,7 @@
 
 package com.luk3rr.mind.data
 
+import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.sqlite.execSQL
 import com.luk3rr.mind.core.store.AppStore
@@ -117,9 +118,12 @@ private const val WRITER_ID_BYTES = 16
 /** Whether a file exists; the platform modules implement it with their file API. */
 internal expect fun fileExists(path: String): Boolean
 
+/** Makes the connection wait for the lock of another one, such as the last one closing, instead of failing. */
+internal fun waitForLocks(connection: SQLiteConnection) = connection.execSQL("PRAGMA busy_timeout = $BUSY_TIMEOUT_MS")
+
 internal fun readOnlyDriver(path: String): BundledSqlDriver {
     require(fileExists(path)) { "missing database: $path" }
-    return BundledSqlDriver(BundledSQLiteDriver().open(path, SQLITE_OPEN_READONLY))
+    return BundledSqlDriver(BundledSQLiteDriver().open(path, SQLITE_OPEN_READONLY).also(::waitForLocks))
 }
 
 /**
@@ -130,7 +134,7 @@ internal fun writableDriver(path: String): BundledSqlDriver {
     require(fileExists(path)) { "missing database: $path" }
     val connection = BundledSQLiteDriver().open(path, SQLITE_OPEN_READWRITE)
     try {
-        connection.execSQL("PRAGMA busy_timeout = $BUSY_TIMEOUT_MS")
+        waitForLocks(connection)
         connection.execSQL("PRAGMA foreign_keys = ON")
         connection.execSQL("PRAGMA journal_mode = WAL")
     } catch (@Suppress("TooGenericExceptionCaught") error: Exception) {
@@ -158,6 +162,13 @@ internal fun migrateDatabase(path: String, migrations: List<Migration>, appliedA
     }
 }
 
+/** Who the changes of this data folder are written by: a random identifier, made on the first need. */
+internal fun writerId(dataDir: String): String {
+    val path = "$dataDir/$WRITER_ID_FILE"
+    return readTextOrNull(path)?.trim()?.takeIf { it.isNotEmpty() }
+        ?: Random.nextBytes(WRITER_ID_BYTES).toHexString().also { writeTextAtomically(path, it) }
+}
+
 /** Opens the databases of a data folder with the bundled SQLite; they are read-only unless asked otherwise. */
 @Suppress("TooManyFunctions") // the port has one function per file operation of a data folder
 class BundledStoreFactory(
@@ -165,7 +176,6 @@ class BundledStoreFactory(
     private val environment: Map<String, String>? = null,
     /** The clock the changes of a workspace are stamped with, in epoch milliseconds. */
     private val nowMs: () -> Long = { Clock.System.now().toEpochMilliseconds() },
-    private val syncDevice: () -> String? = { null },
 ) : StoreFactory {
     override suspend fun openApp(dataDir: String): AppStore = SqlAppStore(readOnlyDriver("$dataDir/app.db"))
 
@@ -239,13 +249,6 @@ class BundledStoreFactory(
     override suspend fun migratePlanning(dataDir: String, appliedAt: String) =
         migrateDatabase(planningFile(dataDir), GeneratedMigrations.planning, appliedAt)
 
-    /** Who the changes of this data folder are written by: a random identifier, made on the first need. */
-    private fun writerId(dataDir: String): String {
-        val path = "$dataDir/$WRITER_ID_FILE"
-        return readTextOrNull(path)?.trim()?.takeIf { it.isNotEmpty() }
-            ?: Random.nextBytes(WRITER_ID_BYTES).toHexString().also { writeTextAtomically(path, it) }
-    }
-
     private fun planningFile(dataDir: String) = "$dataDir/planning.db"
 
     override fun workspaceArchives(dataDir: String) = workspaceArchivesOf(dataDir)
@@ -261,8 +264,8 @@ class BundledStoreFactory(
     override suspend fun openWritableWorkspace(dataDir: String, folder: String): WritableWorkspaceStore =
         SqlWritableWorkspaceStore(
             writableDriver("$dataDir/workspaces/$folder/workspace.db"),
-            syncDevice = syncDevice,
             writer = ChangeWriter(writerId(dataDir), nowMs),
+            keepCopy = { keepCopyBeforeExchange("$dataDir/workspaces/$folder", it) },
         )
 
     override suspend fun folderMarkerText(dataDir: String): String? = readTextOrNull("$dataDir/$FOLDER_MARKER_FILE")
