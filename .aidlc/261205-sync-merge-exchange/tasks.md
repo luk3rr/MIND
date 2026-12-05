@@ -21,10 +21,16 @@ Cada unit termina com o comando de verificação verde, commit explicado, push n
 
 ## UNIT-1 — motor de fusão (esqueleto)
 
-- [ ] T-1.1 Migração `workspace/0012`: `merged_into`, `sync_log`, `sync_peer`, `sync_discarded` — ADR-4, 5, 8; testes: conversão sem perda
-- [ ] T-1.2 Regras por entidade e exportação (estado inteiro e desde um `seq`), com referências por `uid` — FR-6, FR-8; testes: toda coluna do esquema está classificada, citações e questão de origem
-- [ ] T-1.3 Fusão em uma transação, ordem total, apagar vence, perdedoras, relógio, revisão sem aparelho — FR-1 a FR-4, FR-7; testes: criar, editar, apagar e revisar nos dois lados, repetir não muda, interrupção
-- [ ] T-1.4 Cursores por par e identidade do registro — FR-7, FR-8; testes: sem eco, três bancos em cadeia
+- [x] T-1.1 Migração `workspace/0012`: `merged_into`, `sync_log`, `sync_peer`, `sync_discarded` — ADR-4, 5, 8; testes: conversão sem perda
+- [x] T-1.2 Regras por entidade e exportação (estado inteiro e desde um `seq`), com referências por `uid` — FR-6, FR-8; testes: toda coluna do esquema está classificada, citações e questão de origem
+- [x] T-1.3 Fusão em uma transação, ordem total, apagar vence, perdedoras, relógio, revisão sem aparelho — FR-1 a FR-4, FR-7; testes: criar, editar, apagar e revisar nos dois lados, repetir não muda, interrupção
+- [x] T-1.4 Cursores por par e identidade do registro — FR-7, FR-8; testes: sem eco, três bancos em cadeia
+
+Resultado (2026-12-05): `make quality` sem achados; testes de `:core`, `:data` e `:ui` no desktop verdes, com 15 testes
+novos em `RowExchangeTest`. Leituras do workspace grande iguais antes e depois da `0012` (itens 42 ms, tópicos 5 ms)
+[mem: M-44]. Arquivos: `data/migrations/workspace/0012_sync_exchange.sql`, `data/.../exchange/`,
+`core/.../sync/ExchangeMessages.kt`. Desvio: a versão perdedora é guardada no aparelho que junta as duas (ADR-4);
+guardá-la só em quem a escreveu falhava na ordem normal de uma troca.
 
 ## UNIT-2 — tópicos e convergência
 

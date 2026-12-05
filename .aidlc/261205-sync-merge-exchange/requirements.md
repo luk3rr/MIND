@@ -81,7 +81,7 @@ falha, vazio, carregando, erro ao ler) e a janela estreita.
 | ID    | Requisito | Origem |
 |-------|-----------|--------|
 | FR-1  | Depois de uma troca entre dois aparelhos, o que cada um criou, editou e apagou vale nos dois; com três ou mais, mudanças passam adiante por qualquer par e todos chegam ao mesmo conteúdo | SM-1, SM-2 |
-| FR-2  | Quando a mesma linha mudou nos dois lados, vence a gravação mais recente; a versão substituída fica guardada no aparelho que a perdeu | study ADR-3 |
+| FR-2  | Quando a mesma linha mudou nos dois lados, vence a gravação mais recente; a versão que perdeu fica guardada no aparelho que juntou as duas | study ADR-3 |
 | FR-3  | Apagar vence nos casos de D-5; recriar o que se pode recriar hoje continua funcionando | D-5 |
 | FR-4  | Revisões, respostas, pré-testes e intervalos de estudo de todos os aparelhos ficam no histórico; a agenda do card é a da gravação mais recente; uma revisão recebida sem aparelho não passa a contar como feita aqui | study ADR-5; format "Para a intent de fusão" |
 | FR-5  | Dois tópicos com o mesmo nome (sem distinguir maiúsculas), criados em separado ou por renomear, viram um, e tudo o que apontava para qualquer deles aponta para o que ficou; juntar tópicos na tela vale também para o que chegar depois apontando para o juntado | study ADR-6 |

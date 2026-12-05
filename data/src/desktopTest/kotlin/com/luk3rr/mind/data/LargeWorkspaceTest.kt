@@ -60,7 +60,7 @@ private val CONVERSION_LIMIT = 30.seconds
 private const val GROWTH_LIMIT = 1.25
 
 /** A large invented workspace, the size of the one the synchronization study measured. */
-private fun fillLarge(database: File) {
+internal fun fillLarge(database: File) {
     BundledSQLiteDriver().open(database.absolutePath).use { connection ->
         connection.execSQL("BEGIN")
         STATEMENTS.forEach(connection::execSQL)
