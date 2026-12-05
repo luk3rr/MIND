@@ -21,11 +21,11 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-private const val SYNC_ID = "sync-id-1"
+internal const val SYNC_ID = "sync-id-1"
 
 /** Two fake devices that paired and share the workspace "Study", which the second received from the first. */
 @OptIn(ExperimentalCoroutinesApi::class)
-private class Pairing(private val scope: TestScope) {
+internal class Pairing(private val scope: TestScope) {
     val world = World()
     private var n = 0
     private val ids = IdSource { "id-${++n}" }

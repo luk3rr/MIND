@@ -218,6 +218,7 @@ internal fun SyncContent(sync: SyncModel, tzOffset: (Long) -> Int, scanQr: (susp
     when (sync.view) {
         SyncView.Devices -> DispositivosScreen(sync, tzOffset)
         SyncView.Pair -> PairScreen(sync, scanQr)
+        SyncView.History -> HistoryScreen(sync, tzOffset)
     }
 }
 

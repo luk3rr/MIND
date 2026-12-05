@@ -45,4 +45,6 @@ data class ExchangeResult(
     val upTo: Long,
     val applied: Boolean,
     val message: String? = null,
+    /** What the reader changed, for the history of the device that sent it. */
+    val items: ExchangeItems? = null,
 )

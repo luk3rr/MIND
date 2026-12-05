@@ -26,6 +26,7 @@ private const val CODE_LENGTH = 12
 class SyncEngine(
     private val identity: Identity,
     private val state: SyncState,
+    kept: HistoryStore,
     private val snapshots: SnapshotStore,
     private val catalog: WorkspaceCatalog,
     private val connector: PeerConnector,
@@ -49,11 +50,22 @@ class SyncEngine(
         MutableStateFlow(SyncStatus(false, identity.name, null, emptyList(), emptyList(), null))
     private var port: Int? = null
     private var last: LastExchange? = null
-    private val runner = SyncRunner(identity, state, snapshots, catalog, links, connector, nowMs) { port }
-    private val host =
-        SyncHost(identity, state, snapshots, links, catalog, nowMs, window, proofs, appVersion, ::pullRequested) {
-            scope.launch { refresh() }
-        }
+    private val history = ExchangeHistory(kept, ids, nowMs)
+    private val runner = SyncRunner(identity, state, snapshots, catalog, links, connector, nowMs, { port }, history)
+    private val host = SyncHost(
+        identity,
+        state,
+        snapshots,
+        links,
+        catalog,
+        nowMs,
+        window,
+        proofs,
+        appVersion,
+        ::pullRequested,
+        { scope.launch { refresh() } },
+        history,
+    )
 
     override val status: StateFlow<SyncStatus> = mutableStatus
 
@@ -197,8 +209,16 @@ class SyncEngine(
                 DeviceOutcome(device.deviceId, device.name, emptyList(), error.message ?: "Could not reach the device.")
             }
         }
+        if (outcome.problem != null) history.failed(Subject(device.deviceId, device.name), unreached(outcome))
         remember(device, address, outcome)
         return outcome
+    }
+
+    /** Why no workspace was exchanged with a device, in words for the person. */
+    private fun unreached(outcome: DeviceOutcome): String {
+        val why = outcome.problem?.takeIf { outcome.refusal in EXPLAINED_REFUSALS }
+            ?: "Não foi possível conectar ao aparelho"
+        return "${why.trimEnd('.')}. $UNCHANGED"
     }
 
     /** Keeps the address that worked and whether the exchange failed, for the screens to say so. */
@@ -221,6 +241,8 @@ class SyncEngine(
             if (pulled.isNotEmpty()) last = LastExchange(outcome.name, nowMs(), pulled)
         }
     }
+
+    override suspend fun history(): SyncHistory = history.read()
 
     override suspend fun setAddress(deviceId: String, host: String, port: Int) {
         val device = state.paired().first { it.deviceId == deviceId }

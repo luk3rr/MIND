@@ -39,37 +39,48 @@ class TableColumn<T>(
 )
 
 /** The columns that are shown, how wide each one is, and the ones that are left to be opened. */
-internal class TableLayout<T>(val shown: List<TableColumn<T>>, val widths: List<Dp>, val hidden: List<TableColumn<T>>) {
+internal class TableLayout<T>(
+    val shown: List<TableColumn<T>>,
+    val widths: List<Dp>,
+    val hidden: List<TableColumn<T>>,
+    /** Whether the rows open even when no column is left out. */
+    private val opens: Boolean = false,
+) {
     val total: Dp
         get() = widths.fold(0.dp) { sum, width -> sum + width } + COLUMN_GAP * (widths.size + 1) +
-            if (hidden.isEmpty()) 0.dp else EXPANDER_WIDTH + COLUMN_GAP
+            if (hidden.isEmpty() && !opens) 0.dp else EXPANDER_WIDTH + COLUMN_GAP
 }
 
 /**
  * Fits [columns] in the room there is: while they do not fit, the last one that is not primary leaves the header and
  * opens under the row that is pressed, so nothing is ever out of sight to the side.
  */
-internal fun <T> layoutOf(columns: List<TableColumn<T>>, available: Dp, textScale: Float = 1f): TableLayout<T> {
+internal fun <T> layoutOf(
+    columns: List<TableColumn<T>>,
+    available: Dp,
+    textScale: Float = 1f,
+    opens: Boolean = false,
+): TableLayout<T> {
     fun needed(column: TableColumn<T>) = column.width * textScale
     var shown = columns
     var hidden = emptyList<TableColumn<T>>()
-    var natural = TableLayout(shown, shown.map(::needed), hidden)
+    var natural = TableLayout(shown, shown.map(::needed), hidden, opens)
     while (natural.total > available) {
         val leaving = shown.lastOrNull { !it.primary } ?: break
         shown = shown - leaving
         hidden = columns.filter { it !in shown }
-        natural = TableLayout(shown, shown.map(::needed), hidden)
+        natural = TableLayout(shown, shown.map(::needed), hidden, opens)
     }
     val spare = available - natural.total
     val shares = shown.fold(0f) { sum, column -> sum + column.grow }
     if (shares == 0f) return natural
     val widths = shown.map { (needed(it) + spare * (it.grow / shares)).coerceAtLeast(NARROWEST_COLUMN) }
-    return TableLayout(shown, widths, hidden)
+    return TableLayout(shown, widths, hidden, opens)
 }
 
 /**
  * Data to be compared, one thing in each row and one fact in each column, under a header. [rowKey] tells the rows apart
- * and [rowTag] names them for tests.
+ * and [rowTag] names them for tests. With [detail], every row opens to show it.
  */
 @Composable
 fun <T> DataTable(
@@ -78,11 +89,12 @@ fun <T> DataTable(
     rowKey: (T) -> Any,
     modifier: Modifier = Modifier,
     rowTag: (T) -> String? = { null },
+    detail: (@Composable (T) -> Unit)? = null,
 ) {
     val line = LocalPalette.current.line
     val textScale = LocalTextScale.current
     BoxWithConstraints(modifier.fillMaxWidth()) {
-        val layout = layoutOf(columns, maxWidth, textScale)
+        val layout = layoutOf(columns, maxWidth, textScale, detail != null)
         Column(Modifier.fillMaxWidth()) {
             TableHeader(layout)
             HorizontalDivider(color = line)
@@ -90,7 +102,7 @@ fun <T> DataTable(
                 key(rowKey(row)) {
                     val striped = LocalPalette.current.raised.copy(alpha = STRIPE)
                     val fill = if (index % 2 == 1) Modifier.background(striped) else Modifier
-                    TableRow(layout, row, fill.fillMaxWidth(), rowTag(row))
+                    TableRow(layout, row, fill.fillMaxWidth(), rowTag(row), detail)
                 }
             }
         }

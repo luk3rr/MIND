@@ -47,6 +47,7 @@ internal class Device(val dir: File, val name: String, private val scope: Corout
     val engine = SyncEngine(
         identity = identity,
         state = state,
+        kept = FileSyncHistory(dir.path),
         snapshots = snapshots,
         catalog = (core as DefaultCoreApi).syncCatalog,
         connector = PeerConnector { address, fingerprint -> TlsPeerClient(identity, address, fingerprint) },

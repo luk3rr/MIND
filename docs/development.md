@@ -121,7 +121,9 @@ inteira. A tela **Dispositivos** liga a sincronização, pareia (código curto d
 workspaces vão para cada aparelho e sincroniza; não há escolha de versão. Quando duas cópias mexeram na mesma linha,
 vale a mudança mais nova, e o que foi apagado continua apagado. Antes de uma troca alterar algo que já existia, o app
 grava uma cópia em `sync-backups/` dentro do workspace (ficam as 5 mais novas). Relógios que diferem em mais de 5
-minutos recusam a troca. Os arquivos originais dos materiais não vão, e as telas abertas não se atualizam sozinhas.
+minutos recusam a troca. "Histórico", na tela Dispositivos, lista as trocas com mudanças ou falha (`sync/history.json`, as 200 mais
+recentes, só neste aparelho). Os arquivos originais dos materiais não vão, e as telas abertas não se atualizam
+sozinhas.
 
 Antes de converter um workspace para um formato novo, o app grava uma cópia do banco em `format-backups/`, dentro da
 pasta do workspace, e não a apaga; sem a cópia, nada é convertido. O arquivo `writer-id`, na pasta de dados, é o

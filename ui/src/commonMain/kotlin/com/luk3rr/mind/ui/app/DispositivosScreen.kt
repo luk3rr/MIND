@@ -8,6 +8,7 @@ package com.luk3rr.mind.ui.app
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -58,15 +59,7 @@ fun DispositivosScreen(model: SyncModel, tzOffset: (Long) -> Int) {
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                "Dispositivos",
-                Modifier.weight(1f).testTag(SCREEN_TITLE_TAG),
-                style = MaterialTheme.typography.headlineMedium,
-            )
-            Text("Sincronização", Modifier.padding(end = 8.dp))
-            Switch(status.enabled, { scope.launch { model.setEnabled(it) } }, Modifier.testTag("sync-switch"))
-        }
+        Header(status.enabled, model, scope)
         Text(
             "Este aparelho: ${status.deviceName}. A porta de rede só fica aberta enquanto a sincronização está ligada.",
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -90,6 +83,30 @@ fun DispositivosScreen(model: SyncModel, tzOffset: (Long) -> Int) {
                 }
             }
             status.devices.forEach { Device(it, model, tzOffset, scope) }
+        }
+    }
+}
+
+/** The title with what is switched or opened from here; in a narrow window they go to a line of their own. */
+@Composable
+private fun Header(enabled: Boolean, model: SyncModel, scope: kotlinx.coroutines.CoroutineScope) {
+    FlowRow(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            "Dispositivos",
+            Modifier.testTag(SCREEN_TITLE_TAG),
+            style = MaterialTheme.typography.headlineMedium,
+        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            TextButton(
+                { scope.launch { model.openHistory() } },
+                Modifier.heightIn(min = TOUCH_TARGET).padding(end = 8.dp).testTag("sync-history"),
+            ) { Text("Histórico") }
+            Text("Sincronização", Modifier.padding(end = 8.dp))
+            Switch(enabled, { scope.launch { model.setEnabled(it) } }, Modifier.testTag("sync-switch"))
         }
     }
 }

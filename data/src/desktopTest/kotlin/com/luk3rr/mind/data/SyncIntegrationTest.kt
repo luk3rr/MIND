@@ -10,6 +10,8 @@ package com.luk3rr.mind.data
 
 import com.luk3rr.mind.core.DefaultCoreApi
 import com.luk3rr.mind.core.store.FOLDER_MARKER_FILE
+import com.luk3rr.mind.core.sync.Direction
+import com.luk3rr.mind.core.sync.HistoryResult
 import com.luk3rr.mind.core.sync.SyncAction
 import com.luk3rr.mind.core.sync.WorkspaceOutcome
 import kotlinx.coroutines.CoroutineScope
@@ -181,6 +183,28 @@ class SyncIntegrationTest {
         a.stop()
         b.stop()
         c.stop()
+    }
+
+    @Test
+    fun theHistoryOfBothDevicesTellsWhatTravelledAndStaysOnEach() = test {
+        val (a, b) = pairedDevices()
+        b.sync(a)
+        a.rename("Chemistry", "Chemistry from a")
+        b.sync(a)
+        val received = b.engine.history().entries.first { !it.wholeCopy }
+        assertEquals(Direction.RECEIVED to HistoryResult.DONE, received.direction to received.result)
+        assertTrue(received.items.kinds.single().names.any { it.name == "Chemistry from a" })
+        eventually("a learns that b applied it") {
+            a.engine.history().entries.any { it.direction == Direction.SENT && it.items == received.items }
+        }
+        assertTrue(File(b.dir, "sync/history.json").isFile)
+        File(a.dir, "sync/history.json").writeText("not a history")
+        assertFailsWith<Exception> { a.engine.history() }
+        a.rename("Geology", "Geology from a")
+        assertEquals(SyncAction.PULLED, b.sync(a).action)
+        eventually("the history starts again") { a.engine.history().entries.isNotEmpty() }
+        a.stop()
+        b.stop()
     }
 
     @Test

@@ -72,8 +72,17 @@ de aparelho de `:data` compila e não foi executado.
 
 ## UNIT-4 — histórico
 
-- [ ] T-4.1 Resumo da troca (contagens, nomes, resultado) e arquivo do histórico — FR-15, FR-16
-- [ ] T-4.2 Tela conforme o mockup, capturas nos dois temas e janela estreita — FR-15, NFR-7
+- [x] T-4.1 Resumo da troca (contagens, nomes, resultado) e arquivo do histórico — FR-15, FR-16
+- [x] T-4.2 Tela conforme o mockup, capturas nos dois temas e janela estreita — FR-15, NFR-7
+
+Resultado (2026-12-05): `make quality` sem achados; testes de `:core`, `:data` e `:ui` no desktop verdes.
+- O histórico mostra o que o outro lado de fato aplicou: o `result` leva o resumo, e quem enviou o usa.
+- Troca sem mudança não aparece; falha sempre, com o motivo e se algo chegou antes dela. Histórico ilegível não
+  impede a troca e recomeça na seguinte.
+- Capturas nos dois temas e em janela estreita conferidas contra o mockup; o cabeçalho de Dispositivos passa a quebrar
+  linha na janela estreita.
+- Não conferido: aparência em aparelho Android.
+
 
 ## UNIT-5 — limpeza
 

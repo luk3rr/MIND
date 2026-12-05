@@ -75,7 +75,7 @@ All bodies are JSON (UTF-8) unless stated. Errors are `{ "code": "...", "message
 | `GET /v1/hello`                                                     | `{ protocol: 2, deviceId, name, appVersion, nowMs }`                                    |
 | `GET /v1/workspaces`                                                | `[{ syncId, name, schemaRevision, log: <log head> }]`, only those turned on for the caller |
 | `POST /v1/workspaces/{syncId}/changes` `{ reader, since, nowMs }`   | a batch: the changes after `since`; `reader` is the log head of who asks                |
-| `POST /v1/workspaces/{syncId}/result` `{ logId, upTo, applied, message? }` | `202`; whether the caller applied what it read up to `upTo`; `logId` is the caller's log |
+| `POST /v1/workspaces/{syncId}/result` `{ logId, upTo, applied, message?, items? }` | `202`; whether the caller applied what it read up to `upTo`; `logId` is the caller's log |
 | `POST /v1/workspaces/{syncId}/snapshots` `{ nowMs }`                | manifest, see 7                                                                         |
 | `GET /v1/snapshots/{snapshotId}`                                    | the database bytes (`application/octet-stream`)                                         |
 | `GET /v1/workspaces/{syncId}/files/{hash}`                          | the file bytes                                                                          |
@@ -84,6 +84,8 @@ All bodies are JSON (UTF-8) unless stated. Errors are `{ "code": "...", "message
 Error codes: `PROTOCOL_VERSION`, `NOT_PAIRED`, `SYNC_OFF`, `PAIR_REFUSED`, `SCHEMA_NEWER`, `SCHEMA_DIFFERENT`, `CLOCK_SKEW`, `SAME_WRITER`, `EXCHANGE_INCOMPLETE`, `WRITER_ACTIVE`, `SNAPSHOT_GONE`, `HASH_MISMATCH`, `FOLDER_NOT_CLAIMED`, `OFFER_INVALID`, `OFFER_EXPIRED`.
 
 A batch answered to `changes` leaves out the changes written by `reader.writer`. A request for the changes after `since` also tells the answering device that the reader has everything up to there. `port` is where the caller's own server listens; the receiver combines it with the address the request came from to connect back. In `pair` it is optional (absent when the caller's server is not running); in `pull-request` it is required and `0` means "unknown", in which case the receiver does nothing.
+
+`items` of `result` is `{ kinds: [{ kind, count, names: [{ name, effect? }], subjects }], replaced }`: what the caller changed, for the history the answering device keeps. It carries no information the exchange depends on.
 
 ### Clocks
 

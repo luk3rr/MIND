@@ -10,12 +10,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.luk3rr.mind.core.sync.DeviceOutcome
+import com.luk3rr.mind.core.sync.EXPLAINED_REFUSALS
 import com.luk3rr.mind.core.sync.PairingInvite
 import com.luk3rr.mind.core.sync.PeerAddress
 import com.luk3rr.mind.core.sync.SyncAction
 import com.luk3rr.mind.core.sync.SyncApi
 import com.luk3rr.mind.core.sync.SyncErrorCode
 import com.luk3rr.mind.core.sync.SyncException
+import com.luk3rr.mind.core.sync.SyncHistory
 import com.luk3rr.mind.core.sync.SyncStatus
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.StateFlow
@@ -25,6 +27,17 @@ sealed interface SyncView {
     data object Devices : SyncView
 
     data object Pair : SyncView
+
+    data object History : SyncView
+}
+
+/** What the screen of the history has read. */
+sealed interface HistoryState {
+    data object Loading : HistoryState
+
+    data object Failed : HistoryState
+
+    data class Read(val history: SyncHistory) : HistoryState
 }
 
 /** What a failure of synchronization says to the person, in plain words. */
@@ -66,10 +79,7 @@ internal fun parseAddress(text: String): PeerAddress {
 
 private const val MAX_PORT = 65_535
 
-/** Refusals of a whole device whose message is already written for the person. */
-private val EXPLAINED = setOf(SyncErrorCode.CLOCK_SKEW, SyncErrorCode.PROTOCOL_VERSION)
-
-private fun unexchanged(outcome: DeviceOutcome) = if (outcome.refusal in EXPLAINED) {
+private fun unexchanged(outcome: DeviceOutcome) = if (outcome.refusal in EXPLAINED_REFUSALS) {
     "${outcome.name}: ${outcome.problem?.trimEnd('.')}."
 } else {
     "${outcome.name}: aparelho não encontrado na rede."
@@ -102,6 +112,20 @@ class SyncModel(val api: SyncApi) {
         private set
     var invite: PairingInvite? by mutableStateOf(null)
         private set
+    var history: HistoryState by mutableStateOf(HistoryState.Loading)
+        private set
+
+    suspend fun openHistory() {
+        view = SyncView.History
+        history = HistoryState.Loading
+        history = try {
+            HistoryState.Read(api.history())
+        } catch (cancel: CancellationException) {
+            throw cancel
+        } catch (@Suppress("TooGenericExceptionCaught", "SwallowedException") error: Exception) {
+            HistoryState.Failed
+        }
+    }
 
     private suspend fun attempt(block: suspend () -> String?) {
         busy = true

@@ -8,6 +8,9 @@ package com.luk3rr.mind.core.sync
 
 import kotlinx.coroutines.flow.StateFlow
 
+/** The refusals of a whole device whose message is already written for the person. */
+val EXPLAINED_REFUSALS: Set<SyncErrorCode> = setOf(SyncErrorCode.CLOCK_SKEW, SyncErrorCode.PROTOCOL_VERSION)
+
 /** What a synchronization did with one workspace. */
 enum class SyncAction {
     /** Both sides already had the same data. */
@@ -104,6 +107,9 @@ interface SyncApi {
 
     /** Exchanges with one device, or with every paired device when [deviceId] is `null`. */
     suspend fun syncNow(deviceId: String? = null): List<DeviceOutcome>
+
+    /** What the exchanges of this device did, newest first. */
+    suspend fun history(): SyncHistory
 
     /** Tells where a paired device is when discovery does not find it; the certificate is checked on the first call. */
     suspend fun setAddress(deviceId: String, host: String, port: Int)

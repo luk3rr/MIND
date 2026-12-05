@@ -30,6 +30,7 @@ import com.luk3rr.mind.core.sync.SyncAction
 import com.luk3rr.mind.core.sync.SyncApi
 import com.luk3rr.mind.core.sync.SyncErrorCode
 import com.luk3rr.mind.core.sync.SyncException
+import com.luk3rr.mind.core.sync.SyncHistory
 import com.luk3rr.mind.core.sync.SyncProblem
 import com.luk3rr.mind.core.sync.SyncStatus
 import com.luk3rr.mind.core.sync.WorkspaceOutcome
@@ -124,6 +125,13 @@ internal class ScriptedSync(initial: SyncStatus) : SyncApi {
     override suspend fun syncNow(deviceId: String?): List<DeviceOutcome> {
         note("syncNow:$deviceId")
         return outcomes
+    }
+
+    var past = SyncHistory(NOW, emptyList())
+
+    override suspend fun history(): SyncHistory {
+        note("history")
+        return past
     }
 
     override suspend fun setAddress(deviceId: String, host: String, port: Int) = note("address:$deviceId:$host:$port")

@@ -6,11 +6,14 @@
 
 package com.luk3rr.mind.core.sync
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlin.math.abs
 
 private const val IMAGE = "image"
+
+internal const val UNCHANGED = "Nada foi alterado neste aparelho"
 
 private const val FAR_CLOCKS =
     "Os relógios dos dois aparelhos diferem em mais de 5 minutos. Confira a data e a hora nos dois"
@@ -44,15 +47,61 @@ private fun picturesOf(batch: ChangeBatch): List<ManifestFile> = batch.changes
         ManifestFile(it.uid, checkNotNull(stringOf(it, "ext")), checkNotNull(stringOf(it, "bytes")).toLong())
     }
 
+/** How far an exchange of one workspace got, for what the history says when it fails. */
+private class Progress(var arrived: Boolean = false)
+
+private fun failureText(error: Exception, arrived: Boolean): String {
+    val why = (error as? SyncException)?.message ?: "A troca falhou: ${error.message}"
+    return if (arrived) {
+        "Os dados chegaram, mas a troca não terminou. $why"
+    } else {
+        "${why.trimEnd('.')}. $UNCHANGED"
+    }
+}
+
 /** The exchange of one workspace, from the side that started it. */
 internal class WorkspaceExchange(
     private val snapshots: SnapshotStore,
     private val catalog: WorkspaceCatalog,
     private val nowMs: () -> Long,
     private val serverPort: () -> Int?,
+    private val history: ExchangeHistory,
 ) {
+    /**
+     * Exchanges the workspace of [entry] with [device]: [mine] is the local one, or `null` when this device does not
+     * have it. A failure is written in the history and thrown.
+     */
+    suspend fun run(
+        client: PeerClient,
+        device: PairedDevice,
+        entry: WorkspaceEntry,
+        mine: LocalWorkspace?,
+    ): SyncAction {
+        val subject = Subject(device.deviceId, device.name, entry.syncId, mine?.name ?: entry.name)
+        val progress = Progress()
+        return try {
+            if (mine ==
+                null
+            ) {
+                firstCopy(client, subject, entry, progress)
+            } else {
+                merge(client, subject, mine, entry, progress)
+            }
+        } catch (cancel: CancellationException) {
+            throw cancel
+        } catch (@Suppress("TooGenericExceptionCaught") error: Exception) {
+            history.failed(subject, failureText(error, progress.arrived))
+            throw error
+        }
+    }
+
     /** A workspace this device does not have arrives as a whole copy. */
-    suspend fun firstCopy(client: PeerClient, entry: WorkspaceEntry): SyncAction {
+    private suspend fun firstCopy(
+        client: PeerClient,
+        subject: Subject,
+        entry: WorkspaceEntry,
+        progress: Progress,
+    ): SyncAction {
         val workspace = catalog.create(entry.name)
         val manifest = client.createSnapshot(entry.syncId, SnapshotRequest(nowMs()))
         requireSameFormat(snapshots.stateOf(workspace.folder).schemaRevision, manifest.schemaRevision)
@@ -60,13 +109,24 @@ internal class WorkspaceExchange(
         downloaded(client, workspace, manifest) {
             catalog.closed(workspace) { snapshots.apply(workspace.folder, manifest, it) }
         }
-        val head = catalog.exchanging(workspace) { it.head() }
-        head.born?.let { client.result(entry.syncId, ExchangeResult(head.logId, it.seq, applied = true)) }
+        val (head, content) = catalog.exchanging(workspace) { it.head() to it.export(null, "") }
+        val items = itemsCopied(content)
+        progress.arrived = true
+        history.received(subject, items, wholeCopy = true)
+        head.born?.let {
+            client.result(entry.syncId, ExchangeResult(head.logId, it.seq, applied = true, items = items))
+        }
         return SyncAction.PULLED
     }
 
     /** Merges what the peer has into a workspace both devices have, then asks it to take what it lacks. */
-    suspend fun merge(client: PeerClient, workspace: LocalWorkspace, entry: WorkspaceEntry): SyncAction {
+    private suspend fun merge(
+        client: PeerClient,
+        subject: Subject,
+        workspace: LocalWorkspace,
+        entry: WorkspaceEntry,
+        progress: Progress,
+    ): SyncAction {
         val mine = catalog.exchanging(workspace) {
             it.repairClock()
             it.head()
@@ -82,8 +142,11 @@ internal class WorkspaceExchange(
         requireNotAhead(batch)
         fetchFiles(client, workspace, entry.syncId, picturesOf(batch))
         val merged = apply(client, workspace, entry.syncId, mine, batch)
+        val items = itemsOf(merged)
+        progress.arrived = !items.isEmpty
+        history.received(subject, items, wholeCopy = since == null)
         if (since == null || batch.changes.isNotEmpty()) {
-            client.result(entry.syncId, ExchangeResult(mine.logId, batch.upTo, applied = true))
+            client.result(entry.syncId, ExchangeResult(mine.logId, batch.upTo, applied = true, items = items))
         }
         // After comparing whole contents the peer has to do the same: not all of it is in the log.
         val lacking = since == null || catalog.exchanging(workspace) { it.pending(entry.log) }

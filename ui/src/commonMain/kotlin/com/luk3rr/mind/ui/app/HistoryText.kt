@@ -1,0 +1,92 @@
+/*
+ * Filename: HistoryText.kt
+ * Created on: December 5, 2026
+ * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+ */
+
+package com.luk3rr.mind.ui.app
+
+import com.luk3rr.mind.core.clock.StudyDay
+import com.luk3rr.mind.core.clock.TzOffset
+import com.luk3rr.mind.core.sync.Direction
+import com.luk3rr.mind.core.sync.Effect
+import com.luk3rr.mind.core.sync.HistoryEntry
+import com.luk3rr.mind.core.sync.HistoryKind
+import com.luk3rr.mind.core.sync.HistoryResult
+import com.luk3rr.mind.core.sync.KindSummary
+
+private const val DAY_MS = 86_400_000L
+
+private fun calendarDay(epochMs: Long, tzOffset: TzOffset) = StudyDay.of(epochMs, tzOffset, rolloverHour = 0)
+
+/** When an exchange happened: `hoje 10:42`, `ontem 21:10` or `03/12 09:15`. */
+internal fun whenText(atMs: Long, nowMs: Long, tzOffset: TzOffset): String {
+    val day = calendarDay(atMs, tzOffset)
+    val label = when (day) {
+        calendarDay(nowMs, tzOffset) -> "hoje"
+        calendarDay(nowMs - DAY_MS, tzOffset) -> "ontem"
+        else -> day.split('-').let { (_, month, date) -> "$date/$month" }
+    }
+    return "$label ${clockOf(atMs, tzOffset)}"
+}
+
+private fun words(kind: HistoryKind): Pair<String, String> = when (kind) {
+    HistoryKind.MATERIAL -> "material" to "materiais"
+    HistoryKind.CARD -> "card" to "cards"
+    HistoryKind.QUESTION -> "questão" to "questões"
+    HistoryKind.TOPIC -> "tópico" to "tópicos"
+    HistoryKind.REVIEW -> "revisão" to "revisões"
+    HistoryKind.ANSWER -> "resposta" to "respostas"
+    HistoryKind.CHAT -> "conversa" to "conversas"
+    HistoryKind.STUDY_TIME -> "intervalo de estudo" to "intervalos de estudo"
+    HistoryKind.IMAGE -> "imagem" to "imagens"
+    HistoryKind.SETTING -> "ajuste" to "ajustes"
+    HistoryKind.OTHER -> "outro dado" to "outros dados"
+}
+
+internal fun countText(kind: KindSummary): String {
+    val (one, many) = words(kind.kind)
+    return "${kind.count} ${if (kind.count == 1) one else many}"
+}
+
+/** The title of a group of the detail: `Cards (3)`. */
+internal fun groupTitle(kind: KindSummary): String =
+    words(kind.kind).second.replaceFirstChar { it.uppercase() } + " (${kind.count})"
+
+/** What a group says when it has no names to show. */
+internal fun groupLine(kind: KindSummary): String = if (kind.kind == HistoryKind.REVIEW && kind.subjects > 0) {
+    "${countText(kind)} de ${kind.subjects} ${if (kind.subjects == 1) "card" else "cards"}"
+} else {
+    countText(kind)
+}
+
+/** What an exchange carried, in one line. */
+internal fun itemsText(entry: HistoryEntry): String {
+    val counts = entry.items.kinds.joinToString { countText(it) }
+    return when {
+        entry.result == HistoryResult.FAILED -> "nada"
+        entry.wholeCopy -> if (counts.isEmpty()) "cópia inteira" else "cópia inteira: $counts"
+        counts.isEmpty() -> "nada aplicado"
+        else -> counts
+    }
+}
+
+internal fun directionText(direction: Direction) = when (direction) {
+    Direction.RECEIVED -> "↓ Recebido"
+    Direction.SENT -> "↑ Enviado"
+}
+
+internal fun effectText(effect: Effect?) = when (effect) {
+    Effect.CREATED -> "criado"
+    Effect.CHANGED -> "alterado"
+    Effect.DELETED -> "apagado"
+    null -> "enviado"
+}
+
+internal fun failureDetail(entry: HistoryEntry): String {
+    val reason = entry.reason?.trimEnd('.') ?: "Sem motivo informado"
+    return when (entry.direction) {
+        Direction.RECEIVED -> "$reason. A próxima troca tenta de novo."
+        Direction.SENT -> "O outro aparelho não aplicou o que recebeu: $reason. A próxima troca tenta de novo."
+    }
+}

@@ -314,6 +314,21 @@ private class LoopClient(
         handlers.pullRequested(caller, syncId, PullRequest(port), callerHost)
 }
 
+class MemoryHistory : HistoryStore {
+    var entries: List<HistoryEntry> = emptyList()
+    var broken = false
+
+    override suspend fun read(): List<HistoryEntry> {
+        check(!broken) { "cannot read" }
+        return entries
+    }
+
+    override suspend fun update(change: (List<HistoryEntry>) -> List<HistoryEntry>) {
+        check(!broken) { "cannot write" }
+        entries = change(entries)
+    }
+}
+
 /** One fake device with everything the engine needs. */
 class Node(val name: String, val world: World, scope: CoroutineScope, index: Int, ids: IdSource) {
     val id = "dev-$name"
@@ -326,12 +341,14 @@ class Node(val name: String, val world: World, scope: CoroutineScope, index: Int
     val snapshots = FakeSnapshots(id, clock)
     val catalog = FakeCatalog(snapshots, id, clock)
     val state = MemoryState()
+    val history = MemoryHistory()
     val discovery = FakeDiscovery()
     val server = FakeServer(world, host, 4000 + index, fingerprint)
     private var secrets = 0
     val engine = SyncEngine(
         identity = FakeIdentity(id, "Device $name", fingerprint),
         state = state,
+        kept = history,
         snapshots = snapshots,
         catalog = catalog,
         connector = { address, expected ->

@@ -59,9 +59,15 @@ internal fun <T> TableHeader(layout: TableLayout<T>) {
 }
 
 @Composable
-internal fun <T> TableRow(layout: TableLayout<T>, row: T, modifier: Modifier, tag: String?) {
+internal fun <T> TableRow(
+    layout: TableLayout<T>,
+    row: T,
+    modifier: Modifier,
+    tag: String?,
+    detail: (@Composable (T) -> Unit)? = null,
+) {
     var open by remember { mutableStateOf(false) }
-    val expands = layout.hidden.isNotEmpty()
+    val expands = layout.hidden.isNotEmpty() || detail != null
     val pressed = if (expands) modifier.clickable { open = !open } else modifier
     Column(if (tag == null) pressed else pressed.testTag(tag)) {
         Row(
@@ -84,7 +90,8 @@ internal fun <T> TableRow(layout: TableLayout<T>, row: T, modifier: Modifier, ta
                 )
             }
         }
-        if (open && expands) Details(layout.hidden, row)
+        if (open && layout.hidden.isNotEmpty()) Details(layout.hidden, row)
+        if (open) detail?.invoke(row)
     }
 }
 

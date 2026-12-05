@@ -6,6 +6,8 @@
 
 package com.luk3rr.mind.core.sync
 
+import kotlinx.coroutines.CancellationException
+
 /** The client side of the exchange: compares with a device and moves data in the direction that is right. */
 internal class SyncRunner(
     private val identity: Identity,
@@ -16,8 +18,9 @@ internal class SyncRunner(
     private val connector: PeerConnector,
     private val nowMs: () -> Long,
     serverPort: () -> Int?,
+    history: ExchangeHistory,
 ) {
-    private val exchange = WorkspaceExchange(snapshots, catalog, nowMs, serverPort)
+    private val exchange = WorkspaceExchange(snapshots, catalog, nowMs, serverPort, history)
 
     /** What each device offers and this one does not have, as of the last exchange. */
     val offered = mutableMapOf<String, List<WorkspaceEntry>>()
@@ -47,24 +50,14 @@ internal class SyncRunner(
     ): WorkspaceOutcome? {
         val mine = local.firstOrNull { it.state.syncId == entry.syncId }?.workspace
         val wanted = mine != null || state.isLinked(device.deviceId, entry.syncId)
-        return if (!wanted) {
-            null
-        } else {
-            guarded(entry) {
-                if (mine ==
-                    null
-                ) {
-                    exchange.firstCopy(client, entry)
-                } else {
-                    exchange.merge(client, mine, entry)
-                }
-            }
-        }
+        return if (wanted) guarded(entry) { exchange.run(client, device, entry, mine) } else null
     }
 
     private suspend fun guarded(entry: WorkspaceEntry, block: suspend () -> SyncAction): WorkspaceOutcome = try {
         WorkspaceOutcome(entry.syncId, entry.name, block())
-    } catch (error: SyncException) {
+    } catch (cancel: CancellationException) {
+        throw cancel
+    } catch (@Suppress("TooGenericExceptionCaught") error: Exception) {
         WorkspaceOutcome(entry.syncId, entry.name, SyncAction.FAILED, error.message)
     }
 }

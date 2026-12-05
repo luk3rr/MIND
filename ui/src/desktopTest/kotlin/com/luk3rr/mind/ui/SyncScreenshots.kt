@@ -20,6 +20,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runComposeUiTest
@@ -29,12 +30,15 @@ import com.luk3rr.mind.core.sync.NearbyView
 import com.luk3rr.mind.core.sync.PeerAddress
 import com.luk3rr.mind.core.sync.SyncProblem
 import com.luk3rr.mind.ui.app.DispositivosScreen
+import com.luk3rr.mind.ui.app.HistoryScreen
 import com.luk3rr.mind.ui.app.PairScreen
 import com.luk3rr.mind.ui.app.SyncModel
 import com.luk3rr.mind.ui.theme.MindTheme
 import java.io.File
 import javax.imageio.ImageIO
 import kotlin.test.Test
+
+private const val NARROW = 380
 
 /**
  * Pictures of the screens of synchronization for the visual approval. They are written only when the environment
@@ -75,6 +79,7 @@ class SyncScreenshots {
         for ((suffix, dark, width) in listOf(
             Triple("desktop-escuro", true, 1000),
             Triple("tablet-claro", false, 800),
+            Triple("estreita", true, NARROW),
         )) {
             runComposeUiTest {
                 val model = SyncModel(ScriptedSync(status))
@@ -137,5 +142,31 @@ class SyncScreenshots {
     ) {
         onNodeWithTag("pair-code").performScrollTo().performTextReplacement("K7QD-M2PX-9WTF")
         onNodeWithTag("pair-address").performScrollTo().performTextReplacement("192.168.0.10:47653")
+    }
+
+    @Test
+    fun history() {
+        historyShots("sync-7-historico") { ScriptedSync(status()).also { it.past = HISTORY } }
+        historyShots("sync-8-historico-aberto", "history-1") { ScriptedSync(status()).also { it.past = HISTORY } }
+        historyShots("sync-9-historico-falha", "history-3") { ScriptedSync(status()).also { it.past = HISTORY } }
+        historyShots("sync-10-historico-vazio") { ScriptedSync(status()) }
+    }
+
+    private fun historyShots(name: String, open: String? = null, sync: () -> ScriptedSync) {
+        for ((suffix, dark, width) in listOf(
+            Triple("desktop-escuro", true, 1000),
+            Triple("tablet-claro", false, 800),
+            Triple("estreita", true, NARROW),
+        )) {
+            runComposeUiTest {
+                val model = SyncModel(sync())
+                kotlinx.coroutines.runBlocking { model.openHistory() }
+                screen(dark, width) { HistoryScreen(model) { 0 } }
+                waitForIdle()
+                if (open != null) onNodeWithTag(open).performClick()
+                waitForIdle()
+                shoot("$name-$suffix")
+            }
+        }
     }
 }
