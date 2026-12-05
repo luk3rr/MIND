@@ -20,7 +20,9 @@ CREATE TABLE item (
   origin_item_id INTEGER,
   created_at TEXT NOT NULL,
   approved_at TEXT,
-  uid TEXT
+  uid TEXT,
+  review_approval TEXT,
+  review_discarded INTEGER NOT NULL DEFAULT 0
 );
 
 catalog:

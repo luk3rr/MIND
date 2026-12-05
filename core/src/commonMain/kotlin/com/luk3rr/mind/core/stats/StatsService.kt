@@ -114,7 +114,7 @@ internal class StatsService(private val clock: Clock, private val tz: TzOffset) 
     }
 
     /** Topics below the weak-accuracy line among those with enough events, lowest first. */
-    suspend fun weakestTopics(store: WorkspaceStore, limit: Int = WEAKEST_LIMIT): List<TopicStat> = topicStats(store)
+    private fun weakestTopics(topics: List<TopicStat>): List<TopicStat> = topics
         .filter { it.name != null && it.events >= MIN_EVENTS && (it.accuracy ?: 1.0) < WEAK_ACCURACY }
         .sortedWith { a, b ->
             val difference = (a.accuracy ?: 0.0) - (b.accuracy ?: 0.0)
@@ -125,7 +125,7 @@ internal class StatsService(private val clock: Clock, private val tz: TzOffset) 
                 else -> 1
             }
         }
-        .take(limit)
+        .take(WEAKEST_LIMIT)
 
     /** Share of reviews of mature cards (already in review) rated "Hard" or better. */
     suspend fun retention(store: WorkspaceStore, days: Int = DEFAULT_DAYS): Retention {
@@ -195,13 +195,18 @@ internal class StatsService(private val clock: Clock, private val tz: TzOffset) 
         )
     }
 
-    suspend fun overview(store: WorkspaceStore): StatsOverview = StatsOverview(
-        summary = summary(store),
-        topics = topicStats(store),
-        weakest = weakestTopics(store),
-        retention = retention(store),
-        activity = activity(store),
-    )
+    suspend fun overview(store: WorkspaceStore): StatsOverview {
+        val summary = summary(store)
+        // Both topic lists come from the same figures: reading them once spares a pass over every review.
+        val topics = topicStats(store)
+        return StatsOverview(
+            summary = summary,
+            topics = topics,
+            weakest = weakestTopics(topics),
+            retention = retention(store),
+            activity = activity(store),
+        )
+    }
 
     /**
      * Per material: how many items it produced, where they stand (to review, approved, studied, unseen, due) and the

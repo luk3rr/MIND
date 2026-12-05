@@ -242,7 +242,11 @@ internal class MemoryWorkspace(
             reviews = reviews + entry.copy(id = nextId++)
         }
 
-        override fun lastReview(): ReviewLogRow? = reviews.maxByOrNull { it.id ?: 0L }
+        override fun lastReview(): ReviewLogRow? =
+            reviews.maxWithOrNull(compareBy<ReviewLogRow> { it.reviewedAt }.thenBy { it.id ?: 0L })
+
+        override fun reviewedLater(review: ReviewLogRow): Boolean =
+            reviews.any { it.itemId == review.itemId && it.reviewedAt > review.reviewedAt }
 
         override fun restoreCardState(row: CardScheduleRow) {
             states = states + (row.itemId to row)
@@ -454,7 +458,9 @@ internal fun cardItem(id: Int, kind: String = "card", status: String = "approved
 internal object NoReviewWriter : ReviewWriter {
     override fun setItemStatus(id: Int, status: String, approvedAt: String?) = Unit
 
-    override fun bumpRun(runId: Int, approved: Int, approvedUnedited: Int, discardedReview: Int) = Unit
+    override fun recordApproval(itemId: Int, edited: Boolean) = Unit
+
+    override fun recordReviewDiscard(itemId: Int, discarded: Boolean) = Unit
 
     override fun updateItem(id: Int, payloadJson: String?, topicId: Int?) = Unit
 

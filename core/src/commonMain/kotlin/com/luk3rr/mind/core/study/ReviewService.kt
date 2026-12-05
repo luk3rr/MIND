@@ -19,6 +19,7 @@ import com.luk3rr.mind.core.fsrs.FsrsScheduler
 import com.luk3rr.mind.core.fsrs.Iso
 import com.luk3rr.mind.core.store.CardScheduleRow
 import com.luk3rr.mind.core.store.ReviewLogRow
+import com.luk3rr.mind.core.store.WorkspaceWriter
 import com.luk3rr.mind.core.store.WritableWorkspaceStore
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -71,33 +72,32 @@ internal class ReviewService(private val clock: Clock, private val tz: TzOffset)
     }
 
     /**
-     * Takes back the most recent rating of the workspace: the card returns to the schedule it had, or to new when
-     * it had none, and the line leaves the review log. `itemId` is `null` when there was nothing to undo.
+     * Takes back the rating made on this device latest in time: the card returns to the schedule it had, or to new
+     * when it had none, and the line leaves the review log. When the card was reviewed again elsewhere after it, only
+     * the line leaves and the schedule stays. `itemId` is `null` when there was nothing to undo.
      */
     suspend fun undo(store: WritableWorkspaceStore): Result<StudyUndoOutput> {
         val undone =
             store.write {
                 val last = lastReview() ?: return@write null
-                val previous = last.previousStateJson
-                if (previous == null) {
-                    deleteCardState(last.itemId)
-                } else {
-                    val before = Json.decodeFromString<StoredSchedule>(previous)
-                    restoreCardState(
-                        CardScheduleRow(
-                            last.itemId,
-                            before.fsrsJson,
-                            before.due,
-                            before.state,
-                            before.reps,
-                            before.lapses,
-                        ),
-                    )
-                }
+                if (!reviewedLater(last)) scheduleBefore(last)
                 deleteReview(checkNotNull(last.id))
                 last.itemId
             }
         return Result.Ok(StudyUndoOutput(undone))
+    }
+
+    /** Puts the card of [review] back to what it was before it. */
+    private fun WorkspaceWriter.scheduleBefore(review: ReviewLogRow) {
+        val previous = review.previousStateJson
+        if (previous == null) {
+            deleteCardState(review.itemId)
+            return
+        }
+        val before = Json.decodeFromString<StoredSchedule>(previous)
+        restoreCardState(
+            CardScheduleRow(review.itemId, before.fsrsJson, before.due, before.state, before.reps, before.lapses),
+        )
     }
 
     private fun encode(schedule: CardSchedule): String = Json.encodeToString(

@@ -695,17 +695,28 @@ private class SqlWorkspaceWriter(private val database: WorkspaceDatabase, privat
         )
     }
 
-    override fun lastReview(): ReviewLogRow? = database.reviewLogQueries.selectLast {
-            id,
-            itemId,
-            rating,
-            reviewedAt,
-            previous,
-            duration,
-            day,
-        ->
-        ReviewLogRow(itemId.toInt(), rating.toInt(), reviewedAt, previous, duration, day, id)
-    }.executeAsOneOrNull()
+    // The reviews made before the format said where count as made here.
+    override fun lastReview(): ReviewLogRow? = driver.rows(
+        "SELECT item_id, rating, reviewed_at, previous_state_json, duration_ms, day, id FROM live_review_log " +
+            "WHERE device IS NULL OR device = (SELECT device FROM writer) ORDER BY reviewed_at DESC, id DESC LIMIT 1",
+    ) {
+        with(Columns(it)) {
+            ReviewLogRow(
+                checkNotNull(int()),
+                checkNotNull(int()),
+                checkNotNull(text()),
+                text(),
+                long(),
+                checkNotNull(text()),
+                long(),
+            )
+        }
+    }.firstOrNull()
+
+    override fun reviewedLater(review: ReviewLogRow): Boolean = driver.rows(
+        "SELECT 1 FROM live_review_log WHERE item_id = ? AND reviewed_at > ?",
+        listOf(review.itemId, review.reviewedAt),
+    ) { true }.isNotEmpty()
 
     override fun restoreCardState(row: CardScheduleRow) {
         database.cardStateQueries.restore(

@@ -165,6 +165,8 @@ private class RecordingWriter :
 
     override fun lastReview(): com.luk3rr.mind.core.store.ReviewLogRow? = null
 
+    override fun reviewedLater(review: com.luk3rr.mind.core.store.ReviewLogRow): Boolean = false
+
     override fun restoreCardState(row: CardScheduleRow) = Unit
 
     override fun deleteCardState(itemId: Int) = Unit

@@ -35,7 +35,9 @@ CREATE VIEW live_item AS SELECT
   item.origin_item_id,
   item.created_at,
   item.approved_at,
-  item.uid
+  item.uid,
+  item.review_approval,
+  item.review_discarded
   FROM item;
 
 CREATE VIEW live_generation_run AS SELECT
@@ -55,9 +57,12 @@ CREATE VIEW live_generation_run AS SELECT
   generation_run.discarded_invalid,
   generation_run.discarded_duplicate,
   generation_run.discarded_unsupported,
-  generation_run.approved,
-  generation_run.approved_unedited,
-  generation_run.discarded_review,
+  generation_run.approved + (SELECT count(*) FROM item i WHERE i.run_id = generation_run.id
+    AND i.review_approval IS NOT NULL) AS approved,
+  generation_run.approved_unedited + (SELECT count(*) FROM item i WHERE i.run_id = generation_run.id
+    AND i.review_approval = 'unedited') AS approved_unedited,
+  generation_run.discarded_review + (SELECT count(*) FROM item i WHERE i.run_id = generation_run.id
+    AND i.review_discarded = 1) AS discarded_review,
   generation_run.cost_usd,
   generation_run.status,
   generation_run.discard_log,

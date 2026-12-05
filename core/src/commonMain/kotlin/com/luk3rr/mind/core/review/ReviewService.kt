@@ -166,11 +166,11 @@ internal class ReviewService(private val nowMs: () -> Long, private val pictures
         store.write {
             for (row in decision.approve) {
                 setItemStatus(row.id, "approved", now)
-                bumpRun(row.runId, 1, if (row.edited) 0 else 1, 0)
+                recordApproval(row.id, row.edited)
             }
             for (row in decision.discard) {
                 setItemStatus(row.id, "discarded", null)
-                bumpRun(row.runId, 0, 0, 1)
+                recordReviewDiscard(row.id, true)
             }
         }
         return ReviewResult(decision.approve.size, decision.discard.size, decision.skipped)
@@ -195,7 +195,7 @@ internal class ReviewService(private val nowMs: () -> Long, private val pictures
         store.write {
             setItemStatus(itemId, status.name.lowercase(), null)
             // A draft discarded in the review no longer counts as discarded there.
-            if (status == ItemStatus.DRAFT) bumpRun(row.runId, 0, 0, -1)
+            if (status == ItemStatus.DRAFT) recordReviewDiscard(row.id, false)
         }
         return Result.Ok(RestoredStatus(status))
     }
@@ -275,19 +275,19 @@ private fun ReviewWriter.bulkOne(row: ReviewRow, action: BulkAction, topicId: In
 
 private fun ReviewWriter.discardOne(row: ReviewRow): Boolean {
     setItemStatus(row.id, "discarded", null)
-    if (row.status == "draft") bumpRun(row.runId, 0, 0, 1)
+    if (row.status == "draft") recordReviewDiscard(row.id, true)
     return true
 }
 
 private fun ReviewWriter.restoreOne(row: ReviewRow): Boolean {
     val draft = row.approvedAt == null
     setItemStatus(row.id, if (draft) "draft" else "approved", null)
-    if (draft) bumpRun(row.runId, 0, 0, -1)
+    if (draft) recordReviewDiscard(row.id, false)
     return true
 }
 
 private fun ReviewWriter.approveOne(row: ReviewRow, now: String): Boolean {
     setItemStatus(row.id, "approved", now)
-    bumpRun(row.runId, 1, if (row.edited) 0 else 1, 0)
+    recordApproval(row.id, row.edited)
     return true
 }

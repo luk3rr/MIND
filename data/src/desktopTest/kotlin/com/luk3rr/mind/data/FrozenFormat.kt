@@ -16,7 +16,7 @@ private const val FIRST_AFTER_FREEZE = "0009"
 internal val frozenMigrations = GeneratedMigrations.workspace.filter { it.id < FIRST_AFTER_FREEZE }
 
 /** The column a frozen database does not have and the recordings therefore never list. */
-internal val columnsAfterFreeze = setOf("uid", "deleted_at")
+internal val columnsAfterFreeze = setOf("uid", "deleted_at", "review_approval", "review_discarded", "device")
 
 /** Runs [migrations] over the database file, creating it when it is missing. */
 internal fun migrateFile(database: File, migrations: List<Migration> = GeneratedMigrations.workspace) {

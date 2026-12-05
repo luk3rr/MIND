@@ -120,8 +120,11 @@ interface WorkspaceWriter :
     /** Appends a line to the review log. */
     fun addReview(entry: ReviewLogRow)
 
-    /** The most recent line of the review log, or `null` when there is none. */
+    /** The review made on this device latest in time, or `null` when there is none. */
     fun lastReview(): ReviewLogRow?
+
+    /** Whether the card of [review] was reviewed after it, which only another device can have done. */
+    fun reviewedLater(review: ReviewLogRow): Boolean
 
     /** Puts a card back to a state it had, changing nothing but the schedule (not the update time). */
     fun restoreCardState(row: CardScheduleRow)

@@ -66,6 +66,8 @@ internal class Columns(private val cursor: SqlCursor) {
 
     fun int(): Int? = cursor.getLong(next++)?.toInt()
 
+    fun long(): Long? = cursor.getLong(next++)
+
     fun text(): String? = cursor.getString(next++)
 
     fun real(): Double? = cursor.getDouble(next++)

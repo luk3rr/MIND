@@ -87,8 +87,11 @@ interface ReviewWriter {
     /** Sets the status; [approvedAt] is written only when given. */
     fun setItemStatus(id: Int, status: String, approvedAt: String?)
 
-    /** Adds to the counters of a run (the discarded counter never goes below zero). */
-    fun bumpRun(runId: Int, approved: Int, approvedUnedited: Int, discardedReview: Int)
+    /** Records on an item that the review approved it, and whether it had been edited by then. */
+    fun recordApproval(itemId: Int, edited: Boolean)
+
+    /** Records on an item whether the review discarded it as a draft. */
+    fun recordReviewDiscard(itemId: Int, discarded: Boolean)
 
     /** Changes the topic of an item and, when [payloadJson] is given, its text and the edited mark. */
     fun updateItem(id: Int, payloadJson: String?, topicId: Int?)

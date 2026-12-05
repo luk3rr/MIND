@@ -145,12 +145,15 @@ internal class SqlReviewWriter(private val driver: SqlDriver) : ReviewWriter {
         }
     }
 
-    override fun bumpRun(runId: Int, approved: Int, approvedUnedited: Int, discardedReview: Int) {
+    override fun recordApproval(itemId: Int, edited: Boolean) {
         driver.run(
-            "UPDATE generation_run SET approved = approved + ?, approved_unedited = approved_unedited + ?, " +
-                "discarded_review = max(discarded_review + ?, 0) WHERE id = ?",
-            listOf(approved, approvedUnedited, discardedReview, runId),
+            "UPDATE item SET review_approval = ? WHERE id = ?",
+            listOf(if (edited) "edited" else "unedited", itemId),
         )
+    }
+
+    override fun recordReviewDiscard(itemId: Int, discarded: Boolean) {
+        driver.run("UPDATE item SET review_discarded = ? WHERE id = ?", listOf(if (discarded) 1 else 0, itemId))
     }
 
     override fun updateItem(id: Int, payloadJson: String?, topicId: Int?) {

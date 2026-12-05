@@ -12,10 +12,11 @@ CREATE TABLE review_log (
   day TEXT NOT NULL,
   uid TEXT,
   deleted_at TEXT,
+  device TEXT,
   FOREIGN KEY (item_id) REFERENCES item(id) ON UPDATE NO ACTION ON DELETE CASCADE
 );
 
-CREATE INDEX ix_review_log_day ON review_log (day);
+CREATE INDEX ix_review_log_day ON review_log (day, deleted_at);
 
 insert:
 INSERT INTO review_log (item_id, rating, reviewed_at, previous_state_json, duration_ms, day)
@@ -23,6 +24,3 @@ VALUES (?, ?, ?, ?, ?, ?);
 
 selectAll:
 SELECT id, item_id, rating, reviewed_at, previous_state_json, duration_ms, day FROM live_review_log AS review_log ORDER BY id;
-
-selectLast:
-SELECT id, item_id, rating, reviewed_at, previous_state_json, duration_ms, day FROM live_review_log AS review_log ORDER BY id DESC LIMIT 1;

@@ -46,6 +46,21 @@ visões, que esvaziam o vínculo para o apagado.
 
 ## UNIT-3 — fatos de aprovação e desfazer
 
-- [ ] T-3.1 Migração `workspace/0011` e contagens calculadas — FR-7, FR-10; testes: contagens iguais antes e depois, aprovar, descartar, restaurar
-- [ ] T-3.2 Desfazer por horário e aparelho — FR-9; testes: relógio e aparelho
-- [ ] T-3.3 Medidas no workspace grande fictício; codekb e `docs/sync-protocol.md` se mudarem — NFR-1, NFR-2, NFR-6
+- [x] T-3.1 Migração `workspace/0011` e contagens calculadas — FR-7, FR-10; testes: contagens iguais antes e depois, aprovar, descartar, restaurar
+- [x] T-3.2 Desfazer por horário e aparelho — FR-9; testes: relógio e aparelho
+- [x] T-3.3 Medidas no workspace grande fictício; codekb e `docs/sync-protocol.md` se mudarem — NFR-1, NFR-2, NFR-6
+
+Resultado (2026-12-05): `make quality` sem achados; testes de `:core`, `:data` e `:ui` no desktop verdes, com 5 testes
+novos em `ReviewFactsTest` e a conversão do workspace grande em `LargeWorkspaceTest`.
+
+Medidas sobre o workspace grande fictício (NFR-1): 83 MB convertidos em 1,7 s, já com a cópia antes de migrar, e o banco
+cresce 23% (limite: 25%).
+
+Leituras (NFR-2), comparadas com o código anterior à intent, em medianas e mínimos de rodadas alternadas numa máquina
+muito carregada (carga 31 a 40 em 12 núcleos, por isso os números oscilam): a lista de gerações caiu de cerca de 450 ms
+para 10 ms e a Biblioteca ficou mais rápida; Hoje, o próximo card e o progresso por material ficam dentro de 50 ms; a
+visão geral das Estatísticas fica no mesmo nível. Antes das duas correções ela passava do limite (567 para 919 ms):
+os índices de `review_log` passaram a cobrir `deleted_at`, e a visão geral deixou de calcular os tópicos duas vezes.
+A medição foi um teste temporário, não versionado.
+
+Desvio: `core/.../StatsService` entrou na unit pela correção acima, sem mudar o resultado exibido.
