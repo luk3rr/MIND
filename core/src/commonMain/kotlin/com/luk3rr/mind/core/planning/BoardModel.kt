@@ -67,8 +67,8 @@ data class TaskDraft(
 /** A lane of a board with its tasks, in their order. */
 data class LaneView(val uid: String, val title: String, val state: LaneState, val tasks: List<TaskView> = emptyList())
 
-/** The due date of a task; it is [overdue] when it passed and the task is not done. */
-data class DueView(val date: String, val overdue: Boolean)
+/** The due date of a task; it is [overdue] when it [passed] and the task is not done. */
+data class DueView(val date: String, val overdue: Boolean, val passed: Boolean = overdue)
 
 /** Another task a task points to. */
 data class TaskRef(val uid: String, val title: String)

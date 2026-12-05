@@ -10,6 +10,7 @@ package com.luk3rr.mind.ui.app
 enum class Section(val label: String) {
     HOJE("Hoje"),
     PLANO("Plano"),
+    TAREFAS("Tarefas"),
     ESTUDAR("Estudar"),
     PRATICAR("Praticar"),
     CADERNO("Caderno"),

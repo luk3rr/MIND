@@ -55,6 +55,7 @@ class QuickSwitcherTest {
             pressKey(Key.DirectionDown)
             pressKey(Key.DirectionDown)
             pressKey(Key.DirectionDown)
+            pressKey(Key.DirectionDown)
             pressKey(Key.DirectionUp)
         }
         waitForIdle()

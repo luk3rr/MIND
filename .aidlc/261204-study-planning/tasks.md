@@ -49,8 +49,8 @@ Cada unit termina com o comando de verificação verde, commit explicado e CI ve
 
 ## UNIT-5 — visão global
 
-- [ ] T-5.1 Visão do ciclo com progresso e concluídos — FR-18
-- [ ] T-5.2 Todas as tarefas por estado — FR-19
-- [ ] T-5.3 Filtros combinados e "Limpar filtros" — FR-20
-- [ ] T-5.4 Teste de desempenho (30 assuntos, 500 tarefas, menos de 1 s); largura estreita, dois temas, letra Grande — NFR-3, NFR-4, NFR-5
-- [ ] T-5.5 Documentação: guia de estilo (se surgir componente), codekb de dados e backlog
+- [x] T-5.1 Visão do ciclo com progresso e concluídos — FR-18
+- [x] T-5.2 Todas as tarefas por estado — FR-19
+- [x] T-5.3 Filtros combinados e "Limpar filtros" — FR-20
+- [x] T-5.4 Teste de desempenho (30 assuntos, 500 tarefas, menos de 1 s); largura estreita, dois temas, letra Grande — NFR-3, NFR-4, NFR-5
+- [x] T-5.5 Documentação: guia de estilo (se surgir componente), codekb de dados e backlog

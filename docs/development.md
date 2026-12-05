@@ -79,6 +79,9 @@ marca só é criada depois que você confirma na tela. Sem dados antigos, abra a
 "Começar do zero nesta pasta". Um banco de uma versão anterior é atualizado quando a pasta está liberada. O app só abre
 uma porta de rede enquanto a sincronização está ligada (veja abaixo); o Android declara apenas a permissão `INTERNET`.
 
+O planejamento de estudos fica em `planning.db`, na raiz da pasta de dados, e só é criado na primeira gravação. Ele
+não entra no backup de workspace (que é por workspace) e ainda não sincroniza entre aparelhos.
+
 As migrações do esquema ficam em `data/migrations`; uma migração publicada nunca é editada.
 
 ## Telas
@@ -89,7 +92,10 @@ workspaces (criar, renomear e excluir digitando o nome). Menu lateral a partir d
 de lado. O menu lateral tem o ícone do app, o workspace aberto (a lista troca de workspace ou volta ao gerenciamento),
 Configurações no rodapé e o botão que o recolhe para só ícones. Telas que são etapas da mesma tarefa dividem uma
 entrada, em abas: Biblioteca (Materiais, Itens), Gerar (Gerar, Revisão), Estudar (Cards, Questões, Caderno de erros),
-Estatísticas (Desempenho, Tempo) e Configurações (Geral, Dispositivos). Sob a janela larga, a barra de status mostra
+Estatísticas (Desempenho, Tempo), Configurações (Geral, Dispositivos) e Plano (Ciclo, Tarefas). No Plano, os
+assuntos formam uma fila avançada à mão, com uma faixa no topo do app; cada assunto tem um quadro com raias e tarefas,
+o Ciclo mostra todos com o progresso e Tarefas lista todas por estado, com filtros combinados. Sob a janela larga, a
+barra de status mostra
 a versão, se o provedor tem chave, o cronômetro em andamento, a troca de tema e o "Ir para" (Ctrl+S). Em Configurações,
 "Aparência" escolhe o tema e o tamanho do texto. O padrão visual (cores, letra, componentes e adaptação
 ao tablet) está em [guides/style-guide.md](guides/style-guide.md). As dicas de teclado só aparecem no desktop; no tablet todo botão existe.

@@ -87,6 +87,8 @@ private fun SectionContent(
 
         Section.PLANO -> PlanSection(models.planning, openWorkspace)
 
+        Section.TAREFAS -> TarefasScreen(models.planning)
+
         Section.ESTUDAR ->
             EstudarScreen(models.study, tzOffset, keyboardHints, canWrite, onBack = { onSection(Section.HOJE) })
 

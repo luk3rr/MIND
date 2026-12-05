@@ -13,6 +13,7 @@ import com.luk3rr.mind.core.PlanningApi
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.WorkspaceInfo
 import com.luk3rr.mind.core.planning.AdvanceUndo
+import com.luk3rr.mind.core.planning.PlanFilter
 import com.luk3rr.mind.core.planning.PlanView
 import com.luk3rr.mind.core.planning.SubjectView
 
@@ -58,6 +59,9 @@ class PlanningModel(
 
     /** What the person does with lanes and tasks. */
     val boards = BoardActions(api, ::change) { problem = null }
+
+    /** What the person chose to see of the tasks, in the cycle and in the list of all of them. */
+    var filter by mutableStateOf(PlanFilter())
 
     /** The subject whose board is open over the cycle. */
     var board: String? by mutableStateOf(null)

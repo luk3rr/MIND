@@ -13,8 +13,11 @@ import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.WorkspaceCreateInput
 import com.luk3rr.mind.core.contract.WorkspaceDeleteInput
 import com.luk3rr.mind.core.planning.LaneState
+import com.luk3rr.mind.core.planning.PlanFilter
 import com.luk3rr.mind.core.planning.PlanView
 import com.luk3rr.mind.core.planning.TaskDraft
+import com.luk3rr.mind.core.planning.matches
+import com.luk3rr.mind.core.planning.placedTasks
 import kotlinx.coroutines.runBlocking
 import java.io.File
 import java.nio.file.Files
@@ -26,9 +29,14 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.measureTime
+import kotlin.time.measureTimedValue
 
 private const val START = 1_773_154_800_000L
 private const val DAY_MS = 86_400_000L
+private const val SUBJECTS = 30
+private const val TASKS = 500
 
 private fun <T> Result<T>.data(): T = assertIs<Result.Ok<T>>(this).data
 
@@ -311,6 +319,39 @@ class PlanningTest {
             assertEquals(listOf(listOf("2")), it.texts("SELECT count(*) FROM task_marker"))
             assertEquals(listOf(listOf("2")), it.texts("SELECT count(*) FROM task_tag"))
         }
+    }
+
+    @Test
+    fun aLargePlanningOpensFiltersAndChangesInUnderASecond() = runBlocking {
+        val (dir, first) = folder("large")
+        repeat(SUBJECTS) { first.planning.createSubject("Assunto $it").data() }
+        val subjects = first.planning.load().data().queue
+        repeat(TASKS) {
+            val subject = subjects[it % SUBJECTS]
+            val draft = TaskDraft(
+                subject.uid,
+                subject.lanes[it % 3].uid,
+                "Tarefa $it",
+                markers = setOf("marker-theory"),
+                tags = listOf("t${it % 7}"),
+                review = if (it % 5 == 0) "rever" else "",
+            )
+            first.planning.createTask(draft).data()
+        }
+        first.close()
+
+        val core = core(dir)
+        val (plan, opening) = measureTimedValue { core.planning.load().data() }
+        val (found, filtering) = measureTimedValue {
+            plan.placedTasks().filter(PlanFilter(tag = "t3", reviewOnly = true)::matches)
+        }
+        val task = plan.queue[0].tasks[0]
+        val changing = measureTime { core.planning.moveTask(task.uid, plan.queue[0].lanes[2].uid).data() }
+        core.close()
+
+        assertEquals(TASKS, plan.placedTasks().size)
+        assertTrue(found.isNotEmpty())
+        listOf(opening, filtering, changing).forEach { assertTrue(it < 1.seconds, "took $it") }
     }
 
     @Test

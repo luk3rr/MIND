@@ -1,0 +1,81 @@
+/*
+ * Filename: planning/PlanFilters.kt
+ * Created on: December 4, 2026
+ * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+ */
+
+package com.luk3rr.mind.core.planning
+
+/** Which due dates are wanted. */
+enum class DueFilter { OVERDUE, UPCOMING, NONE }
+
+/** What the person wants to see of the tasks; every part that is set must hold. */
+data class PlanFilter(
+    val subjectUid: String? = null,
+    /** The name of a lane, which several subjects may have. */
+    val lane: String? = null,
+    val tag: String? = null,
+    val reviewOnly: Boolean = false,
+    val due: DueFilter? = null,
+    val parentUid: String? = null,
+)
+
+/** A task with where it is. */
+data class PlacedTask(val subject: SubjectView, val lane: LaneView, val task: TaskView)
+
+/** What there is to filter by. */
+data class FilterOptions(val lanes: List<String>, val tags: List<String>, val parents: List<TaskView>)
+
+/** How far the tasks of a subject are: by the state of the lane each one is in. */
+data class Progress(val done: Int, val doing: Int, val total: Int)
+
+val SubjectView.progress: Progress
+    get() {
+        fun count(state: LaneState) = lanes.filter { it.state == state }.sumOf { it.tasks.size }
+        return Progress(count(LaneState.DONE), count(LaneState.DOING), tasks.size)
+    }
+
+/** Every task of every subject, in the order of the queue and of the boards. */
+fun PlanView.placedTasks(): List<PlacedTask> = subjects.flatMap { subject ->
+    subject.lanes.flatMap { lane -> lane.tasks.map { PlacedTask(subject, lane, it) } }
+}
+
+fun PlanView.filterOptions(): FilterOptions {
+    val tasks = subjects.flatMap { it.tasks }
+    return FilterOptions(
+        subjects.flatMap { it.lanes }.map { it.title }.distinctBy { it.lowercase() },
+        tasks.flatMap { it.tags }.distinctBy { it.lowercase() }.sortedBy { it.lowercase() },
+        tasks.filter { it.children > 0 },
+    )
+}
+
+/** The filter without what is no longer there to choose, such as a tag taken from its last task. */
+fun PlanFilter.within(plan: PlanView): PlanFilter {
+    val options = plan.filterOptions()
+    return copy(
+        subjectUid = subjectUid?.takeIf { plan.subject(it) != null },
+        lane = lane?.takeIf { wanted -> options.lanes.any { it.equals(wanted, ignoreCase = true) } },
+        tag = tag?.takeIf { wanted -> options.tags.any { it.equals(wanted, ignoreCase = true) } },
+        parentUid = parentUid?.takeIf { wanted -> options.parents.any { it.uid == wanted } },
+    )
+}
+
+fun PlanFilter.matches(placed: PlacedTask): Boolean = holdsPlace(placed) && holdsTask(placed.task)
+
+private fun PlanFilter.holdsPlace(placed: PlacedTask): Boolean {
+    val subjectHolds = subjectUid == null || placed.subject.uid == subjectUid
+    return subjectHolds && (lane == null || placed.lane.title.equals(lane, ignoreCase = true))
+}
+
+private fun PlanFilter.holdsTask(task: TaskView): Boolean {
+    val tagHolds = tag == null || task.tags.any { it.equals(tag, ignoreCase = true) }
+    val parentHolds = parentUid == null || task.parent?.uid == parentUid
+    return tagHolds && parentHolds && (!reviewOnly || task.reviewPending) && holdsDue(task.due)
+}
+
+private fun PlanFilter.holdsDue(date: DueView?): Boolean = when (due) {
+    null -> true
+    DueFilter.OVERDUE -> date?.overdue == true
+    DueFilter.UPCOMING -> date != null && !date.passed
+    DueFilter.NONE -> date == null
+}

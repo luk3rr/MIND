@@ -6,16 +6,21 @@
 
 package com.luk3rr.mind.ui.app
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridScope
+import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
+import androidx.compose.foundation.lazy.staggeredgrid.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,116 +29,139 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import com.luk3rr.mind.core.planning.LaneState
+import com.luk3rr.mind.core.planning.PlanFilter
 import com.luk3rr.mind.core.planning.PlanView
 import com.luk3rr.mind.core.planning.SubjectView
+import com.luk3rr.mind.core.planning.matches
+import com.luk3rr.mind.core.planning.placedTasks
+import com.luk3rr.mind.core.planning.within
 import com.luk3rr.mind.ui.controls.Button
 import com.luk3rr.mind.ui.controls.Card
 import com.luk3rr.mind.ui.controls.OutlinedButton
 import com.luk3rr.mind.ui.controls.Pill
 import com.luk3rr.mind.ui.controls.TextButton
+import com.luk3rr.mind.ui.theme.Corners
 import com.luk3rr.mind.ui.theme.LocalPalette
 import com.luk3rr.mind.ui.theme.Space
 import kotlinx.coroutines.launch
 
 private val SUBJECT_WIDTH = 260.dp
 
-/** The cycle: the subjects of the queue in order. */
+/** The cycle: the subjects of the queue in order, each with how far it is and its tasks. */
 @Composable
 internal fun CicloScreen(model: PlanningModel) {
-    val scope = rememberCoroutineScope()
-    Column(
-        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(Space.l),
+    // Lazy, so that a large planning only draws the subjects in sight.
+    LazyVerticalStaggeredGrid(
+        StaggeredGridCells.Adaptive(SUBJECT_WIDTH),
+        Modifier.fillMaxSize().testTag("cycle"),
+        verticalItemSpacing = Space.m,
+        horizontalArrangement = Arrangement.spacedBy(Space.m),
     ) {
-        FlowRow(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(Space.s),
-            verticalArrangement = Arrangement.spacedBy(Space.s),
-            itemVerticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                "Ciclo",
-                Modifier.weight(1f).testTag(SCREEN_TITLE_TAG),
-                style = MaterialTheme.typography.headlineMedium,
+        across("title") { CycleTitle(model) }
+        val plan = model.plan
+        when {
+            plan == null -> across("state") { PlanNotReady(model) }
+            plan.subjects.isEmpty() -> across("empty") { NoSubjects(model) }
+            else -> subjects(model, plan)
+        }
+    }
+}
+
+/** An item as wide as the screen. */
+private fun LazyStaggeredGridScope.across(key: String, content: @Composable () -> Unit) {
+    item(key, span = StaggeredGridItemSpan.FullLine) { content() }
+}
+
+private fun LazyStaggeredGridScope.subjects(model: PlanningModel, plan: PlanView) {
+    across("filters") { PlanFilterBar(model, plan) }
+    val filter = model.filter.within(plan)
+    val found = plan.placedTasks().filter(filter::matches).groupBy { it.subject.uid }
+    if (plan.queue.isEmpty()) {
+        across("finished") {
+            PlanNotice(
+                "A fila acabou",
+                "Todos os assuntos foram concluídos. Devolva um à fila ou crie outro.",
+                "plan-finished",
             )
-            val plan = model.plan
-            if (plan != null && plan.subjects.isNotEmpty()) {
-                OutlinedButton(model::organize, Modifier.testTag("plan-organize"), enabled = model.canWrite) {
-                    Text("Organizar fila")
-                }
-                Button(model::organize, Modifier.testTag("plan-new-subject"), enabled = model.canWrite) {
-                    Text("Novo assunto")
-                }
-            }
-        }
-        when (val state = model.state) {
-            PlanningState.Loading -> Text("Carregando…", color = MaterialTheme.colorScheme.onSurfaceVariant)
-
-            is PlanningState.Failed -> Notice(
-                "Não foi possível abrir o planejamento",
-                "${state.message} Nada foi alterado.",
-                "plan-failed",
-            ) {
-                Button({ scope.launch { model.retry() } }, Modifier.testTag("plan-retry")) { Text("Tentar de novo") }
-            }
-
-            is PlanningState.Ready -> Subjects(model, state.plan)
         }
     }
-}
-
-@Composable
-private fun Subjects(model: PlanningModel, plan: PlanView) {
-    when {
-        plan.subjects.isEmpty() -> Notice(
-            "Nenhum assunto ainda",
-            "Um assunto é qualquer coisa que você queira acompanhar. Crie o primeiro e a faixa aparece no topo.",
-            "plan-empty",
-        ) {
-            Button(model::organize, Modifier.testTag("plan-first-subject"), enabled = model.canWrite) {
-                Text("Criar o primeiro assunto")
-            }
-        }
-
-        plan.queue.isEmpty() -> Notice(
-            "A fila acabou",
-            "Todos os assuntos foram concluídos. Devolva um à fila ou crie outro.",
-            "plan-finished",
-        ) {}
-
-        else -> FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(Space.m),
-            verticalArrangement = Arrangement.spacedBy(Space.m),
-        ) {
-            plan.queue.forEachIndexed { index, subject -> SubjectPanel(model, index + 1, subject) }
-        }
-    }
-    if (plan.concluded.isNotEmpty()) Concluded(model, plan.concluded)
-}
-
-@Composable
-private fun SubjectPanel(model: PlanningModel, position: Int, subject: SubjectView) {
-    val palette = LocalPalette.current
-    Card(Modifier.width(SUBJECT_WIDTH).testTag("subject-${subject.uid}")) {
-        Row(
-            Modifier.fillMaxWidth().padding(Space.s),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Space.s),
-        ) {
-            Box(Modifier.weight(1f)) {
-                TextButton({ model.openBoard(subject.uid) }, Modifier.testTag("open-board-${subject.uid}")) {
-                    Text("$position. ${subject.title}", style = MaterialTheme.typography.titleMedium)
-                }
-            }
-            if (subject.current) {
-                Pill("atual", palette.accent)
-            } else {
+    val shown = plan.queue.withIndex().filter { filter.subjectUid == null || it.value.uid == filter.subjectUid }
+    items(shown, key = { it.value.uid }) { (index, subject) ->
+        val tasks = found[subject.uid].orEmpty()
+        SubjectPanel(model, index + 1, subject) {
+            tasks.forEach { TaskCard(model, it.task, done = it.lane.state == LaneState.DONE) }
+            if (tasks.isEmpty() && filter != PlanFilter() && subject.tasks.isNotEmpty()) {
                 Text(
-                    seenLabel(subject.daysSinceSeen),
-                    color = palette.muted,
+                    "Nenhuma tarefa neste filtro.",
+                    color = LocalPalette.current.muted,
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
+        }
+    }
+    if (plan.concluded.isNotEmpty()) across("concluded") { Concluded(model, plan.concluded) }
+}
+
+@Composable
+private fun CycleTitle(model: PlanningModel) {
+    PlanTitle("Ciclo") {
+        if (model.plan?.subjects.orEmpty().isNotEmpty()) {
+            OutlinedButton(model::organize, Modifier.testTag("plan-organize"), enabled = model.canWrite) {
+                Text("Organizar fila")
+            }
+            Button(model::organize, Modifier.testTag("plan-new-subject"), enabled = model.canWrite) {
+                Text("Novo assunto")
+            }
+        }
+    }
+}
+
+@Composable
+private fun NoSubjects(model: PlanningModel) {
+    PlanNotice(
+        "Nenhum assunto ainda",
+        "Um assunto é qualquer coisa que você queira acompanhar. Crie o primeiro e a faixa aparece no topo.",
+        "plan-empty",
+    ) {
+        Button(model::organize, Modifier.testTag("plan-first-subject"), enabled = model.canWrite) {
+            Text("Criar o primeiro assunto")
+        }
+    }
+}
+
+@Composable
+private fun SubjectPanel(model: PlanningModel, position: Int, subject: SubjectView, tasks: @Composable () -> Unit) {
+    val palette = LocalPalette.current
+    val current = if (subject.current) {
+        Modifier.border(2.dp, palette.accent, RoundedCornerShape(Corners.panel))
+    } else {
+        Modifier
+    }
+    Card(Modifier.fillMaxWidth().then(current).testTag("subject-${subject.uid}")) {
+        Column(Modifier.padding(Space.s), verticalArrangement = Arrangement.spacedBy(Space.s)) {
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Space.s),
+            ) {
+                Box(Modifier.weight(1f)) {
+                    TextButton({ model.openBoard(subject.uid) }, Modifier.testTag("open-board-${subject.uid}")) {
+                        Text("$position. ${subject.title}", style = MaterialTheme.typography.titleMedium)
+                    }
+                }
+                if (subject.current) {
+                    Pill("atual", palette.accent)
+                } else {
+                    Text(
+                        seenLabel(subject.daysSinceSeen),
+                        color = palette.muted,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+            }
+            SubjectProgress(subject)
+            tasks()
         }
     }
 }
@@ -166,18 +194,6 @@ private fun Concluded(model: PlanningModel, subjects: List<SubjectView>) {
                     ) { Text("Devolver à fila") }
                 }
             }
-        }
-    }
-}
-
-/** A panel that says what the screen has instead of subjects, and what can be done about it. */
-@Composable
-private fun Notice(title: String, text: String, tag: String, action: @Composable () -> Unit) {
-    Card(Modifier.fillMaxWidth().testTag(tag)) {
-        Column(Modifier.padding(Space.xl), verticalArrangement = Arrangement.spacedBy(Space.m)) {
-            Text(title, style = MaterialTheme.typography.titleMedium)
-            Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            action()
         }
     }
 }

@@ -8,6 +8,7 @@ package com.luk3rr.mind.ui.controls
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -37,6 +38,19 @@ fun Pill(text: String, color: Color, modifier: Modifier = Modifier) {
         style = MaterialTheme.typography.labelSmall,
         color = color,
     )
+}
+
+/** What is done and what is under way of a whole, as one bar as wide as its place; the numbers are written by it. */
+@Composable
+fun SplitMeter(done: Double, doing: Double, modifier: Modifier = Modifier) {
+    val palette = LocalPalette.current
+    Row(modifier.fillMaxWidth().height(METER_HEIGHT).clip(CircleShape).background(palette.line)) {
+        listOf(done to palette.success, doing to palette.info).forEach { (rate, color) ->
+            if (rate > 0) Box(Modifier.fillMaxHeight().weight(rate.toFloat()).background(color))
+        }
+        val rest = (1 - done - doing).toFloat()
+        if (rest > 0) Box(Modifier.weight(rest))
+    }
 }
 
 /** A rate from 0 to 1 as a short bar, to compare rows at a glance; the number is written next to it. */

@@ -69,6 +69,7 @@ internal fun BoardScreen(model: PlanningModel, subject: SubjectView, openWorkspa
     ) {
         TextButton(model::closeBoard, Modifier.testTag("board-back")) { Text("‹ Ciclo") }
         BoardHeader(model, subject, openWorkspace)
+        SubjectProgress(subject)
         Lanes(model, subject)
     }
 }
@@ -166,7 +167,8 @@ private fun Lane(model: PlanningModel, subject: SubjectView, lane: LaneView, dra
                 Text(lane.title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
                 Pill(stateName(lane.state), stateColor(lane.state))
             }
-            lane.tasks.forEach { TaskCard(model, it, subject.lanes, drag) }
+            val moves = CardMoves(subject.lanes, drag)
+            lane.tasks.forEach { TaskCard(model, it, done = lane.state == LaneState.DONE, moves = moves) }
             TextButton(
                 { model.boards.newTask(subject.uid, lane.uid) },
                 Modifier.testTag("lane-add-${lane.uid}"),

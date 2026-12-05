@@ -49,7 +49,7 @@ internal object BoardRules {
                 stoppedAt = task.notes.stoppedAt,
                 review = task.notes.review,
                 tags = tagged[task.uid].orEmpty().sortedBy { it.key }.map { it.title },
-                due = task.notes.dueDate?.let { DueView(it, it < today && lane.state != LaneState.DONE) },
+                due = task.notes.dueDate?.let { DueView(it, it < today && lane.state != LaneState.DONE, it < today) },
                 parent = parents[task.uid]?.let { TaskRef(it.uid, it.title) },
                 children = own.size,
                 childrenDone = own.count { laneOf.getValue(it).state == LaneState.DONE },
