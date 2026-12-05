@@ -1,6 +1,6 @@
 # Build e teste — study-planning (3.6)
 
-Data: 2026-12-04. Código: `a81381f` a `86fb0a0` (o desenho está em `b2f7db8`).
+Data: 2026-12-04. Código: `a81381f` a `8de7784` (o desenho está em `b2f7db8`).
 
 ## Resultado
 
@@ -8,7 +8,7 @@ Data: 2026-12-04. Código: `a81381f` a `86fb0a0` (o desenho está em `b2f7db8`).
 |---|---|
 | `make quality && ./gradlew :core:desktopTest :data:desktopTest :ui:desktopTest` e `koverVerify` | Verde na UNIT-5 |
 | `make check` (cabeçalhos, estilo de tela, Spotless, detekt, todos os testes, cobertura, build do desktop e APK de debug) | Verde em `86fb0a0` |
-| CI da `main` | UNIT-1 47448130435, UNIT-2 47449987656, UNIT-3 47451890092, UNIT-4 47453667844, UNIT-5 47456150714 |
+| CI da `main` | UNIT-1 47448130435, UNIT-2 47449987656, UNIT-3 47451890092, UNIT-4 47453667844, UNIT-5 47456150714; ajustes do gate: `703ce4d` 47460746813, `05f3856` 47463205902, `8de7784` 47464199897 |
 | App empacotado em tela virtual sobre pasta fictícia | Cada unit conferida; na última, dois temas, letra Grande e janela estreita |
 
 Testes novos do planejamento: 44 no core, 11 nos dados (SQLite real em pasta temporária) e 33 de interface.
