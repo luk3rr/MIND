@@ -20,10 +20,16 @@ Cada unit termina com o comando de verificação verde, commit explicado e CI ve
 
 ## UNIT-1 — exportar e cópia antes de converter (esqueleto)
 
-- [ ] T-1.1 `core`: porta das cópias do planejamento, manifesto, nome sugerido e exportação sob a trava — FR-1; testes: conteúdo do `.zip`, somente leitura, sem planejamento
-- [ ] T-1.2 `data`: escrita do `.zip` e de cópias em `planning-backups/` — FR-1, FR-6
-- [ ] T-1.3 Cópia antes de converter o `planning.db` — FR-6; testes: cópia no formato antigo, falha da cópia não converte
-- [ ] T-1.4 `ui`: menu "Mais" no Ciclo, Exportar backup e aviso — FR-10; testes de tela
+- [x] T-1.1 `core`: porta das cópias do planejamento, manifesto, nome sugerido e exportação sob a trava — FR-1; testes: conteúdo do `.zip`, somente leitura, sem planejamento
+- [x] T-1.2 `data`: escrita do `.zip` e de cópias em `planning-backups/` — FR-1, FR-6
+- [x] T-1.3 Cópia antes de converter o `planning.db` — FR-6; testes: cópia no formato antigo, falha da cópia não converte
+- [x] T-1.4 `ui`: menu "Mais" no Ciclo, Exportar backup e aviso — FR-10; testes de tela
+
+Resultado (2026-12-05): `make quality` sem achados; testes de `:core`, `:data` e `:ui` no desktop verdes e o APK de
+depuração compila; 6 testes novos em `PlanningBackupTest` e 5 em `PlanBackupScreensTest`. Arquivos:
+`core/.../PlanningBackupApi`, `planning/PlanningCopies`, `PlanningArchiver`, `PlanningBackup`, `PlanningDatabase`,
+`PlanningSession`, `data/.../JvmPlanningCopies`, `ui/.../PlanBackupActions`, `PlanBackupParts`, `CicloScreen`. Sem
+desvios.
 
 ## UNIT-2 — importar
 

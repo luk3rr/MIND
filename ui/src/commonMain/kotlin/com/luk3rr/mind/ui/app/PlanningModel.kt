@@ -55,7 +55,10 @@ class PlanningModel(
 
     val plan: PlanView? get() = (state as? PlanningState.Ready)?.plan
 
-    val canWrite: Boolean get() = plan?.writable == true && !saving
+    /** The backup of the planning: a file of its own. */
+    val backup = PlanBackupActions(api)
+
+    val canWrite: Boolean get() = plan?.writable == true && !saving && !backup.busy
 
     /** What the person does with lanes and tasks. */
     val boards = BoardActions(api, ::change) { problem = null }

@@ -32,6 +32,8 @@ internal class PlanningDatabase(
     private val dataDir: String,
     private val migrations: List<String>,
     private val nowMs: Clock,
+    /** Keeps a copy of the database, which has the migrations given, before the one given changes it; or throws. */
+    private val keepCopy: suspend (applied: List<String>, upcoming: String) -> Unit,
 ) : AutoCloseable {
     private var open: PlanningStore? = null
     private var openWritable = false
@@ -47,10 +49,12 @@ internal class PlanningDatabase(
     suspend fun store(canWrite: Boolean): PlanningStore {
         open?.takeIf { openWritable == canWrite }?.let { return it }
         close()
-        val applied = peek()
+        val applied = applied()
         if (applied.any { it !in migrations }) refuse(ErrorCode.ARCHIVE_INCOMPATIBLE, NEWER)
-        if (migrations.any { it !in applied }) {
+        val upcoming = migrations.firstOrNull { it !in applied }
+        if (upcoming != null) {
             if (!canWrite) refuse(ErrorCode.ARCHIVE_INCOMPATIBLE, OLDER)
+            keepCopy(applied, upcoming)
             factory.migratePlanning(dataDir, Iso.format(nowMs()))
         }
         return factory.openPlanning(dataDir, canWrite).also {
@@ -60,7 +64,7 @@ internal class PlanningDatabase(
     }
 
     /** The migrations a database has, read without being able to change it. */
-    private suspend fun peek(): List<String> = factory.openPlanning(dataDir, writable = false).use {
+    suspend fun applied(): List<String> = factory.openPlanning(dataDir, writable = false).use {
         it.appliedMigrations()
     }
 

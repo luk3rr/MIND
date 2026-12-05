@@ -10,6 +10,7 @@ import com.luk3rr.mind.core.planning.LaneRow
 import com.luk3rr.mind.core.planning.LaneState
 import com.luk3rr.mind.core.planning.MarkerRow
 import com.luk3rr.mind.core.planning.PlanRows
+import com.luk3rr.mind.core.planning.PlanningCopies
 import com.luk3rr.mind.core.planning.TagRow
 import com.luk3rr.mind.core.planning.TaskNotes
 import com.luk3rr.mind.core.planning.TaskRow
@@ -101,6 +102,9 @@ interface PlanningFiles {
 
     /** Opens `<dataDir>/planning.db`, which must exist. */
     suspend fun openPlanning(dataDir: String, writable: Boolean): PlanningStore = error("not available here")
+
+    /** The backups of the planning of a data folder, or `null` for stores that keep no files. */
+    fun planningCopies(dataDir: String): PlanningCopies? = null
 
     /** Applies the migrations a planning database of an older version lacks, in place. */
     suspend fun migratePlanning(dataDir: String, appliedAt: String): Unit = error("not available here")

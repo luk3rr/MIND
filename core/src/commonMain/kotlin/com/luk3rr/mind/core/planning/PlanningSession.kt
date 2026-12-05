@@ -14,7 +14,6 @@ import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.fail
 import com.luk3rr.mind.core.fsrs.Iso
 import com.luk3rr.mind.core.store.PlanningWriter
-import com.luk3rr.mind.core.store.StoreFactory
 import com.luk3rr.mind.core.text.trimJs
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -34,9 +33,7 @@ internal fun PlanningWriter.requireSubject(subjectUid: String) {
  * first write, so looking at an empty planning leaves the data folder as it was.
  */
 internal class PlanningSession(
-    factory: StoreFactory,
-    dataDir: String,
-    migrations: List<String>,
+    private val database: PlanningDatabase,
     private val nowMs: Clock,
     private val tz: TzOffset,
     private val device: PlanningDevice,
@@ -44,7 +41,6 @@ internal class PlanningSession(
     private val writable: suspend () -> Boolean,
 ) : AutoCloseable {
     private val lock = Mutex()
-    private val database = PlanningDatabase(factory, dataDir, migrations, nowMs)
 
     suspend fun load(): Result<PlanView> = lock.withLock {
         guarded("Não foi possível abrir o planejamento") {
@@ -78,6 +74,10 @@ internal class PlanningSession(
     suspend fun saveBandCollapsed(collapsed: Boolean): Result<Unit> = lock.withLock {
         guarded("Não foi possível guardar a escolha") { device.saveBandCollapsed(collapsed) }
     }
+
+    /** Runs [block] on the database while no other action of the planning runs. */
+    suspend fun <T> alone(what: String, block: suspend (PlanningDatabase) -> Result<T>): Result<T> =
+        lock.withLock { guarded(what) { block(database) } }
 
     /** Runs [action] with the name trimmed, once it is one that may be given [to] something. */
     suspend fun titled(raw: String, to: String, action: suspend (String) -> Result<PlanView>): Result<PlanView> {

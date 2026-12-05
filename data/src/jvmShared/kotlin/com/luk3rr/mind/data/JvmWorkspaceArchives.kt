@@ -21,7 +21,7 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
 import java.util.zip.ZipOutputStream
 
-private const val BUFFER = 64 * 1024
+internal const val BUFFER = 64 * 1024
 
 /** The files of a folder as paths relative to it, sorted. */
 private fun listRelative(folder: File, prefix: String = ""): List<String> =
@@ -37,13 +37,27 @@ private fun listRelative(folder: File, prefix: String = ""): List<String> =
     }.sorted()
 
 /** An output stream that hands every piece to the sink; the zip writer is blocking, the sink is not. */
-private class SinkStream(private val sink: ByteSink) : OutputStream() {
+internal class SinkStream(private val sink: ByteSink) : OutputStream() {
     override fun write(b: Int) = write(byteArrayOf(b.toByte()), 0, 1)
 
     override fun write(b: ByteArray, off: Int, len: Int) {
         val piece = if (off == 0 && len == b.size) b else b.copyOfRange(off, off + len)
         runBlocking { sink.write(piece, len) }
     }
+}
+
+/** Adds the member [name] with the bytes of [file]. */
+internal fun ZipOutputStream.putFile(name: String, file: File) {
+    putNextEntry(ZipEntry(name))
+    file.inputStream().use { it.copyTo(this, BUFFER) }
+    closeEntry()
+}
+
+/** Adds the member [name] with [text]. */
+internal fun ZipOutputStream.putText(name: String, text: String) {
+    putNextEntry(ZipEntry(name))
+    write(text.encodeToByteArray())
+    closeEntry()
 }
 
 /** The backups of the workspaces of a data folder, over the JVM. */
@@ -55,18 +69,10 @@ internal class JvmWorkspaceArchives(private val dataDir: String) : WorkspaceArch
             val snapshot = File(scratch, "workspace.db")
             vacuumInto(File(root, "workspace.db").absolutePath, snapshot.absolutePath)
             ZipOutputStream(SinkStream(sink)).use { zip ->
-                zip.putNextEntry(ZipEntry("manifest.json"))
-                zip.write(manifestJson.encodeToByteArray())
-                zip.closeEntry()
-                zip.putNextEntry(ZipEntry("workspace.db"))
-                snapshot.inputStream().use { it.copyTo(zip, BUFFER) }
-                zip.closeEntry()
+                zip.putText("manifest.json", manifestJson)
+                zip.putFile("workspace.db", snapshot)
                 val files = File(root, "files")
-                for (name in listRelative(files)) {
-                    zip.putNextEntry(ZipEntry("files/$name"))
-                    File(files, name).inputStream().use { it.copyTo(zip, BUFFER) }
-                    zip.closeEntry()
-                }
+                for (name in listRelative(files)) zip.putFile("files/$name", File(files, name))
             }
         } finally {
             scratch.deleteRecursively()

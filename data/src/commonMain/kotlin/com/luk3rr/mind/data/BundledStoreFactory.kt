@@ -58,6 +58,9 @@ internal expect fun pdfDocuments(): com.luk3rr.mind.core.reader.PdfDocuments?
 /** The backups of the workspaces of a data folder, which the platform provides. */
 internal expect fun workspaceArchivesOf(dataDir: String): com.luk3rr.mind.core.backup.WorkspaceArchives
 
+/** The backups of the planning of a data folder, which the platform provides. */
+internal expect fun planningCopiesOf(dataDir: String): com.luk3rr.mind.core.planning.PlanningCopies
+
 internal expect fun writeBytesAtomically(path: String, bytes: ByteArray)
 
 internal expect fun deleteFile(path: String)
@@ -230,6 +233,8 @@ class BundledStoreFactory(
         val path = planningFile(dataDir)
         return SqlPlanningStore(if (writable) writableDriver(path) else readOnlyDriver(path))
     }
+
+    override fun planningCopies(dataDir: String) = planningCopiesOf(dataDir)
 
     override suspend fun migratePlanning(dataDir: String, appliedAt: String) =
         migrateDatabase(planningFile(dataDir), GeneratedMigrations.planning, appliedAt)

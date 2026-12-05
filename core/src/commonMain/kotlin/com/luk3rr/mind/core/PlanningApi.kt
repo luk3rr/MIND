@@ -24,7 +24,8 @@ internal fun unavailable() = fail(ErrorCode.OPEN_FAILED, UNAVAILABLE)
 @Suppress("TooManyFunctions") // one function per thing the person can do with the planning
 interface PlanningApi :
     BoardApi,
-    DetailApi {
+    DetailApi,
+    PlanningBackupApi {
     suspend fun load(): Result<PlanView> = unavailable()
 
     /** Adds a subject at the end of the queue. */
@@ -63,10 +64,15 @@ interface PlanningApi :
 internal object NoPlanning : PlanningApi
 
 @Suppress("TooManyFunctions") // one line per function of the port
-internal class PlanningApiImpl(private val service: PlanningService, board: BoardService, details: DetailService) :
-    PlanningApi,
+internal class PlanningApiImpl(
+    private val service: PlanningService,
+    board: BoardService,
+    details: DetailService,
+    backup: PlanningBackupApi,
+) : PlanningApi,
     BoardApi by board,
-    DetailApi by details {
+    DetailApi by details,
+    PlanningBackupApi by backup {
     override suspend fun load() = service.load()
 
     override suspend fun createSubject(title: String) = service.createSubject(title)

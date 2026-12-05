@@ -277,11 +277,17 @@ class DefaultCoreApi(
     override val generation: GenerationApi by lazy {
         GenerationApiImpl(stores, GenerationService(stores, jobs, provider, book, normalizer, nowMs))
     }
+    private val planningArchiver =
+        com.luk3rr.mind.core.planning.PlanningArchiver(factory.planningCopies(dataDir), appVersion, nowMs)
     private val planningSession =
         com.luk3rr.mind.core.planning.PlanningSession(
-            factory,
-            dataDir,
-            known.planning,
+            com.luk3rr.mind.core.planning.PlanningDatabase(
+                factory,
+                dataDir,
+                known.planning,
+                nowMs,
+                planningArchiver::keepBeforeMigrating,
+            ),
             nowMs,
             tzOffset,
             com.luk3rr.mind.core.planning.PlanningDevice(factory, dataDir, stores, registry, ids),
@@ -290,6 +296,7 @@ class DefaultCoreApi(
         com.luk3rr.mind.core.planning.PlanningService(planningSession, ids),
         com.luk3rr.mind.core.planning.BoardService(planningSession, ids),
         com.luk3rr.mind.core.planning.DetailService(planningSession, ids),
+        PlanningBackupApiImpl(com.luk3rr.mind.core.planning.PlanningBackup(planningSession, planningArchiver)),
     )
     override val backup: BackupApi by lazy {
         BackupApiImpl(BackupService(registry, factory.workspaceArchives(dataDir), known, appVersion, nowMs))

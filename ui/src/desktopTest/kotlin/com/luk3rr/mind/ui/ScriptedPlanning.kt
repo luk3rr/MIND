@@ -7,6 +7,8 @@
 package com.luk3rr.mind.ui
 
 import com.luk3rr.mind.core.PlanningApi
+import com.luk3rr.mind.core.backup.ByteSink
+import com.luk3rr.mind.core.contract.EmptyOutput
 import com.luk3rr.mind.core.contract.ErrorCode
 import com.luk3rr.mind.core.contract.FieldError
 import com.luk3rr.mind.core.contract.Result
@@ -77,6 +79,17 @@ class ScriptedPlanning(
             it.copy(current = left, daysSinceSeen = if (left) undo.seenAt?.toInt() else it.daysSinceSeen)
         }
         return Result.Ok(plan())
+    }
+
+    /** Why a backup is refused; `null` for backups that work. */
+    var refuseBackup: String? = null
+
+    override suspend fun backupFileName(): Result<String> = Result.Ok("mind-planejamento-1999-01-15.zip")
+
+    override suspend fun exportBackup(sink: ByteSink): Result<EmptyOutput> {
+        refuseBackup?.let { return fail(ErrorCode.OPEN_FAILED, it) }
+        sink.write("zip".encodeToByteArray(), 3)
+        return Result.Ok(EmptyOutput())
     }
 
     private fun edit(uid: String, block: (SubjectView) -> SubjectView): Result<PlanView> {

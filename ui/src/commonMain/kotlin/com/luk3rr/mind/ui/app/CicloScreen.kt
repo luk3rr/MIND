@@ -59,6 +59,9 @@ internal fun CicloScreen(model: PlanningModel) {
         horizontalArrangement = Arrangement.spacedBy(Space.m),
     ) {
         across("title") { CycleTitle(model) }
+        if (model.backup.notice != null || model.backup.problem != null) {
+            across("backup") { PlanBackupNotices(model.backup) }
+        }
         val plan = model.plan
         when {
             plan == null -> across("state") { PlanNotReady(model) }
@@ -113,6 +116,7 @@ private fun CycleTitle(model: PlanningModel) {
             Button(model::organize, Modifier.testTag("plan-new-subject"), enabled = model.canWrite) {
                 Text("Novo assunto")
             }
+            PlanBackupMenu(model)
         }
     }
 }
