@@ -1,13 +1,13 @@
 # AI-DLC State — sync-format-conversion
 
 - Intent: 261204-sync-format-conversion
-- Status: IN_PROGRESS
+- Status: COMPLETE
 - Profile: custom (D-1)   Depth: Standard   Tests: Standard
 - Project type: brownfield   Repos: MIND
 - Switches: collaborators=off reviewers=off plan_approval=on walking_skeleton=on autonomy=continue iteration=unit-major
 - Verification command: `make quality && ./gradlew :core:desktopTest :data:desktopTest :ui:desktopTest` (aprovado 2026-12-04; planos de código das 3 units aprovados juntos)
 - Language: chat=pt-BR files=pt-BR
-- Current: 3.5 UNIT-3   Updated: 2026-12-05T01:00
+- Current: concluída   Updated: 2026-12-05T01:00
 - Entrega: commits direto na `main` (D-2)
 
 ## Route
@@ -24,7 +24,7 @@ Legend: [x] done · [>] current · [ ] pending · [S] skipped (reason) · [!] ne
 
 ### Construction
 - [x] 3.5 Code generation
-- [>] 3.6 Build and test
+- [x] 3.6 Build and test
 
 ## Units (filled by 2.7)
 
@@ -40,4 +40,4 @@ Legend: [x] done · [>] current · [ ] pending · [S] skipped (reason) · [!] ne
 
 ## Memory candidates
 
-- Nenhuma ainda (as três do estudo viraram M-41 a M-43)
+- Nenhuma pendente (M-41 a M-43 vieram do estudo; M-44 da retrospectiva)

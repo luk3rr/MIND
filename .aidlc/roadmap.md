@@ -266,3 +266,9 @@ Do lado do autor, antes da R4: `git push` para a primeira execução da CI (`.gi
 - **Entregue:** o Electron saiu do repositório; o app em Kotlin usa a pasta de dados do MIND, o pacote `mind` e as ferramentas do repositório; a documentação descreve o app novo.
 - **Aprendido:** a conferência por nome dos canais não bastava. A revisão tela por tela achou o que faltava em Estudar, Hoje, Biblioteca, no cronômetro e na atualização de bancos de versões anteriores (M-34).
 - **Pendente:** a primeira release (BL-32), a caneta no tablet (BL-19, M-27) e a busca semântica (BL-31).
+
+## Retrospectiva da intent sync-format-conversion (2026-12-05)
+
+- **Entregue:** o formato do banco do workspace preparado para a sincronização contínua (BL-42, parte 1): identificador global, registro de mudanças, apagamento por marca, fatos de aprovação, desfazer por horário e aparelho, cópia antes de converter.
+- **Aprendido:** o filtro da marca tirou a cobertura de índices e só a medição contra o código anterior mostrou (M-44).
+- **Próxima:** BL-43 (backup do planejamento); depois a fusão e troca incremental do BL-42.
