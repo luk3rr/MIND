@@ -115,6 +115,9 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager.bat" "platforms;android-37.0"
       - name: Desktop tests
         run: ./gradlew :core:desktopTest :data:desktopTest :ui:desktopTest --console=plain
+      - name: Desktop test times
+        if: ${{ !cancelled() }}
+        run: scripts/test-times.sh
       - name: Desktop build
         run: ./gradlew :desktopApp:build --console=plain
       - name: Package the app and let it check itself
