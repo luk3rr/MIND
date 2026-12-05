@@ -5,4 +5,4 @@ MIND is free software under the GNU Affero General Public License, version 3 or 
 (see LICENSE).
 
 The libraries and other third-party components of the application keep their own licenses.
-They are listed in LICENSES.md, together with their notices.
+They are listed in LICENSES.md, together with their notices; license texts are in licenses/.
