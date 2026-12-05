@@ -64,6 +64,10 @@ class AppModel(
         private set
     var askingToClaim by mutableStateOf(false)
         private set
+
+    /** The workspace of an earlier version that only opens after the claim being asked. */
+    var claimToUpdate: WorkspaceInfo? by mutableStateOf(null)
+        private set
     var core: CoreApi? = null
         private set
 
@@ -98,6 +102,7 @@ class AppModel(
     suspend fun openFolder() {
         close()
         error = null
+        cancelClaim()
         val api = openCore(dataDir)
         core = api
         planning = PlanningModel(api.planning) {
@@ -159,16 +164,25 @@ class AppModel(
     suspend fun open(workspace: WorkspaceInfo) {
         val api = core ?: return
         when (val opened = api.openWorkspace(workspace.id)) {
-            is Result.Fail -> error = opened.error.message
+            is Result.Fail ->
+                if (api.needsClaimToOpen(workspace.id)) {
+                    error = null
+                    claimToUpdate = workspace
+                    askingToClaim = true
+                } else {
+                    error = opened.error.message
+                }
 
-            is Result.Ok -> {
-                error = null
-                readOnly = opened.data.readOnly
-                writerActive = WRITER_ACTIVE in opened.warnings
-                section = Section.HOJE
-                show(Stage.Inside(workspace))
-            }
+            is Result.Ok -> enter(workspace, opened.data.readOnly, WRITER_ACTIVE in opened.warnings)
         }
+    }
+
+    private fun enter(workspace: WorkspaceInfo, onlyReads: Boolean, locked: Boolean) {
+        error = null
+        readOnly = onlyReads
+        writerActive = locked
+        section = Section.HOJE
+        show(Stage.Inside(workspace))
     }
 
     /** Goes to the workspace a subject of the planning leads to; [openId] is the one already open. */
@@ -185,19 +199,25 @@ class AppModel(
 
     fun cancelClaim() {
         askingToClaim = false
+        claimToUpdate = null
     }
 
-    /** The person confirmed: the folder is marked and the workspace reopens for writing. */
+    /** The person confirmed: the folder is marked and the workspace reopens, or opens, for writing. */
     suspend fun claim() {
-        askingToClaim = false
-        val api = core
-        val inside = stage as? Stage.Inside
-        if (api == null || inside == null) return
-        when (val result = api.claimDataFolder(inside.workspace.id)) {
+        val toUpdate = claimToUpdate
+        cancelClaim()
+        val api = core ?: return
+        val id = toUpdate?.id ?: (stage as? Stage.Inside)?.workspace?.id ?: return
+        when (val result = api.claimDataFolder(id)) {
             is Result.Ok -> {
-                readOnly = result.data.readOnly
-                writerActive = WRITER_ACTIVE in result.warnings
-                error = null
+                val locked = WRITER_ACTIVE in result.warnings
+                if (toUpdate != null) {
+                    enter(toUpdate, result.data.readOnly, locked)
+                } else {
+                    error = null
+                    readOnly = result.data.readOnly
+                    writerActive = locked
+                }
                 startSync(api)
             }
 

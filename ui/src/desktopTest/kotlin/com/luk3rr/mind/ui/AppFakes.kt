@@ -41,6 +41,7 @@ import com.luk3rr.mind.core.contract.EmptyOutput
 import com.luk3rr.mind.core.contract.ErrorCode
 import com.luk3rr.mind.core.contract.ErrorCounts
 import com.luk3rr.mind.core.contract.ErrorEntry
+import com.luk3rr.mind.core.contract.ErrorInfo
 import com.luk3rr.mind.core.contract.ErrorsList
 import com.luk3rr.mind.core.contract.ErrorsListInput
 import com.luk3rr.mind.core.contract.Facet
@@ -671,19 +672,28 @@ class ScriptedCore(
     override val planning: com.luk3rr.mind.core.PlanningApi = ScriptedPlanning(),
 ) : CoreApi {
     var claimed = 0
+
+    /** The workspaces are of an earlier version and the folder has no marker yet. */
+    var olderUnclaimed = false
     var catalog: List<com.luk3rr.mind.core.contract.ItemInfo> = emptyList()
     private val workspace get() = workspaces.rows.first()
 
     override suspend fun listWorkspaces() = Result.Ok(WorkspaceList(workspaces.rows.toList()))
 
-    override suspend fun openWorkspace(workspaceId: Int): Result<WorkspaceSession> = Result.Ok(
-        WorkspaceSession(workspaceId, workspace.name, readOnly),
-        if (readOnly) listOf(com.luk3rr.mind.core.store.FOLDER_NOT_CLAIMED) else emptyList(),
-    )
+    override suspend fun openWorkspace(workspaceId: Int): Result<WorkspaceSession> {
+        if (olderUnclaimed) return Result.Fail(ErrorInfo(ErrorCode.ARCHIVE_INCOMPATIBLE, "Versão anterior."))
+        return Result.Ok(
+            WorkspaceSession(workspaceId, workspace.name, readOnly),
+            if (readOnly) listOf(com.luk3rr.mind.core.store.FOLDER_NOT_CLAIMED) else emptyList(),
+        )
+    }
+
+    override suspend fun needsClaimToOpen(workspaceId: Int) = olderUnclaimed
 
     override suspend fun claimDataFolder(workspaceId: Int): Result<WorkspaceSession> {
         claimed += 1
         readOnly = false
+        olderUnclaimed = false
         return Result.Ok(WorkspaceSession(workspaceId, workspace.name, false))
     }
 

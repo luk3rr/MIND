@@ -66,7 +66,9 @@ fun MindShell(
     ShellFrame(section, choose, chromeOf(model, workspace, core, models), content)
     QuickSwitcher(inMenuOrder(sections), choose)
     DetachedReaders(models.windows, pictures, !model.readOnly, keyboardHints)
-    if (model.askingToClaim) ClaimDialog(onConfirm = { scope.launch { model.claim() } }, onCancel = model::cancelClaim)
+    if (model.askingToClaim) {
+        ClaimDialog(model.claimToUpdate != null, { scope.launch { model.claim() } }, model::cancelClaim)
+    }
 }
 
 /** The screen of a section, with the sub-screen the section has open (pending feedback, pre-test). */
@@ -235,14 +237,20 @@ internal fun Notice(text: String, color: Color, modifier: Modifier = Modifier) {
 
 /** Asks before the app starts writing in the folder. */
 @Composable
-fun ClaimDialog(onConfirm: () -> Unit, onCancel: () -> Unit) {
+fun ClaimDialog(updating: Boolean, onConfirm: () -> Unit, onCancel: () -> Unit) {
     AlertDialog(
         onDismissRequest = onCancel,
         title = { Text("Gravar nesta pasta?") },
         text = {
+            val update =
+                "Os dados desta pasta são de uma versão anterior e precisam ser atualizados para abrir. " +
+                    "Antes de converter um workspace, o MIND guarda uma cópia do banco em format-backups, " +
+                    "dentro da pasta dele. "
             Text(
-                "O MIND passará a gravar nesta pasta: suas revisões, itens e o tempo de estudo. " +
+                (if (updating) update else "") +
+                    "O MIND passará a gravar nesta pasta: suas revisões, itens e o tempo de estudo. " +
                     "Se o MIND antigo estiver aberto, feche-o antes.",
+                Modifier.testTag("claim-text"),
             )
         },
         confirmButton = {

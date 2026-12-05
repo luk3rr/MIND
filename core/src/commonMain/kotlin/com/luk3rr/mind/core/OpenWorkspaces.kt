@@ -108,13 +108,17 @@ internal class OpenWorkspaces(
 
     /** Applies what a workspace of an older version lacks, in place, before it is opened for writing. */
     suspend fun upgradeWorkspace(folder: String) {
+        if (isOlderWorkspace(folder)) factory.migrate(dataDir, folder, appliedAt())
+    }
+
+    /** Whether the workspace on disk is of an older version, so that it must be written before it can be read. */
+    suspend fun isOlderWorkspace(folder: String): Boolean {
         val current = factory.openWorkspace(dataDir, folder)
-        val older = try {
+        return try {
             isOlder(current.appliedMigrations(), known.workspace)
         } finally {
             current.close()
         }
-        if (older) factory.migrate(dataDir, folder, appliedAt())
     }
 
     /** Runs a use case that only reads; the workspace must be open. */

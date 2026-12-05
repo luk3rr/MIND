@@ -10,6 +10,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
@@ -90,6 +91,20 @@ class MindAppTest {
         onNodeWithTag("claim-confirm").performClick()
         waitForIdle()
         assertEquals(1, core.claimed)
+        onAllNodesWithTag("claim-open").assertCountEquals(0)
+    }
+
+    @Test
+    fun aWorkspaceOfAnEarlierVersionOpensOnlyAfterTheFolderIsReleased() = runComposeUiTest {
+        val core = ScriptedCore(ScriptedStudy(cards(1)), readOnly = true).also { it.olderUnclaimed = true }
+        show(core)
+        onNodeWithText("Gravar nesta pasta?").assertIsDisplayed()
+        onNodeWithTag("claim-text").assertTextContains("format-backups", substring = true)
+        assertEquals(0, core.claimed)
+        onNodeWithTag("claim-confirm").performClick()
+        waitForIdle()
+        assertEquals(1, core.claimed)
+        onNodeWithTag(SCREEN_TITLE_TAG).assertIsDisplayed()
         onAllNodesWithTag("claim-open").assertCountEquals(0)
     }
 }

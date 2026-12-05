@@ -84,6 +84,9 @@ fun MindApp(
                             SyncStandalone(model, tzOffset, scanQr) { scope.launch { model.backToWorkspaces() } }
                         } else {
                             WorkspacesScreen(model, stage) { workspace -> scope.launch { model.open(workspace) } }
+                            if (model.askingToClaim) {
+                                ClaimDialog(true, { scope.launch { model.claim() } }, model::cancelClaim)
+                            }
                         }
 
                     is Stage.Inside -> MindShell(model, stage.workspace, nowMs, tzOffset, keyboardHints, scanQr)

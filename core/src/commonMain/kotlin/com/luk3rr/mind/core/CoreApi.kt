@@ -142,7 +142,16 @@ interface CoreApi {
      */
     suspend fun openWorkspace(workspaceId: Int): Result<WorkspaceSession>
 
-    /** Marks the data folder as the app's own copy, after the person confirmed, and reopens the workspace to write. */
+    /**
+     * Whether a workspace that failed to open only needs the claim: it is of an earlier version, which has to be
+     * written to be read, and the folder has no marker yet.
+     */
+    suspend fun needsClaimToOpen(workspaceId: Int): Boolean = false
+
+    /**
+     * Marks the data folder as the app's own copy, after the person confirmed, and reopens the workspace to write. The
+     * workspace is either open or one for which [needsClaimToOpen] says so.
+     */
     suspend fun claimDataFolder(workspaceId: Int): Result<WorkspaceSession>
 
     /** Mirrors `items:list`; the workspace must be open. */
@@ -355,13 +364,28 @@ class DefaultCoreApi(
         return withWarnings(result, claimed, locked)
     }
 
+    override suspend fun needsClaimToOpen(workspaceId: Int): Boolean {
+        if (folder.claimed()) return false
+        val answer = stores.withApp { app ->
+            val row = app.workspaces().firstOrNull { it.id == workspaceId }
+            Result.Ok(
+                row != null && factory.workspaceExists(dataDir, row.folder) && stores.isOlderWorkspace(row.folder),
+            )
+        }
+        return (answer as? Result.Ok)?.data == true
+    }
+
     override suspend fun claimDataFolder(workspaceId: Int): Result<WorkspaceSession> {
-        val current = stores[workspaceId] ?: return fail(ErrorCode.WORKSPACE_NOT_FOUND, NOT_OPEN)
-        if (current.writable) return Result.Ok(current.session(workspaceId))
+        val current = stores[workspaceId]
+        if (current?.writable == true) return Result.Ok(current.session(workspaceId))
         val locked = writer.active()
         val result = stores.withApp { app ->
             val row = app.workspaces().firstOrNull { it.id == workspaceId }
                 ?: return@withApp fail(ErrorCode.WORKSPACE_NOT_FOUND, "Workspace não encontrado.")
+            // A workspace that is not open is only claimed when being of an older version kept it from opening.
+            if (current == null && !stores.isOlderWorkspace(row.folder)) {
+                return@withApp fail(ErrorCode.WORKSPACE_NOT_FOUND, NOT_OPEN)
+            }
             folder.claim()
             stores.openChecked(row, writable = !locked)
         }
