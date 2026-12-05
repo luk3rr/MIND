@@ -34,6 +34,7 @@
 - M-42: Fusão de dados se prova com sequências aleatórias de semente fixa na suíte e uma varredura larga registrada. [estudo 261203-sync-live-feasibility, aprovado em 2026-12-04]
 - M-43: Todo teste que cria arquivos ou pastas temporárias apaga o que criou. [estudo 261203-sync-live-feasibility, aprovado em 2026-12-04]
 - M-45: Toda ação que substitui ou converte dados da pessoa guarda antes uma cópia recuperável, não age se a cópia falhar e é provada com a interrupção simulada. [retrospectiva da intent 261205-planning-backup, 2026-12-05]
+- M-44: Mudança no formato do banco ou nas consultas compara as leituras com o código anterior, num workspace grande fictício, antes do commit. [retrospectiva da intent 261204-sync-format-conversion, 2026-12-05] (movida para as regras ativas em 2026-12-05, pelo dono)
 
 ## Retired
 
@@ -49,4 +50,3 @@ Regras que não valem mais; ficam como registro.
 - M-18: Todo esquema novo de saída do LLM (um `schemaName` novo) ganha uma resposta no provedor offline `scriptedCardProvider` (`src/core/llm/scripted.ts`); sem ela as execuções offline e os specs e2e terminam com erro de provedor ou em estado de falha. [retrospectiva da Construção, intent generation-relevance] **retired 2026-12-03:** provedor de teste do código TypeScript.
 - M-32: O leitor de PDF em janela separada precisa existir no app novo antes de aposentar o Electron. [decisão do autor, 2026-12-02] **retired 2026-12-03:** condição do corte do Electron, já cumprida.
 - M-34: Paridade de interface se confere tela por tela (componentes, campos e atalhos), não só pelo nome dos canais: a conferência por nome deixou passar filtros, o cronômetro em Hoje e a atualização de bancos antigos. [intent kmp-cutover] **retired 2026-12-03:** conferência de paridade da migração, já encerrada.
-- M-44: Mudança no formato do banco ou nas consultas compara as leituras com o código anterior, num workspace grande fictício, antes do commit. [retrospectiva da intent 261204-sync-format-conversion, 2026-12-05]

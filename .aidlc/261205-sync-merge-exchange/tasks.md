@@ -1,0 +1,55 @@
+# Tarefas — sync-merge-exchange
+
+## Comando de verificação
+
+```
+make quality && ./gradlew :core:desktopTest :data:desktopTest :ui:desktopTest
+```
+
+No fim (3.6) roda também `make check` e o CI da `main`. Todo teste usa pastas temporárias com dados fictícios e as
+apaga (M-21, M-43).
+
+## Bolts
+
+| Bolt | Units | Pronto quando |
+|---|---|---|
+| B-1 | UNIT-1, UNIT-2 | Dois e três bancos fictícios alterados em separado convergem, em sementes fixas |
+| B-2 | UNIT-3 | Dois processos pela rede local juntam os dois lados pelo botão |
+| B-3 | UNIT-4 a UNIT-6 | Histórico na tela, limpeza e planejamento provados; `make check` e CI verdes |
+
+Cada unit termina com o comando de verificação verde, commit explicado, push na `main` e CI verde antes do seguinte.
+
+## UNIT-1 — motor de fusão (esqueleto)
+
+- [ ] T-1.1 Migração `workspace/0012`: `merged_into`, `sync_log`, `sync_peer`, `sync_discarded` — ADR-4, 5, 8; testes: conversão sem perda
+- [ ] T-1.2 Regras por entidade e exportação (estado inteiro e desde um `seq`), com referências por `uid` — FR-6, FR-8; testes: toda coluna do esquema está classificada, citações e questão de origem
+- [ ] T-1.3 Fusão em uma transação, ordem total, apagar vence, perdedoras, relógio, revisão sem aparelho — FR-1 a FR-4, FR-7; testes: criar, editar, apagar e revisar nos dois lados, repetir não muda, interrupção
+- [ ] T-1.4 Cursores por par e identidade do registro — FR-7, FR-8; testes: sem eco, três bancos em cadeia
+
+## UNIT-2 — tópicos e convergência
+
+- [ ] T-2.1 Tópicos de mesmo nome, renomear e juntar — FR-5; testes: dois e três aparelhos
+- [ ] T-2.2 Sequências aleatórias de semente fixa e varredura larga fora da suíte — NFR-2
+- [ ] T-2.3 Medidas no workspace grande e comparação das leituras com o código anterior — NFR-1, NFR-5
+
+## UNIT-3 — troca no app
+
+- [ ] T-3.1 Mensagens do protocolo 2 (`workspaces`, `changes`, `result`) e `docs/sync-protocol.md` — FR-17
+- [ ] T-3.2 Motor: cursor, cópia inteira para aparelho novo, estado inteiro sem cursor, imagens, pedido de volta sem laço — FR-9, FR-10, FR-17
+- [ ] T-3.3 Aplicação no workspace aberto com cópia antes — FR-11, FR-12, NFR-3; testes: falha da cópia não aplica, gravação durante a troca
+- [ ] T-3.4 `ui`: conflito sai e textos da troca — FR-12; teste com dois processos por TLS e três aparelhos
+
+## UNIT-4 — histórico
+
+- [ ] T-4.1 Resumo da troca (contagens, nomes, resultado) e arquivo do histórico — FR-15, FR-16
+- [ ] T-4.2 Tela conforme o mockup, capturas nos dois temas e janela estreita — FR-15, NFR-7
+
+## UNIT-5 — limpeza
+
+- [ ] T-5.1 Esvaziar texto de material e conversa apagados, vistos por todos os pares — FR-13; testes: par atrasado segura, busca íntegra
+
+## UNIT-6 — planejamento
+
+- [ ] T-6.1 Migração `planning/0002` e regras do planejamento — FR-14; testes: convergência com três bancos, conversão com cópia
+- [ ] T-6.2 Planejamento na troca com todo par, histórico e aviso na tela — FR-14, FR-15; backup importado volta a trocar tudo
+- [ ] T-6.3 `docs/development.md`, codekb, backlog, `make check`, CI e relatório

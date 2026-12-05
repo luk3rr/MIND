@@ -1,0 +1,218 @@
+<!doctype html>
+<!--
+Filename: sync-history.html
+Created on: December 5, 2026
+Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+-->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MIND: histórico da sincronização</title>
+<style>
+:root{--bg:#282A36;--panel:#21222C;--frame:#191A21;--raised:#343746;--line:#44475A;--text:#F8F8F2;--muted:#A7ABBE;--accent:#BD93F9;--on:#21222C;--ok:#50FA7B;--warn:#FFB86C;--danger:#FF5555;--info:#8BE9FD}
+:root[data-theme=light]{--bg:#FFFBEB;--panel:#F5F0DC;--frame:#EBE6D1;--raised:#FFFFFF;--line:#D9D4C0;--text:#1F1F1F;--muted:#5F5A45;--accent:#644AC9;--on:#FFFFFF;--ok:#14710A;--warn:#A34D14;--danger:#CB3A2A;--info:#036A96}
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:var(--frame);color:var(--text);font:13.5px/1.45 Inter,system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:var(--text)}
+button{cursor:pointer;min-height:30px;border-radius:4px;border:1px solid var(--line);background:var(--raised);padding:4px 12px}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:600}
+button.text{background:none;border-color:transparent;color:var(--accent)}
+button.danger{background:var(--danger);border-color:var(--danger);color:var(--on);font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+select{min-height:30px;border-radius:4px;border:1px solid var(--line);background:var(--panel);padding:4px 8px;max-width:100%}
+input[type=text],textarea{width:100%;border-radius:4px;border:1px solid var(--line);background:var(--panel);padding:5px 8px}
+textarea{min-height:64px;resize:vertical}
+label.field{display:block;font-size:12.5px;color:var(--muted);margin-bottom:2px}
+label.check{display:inline-flex;gap:6px;align-items:center;min-height:30px}
+h1{margin:0;font-size:20px;font-weight:600}
+h2{margin:0;font-size:14.5px;font-weight:600}
+.muted{color:var(--muted)}
+.small{font-size:12.5px}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.grow{flex:1}
+.controls{margin-bottom:12px}
+.controls button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+.window{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg);margin:0 auto;position:relative;min-height:720px;display:flex;flex-direction:column}
+.window.narrow{max-width:420px}
+.row{display:flex;flex:1;min-height:0}
+aside{width:216px;flex:none;background:var(--frame);border-right:1px solid var(--line);padding:12px 8px;display:flex;flex-direction:column;gap:2px}
+.logo{width:52px;height:52px;border-radius:8px;background:var(--raised);margin:0 auto 8px;display:grid;place-items:center;font-size:26px}
+aside button{background:none;border:0;border-left:3px solid transparent;text-align:left;font-weight:600}
+aside button.on{background:var(--raised);border-left-color:var(--accent)}
+.content{flex:1;min-width:0;display:flex;flex-direction:column}
+.band{background:var(--frame);border-bottom:1px solid var(--line);padding:8px 12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.subject{text-align:left;min-width:108px;line-height:1.25;padding:5px 10px}
+.subject.today{border:2px solid var(--accent)}
+.subject.open{outline:2px dashed var(--muted);outline-offset:1px}
+.apptabs{display:flex;gap:2px;background:var(--frame);padding:6px 12px 0}
+.apptabs button{border:0;border-radius:6px 6px 0 0;background:none;font-weight:600;color:var(--muted)}
+.apptabs button.on{background:var(--bg);color:var(--text)}
+main{padding:16px;display:flex;flex-direction:column;gap:12px;flex:1}
+.cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;align-items:start}
+.narrow .cols{grid-template-columns:1fr}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.panel.today{border:2px solid var(--accent)}
+.task{background:var(--raised);border:1px solid var(--line);border-radius:6px;padding:8px;display:flex;flex-direction:column;gap:4px;cursor:pointer}
+.pill{display:inline-block;border:1px solid currentColor;border-radius:4px;padding:0 6px;font-size:12px}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--danger)}.info{color:var(--info)}.acc{color:var(--accent)}
+.note{border-left:2px solid var(--warn);padding-left:8px;font-size:12.5px}
+.meter{display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--line)}
+.meter i{display:block}
+.meter i:first-child{background:var(--ok)}.meter i+i{background:var(--info)}
+.status{background:var(--frame);border-top:1px solid var(--line);padding:5px 12px;font-size:12.5px;color:var(--muted);display:flex;gap:16px}
+.bottom{display:flex;flex-wrap:wrap;justify-content:space-around;background:var(--frame);border-top:1px solid var(--line);padding:6px}
+.bottom button{border:0;background:none;min-height:48px;padding:4px 6px;font-size:12.5px}
+.bottom button.on{color:var(--accent);font-weight:600}
+.narrow button,.narrow select{min-height:48px}
+.shade{position:absolute;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-start;justify-content:center;padding:32px 12px;overflow:auto}
+.dialog{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;width:560px;max-width:100%;display:flex;flex-direction:column;gap:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.narrow .two{grid-template-columns:1fr}
+.line{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:6px}
+.line input[type=text]{width:150px}
+.empty{align-items:flex-start;padding:24px}
+.banner{border:1px solid var(--warn);color:var(--warn);border-radius:6px;padding:8px 12px}
+.skeleton{height:56px;border-radius:6px;background:var(--raised);opacity:.6}
+.doc{max-width:80ch;color:var(--muted);margin:0 0 12px}
+.menu{position:absolute;right:0;top:calc(100% + 2px);z-index:2;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px;display:flex;flex-direction:column;min-width:200px}
+.menu button{border:0;background:none;text-align:left}
+.menu button:hover{background:var(--raised)}
+.okline{border:1px solid var(--ok);color:var(--ok);border-radius:6px;padding:8px 12px;overflow-wrap:anywhere}
+.badline{border:1px solid var(--danger);color:var(--danger);border-radius:6px;padding:8px 12px}
+table{width:100%;border-collapse:collapse}
+th{text-align:right;font-size:12px;color:var(--muted);text-transform:uppercase;font-weight:600;padding:4px 6px}
+td{border-top:1px solid var(--line);padding:5px 6px;text-align:right;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+</style>
+<style>
+.history td,.history th{text-align:left;vertical-align:top}
+.history tr.pick{cursor:pointer}
+.history tr.pick:hover{background:var(--raised)}
+.history td.detail{background:var(--panel);cursor:default}
+.scroll{overflow-x:auto}
+.narrow .history thead{display:none}
+.narrow .history tr{display:block;border-top:1px solid var(--line);padding:8px 0}
+.narrow .history td{display:block;border:0;padding:1px 4px}
+.entry{display:flex;gap:8px}
+.entry .pill{align-self:flex-start;min-width:72px;text-align:center}
+ul{margin:4px 0 8px;padding:0;list-style:none;display:flex;flex-direction:column;gap:3px}
+</style>
+</head>
+<body>
+<div class="bar controls" id="screens"></div>
+<div class="bar controls">
+  <button id="theme">Alternar tema</button>
+  <button id="narrow" aria-pressed="false">Janela estreita</button>
+  <span class="muted">Mockup com dados fictícios. "Histórico", "Voltar" e as linhas da tabela respondem.</span>
+</div>
+<p class="doc" id="doc"></p>
+<div class="window" id="window"></div>
+<script>
+const SCREENS = [
+  ["dispositivos","Dispositivos","A tela de hoje, com o botão discreto \"Histórico\". O aviso de conflito e a escolha de lado deixam de existir."],
+  ["historico","Histórico","As trocas mais recentes primeiro. Troca sem nenhuma mudança não aparece."],
+  ["aberta","Linha aberta","Ao tocar numa troca: nomes por tipo e o que aconteceu com cada um."],
+  ["falha","Falha aberta","Uma falha mostra o motivo e que nada foi alterado."],
+  ["vazio","Vazio","Nenhuma troca com mudança ainda."],
+  ["carregando","Carregando","Enquanto o histórico é lido."],
+  ["erro","Erro ao ler","O histórico não abre; a sincronização não depende dele."]
+];
+const ROWS = [
+  {when:"hoje 10:42",peer:"Notebook",what:"Biologia",dir:"Recebido",items:"3 cards, 20 revisões, 1 material",res:"ok"},
+  {when:"hoje 10:42",peer:"Notebook",what:"Biologia",dir:"Enviado",items:"2 questões, 5 respostas",res:"ok"},
+  {when:"hoje 10:42",peer:"Notebook",what:"Planejamento",dir:"Recebido",items:"2 tarefas, 1 assunto",res:"ok"},
+  {when:"ontem 21:10",peer:"Tablet",what:"História",dir:"Enviado",items:"14 revisões",res:"wait"},
+  {when:"ontem 18:03",peer:"Tablet",what:"História",dir:"Recebido",items:"nada",res:"fail"},
+  {when:"03/12 09:15",peer:"Notebook",what:"Biologia",dir:"Recebido",items:"cópia inteira: 4 materiais, 320 cards",res:"ok"}
+];
+const RES = {ok:'<span class="pill ok">Concluída</span>',wait:'<span class="pill warn">Sem confirmação</span>',fail:'<span class="pill bad">Falhou</span>'};
+const $ = id => document.getElementById(id);
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; };
+const btn = (label, cls, click) => { const b = el("button", cls, label); b.onclick = click || null; return b; };
+const bar = (...kids) => { const d = el("div","bar"); d.append(...kids.filter(Boolean)); return d; };
+const space = () => el("span","grow");
+let screen = "dispositivos", narrow = false, open = null;
+const go = s => { screen = s; open = s === "aberta" ? 0 : s === "falha" ? 4 : null; draw(); };
+
+function devices(main) {
+  main.append(bar(el("h1","","Dispositivos"), space(), btn("Histórico","text",()=>go("historico")), el("span","","Sincronização: ligada")));
+  main.append(el("div","muted","Este aparelho: Computador. A porta de rede só fica aberta enquanto a sincronização está ligada."));
+  main.append(el("div","okline","Recebido de Notebook: Biologia, Planejamento."));
+  main.append(bar(el("h2","","Aparelhos pareados"), space(), btn("Parear novo","primary")));
+  [["Notebook","● online · última troca 10:42"],["Tablet","○ offline · última troca 21:10"]].forEach(([n,s],i) => {
+    const p = el("div","panel");
+    p.append(el("h2","",n), el("div","muted",s));
+    if (i) p.append(el("div","badline","A última troca falhou às 18:03: a conexão caiu durante a troca. Nada foi alterado."));
+    ["Biologia","História"].forEach(w => p.append(el("label","check",`<input type="checkbox" ${w==="Biologia"||i?"checked":""}> Enviar e receber "${w}"`)));
+    p.append(el("div","muted small","O planejamento de estudos é trocado com todo aparelho pareado."));
+    p.append(bar(btn("Sincronizar agora","primary"), btn("Esquecer")));
+    main.append(p);
+  });
+}
+
+function detail(i) {
+  const box = el("div");
+  const r = ROWS[i];
+  if (r.res === "fail") {
+    box.append(el("div","badline","A conexão caiu durante a troca. Nada foi alterado neste aparelho; a próxima troca tenta de novo."));
+    return box;
+  }
+  const group = (title, lines) => {
+    box.append(el("h2","small",title));
+    const ul = el("ul");
+    lines.forEach(([kind,cls,name]) => ul.append(el("li","entry",`<span class="pill ${cls}">${kind}</span><span>${name}</span>`)));
+    box.append(ul);
+  };
+  group("Materiais (1)", [["criado","ok","Capítulo 3: membrana celular"]]);
+  group("Cards (3)", [["criado","ok","O que é a bomba de sódio e potássio?"],["alterado","info","Qual a função do complexo de Golgi?"],["apagado","bad","Defina osmose."]]);
+  group("Revisões (20)", [["criado","ok","20 revisões de 12 cards"]]);
+  box.append(el("div","note","1 versão daqui foi substituída por uma mais recente do Notebook; ela fica guardada neste aparelho."));
+  return box;
+}
+
+function history(main) {
+  main.append(bar(btn("← Voltar","text",()=>go("dispositivos")), el("h1","","Histórico da sincronização")));
+  main.append(el("div","muted small","Só deste aparelho. Ficam as 200 trocas mais recentes com mudanças ou falha."));
+  if (screen === "vazio") { const p = el("div","panel empty"); p.append(el("div","","Nenhuma troca com mudanças ainda."), btn("Voltar","",()=>go("dispositivos"))); main.append(p); return; }
+  if (screen === "carregando") { for (let i=0;i<4;i++) main.append(el("div","skeleton")); return; }
+  if (screen === "erro") { const p = el("div","panel empty"); p.append(el("div","badline","Não foi possível ler o histórico. A sincronização continua funcionando."), btn("Tentar de novo")); main.append(p); return; }
+  const wrap = el("div","scroll");
+  const t = el("table","history");
+  t.innerHTML = "<thead><tr><th>Quando</th><th>Aparelho</th><th>O quê</th><th>Direção</th><th>Itens</th><th>Resultado</th></tr></thead>";
+  const body = el("tbody");
+  ROWS.forEach((r,i) => {
+    const tr = el("tr","pick");
+    const dir = r.dir === "Recebido" ? "↓ Recebido de" : "↑ Enviado para";
+    tr.innerHTML = narrow
+      ? `<td><b>${r.what}</b> · ${r.when}</td><td>${dir} ${r.peer}</td><td>${r.items}</td><td>${RES[r.res]}</td>`
+      : `<td>${r.when}</td><td>${r.peer}</td><td>${r.what}</td><td>${r.dir === "Recebido" ? "↓" : "↑"} ${r.dir}</td><td>${r.items}</td><td>${RES[r.res]}</td>`;
+    tr.onclick = () => { open = open === i ? null : i; draw(); };
+    body.append(tr);
+    if (open === i) { const d = el("tr"); const td = el("td","detail"); td.colSpan = 6; td.append(detail(i)); d.append(td); body.append(d); }
+  });
+  t.append(body); wrap.append(t); main.append(wrap);
+}
+
+function draw() {
+  const w = $("window"); w.innerHTML = ""; w.className = "window" + (narrow ? " narrow" : "");
+  const row = el("div","row");
+  if (!narrow) {
+    const a = el("aside"); a.append(el("div","logo","◆"));
+    ["Hoje","Estudar","Biblioteca","Plano","Estatísticas","Dispositivos","Configurações"].forEach(n => a.append(btn(n, n==="Dispositivos"?"on":"")));
+    row.append(a);
+  }
+  const content = el("div","content"); const main = el("main");
+  screen === "dispositivos" ? devices(main) : history(main);
+  content.append(main); row.append(content); w.append(row);
+  if (narrow) { const b = el("div","bottom"); ["Hoje","Estudar","Biblioteca","Mais"].forEach(n => b.append(btn(n, n==="Mais"?"on":""))); w.append(b); }
+  const nav = $("screens"); nav.innerHTML = "";
+  SCREENS.forEach(([id,label]) => { const b = btn(label,"",()=>go(id)); b.setAttribute("aria-pressed", id===screen); nav.append(b); });
+  $("doc").textContent = SCREENS.find(s => s[0]===screen)[2];
+}
+$("theme").onclick = () => { const r = document.documentElement; r.dataset.theme = r.dataset.theme === "light" ? "" : "light"; };
+$("narrow").onclick = e => { narrow = !narrow; e.target.setAttribute("aria-pressed", narrow); draw(); };
+draw();
+</script>
+</body>
+</html>
