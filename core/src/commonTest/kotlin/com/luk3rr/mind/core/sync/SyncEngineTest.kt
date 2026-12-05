@@ -215,6 +215,24 @@ class SyncEngineTest {
     }
 
     @Test
+    fun `both ends empty deleted text for each other, and wait for a device that never showed its copy`() = runTest {
+        val pairing = Pairing(this).paired()
+        pairing.logA().write("x", "from a")
+        pairing.b.engine.syncNow()
+        runCurrent()
+        assertEquals(listOf(pairing.logB().head().logId), pairing.logA().emptied.last())
+        assertEquals(listOf(pairing.logA().head().logId), pairing.logB().emptied.last())
+
+        pairing.a.state.save(PairedDevice("dev-c", "Device c", "c".repeat(64)))
+        pairing.a.engine.link("dev-c", SYNC_ID, true)
+        val before = pairing.logA().emptied.size
+        pairing.logA().write("y", "again")
+        pairing.b.engine.syncNow()
+        runCurrent()
+        assertEquals(before, pairing.logA().emptied.size)
+    }
+
+    @Test
     fun `clocks far apart exchange nothing and say why`() = runTest {
         val pairing = Pairing(this).paired()
         pairing.a.skewMs = CLOCK_TOLERANCE_MS + 1

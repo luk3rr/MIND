@@ -66,6 +66,7 @@ internal class WorkspaceExchange(
     private val nowMs: () -> Long,
     private val serverPort: () -> Int?,
     private val history: ExchangeHistory,
+    private val cleanup: Cleanup,
 ) {
     /**
      * Exchanges the workspace of [entry] with [device]: [mine] is the local one, or `null` when this device does not
@@ -80,12 +81,12 @@ internal class WorkspaceExchange(
         val subject = Subject(device.deviceId, device.name, entry.syncId, mine?.name ?: entry.name)
         val progress = Progress()
         return try {
-            if (mine ==
-                null
-            ) {
+            if (mine == null) {
                 firstCopy(client, subject, entry, progress)
             } else {
-                merge(client, subject, mine, entry, progress)
+                val action = merge(client, subject, mine, entry, progress)
+                cleanup.after(device.deviceId, mine, entry.syncId, entry.log.logId)
+                action
             }
         } catch (cancel: CancellationException) {
             throw cancel

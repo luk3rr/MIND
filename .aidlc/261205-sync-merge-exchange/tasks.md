@@ -86,7 +86,14 @@ Resultado (2026-12-05): `make quality` sem achados; testes de `:core`, `:data` e
 
 ## UNIT-5 — limpeza
 
-- [ ] T-5.1 Esvaziar texto de material e conversa apagados, vistos por todos os pares — FR-13; testes: par atrasado segura, busca íntegra
+- [x] T-5.1 Esvaziar texto de material e conversa apagados, vistos por todos os pares — FR-13; testes: par atrasado segura, busca íntegra
+
+Resultado (2026-12-05): `make quality` sem achados; testes de `:core`, `:data` e `:ui` no desktop verdes.
+- O texto sai depois que todo aparelho ligado ao workspace mostrou ter o apagamento; um aparelho atrasado, ou que
+  nunca mostrou a sua cópia, segura. A limpeza não é registrada como mudança; a busca fica íntegra.
+- Limite: enquanto um lado limpou e o outro ainda não, uma comparação do estado inteiro pode devolver o texto a quem
+  limpou; a troca seguinte limpa de novo. As cópias de segurança em disco guardam o texto até saírem das 5 mais novas.
+
 
 ## UNIT-6 — planejamento
 

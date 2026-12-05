@@ -19,8 +19,9 @@ internal class SyncRunner(
     private val nowMs: () -> Long,
     serverPort: () -> Int?,
     history: ExchangeHistory,
+    cleanup: Cleanup,
 ) {
-    private val exchange = WorkspaceExchange(snapshots, catalog, nowMs, serverPort, history)
+    private val exchange = WorkspaceExchange(snapshots, catalog, nowMs, serverPort, history, cleanup)
 
     /** What each device offers and this one does not have, as of the last exchange. */
     val offered = mutableMapOf<String, List<WorkspaceEntry>>()

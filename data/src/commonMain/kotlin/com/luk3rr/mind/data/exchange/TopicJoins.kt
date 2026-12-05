@@ -143,18 +143,7 @@ internal class TopicJoins(private val driver: SqlDriver) {
             with(Columns(it)) { checkNotNull(long()) to checkNotNull(text()) }
         }
         rows.forEach { (id, uid) ->
-            val noted = driver.rows(
-                "SELECT seq, stamp, device FROM change WHERE entity = ? AND uid = ?",
-                listOf(table, uid),
-            ) { with(Columns(it)) { listOf(long(), long(), text()) } }.firstOrNull()
-            driver.run("UPDATE $table SET topic_id = ? WHERE id = ?", listOf(to, id))
-            driver.run("DELETE FROM change WHERE entity = ? AND uid = ?", listOf(table, uid))
-            if (noted != null) {
-                driver.run(
-                    "INSERT INTO change (entity, uid, seq, stamp, device) VALUES (?, ?, ?, ?, ?)",
-                    listOf(table, uid) + noted,
-                )
-            }
+            driver.unrecorded(table, uid) { run("UPDATE $table SET topic_id = ? WHERE id = ?", listOf(to, id)) }
         }
     }
 }

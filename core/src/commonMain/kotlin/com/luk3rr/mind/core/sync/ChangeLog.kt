@@ -53,6 +53,12 @@ interface ChangeLog {
      * agree with the one of another device: such stamps were then written while the date of this one was wrong.
      */
     fun repairClock()
+
+    /**
+     * Empties the text of deleted materials and chats whose deletion every one of [peerLogs] is known to have; the
+     * rows stay. It is not a change: each device does it for itself.
+     */
+    fun empty(peerLogs: List<String>)
 }
 
 /** An open database whose changes can be exchanged while the app keeps using it. */

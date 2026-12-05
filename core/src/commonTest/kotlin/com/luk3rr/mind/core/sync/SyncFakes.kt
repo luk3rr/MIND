@@ -87,6 +87,13 @@ class FakeLog(private val writer: String, private val clock: () -> Long, born: L
         seen[peerLog] = maxOf(upTo, seen[peerLog] ?: 0)
     }
 
+    /** The logs each request to empty deleted text named. */
+    val emptied = mutableListOf<List<String>>()
+
+    override fun empty(peerLogs: List<String>) {
+        emptied += peerLogs
+    }
+
     override fun pending(peer: LogHead) = export(seen[peer.logId] ?: 0, peer.writer).changes.isNotEmpty()
 
     override fun repairClock() {
@@ -225,6 +232,15 @@ class MemoryState : SyncState {
     }
 
     override suspend fun isLinked(deviceId: String, syncId: String) = deviceId to syncId in links
+
+    private val logs = mutableMapOf<Pair<String, String>, String>()
+
+    override suspend fun setLog(deviceId: String, syncId: String, logId: String) {
+        logs[deviceId to syncId] = logId
+    }
+
+    override suspend fun linkedLogs(syncId: String) =
+        paired().filter { isLinked(it.deviceId, syncId) }.map { logs[it.deviceId to syncId] }
 
     override suspend fun setLinked(deviceId: String, syncId: String, linked: Boolean) {
         if (linked) links += deviceId to syncId else links -= deviceId to syncId

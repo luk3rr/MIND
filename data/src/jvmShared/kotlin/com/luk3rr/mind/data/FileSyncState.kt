@@ -33,6 +33,8 @@ private class Snapshot(
     val enabled: Boolean = false,
     val paired: List<PairedDevice> = emptyList(),
     val links: Map<String, Set<String>> = emptyMap(),
+    /** Per device, the log it was last seen to have for each workspace. */
+    val logs: Map<String, Map<String, String>> = emptyMap(),
 )
 
 private fun JsonObject.text(key: String) = this[key]?.jsonPrimitive?.contentOrNull
@@ -72,6 +74,9 @@ private fun parse(text: String?): Snapshot {
         paired = root["paired"]?.jsonArray.orEmpty().map { readDevice(it.jsonObject) },
         links = root["links"]?.jsonObject.orEmpty()
             .mapValues { (_, ids) -> ids.jsonArray.map { it.jsonPrimitive.content }.toSet() },
+        logs = root["logs"]?.jsonObject.orEmpty().mapValues { (_, ids) ->
+            ids.jsonObject.mapValues { (_, log) -> log.jsonPrimitive.content }
+        },
     )
 }
 
@@ -83,6 +88,14 @@ private fun render(snapshot: Snapshot): String = buildJsonObject {
         buildJsonObject {
             snapshot.links.forEach { (device, ids) ->
                 put(device, buildJsonArray { ids.sorted().forEach { add(JsonPrimitive(it)) } })
+            }
+        },
+    )
+    put(
+        "logs",
+        buildJsonObject {
+            snapshot.logs.forEach { (device, ids) ->
+                put(device, buildJsonObject { ids.toSortedMap().forEach { (id, log) -> put(id, log) } })
             }
         },
     )
@@ -109,7 +122,8 @@ class FileSyncState(dataDir: String) : SyncState {
         enabled: Boolean = this.enabled,
         paired: List<PairedDevice> = this.paired,
         links: Map<String, Set<String>> = this.links,
-    ) = Snapshot(enabled, paired, links)
+        logs: Map<String, Map<String, String>> = this.logs,
+    ) = Snapshot(enabled, paired, links, logs)
 
     override suspend fun enabled() = reading { it.enabled }
 
@@ -124,6 +138,7 @@ class FileSyncState(dataDir: String) : SyncState {
         it.copy(
             paired = it.paired.filter { d -> d.deviceId != deviceId },
             links = it.links - deviceId,
+            logs = it.logs - deviceId,
         )
     }
 
@@ -132,5 +147,13 @@ class FileSyncState(dataDir: String) : SyncState {
     override suspend fun setLinked(deviceId: String, syncId: String, linked: Boolean) = changing {
         val current = it.links[deviceId].orEmpty()
         it.copy(links = it.links + (deviceId to if (linked) current + syncId else current - syncId))
+    }
+
+    override suspend fun setLog(deviceId: String, syncId: String, logId: String) = changing {
+        it.copy(logs = it.logs + (deviceId to it.logs[deviceId].orEmpty() + (syncId to logId)))
+    }
+
+    override suspend fun linkedLogs(syncId: String) = reading { kept ->
+        kept.links.filterValues { syncId in it }.keys.map { kept.logs[it]?.get(syncId) }
     }
 }

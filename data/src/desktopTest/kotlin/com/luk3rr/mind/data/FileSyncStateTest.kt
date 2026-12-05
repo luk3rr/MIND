@@ -21,6 +21,22 @@ class FileSyncStateTest {
     private fun state() = FileSyncState(Files.createTempDirectory("mind-state-").toFile().path)
 
     @Test
+    fun theLogOfEachCopySurvivesAndGoesWithTheDevice() = runBlocking {
+        val dir = Files.createTempDirectory("mind-state-").toFile()
+        try {
+            val state = FileSyncState(dir.path)
+            state.setLinked("tablet", "sync-1", true)
+            state.setLinked("phone", "sync-1", true)
+            state.setLog("tablet", "sync-1", "log-t")
+            assertEquals(setOf("log-t", null), FileSyncState(dir.path).linkedLogs("sync-1").toSet())
+            state.forget("phone")
+            assertEquals(listOf<String?>("log-t"), state.linkedLogs("sync-1"))
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
     fun theProblemOfADeviceSurvivesAndIsClearedWithTheNextGoodExchange() = runBlocking {
         val state = state()
         val device = PairedDevice("tablet", "Tablet", "f".repeat(64), PeerAddress("10.0.0.2", 47653), 5L)

@@ -21,6 +21,7 @@ internal class SyncHost(
     private val onPullRequested: (deviceId: String, PeerAddress) -> Unit,
     private val onPaired: () -> Unit,
     private val history: ExchangeHistory,
+    private val cleanup: Cleanup,
 ) : SyncHandlers {
     private suspend fun subject(caller: String, linked: LinkedWorkspace) = Subject(
         caller,
@@ -64,7 +65,10 @@ internal class SyncHost(
 
     override suspend fun result(caller: String, syncId: String, result: ExchangeResult) {
         val workspace = links.find(caller, syncId).workspace
-        if (result.applied) catalog.exchanging(workspace) { it.noteSeen(result.logId, result.upTo) }
+        if (result.applied) {
+            catalog.exchanging(workspace) { it.noteSeen(result.logId, result.upTo) }
+            cleanup.after(caller, workspace, syncId, result.logId)
+        }
         history.confirmed(caller, syncId, result)
     }
 

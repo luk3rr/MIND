@@ -40,6 +40,12 @@ interface SyncState {
     suspend fun isLinked(deviceId: String, syncId: String): Boolean
 
     suspend fun setLinked(deviceId: String, syncId: String, linked: Boolean)
+
+    /** The log of the copy of the workspace [syncId] that [deviceId] was last seen to have. */
+    suspend fun setLog(deviceId: String, syncId: String, logId: String)
+
+    /** For every device the workspace goes to, the log of its copy; `null` while that device never showed it. */
+    suspend fun linkedLogs(syncId: String): List<String?>
 }
 
 /** A workspace of this device, as the registry knows it. */

@@ -23,6 +23,7 @@ import com.luk3rr.mind.data.writeTime
  * operation is one transaction of [driver], which must be a connection that may write. [writer] says who writes
  * here and when; [keepCopy] keeps the database as it is, under a name made from the time it is given.
  */
+@Suppress("TooManyFunctions") // one function per operation of the log of changes
 internal class RowExchange(
     private val driver: SqlDriver,
     rules: List<EntityRules>,
@@ -106,6 +107,11 @@ internal class RowExchange(
             transaction { log.forget(batch.logId) }
             Merged.Waiting(waiting.rows)
         }
+    }
+
+    override fun empty(peerLogs: List<String>) = transaction {
+        val seenByAll = peerLogs.minOfOrNull { log.cursor(it)?.seen ?: 0 } ?: 0
+        if (seenByAll > 0) driver.emptyDeletedText(seenByAll)
     }
 
     override fun repairClock() = transaction {

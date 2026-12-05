@@ -51,7 +51,9 @@ class SyncEngine(
     private var port: Int? = null
     private var last: LastExchange? = null
     private val history = ExchangeHistory(kept, ids, nowMs)
-    private val runner = SyncRunner(identity, state, snapshots, catalog, links, connector, nowMs, { port }, history)
+    private val cleanup = Cleanup(state, catalog)
+    private val runner =
+        SyncRunner(identity, state, snapshots, catalog, links, connector, nowMs, { port }, history, cleanup)
     private val host = SyncHost(
         identity,
         state,
@@ -65,6 +67,7 @@ class SyncEngine(
         ::pullRequested,
         { scope.launch { refresh() } },
         history,
+        cleanup,
     )
 
     override val status: StateFlow<SyncStatus> = mutableStatus
