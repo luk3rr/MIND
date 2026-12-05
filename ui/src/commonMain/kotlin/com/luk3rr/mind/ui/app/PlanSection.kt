@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 @Composable
 internal fun PlanDialogs(model: PlanningModel) {
     if (model.organizing) QueueDialog(model)
+    model.backup.offer?.let { ImportPlanDialog(model, it) }
     model.deleting?.let { DeleteSubjectDialog(model, it) }
     val markers = model.boards.markers
     // The markers are organized from a task, which waits behind.

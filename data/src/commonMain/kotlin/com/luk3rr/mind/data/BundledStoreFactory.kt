@@ -150,7 +150,7 @@ private fun createDatabase(path: String, migrations: List<Migration>, appliedAt:
 }
 
 /** Brings a database of an older version to the current schema, in place. */
-private fun migrateDatabase(path: String, migrations: List<Migration>, appliedAt: String) {
+internal fun migrateDatabase(path: String, migrations: List<Migration>, appliedAt: String) {
     BundledSQLiteDriver().open(path, SQLITE_OPEN_READWRITE).use { connection ->
         connection.execSQL("PRAGMA foreign_keys = ON")
         connection.execSQL("PRAGMA journal_mode = WAL")

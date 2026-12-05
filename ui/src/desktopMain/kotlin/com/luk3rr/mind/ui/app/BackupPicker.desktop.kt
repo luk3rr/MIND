@@ -40,6 +40,8 @@ suspend fun chooseBackupDialog(): ByteSource? = withContext(Dispatchers.IO) {
     val file = dialog.file?.let { File(dialog.directory, it) }?.takeIf { it.isFile } ?: return@withContext null
     val input = file.inputStream()
     object : ByteSource {
+        override val name = file.name
+
         override suspend fun read(buffer: ByteArray): Int = input.read(buffer)
 
         override fun close() = input.close()

@@ -59,12 +59,12 @@ internal fun CicloScreen(model: PlanningModel) {
         horizontalArrangement = Arrangement.spacedBy(Space.m),
     ) {
         across("title") { CycleTitle(model) }
-        if (model.backup.notice != null || model.backup.problem != null) {
+        if (model.backup.run { busy || notice != null || problem != null }) {
             across("backup") { PlanBackupNotices(model.backup) }
         }
         val plan = model.plan
         when {
-            plan == null -> across("state") { PlanNotReady(model) }
+            plan == null -> across("state") { PlanNotReady(model) { ImportBackupButton(model) } }
             plan.subjects.isEmpty() -> across("empty") { NoSubjects(model) }
             else -> subjects(model, plan)
         }
@@ -125,11 +125,15 @@ private fun CycleTitle(model: PlanningModel) {
 private fun NoSubjects(model: PlanningModel) {
     PlanNotice(
         "Nenhum assunto ainda",
-        "Um assunto é qualquer coisa que você queira acompanhar. Crie o primeiro e a faixa aparece no topo.",
+        "Um assunto é qualquer coisa que você queira acompanhar. Crie o primeiro e a faixa aparece no topo. " +
+            "Se já tem um backup do planejamento, importe-o.",
         "plan-empty",
     ) {
-        Button(model::organize, Modifier.testTag("plan-first-subject"), enabled = model.canWrite) {
-            Text("Criar o primeiro assunto")
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+            Button(model::organize, Modifier.testTag("plan-first-subject"), enabled = model.canWrite) {
+                Text("Criar o primeiro assunto")
+            }
+            ImportBackupButton(model)
         }
     }
 }

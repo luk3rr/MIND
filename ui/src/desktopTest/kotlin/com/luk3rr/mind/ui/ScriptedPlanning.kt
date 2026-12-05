@@ -8,6 +8,7 @@ package com.luk3rr.mind.ui
 
 import com.luk3rr.mind.core.PlanningApi
 import com.luk3rr.mind.core.backup.ByteSink
+import com.luk3rr.mind.core.backup.ByteSource
 import com.luk3rr.mind.core.contract.EmptyOutput
 import com.luk3rr.mind.core.contract.ErrorCode
 import com.luk3rr.mind.core.contract.FieldError
@@ -21,6 +22,9 @@ import com.luk3rr.mind.core.planning.LaneView
 import com.luk3rr.mind.core.planning.LinkedWorkspace
 import com.luk3rr.mind.core.planning.MarkerView
 import com.luk3rr.mind.core.planning.PlanView
+import com.luk3rr.mind.core.planning.PlanningCounts
+import com.luk3rr.mind.core.planning.PlanningImport
+import com.luk3rr.mind.core.planning.PlanningImported
 import com.luk3rr.mind.core.planning.SubjectView
 import com.luk3rr.mind.core.planning.TaskDraft
 import com.luk3rr.mind.core.planning.TaskRef
@@ -89,6 +93,28 @@ class ScriptedPlanning(
     override suspend fun exportBackup(sink: ByteSink): Result<EmptyOutput> {
         refuseBackup?.let { return fail(ErrorCode.OPEN_FAILED, it) }
         sink.write("zip".encodeToByteArray(), 3)
+        return Result.Ok(EmptyOutput())
+    }
+
+    /** What a backup being examined holds. */
+    var offered = PlanningImport("1999-01-10", PlanningCounts(1, 0, 2))
+    val imports = mutableListOf<String>()
+
+    override suspend fun prepareImport(source: ByteSource): Result<PlanningImport> {
+        refuseBackup?.let { return fail(ErrorCode.ARCHIVE_INVALID, it) }
+        imports += "prepare"
+        return Result.Ok(offered)
+    }
+
+    override suspend fun confirmImport(): Result<PlanningImported> {
+        imports += "confirm"
+        queue = listOf(SubjectView("n0", "Química", null, true, lanes = startingLanes("n0")))
+        failLoad = false
+        return Result.Ok(PlanningImported(plan(), "/data/planning-backups/copy.zip".takeIf { offered.replaces }))
+    }
+
+    override suspend fun cancelImport(): Result<EmptyOutput> {
+        imports += "cancel"
         return Result.Ok(EmptyOutput())
     }
 

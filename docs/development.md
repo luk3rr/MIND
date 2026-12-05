@@ -80,7 +80,13 @@ marca só é criada depois que você confirma na tela. Sem dados antigos, abra a
 uma porta de rede enquanto a sincronização está ligada (veja abaixo); o Android declara apenas a permissão `INTERNET`.
 
 O planejamento de estudos fica em `planning.db`, na raiz da pasta de dados, e só é criado na primeira gravação. Ele
-não entra no backup de workspace (que é por workspace) e ainda não sincroniza entre aparelhos.
+não entra no backup de workspace (que é por workspace) e ainda não sincroniza entre aparelhos. Tem backup próprio, no
+menu "Mais" do Ciclo: um `.zip` com `manifest.json` (formato `mind-planning`) e `planning.db`. Importar substitui o
+planejamento inteiro, depois de mostrar o que há aqui e no arquivo; antes, o atual é guardado em `planning-backups/`,
+na pasta de dados (ficam as 5 cópias mais recentes feitas ao importar). Um planejamento que não passa na conferência
+do banco é copiado como está (`.db`) e também pode ser substituído. Antes de converter o `planning.db` para um formato
+novo, o app guarda na mesma pasta uma cópia, no formato do backup, que não é apagada. `planning-import/` é a área de
+exame de um arquivo antes da confirmação. No Android as cópias ficam na área privada do app.
 
 As migrações do esquema ficam em `data/migrations`; uma migração publicada nunca é editada.
 

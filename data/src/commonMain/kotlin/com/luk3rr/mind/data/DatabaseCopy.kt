@@ -11,6 +11,9 @@ import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 /** The SQLite flag `SQLITE_OPEN_READONLY`. */
 private const val OPEN_READONLY = 1
 
+/** The SQLite flag `SQLITE_OPEN_READWRITE`. */
+private const val OPEN_READWRITE = 2
+
 /** Where the copies taken before a workspace changes format stay; the app never removes them. */
 internal const val FORMAT_BACKUPS = "format-backups"
 
@@ -21,6 +24,23 @@ internal fun vacuumInto(source: String, target: String) {
             statement.bindText(1, target)
             statement.step()
         }
+    }
+}
+
+/** Whether a database passes the integrity check; `false` too when it cannot even be opened as one. */
+internal fun isSoundDatabase(path: String): Boolean = try {
+    BundledSQLiteDriver().open(path, OPEN_READONLY).use { connection ->
+        connection.prepare("PRAGMA quick_check").use { it.step() && it.getText(0) == "ok" }
+    }
+} catch (@Suppress("TooGenericExceptionCaught", "SwallowedException") error: Exception) {
+    false
+}
+
+/** Brings everything a database holds into its one file, with no log beside it; throws while another holds it. */
+internal fun makeSingleFile(path: String) {
+    BundledSQLiteDriver().open(path, OPEN_READWRITE).use { connection ->
+        val mode = connection.prepare("PRAGMA journal_mode = DELETE").use { if (it.step()) it.getText(0) else "" }
+        check(mode == "delete") { "the database is in use" }
     }
 }
 

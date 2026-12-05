@@ -33,7 +33,14 @@ desvios.
 
 ## UNIT-2 — importar
 
-- [ ] T-2.1 `core` e `data`: examinar o arquivo, converter a cópia, contagens, recusas — FR-2, FR-7, FR-8, FR-12; testes: cada recusa, formato antigo, identidade nova
-- [ ] T-2.2 Substituir com cópia, poda e planejamento ilegível — FR-3, FR-4, FR-5, FR-9, NFR-1; testes: ida e volta entre duas pastas, falha em cada passo
-- [ ] T-2.3 `ui`: diálogo de confirmação, avisos, importar no vazio e na falha, estado limpo depois — FR-2, FR-10, FR-11, NFR-3; testes de tela, janela estreita, capturas nos dois temas
-- [ ] T-2.4 `docs/development.md`, codekb e backlog — FR-4; conferência final, `make check` e CI
+- [x] T-2.1 `core` e `data`: examinar o arquivo, converter a cópia, contagens, recusas — FR-2, FR-7, FR-8, FR-12; testes: cada recusa, formato antigo, identidade nova
+- [x] T-2.2 Substituir com cópia, poda e planejamento ilegível — FR-3, FR-4, FR-5, FR-9, NFR-1; testes: ida e volta entre duas pastas, falha em cada passo
+- [x] T-2.3 `ui`: diálogo de confirmação, avisos, importar no vazio e na falha, estado limpo depois — FR-2, FR-10, FR-11, NFR-3; testes de tela, janela estreita, capturas nos dois temas
+- [x] T-2.4 `docs/development.md`, codekb e backlog — FR-4; conferência final, `make check` e CI
+
+Resultado (2026-12-05): `make quality` sem achados, testes de `:core`, `:data` e `:ui` no desktop verdes e
+`make check` verde. 12 testes novos em `PlanningImportTest`, `PlanBackupScreensTest` com 10, e capturas por
+`PlanBackupScreenshots` conferidas no tema escuro largo e no claro estreito. Arquivos: `core/.../planning/BackupArchive`,
+`PlanningImporter`, `PlanningImportModel`, `PlanningCopies`, `PlanningSession`, `backup/BackupPorts`,
+`data/.../JvmPlanningCopies`, `DatabaseCopy`, `ui/.../PlanBackupActions`, `PlanBackupParts`, `PlanChrome`,
+`CicloScreen`, `PlanningModel`, `BackupPicker.desktop`, `docs/development.md` e a codekb. Sem desvios dos requisitos.

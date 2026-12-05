@@ -56,7 +56,7 @@ class PlanningModel(
     val plan: PlanView? get() = (state as? PlanningState.Ready)?.plan
 
     /** The backup of the planning: a file of its own. */
-    val backup = PlanBackupActions(api)
+    val backup = PlanBackupActions(api, ::replaced, ::load)
 
     val canWrite: Boolean get() = plan?.writable == true && !saving && !backup.busy
 
@@ -180,6 +180,17 @@ class PlanningModel(
             show(it)
             undo = null
         }
+    }
+
+    /** Shows another planning: the advance, the board, the dialogs and the filters of the one before go with it. */
+    private fun replaced(plan: PlanView) {
+        undo = null
+        problem = null
+        deleting = null
+        organizing = false
+        filter = PlanFilter()
+        closeBoard()
+        show(plan)
     }
 
     private fun show(plan: PlanView) {

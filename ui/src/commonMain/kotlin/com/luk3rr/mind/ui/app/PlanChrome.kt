@@ -40,7 +40,7 @@ internal fun PlanTitle(title: String, actions: @Composable FlowRowScope.() -> Un
 
 /** What a screen shows while the planning is being read, or when it could not be. */
 @Composable
-internal fun PlanNotReady(model: PlanningModel) {
+internal fun PlanNotReady(model: PlanningModel, recover: @Composable () -> Unit = {}) {
     val scope = rememberCoroutineScope()
     when (val state = model.state) {
         PlanningState.Loading -> Text("Carregando…", color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -50,7 +50,10 @@ internal fun PlanNotReady(model: PlanningModel) {
             "${state.message} Nada foi alterado.",
             "plan-failed",
         ) {
-            Button({ scope.launch { model.retry() } }, Modifier.testTag("plan-retry")) { Text("Tentar de novo") }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+                Button({ scope.launch { model.retry() } }, Modifier.testTag("plan-retry")) { Text("Tentar de novo") }
+                recover()
+            }
         }
 
         is PlanningState.Ready -> Unit

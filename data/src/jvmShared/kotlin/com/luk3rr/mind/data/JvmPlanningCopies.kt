@@ -7,7 +7,9 @@
 package com.luk3rr.mind.data
 
 import com.luk3rr.mind.core.backup.ByteSink
+import com.luk3rr.mind.core.backup.StagedArchive
 import com.luk3rr.mind.core.planning.PlanningCopies
+import com.luk3rr.mind.core.store.PlanningStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -18,10 +20,21 @@ import java.util.zip.ZipOutputStream
 /** Where the copies of the planning the app takes on its own stay, inside the data folder. */
 internal const val PLANNING_BACKUPS = "planning-backups"
 
-private const val DATABASE = "planning.db"
+/** Where a backup is examined before it takes the place of the planning, inside the data folder. */
+internal const val PLANNING_IMPORT = "planning-import"
 
-/** The backups of the planning of a data folder, over the JVM. */
-internal class JvmPlanningCopies(private val dataDir: String) : PlanningCopies {
+private const val DATABASE = "planning.db"
+private val SIDE_FILES = listOf("-wal", "-shm")
+private const val NEW_WRITER = "UPDATE writer SET device = lower(hex(randomblob(16)))"
+
+/** The backups of the planning of a data folder, over the JVM. Tests interrupt the swap with [beforeSwap]. */
+@Suppress("TooManyFunctions") // one function per file operation of the port
+internal class JvmPlanningCopies(private val dataDir: String, private val beforeSwap: () -> Unit = {}) :
+    PlanningCopies {
+    private val current = File(dataDir, DATABASE)
+    private val aside = File(dataDir, PLANNING_IMPORT)
+    private val received = File(aside, DATABASE)
+
     override suspend fun write(manifestJson: String, sink: ByteSink) = withContext(Dispatchers.IO) {
         writeZip(manifestJson, SinkStream(sink))
     }
@@ -38,6 +51,64 @@ internal class JvmPlanningCopies(private val dataDir: String) : PlanningCopies {
             draft.delete()
         }
         target.absolutePath
+    }
+
+    override suspend fun isSound(): Boolean = withContext(Dispatchers.IO) { isSoundDatabase(current.absolutePath) }
+
+    override suspend fun keepAsItIs(name: String): String = withContext(Dispatchers.IO) {
+        val folder = File(dataDir, PLANNING_BACKUPS)
+        createDirectories(folder.absolutePath)
+        val target = File(folder, "$name.db")
+        // The log goes first: the copy only gets the name of a database once what belongs to it is there.
+        for (suffix in SIDE_FILES + "") {
+            val source = File(current.path + suffix)
+            if (!source.isFile) continue
+            val draft = File(target.path + suffix + ".part")
+            source.copyTo(draft, overwrite = true)
+            renameFile(draft.absolutePath, target.absolutePath + suffix)
+        }
+        target.absolutePath
+    }
+
+    override suspend fun prune(suffix: String, count: Int) = withContext(Dispatchers.IO) {
+        File(dataDir, PLANNING_BACKUPS).listFiles().orEmpty()
+            .filter { it.isFile && it.name.endsWith(suffix) }
+            .sortedByDescending { it.name }
+            .drop(count)
+            .forEach { it.delete() }
+    }
+
+    override suspend fun receive(archive: StagedArchive, budget: Long): Boolean {
+        discard()
+        createDirectories(aside.absolutePath)
+        return archive.extract(aside.absolutePath, budget)
+    }
+
+    override suspend fun isReceivedSound(): Boolean =
+        withContext(Dispatchers.IO) { isSoundDatabase(received.absolutePath) }
+
+    override suspend fun openReceived(): PlanningStore = SqlPlanningStore(readOnlyDriver(received.absolutePath))
+
+    override suspend fun adopt(appliedAt: String) = withContext(Dispatchers.IO) {
+        // The identifier comes first, so that what a conversion changes is written by this device too.
+        writableDriver(received.absolutePath).use { it.run(NEW_WRITER, emptyList()) }
+        migrateDatabase(received.absolutePath, GeneratedMigrations.planning, appliedAt)
+        makeSingleFile(received.absolutePath)
+    }
+
+    override suspend fun install(sound: Boolean) = withContext(Dispatchers.IO) {
+        if (sound) makeSingleFile(current.absolutePath)
+        // A log left beside the new database would be applied to it.
+        SIDE_FILES.forEach { deleteFile(current.absolutePath + it) }
+        beforeSwap()
+        renameFile(received.absolutePath, current.absolutePath)
+        aside.deleteRecursively()
+        Unit
+    }
+
+    override suspend fun discard() = withContext(Dispatchers.IO) {
+        aside.deleteRecursively()
+        Unit
     }
 
     private fun writeZip(manifestJson: String, out: OutputStream) {

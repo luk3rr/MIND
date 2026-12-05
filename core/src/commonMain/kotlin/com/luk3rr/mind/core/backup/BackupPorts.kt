@@ -15,6 +15,9 @@ interface ByteSink {
 
 /** Where the bytes of a backup come from: a file the person chose, read a piece at a time. */
 interface ByteSource : AutoCloseable {
+    /** The name of the file, where the device tells it. */
+    val name: String? get() = null
+
     /** Fills [buffer] as far as it can and says how many bytes it put there; -1 at the end. */
     suspend fun read(buffer: ByteArray): Int
 }

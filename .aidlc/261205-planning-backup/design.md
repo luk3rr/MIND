@@ -91,6 +91,13 @@ sequenceDiagram
 
 - Nenhuma além das de requirements.md.
 
+### Como ficou
+
+- A importação é um caso de uso próprio (`PlanningImporter`), ao lado do de exportar; as regras do arquivo ficam em
+  `BackupArchive`.
+- `ByteSource` passou a dizer o nome do arquivo onde o aparelho o informa (PC), para o diálogo.
+- Um arquivo de backup de workspace é recusado dizendo onde importá-lo.
+
 ## 2.7 Units of work
 
 ```mermaid

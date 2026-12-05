@@ -79,6 +79,12 @@ internal class PlanningSession(
     suspend fun <T> alone(what: String, block: suspend (PlanningDatabase) -> Result<T>): Result<T> =
         lock.withLock { guarded(what) { block(database) } }
 
+    /** Like [alone], for what changes the planning: refused while it may not be written. */
+    suspend fun <T> replacing(what: String, block: suspend (PlanningDatabase) -> Result<T>): Result<T> = lock.withLock {
+        if (!writable()) return@withLock fail(ErrorCode.VALIDATION_ERROR, NOT_WRITABLE)
+        guarded(what) { block(database) }
+    }
+
     /** Runs [action] with the name trimmed, once it is one that may be given [to] something. */
     suspend fun titled(raw: String, to: String, action: suspend (String) -> Result<PlanView>): Result<PlanView> {
         val title = trimJs(raw)
