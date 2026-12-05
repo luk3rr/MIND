@@ -30,6 +30,9 @@
 - M-38: O app só abre porta de rede, e só se anuncia na rede, enquanto a sincronização estiver ligada pelo usuário; fala apenas na rede local, só com dispositivos pareados, por TLS 1.3 com o certificado de cada aparelho fixado pela impressão digital. O pareamento usa um código curto digitável (ou QR) e o segredo nunca atravessa a rede (só provas HMAC amarradas aos certificados). O Android declara só a permissão INTERNET. A chave do provedor de IA, o consentimento e as configurações do dispositivo nunca são sincronizados. [substitui a M-9, 2026-12-03]
 - M-39: Os arquivos de `fixtures/parity/` são referência congelada e não se editam à mão; mudar um deles é mudar de propósito o comportamento, junto com o teste que o lê. [substitui a M-11, 2026-12-03]
 - M-40: Perguntas, gates e aprovações das intents são feitos de forma interativa ao dono, no chat de quem conduz a intent. [retrospectiva da Inception, 261204-study-planning, 2026-12-04]
+- M-41: Enquanto o app não está em produção, o formato do banco pode mudar sem compatibilidade com versões antigas (a próxima release é de quebra); os dados atuais são migrados. [decisão do autor, intent sync-format-conversion, 2026-12-04]
+- M-42: Fusão de dados se prova com sequências aleatórias de semente fixa na suíte e uma varredura larga registrada. [estudo 261203-sync-live-feasibility, aprovado em 2026-12-04]
+- M-43: Todo teste que cria arquivos ou pastas temporárias apaga o que criou. [estudo 261203-sync-live-feasibility, aprovado em 2026-12-04]
 
 ## Retired
 
