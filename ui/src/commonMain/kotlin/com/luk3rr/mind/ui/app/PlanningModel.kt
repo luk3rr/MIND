@@ -56,6 +56,9 @@ class PlanningModel(
 
     val canWrite: Boolean get() = plan?.writable == true && !saving
 
+    /** What the person does with lanes and tasks. */
+    val boards = BoardActions(api, ::change) { problem = null }
+
     /** The subject whose board is open over the cycle. */
     var board: String? by mutableStateOf(null)
         private set
@@ -75,7 +78,7 @@ class PlanningModel(
     }
 
     fun closeBoard() {
-        problem = null
+        boards.close()
         board = null
     }
 

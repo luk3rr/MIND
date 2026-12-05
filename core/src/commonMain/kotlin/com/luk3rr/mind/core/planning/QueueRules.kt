@@ -49,22 +49,9 @@ internal object QueueRules {
     fun concluded(rows: PlanRows): List<SubjectRow> =
         rows.subjects.filter { !it.deleted && it.completedAt != null }.sortedWith(ORDER)
 
-    /**
-     * The ranks that move a subject one place up or down the queue: only its own, unless neighbours share a rank (two
-     * devices placed them there), when the whole queue is numbered again. Empty when it cannot move that way.
-     */
-    fun moved(rows: PlanRows, subjectUid: String, up: Boolean): Map<String, String> {
-        val queue = queue(rows)
-        val from = queue.indexOfFirst { it.uid == subjectUid }
-        val to = if (up) from - 1 else from + 1
-        if (from < 0 || to !in queue.indices) return emptyMap()
-        val order = queue.toMutableList().apply { add(to, removeAt(from)) }
-        val low = order.getOrNull(to - 1)?.rank
-        val high = order.getOrNull(to + 1)?.rank
-        if (high == null || low.orEmpty() < high) return mapOf(subjectUid to Ranks.between(low, high))
-        var rank: String? = null
-        return order.associate { subject -> subject.uid to Ranks.between(rank, null).also { rank = it } }
-    }
+    /** The ranks that move a subject one place up or down the queue; empty when it cannot move that way. */
+    fun moved(rows: PlanRows, subjectUid: String, up: Boolean): Map<String, String> =
+        Ranks.moved(queue(rows).map { it.uid to it.rank }, subjectUid, up)
 
     /** How many study days passed since [seenAt]. */
     fun daysSince(seenAt: String, nowMs: Long, tz: TzOffset): Int {
@@ -80,7 +67,7 @@ internal object QueueRules {
             subject.seenAt?.let { daysSince(it, context.nowMs, context.tz) },
             subject.uid == current,
             subject.workspaceUid?.let(context.workspaces::get),
-            subject.taskCount,
+            BoardRules.board(rows, subject.uid),
         )
         return PlanView(
             queue(rows).map(::viewOf),

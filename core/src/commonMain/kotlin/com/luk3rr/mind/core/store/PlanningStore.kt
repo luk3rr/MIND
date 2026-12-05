@@ -6,10 +6,13 @@
 
 package com.luk3rr.mind.core.store
 
-import com.luk3rr.mind.core.planning.NewLane
+import com.luk3rr.mind.core.planning.LaneRow
+import com.luk3rr.mind.core.planning.LaneState
 import com.luk3rr.mind.core.planning.PlanRows
+import com.luk3rr.mind.core.planning.TaskRow
 
 /** The reads and writes a use case of the planning makes inside one transaction. */
+@Suppress("TooManyFunctions") // one function per write
 interface PlanningWriter {
     /** What the database holds, as this transaction sees it. */
     fun rows(): PlanRows
@@ -17,7 +20,24 @@ interface PlanningWriter {
     /** Adds a subject at the position [rank]. */
     fun insertSubject(uid: String, title: String, rank: String, createdAt: String)
 
-    fun insertLane(lane: NewLane, createdAt: String)
+    fun insertLane(lane: LaneRow, createdAt: String)
+
+    fun renameLane(laneUid: String, title: String)
+
+    fun saveLaneState(laneUid: String, state: LaneState)
+
+    fun saveLaneRank(laneUid: String, rank: String)
+
+    fun deleteLane(laneUid: String, deletedAt: String)
+
+    fun insertTask(task: TaskRow, createdAt: String)
+
+    fun renameTask(taskUid: String, title: String)
+
+    /** Puts a task in a lane of a subject, at the position [rank]. */
+    fun saveTaskPlace(taskUid: String, subjectUid: String, laneUid: String, rank: String)
+
+    fun deleteTask(taskUid: String, deletedAt: String)
 
     /** Sets when the queue last moved on from a subject; `null` for never. */
     fun saveSeen(subjectUid: String, seenAt: String?)

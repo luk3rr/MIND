@@ -22,15 +22,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshots.SnapshotStateMap
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.testTag
 import com.luk3rr.mind.core.contract.WorkspaceInfo
 import com.luk3rr.mind.core.planning.SubjectView
@@ -44,30 +41,20 @@ import kotlinx.coroutines.launch
 
 private const val NO_WORKSPACE = "nenhum"
 
-/** The names being edited, by subject: only what was typed and not saved yet. */
-private class Names(private val model: PlanningModel) {
-    val typed: SnapshotStateMap<String, String> = mutableStateMapOf()
-
-    /** Saves the name typed for a subject; `false` when it was refused, and it stays in the field. */
-    suspend fun save(subject: SubjectView): Boolean {
-        val name = typed[subject.uid] ?: return true
-        val saved = name == subject.title || model.rename(subject.uid, name)
-        if (saved) typed.remove(subject.uid)
-        return saved
-    }
-
-    suspend fun saveAll(): Boolean = model.plan?.queue.orEmpty().all { save(it) }
-}
-
 /** Where the queue is organized: the names, the order, the workspaces and what is added or deleted. */
 @Composable
 internal fun QueueDialog(model: PlanningModel) {
     val scope = rememberCoroutineScope()
-    val names = remember(model) { Names(model) }
+    val names = remember(model) { NameDrafts(model::rename) }
     var workspaces: List<WorkspaceInfo> by remember { mutableStateOf(emptyList()) }
     LaunchedEffect(model) { workspaces = model.workspaces() }
     // A name that is refused keeps the dialog open, so that it is not lost without a word.
-    val close: () -> Unit = { scope.launch { if (names.saveAll()) model.closeOrganizer() } }
+    val close: () -> Unit = {
+        scope.launch {
+            val queue = model.plan?.queue.orEmpty()
+            if (names.saveAll(queue.map { it.uid to it.title })) model.closeOrganizer()
+        }
+    }
     AlertDialog(
         onDismissRequest = close,
         title = { Text("Organizar fila") },
@@ -98,25 +85,15 @@ internal fun QueueDialog(model: PlanningModel) {
 @Composable
 private fun QueueLine(
     model: PlanningModel,
-    names: Names,
+    names: NameDrafts,
     subject: SubjectView,
     workspaces: List<WorkspaceInfo>,
     canGoUp: Boolean,
     canGoDown: Boolean,
 ) {
     val scope = rememberCoroutineScope()
-    var focused by remember { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
-        OutlinedTextField(
-            names.typed[subject.uid] ?: subject.title,
-            { names.typed[subject.uid] = it },
-            Modifier.fillMaxWidth().testTag("queue-name-${subject.uid}").onFocusChanged {
-                if (focused && !it.isFocused) scope.launch { names.save(subject) }
-                focused = it.isFocused
-            },
-            enabled = model.plan?.writable == true,
-            singleLine = true,
-        )
+        NameField(names, subject.uid, subject.title, "queue-name-${subject.uid}", model.plan?.writable == true)
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(Space.s),
             verticalArrangement = Arrangement.spacedBy(Space.s),
@@ -197,7 +174,7 @@ internal fun DeleteSubjectDialog(model: PlanningModel, subject: SubjectView) {
         title = { Text("Apagar o assunto ${subject.title}?") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
-                Text(deletionText(subject.taskCount), Modifier.testTag("delete-text"))
+                Text(deletionText(subject.tasks.size), Modifier.testTag("delete-text"))
                 model.problem?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             }
         },

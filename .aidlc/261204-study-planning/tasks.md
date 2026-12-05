@@ -36,9 +36,9 @@ Cada unit termina com o comando de verificação verde, commit explicado e CI ve
 
 ## UNIT-3 — board e raias
 
-- [ ] T-3.1 Raias: criar (três iniciais), renomear, estado, reordenar, apagar com destino, mínimo de uma — FR-11
-- [ ] T-3.2 Tarefas: criar, editar, apagar, mover por botão e por arrastar — FR-12
-- [ ] T-3.3 Board do assunto, aberto pela faixa e pelo Ciclo — FR-10
+- [x] T-3.1 Raias: criar (três iniciais), renomear, estado, reordenar, apagar com destino, mínimo de uma — FR-11
+- [x] T-3.2 Tarefas: criar, editar, apagar, mover por botão e por arrastar — FR-12
+- [x] T-3.3 Board do assunto, aberto pela faixa e pelo Ciclo — FR-10
 
 ## UNIT-4 — detalhes da tarefa
 

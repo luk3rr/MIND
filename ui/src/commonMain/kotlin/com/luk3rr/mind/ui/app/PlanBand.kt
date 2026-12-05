@@ -75,7 +75,7 @@ internal fun PlanBand(model: PlanningModel, openBoard: (String) -> Unit) {
                 Moves(model)
             }
         }
-        model.problem?.takeIf { !model.organizing && model.deleting == null }?.let {
+        model.problem?.takeIf { !model.organizing && model.deleting == null && !model.boards.dialogOpen }?.let {
             Text(
                 it,
                 Modifier.padding(horizontal = Space.m, vertical = Space.xs).testTag("plan-problem"),

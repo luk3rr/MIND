@@ -102,6 +102,8 @@ private fun PlanHeader(screen: ShellScreen) {
     }
     if (planning.organizing) QueueDialog(planning)
     planning.deleting?.let { DeleteSubjectDialog(planning, it) }
+    planning.boards.editor?.let { TaskDialog(planning, it) }
+    planning.boards.lanes?.let { LaneDialog(planning, it) }
 }
 
 /** A narrow window has neither the side menu nor the status bar: the way back and the stopwatch go over the screen. */

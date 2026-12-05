@@ -32,4 +32,21 @@ object Ranks {
             index += 1
         }
     }
+
+    /**
+     * The new ranks that move one of [ordered] (identifier and rank) one place towards the start ([up]) or the end:
+     * only its own, unless neighbours share a rank (two devices placed them there), when all are numbered again. Empty
+     * when it cannot move that way.
+     */
+    fun moved(ordered: List<Pair<String, String>>, uid: String, up: Boolean): Map<String, String> {
+        val from = ordered.indexOfFirst { it.first == uid }
+        val to = if (up) from - 1 else from + 1
+        if (from < 0 || to !in ordered.indices) return emptyMap()
+        val order = ordered.toMutableList().apply { add(to, removeAt(from)) }
+        val low = order.getOrNull(to - 1)?.second
+        val high = order.getOrNull(to + 1)?.second
+        if (high == null || low.orEmpty() < high) return mapOf(uid to between(low, high))
+        var rank: String? = null
+        return order.associate { item -> item.first to between(rank, null).also { rank = it } }
+    }
 }

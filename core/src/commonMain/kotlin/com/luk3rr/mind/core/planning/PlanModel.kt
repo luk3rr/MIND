@@ -6,9 +6,6 @@
 
 package com.luk3rr.mind.core.planning
 
-/** What a lane means for the progress of a subject. */
-enum class LaneState { TODO, DOING, DONE }
-
 /** A subject as it is stored, deleted ones included (their place in the queue still matters). */
 data class SubjectRow(
     val uid: String,
@@ -18,15 +15,15 @@ data class SubjectRow(
     val seenAt: String?,
     val completedAt: String?,
     val deleted: Boolean,
-    /** How many tasks the subject has. */
-    val taskCount: Int = 0,
 )
 
-/** A lane to be made. */
-data class NewLane(val uid: String, val subjectUid: String, val title: String, val state: LaneState, val rank: String)
-
 /** Everything the planning database holds. */
-data class PlanRows(val subjects: List<SubjectRow> = emptyList(), val currentUid: String? = null)
+data class PlanRows(
+    val subjects: List<SubjectRow> = emptyList(),
+    val currentUid: String? = null,
+    val lanes: List<LaneRow> = emptyList(),
+    val tasks: List<TaskRow> = emptyList(),
+)
 
 /** A subject of the queue as a screen shows it. */
 data class SubjectView(
@@ -37,8 +34,11 @@ data class SubjectView(
     val current: Boolean,
     /** The workspace the subject leads to, while it is there. */
     val workspace: LinkedWorkspace? = null,
-    val taskCount: Int = 0,
-)
+    /** The board of the subject. */
+    val lanes: List<LaneView> = emptyList(),
+) {
+    val tasks: List<TaskView> get() = lanes.flatMap { it.tasks }
+}
 
 /** A workspace of this device a subject is linked to. */
 data class LinkedWorkspace(val id: Int, val name: String)

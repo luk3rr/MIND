@@ -1,0 +1,109 @@
+/*
+ * Filename: planning/PlanningSession.kt
+ * Created on: December 4, 2026
+ * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+ */
+
+package com.luk3rr.mind.core.planning
+
+import com.luk3rr.mind.core.clock.Clock
+import com.luk3rr.mind.core.clock.TzOffset
+import com.luk3rr.mind.core.contract.ErrorCode
+import com.luk3rr.mind.core.contract.FieldError
+import com.luk3rr.mind.core.contract.Result
+import com.luk3rr.mind.core.contract.fail
+import com.luk3rr.mind.core.fsrs.Iso
+import com.luk3rr.mind.core.store.PlanningWriter
+import com.luk3rr.mind.core.store.StoreFactory
+import com.luk3rr.mind.core.text.trimJs
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+
+internal const val MAX_PLAN_TITLE = 120
+
+private const val NOT_WRITABLE = "O planejamento está somente para leitura: nada foi alterado."
+private const val NO_SUBJECT = "Este assunto não existe mais."
+
+/** Refuses a change to a subject that is not there. */
+internal fun PlanningWriter.requireSubject(subjectUid: String) {
+    if (rows().subjects.none { it.uid == subjectUid && !it.deleted }) refuse(ErrorCode.VALIDATION_ERROR, NO_SUBJECT)
+}
+
+/**
+ * The open planning shared by its use cases: one action at a time, each in one transaction. The database is made on the
+ * first write, so looking at an empty planning leaves the data folder as it was.
+ */
+internal class PlanningSession(
+    factory: StoreFactory,
+    dataDir: String,
+    migrations: List<String>,
+    private val nowMs: Clock,
+    private val tz: TzOffset,
+    private val device: PlanningDevice,
+    /** Whether the data folder may be written: it is the app's own copy and no other app holds it. */
+    private val writable: suspend () -> Boolean,
+) : AutoCloseable {
+    private val lock = Mutex()
+    private val database = PlanningDatabase(factory, dataDir, migrations, nowMs)
+
+    suspend fun load(): Result<PlanView> = lock.withLock {
+        guarded("Não foi possível abrir o planejamento") {
+            val canWrite = writable()
+            val rows = if (database.exists()) database.store(canWrite).rows() else PlanRows()
+            Result.Ok(view(rows, canWrite))
+        }
+    }
+
+    /** Runs one action in one transaction and answers the planning as it is after it. */
+    suspend fun changing(block: PlanningWriter.(now: String) -> Unit): Result<PlanView> = lock.withLock {
+        if (!writable()) return@withLock fail(ErrorCode.VALIDATION_ERROR, NOT_WRITABLE)
+        guarded("Não foi possível gravar o planejamento") {
+            val instant = nowMs()
+            val now = Iso.format(instant)
+            database.createIfMissing()
+            val rows = database.store(canWrite = true).write(instant) {
+                block(now)
+                rows()
+            }
+            Result.Ok(view(rows, writable = true))
+        }
+    }
+
+    /** Gets the identifier by which a subject can lead to a workspace; `null` for no workspace. */
+    suspend fun identify(workspaceId: Int?): Result<String?> = lock.withLock {
+        if (!writable()) return@withLock fail(ErrorCode.VALIDATION_ERROR, NOT_WRITABLE)
+        guarded("Não foi possível ligar o workspace") { Result.Ok(workspaceId?.let { device.identify(it) }) }
+    }
+
+    suspend fun saveBandCollapsed(collapsed: Boolean): Result<Unit> = lock.withLock {
+        guarded("Não foi possível guardar a escolha") { device.saveBandCollapsed(collapsed) }
+    }
+
+    /** Runs [action] with the name trimmed, once it is one that may be given [to] something. */
+    suspend fun titled(raw: String, to: String, action: suspend (String) -> Result<PlanView>): Result<PlanView> {
+        val title = trimJs(raw)
+        val problem = when {
+            title.isEmpty() -> "Dê um nome $to."
+            title.length > MAX_PLAN_TITLE -> "Use até $MAX_PLAN_TITLE caracteres."
+            else -> return action(title)
+        }
+        return fail(ErrorCode.VALIDATION_ERROR, problem, listOf(FieldError("title", problem)))
+    }
+
+    private suspend fun view(rows: PlanRows, writable: Boolean): PlanView {
+        val wanted = rows.subjects.filter { !it.deleted }.mapNotNull { it.workspaceUid }.toSet()
+        val context = ViewContext(writable, nowMs(), tz, device.linked(wanted), device.bandCollapsed())
+        return QueueRules.view(rows, context)
+    }
+
+    private suspend fun <T> guarded(what: String, block: suspend () -> Result<T>): Result<T> = try {
+        block()
+    } catch (refused: Refused) {
+        refused.failure
+    } catch (@Suppress("TooGenericExceptionCaught") error: Exception) {
+        database.close()
+        fail(ErrorCode.OPEN_FAILED, "$what: ${error.message}")
+    }
+
+    override fun close() = database.close()
+}

@@ -12,7 +12,9 @@ import com.luk3rr.mind.core.contract.ErrorCode
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.WorkspaceCreateInput
 import com.luk3rr.mind.core.contract.WorkspaceDeleteInput
+import com.luk3rr.mind.core.planning.LaneState
 import com.luk3rr.mind.core.planning.PlanView
+import com.luk3rr.mind.core.planning.TaskDraft
 import kotlinx.coroutines.runBlocking
 import java.io.File
 import java.nio.file.Files
@@ -228,6 +230,38 @@ class PlanningTest {
         planningDb(dir) {
             // The deleted subject is only marked.
             assertEquals(listOf(listOf("3")), it.texts("SELECT count(*) FROM subject"))
+        }
+    }
+
+    @Test
+    fun theBoardSurvivesClosingTheApp() = runBlocking {
+        val (dir, first) = folder("board")
+        val subject = first.planning.createSubject("Álgebra").data().queue[0]
+        val (todo, doing) = subject.lanes.map { it.uid }
+        var plan = first.planning.addLane(subject.uid, "Revisando", LaneState.DOING).data()
+        val review = plan.queue[0].lanes.last().uid
+        first.planning.moveLane(review, up = true).data()
+        first.planning.renameLane(todo, "Fila").data()
+        first.planning.setLaneState(todo, LaneState.DOING).data()
+        listOf("um", "dois", "três").forEach { first.planning.createTask(TaskDraft(subject.uid, todo, it)).data() }
+        val tasks = first.planning.load().data().queue[0].tasks.map { it.uid }
+        first.planning.moveTask(tasks[0], doing).data()
+        first.planning.editTask(tasks[1], TaskDraft(subject.uid, review, "dois!")).data()
+        first.planning.deleteTask(tasks[2]).data()
+        plan = first.planning.deleteLane(doing, review).data()
+        first.close()
+
+        val again = core(dir)
+        val lanes = again.planning.load().data().queue[0].lanes
+        again.close()
+
+        assertEquals(plan.queue[0].lanes, lanes)
+        assertEquals(listOf("Fila", "Revisando", "Feito"), lanes.map { it.title })
+        assertEquals(LaneState.DOING, lanes[0].state)
+        assertEquals(listOf("dois!", "um"), lanes[1].tasks.map { it.title })
+        planningDb(dir) {
+            assertEquals(listOf(listOf("3")), it.texts("SELECT count(*) FROM task"))
+            assertEquals(listOf(listOf("4")), it.texts("SELECT count(*) FROM lane"))
         }
     }
 

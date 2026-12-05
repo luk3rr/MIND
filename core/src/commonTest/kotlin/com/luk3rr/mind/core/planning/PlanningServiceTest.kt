@@ -24,7 +24,7 @@ import kotlin.test.assertNull
 private const val HOUR_MS = 3_600_000L
 private const val DAY_MS = 24 * HOUR_MS
 
-private class Planning {
+internal class Planning {
     val files = MemoryPlanning()
     var now = TEST_NOW
     private var next = 0

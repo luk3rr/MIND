@@ -20,7 +20,7 @@ internal const val PLANNING_MIGRATION = "p0"
 /** A data folder whose planning database is kept in memory; a write that fails leaves it as it was. */
 internal class MemoryPlanning(val memory: Memory = Memory(MemoryWorkspace())) : StoreFactory by memory {
     var rows: PlanRows? = null
-    val lanes = mutableListOf<NewLane>()
+    val lanes: List<LaneRow> get() = rows?.lanes.orEmpty()
     var applied = listOf(PLANNING_MIGRATION)
     var failWrites = false
     var migrated = 0
@@ -79,13 +79,10 @@ internal class MemoryPlanning(val memory: Memory = Memory(MemoryWorkspace())) : 
         override suspend fun <T> write(nowMs: Long, block: PlanningWriter.() -> T): T {
             check(writable) { "read only" }
             val saved = this@MemoryPlanning.rows
-            val savedLanes = lanes.toList()
             return try {
                 Writer().block().also { check(!failWrites) { "the disk is full" } }
             } catch (@Suppress("TooGenericExceptionCaught") error: Exception) {
                 this@MemoryPlanning.rows = saved
-                lanes.clear()
-                lanes += savedLanes
                 throw error
             }
         }
@@ -103,9 +100,30 @@ internal class MemoryPlanning(val memory: Memory = Memory(MemoryWorkspace())) : 
             change { copy(subjects = subjects + SubjectRow(uid, title, rank, null, null, null, false)) }
         }
 
-        override fun insertLane(lane: NewLane, createdAt: String) {
-            lanes += lane
-        }
+        override fun insertLane(lane: LaneRow, createdAt: String) = change { copy(lanes = lanes + lane) }
+
+        override fun renameLane(laneUid: String, title: String) = lane(laneUid) { copy(title = title) }
+
+        override fun saveLaneState(laneUid: String, state: LaneState) = lane(laneUid) { copy(state = state) }
+
+        override fun saveLaneRank(laneUid: String, rank: String) = lane(laneUid) { copy(rank = rank) }
+
+        override fun deleteLane(laneUid: String, deletedAt: String) = lane(laneUid) { copy(deleted = true) }
+
+        override fun insertTask(task: TaskRow, createdAt: String) = change { copy(tasks = tasks + task) }
+
+        override fun renameTask(taskUid: String, title: String) = task(taskUid) { copy(title = title) }
+
+        override fun saveTaskPlace(taskUid: String, subjectUid: String, laneUid: String, rank: String) =
+            task(taskUid) { copy(subjectUid = subjectUid, laneUid = laneUid, rank = rank) }
+
+        override fun deleteTask(taskUid: String, deletedAt: String) = task(taskUid) { copy(deleted = true) }
+
+        private fun lane(uid: String, block: LaneRow.() -> LaneRow) =
+            change { copy(lanes = lanes.map { if (it.uid == uid) it.block() else it }) }
+
+        private fun task(uid: String, block: TaskRow.() -> TaskRow) =
+            change { copy(tasks = tasks.map { if (it.uid == uid) it.block() else it }) }
 
         override fun saveSeen(subjectUid: String, seenAt: String?) = edit(subjectUid) { copy(seenAt = seenAt) }
 

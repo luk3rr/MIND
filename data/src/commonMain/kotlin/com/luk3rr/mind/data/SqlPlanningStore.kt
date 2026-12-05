@@ -8,9 +8,11 @@ package com.luk3rr.mind.data
 
 import app.cash.sqldelight.TransacterImpl
 import app.cash.sqldelight.db.SqlDriver
-import com.luk3rr.mind.core.planning.NewLane
+import com.luk3rr.mind.core.planning.LaneRow
+import com.luk3rr.mind.core.planning.LaneState
 import com.luk3rr.mind.core.planning.PlanRows
 import com.luk3rr.mind.core.planning.SubjectRow
+import com.luk3rr.mind.core.planning.TaskRow
 import com.luk3rr.mind.core.store.PlanningStore
 import com.luk3rr.mind.core.store.PlanningWriter
 import kotlinx.coroutines.sync.Mutex
@@ -20,27 +22,53 @@ private const val QUEUE_ROW = "queue"
 
 /** What `planning.db` holds. */
 internal fun SqlDriver.planRows(): PlanRows {
-    val subjects = rows(
-        "SELECT s.uid, s.title, s.rank, s.workspace_uid, s.seen_at, s.completed_at, s.deleted_at, " +
-            "(SELECT count(*) FROM task t WHERE t.subject_uid = s.uid AND t.deleted_at IS NULL) " +
-            "FROM subject s ORDER BY s.rank, s.uid",
-    ) {
+    val current = rows("SELECT current_uid FROM queue WHERE uid = ?", listOf(QUEUE_ROW)) { Columns(it).text() }
+    return PlanRows(subjectRows(), current.firstOrNull(), laneRows(), taskRows())
+}
+
+private fun SqlDriver.subjectRows(): List<SubjectRow> = rows(
+    "SELECT uid, title, rank, workspace_uid, seen_at, completed_at, deleted_at FROM subject ORDER BY rank, uid",
+) {
+    with(Columns(it)) {
+        SubjectRow(
+            uid = checkNotNull(text()),
+            title = checkNotNull(text()),
+            rank = checkNotNull(text()),
+            workspaceUid = text(),
+            seenAt = text(),
+            completedAt = text(),
+            deleted = text() != null,
+        )
+    }
+}
+
+private fun SqlDriver.laneRows(): List<LaneRow> =
+    rows("SELECT uid, subject_uid, title, state, rank, deleted_at FROM lane ORDER BY rank, uid") {
         with(Columns(it)) {
-            SubjectRow(
+            LaneRow(
                 uid = checkNotNull(text()),
+                subjectUid = checkNotNull(text()),
                 title = checkNotNull(text()),
+                state = LaneState.valueOf(checkNotNull(text()).uppercase()),
                 rank = checkNotNull(text()),
-                workspaceUid = text(),
-                seenAt = text(),
-                completedAt = text(),
                 deleted = text() != null,
-                taskCount = checkNotNull(int()),
             )
         }
     }
-    val current = rows("SELECT current_uid FROM queue WHERE uid = ?", listOf(QUEUE_ROW)) { Columns(it).text() }
-    return PlanRows(subjects, current.firstOrNull())
-}
+
+private fun SqlDriver.taskRows(): List<TaskRow> =
+    rows("SELECT uid, subject_uid, lane_uid, title, rank, deleted_at FROM task ORDER BY rank, uid") {
+        with(Columns(it)) {
+            TaskRow(
+                uid = checkNotNull(text()),
+                subjectUid = checkNotNull(text()),
+                laneUid = checkNotNull(text()),
+                title = checkNotNull(text()),
+                rank = checkNotNull(text()),
+                deleted = text() != null,
+            )
+        }
+    }
 
 /**
  * `planning.db` over one connection. Rows are only inserted and updated: the database refuses to remove them, and its
@@ -75,32 +103,61 @@ private class SqlPlanningWriter(private val driver: SqlDriver) : PlanningWriter 
         )
     }
 
-    override fun insertLane(lane: NewLane, createdAt: String) {
+    override fun insertLane(lane: LaneRow, createdAt: String) {
         driver.run(
             "INSERT INTO lane (uid, subject_uid, title, state, rank, created_at) VALUES (?, ?, ?, ?, ?, ?)",
             listOf(lane.uid, lane.subjectUid, lane.title, lane.state.name.lowercase(), lane.rank, createdAt),
         )
     }
 
-    override fun saveSeen(subjectUid: String, seenAt: String?) = saveColumn(subjectUid, "seen_at", seenAt)
+    override fun renameLane(laneUid: String, title: String) = saveColumn("lane", laneUid, "title", title)
+
+    override fun saveLaneState(laneUid: String, state: LaneState) =
+        saveColumn("lane", laneUid, "state", state.name.lowercase())
+
+    override fun saveLaneRank(laneUid: String, rank: String) = saveColumn("lane", laneUid, "rank", rank)
+
+    override fun deleteLane(laneUid: String, deletedAt: String) = saveColumn("lane", laneUid, "deleted_at", deletedAt)
+
+    override fun insertTask(task: TaskRow, createdAt: String) {
+        driver.run(
+            "INSERT INTO task (uid, subject_uid, lane_uid, title, rank, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+            listOf(task.uid, task.subjectUid, task.laneUid, task.title, task.rank, createdAt),
+        )
+    }
+
+    override fun renameTask(taskUid: String, title: String) = saveColumn("task", taskUid, "title", title)
+
+    override fun saveTaskPlace(taskUid: String, subjectUid: String, laneUid: String, rank: String) {
+        driver.run(
+            "UPDATE task SET subject_uid = ?, lane_uid = ?, rank = ? WHERE uid = ?",
+            listOf(subjectUid, laneUid, rank, taskUid),
+        )
+    }
+
+    override fun deleteTask(taskUid: String, deletedAt: String) = saveColumn("task", taskUid, "deleted_at", deletedAt)
+
+    override fun saveSeen(subjectUid: String, seenAt: String?) = saveSubject(subjectUid, "seen_at", seenAt)
 
     override fun saveCurrent(subjectUid: String) {
         driver.run("UPDATE queue SET current_uid = ? WHERE uid = ?", listOf(subjectUid, QUEUE_ROW))
     }
 
-    override fun renameSubject(subjectUid: String, title: String) = saveColumn(subjectUid, "title", title)
+    override fun renameSubject(subjectUid: String, title: String) = saveSubject(subjectUid, "title", title)
 
-    override fun saveRank(subjectUid: String, rank: String) = saveColumn(subjectUid, "rank", rank)
+    override fun saveRank(subjectUid: String, rank: String) = saveSubject(subjectUid, "rank", rank)
 
     override fun saveCompleted(subjectUid: String, completedAt: String?) =
-        saveColumn(subjectUid, "completed_at", completedAt)
+        saveSubject(subjectUid, "completed_at", completedAt)
 
     override fun saveWorkspace(subjectUid: String, workspaceUid: String?) =
-        saveColumn(subjectUid, "workspace_uid", workspaceUid)
+        saveSubject(subjectUid, "workspace_uid", workspaceUid)
 
-    override fun deleteSubject(subjectUid: String, deletedAt: String) = saveColumn(subjectUid, "deleted_at", deletedAt)
+    override fun deleteSubject(subjectUid: String, deletedAt: String) = saveSubject(subjectUid, "deleted_at", deletedAt)
 
-    private fun saveColumn(subjectUid: String, column: String, value: String?) {
-        driver.run("UPDATE subject SET $column = ? WHERE uid = ?", listOf(value, subjectUid))
+    private fun saveSubject(uid: String, column: String, value: String?) = saveColumn("subject", uid, column, value)
+
+    private fun saveColumn(table: String, uid: String, column: String, value: String?) {
+        driver.run("UPDATE $table SET $column = ? WHERE uid = ?", listOf(value, uid))
     }
 }
