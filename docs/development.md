@@ -31,7 +31,7 @@ Da raiz do repositório, pelo `Makefile` (`make help` lista todos):
 | `make test`          | só os testes                                                           |
 | `make fmt`           | formata os arquivos Kotlin                                             |
 | `make package`       | gera o `.deb`                                                          |
-| `make install-deb`   | gera o `.deb` e o instala nesta máquina                                |
+| `make install-deb`   | gera o `.deb` e o instala (ou reinstala) nesta máquina                 |
 | `make android`       | instala no emulador ou no aparelho ligado (`adb devices`) e abre o app |
 | `make device-test`   | testes instrumentados no aparelho ou emulador                          |
 | `make licenses`      | relatório de licenças em `desktopApp/build/reports/licenses/`          |
@@ -52,7 +52,12 @@ gerado no próprio sistema:
 | `./gradlew :desktopApp:packageMsi`          | `msi/mind-<versão>.msi` (Windows, por usuário)     |
 | `./gradlew :desktopApp:createDistributable` | `app/mind/`, o app sem instalador                  |
 
-O pacote do Linux se chama `mind` (instala em `/opt/mind`). O CI gera os
+O pacote do Linux se chama `mind` (instala em `/opt/mind`). Depois do jpackage, `scripts/fix-deb.sh` completa o
+`.deb` (nome no menu, `StartupWMClass` para o ícone da janela e o arquivo de copyright). Os dois instaladores levam as
+licenças em `resources/legal`.
+
+Para publicar uma versão: `mind.version` em `gradle.properties` igual à tag, e uma tag anotada `v<versão>` cuja
+mensagem vira as notas da release (workflow `release.yml`; disparado à mão, só gera os instaladores). O CI gera os
 dois instaladores como artefatos e instala, roda e remove o `.deb`. Antes disso, roda o app empacotado com `--self-test <pasta fixtures>`, que sem
 abrir janela importa os arquivos de exemplo (com OCR), desenha uma página, exporta um backup e pareia dois aparelhos
 pelo próprio computador: é o que mostra um módulo Java ou uma biblioteca que faltou no pacote.
@@ -75,7 +80,8 @@ faz o app abrir como na primeira vez. Com `MIND_DATA_DIR`, só vale o que foi le
 
 No desktop o padrão é `~/.config/mind` (`%APPDATA%\mind` no Windows), ou `MIND_DATA_DIR`; no Android é `files/mind`.
 O app **só grava numa pasta liberada** (arquivo `.mind-kmp-data`): uma pasta sem a marca abre somente leitura, e a
-marca só é criada depois que você confirma na tela. Sem dados antigos, abra a pasta vazia (ou inexistente) e use
+marca só é criada depois que você confirma na tela. Um workspace de uma versão anterior (inclusive o do app em
+Electron) não abre só para leitura: ao escolhê-lo, o app pede essa confirmação, copia o banco e o converte. Sem dados antigos, abra a pasta vazia (ou inexistente) e use
 "Começar do zero nesta pasta". Um banco de uma versão anterior é atualizado quando a pasta está liberada. O app só abre
 uma porta de rede enquanto a sincronização está ligada (veja abaixo); o Android declara apenas a permissão `INTERNET`.
 

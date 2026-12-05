@@ -22,7 +22,8 @@ questões no estilo de prova e estude tudo com [repetição espaçada](https://s
 - **Estude offline.** Revisão, prática, estatísticas e biblioteca funcionam sem internet. Só geração,
   verificação e chat precisam dela.
 - **Consulte o original e acompanhe o seu tempo.** Abra o PDF original no próprio app e vá direto à página citada por um card ou questão.
-- **Leve para outro aparelho.** Dois aparelhos na mesma rede sincronizam os workspaces entre si, sem nuvem e sem conta.
+- **Leve para outro aparelho.** Dois aparelhos na mesma rede sincronizam os workspaces e o planejamento entre si, sem
+  nuvem e sem conta (a troca ainda não é ao vivo).
 - **Interface em português do Brasil** (os materiais podem estar em qualquer idioma).
 
 ## Fundamentação científica
@@ -39,10 +40,6 @@ bem com o MIND](docs/guides/study-guide.md).
 O MIND é escrito em Kotlin (Compose Multiplatform) e roda no **Linux** (Debian, Ubuntu e derivados) e no
 **Windows** (64 bits). O app para Android ainda é compilado a partir do código.
 
-> [!IMPORTANT]
-> As releases publicadas até agora são da versão anterior, em Electron. Até sair a primeira release desta versão,
-> instale a partir do código (veja [Compilar do código](#compilar-do-código)). Os comandos abaixo valem a partir dela.
-
 ### Linux
 
 Instale ou atualize com um comando, direto da última release:
@@ -51,8 +48,8 @@ Instale ou atualize com um comando, direto da última release:
 curl -fL -o /tmp/mind.deb https://github.com/luk3rr/MIND/releases/latest/download/mind_amd64.deb && sudo apt install -y /tmp/mind.deb
 ```
 
-O pacote se chama `mind` (instala em `/opt/mind`) e substitui a versão anterior. Seus dados em `~/.config/mind/` não
-são alterados. Remover o pacote (`sudo apt remove mind`) também não apaga os seus dados.
+O pacote se chama `mind` (instala em `/opt/mind`) e substitui a versão anterior. Instalar ou atualizar o pacote não
+mexe nos seus dados em `~/.config/mind/`. Remover o pacote (`sudo apt remove mind`) também não apaga os seus dados.
 
 ### Windows
 
@@ -65,6 +62,13 @@ são alterados. Remover o pacote (`sudo apt remove mind`) também não apaga os 
 > protegeu seu computador" (SmartScreen). Clique em **Mais informações** e depois em **Executar
 > assim mesmo**.
 
+### Quem vem da versão em Electron (0.10.0 ou anterior)
+
+A versão 1.0.0 usa a mesma pasta de dados. Ao abrir um workspace pela primeira vez, o MIND pede para gravar nela,
+guarda uma cópia do banco em `format-backups/` (dentro da pasta do workspace) e o converte. **Um workspace convertido
+não abre mais na versão antiga**: antes de atualizar, exporte os workspaces ou copie a pasta de dados. A busca
+semântica da versão anterior não existe nesta.
+
 ### Compilar do código
 
 É preciso um JDK para rodar o Gradle e o Android SDK com a plataforma 37.0 (veja [docs/development.md](docs/development.md)).
@@ -76,8 +80,9 @@ make install-deb  # gera o .deb e o instala (pede a senha do sudo)
 
 ## Primeiros passos
 
-1. Abra o MIND, confirme a pasta de dados em **Abrir** e crie um workspace (um por assunto ou prova). Na primeira
-   vez que abrir um workspace, use **Liberar a gravação**: até lá o MIND só lê a pasta.
+1. Abra o MIND, confirme a pasta de dados em **Abrir** (numa pasta vazia, use **Começar do zero nesta pasta**) e crie
+   um workspace (um por assunto ou prova). Numa pasta que o MIND ainda não grava, ele só lê até você liberar a
+   gravação.
 2. No aviso do topo (ou em **Configurações**) cole sua chave da [OpenRouter](https://openrouter.ai) e leia o aviso
    sobre o que é enviado.
    1. [Como gerar uma chave na OpenRouter?](https://youtu.be/cwg7jUJ7Xx4?si=-Nb_KhuYFJJCoF7H)
@@ -103,6 +108,6 @@ sincronizada. Exporte um workspace para `.zip` (e importe em outra máquina) pel
 
 ## Licença
 
-AGPL-3.0-or-later. Veja [LICENSE](LICENSE) e [NOTICE](NOTICE).
+AGPL-3.0-or-later. Veja [LICENSE](LICENSE), [NOTICE](NOTICE) e as [licenças das dependências](LICENSES.md).
 
 <sub><a href="docs/img/alien.jpg">Busque comer cimento</a></sub>
