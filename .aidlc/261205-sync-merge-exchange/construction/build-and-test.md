@@ -33,7 +33,7 @@ Como repetir: `MIND_SWEEP_SEEDS=1000 MIND_SWEEP_STEPS=200 ./gradlew :data:deskto
 |---|---|
 | `make quality && ./gradlew :core:desktopTest :data:desktopTest :ui:desktopTest` | verde em 2026-12-05; desktop: `:core` 415, `:data` 260 e `:ui` 356 testes sem falha; qualidade sem achados |
 | `make check` (todos os testes, cobertura, builds de desktop e Android) | BUILD SUCCESSFUL, 2026-12-05 |
-| CI da `main` | verde em `5258abb` (UNIT-5, execução 47537054066); a do commit da UNIT-6 é registrada no fechamento |
+| CI da `main` | verde em `5be84d7` (UNIT-6, execução 47539163594): Linux, Windows e Android |
 
 ## Requisito → prova
 
