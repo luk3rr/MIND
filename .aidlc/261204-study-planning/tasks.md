@@ -54,3 +54,11 @@ Cada unit termina com o comando de verificação verde, commit explicado e CI ve
 - [x] T-5.3 Filtros combinados e "Limpar filtros" — FR-20
 - [x] T-5.4 Teste de desempenho (30 assuntos, 500 tarefas, menos de 1 s); largura estreita, dois temas, letra Grande — NFR-3, NFR-4, NFR-5
 - [x] T-5.5 Documentação: guia de estilo (se surgir componente), codekb de dados e backlog
+
+## UNIT-6 — mudanças do gate final (D-20)
+
+- [x] T-6.1 Migração `planning/0001` e a descrição no lugar das duas anotações — FR-14; teste: banco anterior, os textos viram a descrição
+- [x] T-6.2 Retirar a revisão pendente — FR-16 retirado, FR-20
+- [x] T-6.3 `DateField` e o prazo pelo calendário — FR-15; testes das contas do mês e de interface
+- [x] T-6.4 Guia de estilo, requisitos e desenho
+

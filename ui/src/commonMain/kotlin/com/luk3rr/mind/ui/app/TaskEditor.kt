@@ -9,7 +9,6 @@ package com.luk3rr.mind.ui.app
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import com.luk3rr.mind.core.planning.DueDates
 import com.luk3rr.mind.core.planning.TaskDraft
 import com.luk3rr.mind.core.planning.TaskView
 
@@ -20,11 +19,10 @@ class TaskEditor(val taskUid: String?, subjectUid: String, laneUid: String, task
     var laneUid by mutableStateOf(laneUid)
     var title by mutableStateOf(task?.title.orEmpty())
     var markers by mutableStateOf(task?.markers.orEmpty())
-    var stoppedAt by mutableStateOf(task?.stoppedAt.orEmpty())
-    var review by mutableStateOf(task?.review.orEmpty())
+    var description by mutableStateOf(task?.description.orEmpty())
     var tags by mutableStateOf(task?.tags.orEmpty())
     var newTag by mutableStateOf("")
-    var due by mutableStateOf(task?.due?.date?.let(DueDates::written).orEmpty())
+    var due by mutableStateOf(task?.due?.date.orEmpty())
     var parentUid by mutableStateOf(task?.parent?.uid)
 
     /** Whether the deletion of the task waits to be confirmed. */
@@ -57,8 +55,7 @@ class TaskEditor(val taskUid: String?, subjectUid: String, laneUid: String, task
         laneUid,
         title,
         markers,
-        stoppedAt,
-        review,
+        description,
         if (newTag.isBlank()) tags else tags + newTag,
         due,
         parentUid,

@@ -52,7 +52,7 @@ Arquivo: `mockups/study-planning.html` (autocontido, dados fictícios, temas esc
 | Ciclo               | Colunas por assunto com posição, barra e número, tarefas e filtros; "Concluídos" | FR-8, FR-18, FR-20 |
 | Tarefas             | Todas as tarefas por estado, com assunto e raia, e os seis filtros | FR-19, FR-20 |
 | Board               | Raias do assunto, cartões, "Estudar este agora", "Abrir workspace", "Concluir assunto" | FR-3, FR-8 a FR-12, FR-17 |
-| Tarefa              | Diálogo com raia, marcadores, onde parei, o que revisar, tags, prazo e tarefa pai | FR-12 a FR-17 |
+| Tarefa              | Diálogo com raia, marcadores, descrição, tags, prazo (calendário) e tarefa pai | FR-12 a FR-15, FR-17 |
 | Fila                | Diálogo: ordem, novo assunto, vínculo com workspace, apagar | FR-2 a FR-4 |
 | Raias               | Diálogo: nome, estado, ordem, apagar com destino | FR-11 |
 | Faixa recolhida     | A faixa em uma linha, com o atual, o próximo e Avançar | FR-5 a FR-7 |
@@ -70,7 +70,7 @@ Não há estado "sem provedor": o planejamento não usa modelo (NFR-2).
 - Mover tarefa: arrastar no PC e "Mover" no cartão em qualquer plataforma.
 - Ações destrutivas pedem confirmação, com o botão em `danger`.
 - Abaixo de 840 dp: menu embaixo, raias empilhadas, faixa em linhas.
-- Cor nunca é o único sinal: o atual diz "atual", a revisão e o prazo têm texto.
+- Cor nunca é o único sinal: o atual diz "atual" e o prazo tem texto.
 
 ### Assumptions & open questions
 
@@ -121,7 +121,7 @@ erDiagram
 |---|---|---|
 | `subject` | `uid`, `title`, `rank`, `workspace_uid`, `seen_at`, `completed_at` | Assunto |
 | `lane` | `uid`, `subject_uid`, `title`, `state` (`todo`, `doing`, `done`), `rank` | Raia |
-| `task` | `uid`, `subject_uid`, `lane_uid`, `parent_uid`, `title`, `stopped_at_note`, `review_note`, `due_date`, `rank` | Tarefa |
+| `task` | `uid`, `subject_uid`, `lane_uid`, `parent_uid`, `title`, `description`, `due_date`, `rank` | Tarefa |
 | `marker` | `uid`, `title`, `rank` | Teoria e Questões nascem com `uid` fixo, igual em todo aparelho |
 | `task_marker` | `uid` = tarefa + marcador | Marcar e desmarcar é a mesma linha |
 | `task_tag` | `uid` = tarefa + tag normalizada, `title` | Idem |
@@ -177,7 +177,7 @@ um diálogo com nome, ordem, apagar com confirmação e "Adicionar marcador".
 ### Assumptions & open questions
 
 - ASSUMPTION A-4: tarefas não são reordenadas à mão dentro da raia; entram no fim (nenhum requisito pede).
-- ASSUMPTION A-5: o desfazer do avanço e o da revisão se perdem ao fechar o app.
+- ASSUMPTION A-5: o desfazer do avanço se perde ao fechar o app.
 
 ## 2.7 Units of work
 
@@ -191,9 +191,19 @@ flowchart LR
 | UNIT-1 (esqueleto) | Menu Plano; criar assunto; faixa com atual e "visto há"; Avançar e Desfazer | FR-1, FR-4, FR-5, FR-7, FR-9; NFR-1, NFR-2, NFR-6 | US-1, US-2, US-3 | 1 a 3, 5 a 7, 9 a 11 |
 | UNIT-2 | Organizar a fila (renomear, reordenar, apagar), concluir e devolver, recolher a faixa, ligar e abrir workspace | FR-2, FR-3, FR-6, FR-8 | US-4, US-10 | 4, 8 |
 | UNIT-3 | Board do assunto, raias e tarefas (criar, editar, mover, apagar) | FR-10, FR-11, FR-12 | US-5 | 4, 7 |
-| UNIT-4 | Marcadores, onde parei, revisão com desfazer, tags, prazo, tarefa pai | FR-13 a FR-17 | US-6, US-7, US-8 | 2, 4 |
+| UNIT-4 | Marcadores, anotações, tags, prazo, tarefa pai (anotações e revisão mudadas na UNIT-6) | FR-13 a FR-17 | US-6, US-7, US-8 | 2, 4 |
 | UNIT-5 | Visão do ciclo, todas as tarefas, filtros; desempenho, tela estreita e temas | FR-18 a FR-20; NFR-3, NFR-4, NFR-5 | US-9 | 11 |
 
 ### Assumptions & open questions
 
 - Nenhuma além das de 2.6.
+
+## Mudanças pedidas no gate final (D-20, UNIT-6)
+
+- A migração `planning/0001` troca `stopped_at_note` por `description` e junta nela o que havia em `review_note`
+  (com o prefixo "Revisar: "), sem perder texto; a coluna da revisão sai. A migração `0000`, já publicada na `main`,
+  não é editada.
+- Saem a revisão pendente (casos de uso, "Marcar como revisada", o desfazer na faixa e o filtro).
+- O prazo usa o controle novo `DateField` (guia de estilo): o calendário abre embaixo do botão, no mês da data ou no
+  de hoje; `core/planning/CalendarMonth` faz as contas do mês.
+- Onde este desenho e o mockup aprovado ainda mostram "onde parei", "o que revisar" ou a data digitada, vale esta seção.

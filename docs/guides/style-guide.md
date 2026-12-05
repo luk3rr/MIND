@@ -69,6 +69,7 @@ Todos em `com.luk3rr.mind.ui.controls`, com os mesmos nomes e parâmetros dos do
 | Qualquer outra ação | `OutlinedButton` | Elevado, com borda |
 | Ação discreta ou de navegação | `TextButton` | Só o texto, na cor de destaque |
 | Escolher uma entre várias opções | `SelectBox` | Rebaixado, "Rótulo: valor" e seta para baixo |
+| Escolher uma data | `DateField` | Botão com a data (ou "Escolher data") que abre o calendário embaixo; nunca se digita; "Sem data" limpa |
 | Digitar | `OutlinedTextField` | Rótulo acima e caixa compacta; em buscas e filtros, só o `placeholder` |
 | Agrupar conteúdo | `Card` | Painel com borda fina |
 | Ligar e desligar | `Checkbox` ou `Switch` do Material | |

@@ -30,7 +30,7 @@ calendário) e um board de tarefas por assunto, com uma visão global. [src: BL-
 |------|-------------------------------------------------------------------------------------------------|
 | SM-1 | Nas telas do planejamento, sem clicar, vê-se o assunto atual e há quanto tempo cada outro foi visto |
 | SM-2 | Numa única tela vê-se, por assunto, quanto está feito, em andamento e por fazer                 |
-| SM-3 | Todas as revisões pendentes, de todos os assuntos, aparecem com um único filtro                 |
+| SM-3 | Substituída (D-20): a revisão pendente saiu da primeira versão                                 |
 | SM-4 | Mudar a ordem, as raias ou o assunto atual nunca exige refazer o planejamento                 |
 
 ### Decisões do dono
@@ -48,7 +48,7 @@ calendário) e um board de tarefas por assunto, com uma visão global. [src: BL-
 | D-9  | A faixa aparece **só nas telas do planejamento** e pode ser recolhida a uma linha                                 | Q8, Q19 |
 | D-10 | Cada board cria as suas raias (nasce com A fazer, Fazendo, Feito) e cada raia pertence a um desses três estados   | Q9 |
 | D-11 | "O que foi feito" são marcadores editáveis, começando com Teoria e Questões, válidos para o planejamento todo     | Q10, Q16 |
-| D-12 | Uma só data opcional, o prazo; a revisão fica pendente enquanto "o que revisar" tiver texto                       | Q11 |
+| D-12 | Uma só data opcional, o prazo. A parte da revisão pendente foi substituída por D-20 | Q11 |
 | D-13 | Tarefa pai só no mesmo assunto e com um nível: uma filha não tem filhas                                           | Q12 |
 | D-14 | Ligar tarefas a tópicos, materiais e caderno de erros fica para depois                                            | Q13 |
 | D-15 | Entrada nova **Plano** no menu, depois de Hoje, com as abas Ciclo e Tarefas                                       | Q14 |
@@ -56,6 +56,7 @@ calendário) e um board de tarefas por assunto, com uma visão global. [src: BL-
 | D-17 | O formato nasce completo para a sincronização por linha (identificador global, apagado por marca, registro de mudanças, três aparelhos); a troca fica para o BL-42 e até lá o planejamento fica só no aparelho | OQ-1 |
 | D-18 | Backup do planejamento fica fora da primeira versão (BL-43); o dono aceita perdê-lo se o disco for perdido ou a pasta de dados apagada | OQ-2 |
 | D-19 | Rota da retomada: 2.6, 2.7, 2.9, 3.5 e 3.6; sem fase de Operations                                                 | rota |
+| D-20 | No lugar de "onde parei" e "o que revisar", a tarefa tem uma descrição livre; não há revisão pendente. O prazo é escolhido num calendário, nunca digitado | gate final de 2026-12-04 |
 
 As escolhas D-9 (faixa só no planejamento) e D-7 (textos do botão e do destaque) mudam o desenho registrado em BL-39.
 
@@ -73,7 +74,7 @@ As escolhas D-9 (faixa só no planejamento) e D-7 (textos do botão e do destaqu
 |---------------|------------------------------------------------------------------------------------------------|------------|
 | Fila          | Assuntos em ordem, assunto atual, avanço com desfazer, "visto há", concluir e devolver         | Must |
 | Faixa         | No topo das telas do planejamento, recolhível                                                  | Must |
-| Board         | Raias por assunto, tarefas com marcadores, onde parou, o que revisar, tags, prazo, tarefa pai  | Must |
+| Board         | Raias por assunto, tarefas com marcadores, descrição, tags, prazo, tarefa pai | Must |
 | Visão global  | Visão do ciclo, todas as tarefas e filtros                                                     | Must |
 | Atalho        | Assunto ligado a um workspace abre o workspace                                                 | Should |
 
@@ -106,13 +107,13 @@ estudados (D-8); várias filas e chave de modo (D-5); data "revisar em" (D-12); 
 | FR-11 | Permitir criar, renomear, reordenar e apagar raias por assunto, cada uma em um estado (a fazer, fazendo, feito)             | Assunto novo nasce com três raias; apagar raia com tarefas pede a raia de destino; o assunto mantém ao menos uma raia | Must | BL-39, D-10 |
 | FR-12 | Permitir criar, editar, mover e apagar tarefas, só o título sendo obrigatório                                               | Mover entre raias é possível por arrastar e por ação em botão                                     | Must   | BL-39, D-2 |
 | FR-13 | Registrar em cada tarefa o que foi feito por marcadores editáveis, inicialmente Teoria e Questões                           | Marcadores criados, renomeados ou removidos valem para o planejamento todo; a tarefa mostra os marcados e os que faltam | Must | D-11 |
-| FR-14 | Registrar onde parou e o que revisar em textos livres de várias linhas                                                      | Enter quebra a linha; os dois textos aparecem resumidos no cartão da tarefa                       | Must   | BL-39 |
-| FR-15 | Permitir tags livres e um prazo opcional                                                                                    | Prazo vencido em tarefa não feita é destacado                                                     | Must   | BL-39, D-12 |
-| FR-16 | Indicar revisão pendente e permitir marcá-la como revisada                                                                  | Pendente enquanto "o que revisar" tiver texto; "Marcar como revisada" limpa o texto, com desfazer | Must   | D-12 |
+| FR-14 | Descrever a tarefa em um texto livre de várias linhas (D-20) | Enter quebra a linha; a descrição aparece resumida no cartão da tarefa | Must | BL-39, D-20 |
+| FR-15 | Permitir tags livres e um prazo opcional, escolhido num calendário | Não se digita a data; dá para tirá-la; prazo vencido em tarefa não feita é destacado | Must | BL-39, D-12, D-20 |
+| FR-16 | Retirado (D-20): revisão pendente | - | - | D-20 |
 | FR-17 | Permitir escolher uma tarefa pai no mesmo assunto, com um só nível                                                          | Filha não pode ter filhas nem tarefa com filhas pode ter pai; a pai mostra "2 de 3 filhas feitas"; apagar a pai mantém as filhas, sem pai | Should | BL-39, D-13 |
 | FR-18 | Mostrar a visão do ciclo: por assunto, a posição, o progresso por estado e as tarefas                                       | Barra com número ("1 de 4 feitas"); o atual é destacado; assunto sem tarefas diz isso             | Must   | BL-39 |
 | FR-19 | Mostrar todas as tarefas juntas, agrupadas por estado, com o assunto e a raia de cada uma                                   | Cada tarefa aparece uma vez, na coluna do estado da sua raia                                      | Must   | BL-39, D-10 |
-| FR-20 | Filtrar por assunto, raia, tag, revisão pendente, prazo e tarefa pai, combinando filtros                                    | Os filtros valem para a visão do ciclo e para todas as tarefas; "Limpar filtros" volta ao total   | Must   | BL-39 |
+| FR-20 | Filtrar por assunto, raia, tag, prazo e tarefa pai, combinando filtros | Os filtros valem para a visão do ciclo e para todas as tarefas; "Limpar filtros" volta ao total | Must | BL-39 |
 
 ### Non-functional
 
@@ -160,10 +161,10 @@ Persona única: **quem estuda** vários assuntos e quer ver o todo.
 | US-3 | Avançar a fila, para ela andar no meu ritmo                                     | Dado o último assunto como atual, quando avanço, então o primeiro vira o atual; quando desfaço, volta como antes | FR-4, FR-7, FR-9 |
 | US-4 | Concluir um assunto, para a fila se esgotar quando eu quiser                    | Quando concluo o atual, então ele sai da faixa, o seguinte vira atual e posso devolvê-lo                     | FR-8 |
 | US-5 | Organizar o board de um assunto com as minhas raias                             | Dado um board, quando crio a raia "Revisando" no estado fazendo, então as tarefas dela contam como em andamento | FR-10, FR-11 |
-| US-6 | Anotar numa tarefa o que fiz, onde parei e o que revisar                        | Dada uma tarefa, quando marco Teoria e escrevo onde parei, então o cartão mostra as duas coisas             | FR-12, FR-13, FR-14 |
-| US-7 | Marcar prazos, tags e revisões, para não esquecer                               | Dada uma tarefa com texto em "o que revisar", quando a marco como revisada, então deixa de ser pendente      | FR-15, FR-16 |
+| US-6 | Anotar numa tarefa o que fiz e descrevê-la | Dada uma tarefa, quando marco Teoria e escrevo a descrição, então o cartão mostra as duas coisas | FR-12, FR-13, FR-14 |
+| US-7 | Marcar prazos e tags, para não esquecer | Dada uma tarefa, quando escolho no calendário um dia que já passou, então o cartão diz que venceu | FR-15 |
 | US-8 | Quebrar um tema grande em tarefas filhas                                        | Dadas três filhas e duas feitas, então a pai mostra "2 de 3 filhas feitas"; uma filha não aceita filhas      | FR-17 |
-| US-9 | Ver o ciclo inteiro e todas as tarefas, com filtros                             | Dado o filtro de revisão pendente, então aparecem só as pendentes, de todos os assuntos                      | FR-18, FR-19, FR-20 |
+| US-9 | Ver o ciclo inteiro e todas as tarefas, com filtros | Dado o filtro de prazo vencido, então aparecem só as vencidas, de todos os assuntos | FR-18, FR-19, FR-20 |
 | US-10 | Ir do planejamento ao material de estudo                                       | Dado um assunto ligado a um workspace, quando escolho "Abrir workspace", então o app troca para ele          | FR-3 |
 
 ## Perguntas em aberto

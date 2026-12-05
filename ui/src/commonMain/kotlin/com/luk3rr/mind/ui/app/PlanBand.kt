@@ -70,7 +70,6 @@ internal fun PlanBand(model: PlanningModel, openBoard: (String) -> Unit) {
                     Text("Organizar fila")
                 }
                 Undo(model)
-                ReviewUndoButton(model)
             } else {
                 if (model.bandFolded) Folded(plan, openBoard) else Unfolded(plan, openBoard)
                 Moves(model)
@@ -118,7 +117,6 @@ private fun Moves(model: PlanningModel) {
         enabled = model.canWrite,
     ) { Text("Avançar") }
     Undo(model)
-    ReviewUndoButton(model)
     TextButton({ scope.launch { model.fold(!model.bandFolded) } }, Modifier.testTag("plan-fold")) {
         Text(if (model.bandFolded) "Abrir faixa ▾" else "Recolher ▴")
     }
@@ -133,18 +131,6 @@ private fun Undo(model: PlanningModel) {
             Modifier.testTag("plan-undo"),
             enabled = model.canWrite,
         ) { Text("Desfazer (${last.title})") }
-    }
-}
-
-@Composable
-private fun ReviewUndoButton(model: PlanningModel) {
-    val scope = rememberCoroutineScope()
-    model.boards.reviewed?.let { last ->
-        TextButton(
-            { scope.launch { model.boards.undoReview() } },
-            Modifier.testTag("review-undo"),
-            enabled = model.canWrite,
-        ) { Text("Desfazer revisão (${last.title})") }
     }
 }
 

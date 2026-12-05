@@ -55,7 +55,7 @@ class PlanningServiceTest {
 
         val plan = planning.api.load().data()
 
-        assertEquals(PlanView(emptyList(), writable = true), plan)
+        assertEquals(PlanView(emptyList(), writable = true, today = "2026-03-10"), plan)
         assertNull(planning.files.rows)
         assertNull(plan.current)
         assertNull(plan.next)

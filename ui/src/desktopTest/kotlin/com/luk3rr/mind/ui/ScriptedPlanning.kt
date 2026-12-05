@@ -13,15 +13,12 @@ import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.fail
 import com.luk3rr.mind.core.planning.AdvanceUndo
 import com.luk3rr.mind.core.planning.Advanced
-import com.luk3rr.mind.core.planning.DueDates
 import com.luk3rr.mind.core.planning.DueView
 import com.luk3rr.mind.core.planning.LaneState
 import com.luk3rr.mind.core.planning.LaneView
 import com.luk3rr.mind.core.planning.LinkedWorkspace
 import com.luk3rr.mind.core.planning.MarkerView
 import com.luk3rr.mind.core.planning.PlanView
-import com.luk3rr.mind.core.planning.ReviewUndo
-import com.luk3rr.mind.core.planning.Reviewed
 import com.luk3rr.mind.core.planning.SubjectView
 import com.luk3rr.mind.core.planning.TaskDraft
 import com.luk3rr.mind.core.planning.TaskRef
@@ -47,7 +44,7 @@ class ScriptedPlanning(
     /** The last draft saved, as the screens wrote it. */
     var saved: TaskDraft? = null
 
-    private fun plan() = PlanView(queue, writable, concluded, folded, markers)
+    private fun plan() = PlanView(queue, writable, concluded, folded, markers, today = "1999-01-15")
 
     private fun done(): Result<PlanView> = Result.Ok(plan())
 
@@ -192,10 +189,9 @@ class ScriptedPlanning(
             draft.laneUid,
             draft.title,
             markers = draft.markers,
-            stoppedAt = draft.stoppedAt,
-            review = draft.review,
+            description = draft.description,
             tags = draft.tags,
-            due = DueDates.read(draft.due)?.let { DueView(it, overdue = it < "2000") },
+            due = draft.due.ifEmpty { null }?.let { DueView(it, overdue = it < "2000") },
             parent = parent?.let { TaskRef(it.uid, it.title) },
         )
     }
@@ -216,38 +212,14 @@ class ScriptedPlanning(
     }
 
     override suspend fun editTask(taskUid: String, draft: TaskDraft): Result<PlanView> {
-        if (draft.due.isNotBlank() && DueDates.read(draft.due) == null) {
-            return fail(ErrorCode.VALIDATION_ERROR, "Escreva o prazo como dd/mm/aaaa.")
+        if (draft.tags.any { it.length > 40 }) {
+            return fail(ErrorCode.VALIDATION_ERROR, "Use até 40 caracteres em uma tag.")
         }
         val task = written(taskUid, draft)
         without(taskUid)
         put(task)
         return counted()
     }
-
-    private fun review(taskUid: String, note: String) = lanes { board ->
-        board.map { lane ->
-            lane.copy(
-                tasks = lane.tasks.map {
-                    if (it.uid ==
-                        taskUid
-                    ) {
-                        it.copy(review = note)
-                    } else {
-                        it
-                    }
-                },
-            )
-        }
-    }
-
-    override suspend fun markReviewed(taskUid: String): Result<Reviewed> {
-        val task = tasks().first { it.uid == taskUid }
-        review(taskUid, "")
-        return Result.Ok(Reviewed(plan(), ReviewUndo(taskUid, task.title, task.review)))
-    }
-
-    override suspend fun undoReview(undo: ReviewUndo): Result<PlanView> = review(undo.taskUid, undo.note)
 
     override suspend fun addMarker(title: String): Result<PlanView> {
         markers = markers + MarkerView("m${markers.size}", title)

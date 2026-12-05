@@ -13,10 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.withStyle
 import com.luk3rr.mind.core.planning.DueDates
 import com.luk3rr.mind.core.planning.DueView
 import com.luk3rr.mind.core.planning.MarkerView
@@ -25,7 +22,7 @@ import com.luk3rr.mind.ui.controls.Pill
 import com.luk3rr.mind.ui.theme.LocalPalette
 import com.luk3rr.mind.ui.theme.Space
 
-private const val SUMMARY_LINES = 2
+private const val SUMMARY_LINES = 3
 
 /** What a due date says; the words tell it apart too, not only the color. */
 internal fun dueText(due: DueView): String =
@@ -45,8 +42,7 @@ internal fun TaskSummary(task: TaskView, markers: List<MarkerView>, done: Boolea
             )
         }
     }
-    if (task.stoppedAt.isNotBlank()) Note("Onde parei: ", task.stoppedAt, palette.muted)
-    if (task.reviewPending) Note("Revisar: ", task.review, palette.warning)
+    if (task.description.isNotBlank()) Description(task.description)
     if (task.children > 0) Small("${task.childrenDone} de ${task.children} filhas feitas", palette.muted)
     if (task.tags.isNotEmpty() || task.due != null) Footer(task, done)
 }
@@ -81,13 +77,13 @@ private fun Small(text: String, color: Color) {
     Text(text, color = color, style = MaterialTheme.typography.bodySmall)
 }
 
+/** The description without its blank lines, which would take the few lines a card has. */
+private fun shortened(text: String) = text.lineSequence().filter { it.isNotBlank() }.joinToString("\n")
+
 @Composable
-private fun Note(label: String, text: String, labelColor: Color) {
+private fun Description(text: String) {
     Text(
-        buildAnnotatedString {
-            withStyle(SpanStyle(color = labelColor)) { append(label) }
-            append(text)
-        },
+        shortened(text),
         style = MaterialTheme.typography.bodySmall,
         maxLines = SUMMARY_LINES,
         overflow = TextOverflow.Ellipsis,

@@ -83,7 +83,7 @@ private fun SqlDriver.laneRows(): List<LaneRow> =
     }
 
 private fun SqlDriver.taskRows(): List<TaskRow> = rows(
-    "SELECT uid, subject_uid, lane_uid, title, rank, deleted_at, stopped_at_note, review_note, due_date, parent_uid " +
+    "SELECT uid, subject_uid, lane_uid, title, rank, deleted_at, description, due_date, parent_uid " +
         "FROM task ORDER BY rank, uid",
 ) {
     with(Columns(it)) {
@@ -94,7 +94,7 @@ private fun SqlDriver.taskRows(): List<TaskRow> = rows(
             title = checkNotNull(text()),
             rank = checkNotNull(text()),
             deleted = text() != null,
-            notes = TaskNotes(checkNotNull(text()), checkNotNull(text()), text(), text()),
+            notes = TaskNotes(checkNotNull(text()), text(), text()),
         )
     }
 }
@@ -158,8 +158,8 @@ private class SqlPlanningWriter(private val driver: SqlDriver) : PlanningWriter 
 
     override fun saveNotes(taskUid: String, notes: TaskNotes) {
         driver.run(
-            "UPDATE task SET stopped_at_note = ?, review_note = ?, due_date = ?, parent_uid = ? WHERE uid = ?",
-            listOf(notes.stoppedAt, notes.review, notes.dueDate, notes.parentUid, taskUid),
+            "UPDATE task SET description = ?, due_date = ?, parent_uid = ? WHERE uid = ?",
+            listOf(notes.description, notes.dueDate, notes.parentUid, taskUid),
         )
     }
 

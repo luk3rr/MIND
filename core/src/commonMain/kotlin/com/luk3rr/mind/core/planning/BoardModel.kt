@@ -21,9 +21,7 @@ data class LaneRow(
 
 /** What a task has written on it besides its title. */
 data class TaskNotes(
-    val stoppedAt: String = "",
-    /** What to review; the review is pending while there is text here. */
-    val review: String = "",
+    val description: String = "",
     /** The due date, as `yyyy-mm-dd`. */
     val dueDate: String? = null,
     val parentUid: String? = null,
@@ -56,10 +54,9 @@ data class TaskDraft(
     val title: String,
     /** The markers checked. */
     val markers: Set<String> = emptySet(),
-    val stoppedAt: String = "",
-    val review: String = "",
+    val description: String = "",
     val tags: List<String> = emptyList(),
-    /** The due date as it was typed, `dd/mm/aaaa`; empty for none. */
+    /** The due date chosen, as `yyyy-mm-dd`; empty for none. */
     val due: String = "",
     val parentUid: String? = null,
 )
@@ -81,25 +78,16 @@ data class TaskView(
     val title: String,
     /** The markers checked, among those there are. */
     val markers: Set<String> = emptySet(),
-    val stoppedAt: String = "",
-    val review: String = "",
+    val description: String = "",
     val tags: List<String> = emptyList(),
     val due: DueView? = null,
     val parent: TaskRef? = null,
     val children: Int = 0,
     val childrenDone: Int = 0,
-) {
-    val reviewPending: Boolean get() = review.isNotBlank()
-}
+)
 
 /** A marker as a screen shows it. */
 data class MarkerView(val uid: String, val title: String)
-
-/** What it takes to bring back a review marked as done. */
-data class ReviewUndo(val taskUid: String, val title: String, val note: String)
-
-/** The planning after a review was marked as done, and how to take it back. */
-data class Reviewed(val plan: PlanView, val undo: ReviewUndo)
 
 /** Whether a task may be given [candidate] as its parent: one level only. [taskUid] is `null` for a new task. */
 fun SubjectView.mayBeParent(candidate: TaskView, taskUid: String?): Boolean {

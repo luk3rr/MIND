@@ -12,6 +12,7 @@ import com.luk3rr.mind.core.contract.ErrorCode
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.WorkspaceCreateInput
 import com.luk3rr.mind.core.contract.WorkspaceDeleteInput
+import com.luk3rr.mind.core.planning.DueFilter
 import com.luk3rr.mind.core.planning.LaneState
 import com.luk3rr.mind.core.planning.PlanFilter
 import com.luk3rr.mind.core.planning.PlanView
@@ -285,10 +286,9 @@ class PlanningTest {
             lane,
             "filha",
             markers = setOf("marker-theory", marker),
-            stoppedAt = "linha um\nlinha dois",
-            review = "a condição",
+            description = "linha um\nlinha dois",
             tags = listOf("Prova", "base"),
-            due = "05/12/2026",
+            due = "2026-12-05",
             parentUid = parent,
         )
         val child = first.planning.createTask(written).data().queue[0].tasks[1].uid
@@ -298,8 +298,7 @@ class PlanningTest {
         first.planning.moveMarker(marker, up = true).data()
         first.planning.renameMarker(marker, "Resumos").data()
         first.planning.deleteMarker("marker-questions").data()
-        val reviewed = first.planning.markReviewed(child).data()
-        val plan = first.planning.undoReview(reviewed.undo).data()
+        val plan = first.planning.load().data()
         first.close()
 
         val again = core(dir)
@@ -310,8 +309,7 @@ class PlanningTest {
         assertEquals(listOf("Teoria", "Resumos"), read.markers.map { it.title })
         val task = read.queue[0].tasks[1]
         assertEquals(setOf("marker-theory", marker), task.markers)
-        assertEquals("linha um\nlinha dois", task.stoppedAt)
-        assertEquals("a condição", task.review)
+        assertEquals("linha um\nlinha dois", task.description)
         assertEquals(listOf("base", "Prova"), task.tags)
         assertEquals("2026-12-05", task.due?.date)
         assertEquals("pai", task.parent?.title)
@@ -334,7 +332,7 @@ class PlanningTest {
                 "Tarefa $it",
                 markers = setOf("marker-theory"),
                 tags = listOf("t${it % 7}"),
-                review = if (it % 5 == 0) "rever" else "",
+                description = if (it % 5 == 0) "rever" else "",
             )
             first.planning.createTask(draft).data()
         }
@@ -343,7 +341,7 @@ class PlanningTest {
         val core = core(dir)
         val (plan, opening) = measureTimedValue { core.planning.load().data() }
         val (found, filtering) = measureTimedValue {
-            plan.placedTasks().filter(PlanFilter(tag = "t3", reviewOnly = true)::matches)
+            plan.placedTasks().filter(PlanFilter(tag = "t3", due = DueFilter.NONE)::matches)
         }
         val task = plan.queue[0].tasks[0]
         val changing = measureTime { core.planning.moveTask(task.uid, plan.queue[0].lanes[2].uid).data() }
@@ -352,6 +350,42 @@ class PlanningTest {
         assertEquals(TASKS, plan.placedTasks().size)
         assertTrue(found.isNotEmpty())
         listOf(opening, filtering, changing).forEach { assertTrue(it < 1.seconds, "took $it") }
+    }
+
+    @Test
+    fun theTwoNotesOfAnOlderPlanningBecomeTheDescriptionOfTheTask() = runBlocking {
+        val (dir, first) = folder("older")
+        first.close()
+        val initial = GeneratedMigrations.planning.first()
+        planningDb(dir) { database ->
+            initial.sql.split("--> statement-breakpoint").forEach { database.execSQL(it.trim()) }
+            database.execSQL("CREATE TABLE _migrations (id TEXT PRIMARY KEY, applied_at TEXT NOT NULL)")
+            database.execSQL("INSERT INTO _migrations (id, applied_at) VALUES ('${initial.id}', 'x')")
+            database.execSQL(
+                "INSERT INTO subject (uid, title, rank, created_at) VALUES ('s', 'Álgebra', 'h', 'x')",
+            )
+            database.execSQL(
+                "INSERT INTO lane (uid, subject_uid, title, state, rank, created_at) " +
+                    "VALUES ('l', 's', 'A fazer', 'todo', 'h', 'x')",
+            )
+            listOf(
+                "a" to ("parei" to "rever"),
+                "b" to ("parei" to ""),
+                "c" to ("" to "rever"),
+            ).forEach { (uid, notes) ->
+                val (stopped, review) = notes
+                database.execSQL(
+                    "INSERT INTO task (uid, subject_uid, lane_uid, title, stopped_at_note, review_note, rank, " +
+                        "created_at) VALUES ('$uid', 's', 'l', '$uid', '$stopped', '$review', '$uid', 'x')",
+                )
+            }
+        }
+
+        val again = core(dir)
+        val tasks = again.planning.load().data().queue[0].tasks
+        again.close()
+
+        assertEquals(listOf("parei\n\nRevisar: rever", "parei", "Revisar: rever"), tasks.map { it.description })
     }
 
     @Test

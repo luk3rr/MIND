@@ -14,7 +14,6 @@ import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.planning.LaneState
 import com.luk3rr.mind.core.planning.LaneView
 import com.luk3rr.mind.core.planning.PlanView
-import com.luk3rr.mind.core.planning.ReviewUndo
 import com.luk3rr.mind.core.planning.TaskView
 
 /** The lanes of a subject being organized, with where the tasks of a deleted one go. */
@@ -47,10 +46,6 @@ class BoardActions(
         private set
 
     var markers: MarkerOrganizer? by mutableStateOf(null)
-        private set
-
-    /** The last review marked as done, while it can be taken back. */
-    var reviewed: ReviewUndo? by mutableStateOf(null)
         private set
 
     val dialogOpen: Boolean get() = editor != null || lanes != null
@@ -89,34 +84,10 @@ class BoardActions(
 
     suspend fun save() {
         val written = editor ?: return
-        if (write(written)) editor = null
-    }
-
-    private suspend fun write(written: TaskEditor): Boolean = change {
-        written.taskUid?.let { api.editTask(it, written.draft()) } ?: api.createTask(written.draft())
-    }
-
-    /** Saves the task as written and marks its review as done. */
-    suspend fun markReviewed() {
-        val written = editor ?: return
-        val uid = written.taskUid ?: return
-        if (!write(written)) return
-        val done = change {
-            when (val result = api.markReviewed(uid)) {
-                is Result.Fail -> result
-
-                is Result.Ok -> {
-                    reviewed = result.data.undo
-                    Result.Ok(result.data.plan)
-                }
-            }
+        val saved = change {
+            written.taskUid?.let { api.editTask(it, written.draft()) } ?: api.createTask(written.draft())
         }
-        if (done) editor = null
-    }
-
-    suspend fun undoReview() {
-        val last = reviewed ?: return
-        if (change { api.undoReview(last) }) reviewed = null
+        if (saved) editor = null
     }
 
     suspend fun addMarker(title: String): Boolean = change { api.addMarker(title) }

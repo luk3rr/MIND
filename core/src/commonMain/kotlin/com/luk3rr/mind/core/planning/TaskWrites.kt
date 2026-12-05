@@ -15,7 +15,7 @@ import com.luk3rr.mind.core.text.trimJs
 
 internal const val MAX_TAG = 40
 
-private const val BAD_DUE = "Escreva o prazo como dd/mm/aaaa."
+private const val BAD_DUE = "Este prazo não é um dia do calendário."
 private const val LONG_TAG = "Use até $MAX_TAG caracteres em uma tag."
 private const val BAD_PARENT = "Esta tarefa não pode ser a pai: há um só nível."
 
@@ -25,10 +25,11 @@ internal data class CheckedTask(val notes: TaskNotes, val markers: Set<String>, 
 /** Checks what was typed in a draft, besides the title and the places it points to. */
 internal fun checked(draft: TaskDraft): Result<CheckedTask> {
     val due = trimJs(draft.due)
-    val date = due.takeIf { it.isNotEmpty() }?.let { DueDates.read(it) ?: return invalid("due", BAD_DUE) }
+    val date = due.takeIf { it.isNotEmpty() }
+    if (date != null && !DueDates.isDay(date)) return invalid("due", BAD_DUE)
     val tags = draft.tags.map { trimJs(trimJs(it).trimStart('#')) }.filter { it.isNotEmpty() }
     if (tags.any { it.length > MAX_TAG }) return invalid("tags", LONG_TAG)
-    val notes = TaskNotes(trimJs(draft.stoppedAt), trimJs(draft.review), date, draft.parentUid)
+    val notes = TaskNotes(trimJs(draft.description), date, draft.parentUid)
     return Result.Ok(CheckedTask(notes, draft.markers, tags.associateBy { it.lowercase() }))
 }
 

@@ -55,6 +55,12 @@ class TaskDetailsScreensTest {
         waitForIdle()
     }
 
+    /** Chooses a day of the month the calendar of the due date opens on. */
+    private fun ComposeUiTest.pickDay(day: Int) {
+        pressInside("task-due")
+        pressInside("task-due-day-$day")
+    }
+
     private fun ComposeUiTest.addTask(title: String) {
         press("board-new-task")
         type("task-title", title)
@@ -72,61 +78,64 @@ class TaskDetailsScreensTest {
         press("board-new-task")
         type("task-title", "Função inversa")
         pressInside("task-marker-m0")
-        type("task-stopped", "Parei na composição")
+        type("task-description", "Parei na composição")
         // Enter breaks the line and saves nothing.
-        onNodeWithTag("task-stopped").performKeyInput { pressKey(Key.Enter) }
-        type("task-stopped", "no exemplo 3")
-        type("task-review", "Quando existe a inversa")
+        onNodeWithTag("task-description").performKeyInput { pressKey(Key.Enter) }
+        type("task-description", "no exemplo 3")
         type("task-new-tag", "base")
         pressInside("task-add-tag")
         type("task-new-tag", "prova")
-        type("task-due", "01/02/1999")
+        pickDay(8)
         press("task-save")
 
         assertCard("t0", "✓ Teoria")
         assertCard("t0", "Questões: falta")
-        assertCard("t0", "Onde parei: Parei na composição")
-        assertCard("t0", "Revisar: Quando existe a inversa")
+        assertCard("t0", "Parei na composição")
         assertCard("t0", "#base")
         assertCard("t0", "#prova")
-        assertCard("t0", "venceu em 01/02/1999")
-        assertEquals("Parei na composição\nno exemplo 3", planning.saved?.stoppedAt)
+        assertCard("t0", "venceu em 08/01/1999")
+        assertEquals("Parei na composição\nno exemplo 3", planning.saved?.description)
 
         press("task-t0")
         pressInside("task-tag-0")
-        onNodeWithTag("task-due").performScrollTo().performTextReplacement("05/12/2030")
+        // The calendar opens on the month of the date there is.
+        pressInside("task-due")
+        onNodeWithTag("task-due-month").assertTextContains("janeiro de 1999")
+        pressInside("task-due-next")
+        pressInside("task-due-day-5")
+        onNodeWithTag("task-due-calendar").assertDoesNotExist()
         press("task-save")
-        assertCard("t0", "prazo 05/12/2030")
+        assertCard("t0", "venceu em 05/02/1999")
         assertEquals(listOf("prova"), planning.saved?.tags)
     }
 
     @Test
-    fun aRefusedDueDateKeepsTheDialogOpen() = runComposeUiTest {
-        openBoard()
+    fun aDueDateIsChosenInTheCalendarAndTakenAway() = runComposeUiTest {
+        val planning = openBoard()
         addTask("um")
         press("task-t0")
-        type("task-due", "amanhã")
+        onNodeWithTag("task-due").assertTextContains("Escolher data ▾")
+        pickDay(20)
+        onNodeWithTag("task-due").assertTextContains("20/01/1999 ▾")
         press("task-save")
+        assertEquals("1999-01-20", planning.saved?.due)
 
-        onNodeWithTag("task-problem").assertTextContains("Escreva o prazo como dd/mm/aaaa.")
+        press("task-t0")
+        pressInside("task-due-clear")
+        onNodeWithTag("task-due").assertTextContains("Escolher data ▾")
+        press("task-save")
+        assertEquals("", planning.saved?.due)
     }
 
     @Test
-    fun aReviewIsMarkedAsDoneAndTakenBack() = runComposeUiTest {
+    fun aRefusedTaskKeepsTheDialogOpen() = runComposeUiTest {
         openBoard()
         addTask("um")
         press("task-t0")
-        onNodeWithTag("task-reviewed").assertDoesNotExist()
-        type("task-review", "a condição")
-        press("task-reviewed")
+        type("task-new-tag", "a".repeat(41))
+        press("task-save")
 
-        onNodeWithTag("task-dialog").assertDoesNotExist()
-        onNode(hasText("Revisar:", substring = true), useUnmergedTree = true).assertDoesNotExist()
-        onNodeWithTag("review-undo").assertTextContains("Desfazer revisão (um)")
-        press("review-undo")
-
-        assertCard("t0", "Revisar: a condição")
-        onNodeWithTag("review-undo").assertDoesNotExist()
+        onNodeWithTag("task-problem").assertTextContains("Use até 40 caracteres em uma tag.")
     }
 
     @Test

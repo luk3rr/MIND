@@ -35,13 +35,13 @@ private const val MANY_TASKS = 500
 @OptIn(ExperimentalTestApi::class)
 @Suppress("TooManyFunctions") // one test per behaviour
 class PlanOverviewTest {
-    /** Two subjects: three tasks in the first, one to review in the second. */
+    /** Two subjects: three tasks in the first, one overdue in the second. */
     private fun planning() = ScriptedPlanning("Álgebra" to null, "Biologia" to 5).also { planning ->
         runBlocking {
             planning.createTask(TaskDraft("s0", "s0-l0", "Funções", tags = listOf("base")))
             planning.createTask(TaskDraft("s0", "s0-l1", "Limites"))
             planning.createTask(TaskDraft("s0", "s0-l2", "Domínio"))
-            planning.createTask(TaskDraft("s1", "s1-l0", "Citologia", review = "organelas", due = "01/02/1999"))
+            planning.createTask(TaskDraft("s1", "s1-l0", "Citologia", description = "organelas", due = "1999-02-01"))
         }
     }
 
@@ -102,7 +102,7 @@ class PlanOverviewTest {
     fun filtersCombineAndAreClearedAtOnce() = runComposeUiTest {
         open(planning(), Section.TAREFAS)
 
-        press("filter-review")
+        pick("due", 1)
         onNodeWithTag("tasks-count").assertTextContains("1 de 4")
         onNodeWithTag("task-t0").assertDoesNotExist()
         pick("subject", 1)
@@ -124,7 +124,7 @@ class PlanOverviewTest {
     @Test
     fun theFiltersHoldInTheCycleToo() = runComposeUiTest {
         open(planning(), Section.TAREFAS)
-        press("filter-review")
+        pick("due", 1)
 
         press("tab-PLANO")
 
@@ -152,8 +152,8 @@ class PlanOverviewTest {
         runBlocking {
             repeat(MANY_TASKS) {
                 val subject = "s${it % MANY_SUBJECTS}"
-                val review = if (it % 5 == 0) "rever" else ""
-                planning.createTask(TaskDraft(subject, "$subject-l${it % 3}", "Tarefa $it", review = review))
+                val tags = if (it % 5 == 0) listOf("rever") else emptyList()
+                planning.createTask(TaskDraft(subject, "$subject-l${it % 3}", "Tarefa $it", tags = tags))
             }
         }
         open(planning, Section.PLANO)
@@ -162,7 +162,7 @@ class PlanOverviewTest {
         press("tab-PLANO")
 
         val opening = measureTime { press("tab-TAREFAS") }
-        val filtering = measureTime { press("filter-review") }
+        val filtering = measureTime { pick("tag", 1) }
         val cycle = measureTime { press("tab-PLANO") }
 
         onNodeWithTag(SCREEN_TITLE_TAG).assertTextContains("Ciclo")

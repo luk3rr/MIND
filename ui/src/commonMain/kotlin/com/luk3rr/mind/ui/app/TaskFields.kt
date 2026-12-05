@@ -21,12 +21,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.ImeAction
 import com.luk3rr.mind.core.planning.mayBeParent
+import com.luk3rr.mind.ui.controls.DateField
 import com.luk3rr.mind.ui.controls.OutlinedButton
 import com.luk3rr.mind.ui.controls.OutlinedTextField
 import com.luk3rr.mind.ui.controls.TextButton
 import com.luk3rr.mind.ui.theme.Space
 
-private const val NOTE_LINES = 3
+private const val DESCRIPTION_LINES = 5
 private const val NO_PARENT = "Nenhuma"
 
 /** Everything of a task besides its title and place, all of it optional. */
@@ -34,29 +35,14 @@ private const val NO_PARENT = "Nenhuma"
 internal fun TaskFields(model: PlanningModel, editor: TaskEditor) {
     Markers(model, editor)
     OutlinedTextField(
-        editor.stoppedAt,
-        { editor.stoppedAt = it },
-        Modifier.fillMaxWidth().testTag("task-stopped"),
-        label = { Text("Onde parei") },
-        minLines = NOTE_LINES,
-    )
-    OutlinedTextField(
-        editor.review,
-        { editor.review = it },
-        Modifier.fillMaxWidth().testTag("task-review"),
-        label = { Text("O que revisar") },
-        placeholder = { Text("Enquanto houver texto aqui, a revisão fica pendente") },
-        minLines = NOTE_LINES,
+        editor.description,
+        { editor.description = it },
+        Modifier.fillMaxWidth().testTag("task-description"),
+        label = { Text("Descrição") },
+        minLines = DESCRIPTION_LINES,
     )
     Tags(editor)
-    OutlinedTextField(
-        editor.due,
-        { editor.due = it },
-        Modifier.testTag("task-due"),
-        label = { Text("Prazo (opcional)") },
-        placeholder = { Text("dd/mm/aaaa") },
-        singleLine = true,
-    )
+    DateField("task-due", "Prazo (opcional)", editor.due, model.plan?.today.orEmpty()) { editor.due = it }
     Parent(model, editor)
 }
 

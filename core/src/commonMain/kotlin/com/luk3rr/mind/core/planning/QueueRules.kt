@@ -76,6 +76,7 @@ internal object QueueRules {
             concluded(rows).map(::viewOf),
             context.bandCollapsed,
             BoardRules.markers(rows).map { MarkerView(it.uid, it.title) },
+            today,
         )
     }
 }

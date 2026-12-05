@@ -57,6 +57,8 @@ data class PlanView(
     val bandCollapsed: Boolean = false,
     /** The markers of what was done, the same for every subject. */
     val markers: List<MarkerView> = emptyList(),
+    /** The study day, as `yyyy-mm-dd`, against which due dates are told. */
+    val today: String = "",
 ) {
     /** Every subject, those in the queue first. */
     val subjects: List<SubjectView> get() = queue + concluded

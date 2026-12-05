@@ -24,7 +24,7 @@ private val FIRST = SubjectView(
             listOf(
                 task("pai") { copy(children = 1, tags = listOf("Prova")) },
                 task("filha") {
-                    copy(parent = TaskRef("pai", "pai"), review = "ver", due = DueView("2026-01-01", true))
+                    copy(parent = TaskRef("pai", "pai"), due = DueView("2026-01-01", true))
                 },
             ),
         ),
@@ -48,7 +48,7 @@ private val SECOND = SubjectView(
             "b0",
             "a fazer",
             LaneState.TODO,
-            listOf(task("futura") { copy(tags = listOf("prova"), review = "x", due = DueView("2099-01-01", false)) }),
+            listOf(task("futura") { copy(tags = listOf("prova"), due = DueView("2099-01-01", false)) }),
         ),
     ),
 )
@@ -64,7 +64,6 @@ class PlanFiltersTest {
         assertEquals(listOf("futura"), found(PlanFilter(subjectUid = "b")))
         assertEquals(listOf("pai", "filha", "futura"), found(PlanFilter(lane = "A fazer")))
         assertEquals(listOf("pai", "futura"), found(PlanFilter(tag = "PROVA")))
-        assertEquals(listOf("filha", "futura"), found(PlanFilter(reviewOnly = true)))
         assertEquals(listOf("filha"), found(PlanFilter(due = DueFilter.OVERDUE)))
         assertEquals(listOf("futura"), found(PlanFilter(due = DueFilter.UPCOMING)))
         assertEquals(listOf("pai", "andando"), found(PlanFilter(due = DueFilter.NONE)))
@@ -73,7 +72,7 @@ class PlanFiltersTest {
 
     @Test
     fun filtersCombine() {
-        assertEquals(listOf("futura"), found(PlanFilter(tag = "prova", reviewOnly = true)))
+        assertEquals(listOf("futura"), found(PlanFilter(tag = "prova", due = DueFilter.UPCOMING)))
         assertEquals(emptyList(), found(PlanFilter(subjectUid = "a", due = DueFilter.UPCOMING)))
     }
 
@@ -84,8 +83,8 @@ class PlanFiltersTest {
         assertEquals(listOf("A fazer", "Fazendo", "Feito"), options.lanes)
         assertEquals(listOf("base", "Prova"), options.tags)
         assertEquals(listOf("pai"), options.parents.map { it.uid })
-        val gone = PlanFilter("z", "Nada", "nada", reviewOnly = true, parentUid = "andando")
-        assertEquals(PlanFilter(reviewOnly = true), gone.within(PLAN))
+        val gone = PlanFilter("z", "Nada", "nada", due = DueFilter.NONE, parentUid = "andando")
+        assertEquals(PlanFilter(due = DueFilter.NONE), gone.within(PLAN))
         val there = PlanFilter("b", "feito", "Base", due = DueFilter.NONE, parentUid = "pai")
         assertEquals(there, there.within(PLAN))
     }

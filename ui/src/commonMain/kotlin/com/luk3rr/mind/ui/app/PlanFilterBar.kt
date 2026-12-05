@@ -80,9 +80,6 @@ internal fun PlanFilterBar(model: PlanningModel, plan: PlanView) {
             listOf(Choice(ANY_FEMININE) { choose { copy(parentUid = null) } }) +
                 options.parents.map { parent -> Choice(parent.title) { choose { copy(parentUid = parent.uid) } } },
         )
-        LabeledCheck("Só com revisão pendente", filter.reviewOnly, "filter-review") {
-            choose { copy(reviewOnly = it) }
-        }
         TextButton(
             { model.filter = PlanFilter() },
             Modifier.testTag("filter-clear"),

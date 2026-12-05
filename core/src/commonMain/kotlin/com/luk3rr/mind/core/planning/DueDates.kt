@@ -8,21 +8,15 @@ package com.luk3rr.mind.core.planning
 
 import com.luk3rr.mind.core.fsrs.Iso
 
-private val WRITTEN = Regex("""(\d{1,2})/(\d{1,2})/(\d{4})""")
 private const val DATE_LENGTH = 10
 
-/** Due dates as the person writes them, `dd/mm/aaaa`, and as they are stored, `yyyy-mm-dd`. */
+/** Due dates as they are stored, `yyyy-mm-dd`, and as the person reads them, `dd/mm/aaaa`. */
 object DueDates {
-    /** The date written in [text]; `null` when it is not a day of the calendar. */
-    fun read(text: String): String? {
-        val (day, month, year) = WRITTEN.matchEntire(text)?.destructured ?: return null
-        val date = "$year-${month.padStart(2, '0')}-${day.padStart(2, '0')}"
-        // A day past the end of its month would roll into the next one.
-        return date.takeIf {
-            runCatching { Iso.format(Iso.parse("${it}T00:00:00.000Z")).take(DATE_LENGTH) }.getOrNull() == it
-        }
-    }
+    /** Whether [date] is a day of the calendar, written as it is stored. */
+    // A day past the end of its month would roll into the next one.
+    fun isDay(date: String): Boolean =
+        runCatching { Iso.format(Iso.parse("${date}T00:00:00.000Z")).take(DATE_LENGTH) }.getOrNull() == date
 
-    /** A stored date as the person writes it. */
+    /** A stored date as the person reads it. */
     fun written(date: String): String = date.split('-').reversed().joinToString("/")
 }

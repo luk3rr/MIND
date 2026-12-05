@@ -15,7 +15,6 @@ data class PlanFilter(
     /** The name of a lane, which several subjects may have. */
     val lane: String? = null,
     val tag: String? = null,
-    val reviewOnly: Boolean = false,
     val due: DueFilter? = null,
     val parentUid: String? = null,
 )
@@ -70,7 +69,7 @@ private fun PlanFilter.holdsPlace(placed: PlacedTask): Boolean {
 private fun PlanFilter.holdsTask(task: TaskView): Boolean {
     val tagHolds = tag == null || task.tags.any { it.equals(tag, ignoreCase = true) }
     val parentHolds = parentUid == null || task.parent?.uid == parentUid
-    return tagHolds && parentHolds && (!reviewOnly || task.reviewPending) && holdsDue(task.due)
+    return tagHolds && parentHolds && holdsDue(task.due)
 }
 
 private fun PlanFilter.holdsDue(date: DueView?): Boolean = when (due) {

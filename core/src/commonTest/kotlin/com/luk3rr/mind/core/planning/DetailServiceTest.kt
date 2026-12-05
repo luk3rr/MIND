@@ -55,35 +55,32 @@ class DetailServiceTest {
         val task = tasks.add("um") {
             copy(
                 markers = setOf("marker-theory", "nenhum"),
-                stoppedAt = " parei aqui\nna metade ",
-                review = "a condição",
+                description = " parei aqui\nna metade ",
                 tags = listOf(" #Prova ", "prova", "base", " "),
-                due = " 5/12/2026 ",
+                due = " 2026-12-05 ",
             )
         }
 
         assertEquals(listOf("Teoria", "Questões"), tasks.plan.markers.map { it.title })
         assertEquals(setOf("marker-theory"), task.markers)
-        assertEquals("parei aqui\nna metade", task.stoppedAt)
-        assertTrue(task.reviewPending)
+        assertEquals("parei aqui\nna metade", task.description)
         assertEquals(listOf("base", "prova"), task.tags)
         assertEquals("2026-12-05", task.due?.date)
 
         val edited = tasks.edit(task) { copy(markers = setOf("marker-questions"), tags = listOf("Base")) }
         assertEquals(setOf("marker-questions"), edited.markers)
         assertEquals(listOf("Base"), edited.tags)
-        assertEquals("", edited.stoppedAt)
+        assertEquals("", edited.description)
         assertNull(edited.due)
-        assertFalse(edited.reviewPending)
     }
 
     @Test
     fun savingATaskWithoutChangingItWritesNothing() = runTest {
         val tasks = tasks()
-        val task = tasks.add("um") { copy(markers = setOf("marker-theory"), tags = listOf("base"), due = "1/1/2030") }
+        val task = tasks.add("um") { copy(markers = setOf("marker-theory"), tags = listOf("base"), due = "2030-01-01") }
         val before = tasks.planning.files.rows
 
-        tasks.edit(task) { copy(markers = setOf("marker-theory"), tags = listOf("base"), due = "01/01/2030") }
+        tasks.edit(task) { copy(markers = setOf("marker-theory"), tags = listOf("base"), due = "2030-01-01") }
 
         assertEquals(before, tasks.planning.files.rows)
     }
@@ -92,19 +89,18 @@ class DetailServiceTest {
     fun aDateThatIsNotInTheCalendarOrATagTooLongIsRefused() = runTest {
         val tasks = tasks()
 
-        listOf("31/02/2027", "2027-02-01", "amanhã", "1/13/2027").forEach { due ->
-            assertEquals("Escreva o prazo como dd/mm/aaaa.", refused(tasks.tryAdd { copy(due = due) }), due)
+        listOf("2027-02-31", "01/02/2027", "amanhã", "2027-13-01").forEach { due ->
+            assertEquals("Este prazo não é um dia do calendário.", refused(tasks.tryAdd { copy(due = due) }), due)
         }
         assertEquals("Use até 40 caracteres em uma tag.", refused(tasks.tryAdd { copy(tags = listOf("a".repeat(41))) }))
-        assertEquals("29/02/2028", DueDates.written(checkNotNull(DueDates.read("29/2/2028"))))
+        assertTrue(DueDates.isDay("2028-02-29"))
+        assertEquals("29/02/2028", DueDates.written("2028-02-29"))
     }
 
     @Test
     fun aDueDateIsOverdueAfterItsStudyDayUnlessTheTaskIsDone() = runTest {
         val tasks = tasks()
-        val today = DueDates.written(
-            com.luk3rr.mind.core.clock.StudyDay.of(tasks.planning.now, com.luk3rr.mind.core.clock.UTC),
-        )
+        val today = tasks.plan.today
         tasks.add("um") { copy(due = today) }
         tasks.add("feita", lane = 2) { copy(due = today) }
         assertEquals(false, tasks.plan.task("um").due?.overdue)
@@ -158,19 +154,6 @@ class DetailServiceTest {
     }
 
     @Test
-    fun aReviewIsMarkedAsDoneAndTakenBack() = runTest {
-        val tasks = tasks()
-        val task = tasks.add("um") { copy(review = "a condição") }
-
-        val reviewed = tasks.planning.api.markReviewed(task.uid).data()
-
-        assertFalse(reviewed.plan.task("um").reviewPending)
-        assertEquals("Esta tarefa não tem revisão pendente.", refused(tasks.planning.api.markReviewed(task.uid)))
-        assertEquals("a condição", tasks.planning.api.undoReview(reviewed.undo).data().task("um").review)
-        assertEquals("A tarefa já tem outra revisão anotada.", refused(tasks.planning.api.undoReview(reviewed.undo)))
-    }
-
-    @Test
     fun markersAreForTheWholePlanning() = runTest {
         val tasks = tasks()
         val task = tasks.add("um") { copy(markers = setOf("marker-theory")) }
@@ -194,8 +177,6 @@ class DetailServiceTest {
             NoPlanning.renameMarker("m", "t"),
             NoPlanning.moveMarker("m", up = true),
             NoPlanning.deleteMarker("m"),
-            NoPlanning.markReviewed("t"),
-            NoPlanning.undoReview(ReviewUndo("t", "t", "n")),
         ).forEach { assertEquals(ErrorCode.OPEN_FAILED, assertIs<Result.Fail>(it).error.code) }
     }
 }
