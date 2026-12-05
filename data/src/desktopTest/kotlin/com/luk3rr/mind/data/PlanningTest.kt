@@ -266,6 +266,54 @@ class PlanningTest {
     }
 
     @Test
+    fun whatIsWrittenOnTasksSurvivesClosingTheApp() = runBlocking {
+        val (dir, first) = folder("details")
+        val subject = first.planning.createSubject("Álgebra").data().queue[0]
+        val lane = subject.lanes[0].uid
+        val parent = first.planning.createTask(TaskDraft(subject.uid, lane, "pai")).data().queue[0].tasks[0].uid
+        val marker = first.planning.addMarker("Resumo").data().markers.last().uid
+        val written = TaskDraft(
+            subject.uid,
+            lane,
+            "filha",
+            markers = setOf("marker-theory", marker),
+            stoppedAt = "linha um\nlinha dois",
+            review = "a condição",
+            tags = listOf("Prova", "base"),
+            due = "05/12/2026",
+            parentUid = parent,
+        )
+        val child = first.planning.createTask(written).data().queue[0].tasks[1].uid
+        // Unchecked and checked again: the same rows, marked and unmarked.
+        first.planning.editTask(child, written.copy(markers = setOf(marker), tags = listOf("base"))).data()
+        first.planning.editTask(child, written).data()
+        first.planning.moveMarker(marker, up = true).data()
+        first.planning.renameMarker(marker, "Resumos").data()
+        first.planning.deleteMarker("marker-questions").data()
+        val reviewed = first.planning.markReviewed(child).data()
+        val plan = first.planning.undoReview(reviewed.undo).data()
+        first.close()
+
+        val again = core(dir)
+        val read = again.planning.load().data()
+        again.close()
+
+        assertEquals(plan.queue, read.queue)
+        assertEquals(listOf("Teoria", "Resumos"), read.markers.map { it.title })
+        val task = read.queue[0].tasks[1]
+        assertEquals(setOf("marker-theory", marker), task.markers)
+        assertEquals("linha um\nlinha dois", task.stoppedAt)
+        assertEquals("a condição", task.review)
+        assertEquals(listOf("base", "Prova"), task.tags)
+        assertEquals("2026-12-05", task.due?.date)
+        assertEquals("pai", task.parent?.title)
+        planningDb(dir) {
+            assertEquals(listOf(listOf("2")), it.texts("SELECT count(*) FROM task_marker"))
+            assertEquals(listOf(listOf("2")), it.texts("SELECT count(*) FROM task_tag"))
+        }
+    }
+
+    @Test
     fun aPlanningOfANewerVersionIsRefusedWithoutBeingChanged() = runBlocking {
         val (dir, core) = folder("newer")
         core.planning.createSubject("Álgebra").data()

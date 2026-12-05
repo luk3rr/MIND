@@ -10,8 +10,12 @@ import app.cash.sqldelight.TransacterImpl
 import app.cash.sqldelight.db.SqlDriver
 import com.luk3rr.mind.core.planning.LaneRow
 import com.luk3rr.mind.core.planning.LaneState
+import com.luk3rr.mind.core.planning.MarkRow
+import com.luk3rr.mind.core.planning.MarkerRow
 import com.luk3rr.mind.core.planning.PlanRows
 import com.luk3rr.mind.core.planning.SubjectRow
+import com.luk3rr.mind.core.planning.TagRow
+import com.luk3rr.mind.core.planning.TaskNotes
 import com.luk3rr.mind.core.planning.TaskRow
 import com.luk3rr.mind.core.store.PlanningStore
 import com.luk3rr.mind.core.store.PlanningWriter
@@ -23,8 +27,30 @@ private const val QUEUE_ROW = "queue"
 /** What `planning.db` holds. */
 internal fun SqlDriver.planRows(): PlanRows {
     val current = rows("SELECT current_uid FROM queue WHERE uid = ?", listOf(QUEUE_ROW)) { Columns(it).text() }
-    return PlanRows(subjectRows(), current.firstOrNull(), laneRows(), taskRows())
+    return PlanRows(subjectRows(), current.firstOrNull(), laneRows(), taskRows(), markerRows(), markRows(), tagRows())
 }
+
+private fun SqlDriver.markerRows(): List<MarkerRow> =
+    rows("SELECT uid, title, rank, deleted_at FROM marker ORDER BY rank, uid") {
+        with(Columns(it)) {
+            MarkerRow(checkNotNull(text()), checkNotNull(text()), checkNotNull(text()), deleted = text() != null)
+        }
+    }
+
+private fun SqlDriver.markRows(): List<MarkRow> = rows("SELECT task_uid, marker_uid, deleted_at FROM task_marker") {
+    with(Columns(it)) { MarkRow(checkNotNull(text()), checkNotNull(text()), deleted = text() != null) }
+}
+
+private fun SqlDriver.tagRows(): List<TagRow> = rows("SELECT uid, task_uid, title, deleted_at FROM task_tag") {
+    with(Columns(it)) {
+        val uid = checkNotNull(text())
+        val task = checkNotNull(text())
+        TagRow(task, uid.removePrefix(pairUid(task, "")), checkNotNull(text()), deleted = text() != null)
+    }
+}
+
+/** The identifier of a row that stands for a pair: two devices that pair the same two make the same row. */
+private fun pairUid(first: String, second: String) = "$first:$second"
 
 private fun SqlDriver.subjectRows(): List<SubjectRow> = rows(
     "SELECT uid, title, rank, workspace_uid, seen_at, completed_at, deleted_at FROM subject ORDER BY rank, uid",
@@ -56,19 +82,22 @@ private fun SqlDriver.laneRows(): List<LaneRow> =
         }
     }
 
-private fun SqlDriver.taskRows(): List<TaskRow> =
-    rows("SELECT uid, subject_uid, lane_uid, title, rank, deleted_at FROM task ORDER BY rank, uid") {
-        with(Columns(it)) {
-            TaskRow(
-                uid = checkNotNull(text()),
-                subjectUid = checkNotNull(text()),
-                laneUid = checkNotNull(text()),
-                title = checkNotNull(text()),
-                rank = checkNotNull(text()),
-                deleted = text() != null,
-            )
-        }
+private fun SqlDriver.taskRows(): List<TaskRow> = rows(
+    "SELECT uid, subject_uid, lane_uid, title, rank, deleted_at, stopped_at_note, review_note, due_date, parent_uid " +
+        "FROM task ORDER BY rank, uid",
+) {
+    with(Columns(it)) {
+        TaskRow(
+            uid = checkNotNull(text()),
+            subjectUid = checkNotNull(text()),
+            laneUid = checkNotNull(text()),
+            title = checkNotNull(text()),
+            rank = checkNotNull(text()),
+            deleted = text() != null,
+            notes = TaskNotes(checkNotNull(text()), checkNotNull(text()), text(), text()),
+        )
     }
+}
 
 /**
  * `planning.db` over one connection. Rows are only inserted and updated: the database refuses to remove them, and its
@@ -123,6 +152,44 @@ private class SqlPlanningWriter(private val driver: SqlDriver) : PlanningWriter 
         driver.run(
             "INSERT INTO task (uid, subject_uid, lane_uid, title, rank, created_at) VALUES (?, ?, ?, ?, ?, ?)",
             listOf(task.uid, task.subjectUid, task.laneUid, task.title, task.rank, createdAt),
+        )
+        if (task.notes != TaskNotes()) saveNotes(task.uid, task.notes)
+    }
+
+    override fun saveNotes(taskUid: String, notes: TaskNotes) {
+        driver.run(
+            "UPDATE task SET stopped_at_note = ?, review_note = ?, due_date = ?, parent_uid = ? WHERE uid = ?",
+            listOf(notes.stoppedAt, notes.review, notes.dueDate, notes.parentUid, taskUid),
+        )
+    }
+
+    override fun insertMarker(marker: MarkerRow, createdAt: String) {
+        driver.run(
+            "INSERT INTO marker (uid, title, rank, created_at) VALUES (?, ?, ?, ?)",
+            listOf(marker.uid, marker.title, marker.rank, createdAt),
+        )
+    }
+
+    override fun renameMarker(markerUid: String, title: String) = saveColumn("marker", markerUid, "title", title)
+
+    override fun saveMarkerRank(markerUid: String, rank: String) = saveColumn("marker", markerUid, "rank", rank)
+
+    override fun deleteMarker(markerUid: String, deletedAt: String) =
+        saveColumn("marker", markerUid, "deleted_at", deletedAt)
+
+    override fun saveMark(taskUid: String, markerUid: String, checked: Boolean, at: String) {
+        driver.run(
+            "INSERT INTO task_marker (uid, task_uid, marker_uid, created_at, deleted_at) VALUES (?, ?, ?, ?, ?) " +
+                "ON CONFLICT (uid) DO UPDATE SET deleted_at = excluded.deleted_at",
+            listOf(pairUid(taskUid, markerUid), taskUid, markerUid, at, at.takeUnless { checked }),
+        )
+    }
+
+    override fun saveTag(tag: TagRow, at: String) {
+        driver.run(
+            "INSERT INTO task_tag (uid, task_uid, title, created_at, deleted_at) VALUES (?, ?, ?, ?, ?) " +
+                "ON CONFLICT (uid) DO UPDATE SET title = excluded.title, deleted_at = excluded.deleted_at",
+            listOf(pairUid(tag.taskUid, tag.key), tag.taskUid, tag.title, at, at.takeIf { tag.deleted }),
         )
     }
 

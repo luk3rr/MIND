@@ -58,7 +58,9 @@ internal class MemoryPlanning(val memory: Memory = Memory(MemoryWorkspace())) : 
     override suspend fun planningExists(dataDir: String) = rows != null
 
     override suspend fun createPlanning(dataDir: String, appliedAt: String) {
-        rows = PlanRows()
+        rows = PlanRows(
+            markers = listOf(MarkerRow("marker-theory", "Teoria", "h"), MarkerRow("marker-questions", "Questões", "p")),
+        )
     }
 
     override suspend fun migratePlanning(dataDir: String, appliedAt: String) {
@@ -118,6 +120,28 @@ internal class MemoryPlanning(val memory: Memory = Memory(MemoryWorkspace())) : 
             task(taskUid) { copy(subjectUid = subjectUid, laneUid = laneUid, rank = rank) }
 
         override fun deleteTask(taskUid: String, deletedAt: String) = task(taskUid) { copy(deleted = true) }
+
+        override fun saveNotes(taskUid: String, notes: TaskNotes) = task(taskUid) { copy(notes = notes) }
+
+        override fun insertMarker(marker: MarkerRow, createdAt: String) = change { copy(markers = markers + marker) }
+
+        override fun renameMarker(markerUid: String, title: String) = marker(markerUid) { copy(title = title) }
+
+        override fun saveMarkerRank(markerUid: String, rank: String) = marker(markerUid) { copy(rank = rank) }
+
+        override fun deleteMarker(markerUid: String, deletedAt: String) = marker(markerUid) { copy(deleted = true) }
+
+        override fun saveMark(taskUid: String, markerUid: String, checked: Boolean, at: String) = change {
+            val others = marks.filterNot { it.taskUid == taskUid && it.markerUid == markerUid }
+            copy(marks = others + MarkRow(taskUid, markerUid, !checked))
+        }
+
+        override fun saveTag(tag: TagRow, at: String) = change {
+            copy(tags = tags.filterNot { it.taskUid == tag.taskUid && it.key == tag.key } + tag)
+        }
+
+        private fun marker(uid: String, block: MarkerRow.() -> MarkerRow) =
+            change { copy(markers = markers.map { if (it.uid == uid) it.block() else it }) }
 
         private fun lane(uid: String, block: LaneRow.() -> LaneRow) =
             change { copy(lanes = lanes.map { if (it.uid == uid) it.block() else it }) }

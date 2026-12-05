@@ -9,32 +9,13 @@ package com.luk3rr.mind.ui.app
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import com.luk3rr.mind.core.BoardApi
+import com.luk3rr.mind.core.PlanningApi
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.planning.LaneState
 import com.luk3rr.mind.core.planning.LaneView
 import com.luk3rr.mind.core.planning.PlanView
-import com.luk3rr.mind.core.planning.TaskDraft
+import com.luk3rr.mind.core.planning.ReviewUndo
 import com.luk3rr.mind.core.planning.TaskView
-
-/** The task being written in its dialog; [taskUid] is `null` for a new one. */
-class TaskEditor(val taskUid: String?, subjectUid: String, laneUid: String, title: String) {
-    var subjectUid by mutableStateOf(subjectUid)
-        private set
-    var laneUid by mutableStateOf(laneUid)
-    var title by mutableStateOf(title)
-
-    /** Whether the deletion of the task waits to be confirmed. */
-    var deleting by mutableStateOf(false)
-
-    /** Takes the task to a lane of another subject. */
-    fun moveTo(subjectUid: String, laneUid: String) {
-        this.subjectUid = subjectUid
-        this.laneUid = laneUid
-    }
-
-    fun draft() = TaskDraft(subjectUid, laneUid, title)
-}
 
 /** The lanes of a subject being organized, with where the tasks of a deleted one go. */
 class LaneOrganizer(val subjectUid: String) {
@@ -44,10 +25,16 @@ class LaneOrganizer(val subjectUid: String) {
     var deleting: String? by mutableStateOf(null)
 }
 
-/** What the person does on the boards: tasks and lanes, and the dialogs where they are written. */
+/** The markers being organized, from the dialog of a task. */
+class MarkerOrganizer {
+    /** The marker whose deletion waits to be confirmed. */
+    var deleting: String? by mutableStateOf(null)
+}
+
+/** What the person does on the boards: tasks, lanes and markers, and the dialogs where they are written. */
 @Suppress("TooManyFunctions") // a state holder: one small function per thing the person can do
 class BoardActions(
-    private val api: BoardApi,
+    private val api: PlanningApi,
     /** Runs one change of the planning; `true` when it was made. */
     private val change: suspend (suspend () -> Result<PlanView>) -> Boolean,
     /** Forgets the problem shown, so that a dialog opens clean. */
@@ -59,11 +46,18 @@ class BoardActions(
     var lanes: LaneOrganizer? by mutableStateOf(null)
         private set
 
+    var markers: MarkerOrganizer? by mutableStateOf(null)
+        private set
+
+    /** The last review marked as done, while it can be taken back. */
+    var reviewed: ReviewUndo? by mutableStateOf(null)
+        private set
+
     val dialogOpen: Boolean get() = editor != null || lanes != null
 
-    fun newTask(subjectUid: String, laneUid: String) = edit(TaskEditor(null, subjectUid, laneUid, ""))
+    fun newTask(subjectUid: String, laneUid: String) = edit(TaskEditor(null, subjectUid, laneUid))
 
-    fun open(task: TaskView) = edit(TaskEditor(task.uid, task.subjectUid, task.laneUid, task.title))
+    fun open(task: TaskView) = edit(TaskEditor(task.uid, task.subjectUid, task.laneUid, task))
 
     private fun edit(new: TaskEditor) {
         quiet()
@@ -75,18 +69,68 @@ class BoardActions(
         lanes = LaneOrganizer(subjectUid)
     }
 
+    fun organizeMarkers() {
+        quiet()
+        markers = MarkerOrganizer()
+    }
+
+    /** Goes back to the task the markers were organized from. */
+    fun closeMarkers() {
+        quiet()
+        markers = null
+    }
+
     fun close() {
         quiet()
         editor = null
         lanes = null
+        markers = null
     }
 
     suspend fun save() {
         val written = editor ?: return
-        val saved = change {
-            written.taskUid?.let { api.editTask(it, written.draft()) } ?: api.createTask(written.draft())
+        if (write(written)) editor = null
+    }
+
+    private suspend fun write(written: TaskEditor): Boolean = change {
+        written.taskUid?.let { api.editTask(it, written.draft()) } ?: api.createTask(written.draft())
+    }
+
+    /** Saves the task as written and marks its review as done. */
+    suspend fun markReviewed() {
+        val written = editor ?: return
+        val uid = written.taskUid ?: return
+        if (!write(written)) return
+        val done = change {
+            when (val result = api.markReviewed(uid)) {
+                is Result.Fail -> result
+
+                is Result.Ok -> {
+                    reviewed = result.data.undo
+                    Result.Ok(result.data.plan)
+                }
+            }
         }
-        if (saved) editor = null
+        if (done) editor = null
+    }
+
+    suspend fun undoReview() {
+        val last = reviewed ?: return
+        if (change { api.undoReview(last) }) reviewed = null
+    }
+
+    suspend fun addMarker(title: String): Boolean = change { api.addMarker(title) }
+
+    suspend fun renameMarker(markerUid: String, title: String): Boolean = change { api.renameMarker(markerUid, title) }
+
+    suspend fun moveMarker(markerUid: String, up: Boolean) {
+        change { api.moveMarker(markerUid, up) }
+    }
+
+    suspend fun deleteMarker() {
+        val organizer = markers ?: return
+        val leaving = organizer.deleting ?: return
+        if (change { api.deleteMarker(leaving) }) organizer.deleting = null
     }
 
     suspend fun delete() {

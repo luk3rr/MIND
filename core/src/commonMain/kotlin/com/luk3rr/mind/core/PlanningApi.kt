@@ -12,6 +12,7 @@ import com.luk3rr.mind.core.contract.fail
 import com.luk3rr.mind.core.planning.AdvanceUndo
 import com.luk3rr.mind.core.planning.Advanced
 import com.luk3rr.mind.core.planning.BoardService
+import com.luk3rr.mind.core.planning.DetailService
 import com.luk3rr.mind.core.planning.PlanView
 import com.luk3rr.mind.core.planning.PlanningService
 
@@ -21,7 +22,9 @@ internal fun unavailable() = fail(ErrorCode.OPEN_FAILED, UNAVAILABLE)
 
 /** The study planning, above the workspaces: a queue of subjects and their boards. Every change answers it anew. */
 @Suppress("TooManyFunctions") // one function per thing the person can do with the planning
-interface PlanningApi : BoardApi {
+interface PlanningApi :
+    BoardApi,
+    DetailApi {
     suspend fun load(): Result<PlanView> = unavailable()
 
     /** Adds a subject at the end of the queue. */
@@ -60,9 +63,10 @@ interface PlanningApi : BoardApi {
 internal object NoPlanning : PlanningApi
 
 @Suppress("TooManyFunctions") // one line per function of the port
-internal class PlanningApiImpl(private val service: PlanningService, board: BoardService) :
+internal class PlanningApiImpl(private val service: PlanningService, board: BoardService, details: DetailService) :
     PlanningApi,
-    BoardApi by board {
+    BoardApi by board,
+    DetailApi by details {
     override suspend fun load() = service.load()
 
     override suspend fun createSubject(title: String) = service.createSubject(title)

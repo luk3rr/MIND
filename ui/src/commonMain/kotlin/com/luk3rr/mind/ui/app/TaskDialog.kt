@@ -21,6 +21,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import com.luk3rr.mind.ui.controls.Button
+import com.luk3rr.mind.ui.controls.OutlinedButton
 import com.luk3rr.mind.ui.controls.OutlinedTextField
 import com.luk3rr.mind.ui.controls.TextButton
 import com.luk3rr.mind.ui.theme.Space
@@ -50,6 +51,7 @@ internal fun TaskDialog(model: PlanningModel, editor: TaskEditor) {
                     singleLine = true,
                 )
                 Place(model, editor)
+                TaskFields(model, editor)
                 Problem(model, "task-problem")
             }
         },
@@ -68,6 +70,13 @@ internal fun TaskDialog(model: PlanningModel, editor: TaskEditor) {
                         Modifier.testTag("task-delete"),
                         enabled = model.canWrite,
                     ) { Text("Apagar") }
+                }
+                if (editor.taskUid != null && editor.review.isNotBlank()) {
+                    OutlinedButton(
+                        { scope.launch { model.boards.markReviewed() } },
+                        Modifier.testTag("task-reviewed"),
+                        enabled = model.canWrite,
+                    ) { Text("Marcar como revisada") }
                 }
                 TextButton(model.boards::close, Modifier.testTag("task-cancel")) { Text("Cancelar") }
             }

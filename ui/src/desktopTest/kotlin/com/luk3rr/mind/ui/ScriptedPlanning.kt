@@ -13,12 +13,18 @@ import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.fail
 import com.luk3rr.mind.core.planning.AdvanceUndo
 import com.luk3rr.mind.core.planning.Advanced
+import com.luk3rr.mind.core.planning.DueDates
+import com.luk3rr.mind.core.planning.DueView
 import com.luk3rr.mind.core.planning.LaneState
 import com.luk3rr.mind.core.planning.LaneView
 import com.luk3rr.mind.core.planning.LinkedWorkspace
+import com.luk3rr.mind.core.planning.MarkerView
 import com.luk3rr.mind.core.planning.PlanView
+import com.luk3rr.mind.core.planning.ReviewUndo
+import com.luk3rr.mind.core.planning.Reviewed
 import com.luk3rr.mind.core.planning.SubjectView
 import com.luk3rr.mind.core.planning.TaskDraft
+import com.luk3rr.mind.core.planning.TaskRef
 import com.luk3rr.mind.core.planning.TaskView
 
 /** A planning kept in memory: enough of the queue for the screens; the real rules are tested in the core. */
@@ -36,7 +42,12 @@ class ScriptedPlanning(
         SubjectView("s$index", title, days, index == 0, lanes = startingLanes("s$index"))
     }
 
-    private fun plan() = PlanView(queue, writable, concluded, folded)
+    private var markers = listOf(MarkerView("m0", "Teoria"), MarkerView("m1", "Questões"))
+
+    /** The last draft saved, as the screens wrote it. */
+    var saved: TaskDraft? = null
+
+    private fun plan() = PlanView(queue, writable, concluded, folded, markers)
 
     private fun done(): Result<PlanView> = Result.Ok(plan())
 
@@ -172,12 +183,92 @@ class ScriptedPlanning(
         return done()
     }
 
-    override suspend fun createTask(draft: TaskDraft): Result<PlanView> =
-        put(TaskView("t${made++}", draft.subjectUid, draft.laneUid, draft.title))
+    private fun written(uid: String, draft: TaskDraft): TaskView {
+        saved = draft
+        val parent = tasks().firstOrNull { it.uid == draft.parentUid }
+        return TaskView(
+            uid,
+            draft.subjectUid,
+            draft.laneUid,
+            draft.title,
+            markers = draft.markers,
+            stoppedAt = draft.stoppedAt,
+            review = draft.review,
+            tags = draft.tags,
+            due = DueDates.read(draft.due)?.let { DueView(it, overdue = it < "2000") },
+            parent = parent?.let { TaskRef(it.uid, it.title) },
+        )
+    }
+
+    /** Puts the counts of the children on their parents. */
+    private fun counted(): Result<PlanView> {
+        val children = tasks().groupBy { it.parent?.uid }
+        return lanes { board ->
+            board.map { lane ->
+                lane.copy(tasks = lane.tasks.map { it.copy(children = children[it.uid]?.size ?: 0) })
+            }
+        }
+    }
+
+    override suspend fun createTask(draft: TaskDraft): Result<PlanView> {
+        put(written("t${made++}", draft))
+        return counted()
+    }
 
     override suspend fun editTask(taskUid: String, draft: TaskDraft): Result<PlanView> {
+        if (draft.due.isNotBlank() && DueDates.read(draft.due) == null) {
+            return fail(ErrorCode.VALIDATION_ERROR, "Escreva o prazo como dd/mm/aaaa.")
+        }
+        val task = written(taskUid, draft)
         without(taskUid)
-        return put(TaskView(taskUid, draft.subjectUid, draft.laneUid, draft.title))
+        put(task)
+        return counted()
+    }
+
+    private fun review(taskUid: String, note: String) = lanes { board ->
+        board.map { lane ->
+            lane.copy(
+                tasks = lane.tasks.map {
+                    if (it.uid ==
+                        taskUid
+                    ) {
+                        it.copy(review = note)
+                    } else {
+                        it
+                    }
+                },
+            )
+        }
+    }
+
+    override suspend fun markReviewed(taskUid: String): Result<Reviewed> {
+        val task = tasks().first { it.uid == taskUid }
+        review(taskUid, "")
+        return Result.Ok(Reviewed(plan(), ReviewUndo(taskUid, task.title, task.review)))
+    }
+
+    override suspend fun undoReview(undo: ReviewUndo): Result<PlanView> = review(undo.taskUid, undo.note)
+
+    override suspend fun addMarker(title: String): Result<PlanView> {
+        markers = markers + MarkerView("m${markers.size}", title)
+        return done()
+    }
+
+    override suspend fun renameMarker(markerUid: String, title: String): Result<PlanView> {
+        if (title.isBlank()) return fail(ErrorCode.VALIDATION_ERROR, "Dê um nome ao marcador.")
+        markers = markers.map { if (it.uid == markerUid) it.copy(title = title) else it }
+        return done()
+    }
+
+    override suspend fun moveMarker(markerUid: String, up: Boolean): Result<PlanView> {
+        val from = markers.indexOfFirst { it.uid == markerUid }
+        markers = markers.toMutableList().apply { add(if (up) from - 1 else from + 1, removeAt(from)) }
+        return done()
+    }
+
+    override suspend fun deleteMarker(markerUid: String): Result<PlanView> {
+        markers = markers.filter { it.uid != markerUid }
+        return done()
     }
 
     override suspend fun moveTask(taskUid: String, laneUid: String): Result<PlanView> {

@@ -289,6 +289,7 @@ class DefaultCoreApi(
     override val planning: PlanningApi = PlanningApiImpl(
         com.luk3rr.mind.core.planning.PlanningService(planningSession, ids),
         com.luk3rr.mind.core.planning.BoardService(planningSession, ids),
+        com.luk3rr.mind.core.planning.DetailService(planningSession, ids),
     )
     override val backup: BackupApi by lazy {
         BackupApiImpl(BackupService(registry, factory.workspaceArchives(dataDir), known, appVersion, nowMs))

@@ -210,7 +210,7 @@ private fun ForgetDialog(name: String, onDismiss: () -> Unit, onConfirm: () -> U
 }
 
 @Composable
-private fun LabeledCheck(label: String, checked: Boolean, tag: String, onChange: (Boolean) -> Unit) {
+internal fun LabeledCheck(label: String, checked: Boolean, tag: String, onChange: (Boolean) -> Unit) {
     Row(Modifier.heightIn(min = TOUCH_TARGET), verticalAlignment = Alignment.CenterVertically) {
         Checkbox(checked, onChange, Modifier.testTag(tag))
         Text(label)

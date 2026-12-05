@@ -61,23 +61,45 @@ internal class BoardService(private val session: PlanningSession, private val id
             deleteLane(laneUid, now)
         }
 
-    override suspend fun createTask(draft: TaskDraft): Result<PlanView> = session.titled(draft.title, "à tarefa") {
+    override suspend fun createTask(draft: TaskDraft): Result<PlanView> = writing(draft) { title, task ->
         session.changing { now ->
             requireLaneOf(draft)
+            requireParent(draft, null)
+            val uid = ids.newId()
             val rank = BoardRules.lastTaskRank(rows(), draft.laneUid)
-            insertTask(TaskRow(ids.newId(), draft.subjectUid, draft.laneUid, it, rank), now)
+            insertTask(TaskRow(uid, draft.subjectUid, draft.laneUid, title, rank, notes = task.notes), now)
+            saveMarks(uid, task.markers, now)
+            saveTags(uid, task.tags, now)
         }
     }
 
     override suspend fun editTask(taskUid: String, draft: TaskDraft): Result<PlanView> =
-        session.titled(draft.title, "à tarefa") { title ->
-            session.changing {
+        writing(draft) { title, checked ->
+            session.changing { now ->
                 val task = requireTask(taskUid)
                 requireLaneOf(draft)
+                // A parent that is already there stays, even if another device made it unusable meanwhile.
+                if (draft.parentUid != task.notes.parentUid) requireParent(draft, taskUid)
                 if (task.title != title) renameTask(taskUid, title)
-                if (shownLane(task) != draft.laneUid) place(taskUid, draft.subjectUid, draft.laneUid)
+                if (task.notes != checked.notes) saveNotes(taskUid, checked.notes)
+                if (task.subjectUid != draft.subjectUid || shownLane(task) != draft.laneUid) {
+                    place(taskUid, draft.subjectUid, draft.laneUid)
+                }
+                saveMarks(taskUid, checked.markers, now)
+                saveTags(taskUid, checked.tags, now)
             }
         }
+
+    /** Runs [action] once the title and the details of a draft are ones a task may have. */
+    private suspend fun writing(
+        draft: TaskDraft,
+        action: suspend (title: String, task: CheckedTask) -> Result<PlanView>,
+    ): Result<PlanView> = session.titled(draft.title, "à tarefa") { title ->
+        when (val task = checked(draft)) {
+            is Result.Fail -> task
+            is Result.Ok -> action(title, task.data)
+        }
+    }
 
     override suspend fun moveTask(taskUid: String, laneUid: String): Result<PlanView> = session.changing {
         val task = requireTask(taskUid)

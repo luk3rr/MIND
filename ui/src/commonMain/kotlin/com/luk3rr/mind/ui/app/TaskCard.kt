@@ -26,6 +26,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.luk3rr.mind.core.planning.LaneState
 import com.luk3rr.mind.core.planning.LaneView
 import com.luk3rr.mind.core.planning.TaskView
 import com.luk3rr.mind.ui.controls.ActionMenu
@@ -37,6 +38,8 @@ import com.luk3rr.mind.ui.theme.Space
 import kotlinx.coroutines.launch
 
 private const val CARRIED = 0.5f
+
+private fun List<LaneView>.isDone(task: TaskView) = any { it.uid == task.laneUid && it.state == LaneState.DONE }
 
 /** A task on a board: it opens on a click, moves with its button and can be dragged with the mouse. */
 @Composable
@@ -52,6 +55,7 @@ internal fun TaskCard(model: PlanningModel, task: TaskView, board: List<LaneView
         verticalArrangement = Arrangement.spacedBy(Space.xs),
     ) {
         Text(task.title, style = MaterialTheme.typography.bodyMedium)
+        TaskSummary(task, model.plan?.markers.orEmpty(), done = board.isDone(task))
         MoveButton(model, task, board)
     }
 }

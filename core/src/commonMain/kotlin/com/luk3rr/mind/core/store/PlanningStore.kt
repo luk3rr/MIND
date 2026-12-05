@@ -8,7 +8,10 @@ package com.luk3rr.mind.core.store
 
 import com.luk3rr.mind.core.planning.LaneRow
 import com.luk3rr.mind.core.planning.LaneState
+import com.luk3rr.mind.core.planning.MarkerRow
 import com.luk3rr.mind.core.planning.PlanRows
+import com.luk3rr.mind.core.planning.TagRow
+import com.luk3rr.mind.core.planning.TaskNotes
 import com.luk3rr.mind.core.planning.TaskRow
 
 /** The reads and writes a use case of the planning makes inside one transaction. */
@@ -38,6 +41,22 @@ interface PlanningWriter {
     fun saveTaskPlace(taskUid: String, subjectUid: String, laneUid: String, rank: String)
 
     fun deleteTask(taskUid: String, deletedAt: String)
+
+    fun saveNotes(taskUid: String, notes: TaskNotes)
+
+    fun insertMarker(marker: MarkerRow, createdAt: String)
+
+    fun renameMarker(markerUid: String, title: String)
+
+    fun saveMarkerRank(markerUid: String, rank: String)
+
+    fun deleteMarker(markerUid: String, deletedAt: String)
+
+    /** Checks or unchecks a marker on a task: always the same row for the same pair. */
+    fun saveMark(taskUid: String, markerUid: String, checked: Boolean, at: String)
+
+    /** Adds, renames or removes ([TagRow.deleted]) a tag of a task: always the same row for the same pair. */
+    fun saveTag(tag: TagRow, at: String)
 
     /** Sets when the queue last moved on from a subject; `null` for never. */
     fun saveSeen(subjectUid: String, seenAt: String?)

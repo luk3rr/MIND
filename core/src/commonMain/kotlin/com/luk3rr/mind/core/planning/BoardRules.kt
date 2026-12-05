@@ -8,6 +8,7 @@ package com.luk3rr.mind.core.planning
 
 private val LANE_ORDER = compareBy<LaneRow>({ it.rank }, { it.uid })
 private val TASK_ORDER = compareBy<TaskRow>({ it.rank }, { it.uid })
+private val MARKER_ORDER = compareBy<MarkerRow>({ it.rank }, { it.uid })
 
 /** The rules of the boards, read from the stored rows. */
 internal object BoardRules {
@@ -20,15 +21,59 @@ internal object BoardRules {
         return all.filter { !it.deleted }.ifEmpty { all.take(1) }
     }
 
-    /** The board of a subject. A task whose lane is gone appears in the first one. */
-    fun board(rows: PlanRows, subjectUid: String): List<LaneView> {
+    fun markers(rows: PlanRows): List<MarkerRow> = rows.markers.filter { !it.deleted }.sortedWith(MARKER_ORDER)
+
+    /**
+     * The board of a subject. A task whose lane is gone appears in the first one. [today] is the study day, against
+     * which a due date is overdue.
+     */
+    fun board(rows: PlanRows, subjectUid: String, today: String = ""): List<LaneView> {
         val lanes = lanes(rows, subjectUid)
         val first = lanes.firstOrNull() ?: return emptyList()
-        val shown = lanes.map { it.uid }.toSet()
+        val shown = lanes.associateBy { it.uid }
         val tasks = rows.tasks.filter { !it.deleted && it.subjectUid == subjectUid }.sortedWith(TASK_ORDER)
-            .map { TaskView(it.uid, subjectUid, if (it.laneUid in shown) it.laneUid else first.uid, it.title) }
-            .groupBy { it.laneUid }
-        return lanes.map { LaneView(it.uid, it.title, it.state, tasks[it.uid].orEmpty()) }
+        val laneOf = tasks.associate { it.uid to (shown[it.laneUid] ?: first) }
+        val parents = parents(tasks)
+        val children = parents.entries.groupBy({ it.value.uid }, { it.key })
+        val marked = markedTasks(rows)
+        val tagged = rows.tags.filter { !it.deleted }.groupBy { it.taskUid }
+        val views = tasks.map { task ->
+            val lane = laneOf.getValue(task.uid)
+            val own = children[task.uid].orEmpty()
+            TaskView(
+                uid = task.uid,
+                subjectUid = subjectUid,
+                laneUid = lane.uid,
+                title = task.title,
+                markers = marked[task.uid].orEmpty(),
+                stoppedAt = task.notes.stoppedAt,
+                review = task.notes.review,
+                tags = tagged[task.uid].orEmpty().sortedBy { it.key }.map { it.title },
+                due = task.notes.dueDate?.let { DueView(it, it < today && lane.state != LaneState.DONE) },
+                parent = parents[task.uid]?.let { TaskRef(it.uid, it.title) },
+                children = own.size,
+                childrenDone = own.count { laneOf.getValue(it).state == LaneState.DONE },
+            )
+        }.groupBy { it.laneUid }
+        return lanes.map { LaneView(it.uid, it.title, it.state, views[it.uid].orEmpty()) }
+    }
+
+    /**
+     * The parent of each task that has one. There is one level: a task whose parent points to a task of the subject
+     * has none, which is also what two devices that made each the parent of the other see.
+     */
+    private fun parents(tasks: List<TaskRow>): Map<String, TaskRow> {
+        val byUid = tasks.associateBy { it.uid }
+        fun pointedBy(task: TaskRow) = task.notes.parentUid?.takeIf { it != task.uid }?.let(byUid::get)
+        return tasks.mapNotNull { task ->
+            pointedBy(task)?.takeIf { pointedBy(it) == null }?.let { task.uid to it }
+        }.toMap()
+    }
+
+    private fun markedTasks(rows: PlanRows): Map<String, Set<String>> {
+        val there = markers(rows).map { it.uid }.toSet()
+        return rows.marks.filter { !it.deleted && it.markerUid in there }
+            .groupBy({ it.taskUid }, { it.markerUid }).mapValues { it.value.toSet() }
     }
 
     /** The task, while it and its subject are there. */
@@ -51,6 +96,9 @@ internal object BoardRules {
     /** The rank that puts a lane at the end of the board of a subject. */
     fun lastLaneRank(rows: PlanRows, subjectUid: String): String =
         Ranks.between(rows.lanes.filter { it.subjectUid == subjectUid }.maxOfOrNull { it.rank }, null)
+
+    /** The rank that puts a marker at the end of the list. */
+    fun lastMarkerRank(rows: PlanRows): String = Ranks.between(rows.markers.maxOfOrNull { it.rank }, null)
 
     /** The ranks that move a lane one place; empty when it cannot move that way. */
     fun movedLane(rows: PlanRows, lane: LaneRow, up: Boolean): Map<String, String> =

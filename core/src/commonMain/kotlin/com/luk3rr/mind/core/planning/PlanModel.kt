@@ -23,6 +23,9 @@ data class PlanRows(
     val currentUid: String? = null,
     val lanes: List<LaneRow> = emptyList(),
     val tasks: List<TaskRow> = emptyList(),
+    val markers: List<MarkerRow> = emptyList(),
+    val marks: List<MarkRow> = emptyList(),
+    val tags: List<TagRow> = emptyList(),
 )
 
 /** A subject of the queue as a screen shows it. */
@@ -52,6 +55,8 @@ data class PlanView(
     val concluded: List<SubjectView> = emptyList(),
     /** Whether this device shows the queue over the screens folded into one line. */
     val bandCollapsed: Boolean = false,
+    /** The markers of what was done, the same for every subject. */
+    val markers: List<MarkerView> = emptyList(),
 ) {
     /** Every subject, those in the queue first. */
     val subjects: List<SubjectView> get() = queue + concluded

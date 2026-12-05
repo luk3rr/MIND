@@ -61,19 +61,21 @@ internal object QueueRules {
 
     fun view(rows: PlanRows, context: ViewContext): PlanView {
         val current = current(rows)?.uid
+        val today = StudyDay.of(context.nowMs, context.tz)
         fun viewOf(subject: SubjectRow) = SubjectView(
             subject.uid,
             subject.title,
             subject.seenAt?.let { daysSince(it, context.nowMs, context.tz) },
             subject.uid == current,
             subject.workspaceUid?.let(context.workspaces::get),
-            BoardRules.board(rows, subject.uid),
+            BoardRules.board(rows, subject.uid, today),
         )
         return PlanView(
             queue(rows).map(::viewOf),
             context.writable,
             concluded(rows).map(::viewOf),
             context.bandCollapsed,
+            BoardRules.markers(rows).map { MarkerView(it.uid, it.title) },
         )
     }
 }

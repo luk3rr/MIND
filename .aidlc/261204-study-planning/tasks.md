@@ -42,10 +42,10 @@ Cada unit termina com o comando de verificação verde, commit explicado e CI ve
 
 ## UNIT-4 — detalhes da tarefa
 
-- [ ] T-4.1 Marcadores e o diálogo de marcadores — FR-13
-- [ ] T-4.2 Onde parei e o que revisar (várias linhas, Enter quebra a linha); marcar como revisada com desfazer — FR-14, FR-16
-- [ ] T-4.3 Tags e prazo, com o vencido destacado — FR-15
-- [ ] T-4.4 Tarefa pai com um nível e contagem de filhas — FR-17
+- [x] T-4.1 Marcadores e o diálogo de marcadores — FR-13
+- [x] T-4.2 Onde parei e o que revisar (várias linhas, Enter quebra a linha); marcar como revisada com desfazer — FR-14, FR-16
+- [x] T-4.3 Tags e prazo, com o vencido destacado — FR-15
+- [x] T-4.4 Tarefa pai com um nível e contagem de filhas — FR-17
 
 ## UNIT-5 — visão global
 

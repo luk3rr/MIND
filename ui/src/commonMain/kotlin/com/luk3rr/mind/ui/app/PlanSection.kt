@@ -8,6 +8,17 @@ package com.luk3rr.mind.ui.app
 
 import androidx.compose.runtime.Composable
 
+/** The dialogs of the planning, which open over any of its screens. */
+@Composable
+internal fun PlanDialogs(model: PlanningModel) {
+    if (model.organizing) QueueDialog(model)
+    model.deleting?.let { DeleteSubjectDialog(model, it) }
+    val markers = model.boards.markers
+    // The markers are organized from a task, which waits behind.
+    if (markers != null) MarkerDialog(model, markers) else model.boards.editor?.let { TaskDialog(model, it) }
+    model.boards.lanes?.let { LaneDialog(model, it) }
+}
+
 /** The cycle, or the board of a subject while one is open over it. */
 @Composable
 internal fun PlanSection(model: PlanningModel, openWorkspace: (Int) -> Unit) {
