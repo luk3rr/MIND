@@ -33,13 +33,16 @@ internal object LibraryRows {
             ReplayRows.query(
                 connection,
                 "SELECT id, title, subject_user AS subjectUser, subject_inferred AS subjectInferred, " +
-                    "analyzed_at AS analyzedAt FROM material ORDER BY id",
+                    "analyzed_at AS analyzedAt FROM live_material AS material ORDER BY id",
             ),
         )
-        put("chunkCount", count(connection, "chunk"))
+        put("chunkCount", count(connection, "live_chunk"))
         put(
             "sourceTitles",
-            ReplayRows.query(connection, "SELECT id, source_title AS sourceTitle FROM item ORDER BY id LIMIT 8"),
+            ReplayRows.query(
+                connection,
+                "SELECT id, source_title AS sourceTitle FROM live_item AS item ORDER BY id LIMIT 8",
+            ),
         )
     }
 
@@ -52,7 +55,7 @@ internal object LibraryRows {
             "chunks",
             ReplayRows.query(
                 connection,
-                "SELECT id, ordinal, role, starts_unit AS startsUnit, unit FROM chunk " +
+                "SELECT id, ordinal, role, starts_unit AS startsUnit, unit FROM live_chunk AS chunk " +
                     "WHERE material_id = $materialId ORDER BY ordinal",
             ),
         )

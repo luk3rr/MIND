@@ -24,7 +24,8 @@ internal object AnalysisRows {
                     ReplayRows.query(
                         connection,
                         "SELECT id, status, analyzed_at AS analyzedAt, analysis_job_id AS analysisJobId, " +
-                            "subject_inferred AS subjectInferred FROM material WHERE id >= 10 ORDER BY id",
+                            "subject_inferred AS subjectInferred " +
+                            "FROM live_material AS material WHERE id >= 10 ORDER BY id",
                     ),
                 )
                 put(
@@ -41,7 +42,7 @@ internal object AnalysisRows {
                     ReplayRows.query(
                         connection,
                         "SELECT material_id AS materialId, ordinal, role, starts_unit AS startsUnit, unit " +
-                            "FROM chunk WHERE material_id >= 10 ORDER BY id",
+                            "FROM live_chunk AS chunk WHERE material_id >= 10 ORDER BY id",
                     ),
                 )
             }

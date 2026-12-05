@@ -25,11 +25,11 @@ private const val MATERIAL_COLUMNS =
         "m.subject_inferred, m.analyzed_at, m.created_at, " +
         "ij.state, ij.progress, ij.error_code, ij.error_detail, " +
         "aj.state, aj.progress, aj.error_code, aj.error_detail, " +
-        "(SELECT COUNT(*) FROM chunk c WHERE c.material_id = m.id) " +
-        "FROM material m LEFT JOIN job ij ON ij.id = m.job_id LEFT JOIN job aj ON aj.id = m.analysis_job_id "
+        "(SELECT COUNT(*) FROM live_chunk c WHERE c.material_id = m.id) " +
+        "FROM live_material m LEFT JOIN job ij ON ij.id = m.job_id LEFT JOIN job aj ON aj.id = m.analysis_job_id "
 
 private const val CHUNK_COLUMNS =
-    "SELECT id, material_id, ordinal, page, section, text, role, starts_unit, unit FROM chunk "
+    "SELECT id, material_id, ordinal, page, section, text, role, starts_unit, unit FROM live_chunk AS chunk "
 
 private fun SqlPreparedStatement.bind(index: Int, value: Any?) {
     when (value) {
@@ -155,20 +155,20 @@ internal class SqlLibraryReads(private val driver: SqlDriver, private val lock: 
     override suspend fun chunkCount(materialId: Int, role: String?): Int = lock.withLock {
         val (clause, extra) = roleClause(role)
         driver.rows(
-            "SELECT COUNT(*) FROM chunk WHERE material_id = ?$clause",
+            "SELECT COUNT(*) FROM live_chunk AS chunk WHERE material_id = ?$clause",
             listOf<Any?>(materialId) + extra,
         ) { checkNotNull(Columns(it).int()) }.first()
     }
 
     override suspend fun chunkOffset(materialId: Int, chunkId: Int): Int? = lock.withLock {
-        val target = driver.rows("SELECT material_id, ordinal FROM chunk WHERE id = ?", listOf(chunkId)) {
+        val target = driver.rows("SELECT material_id, ordinal FROM live_chunk AS chunk WHERE id = ?", listOf(chunkId)) {
             with(Columns(it)) { checkNotNull(int()) to checkNotNull(int()) }
         }.firstOrNull()
         if (target == null || target.first != materialId) {
             null
         } else {
             driver.rows(
-                "SELECT COUNT(*) FROM chunk WHERE material_id = ? AND ordinal < ?",
+                "SELECT COUNT(*) FROM live_chunk AS chunk WHERE material_id = ? AND ordinal < ?",
                 listOf(materialId, target.second),
             ) { checkNotNull(Columns(it).int()) }.first()
         }
@@ -181,7 +181,8 @@ internal class SqlLibraryReads(private val driver: SqlDriver, private val lock: 
     override suspend fun search(match: String, limit: Int): List<SearchRow> = lock.withLock {
         driver.rows(
             "SELECT c.id, c.material_id, m.title, c.page, c.section, c.text, bm25(chunk_fts) AS rank " +
-                "FROM chunk_fts JOIN chunk c ON c.id = chunk_fts.rowid JOIN material m ON m.id = c.material_id " +
+                "FROM chunk_fts JOIN live_chunk c ON c.id = chunk_fts.rowid " +
+                "JOIN live_material m ON m.id = c.material_id " +
                 "WHERE chunk_fts MATCH ? ORDER BY rank LIMIT ?",
             listOf(match, limit),
         ) {
@@ -208,8 +209,9 @@ internal class SqlLibraryWriter(private val driver: SqlDriver) : LibraryWriter {
     override fun renameMaterial(id: Int, title: String) {
         driver.run("UPDATE material SET title = ? WHERE id = ?", listOf(title, id))
         driver.run(
-            "UPDATE item SET source_title = ? WHERE chunk_id IN (SELECT id FROM chunk WHERE material_id = ?) " +
-                "OR run_id IN (SELECT id FROM generation_run WHERE material_id = ?)",
+            "UPDATE item SET source_title = ? " +
+                "WHERE chunk_id IN (SELECT id FROM live_chunk WHERE material_id = ?) " +
+                "OR run_id IN (SELECT id FROM live_generation_run WHERE material_id = ?)",
             listOf(title, id, id),
         )
     }
@@ -226,7 +228,7 @@ internal class SqlLibraryWriter(private val driver: SqlDriver) : LibraryWriter {
 
     override fun renumberUnits(materialId: Int) {
         val rows = driver.rows(
-            "SELECT id, role, starts_unit, unit FROM chunk WHERE material_id = ? ORDER BY ordinal",
+            "SELECT id, role, starts_unit, unit FROM live_chunk AS chunk WHERE material_id = ? ORDER BY ordinal",
             listOf(materialId),
         ) { with(Columns(it)) { UnitRow(checkNotNull(int()), text(), int(), int()) } }
         var unit = 0
@@ -244,6 +246,6 @@ internal class SqlLibraryWriter(private val driver: SqlDriver) : LibraryWriter {
     }
 
     override fun deleteMaterial(id: Int) {
-        driver.run("DELETE FROM material WHERE id = ?", listOf(id))
+        driver.markDeleted("material", "id = ?", listOf(id))
     }
 }

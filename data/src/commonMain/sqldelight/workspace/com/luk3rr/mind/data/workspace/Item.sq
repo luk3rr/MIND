@@ -45,12 +45,12 @@ SELECT
       AND chunk_material.kind = 'pdf'
     THEN 1 ELSE 0
   END AS has_pdf
-FROM item
-INNER JOIN generation_run ON generation_run.id = item.run_id
-LEFT JOIN material AS run_material ON run_material.id = generation_run.material_id
-LEFT JOIN topic ON topic.id = item.topic_id
-LEFT JOIN chunk ON chunk.id = item.chunk_id
-LEFT JOIN material AS chunk_material ON chunk_material.id = chunk.material_id
+FROM live_item AS item
+INNER JOIN live_generation_run AS generation_run ON generation_run.id = item.run_id
+LEFT JOIN live_material AS run_material ON run_material.id = generation_run.material_id
+LEFT JOIN live_topic AS topic ON topic.id = item.topic_id
+LEFT JOIN live_chunk AS chunk ON chunk.id = item.chunk_id
+LEFT JOIN live_material AS chunk_material ON chunk_material.id = chunk.material_id
 ORDER BY item.id ASC;
 
 catalogById:
@@ -75,12 +75,12 @@ SELECT
       AND chunk_material.kind = 'pdf'
     THEN 1 ELSE 0
   END AS has_pdf
-FROM item
-INNER JOIN generation_run ON generation_run.id = item.run_id
-LEFT JOIN material AS run_material ON run_material.id = generation_run.material_id
-LEFT JOIN topic ON topic.id = item.topic_id
-LEFT JOIN chunk ON chunk.id = item.chunk_id
-LEFT JOIN material AS chunk_material ON chunk_material.id = chunk.material_id
+FROM live_item AS item
+INNER JOIN live_generation_run AS generation_run ON generation_run.id = item.run_id
+LEFT JOIN live_material AS run_material ON run_material.id = generation_run.material_id
+LEFT JOIN live_topic AS topic ON topic.id = item.topic_id
+LEFT JOIN live_chunk AS chunk ON chunk.id = item.chunk_id
+LEFT JOIN live_material AS chunk_material ON chunk_material.id = chunk.material_id
 WHERE item.id = ?;
 
 itemDetail:
@@ -101,9 +101,9 @@ SELECT
   CASE
     WHEN i.chunk_id IS NOT NULL AND i.source_page IS NOT NULL AND m.kind = 'pdf' THEN m.id
   END AS pdf_material_id
-FROM item i
-LEFT JOIN generation_run g ON g.id = i.run_id
-LEFT JOIN topic t ON t.id = i.topic_id
-LEFT JOIN chunk c ON c.id = i.chunk_id
-LEFT JOIN material m ON m.id = c.material_id
+FROM live_item i
+LEFT JOIN live_generation_run g ON g.id = i.run_id
+LEFT JOIN live_topic t ON t.id = i.topic_id
+LEFT JOIN live_chunk c ON c.id = i.chunk_id
+LEFT JOIN live_material m ON m.id = c.material_id
 WHERE i.id = ?;

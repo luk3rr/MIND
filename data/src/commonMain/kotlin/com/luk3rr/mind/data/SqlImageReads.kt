@@ -14,7 +14,7 @@ import com.luk3rr.mind.core.store.ImageWriter
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-private const val IMAGE_COLUMNS = "SELECT hash, ext, mime, bytes, width, height, animated FROM image "
+private const val IMAGE_COLUMNS = "SELECT hash, ext, mime, bytes, width, height, animated FROM live_image AS image "
 
 private fun imageOf(cursor: SqlCursor): ImageRow = with(Columns(cursor)) {
     ImageRow(
@@ -39,7 +39,7 @@ internal class SqlImageReads(private val driver: SqlDriver, private val lock: Mu
     }
 
     override suspend fun itemPayloads(): List<String> = lock.withLock {
-        driver.rows("SELECT payload_json FROM item") { checkNotNull(Columns(it).text()) }
+        driver.rows("SELECT payload_json FROM live_item AS item") { checkNotNull(Columns(it).text()) }
     }
 }
 
@@ -48,7 +48,10 @@ internal class SqlImageWriter(private val driver: SqlDriver) : ImageWriter {
     override fun insertImage(row: ImageRow, createdAt: String) {
         driver.run(
             "INSERT INTO image (hash, ext, mime, bytes, width, height, animated, created_at) " +
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING",
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (hash) DO UPDATE SET ext = excluded.ext, " +
+                "mime = excluded.mime, bytes = excluded.bytes, width = excluded.width, height = excluded.height, " +
+                "animated = excluded.animated, created_at = excluded.created_at, deleted_at = NULL " +
+                "WHERE image.deleted_at IS NOT NULL",
             listOf(
                 row.hash,
                 row.ext,
@@ -63,6 +66,6 @@ internal class SqlImageWriter(private val driver: SqlDriver) : ImageWriter {
     }
 
     override fun deleteImage(hash: String) {
-        driver.run("DELETE FROM image WHERE hash = ?", listOf(hash))
+        driver.markDeleted("image", "hash = ?", listOf(hash))
     }
 }

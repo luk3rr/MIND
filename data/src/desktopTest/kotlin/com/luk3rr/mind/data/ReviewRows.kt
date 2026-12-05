@@ -21,8 +21,8 @@ internal object ReviewRows {
                 connection,
                 "SELECT id, run_id AS runId, kind, subtype, status, edited, topic_id AS topicId, " +
                     "approved_at AS approvedAt, payload_json AS payloadJson, chunk_id AS chunkId, " +
-                    "source_title AS sourceTitle, source_page AS sourcePage, quote, origin FROM item " +
-                    "WHERE run_id IN (SELECT id FROM generation_run WHERE id >= 5) ORDER BY id",
+                    "source_title AS sourceTitle, source_page AS sourcePage, quote, origin FROM live_item AS item " +
+                    "WHERE run_id IN (SELECT id FROM live_generation_run AS generation_run WHERE id >= 5) ORDER BY id",
             ),
         )
         put(
@@ -31,15 +31,15 @@ internal object ReviewRows {
                 connection,
                 "SELECT id, kind, subtype, material_id AS materialId, model, status, approved, " +
                     "approved_unedited AS approvedUnedited, discarded_review AS discardedReview " +
-                    "FROM generation_run WHERE id >= 5 ORDER BY id",
+                    "FROM live_generation_run AS generation_run WHERE id >= 5 ORDER BY id",
             ),
         )
-        put("topics", ReplayRows.query(connection, "SELECT id, name FROM topic ORDER BY id"))
+        put("topics", ReplayRows.query(connection, "SELECT id, name FROM live_topic AS topic ORDER BY id"))
         put(
             "images",
             ReplayRows.query(
                 connection,
-                "SELECT hash, ext, mime, bytes, width, height, animated FROM image ORDER BY hash",
+                "SELECT hash, ext, mime, bytes, width, height, animated FROM live_image AS image ORDER BY hash",
             ),
         )
     }

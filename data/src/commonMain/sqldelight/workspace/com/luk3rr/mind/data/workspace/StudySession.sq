@@ -12,6 +12,7 @@ CREATE TABLE study_session (
   material_id INTEGER,
   topic_id INTEGER,
   uid TEXT,
+  deleted_at TEXT,
   FOREIGN KEY (material_id) REFERENCES material(id) ON UPDATE NO ACTION ON DELETE SET NULL,
   FOREIGN KEY (topic_id) REFERENCES topic(id) ON UPDATE NO ACTION ON DELETE SET NULL
 );
@@ -29,48 +30,45 @@ SELECT last_insert_rowid();
 update:
 UPDATE study_session SET ended_at = ?, seconds = ? WHERE id = ?;
 
-deleteById:
-DELETE FROM study_session WHERE id = ?;
-
 exists:
-SELECT COUNT(*) FROM study_session WHERE id = ?;
+SELECT COUNT(*) FROM live_study_session AS study_session WHERE id = ?;
 
 -- Seconds of a study day by source; the interval that is still open (:excluded) is counted from the clock instead.
 daySeconds:
-SELECT source, COALESCE(SUM(seconds), 0) FROM study_session WHERE day = :day AND (:excluded IS NULL OR id != :excluded) GROUP BY source;
+SELECT source, COALESCE(SUM(seconds), 0) FROM live_study_session AS study_session WHERE day = :day AND (:excluded IS NULL OR id != :excluded) GROUP BY source;
 
 latest:
 SELECT s.id, s.started_at, s.ended_at, s.seconds, s.source, s.day, t.name, m.title
-FROM study_session s
-LEFT JOIN topic t ON t.id = s.topic_id
-LEFT JOIN material m ON m.id = s.material_id
+FROM live_study_session s
+LEFT JOIN live_topic t ON t.id = s.topic_id
+LEFT JOIN live_material m ON m.id = s.material_id
 ORDER BY s.id DESC
 LIMIT ?;
 
 perDay:
-SELECT day, source, SUM(seconds) FROM study_session WHERE day >= ? GROUP BY day, source ORDER BY day, source;
+SELECT day, source, SUM(seconds) FROM live_study_session AS study_session WHERE day >= ? GROUP BY day, source ORDER BY day, source;
 
 byTopic:
 SELECT s.topic_id, t.name, SUM(s.seconds)
-FROM study_session s
-LEFT JOIN topic t ON t.id = s.topic_id
+FROM live_study_session s
+LEFT JOIN live_topic t ON t.id = s.topic_id
 WHERE s.day >= ?
 GROUP BY s.topic_id
 ORDER BY s.topic_id ASC;
 
 byMaterial:
 SELECT m.id, m.title, SUM(s.seconds)
-FROM study_session s
-JOIN material m ON m.id = s.material_id
+FROM live_study_session s
+JOIN live_material m ON m.id = s.material_id
 WHERE s.day >= ?
 GROUP BY m.id
 ORDER BY m.id ASC;
 
 topicExists:
-SELECT COUNT(*) FROM topic WHERE id = ?;
+SELECT COUNT(*) FROM live_topic AS topic WHERE id = ?;
 
 materialExists:
-SELECT COUNT(*) FROM material WHERE id = ?;
+SELECT COUNT(*) FROM live_material AS material WHERE id = ?;
 
 topicOfItem:
-SELECT topic_id FROM item WHERE id = ?;
+SELECT topic_id FROM live_item AS item WHERE id = ?;

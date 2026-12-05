@@ -5,26 +5,24 @@
 CREATE TABLE topic (
   id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
   name TEXT NOT NULL,
-  uid TEXT
+  uid TEXT,
+  deleted_at TEXT
 );
 
 topics:
-SELECT id, name FROM topic ORDER BY lower(name);
+SELECT id, name FROM live_topic AS topic ORDER BY lower(name);
 
 approvedPerTopic:
 SELECT topic_id, kind, COUNT(*)
-FROM item
+FROM live_item AS item
 WHERE status = 'approved' AND topic_id IS NOT NULL
 GROUP BY topic_id, kind;
 
 nameTaken:
-SELECT COUNT(*) FROM topic WHERE lower(name) = :lowerName AND id != :exceptId;
+SELECT COUNT(*) FROM live_topic AS topic WHERE lower(name) = :lowerName AND id != :exceptId;
 
 rename:
 UPDATE topic SET name = ? WHERE id = ?;
 
 moveItems:
 UPDATE item SET topic_id = :targetId WHERE topic_id = :sourceId;
-
-delete:
-DELETE FROM topic WHERE id = ?;

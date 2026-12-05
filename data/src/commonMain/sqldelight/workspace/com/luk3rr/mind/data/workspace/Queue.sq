@@ -7,9 +7,9 @@
 
 dueLearning:
 SELECT cs.item_id, i.topic_id, g.material_id
-FROM card_state cs
-JOIN item i ON i.id = cs.item_id
-LEFT JOIN generation_run g ON g.id = i.run_id
+FROM live_card_state cs
+JOIN live_item i ON i.id = cs.item_id
+LEFT JOIN live_generation_run g ON g.id = i.run_id
 WHERE i.status = 'approved' AND i.kind = 'card'
   AND (:topicId IS NULL OR i.topic_id = :topicId)
   AND (:subtype IS NULL OR i.subtype = :subtype)
@@ -20,9 +20,9 @@ LIMIT :limit;
 
 dueReview:
 SELECT cs.item_id, i.topic_id, g.material_id
-FROM card_state cs
-JOIN item i ON i.id = cs.item_id
-LEFT JOIN generation_run g ON g.id = i.run_id
+FROM live_card_state cs
+JOIN live_item i ON i.id = cs.item_id
+LEFT JOIN live_generation_run g ON g.id = i.run_id
 WHERE i.status = 'approved' AND i.kind = 'card'
   AND (:topicId IS NULL OR i.topic_id = :topicId)
   AND (:subtype IS NULL OR i.subtype = :subtype)
@@ -33,21 +33,21 @@ LIMIT :limit;
 
 unseen:
 SELECT i.id, i.topic_id, g.material_id
-FROM item i
-LEFT JOIN generation_run g ON g.id = i.run_id
+FROM live_item i
+LEFT JOIN live_generation_run g ON g.id = i.run_id
 WHERE i.status = 'approved' AND i.kind = 'card'
   AND (:topicId IS NULL OR i.topic_id = :topicId)
   AND (:subtype IS NULL OR i.subtype = :subtype)
   AND (:materialId IS NULL OR g.material_id = :materialId)
-  AND i.id NOT IN (SELECT item_id FROM card_state)
+  AND i.id NOT IN (SELECT item_id FROM live_card_state AS card_state)
 ORDER BY i.approved_at ASC, i.id ASC
 LIMIT :limit;
 
 countLearning:
 SELECT COUNT(*)
-FROM card_state cs
-JOIN item i ON i.id = cs.item_id
-LEFT JOIN generation_run g ON g.id = i.run_id
+FROM live_card_state cs
+JOIN live_item i ON i.id = cs.item_id
+LEFT JOIN live_generation_run g ON g.id = i.run_id
 WHERE i.status = 'approved' AND i.kind = 'card'
   AND (:topicId IS NULL OR i.topic_id = :topicId)
   AND (:subtype IS NULL OR i.subtype = :subtype)
@@ -56,9 +56,9 @@ WHERE i.status = 'approved' AND i.kind = 'card'
 
 countReview:
 SELECT COUNT(*)
-FROM card_state cs
-JOIN item i ON i.id = cs.item_id
-LEFT JOIN generation_run g ON g.id = i.run_id
+FROM live_card_state cs
+JOIN live_item i ON i.id = cs.item_id
+LEFT JOIN live_generation_run g ON g.id = i.run_id
 WHERE i.status = 'approved' AND i.kind = 'card'
   AND (:topicId IS NULL OR i.topic_id = :topicId)
   AND (:subtype IS NULL OR i.subtype = :subtype)
@@ -67,19 +67,19 @@ WHERE i.status = 'approved' AND i.kind = 'card'
 
 countUnseen:
 SELECT COUNT(*)
-FROM item i
-LEFT JOIN generation_run g ON g.id = i.run_id
+FROM live_item i
+LEFT JOIN live_generation_run g ON g.id = i.run_id
 WHERE i.status = 'approved' AND i.kind = 'card'
   AND (:topicId IS NULL OR i.topic_id = :topicId)
   AND (:subtype IS NULL OR i.subtype = :subtype)
   AND (:materialId IS NULL OR g.material_id = :materialId)
-  AND i.id NOT IN (SELECT item_id FROM card_state);
+  AND i.id NOT IN (SELECT item_id FROM live_card_state AS card_state);
 
 waitingDue:
 SELECT cs.due
-FROM card_state cs
-JOIN item i ON i.id = cs.item_id
-LEFT JOIN generation_run g ON g.id = i.run_id
+FROM live_card_state cs
+JOIN live_item i ON i.id = cs.item_id
+LEFT JOIN live_generation_run g ON g.id = i.run_id
 WHERE i.status = 'approved' AND i.kind = 'card'
   AND (:topicId IS NULL OR i.topic_id = :topicId)
   AND (:subtype IS NULL OR i.subtype = :subtype)
@@ -88,45 +88,45 @@ WHERE i.status = 'approved' AND i.kind = 'card'
 ORDER BY cs.due ASC;
 
 reviewedOn:
-SELECT COUNT(*) FROM review_log WHERE day = ?;
+SELECT COUNT(*) FROM live_review_log AS review_log WHERE day = ?;
 
 newStudiedOn:
-SELECT COUNT(*) FROM review_log WHERE day = ? AND previous_state_json IS NULL;
+SELECT COUNT(*) FROM live_review_log AS review_log WHERE day = ? AND previous_state_json IS NULL;
 
 facetTopics:
 SELECT t.id, t.name, COUNT(i.id)
-FROM topic t
-JOIN item i ON i.topic_id = t.id
+FROM live_topic t
+JOIN live_item i ON i.topic_id = t.id
 WHERE i.status = 'approved' AND i.kind = :kind
 GROUP BY t.id
 ORDER BY t.name ASC;
 
 facetMaterials:
 SELECT m.id, m.title, COUNT(i.id)
-FROM material m
-JOIN generation_run g ON g.material_id = m.id
-JOIN item i ON i.run_id = g.id
+FROM live_material m
+JOIN live_generation_run g ON g.material_id = m.id
+JOIN live_item i ON i.run_id = g.id
 WHERE i.status = 'approved' AND i.kind = :kind
 GROUP BY m.id
 ORDER BY m.title ASC;
 
 facetSubtypes:
 SELECT i.subtype, COUNT(i.id)
-FROM item i
+FROM live_item i
 WHERE i.status = 'approved' AND i.kind = :kind
 GROUP BY i.subtype
 ORDER BY i.subtype ASC;
 
 countApproved:
-SELECT COUNT(*) FROM item WHERE status = 'approved' AND kind = ?;
+SELECT COUNT(*) FROM live_item AS item WHERE status = 'approved' AND kind = ?;
 
 countMaterials:
-SELECT COUNT(*) FROM material;
+SELECT COUNT(*) FROM live_material AS material;
 
 practiceQuestions:
 SELECT i.id, i.topic_id, g.material_id
-FROM item i
-LEFT JOIN generation_run g ON g.id = i.run_id
+FROM live_item i
+LEFT JOIN live_generation_run g ON g.id = i.run_id
 WHERE i.status = 'approved' AND i.kind = 'question'
   AND (:topicId IS NULL OR i.topic_id = :topicId)
   AND (:subtype IS NULL OR i.subtype = :subtype)

@@ -12,7 +12,8 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import java.io.File
 
-private const val LAST_RUNS = "(SELECT id FROM generation_run WHERE id >= (SELECT MAX(id) - 1 FROM generation_run))"
+private const val LAST_RUNS =
+    "(SELECT id FROM live_generation_run WHERE id >= (SELECT MAX(id) - 1 FROM live_generation_run))"
 
 /** The rows of a generation: the last two runs, their items, the topics and the jobs. */
 internal object GenerationRows {
@@ -23,10 +24,19 @@ internal object GenerationRows {
                 put("kind", JsonPrimitive("generation"))
                 put(
                     "run",
-                    ReplayRows.query(connection, "SELECT * FROM generation_run WHERE id IN $LAST_RUNS ORDER BY id"),
+                    ReplayRows.query(
+                        connection,
+                        "SELECT * FROM live_generation_run AS generation_run WHERE id IN $LAST_RUNS ORDER BY id",
+                    ),
                 )
-                put("item", ReplayRows.query(connection, "SELECT * FROM item WHERE run_id IN $LAST_RUNS ORDER BY id"))
-                put("topic", ReplayRows.query(connection, "SELECT * FROM topic ORDER BY id"))
+                put(
+                    "item",
+                    ReplayRows.query(
+                        connection,
+                        "SELECT * FROM live_item AS item WHERE run_id IN $LAST_RUNS ORDER BY id",
+                    ),
+                )
+                put("topic", ReplayRows.query(connection, "SELECT * FROM live_topic AS topic ORDER BY id"))
                 put(
                     "job",
                     ReplayRows.query(

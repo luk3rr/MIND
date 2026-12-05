@@ -25,9 +25,9 @@ VALUES (?, ?, ?, ?, ?, ?, ?, ?);
 
 eligible:
 SELECT i.id
-FROM item i
+FROM live_item i
 WHERE i.kind = 'question' AND i.status = 'approved'
-  AND i.run_id IN (SELECT id FROM generation_run WHERE material_id = :materialId)
+  AND i.run_id IN (SELECT id FROM live_generation_run AS generation_run WHERE material_id = :materialId)
   AND i.id NOT IN (SELECT item_id FROM attempt)
 ORDER BY i.approved_at ASC, i.id ASC;
 
@@ -43,7 +43,7 @@ ORDER BY id ASC;
 historyRows:
 SELECT p.round_id, p.correct, p.answered_at
 FROM pretest_attempt p
-JOIN item i ON i.id = p.item_id
-JOIN generation_run g ON g.id = i.run_id
+JOIN live_item i ON i.id = p.item_id
+JOIN live_generation_run g ON g.id = i.run_id
 WHERE g.material_id = ?
 ORDER BY p.id ASC;

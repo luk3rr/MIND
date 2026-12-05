@@ -19,7 +19,7 @@ internal object ChatRows {
         return BundledSQLiteDriver().open(file.absolutePath, 1).use { connection ->
             buildJsonObject {
                 put("kind", JsonPrimitive("chat"))
-                put("chat", ReplayRows.query(connection, "SELECT * FROM chat_message ORDER BY id"))
+                put("chat", ReplayRows.query(connection, "SELECT * FROM live_chat_message AS chat_message ORDER BY id"))
             }
         }
     }

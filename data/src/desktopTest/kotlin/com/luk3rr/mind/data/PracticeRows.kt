@@ -75,7 +75,8 @@ internal object PracticeRows {
                 "SELECT id, run_id AS runId, kind, subtype, payload_json AS payloadJson, status, " +
                     "topic_id AS topicId, chunk_id AS chunkId, source_title AS sourceTitle, " +
                     "source_page AS sourcePage, quote, origin, origin_item_id AS originItemId, " +
-                    "created_at AS createdAt, approved_at AS approvedAt FROM item WHERE origin = 'error_note' " +
+                    "created_at AS createdAt, approved_at AS approvedAt " +
+                    "FROM live_item AS item WHERE origin = 'error_note' " +
                     "ORDER BY id",
             ),
         )
@@ -84,18 +85,20 @@ internal object PracticeRows {
             ReplayRows.query(
                 connection,
                 "SELECT id, kind, subtype, material_id AS materialId, model, requested, status, " +
-                    "finished_at AS finishedAt FROM generation_run WHERE kind = 'notebook' ORDER BY id",
+                    "finished_at AS finishedAt " +
+                    "FROM live_generation_run AS generation_run WHERE kind = 'notebook' ORDER BY id",
             ),
         )
     }
 
     private fun kotlinx.serialization.json.JsonObjectBuilder.topics(connection: SQLiteConnection) {
-        put("topics", ReplayRows.query(connection, "SELECT id, name FROM topic ORDER BY id"))
+        put("topics", ReplayRows.query(connection, "SELECT id, name FROM live_topic AS topic ORDER BY id"))
         put(
             "itemTopics",
             ReplayRows.query(
                 connection,
-                "SELECT topic_id AS topicId, COUNT(*) AS items FROM item GROUP BY topic_id ORDER BY topic_id",
+                "SELECT topic_id AS topicId, COUNT(*) AS items " +
+                    "FROM live_item AS item GROUP BY topic_id ORDER BY topic_id",
             ),
         )
     }

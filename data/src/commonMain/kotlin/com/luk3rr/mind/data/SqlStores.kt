@@ -418,7 +418,7 @@ internal class SqlTopicReads(private val database: WorkspaceDatabase, private va
     override suspend fun topicList(): List<TopicRow> = lock.withLock {
         val counts =
             database.topicQueries.approvedPerTopic { topicId, kind, total ->
-                (topicId.toInt() to kind) to total.toInt()
+                (checkNotNull(topicId).toInt() to kind) to total.toInt()
             }.executeAsList().toMap()
         database.topicQueries.topics { id, name ->
             TopicRow(id.toInt(), name, counts[id.toInt() to "card"] ?: 0, counts[id.toInt() to "question"] ?: 0)
@@ -431,18 +431,18 @@ internal class SqlTopicReads(private val database: WorkspaceDatabase, private va
 }
 
 /** The writes of the topics over a workspace database. */
-private class SqlTopicWriter(private val database: WorkspaceDatabase) : TopicWriter {
+private class SqlTopicWriter(private val database: WorkspaceDatabase, private val driver: SqlDriver) : TopicWriter {
     override fun renameTopic(id: Int, name: String) {
         database.topicQueries.rename(name, id.toLong())
     }
 
     override fun mergeTopics(sourceId: Int, targetId: Int) {
         database.topicQueries.moveItems(targetId.toLong(), sourceId.toLong())
-        database.topicQueries.delete(sourceId.toLong())
+        deleteTopic(sourceId)
     }
 
     override fun deleteTopic(id: Int) {
-        database.topicQueries.delete(id.toLong())
+        driver.markDeleted("topic", "id = ?", listOf(id))
     }
 }
 
@@ -535,7 +535,7 @@ internal class SqlStatsReads(private val database: WorkspaceDatabase, private va
         MaterialFigures(
             materials = q.materialList { id, title -> id.toInt() to title }.executeAsList(),
             items = q.materialItems { id, kind, status, material ->
-                MaterialItem(id.toInt(), kind, status, material.toInt())
+                MaterialItem(id.toInt(), kind, status, checkNotNull(material).toInt())
             }
                 .executeAsList(),
             cardEvents = q.cardEvents { item, total, good ->
@@ -610,7 +610,9 @@ class SqlWorkspaceStore(private val driver: SqlDriver, private val lock: Mutex =
     override suspend fun appliedMigrations(): List<String> = lock.withLock { driver.appliedMigrationIds() }
 
     override suspend fun materialUid(materialId: Int): String? = lock.withLock {
-        driver.rows("SELECT uid FROM material WHERE id = ?", listOf(materialId)) { Columns(it).text() }.firstOrNull()
+        driver.rows("SELECT uid FROM live_material AS material WHERE id = ?", listOf(materialId)) {
+            Columns(it).text()
+        }.firstOrNull()
     }
 
     override suspend fun items(): List<ItemRow> =
@@ -681,14 +683,14 @@ private class SqlWorkspaceWriter(private val database: WorkspaceDatabase, privat
     AttemptWriter by SqlAttemptWriter(database),
     PretestWriter by SqlPretestWriter(database),
     NotebookWriter by SqlNotebookWriter(database),
-    TopicWriter by SqlTopicWriter(database) {
+    TopicWriter by SqlTopicWriter(database, driver) {
     override fun saveCardState(row: CardScheduleRow, updatedAt: String) {
         // The row is changed in place: a replace would remove it first.
         driver.run(
             "INSERT INTO card_state (item_id, fsrs_json, due, state, reps, lapses, updated_at) " +
                 "VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT (item_id) DO UPDATE SET fsrs_json = excluded.fsrs_json, " +
                 "due = excluded.due, state = excluded.state, reps = excluded.reps, lapses = excluded.lapses, " +
-                "updated_at = excluded.updated_at",
+                "updated_at = excluded.updated_at, deleted_at = NULL",
             listOf(row.itemId, row.fsrsJson, row.due, row.state, row.reps, row.lapses, updatedAt),
         )
     }
@@ -717,11 +719,11 @@ private class SqlWorkspaceWriter(private val database: WorkspaceDatabase, privat
     }
 
     override fun deleteCardState(itemId: Int) {
-        database.cardStateQueries.deleteByItem(itemId.toLong())
+        driver.markDeleted("card_state", "item_id = ?", listOf(itemId))
     }
 
     override fun deleteReview(id: Long) {
-        database.reviewLogQueries.deleteById(id)
+        driver.markDeleted("review_log", "id = ?", listOf(id))
     }
 
     override fun saveMeta(key: String, value: String) {
@@ -749,7 +751,7 @@ private class SqlWorkspaceWriter(private val database: WorkspaceDatabase, privat
     }
 
     override fun deleteSession(id: Long) {
-        database.studySessionQueries.deleteById(id)
+        driver.markDeleted("study_session", "id = ?", listOf(id))
     }
 
     override fun addReview(entry: ReviewLogRow) {

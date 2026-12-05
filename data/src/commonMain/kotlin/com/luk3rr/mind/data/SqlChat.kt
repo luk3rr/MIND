@@ -18,7 +18,8 @@ import kotlinx.coroutines.sync.withLock
 internal class SqlChatReads(private val driver: SqlDriver, private val lock: Mutex) : ChatReads {
     override suspend fun latestChats(limit: Int): List<ChatRow> = lock.withLock {
         driver.rows(
-            "SELECT id, question, answer, supported, citations_json, cost_usd, created_at FROM chat_message " +
+            "SELECT id, question, answer, supported, citations_json, cost_usd, created_at " +
+                "FROM live_chat_message AS chat_message " +
                 "ORDER BY id DESC LIMIT ?",
             listOf(limit),
         ) {
@@ -57,8 +58,8 @@ internal class SqlChatWriter(private val driver: SqlDriver) : ChatWriter {
     }
 
     override fun clearChats(): Int {
-        val count = driver.rows("SELECT COUNT(*) FROM chat_message") { Columns(it).int() }.first()
-        driver.run("DELETE FROM chat_message")
+        val count = driver.rows("SELECT COUNT(*) FROM live_chat_message") { Columns(it).int() }.first()
+        driver.markDeleted("chat_message")
         return checkNotNull(count)
     }
 }

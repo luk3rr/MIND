@@ -6,47 +6,47 @@
 
 cardTotalsByTopic:
 SELECT i.topic_id, COUNT(*), COALESCE(SUM(r.rating >= 2), 0)
-FROM review_log r
-JOIN item i ON i.id = r.item_id
+FROM live_review_log r
+JOIN live_item i ON i.id = r.item_id
 WHERE i.status = 'approved' AND i.kind = 'card'
 GROUP BY i.topic_id;
 
 questionTotalsByTopic:
 SELECT i.topic_id, COUNT(*), COALESCE(SUM(a.correct), 0)
 FROM attempt a
-JOIN item i ON i.id = a.item_id
+JOIN live_item i ON i.id = a.item_id
 WHERE i.status = 'approved' AND i.kind = 'question'
 GROUP BY i.topic_id;
 
 topicNames:
-SELECT id, name FROM topic;
+SELECT id, name FROM live_topic AS topic;
 
 topicsWithApprovedItems:
-SELECT DISTINCT topic_id FROM item WHERE status = 'approved';
+SELECT DISTINCT topic_id FROM live_item AS item WHERE status = 'approved';
 
 approvedSizes:
-SELECT topic_id, kind, COUNT(*) FROM item WHERE status = 'approved' GROUP BY topic_id, kind;
+SELECT topic_id, kind, COUNT(*) FROM live_item AS item WHERE status = 'approved' GROUP BY topic_id, kind;
 
 materialList:
-SELECT id, title FROM material;
+SELECT id, title FROM live_material AS material;
 
 materialItems:
 SELECT i.id, i.kind, i.status, g.material_id
-FROM item i
-JOIN generation_run g ON g.id = i.run_id
+FROM live_item i
+JOIN live_generation_run g ON g.id = i.run_id
 WHERE g.material_id IS NOT NULL;
 
 cardEvents:
-SELECT item_id, COUNT(*), COALESCE(SUM(rating >= 2), 0) FROM review_log GROUP BY item_id;
+SELECT item_id, COUNT(*), COALESCE(SUM(rating >= 2), 0) FROM live_review_log AS review_log GROUP BY item_id;
 
 questionEvents:
 SELECT item_id, COUNT(*), COALESCE(SUM(correct), 0) FROM attempt GROUP BY item_id;
 
 dueCards:
-SELECT item_id FROM card_state WHERE state != 0 AND due <= ?;
+SELECT item_id FROM live_card_state AS card_state WHERE state != 0 AND due <= ?;
 
 reviewedCards:
-SELECT day, rating, previous_state_json FROM review_log WHERE day >= ? AND previous_state_json IS NOT NULL;
+SELECT day, rating, previous_state_json FROM live_review_log AS review_log WHERE day >= ? AND previous_state_json IS NOT NULL;
 
 confidenceTallies:
 SELECT confidence, COUNT(*), COALESCE(SUM(correct), 0)
@@ -57,21 +57,21 @@ GROUP BY confidence;
 confidentWrong:
 SELECT i.topic_id, t.name, COUNT(*) AS wrong
 FROM attempt a
-JOIN item i ON i.id = a.item_id
-JOIN topic t ON t.id = i.topic_id
+JOIN live_item i ON i.id = a.item_id
+JOIN live_topic t ON t.id = i.topic_id
 WHERE a.day >= ? AND a.confidence = 3 AND a.correct = 0
 GROUP BY i.topic_id, t.name
 ORDER BY wrong DESC, t.name
 LIMIT ?;
 
 reviewsPerDay:
-SELECT day, COUNT(*) FROM review_log WHERE day >= ? GROUP BY day;
+SELECT day, COUNT(*) FROM live_review_log AS review_log WHERE day >= ? GROUP BY day;
 
 attemptsPerDay:
 SELECT day, COUNT(*) FROM attempt WHERE day >= ? GROUP BY day;
 
 countReviews:
-SELECT COUNT(*) FROM review_log;
+SELECT COUNT(*) FROM live_review_log AS review_log;
 
 countAttempts:
 SELECT COUNT(*) FROM attempt;
@@ -80,4 +80,4 @@ attemptsOn:
 SELECT COUNT(*) FROM attempt WHERE day = ?;
 
 activeDays:
-SELECT day FROM review_log UNION SELECT day FROM attempt;
+SELECT day FROM live_review_log AS review_log UNION SELECT day FROM attempt;

@@ -6,7 +6,7 @@
 
 failures:
 SELECT item_id, COUNT(*), MAX(reviewed_at)
-FROM review_log
+FROM live_review_log AS review_log
 WHERE rating = 1
 GROUP BY item_id;
 
@@ -23,22 +23,22 @@ SELECT
   CASE
     WHEN i.chunk_id IS NOT NULL AND i.source_page IS NOT NULL AND m.kind = 'pdf' THEN m.id
   END AS pdf_material_id
-FROM item i
-LEFT JOIN topic t ON t.id = i.topic_id
-LEFT JOIN chunk c ON c.id = i.chunk_id
-LEFT JOIN material m ON m.id = c.material_id
+FROM live_item i
+LEFT JOIN live_topic t ON t.id = i.topic_id
+LEFT JOIN live_chunk c ON c.id = i.chunk_id
+LEFT JOIN live_material m ON m.id = c.material_id
 WHERE i.kind = 'card' AND i.status = 'approved'
-  AND (i.origin = 'error_note' OR i.id IN (SELECT item_id FROM review_log WHERE rating = 1))
+  AND (i.origin = 'error_note' OR i.id IN (SELECT item_id FROM live_review_log AS review_log WHERE rating = 1))
   AND (:topicId IS NULL OR i.topic_id = :topicId);
 
 cardFor:
-SELECT id FROM item WHERE origin_item_id = ? LIMIT 1;
+SELECT id FROM live_item AS item WHERE origin_item_id = ? LIMIT 1;
 
 missedCount:
 SELECT COUNT(*) FROM attempt WHERE item_id = ? AND correct = 0;
 
 notebookRun:
-SELECT id FROM generation_run
+SELECT id FROM live_generation_run AS generation_run
 WHERE kind = 'notebook'
   AND ((:materialId IS NULL AND material_id IS NULL) OR material_id = :materialId)
 LIMIT 1;

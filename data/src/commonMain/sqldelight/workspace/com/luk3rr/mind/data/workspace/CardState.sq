@@ -9,14 +9,12 @@ CREATE TABLE card_state (
   state INTEGER NOT NULL DEFAULT 0,
   reps INTEGER NOT NULL DEFAULT 0,
   lapses INTEGER NOT NULL DEFAULT 0,
-  updated_at TEXT NOT NULL
+  updated_at TEXT NOT NULL,
+  deleted_at TEXT
 );
 
 selectByItem:
-SELECT item_id, fsrs_json, due, state, reps, lapses, updated_at FROM card_state WHERE item_id = ?;
+SELECT item_id, fsrs_json, due, state, reps, lapses, updated_at FROM live_card_state AS card_state WHERE item_id = ?;
 
 restore:
 UPDATE card_state SET fsrs_json = ?, due = ?, state = ?, reps = ?, lapses = ? WHERE item_id = ?;
-
-deleteByItem:
-DELETE FROM card_state WHERE item_id = ?;

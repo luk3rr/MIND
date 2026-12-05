@@ -72,7 +72,8 @@ internal object ReplayRows {
             query(
                 connection,
                 "SELECT id, started_at AS startedAt, ended_at AS endedAt, seconds, source, day, " +
-                    "material_id AS materialId, topic_id AS topicId FROM study_session ORDER BY id DESC LIMIT 5",
+                    "material_id AS materialId, topic_id AS topicId " +
+                    "FROM live_study_session AS study_session ORDER BY id DESC LIMIT 5",
             ),
         )
     }
@@ -87,7 +88,7 @@ internal object ReplayRows {
                     connection,
                     "SELECT item_id AS itemId, fsrs_json AS fsrsJson, due, state, reps, lapses, " +
                         "updated_at AS updatedAt " +
-                        "FROM card_state WHERE item_id IN ($list) ORDER BY item_id",
+                        "FROM live_card_state AS card_state WHERE item_id IN ($list) ORDER BY item_id",
                 ),
             )
             put(
@@ -96,12 +97,15 @@ internal object ReplayRows {
                     connection,
                     "SELECT id, item_id AS itemId, rating, reviewed_at AS reviewedAt, " +
                         "previous_state_json AS previousStateJson, duration_ms AS durationMs, day " +
-                        "FROM review_log WHERE item_id IN ($list) ORDER BY id",
+                        "FROM live_review_log AS review_log WHERE item_id IN ($list) ORDER BY id",
                 ),
             )
             put(
                 "reviewLogCount",
-                query(connection, "SELECT COUNT(*) AS n FROM review_log").first().jsonObject.getValue("n"),
+                query(
+                    connection,
+                    "SELECT COUNT(*) AS n FROM live_review_log AS review_log",
+                ).first().jsonObject.getValue("n"),
             )
         }
     }

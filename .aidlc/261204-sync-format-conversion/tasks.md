@@ -34,9 +34,15 @@ testes. Desvios: as fixtures congeladas continuam no formato antigo, e os testes
 
 ## UNIT-2 — apagado por marca
 
-- [ ] T-2.1 Migração `workspace/0010`: `deleted_at`, visões `live_*`, índice parcial do tópico, recusa de `DELETE` — FR-4; teste: remoção recusada
-- [ ] T-2.2 Apagamentos viram marca e recriar revive — FR-4, FR-6; testes por caso
-- [ ] T-2.3 Leituras pelas visões — FR-5; testes: cada leitura do app dá o mesmo que no apagamento físico; leitura direta recusada
+- [x] T-2.1 Migração `workspace/0010`: `deleted_at`, visões `live_*`, índice parcial do tópico, recusa de `DELETE` — FR-4; teste: remoção recusada
+- [x] T-2.2 Apagamentos viram marca e recriar revive — FR-4, FR-6; testes por caso
+- [x] T-2.3 Leituras pelas visões — FR-5; testes: cada leitura do app dá o mesmo que no apagamento físico; leitura direta recusada
+
+Resultado (2026-12-04): `make quality` sem achados; testes de `:core`, `:data` e `:ui` no desktop verdes, com 6
+testes novos em `TombstoneTest` (cada apagamento dá, pelas visões, o mesmo que remover as linhas). Arquivos:
+`data/migrations/workspace/0010_sync_tombstones.sql`, `data/.../Tombstones.kt`, `Views.sq`, as consultas de `data` e
+os leitores de linhas dos testes. Desvio: além das tabelas marcáveis, `item` e `generation_run` também são lidos por
+visões, que esvaziam o vínculo para o apagado.
 
 ## UNIT-3 — fatos de aprovação e desfazer
 

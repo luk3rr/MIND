@@ -20,18 +20,18 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 private const val CHUNKS = "SELECT c.id, c.material_id, m.title, c.page, c.section, c.text, c.role, c.unit " +
-    "FROM chunk c INNER JOIN material m ON m.id = c.material_id WHERE "
+    "FROM live_chunk c INNER JOIN live_material m ON m.id = c.material_id WHERE "
 
-private const val CARD_FAILURES = "SELECT i.chunk_id, COUNT(*) FROM item i " +
-    "INNER JOIN review_log r ON r.item_id = i.id WHERE i.topic_id = ? AND i.status = 'approved' " +
+private const val CARD_FAILURES = "SELECT i.chunk_id, COUNT(*) FROM live_item i " +
+    "INNER JOIN live_review_log r ON r.item_id = i.id WHERE i.topic_id = ? AND i.status = 'approved' " +
     "AND r.rating = 1 AND i.chunk_id IS NOT NULL GROUP BY i.chunk_id"
 
-private const val QUESTION_FAILURES = "SELECT i.chunk_id, COUNT(*) FROM item i " +
+private const val QUESTION_FAILURES = "SELECT i.chunk_id, COUNT(*) FROM live_item i " +
     "INNER JOIN attempt a ON a.item_id = i.id WHERE i.topic_id = ? AND i.status = 'approved' " +
     "AND a.correct = 0 AND i.chunk_id IS NOT NULL GROUP BY i.chunk_id"
 
-private const val OF_MATERIAL = "(chunk_id IN (SELECT id FROM chunk WHERE material_id = ?) " +
-    "OR run_id IN (SELECT id FROM generation_run WHERE material_id = ?))"
+private const val OF_MATERIAL = "(chunk_id IN (SELECT id FROM live_chunk AS chunk WHERE material_id = ?) " +
+    "OR run_id IN (SELECT id FROM live_generation_run AS generation_run WHERE material_id = ?))"
 
 private fun chunkOf(cursor: SqlCursor): SourceChunkRow = with(Columns(cursor)) {
     SourceChunkRow(
@@ -76,19 +76,19 @@ internal class SqlGenerationReads(private val driver: SqlDriver, private val loc
         return rows("$CHUNKS c.id IN ($marks) ORDER BY c.id", ids) { chunkOf(it).copy(role = null, unit = null) }
     }
 
-    override suspend fun allTopicNames(): List<TopicName> = rows("SELECT id, name FROM topic") {
+    override suspend fun allTopicNames(): List<TopicName> = rows("SELECT id, name FROM live_topic AS topic") {
         with(Columns(it)) { TopicName(checkNotNull(int()), checkNotNull(text())) }
     }
 
     override suspend fun topTopicNames(limit: Int): List<String> = rows(
-        "SELECT t.name FROM topic t LEFT JOIN item i ON i.topic_id = t.id AND i.status <> 'discarded' " +
+        "SELECT t.name FROM live_topic t LEFT JOIN live_item i ON i.topic_id = t.id AND i.status <> 'discarded' " +
             "GROUP BY t.id ORDER BY COUNT(i.id) DESC, t.name LIMIT ?",
         listOf(limit),
         ::firstText,
     )
 
     override suspend fun itemPayloads(kind: String, subtype: String?): List<String> = rows(
-        "SELECT payload_json FROM item WHERE kind = ? AND status <> 'discarded'" +
+        "SELECT payload_json FROM live_item AS item WHERE kind = ? AND status <> 'discarded'" +
             subtype?.let { " AND subtype = ?" }.orEmpty(),
         listOfNotNull(kind, subtype),
         ::firstText,
@@ -98,7 +98,7 @@ internal class SqlGenerationReads(private val driver: SqlDriver, private val loc
         val scope = if (topicId != null) "topic_id = ?" else OF_MATERIAL
         val values = if (topicId != null) listOf<Any?>(topicId) else listOf(materialId, materialId)
         return rows(
-            "SELECT payload_json FROM item WHERE status = 'approved' AND kind = ? AND $scope " +
+            "SELECT payload_json FROM live_item AS item WHERE status = 'approved' AND kind = ? AND $scope " +
                 "ORDER BY id DESC LIMIT ?",
             listOf<Any?>(kind) + values + limit,
             ::firstText,
@@ -109,13 +109,14 @@ internal class SqlGenerationReads(private val driver: SqlDriver, private val loc
         rows(CARD_FAILURES, listOf(topicId), ::failureOf) + rows(QUESTION_FAILURES, listOf(topicId), ::failureOf)
 
     override suspend fun topicChunkIds(topicId: Int): List<Int> = rows(
-        "SELECT DISTINCT chunk_id FROM item WHERE topic_id = ? AND status <> 'discarded' " +
+        "SELECT DISTINCT chunk_id FROM live_item AS item WHERE topic_id = ? AND status <> 'discarded' " +
             "AND chunk_id IS NOT NULL ORDER BY chunk_id",
         listOf(topicId),
     ) { checkNotNull(Columns(it).int()) }
 
     override suspend fun topicPayloads(topicId: Int, limit: Int): List<String> = rows(
-        "SELECT payload_json FROM item WHERE topic_id = ? AND status <> 'discarded' ORDER BY id DESC LIMIT ?",
+        "SELECT payload_json " +
+            "FROM live_item AS item WHERE topic_id = ? AND status <> 'discarded' ORDER BY id DESC LIMIT ?",
         listOf(topicId, limit),
         ::firstText,
     )

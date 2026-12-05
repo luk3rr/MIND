@@ -14,7 +14,10 @@ import kotlinx.coroutines.sync.withLock
 /** The reads of the import; one connection, so every call takes the [lock]. */
 internal class SqlImportReads(private val driver: SqlDriver, private val lock: Mutex) : ImportReads {
     override suspend fun payloadsOfKind(kind: String): List<String> = lock.withLock {
-        driver.rows("SELECT payload_json FROM item WHERE kind = ? AND status != 'discarded'", listOf(kind)) {
+        driver.rows(
+            "SELECT payload_json FROM live_item AS item WHERE kind = ? AND status != 'discarded'",
+            listOf(kind),
+        ) {
             checkNotNull(Columns(it).text())
         }
     }

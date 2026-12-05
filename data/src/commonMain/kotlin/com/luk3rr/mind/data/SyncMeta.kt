@@ -45,8 +45,8 @@ internal fun WorkspaceDatabase.keepLocalSync(remote: VersionVector, device: Stri
 /** How much the workspace holds: cards, questions and attempts, counted straight from the tables. */
 internal fun SqlDriver.summary(): SyncSummary = executeQuery(
     null,
-    "SELECT (SELECT count(*) FROM item WHERE kind = 'card'), " +
-        "(SELECT count(*) FROM item WHERE kind = 'question'), (SELECT count(*) FROM attempt)",
+    "SELECT (SELECT count(*) FROM live_item AS item WHERE kind = 'card'), " +
+        "(SELECT count(*) FROM live_item AS item WHERE kind = 'question'), (SELECT count(*) FROM attempt)",
     { cursor ->
         cursor.next()
         QueryResult.Value(

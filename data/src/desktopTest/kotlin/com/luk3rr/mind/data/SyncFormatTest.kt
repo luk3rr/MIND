@@ -19,19 +19,19 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFails
 import kotlin.test.assertTrue
 
-private const val STAMP = "2026-03-10T15:00:00.000Z"
-private const val NOW = 1_773_154_800_000L
+internal const val STAMP = "2026-03-10T15:00:00.000Z"
+internal const val FORMAT_NOW = 1_773_154_800_000L
 
 /** The synced tables with an identifier of their own. */
-private val IDENTIFIED = listOf(
+internal val IDENTIFIED = listOf(
     "material", "chunk", "generation_run", "item", "topic", "review_log", "attempt", "pretest_attempt",
     "study_session", "chat_message",
 )
 
-private val ALL_SYNCED = IDENTIFIED + listOf("card_state", "image", "meta")
+internal val ALL_SYNCED = IDENTIFIED + listOf("card_state", "image", "meta")
 
 /** A fictional workspace in the frozen format, with a row of every synced table. */
-private val ROWS = listOf(
+internal val FICTIONAL_ROWS = listOf(
     "INSERT INTO material (title, kind, filename, stored_path, status, job_id, created_at) VALUES " +
         "('Botany', 'text', 'botany.txt', 'files/1/botany.txt', 'ready', 1, '2026-01-01T10:00:00.000Z')",
     "INSERT INTO chunk (material_id, ordinal, text) VALUES (1, 0, 'Chlorophyll absorbs light.')",
@@ -60,13 +60,13 @@ private val ROWS = listOf(
     "INSERT INTO meta (key, value) VALUES ('reader.lastPage.99', '3')",
 )
 
-private fun <T> open(database: File, block: (SQLiteConnection) -> T): T =
+internal fun <T> open(database: File, block: (SQLiteConnection) -> T): T =
     BundledSQLiteDriver().open(database.absolutePath).use { connection ->
         connection.execSQL("PRAGMA foreign_keys = ON")
         block(connection)
     }
 
-private fun SQLiteConnection.texts(sql: String): List<String> = prepare(sql).use { statement ->
+internal fun SQLiteConnection.sqlTexts(sql: String): List<String> = prepare(sql).use { statement ->
     buildList {
         while (statement.step()) {
             add(
@@ -78,23 +78,25 @@ private fun SQLiteConnection.texts(sql: String): List<String> = prepare(sql).use
     }
 }
 
-private fun File.texts(sql: String) = open(this) { it.texts(sql) }
+internal fun File.sqlTexts(sql: String) = open(this) { it.sqlTexts(sql) }
 
-private fun File.run(vararg statements: String) = open(this) { connection -> statements.forEach(connection::execSQL) }
+internal fun File.runSql(vararg statements: String) = open(this) { connection ->
+    statements.forEach(connection::execSQL)
+}
 
 /** The columns the frozen format has, row by row, so two formats can be compared. */
 private fun File.contents(): Map<String, List<String>> = open(this) { connection ->
     ALL_SYNCED.associateWith { table ->
-        val columns = connection.texts("SELECT name FROM pragma_table_info('$table')")
+        val columns = connection.sqlTexts("SELECT name FROM pragma_table_info('$table')")
             .filterNot { it in columnsAfterFreeze }
-        connection.texts("SELECT ${columns.joinToString()} FROM $table ORDER BY 1")
+        connection.sqlTexts("SELECT ${columns.joinToString()} FROM $table ORDER BY 1")
     }
 }
 
 private fun File.identifiers(): List<String> =
-    IDENTIFIED.flatMap { table -> texts("SELECT '$table', id, uid FROM $table ORDER BY id") }
+    IDENTIFIED.flatMap { table -> sqlTexts("SELECT '$table', id, uid FROM $table ORDER BY id") }
 
-private fun File.changes(): List<String> = texts("SELECT entity, uid FROM change ORDER BY seq")
+internal fun File.changes(): List<String> = sqlTexts("SELECT entity, uid FROM change ORDER BY seq")
 
 /** The conversion of a workspace to the format that can be synchronized row by row, and the log of its changes. */
 @Suppress("TooManyFunctions") // one test per behaviour
@@ -110,7 +112,7 @@ class SyncFormatTest {
         val database = File(root, "$name/workspace.db")
         database.parentFile.mkdirs()
         migrateFile(database, frozenMigrations)
-        database.run(*ROWS.toTypedArray())
+        database.runSql(*FICTIONAL_ROWS.toTypedArray())
         return database
     }
 
@@ -123,14 +125,14 @@ class SyncFormatTest {
         migrateFile(database)
         val after = database.contents()
         ALL_SYNCED.minus("meta").forEach { assertEquals(before.getValue(it), after.getValue(it), it) }
-        val uid = database.texts("SELECT uid FROM material").single()
+        val uid = database.sqlTexts("SELECT uid FROM material").single()
         assertEquals(
             listOf("new_per_day|10", "reader.lastPage.$uid|7", "time.idleSeconds|90"),
-            database.texts("SELECT key, value FROM meta ORDER BY key"),
+            database.sqlTexts("SELECT key, value FROM meta ORDER BY key"),
         )
         assertEquals(emptyList(), database.changes())
-        assertEquals(listOf("ok"), database.texts("PRAGMA integrity_check"))
-        assertEquals(emptyList(), database.texts("PRAGMA foreign_key_check"))
+        assertEquals(listOf("ok"), database.sqlTexts("PRAGMA integrity_check"))
+        assertEquals(emptyList(), database.sqlTexts("PRAGMA foreign_key_check"))
     }
 
     @Test
@@ -147,9 +149,9 @@ class SyncFormatTest {
     fun rowsMadeOnDifferentDevicesNeverShareAnIdentifier() {
         val copies = listOf("a", "b", "c").map(::converted)
         copies.forEach {
-            it.run("INSERT INTO topic (name) VALUES ('New')")
+            it.runSql("INSERT INTO topic (name) VALUES ('New')")
         }
-        val made = copies.map { it.texts("SELECT uid FROM topic WHERE name = 'New'").single() }
+        val made = copies.map { it.sqlTexts("SELECT uid FROM topic WHERE name = 'New'").single() }
         assertEquals(3, made.toSet().size)
         assertTrue(made.all { it.length == 32 })
     }
@@ -157,11 +159,11 @@ class SyncFormatTest {
     @Test
     fun theSearchStillFindsTheTextAndFollowsItsChanges() {
         val database = converted("a")
-        fun found(word: String) = database.texts("SELECT rowid FROM chunk_fts WHERE chunk_fts MATCH '$word'")
+        fun found(word: String) = database.sqlTexts("SELECT rowid FROM chunk_fts WHERE chunk_fts MATCH '$word'")
         assertEquals(listOf("1"), found("chlorophyll"))
-        database.run("INSERT INTO chunk_fts (chunk_fts, rank) VALUES ('integrity-check', 1)")
-        database.run("UPDATE chunk SET role = 'body' WHERE id = 1", "UPDATE chunk SET text = 'Stems.' WHERE id = 2")
-        database.run("INSERT INTO chunk_fts (chunk_fts, rank) VALUES ('integrity-check', 1)")
+        database.runSql("INSERT INTO chunk_fts (chunk_fts, rank) VALUES ('integrity-check', 1)")
+        database.runSql("UPDATE chunk SET role = 'body' WHERE id = 1", "UPDATE chunk SET text = 'Stems.' WHERE id = 2")
+        database.runSql("INSERT INTO chunk_fts (chunk_fts, rank) VALUES ('integrity-check', 1)")
         assertEquals(listOf("2"), found("stems"))
         assertEquals(emptyList(), found("roots"))
     }
@@ -169,24 +171,24 @@ class SyncFormatTest {
     @Test
     fun everyWriteOfASyncedRowIsNotedAndTheDeviceDataIsNot() {
         val database = converted("a")
-        database.run("UPDATE material SET job_id = 9, analysis_job_id = 9")
-        database.run("UPDATE meta SET value = '60' WHERE key = 'time.idleSeconds'")
-        database.run("INSERT INTO meta (key, value) VALUES ('sync.vector', '{}')")
-        database.run("INSERT INTO job (type, created_at) VALUES ('ingest', '$STAMP')")
+        database.runSql("UPDATE material SET job_id = 9, analysis_job_id = 9")
+        database.runSql("UPDATE meta SET value = '60' WHERE key = 'time.idleSeconds'")
+        database.runSql("INSERT INTO meta (key, value) VALUES ('sync.vector', '{}')")
+        database.runSql("INSERT INTO job (type, created_at) VALUES ('ingest', '$STAMP')")
         assertEquals(emptyList(), database.changes())
         IDENTIFIED.minus("chunk").forEach { table ->
-            val column = database.texts("SELECT name FROM pragma_table_info('$table')").first {
+            val column = database.sqlTexts("SELECT name FROM pragma_table_info('$table')").first {
                 it != "id" &&
                     it != "uid"
             }
-            database.run("UPDATE $table SET $column = $column WHERE id = 1")
+            database.runSql("UPDATE $table SET $column = $column WHERE id = 1")
         }
-        database.run("UPDATE chunk SET unit = 1 WHERE id = 1")
-        database.run("UPDATE card_state SET reps = 1", "UPDATE image SET width = 2")
-        database.run("UPDATE meta SET value = '12' WHERE key = 'new_per_day'")
+        database.runSql("UPDATE chunk SET unit = 1 WHERE id = 1")
+        database.runSql("UPDATE card_state SET reps = 1", "UPDATE image SET width = 2")
+        database.runSql("UPDATE meta SET value = '12' WHERE key = 'new_per_day'")
         val noted = database.changes()
         assertEquals(ALL_SYNCED.sorted(), noted.map { it.substringBefore('|') }.sorted())
-        val item = database.texts("SELECT uid FROM item").single()
+        val item = database.sqlTexts("SELECT uid FROM item").single()
         assertTrue("card_state|$item" in noted)
         assertTrue("image|abc" in noted)
         assertTrue("meta|new_per_day" in noted)
@@ -195,24 +197,25 @@ class SyncFormatTest {
     @Test
     fun aRowKeepsOneChangeAndItsStampNeverGoesBack() = runBlocking {
         val database = converted("a")
-        var now = NOW
+        var now = FORMAT_NOW
         val store = SqlWritableWorkspaceStore(writableDriver(database.path), writer = ChangeWriter("dev-a") { now })
         store.write { saveMeta("daily_goal", "30") }
         store.write { saveCardState(CardScheduleRow(1, "{}", "2026-03-01", 1, 1, 0), STAMP) }
-        now = NOW - 60_000
+        now = FORMAT_NOW - 60_000
         store.write { saveMeta("daily_goal", "35") }
         store.close()
         assertEquals(
-            listOf("card_state|2|${NOW + 1}|dev-a", "meta|3|${NOW + 2}|dev-a"),
-            database.texts("SELECT entity, seq, stamp, device FROM change ORDER BY seq"),
+            listOf("card_state|2|${FORMAT_NOW + 1}|dev-a", "meta|3|${FORMAT_NOW + 2}|dev-a"),
+            database.sqlTexts("SELECT entity, seq, stamp, device FROM change ORDER BY seq"),
         )
-        assertEquals(listOf("1"), database.texts("SELECT count(*) FROM card_state"))
+        assertEquals(listOf("1"), database.sqlTexts("SELECT count(*) FROM card_state"))
     }
 
     @Test
     fun aWriteThatFailsNotesNothing() = runBlocking {
         val database = converted("a")
-        val store = SqlWritableWorkspaceStore(writableDriver(database.path), writer = ChangeWriter("dev-a") { NOW })
+        val store =
+            SqlWritableWorkspaceStore(writableDriver(database.path), writer = ChangeWriter("dev-a") { FORMAT_NOW })
         assertFails {
             store.write {
                 saveMeta("daily_goal", "30")
@@ -235,8 +238,8 @@ class SyncFormatTest {
                 store.write { saveMeta("daily_goal", "3$it") }
                 store.close()
             }
-            assertEquals(File(dir, WRITER_ID_FILE).readText(), database.texts("SELECT device FROM change").single())
-            database.texts("SELECT device FROM change").single()
+            assertEquals(File(dir, WRITER_ID_FILE).readText(), database.sqlTexts("SELECT device FROM change").single())
+            database.sqlTexts("SELECT device FROM change").single()
         }
         assertEquals(2, written.toSet().size)
     }
@@ -251,7 +254,7 @@ class SyncFormatTest {
         val copy = File(database.parentFile, FORMAT_BACKUPS).listFiles().orEmpty().single()
         assertEquals("workspace-2026-03-10T15-00-00.000Z-before-0009_sync_format.db", copy.name)
         assertEquals(before, copy.contents())
-        assertEquals(frozenMigrations.map { it.id }, copy.texts("SELECT id FROM _migrations ORDER BY id"))
+        assertEquals(frozenMigrations.map { it.id }, copy.sqlTexts("SELECT id FROM _migrations ORDER BY id"))
     }
 
     @Test
@@ -260,7 +263,7 @@ class SyncFormatTest {
         // A file where the folder of the copies would be.
         File(database.parentFile, FORMAT_BACKUPS).writeText("in the way")
         assertFails { BundledStoreFactory().migrate(File(root, "data").path, "w", STAMP) }
-        assertEquals(frozenMigrations.map { it.id }, database.texts("SELECT id FROM _migrations ORDER BY id"))
+        assertEquals(frozenMigrations.map { it.id }, database.sqlTexts("SELECT id FROM _migrations ORDER BY id"))
     }
 
     @Test
@@ -271,7 +274,7 @@ class SyncFormatTest {
         val broken = Migration(sync.id, sync.sql + "\n--> statement-breakpoint\nSELECT * FROM nowhere")
         assertFails { migrateFile(database, frozenMigrations + broken) }
         assertEquals(before, database.contents())
-        assertEquals(listOf("0"), database.texts("SELECT count(*) FROM sqlite_master WHERE name = 'change'"))
+        assertEquals(listOf("0"), database.sqlTexts("SELECT count(*) FROM sqlite_master WHERE name = 'change'"))
         migrateFile(database)
         assertEquals(emptyList(), database.changes())
     }

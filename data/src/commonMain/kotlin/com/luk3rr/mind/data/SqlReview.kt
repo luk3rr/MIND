@@ -20,15 +20,15 @@ private const val RUN_COLUMNS =
         "r.discarded_out_of_scope, r.rounds, r.with_analysis, r.approved, r.approved_unedited, " +
         "r.discarded_review, r.cost_usd, r.status, r.discard_log, r.error_code, r.error_detail, r.job_id, " +
         "r.created_at, r.finished_at, j.progress, " +
-        "(SELECT COUNT(*) FROM item i WHERE i.run_id = r.id AND i.status = 'draft') " +
-        "FROM generation_run r LEFT JOIN job j ON j.id = r.job_id "
+        "(SELECT COUNT(*) FROM live_item i WHERE i.run_id = r.id AND i.status = 'draft') " +
+        "FROM live_generation_run r LEFT JOIN job j ON j.id = r.job_id "
 
 private const val ITEM_COLUMNS =
     "SELECT i.id, i.run_id, i.kind, i.subtype, i.payload_json, i.status, i.topic_id, t.name, i.chunk_id, " +
         "i.source_title, i.source_page, i.quote, i.edited, i.origin, i.created_at, i.approved_at, " +
         "CASE WHEN m.kind = 'pdf' THEN m.id END " +
-        "FROM item i LEFT JOIN topic t ON t.id = i.topic_id LEFT JOIN chunk c ON c.id = i.chunk_id " +
-        "LEFT JOIN material m ON m.id = c.material_id "
+        "FROM live_item i LEFT JOIN live_topic t ON t.id = i.topic_id LEFT JOIN live_chunk c ON c.id = i.chunk_id " +
+        "LEFT JOIN live_material m ON m.id = c.material_id "
 
 private fun runOf(cursor: app.cash.sqldelight.db.SqlCursor): RunRow = with(Columns(cursor)) {
     RunRow(
@@ -118,17 +118,19 @@ internal class SqlReviewReads(private val driver: SqlDriver, private val lock: M
 
     override suspend fun countItems(runId: Int, status: String): Int = lock.withLock {
         driver.rows(
-            "SELECT COUNT(*) FROM item WHERE run_id = ? AND status = ?",
+            "SELECT COUNT(*) FROM live_item AS item WHERE run_id = ? AND status = ?",
             listOf(runId, status),
         ) { checkNotNull(Columns(it).int()) }.first()
     }
 
     override suspend fun chunkText(chunkId: Int): String? = lock.withLock {
-        driver.rows("SELECT text FROM chunk WHERE id = ?", listOf(chunkId)) { Columns(it).text() }.firstOrNull()
+        driver.rows("SELECT text FROM live_chunk AS chunk WHERE id = ?", listOf(chunkId)) {
+            Columns(it).text()
+        }.firstOrNull()
     }
 
     override suspend fun topicIdByLowerName(lowerName: String): Int? = lock.withLock {
-        driver.rows("SELECT id FROM topic WHERE lower(name) = ?", listOf(lowerName)) { Columns(it).int() }
+        driver.rows("SELECT id FROM live_topic AS topic WHERE lower(name) = ?", listOf(lowerName)) { Columns(it).int() }
             .firstOrNull()
     }
 }

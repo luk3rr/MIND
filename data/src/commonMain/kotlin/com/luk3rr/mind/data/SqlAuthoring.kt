@@ -19,7 +19,7 @@ internal class SqlAuthoringReads(private val driver: SqlDriver, private val lock
     override suspend fun pageChunks(materialId: Int, page: Int?): List<PageChunk> = lock.withLock {
         val where = if (page == null) "page IS NULL" else "page = ?"
         driver.rows(
-            "SELECT id, text FROM chunk WHERE material_id = ? AND $where ORDER BY ordinal",
+            "SELECT id, text FROM live_chunk AS chunk WHERE material_id = ? AND $where ORDER BY ordinal",
             listOfNotNull<Any>(materialId, page),
         ) { with(Columns(it)) { PageChunk(checkNotNull(int()), checkNotNull(text())) } }
     }
@@ -27,7 +27,7 @@ internal class SqlAuthoringReads(private val driver: SqlDriver, private val lock
     override suspend fun authoredRun(origin: String, materialId: Int?): Int? = lock.withLock {
         val where = if (materialId == null) "material_id IS NULL" else "material_id = ?"
         driver.rows(
-            "SELECT id FROM generation_run WHERE kind = ? AND $where LIMIT 1",
+            "SELECT id FROM live_generation_run AS generation_run WHERE kind = ? AND $where LIMIT 1",
             listOfNotNull<Any>(origin, materialId),
         ) { Columns(it).int() }.firstOrNull()
     }

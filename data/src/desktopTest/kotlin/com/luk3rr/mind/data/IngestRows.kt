@@ -33,7 +33,7 @@ internal object IngestRows {
                             "page_count AS pageCount, " +
                             "char_count AS charCount, ocr_confidence AS ocrConfidence, job_id AS jobId, " +
                             "error_code AS errorCode, error_detail AS errorDetail, source_url AS sourceUrl, " +
-                            "created_at AS createdAt FROM material ORDER BY id",
+                            "created_at AS createdAt FROM live_material AS material ORDER BY id",
                     ).let { rows -> buildJsonArray { rows.forEach { add(withoutFolderId(it)) } } },
                 )
                 put(
@@ -49,7 +49,8 @@ internal object IngestRows {
                     "chunks",
                     ReplayRows.query(
                         connection,
-                        "SELECT id, material_id AS materialId, ordinal, page, section, text FROM chunk ORDER BY id",
+                        "SELECT id, material_id AS materialId, ordinal, page, section, text " +
+                            "FROM live_chunk AS chunk ORDER BY id",
                     ),
                 )
             }
