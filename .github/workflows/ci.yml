@@ -90,6 +90,8 @@ jobs:
           sudo mkdir -p /usr/share/desktop-directories
           sudo apt-get install -y ./desktopApp/build/compose/binaries/main/deb/*.deb
           /opt/mind/bin/mind --self-test "$GITHUB_WORKSPACE/fixtures"
+          grep -qx "StartupWMClass=com-luk3rr-mind-desktop-MainKt" /opt/mind/lib/mind-mind.desktop
+          test -f /opt/mind/lib/app/resources/legal/LICENSE
           test -f "$HOME/.config/mind/keep.txt"
           sudo apt-get remove -y mind
           test ! -e /opt/mind/bin/mind

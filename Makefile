@@ -38,7 +38,7 @@ package: ## Build the .deb
 	@ls $(DEB_DIR)/*.deb
 
 install-deb: package ## Build and install the .deb on this machine
-	sudo apt install -y ./$(DEB_DIR)/*.deb
+	sudo apt install -y --reinstall ./$(DEB_DIR)/*.deb
 
 android: ## Install the Android app on the connected device or emulator and open it
 	$(GRADLE) :androidApp:installDebug

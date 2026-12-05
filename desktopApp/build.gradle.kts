@@ -28,13 +28,39 @@ dependencies {
 // The version of the installer, which the app also needs to know to tell when a newer one is out.
 val mindVersion = providers.gradleProperty("mind.version").get()
 
+// The license of the app and the notices of what it ships go inside every installer, in `resources/legal`.
+val legalResources =
+    tasks.register<Sync>("legalResources") {
+        from(rootProject.file("LICENSE"), rootProject.file("NOTICE"), rootProject.file("LICENSES.md"))
+        from(rootProject.file("licenses"))
+        into(layout.buildDirectory.dir("app-resources/common/legal"))
+    }
+
+tasks.matching { it.name == "prepareAppResources" }.configureEach { dependsOn(legalResources) }
+
+// The class AWT gives the windows: the name of the main class, with the dots replaced.
+val appMainClass = "com.luk3rr.mind.desktop.MainKt"
+val fixDeb =
+    tasks.register<Exec>("fixDeb") {
+        commandLine(
+            rootProject.file("scripts/fix-deb.sh").absolutePath,
+            layout.buildDirectory
+                .dir("compose/binaries/main/deb")
+                .get()
+                .asFile.absolutePath,
+            appMainClass.replace('.', '-'),
+        )
+    }
+
+tasks.matching { it.name == "packageDeb" }.configureEach { finalizedBy(fixDeb) }
+
 compose.desktop {
     application {
         jvmArgs += "-Dmind.version=$mindVersion"
         // SQLite, Skia and Tesseract load native libraries; newer Java versions require saying so.
         jvmArgs += "--enable-native-access=ALL-UNNAMED"
         jvmArgs += listOfNotNull(providers.gradleProperty("mind.tab").orNull?.let { "-Dmind.tab=$it" })
-        mainClass = "com.luk3rr.mind.desktop.MainKt"
+        mainClass = appMainClass
         nativeDistributions {
             targetFormats(TargetFormat.Deb, TargetFormat.Msi)
             packageName = "mind"
@@ -52,6 +78,8 @@ compose.desktop {
             )
             description = "Study tool with spaced repetition over your own materials"
             vendor = "MIND"
+            copyright = "Copyright (C) 2026 Lucas Araújo. AGPL-3.0-or-later"
+            appResourcesRootDir.set(layout.buildDirectory.dir("app-resources"))
             linux {
                 iconFile.set(project.file("icons/mind.png"))
                 // The package the app had before it was rewritten: installing this one replaces it.
