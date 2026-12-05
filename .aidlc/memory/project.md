@@ -33,6 +33,7 @@
 - M-41: Enquanto o app não está em produção, o formato do banco pode mudar sem compatibilidade com versões antigas (a próxima release é de quebra); os dados atuais são migrados. [decisão do autor, intent sync-format-conversion, 2026-12-04]
 - M-42: Fusão de dados se prova com sequências aleatórias de semente fixa na suíte e uma varredura larga registrada. [estudo 261203-sync-live-feasibility, aprovado em 2026-12-04]
 - M-43: Todo teste que cria arquivos ou pastas temporárias apaga o que criou. [estudo 261203-sync-live-feasibility, aprovado em 2026-12-04]
+- M-45: Toda ação que substitui ou converte dados da pessoa guarda antes uma cópia recuperável, não age se a cópia falhar e é provada com a interrupção simulada. [retrospectiva da intent 261205-planning-backup, 2026-12-05]
 
 ## Retired
 
