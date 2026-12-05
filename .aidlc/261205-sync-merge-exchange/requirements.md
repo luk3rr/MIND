@@ -46,6 +46,7 @@ que foi trocado.
 | D-8  | Tela de histórico simples e discreta: contagens por tipo, com nomes ao abrir uma linha                     |
 | D-9  | Um botão "Histórico" na tela de sincronização, sem entrada no menu; ficam as 200 trocas mais recentes; troca sem mudança não é listada, falha sempre é |
 | D-10 | A regra M-44 volta às regras ativas                                                                       |
+| D-11 | Relógio errado: recusar a troca e reparar o próprio aparelho (proposta trazida na construção)             |
 
 ### Assumptions & open questions
 
@@ -97,6 +98,7 @@ falha, vazio, carregando, erro ao ler) e a janela estreita.
 | FR-15 | O histórico lista as trocas com data, aparelho, o que (workspace ou planejamento), direção, contagens por tipo e resultado (concluída, falhou com o motivo, sem confirmação); ao abrir uma linha, os nomes e se cada um foi criado, alterado ou apagado | D-8, D-9 |
 | FR-16 | O histórico fica só neste aparelho, guarda as 200 trocas mais recentes, não lista troca sem mudança e sempre lista falha | D-9 |
 | FR-17 | Um par com versão incompatível (protocolo ou formato do banco) é recusado com uma mensagem, sem mudar nada | study C-6 |
+| FR-18 | Se os relógios dos dois aparelhos diferem mais de 5 minutos, ou chega um carimbo mais de 5 minutos à frente do relógio local, nada é aplicado e a falha pede para conferir a data; quando os relógios voltam a concordar, os carimbos do próprio aparelho que ficaram no futuro são trazidos para a hora atual | D-11 |
 
 ### Não funcionais
 
@@ -114,7 +116,7 @@ falha, vazio, carregando, erro ao ler) e a janela estreita.
 
 | Sinal | Requisitos |
 |---|---|
-| SM-1 | FR-1 a FR-12, NFR-1, NFR-3 |
+| SM-1 | FR-1 a FR-12, FR-18, NFR-1, NFR-3 |
 | SM-2 | FR-1, FR-5, FR-8, FR-9, NFR-2 |
 | SM-3 | FR-15, FR-16 |
 | SM-4 | FR-14 |

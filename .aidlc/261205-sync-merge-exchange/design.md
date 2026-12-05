@@ -63,7 +63,7 @@ flowchart LR
 | ADR-2 | Cada linha tem uma chave de ordem total: (apagada, nas entidades em que apagar vence; carimbo; aparelho; valor canônico). Vence a maior; nenhuma linha é montada com pedaços de duas | A fusão fica comutativa e idempotente, então a ordem de chegada não muda o resultado. É o que substitui o "reviver" do protótipo [D-5] |
 | ADR-3 | Apagar vence em material, tópico, conversa, revisão e intervalo (no planejamento: assunto, raia, tarefa e marcador). Agenda do card, imagem, ajuste, categoria e tag da tarefa seguem a gravação mais recente | D-5; são as linhas que o app sabe recriar |
 | ADR-4 | Quando duas versões que não se viram se encontram, a que perde é guardada em `sync_discarded` (local) no aparelho que faz a fusão, na mesma transação. A agenda do card não é guardada | FR-2; a tela de restauração é de outra intent. Em estado inteiro ou repasse por terceiro, pode guardar uma versão apenas antiga |
-| ADR-5 | Tópico juntado fica marcado como apagado e guarda `merged_into`; quem recebe reaponta localmente, sem registrar mudança, as referências para o que ficou (o de menor `uid`). Juntado nunca volta. Vale para nomes iguais sem distinguir maiúsculas e para o "juntar" da tela | FR-5. Reapontar sem registrar não pisa em edições do card feitas no outro lado |
+| ADR-5 | Tópico juntado fica marcado como apagado e guarda `merged_into`; quem recebe reaponta localmente, sem registrar mudança, as referências para o que ficou (o de menor `uid`). Juntado nunca volta. Um tópico juntado em destinos diferentes em dois aparelhos junta também o destino que perdeu no que venceu; dois juntados um no outro viram um tópico novo de `uid` derivado. Vale para nomes iguais sem distinguir maiúsculas e para o "juntar" da tela | FR-5. Reapontar sem registrar não pisa em edições do card feitas no outro lado |
 | ADR-6 | A troca é aplicada inteira numa transação; se alguma referência não puder ser resolvida, nada é aplicado e o cursor do par volta ao começo | FR-7. A próxima troca junta o estado inteiro |
 | ADR-7 | O que chega guarda carimbo e aparelho de origem e ganha `seq` local novo; a exportação para um par deixa de fora o que veio dele. O relógio local nunca fica atrás do que recebeu | FR-1, FR-8: três aparelhos sem eco |
 | ADR-8 | Cada banco tem uma identidade de registro (`log_id`) com o dono. Dono diferente, backup importado ou cópia recebida geram outra, e os cursores se perdem; um cursor adiante do `seq` do par também | FR-9. Restaurar à mão uma cópia antiga do arquivo, depois de ele ter crescido de novo, não é detectado |
@@ -74,6 +74,7 @@ flowchart LR
 | ADR-13 | Revisão recebida sem aparelho é gravada com o aparelho vazio (`''`), que não conta como local e se compara como nulo | FR-4 |
 | ADR-14 | Limpeza: material ou conversa apagados cujo apagamento todos os pares ligados ao workspace já viram têm o texto esvaziado, sem registrar mudança | FR-13. Seguro porque apagar vence: a linha nunca volta a ser lida |
 | ADR-15 | Histórico em `<dados>/sync/history.json`: 200 entradas, até 100 nomes por tipo em cada uma. Quem envia grava "sem confirmação" e completa com o `result` | FR-15, FR-16 |
+| ADR-16 | O par informa a hora dele; diferença de mais de 5 minutos, ou carimbo recebido mais de 5 minutos à frente do relógio local, recusa a troca antes de aplicar. Com os dois relógios de acordo, linhas de `change` e `writer.last_stamp` à frente deles são baixadas para a hora atual antes de exportar | FR-18. Como a fusão já nasce com a recusa, um carimbo adiantado não sai do aparelho que o criou, e baixá-lo ali não diverge dos outros. Vale também para um carimbo que viesse de terceiro |
 
 ### Dados novos
 
@@ -125,7 +126,7 @@ flowchart LR
 |---|---|---|---|
 | UNIT-1 (esqueleto) | Migração `0012`; exportar e fundir o workspace entre dois bancos, com tradução de referências, regras de apagar, perdedoras e cursores | FR-1 a FR-4, FR-6, FR-7, FR-8; NFR-3 | 1 a 4, 6, 7, 13 |
 | UNIT-2 | Tópicos de mesmo nome e juntados; sequências aleatórias com dois e três aparelhos; varredura larga; medidas | FR-5; NFR-1, NFR-2, NFR-5 | 5 |
-| UNIT-3 | Protocolo 2, primeiro envio, imagens, cópia antes, app ligado na fusão, conflito removido, contrato do protocolo | FR-9 a FR-12, FR-17; NFR-4 | 8 a 12 |
+| UNIT-3 | Protocolo 2, primeiro envio, imagens, cópia antes, proteção do relógio, app ligado na fusão, conflito removido, contrato do protocolo | FR-9 a FR-12, FR-17, FR-18; NFR-4 | 8 a 12, 16 |
 | UNIT-4 | Registro e tela do histórico | FR-15, FR-16; NFR-7 | 15 |
 | UNIT-5 | Esvaziar o conteúdo apagado | FR-13 | 14 |
 | UNIT-6 | Planejamento na troca | FR-14 | 1, 3, 8 |

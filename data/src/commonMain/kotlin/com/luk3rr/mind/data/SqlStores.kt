@@ -439,6 +439,11 @@ private class SqlTopicWriter(private val database: WorkspaceDatabase, private va
     override fun mergeTopics(sourceId: Int, targetId: Int) {
         database.topicQueries.moveItems(targetId.toLong(), sourceId.toLong())
         deleteTopic(sourceId)
+        // What other devices point at the topic that goes follows it too.
+        driver.run(
+            "UPDATE topic SET merged_into = (SELECT uid FROM live_topic WHERE id = ?) WHERE id = ?",
+            listOf(targetId, sourceId),
+        )
     }
 
     override fun deleteTopic(id: Int) {

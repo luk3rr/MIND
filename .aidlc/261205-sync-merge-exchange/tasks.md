@@ -26,7 +26,7 @@ Cada unit termina com o comando de verificação verde, commit explicado, push n
 - [x] T-1.3 Fusão em uma transação, ordem total, apagar vence, perdedoras, relógio, revisão sem aparelho — FR-1 a FR-4, FR-7; testes: criar, editar, apagar e revisar nos dois lados, repetir não muda, interrupção
 - [x] T-1.4 Cursores por par e identidade do registro — FR-7, FR-8; testes: sem eco, três bancos em cadeia
 
-Resultado (2026-12-05): `make quality` sem achados; testes de `:core`, `:data` e `:ui` no desktop verdes, com 15 testes
+Resultado (2026-12-05): `make quality` sem achados; testes de `:core`, `:data` e `:ui` no desktop verdes, com 16 testes
 novos em `RowExchangeTest`. Leituras do workspace grande iguais antes e depois da `0012` (itens 42 ms, tópicos 5 ms)
 [mem: M-44]. Arquivos: `data/migrations/workspace/0012_sync_exchange.sql`, `data/.../exchange/`,
 `core/.../sync/ExchangeMessages.kt`. Desvio: a versão perdedora é guardada no aparelho que junta as duas (ADR-4);
@@ -34,15 +34,28 @@ guardá-la só em quem a escreveu falhava na ordem normal de uma troca.
 
 ## UNIT-2 — tópicos e convergência
 
-- [ ] T-2.1 Tópicos de mesmo nome, renomear e juntar — FR-5; testes: dois e três aparelhos
-- [ ] T-2.2 Sequências aleatórias de semente fixa e varredura larga fora da suíte — NFR-2
-- [ ] T-2.3 Medidas no workspace grande e comparação das leituras com o código anterior — NFR-1, NFR-5
+- [x] T-2.1 Tópicos de mesmo nome, renomear e juntar — FR-5; testes: dois e três aparelhos
+- [x] T-2.2 Sequências aleatórias de semente fixa e varredura larga fora da suíte — NFR-2
+- [x] T-2.3 Medidas no workspace grande e comparação das leituras com o código anterior — NFR-1, NFR-5
+
+Resultado (2026-12-05): `make quality` sem achados; testes de `:core`, `:data` e `:ui` no desktop verdes.
+- Convergência [mem: M-42]: 24 sementes de 120 passos na suíte e varredura larga de 1000 sementes de 200 passos, com
+  dois e com três aparelhos, sem nenhuma divergência (`MIND_SWEEP_SEEDS=1000 MIND_SWEEP_STEPS=200`, `ConvergenceTest`).
+  Cobre criar, editar, aprovar, descartar, revisar, desfazer, apagar, renomear e juntar tópicos, tempo, conversa,
+  ajuste, imagem e relógios adiantados ou atrasados até duas horas. Não cobre o planejamento (UNIT-6).
+- Achado corrigido: o mesmo tópico juntado em destinos diferentes prendia quem já tinha reapontado ao destino
+  perdedor; o destino perdedor passa a ser juntado no vencedor (ADR-5).
+- Depois de uma troca, tempo de estudo e histórico de geração de um tópico juntado na tela passam ao que ficou, como
+  os cards; antes da primeira troca o aparelho que juntou ainda os mostra sem tópico.
+- Medidas no workspace grande (NFR-1, `ExchangeTimeTest`), com a cópia: primeira junção do estado inteiro 5,3 s; uma
+  noite de estudo 0,2 s; sem novidade 11 ms. Sem mudança de formato nesta unit; leituras já comparadas na UNIT-1.
 
 ## UNIT-3 — troca no app
 
 - [ ] T-3.1 Mensagens do protocolo 2 (`workspaces`, `changes`, `result`) e `docs/sync-protocol.md` — FR-17
 - [ ] T-3.2 Motor: cursor, cópia inteira para aparelho novo, estado inteiro sem cursor, imagens, pedido de volta sem laço — FR-9, FR-10, FR-17
 - [ ] T-3.3 Aplicação no workspace aberto com cópia antes — FR-11, FR-12, NFR-3; testes: falha da cópia não aplica, gravação durante a troca
+- [ ] T-3.5 Relógio: recusa por diferença ou carimbo adiantado e reparo dos carimbos próprios — FR-18; testes: aparelho adiantado, data corrigida, carimbo de terceiro
 - [ ] T-3.4 `ui`: conflito sai e textos da troca — FR-12; teste com dois processos por TLS e três aparelhos
 
 ## UNIT-4 — histórico

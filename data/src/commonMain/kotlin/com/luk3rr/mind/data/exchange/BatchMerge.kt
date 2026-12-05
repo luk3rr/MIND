@@ -10,6 +10,8 @@ import app.cash.sqldelight.db.SqlDriver
 import com.luk3rr.mind.core.sync.ChangeBatch
 import com.luk3rr.mind.core.sync.RowChange
 import com.luk3rr.mind.data.run
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 
 /** What happened to one row when a batch was applied. */
 internal enum class Effect { CREATED, CHANGED, DELETED }
@@ -30,38 +32,77 @@ internal class Incomplete(val rows: Int) : RuntimeException()
 
 private class Step(val applied: Applied? = null, val discarded: Boolean = false, val waiting: Boolean = false)
 
+private const val TOPIC = "topic"
+
 /**
  * Applies one batch inside the transaction already open. [seen] is the position of this log the peer is known to
  * have: what was changed here after it did not see what arrives.
  */
 internal class BatchMerge(
     private val driver: SqlDriver,
-    /** The tables of the exchange, each after the ones its rows point to. */
+    /** The tables of the exchange, each after the ones its rows point to; topics, when there are, come first. */
     private val tables: Map<String, RowTable>,
     private val seen: Long,
-    private val nowMs: Long,
 ) {
+    private val joins = TopicJoins(driver)
     private val applied = mutableListOf<Applied>()
     private var discarded = 0
+
+    /** The two topics a topic was joined into, here and elsewhere: the one that won and the one that lost. */
+    private val split = mutableListOf<Pair<String, String>>()
+
+    /** The rows as they were here before something of the batch touched them. */
+    private val before = mutableMapOf<String, StoredRow>()
 
     fun apply(batch: ChangeBatch): Merged.Whole {
         val byEntity = batch.changes.groupBy { it.entity }
         require(byEntity.keys.all { it in tables }) { "unknown entity in the exchange: ${byEntity.keys}" }
-        var pending = tables.keys.flatMap { byEntity[it].orEmpty() }
+        batch.changes.maxOfOrNull { it.stamp }?.let {
+            driver.run("UPDATE writer SET last_stamp = max(last_stamp, ?)", listOf(it))
+        }
+        var rest = tables.keys.flatMap { byEntity[it].orEmpty() }
+        if (TOPIC in tables) {
+            releaseNames(byEntity[TOPIC].orEmpty())
+            applyAll(rest.filter { it.entity == TOPIC })
+            split.forEach { (won, lost) -> joins.unite(lost, won) }
+            joins.openRings()
+            joins.repoint()
+            val stayed = joins.stayed()
+            rest = rest.filter { it.entity != TOPIC }.map { it.pointingAt(stayed) }
+        }
+        applyAll(rest)
+        return Merged.Whole(applied, discarded)
+    }
+
+    private fun releaseNames(arriving: List<RowChange>) {
+        val table = tables.getValue(TOPIC)
+        val renamed = arriving.mapNotNull { change ->
+            table.find(change.uid)?.takeIf {
+                it.change.values["name"] != change.values["name"] && table.rules.compare(change, it.change) > 0
+            }
+        }
+        renamed.forEach { before[it.change.uid] = it }
+        joins.release(renamed.map { it.change.uid })
+    }
+
+    /** The row with its topic replaced by the one that stayed, when the topic it names was joined into another. */
+    private fun RowChange.pointingAt(stayed: Map<String, String>): RowChange {
+        val kept = values["topic_id"]?.text()?.let(stayed::get) ?: return this
+        return copy(values = JsonObject(values + ("topic_id" to JsonPrimitive(kept))))
+    }
+
+    private fun applyAll(changes: List<RowChange>) {
+        var pending = changes
         do {
-            val before = pending.size
+            val left = pending.size
             pending = pending.filter { change ->
                 val step = apply(change)
                 step.applied?.let(applied::add)
                 if (step.discarded) discarded++
                 step.waiting
             }
-        } while (pending.isNotEmpty() && pending.size < before)
+        } while (pending.isNotEmpty() && pending.size < left)
         if (pending.isNotEmpty()) throw Incomplete(pending.size)
-        batch.changes.maxOfOrNull { it.stamp }?.let {
-            driver.run("UPDATE writer SET last_stamp = max(last_stamp, ?)", listOf(it))
-        }
-        return Merged.Whole(applied, discarded)
     }
 
     private fun apply(change: RowChange): Step {
@@ -69,7 +110,8 @@ internal class BatchMerge(
         require(change.values.keys == table.rules.columns.map { it.name }.toSet()) {
             "the row of ${change.entity} does not have the columns of this format"
         }
-        val here = table.find(change.uid)
+        val here = before[change.uid]?.takeIf { it.change.entity == change.entity } ?: table.find(change.uid)
+        noteSplit(table.rules, change, here)
         return when {
             here == null -> written(table, change, null)
 
@@ -86,12 +128,24 @@ internal class BatchMerge(
         }
     }
 
-    private fun written(table: RowTable, change: RowChange, here: StoredRow?): Step = if (!table.write(change, here)) {
-        Step(waiting = true)
-    } else {
-        note(change)
-        val aside = here != null && unseen(here) && setAside(table.rules, here.change)
-        Step(Applied(change, effectOf(change, here?.change)), discarded = aside)
+    private fun noteSplit(rules: EntityRules, change: RowChange, here: StoredRow?) {
+        val arriving = change.joinedInto() ?: return
+        val held = here?.change?.joinedInto() ?: return
+        if (arriving != held) {
+            split += if (rules.compare(change, here.change) > 0) arriving to held else held to arriving
+        }
+    }
+
+    private fun written(table: RowTable, change: RowChange, here: StoredRow?): Step {
+        val fitted = if (change.entity == TOPIC) joins.fit(change) else change
+        return if (!table.write(fitted, here)) {
+            Step(waiting = true)
+        } else {
+            // A topic joined on arrival is a change made here: the log already has it as one.
+            if (fitted === change) note(change)
+            val aside = here != null && unseen(here) && setAside(table.rules, here.change)
+            Step(Applied(fitted, effectOf(fitted, here?.change)), discarded = aside)
+        }
     }
 
     private fun unseen(here: StoredRow) = seen == 0L || here.seq > seen
@@ -120,8 +174,8 @@ internal class BatchMerge(
         if (rules.keepsLosers) {
             driver.run(
                 "INSERT INTO sync_discarded (entity, uid, values_json, stamp, device, replaced_at) " +
-                    "VALUES (?, ?, ?, ?, ?, ?)",
-                listOf(lost.entity, lost.uid, lost.values.toString(), lost.stamp, lost.device, nowMs),
+                    "VALUES (?, ?, ?, ?, ?, (SELECT now_ms FROM writer))",
+                listOf(lost.entity, lost.uid, lost.values.toString(), lost.stamp, lost.device),
             )
         }
         return rules.keepsLosers

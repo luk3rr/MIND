@@ -80,7 +80,7 @@ internal class RowExchange(private val driver: SqlDriver, rules: List<EntityRule
         transaction {
             log.head()
             val seen = log.cursor(batch.logId)?.seen ?: 0
-            BatchMerge(driver, tables, seen, writer.nowMs()).apply(batch)
+            BatchMerge(driver, tables, seen).apply(batch)
                 .also { log.remember(batch.logId, Cursor(batch.upTo, seen)) }
         }
     } catch (waiting: Incomplete) {
