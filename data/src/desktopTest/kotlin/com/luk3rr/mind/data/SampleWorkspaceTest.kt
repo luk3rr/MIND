@@ -158,15 +158,15 @@ class SampleWorkspaceTest {
 class SchemaTest {
     @Test
     fun migrationsBuildTheSameSchemaAsTheSampleDatabase() {
-        val dir = copySampleDataDir()
+        val dir = copySampleDataDir(migrated = false)
         val fresh = File.createTempFile("fresh-", ".db").also { it.deleteOnExit() }
         val sql = "SELECT type, name, sql FROM sqlite_master WHERE name NOT LIKE 'sqlite_%' ORDER BY type, name"
         writable(fresh).use { driver ->
-            MigrationRunner(driver) { "2026-01-01T00:00:00.000Z" }.apply(GeneratedMigrations.workspace)
+            MigrationRunner(driver) { "2026-01-01T00:00:00.000Z" }.apply(frozenMigrations)
             val built = rows(driver, sql, 3)
             val sample = writable(File(dir, "workspaces/sample/workspace.db")).use { rows(it, sql, 3) }
             assertEquals(sample, built)
-            assertEquals(GeneratedMigrations.workspace.map { it.id }, driver.appliedMigrationIds())
+            assertEquals(frozenMigrations.map { it.id }, driver.appliedMigrationIds())
         }
     }
 

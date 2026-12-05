@@ -30,6 +30,7 @@ import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.fail
 import com.luk3rr.mind.core.images.ImageService
 import com.luk3rr.mind.core.ingestion.ExtractionException
+import com.luk3rr.mind.core.store.WorkspaceStore
 import com.luk3rr.mind.core.workspaces.TextNormalizer
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -51,7 +52,10 @@ private const val POINTS_PER_INCH = 72.0
 private const val CACHED_PAGES = 12
 private const val HUNDREDTHS = 100
 
-private fun positionKey(materialId: Int) = "reader.lastPage.$materialId"
+/** The `meta` key of the last page read of a material, by the identifier it has on every device. */
+private fun positionKey(materialUid: String) = "reader.lastPage.$materialUid"
+
+private suspend fun WorkspaceStore.positionKeyOf(materialId: Int): String? = materialUid(materialId)?.let(::positionKey)
 
 /** The scale to draw an area of [points] square points, lowered when the picture would pass [MAX_PIXELS]. */
 private fun safeScale(asked: Double, points: Double) = min(asked, sqrt(MAX_PIXELS / max(points, 1.0)))
@@ -138,7 +142,7 @@ internal class ReaderService(
     suspend fun info(input: ReaderTargetInput): Result<ReaderInfo> =
         withPdf(input.workspaceId, input.materialId) { _, pdf ->
             stores.reading(input.workspaceId) { store ->
-                val saved = store.meta()[positionKey(input.materialId)]?.toIntOrNull()
+                val saved = store.positionKeyOf(input.materialId)?.let { store.meta()[it] }?.toIntOrNull()
                 val last = saved?.takeIf { it in 1..pdf.pages.size }
                 Result.Ok(ReaderInfo(pdf.title, pdf.pages.size, pdf.pages, last))
             }
@@ -186,7 +190,8 @@ internal class ReaderService(
         val found = file(input.workspaceId, input.materialId)
         if (found !is Result.Ok) return found as Result.Fail
         return stores.writing(input.workspaceId) { store ->
-            store.write { saveMeta(positionKey(input.materialId), input.page.toString()) }
+            val key = checkNotNull(store.positionKeyOf(input.materialId))
+            store.write { saveMeta(key, input.page.toString()) }
             Result.Ok(EmptyOutput())
         }
     }

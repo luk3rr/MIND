@@ -189,7 +189,14 @@ class ReaderScenarioTest {
         val expected = fixture.list("meta").associate {
             it.jsonObject.getValue("key").jsonPrimitive.content to it.jsonObject.getValue("value").jsonPrimitive.content
         }
-        assertEquals(expected, saved.meta().filterKeys { it.startsWith("reader.") })
+        // The recordings name the material by its local number; the app now names it by its identifier on every device.
+        val keys = expected.keys.associateBy { key ->
+            "reader.lastPage." + saved.materialUid(key.substringAfterLast('.').toInt())
+        }
+        assertEquals(
+            expected,
+            saved.meta().filterKeys { it.startsWith("reader.") }.mapKeys { keys[it.key] ?: it.key },
+        )
         saved.close()
         core.close()
     }

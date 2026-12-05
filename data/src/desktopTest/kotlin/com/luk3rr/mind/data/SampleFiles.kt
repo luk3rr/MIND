@@ -14,8 +14,11 @@ import java.security.MessageDigest
 
 private object Anchor
 
-/** Copies the frozen sample workspace to a fresh data folder, so a test may even damage it. */
-fun copySampleDataDir(): File {
+/**
+ * Copies the frozen sample workspace to a fresh data folder, so a test may even damage it. The copy is brought to the
+ * current format unless [migrated] says to keep it as it was frozen.
+ */
+fun copySampleDataDir(migrated: Boolean = true): File {
     val dir = Files.createTempDirectory("mind-sample-").toFile()
     dir.deleteOnExit()
     for (path in listOf("app.db", "workspaces/sample/workspace.db")) {
@@ -27,6 +30,7 @@ fun copySampleDataDir(): File {
             }
         source.use { input -> target.outputStream().use { input.copyTo(it) } }
     }
+    if (migrated) migrateWorkspaces(dir)
     return dir
 }
 
@@ -44,6 +48,7 @@ fun copyFixtureDataDir(set: String, folder: String): File {
             checkNotNull(Anchor::class.java.getResourceAsStream("/parity/db/$set/$path")) { "missing $set $path" }
         source.use { input -> target.outputStream().use { input.copyTo(it) } }
     }
+    migrateWorkspaces(dir)
     return dir
 }
 

@@ -93,6 +93,9 @@ interface WorkspaceStore :
     /** One item, or `null`; the text is not shortened. */
     suspend fun item(id: Int): ItemRow?
 
+    /** The identifier a material has on every device, or `null` when there is no such material. */
+    suspend fun materialUid(materialId: Int): String?
+
     /** The `meta` table: the settings of the workspace. */
     suspend fun meta(): Map<String, String>
 }

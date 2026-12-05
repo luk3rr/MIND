@@ -21,10 +21,16 @@ Cada unit termina com o comando de verificação verde, commit explicado e CI ve
 
 ## UNIT-1 — formato e conversão (esqueleto)
 
-- [ ] T-1.1 Cópia em `format-backups/` antes de migrar um workspace — FR-11, NFR-3; testes: cópia igual ao banco antigo, falha da cópia não migra
-- [ ] T-1.2 Migração `workspace/0009`: `uid` (derivado nas linhas antigas), `change`, `writer`, gatilhos, gatilho da busca, índices, chave da página lida — FR-1, FR-2, FR-10, FR-12; testes: nada perdido, duas e três cópias convertidas iguais, busca íntegra, interrupção
-- [ ] T-1.3 Aparelho e hora em toda escrita (`writer-id`); regravações sem `REPLACE` — FR-3; testes: o que entra e o que não entra no registro
-- [ ] T-1.4 Ajustes que viajam e página lida pela identidade do material — FR-8; testes: registro por chave, leitor reabre na página
+- [x] T-1.1 Cópia em `format-backups/` antes de migrar um workspace — FR-11, NFR-3; testes: cópia igual ao banco antigo, falha da cópia não migra
+- [x] T-1.2 Migração `workspace/0009`: `uid` (derivado nas linhas antigas), `change`, `writer`, gatilhos, gatilho da busca, índices, chave da página lida — FR-1, FR-2, FR-10, FR-12; testes: nada perdido, duas e três cópias convertidas iguais, busca íntegra, interrupção
+- [x] T-1.3 Aparelho e hora em toda escrita (`writer-id`); regravações sem `REPLACE` — FR-3; testes: o que entra e o que não entra no registro
+- [x] T-1.4 Ajustes que viajam e página lida pela identidade do material — FR-8; testes: registro por chave, leitor reabre na página
+
+Resultado (2026-12-04): `make quality` sem achados; testes de `:core`, `:data` e `:ui` no desktop verdes, com 11
+testes novos em `SyncFormatTest`. Arquivos: `data/migrations/workspace/0009_sync_format.sql`, `data/.../DatabaseCopy.kt`,
+`BundledStoreFactory`, `SqlStores`, `MindCore`, `SnapshotApplier`, `core/.../ReaderService`, `Stores`, os `*.sq` e os
+testes. Desvios: as fixtures congeladas continuam no formato antigo, e os testes convertem as cópias temporárias
+(`FrozenFormat.kt`); a cópia antes de migrar também acontece na importação de um backup antigo.
 
 ## UNIT-2 — apagado por marca
 

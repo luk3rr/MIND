@@ -114,6 +114,10 @@ nuvem e sem conta. A tela **Dispositivos** liga a sincronização, pareia (códi
 escolhe quais workspaces vão para cada aparelho, sincroniza e resolve conflitos (você escolhe qual versão manter; a
 outra vira cópia de segurança em `sync-backups/` dentro do workspace).
 
+Antes de converter um workspace para um formato novo, o app grava uma cópia do banco em `format-backups/`, dentro da
+pasta do workspace, e não a apaga; sem a cópia, nada é convertido. O arquivo `writer-id`, na pasta de dados, é o
+identificador com que as mudanças deste aparelho são registradas (preparo da sincronização contínua).
+
 - O protocolo e o formato do snapshot estão em [sync-protocol.md](sync-protocol.md), com vetores de teste em
   `fixtures/sync/vectors.json`; qualquer implementação que passe nos vetores conversa com esta.
 - Canal: HTTPS com TLS 1.3, certificado de cada aparelho fixado pela impressão digital (nada de autoridades do

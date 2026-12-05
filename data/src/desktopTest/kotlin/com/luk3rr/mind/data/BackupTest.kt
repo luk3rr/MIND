@@ -104,7 +104,8 @@ class BackupTest {
                 "$name: topics",
             )
             assertEquals(
-                counts.getValue("migrations").jsonPrimitive.int,
+                counts.getValue("migrations").jsonPrimitive.int +
+                    GeneratedMigrations.workspace.size - frozenMigrations.size,
                 scalar(db, "SELECT COUNT(*) FROM _migrations"),
                 "$name: migrations",
             )

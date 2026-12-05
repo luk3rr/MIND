@@ -609,6 +609,10 @@ class SqlWorkspaceStore(private val driver: SqlDriver, private val lock: Mutex =
 
     override suspend fun appliedMigrations(): List<String> = lock.withLock { driver.appliedMigrationIds() }
 
+    override suspend fun materialUid(materialId: Int): String? = lock.withLock {
+        driver.rows("SELECT uid FROM material WHERE id = ?", listOf(materialId)) { Columns(it).text() }.firstOrNull()
+    }
+
     override suspend fun items(): List<ItemRow> =
         lock.withLock { database.itemQueries.catalog(::itemRow).executeAsList() }
 
@@ -633,16 +637,25 @@ class SqlWritableWorkspaceStore private constructor(
     private val lock: Mutex,
     private val reader: SqlWorkspaceStore,
     private val syncDevice: () -> String?,
+    private val writer: ChangeWriter?,
 ) : WritableWorkspaceStore,
     WorkspaceStore by reader {
-    /** [syncDevice] is this device's id while it takes part in sync: every write then counts in the vector. */
-    constructor(driver: SqlDriver, lock: Mutex = Mutex(), syncDevice: () -> String? = { null }) :
-        this(driver, lock, SqlWorkspaceStore(driver, lock), syncDevice)
+    /**
+     * [syncDevice] is this device's id while it takes part in sync: every write then counts in the vector. [writer]
+     * says who and when the changes of this connection are; without it they keep the identifier the database has.
+     */
+    constructor(
+        driver: SqlDriver,
+        lock: Mutex = Mutex(),
+        syncDevice: () -> String? = { null },
+        writer: ChangeWriter? = null,
+    ) : this(driver, lock, SqlWorkspaceStore(driver, lock), syncDevice, writer)
 
     internal val database: WorkspaceDatabase get() = reader.database
 
     override suspend fun <T> write(block: WorkspaceWriter.() -> T): T = lock.withLock {
         reader.database.transactionWithResult {
+            writer?.let { driver.run("UPDATE writer SET device = ?, now_ms = ?", listOf(it.device, it.nowMs())) }
             SqlWorkspaceWriter(reader.database, driver).block().also {
                 syncDevice()?.let(reader.database::bumpSyncVector)
             }
@@ -652,7 +665,10 @@ class SqlWritableWorkspaceStore private constructor(
     override fun close() = driver.close()
 }
 
-private class SqlWorkspaceWriter(private val database: WorkspaceDatabase, driver: SqlDriver) :
+/** Who writes the changes of a workspace, and the clock they are stamped with. */
+class ChangeWriter(val device: String, val nowMs: () -> Long)
+
+private class SqlWorkspaceWriter(private val database: WorkspaceDatabase, private val driver: SqlDriver) :
     WorkspaceWriter,
     LibraryWriter by SqlLibraryWriter(driver),
     ReviewWriter by SqlReviewWriter(driver),
@@ -667,14 +683,13 @@ private class SqlWorkspaceWriter(private val database: WorkspaceDatabase, driver
     NotebookWriter by SqlNotebookWriter(database),
     TopicWriter by SqlTopicWriter(database) {
     override fun saveCardState(row: CardScheduleRow, updatedAt: String) {
-        database.cardStateQueries.upsert(
-            row.itemId.toLong(),
-            row.fsrsJson,
-            row.due,
-            row.state.toLong(),
-            row.reps.toLong(),
-            row.lapses.toLong(),
-            updatedAt,
+        // The row is changed in place: a replace would remove it first.
+        driver.run(
+            "INSERT INTO card_state (item_id, fsrs_json, due, state, reps, lapses, updated_at) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT (item_id) DO UPDATE SET fsrs_json = excluded.fsrs_json, " +
+                "due = excluded.due, state = excluded.state, reps = excluded.reps, lapses = excluded.lapses, " +
+                "updated_at = excluded.updated_at",
+            listOf(row.itemId, row.fsrsJson, row.due, row.state, row.reps, row.lapses, updatedAt),
         )
     }
 
@@ -710,7 +725,10 @@ private class SqlWorkspaceWriter(private val database: WorkspaceDatabase, driver
     }
 
     override fun saveMeta(key: String, value: String) {
-        database.metaQueries.upsert(key, value)
+        driver.run(
+            "INSERT INTO meta (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value",
+            listOf(key, value),
+        )
     }
 
     override fun insertSession(row: NewSession): Long {

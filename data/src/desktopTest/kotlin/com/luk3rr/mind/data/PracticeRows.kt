@@ -134,10 +134,17 @@ internal object WorkspaceRows {
                     "objects",
                     ReplayRows.query(
                         created,
-                        "SELECT type, name FROM sqlite_master WHERE name NOT LIKE 'sqlite_%' ORDER BY type, name",
+                        "SELECT type, name FROM sqlite_master WHERE name NOT LIKE 'sqlite_%' " +
+                            "AND name NOT IN (${objectsAfterFreeze().joinToString { "'$it'" }}) ORDER BY type, name",
                     ),
                 )
-                put("migrations", ReplayRows.query(created, "SELECT id FROM _migrations ORDER BY id"))
+                put(
+                    "migrations",
+                    ReplayRows.query(
+                        created,
+                        "SELECT id FROM _migrations WHERE id <= '${frozenMigrations.last().id}' ORDER BY id",
+                    ),
+                )
                 put(
                     "hasFiles",
                     JsonPrimitive(File(dataDir, "workspaces/$folder").list().orEmpty().contains("files")),

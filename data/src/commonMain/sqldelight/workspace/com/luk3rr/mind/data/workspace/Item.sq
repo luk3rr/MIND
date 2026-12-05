@@ -19,7 +19,8 @@ CREATE TABLE item (
   origin TEXT NOT NULL DEFAULT 'generated',
   origin_item_id INTEGER,
   created_at TEXT NOT NULL,
-  approved_at TEXT
+  approved_at TEXT,
+  uid TEXT
 );
 
 catalog:

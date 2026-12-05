@@ -34,16 +34,6 @@ internal fun pruneBackups(folder: File?) {
     copies.sortedWith(compareBy({ it.lastModified() }, { it.name })).dropLast(KEEP_BACKUPS).forEach { it.delete() }
 }
 
-/** Copies a database to a new file with `VACUUM INTO`: consistent, whatever the app is doing. */
-internal fun vacuumInto(source: String, target: String) {
-    BundledSQLiteDriver().open(source, OPEN_READONLY).use { connection ->
-        connection.prepare("VACUUM INTO ?").use { statement ->
-            statement.bindText(1, target)
-            statement.step()
-        }
-    }
-}
-
 private fun SQLiteConnection.integrity(): String =
     prepare("PRAGMA integrity_check").use { if (it.step()) it.getText(0) else "no answer" }
 

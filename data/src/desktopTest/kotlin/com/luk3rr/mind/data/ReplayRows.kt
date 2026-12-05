@@ -113,6 +113,7 @@ internal object ReplayRows {
                     add(
                         buildJsonObject {
                             for (column in 0 until statement.getColumnCount()) {
+                                if (statement.getColumnName(column) in columnsAfterFreeze) continue
                                 put(
                                     statement.getColumnName(column),
                                     when (statement.getColumnType(column)) {

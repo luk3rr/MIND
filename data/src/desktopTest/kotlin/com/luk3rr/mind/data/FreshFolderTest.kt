@@ -79,15 +79,17 @@ class FreshFolderTest {
         val created = (first.workspaces.create(WorkspaceCreateInput("Antigo")) as Result.Ok).data
         first.close()
         val database = File(dir, "workspaces/$FOLDER/workspace.db")
-        val last = GeneratedMigrations.workspace.last().id
-        // The database as the version before the last migration (the pictures of the items) left it.
-        run(database, "DROP TABLE image", "DELETE FROM _migrations WHERE id = '$last'")
+        // The database as the version before the synchronization format left it.
+        listOf("", "-wal", "-shm").forEach { File(database.path + it).delete() }
+        migrateFile(database, frozenMigrations)
 
         val again = coreOf(dir)
         val opened = again.openWorkspace(created.id)
         assertFalse((opened as Result.Ok).data.readOnly)
         again.close()
-        run(database, "SELECT hash FROM image")
+        run(database, "SELECT uid FROM material")
+        val copies = File(database.parentFile, FORMAT_BACKUPS).list().orEmpty()
+        assertEquals(1, copies.size, "one copy of the database as it was")
     }
 }
 

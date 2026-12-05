@@ -10,6 +10,7 @@ CREATE TABLE review_log (
   previous_state_json TEXT,
   duration_ms INTEGER,
   day TEXT NOT NULL,
+  uid TEXT,
   FOREIGN KEY (item_id) REFERENCES item(id) ON UPDATE NO ACTION ON DELETE CASCADE
 );
 

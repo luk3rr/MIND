@@ -20,5 +20,6 @@ CREATE TABLE material (
   subject_user TEXT,
   subject_inferred TEXT,
   analysis_job_id INTEGER,
-  analyzed_at TEXT
+  analyzed_at TEXT,
+  uid TEXT
 );

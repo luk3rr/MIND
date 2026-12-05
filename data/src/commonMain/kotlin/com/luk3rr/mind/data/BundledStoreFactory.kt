@@ -19,6 +19,8 @@ import com.luk3rr.mind.core.store.StoreFactory
 import com.luk3rr.mind.core.store.WRITER_LOCK_FILE
 import com.luk3rr.mind.core.store.WorkspaceStore
 import com.luk3rr.mind.core.store.WritableWorkspaceStore
+import kotlin.random.Random
+import kotlin.time.Clock
 
 /** The text of a file, or `null` when it does not exist; the platform modules implement it. */
 internal expect fun readTextOrNull(path: String): String?
@@ -104,6 +106,11 @@ private const val SQLITE_OPEN_CREATE = 4
 /** How long a statement waits for another connection's lock, in milliseconds. */
 private const val BUSY_TIMEOUT_MS = 5_000
 
+/** The file of a data folder that holds the identifier its changes are written by. */
+internal const val WRITER_ID_FILE = "writer-id"
+
+private const val WRITER_ID_BYTES = 16
+
 /** Whether a file exists; the platform modules implement it with their file API. */
 internal expect fun fileExists(path: String): Boolean
 
@@ -153,6 +160,8 @@ private fun migrateDatabase(path: String, migrations: List<Migration>, appliedAt
 class BundledStoreFactory(
     /** The environment variables; `null` reads the real ones. Tests give their own. */
     private val environment: Map<String, String>? = null,
+    /** The clock the changes of a workspace are stamped with, in epoch milliseconds. */
+    private val nowMs: () -> Long = { Clock.System.now().toEpochMilliseconds() },
     private val syncDevice: () -> String? = { null },
 ) : StoreFactory {
     override suspend fun openApp(dataDir: String): AppStore = SqlAppStore(readOnlyDriver("$dataDir/app.db"))
@@ -202,7 +211,9 @@ class BundledStoreFactory(
     override suspend fun migrate(dataDir: String, folder: String?, appliedAt: String) = if (folder == null) {
         migrateDatabase("$dataDir/app.db", GeneratedMigrations.app, appliedAt)
     } else {
-        migrateDatabase("$dataDir/workspaces/$folder/workspace.db", GeneratedMigrations.workspace, appliedAt)
+        val workspaceDir = "$dataDir/workspaces/$folder"
+        keepCopyBeforeMigrating(workspaceDir, GeneratedMigrations.workspace, appliedAt)
+        migrateDatabase("$workspaceDir/workspace.db", GeneratedMigrations.workspace, appliedAt)
     }
 
     override suspend fun planningExists(dataDir: String) = fileExists(planningFile(dataDir))
@@ -223,6 +234,13 @@ class BundledStoreFactory(
     override suspend fun migratePlanning(dataDir: String, appliedAt: String) =
         migrateDatabase(planningFile(dataDir), GeneratedMigrations.planning, appliedAt)
 
+    /** Who the changes of this data folder are written by: a random identifier, made on the first need. */
+    private fun writerId(dataDir: String): String {
+        val path = "$dataDir/$WRITER_ID_FILE"
+        return readTextOrNull(path)?.trim()?.takeIf { it.isNotEmpty() }
+            ?: Random.nextBytes(WRITER_ID_BYTES).toHexString().also { writeTextAtomically(path, it) }
+    }
+
     private fun planningFile(dataDir: String) = "$dataDir/planning.db"
 
     override fun workspaceArchives(dataDir: String) = workspaceArchivesOf(dataDir)
@@ -236,7 +254,11 @@ class BundledStoreFactory(
         SqlWorkspaceStore(readOnlyDriver("$dataDir/workspaces/$folder/workspace.db"))
 
     override suspend fun openWritableWorkspace(dataDir: String, folder: String): WritableWorkspaceStore =
-        SqlWritableWorkspaceStore(writableDriver("$dataDir/workspaces/$folder/workspace.db"), syncDevice = syncDevice)
+        SqlWritableWorkspaceStore(
+            writableDriver("$dataDir/workspaces/$folder/workspace.db"),
+            syncDevice = syncDevice,
+            writer = ChangeWriter(writerId(dataDir), nowMs),
+        )
 
     override suspend fun folderMarkerText(dataDir: String): String? = readTextOrNull("$dataDir/$FOLDER_MARKER_FILE")
 

@@ -11,5 +11,6 @@ CREATE TABLE chunk (
   text TEXT NOT NULL,
   role TEXT,
   starts_unit INTEGER,
-  unit INTEGER
+  unit INTEGER,
+  uid TEXT
 );

@@ -101,6 +101,8 @@ private class FakeWorkspace(
     StatsReads by EmptyStatsReads {
     var closed = false
 
+    override suspend fun materialUid(materialId: Int): String? = null
+
     override suspend fun appliedMigrations() = applied
 
     override suspend fun items() = rows

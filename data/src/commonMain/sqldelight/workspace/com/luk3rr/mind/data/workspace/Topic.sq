@@ -4,7 +4,8 @@
 
 CREATE TABLE topic (
   id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
-  name TEXT NOT NULL
+  name TEXT NOT NULL,
+  uid TEXT
 );
 
 topics:

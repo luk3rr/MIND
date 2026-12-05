@@ -15,10 +15,6 @@ CREATE TABLE card_state (
 selectByItem:
 SELECT item_id, fsrs_json, due, state, reps, lapses, updated_at FROM card_state WHERE item_id = ?;
 
-upsert:
-INSERT OR REPLACE INTO card_state (item_id, fsrs_json, due, state, reps, lapses, updated_at)
-VALUES (?, ?, ?, ?, ?, ?, ?);
-
 restore:
 UPDATE card_state SET fsrs_json = ?, due = ?, state = ?, reps = ?, lapses = ? WHERE item_id = ?;
 

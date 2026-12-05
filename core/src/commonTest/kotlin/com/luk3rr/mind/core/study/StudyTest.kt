@@ -79,6 +79,8 @@ private class FakeStore(
     ReviewReads by EmptyReviewReads,
     TimeReads by EmptyTimeReads,
     StatsReads by EmptyStatsReads {
+    override suspend fun materialUid(materialId: Int): String? = null
+
     override suspend fun appliedMigrations() = emptyList<String>()
 
     override suspend fun items() = items

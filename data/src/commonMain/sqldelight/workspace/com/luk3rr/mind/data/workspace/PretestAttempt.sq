@@ -12,6 +12,7 @@ CREATE TABLE pretest_attempt (
   seconds REAL,
   answered_at TEXT NOT NULL,
   day TEXT NOT NULL,
+  uid TEXT,
   FOREIGN KEY (item_id) REFERENCES item(id) ON UPDATE NO ACTION ON DELETE CASCADE
 );
 

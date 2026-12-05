@@ -30,7 +30,7 @@ object MindCore {
         appVersion: String = "0.0.0",
         syncDevice: () -> String? = { null },
     ): CoreApi = DefaultCoreApi(
-        BundledStoreFactory(syncDevice = syncDevice),
+        BundledStoreFactory(nowMs = nowMs, syncDevice = syncDevice),
         dataDir,
         known,
         tzOffset,

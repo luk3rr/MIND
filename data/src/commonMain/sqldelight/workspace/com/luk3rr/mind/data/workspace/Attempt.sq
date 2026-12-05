@@ -13,6 +13,7 @@ CREATE TABLE attempt (
   confidence INTEGER,
   release_at TEXT,
   seen_at TEXT,
+  uid TEXT,
   FOREIGN KEY (item_id) REFERENCES item(id) ON UPDATE NO ACTION ON DELETE CASCADE
 );
 

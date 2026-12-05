@@ -126,6 +126,8 @@ internal class MemoryWorkspace(
 
     override suspend fun item(id: Int): ItemRow? = rows.firstOrNull { it.id == id }
 
+    override suspend fun materialUid(materialId: Int): String? = "m$materialId"
+
     override suspend fun meta(): Map<String, String> = settings
 
     override suspend fun daySeconds(day: String, excludingId: Long?): Map<String, Int> =
