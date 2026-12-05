@@ -9,6 +9,8 @@
   sempre citando as referências.
 </p>
 
+---
+
 Importe seus materiais (PDF, Word, Markdown, texto e páginas web) e o **MIND** gera flashcards e
 questões no estilo de prova e estude tudo com [repetição espaçada](https://spacerep.me/pt/blog/o-que-e-fsrs-guia-simples-algoritmo-moderno-repeticao-espacada/) ([FSRS](https://pt.wikipedia.org/wiki/Repeti%C3%A7%C3%A3o_espa%C3%A7ada)).
 
@@ -33,7 +35,12 @@ _Fixe o Conhecimento: a ciência da aprendizagem bem-sucedida_ (BROWN, P. C. et 
 espaçada, recuperação ativa (flashcards e questões) e revisão dos erros. Veja algumas [dicas de como estudar
 bem com o MIND](docs/guides/study-guide.md).
 
-> Referência completa: BROWN, Peter C.; ROEDIGER III, Henry L.; McDANIEL, Mark A. _Fixe o Conhecimento: a ciência da aprendizagem bem-sucedida_. Tradução de Cláudio de Moura Castro e Henrique de Oliveira Guerra. Original: _Make It Stick: The Science of Successful Learning_, 2014.
+<details>
+<summary>Referência completa</summary>
+
+> BROWN, Peter C.; ROEDIGER III, Henry L.; McDANIEL, Mark A. _Fixe o Conhecimento: a ciência da aprendizagem bem-sucedida_. Tradução de Cláudio de Moura Castro e Henrique de Oliveira Guerra. Original: _Make It Stick: The Science of Successful Learning_, 2014.
+
+</details>
 
 ## Instalação
 
@@ -61,13 +68,6 @@ mexe nos seus dados em `~/.config/mind/`. Remover o pacote (`sudo apt remove min
 > O instalador ainda não é assinado digitalmente, então o Windows pode mostrar o aviso "O Windows
 > protegeu seu computador" (SmartScreen). Clique em **Mais informações** e depois em **Executar
 > assim mesmo**.
-
-### Quem vem da versão em Electron (0.10.0 ou anterior)
-
-A versão 1.0.0 usa a mesma pasta de dados. Ao abrir um workspace pela primeira vez, o MIND pede para gravar nela,
-guarda uma cópia do banco em `format-backups/` (dentro da pasta do workspace) e o converte. **Um workspace convertido
-não abre mais na versão antiga**: antes de atualizar, exporte os workspaces ou copie a pasta de dados. A busca
-semântica da versão anterior não existe nesta.
 
 ### Compilar do código
 
