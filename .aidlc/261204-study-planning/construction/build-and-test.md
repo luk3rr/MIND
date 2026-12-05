@@ -20,7 +20,7 @@ com `make quality`, testes de core, data e ui, `koverVerify` e o app empacotado:
 anterior abriu com os textos juntos na descrição; calendário e prazo vistos nos temas claro e escuro e em janela
 estreita.
 
-Depois (D-21), os marcadores passaram a se chamar categorias e o cartão mostra só as da tarefa.
+Depois (D-21), os marcadores passaram a se chamar categorias e o cartão mostra só as da tarefa, e (D-22) o cartão deixou de mostrar a descrição.
 
 ## Requisitos e prova
 

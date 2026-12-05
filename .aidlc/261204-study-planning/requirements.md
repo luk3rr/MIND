@@ -58,6 +58,7 @@ calendário) e um board de tarefas por assunto, com uma visão global. [src: BL-
 | D-19 | Rota da retomada: 2.6, 2.7, 2.9, 3.5 e 3.6; sem fase de Operations                                                 | rota |
 | D-20 | No lugar de "onde parei" e "o que revisar", a tarefa tem uma descrição livre; não há revisão pendente. O prazo é escolhido num calendário, nunca digitado | gate final de 2026-12-04 |
 | D-21 | Os marcadores de "o que foi feito" passam a ser as categorias da tarefa: podem ser várias, e o cartão mostra só as marcadas | gate final de 2026-12-04 |
+| D-22 | O cartão não mostra a descrição, para um texto longo não quebrar o quadro; lê-se abrindo a tarefa | gate final de 2026-12-04 |
 
 As escolhas D-9 (faixa só no planejamento) e D-7 (textos do botão e do destaque) mudam o desenho registrado em BL-39.
 
@@ -108,7 +109,7 @@ estudados (D-8); várias filas e chave de modo (D-5); data "revisar em" (D-12); 
 | FR-11 | Permitir criar, renomear, reordenar e apagar raias por assunto, cada uma em um estado (a fazer, fazendo, feito)             | Assunto novo nasce com três raias; apagar raia com tarefas pede a raia de destino; o assunto mantém ao menos uma raia | Must | BL-39, D-10 |
 | FR-12 | Permitir criar, editar, mover e apagar tarefas, só o título sendo obrigatório                                               | Mover entre raias é possível por arrastar e por ação em botão                                     | Must   | BL-39, D-2 |
 | FR-13 | Dar categorias a cada tarefa, editáveis, inicialmente Teoria e Questões (D-21) | Categorias criadas, renomeadas ou removidas valem para o planejamento todo; a tarefa pode ter várias e o cartão mostra só as dela | Must | D-11, D-21 |
-| FR-14 | Descrever a tarefa em um texto livre de várias linhas (D-20) | Enter quebra a linha; a descrição aparece resumida no cartão da tarefa | Must | BL-39, D-20 |
+| FR-14 | Descrever a tarefa em um texto livre de várias linhas (D-20) | Enter quebra a linha; a descrição é lida ao abrir a tarefa e não aparece no cartão | Must | BL-39, D-20, D-22 |
 | FR-15 | Permitir tags livres e um prazo opcional, escolhido num calendário | Não se digita a data; dá para tirá-la; prazo vencido em tarefa não feita é destacado | Must | BL-39, D-12, D-20 |
 | FR-16 | Retirado (D-20): revisão pendente | - | - | D-20 |
 | FR-17 | Permitir escolher uma tarefa pai no mesmo assunto, com um só nível                                                          | Filha não pode ter filhas nem tarefa com filhas pode ter pai; a pai mostra "2 de 3 filhas feitas"; apagar a pai mantém as filhas, sem pai | Should | BL-39, D-13 |
@@ -162,7 +163,7 @@ Persona única: **quem estuda** vários assuntos e quer ver o todo.
 | US-3 | Avançar a fila, para ela andar no meu ritmo                                     | Dado o último assunto como atual, quando avanço, então o primeiro vira o atual; quando desfaço, volta como antes | FR-4, FR-7, FR-9 |
 | US-4 | Concluir um assunto, para a fila se esgotar quando eu quiser                    | Quando concluo o atual, então ele sai da faixa, o seguinte vira atual e posso devolvê-lo                     | FR-8 |
 | US-5 | Organizar o board de um assunto com as minhas raias                             | Dado um board, quando crio a raia "Revisando" no estado fazendo, então as tarefas dela contam como em andamento | FR-10, FR-11 |
-| US-6 | Dar categorias a uma tarefa e descrevê-la | Dada uma tarefa, quando marco Teoria e escrevo a descrição, então o cartão mostra as duas coisas | FR-12, FR-13, FR-14 |
+| US-6 | Dar categorias a uma tarefa e descrevê-la | Dada uma tarefa, quando marco Teoria e escrevo a descrição, então o cartão mostra a categoria e a descrição aparece ao abrir | FR-12, FR-13, FR-14 |
 | US-7 | Marcar prazos e tags, para não esquecer | Dada uma tarefa, quando escolho no calendário um dia que já passou, então o cartão diz que venceu | FR-15 |
 | US-8 | Quebrar um tema grande em tarefas filhas                                        | Dadas três filhas e duas feitas, então a pai mostra "2 de 3 filhas feitas"; uma filha não aceita filhas      | FR-17 |
 | US-9 | Ver o ciclo inteiro e todas as tarefas, com filtros | Dado o filtro de prazo vencido, então aparecem só as vencidas, de todos os assuntos | FR-18, FR-19, FR-20 |

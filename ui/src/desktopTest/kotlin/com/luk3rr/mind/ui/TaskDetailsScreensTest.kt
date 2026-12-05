@@ -93,13 +93,15 @@ class TaskDetailsScreensTest {
             hasText("Questões") and hasAnyAncestor(hasTestTag("task-t0")),
             useUnmergedTree = true,
         ).assertDoesNotExist()
-        assertCard("t0", "Parei na composição")
+        // The description, which may be long, is read by opening the task.
+        onNode(hasText("Parei na composição", substring = true), useUnmergedTree = true).assertDoesNotExist()
         assertCard("t0", "#base")
         assertCard("t0", "#prova")
         assertCard("t0", "venceu em 08/01/1999")
         assertEquals("Parei na composição\nno exemplo 3", planning.saved?.description)
 
         press("task-t0")
+        onNodeWithTag("task-description").assertTextContains("Parei na composição", substring = true)
         pressInside("task-tag-0")
         // The calendar opens on the month of the date there is.
         pressInside("task-due")
