@@ -26,7 +26,7 @@ import com.luk3rr.mind.data.writeTime
 @Suppress("TooManyFunctions") // one function per operation of the log of changes
 internal class RowExchange(
     private val driver: SqlDriver,
-    rules: List<EntityRules>,
+    private val rules: List<EntityRules>,
     private val writer: ChangeWriter,
     private val keepCopy: (String) -> Unit = {},
 ) : ChangeLog {
@@ -111,7 +111,8 @@ internal class RowExchange(
 
     override fun empty(peerLogs: List<String>) = transaction {
         val seenByAll = peerLogs.minOfOrNull { log.cursor(it)?.seen ?: 0 } ?: 0
-        if (seenByAll > 0) driver.emptyDeletedText(seenByAll)
+        // Only a workspace has the large texts that are emptied.
+        if (seenByAll > 0 && rules === WORKSPACE_RULES) driver.emptyDeletedText(seenByAll)
     }
 
     override fun repairClock() = transaction {

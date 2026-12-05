@@ -29,6 +29,7 @@ class SyncEngine(
     kept: HistoryStore,
     private val snapshots: SnapshotStore,
     private val catalog: WorkspaceCatalog,
+    private val planning: PlanningLog,
     private val connector: PeerConnector,
     private val server: SyncServer,
     private val discovery: Discovery,
@@ -53,13 +54,14 @@ class SyncEngine(
     private val history = ExchangeHistory(kept, ids, nowMs)
     private val cleanup = Cleanup(state, catalog)
     private val runner =
-        SyncRunner(identity, state, snapshots, catalog, links, connector, nowMs, { port }, history, cleanup)
+        SyncRunner(identity, state, snapshots, catalog, planning, links, connector, nowMs, { port }, history, cleanup)
     private val host = SyncHost(
         identity,
         state,
         snapshots,
         links,
         catalog,
+        planning,
         nowMs,
         window,
         proofs,
@@ -110,7 +112,7 @@ class SyncEngine(
         seen[device.deviceId] = peer.address
         refresh()
         val due = nowMs() - (lastAuto[device.deviceId] ?: Long.MIN_VALUE / 2) >= AUTO_SYNC_GAP_MS
-        if (due && anyLinked(device.deviceId)) {
+        if (due && (planning.exists() || anyLinked(device.deviceId))) {
             lastAuto[device.deviceId] = nowMs()
             syncNow(device.deviceId)
         }

@@ -19,6 +19,10 @@ import com.luk3rr.mind.core.planning.TaskNotes
 import com.luk3rr.mind.core.planning.TaskRow
 import com.luk3rr.mind.core.store.PlanningStore
 import com.luk3rr.mind.core.store.PlanningWriter
+import com.luk3rr.mind.core.sync.ChangeLog
+import com.luk3rr.mind.core.sync.ExchangingStore
+import com.luk3rr.mind.data.exchange.PLANNING_RULES
+import com.luk3rr.mind.data.exchange.RowExchange
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -103,7 +107,14 @@ private fun SqlDriver.taskRows(): List<TaskRow> = rows(
  * `planning.db` over one connection. Rows are only inserted and updated: the database refuses to remove them, and its
  * triggers note every change.
  */
-internal class SqlPlanningStore(private val driver: SqlDriver) : PlanningStore {
+internal class SqlPlanningStore(
+    private val driver: SqlDriver,
+    /** Who and when the changes of this connection are; without it nothing can be exchanged. */
+    private val writer: ChangeWriter? = null,
+    /** Keeps a copy of the database before an exchange replaces something, under a name made from the time given. */
+    private val keepCopy: (String) -> Unit = {},
+) : PlanningStore,
+    ExchangingStore {
     private val lock = Mutex()
     private val transacter = object : TransacterImpl(driver) {}
 
@@ -114,8 +125,14 @@ internal class SqlPlanningStore(private val driver: SqlDriver) : PlanningStore {
     override suspend fun <T> write(nowMs: Long, block: PlanningWriter.() -> T): T = lock.withLock {
         transacter.transactionWithResult {
             driver.run("UPDATE writer SET now_ms = ?", listOf(nowMs))
+            writer?.let { driver.run("UPDATE writer SET device = ?", listOf(it.device)) }
             SqlPlanningWriter(driver).block()
         }
+    }
+
+    override suspend fun <T> exchanging(block: (ChangeLog) -> T): T = lock.withLock {
+        val who = checkNotNull(writer) { "an exchange needs to know who writes" }
+        block(RowExchange(driver, PLANNING_RULES, who, keepCopy))
     }
 
     override fun close() = driver.close()

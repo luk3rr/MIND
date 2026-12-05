@@ -9,9 +9,13 @@
 package com.luk3rr.mind.data
 
 import com.luk3rr.mind.core.DefaultCoreApi
+import com.luk3rr.mind.core.backup.ByteSink
+import com.luk3rr.mind.core.backup.ByteSource
+import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.store.FOLDER_MARKER_FILE
 import com.luk3rr.mind.core.sync.Direction
 import com.luk3rr.mind.core.sync.HistoryResult
+import com.luk3rr.mind.core.sync.PLANNING_NAME
 import com.luk3rr.mind.core.sync.SyncAction
 import com.luk3rr.mind.core.sync.WorkspaceOutcome
 import kotlinx.coroutines.CoroutineScope
@@ -22,11 +26,15 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
 import java.io.File
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertIs
+import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
 private const val FOLDER = DEVICE_FOLDER
@@ -42,6 +50,30 @@ internal fun forgetWhoItWas(dir: File) {
     File(dir, "sync").deleteRecursively()
     File(dir, WRITER_ID_FILE).delete()
 }
+
+private fun <T> Result<T>.data(): T = assertIs<Result.Ok<T>>(this).data
+
+private class Gathered : ByteSink {
+    private val out = ByteArrayOutputStream()
+
+    override suspend fun write(bytes: ByteArray, length: Int) = out.write(bytes, 0, length)
+
+    fun bytes(): ByteArray = out.toByteArray()
+}
+
+private fun sourceOf(bytes: ByteArray) = object : ByteSource {
+    private val input = ByteArrayInputStream(bytes)
+
+    override suspend fun read(buffer: ByteArray): Int = input.read(buffer)
+
+    override fun close() = Unit
+}
+
+private suspend fun Device.plan(subject: String) {
+    core.planning.createSubject(subject).data()
+}
+
+private suspend fun Device.subjects() = core.planning.load().data().queue.map { it.title }.sorted()
 
 private fun test(block: suspend () -> Unit) = runBlocking { block() }
 
@@ -203,6 +235,48 @@ class SyncIntegrationTest {
         a.rename("Geology", "Geology from a")
         assertEquals(SyncAction.PULLED, b.sync(a).action)
         eventually("the history starts again") { a.engine.history().entries.isNotEmpty() }
+        a.stop()
+        b.stop()
+    }
+
+    @Test
+    fun thePlanningOfEachSideReachesTheOtherAndARestoredBackupStartsOver() = test {
+        val (a, b) = pairedDevices()
+        a.plan("Algebra")
+        b.plan("Biology")
+        b.engine.syncNow()
+        eventually("both have both subjects") {
+            a.subjects() == listOf("Algebra", "Biology") && b.subjects() == a.subjects()
+        }
+        val backup = Gathered().also { a.core.planning.exportBackup(it).data() }.bytes()
+        a.plan("Chemistry")
+        b.engine.syncNow()
+        eventually("b has the third") { "Chemistry" in b.subjects() }
+
+        a.core.planning.prepareImport(sourceOf(backup)).data()
+        a.core.planning.confirmImport().data()
+        assertEquals(listOf("Algebra", "Biology"), a.subjects())
+        a.engine.syncNow()
+
+        eventually("what the peer has comes back") { "Chemistry" in a.subjects() && a.subjects() == b.subjects() }
+        assertTrue(b.engine.history().entries.any { it.what == PLANNING_NAME })
+        a.stop()
+        b.stop()
+    }
+
+    @Test
+    fun aWorkspaceRestoredFromABackupIsALogOfItsOwn() = test {
+        val (a, b) = pairedDevices()
+        b.sync(a)
+        val backup = Gathered().also { a.core.backup.export(1, it).data() }.bytes()
+        val copy = a.core.backup.import(sourceOf(backup)).data()
+        val catalog = (a.core as DefaultCoreApi).syncCatalog
+        val restored = catalog.list().first { it.id == copy.id }
+        val original = catalog.list().first { it.id == 1 }
+        assertNotEquals(
+            catalog.exchanging(original) { it.head().logId },
+            catalog.exchanging(restored) { it.head().logId },
+        )
         a.stop()
         b.stop()
     }

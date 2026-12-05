@@ -97,6 +97,16 @@ Resultado (2026-12-05): `make quality` sem achados; testes de `:core`, `:data` e
 
 ## UNIT-6 — planejamento
 
-- [ ] T-6.1 Migração `planning/0002` e regras do planejamento — FR-14; testes: convergência com três bancos, conversão com cópia
-- [ ] T-6.2 Planejamento na troca com todo par, histórico e aviso na tela — FR-14, FR-15; backup importado volta a trocar tudo
-- [ ] T-6.3 `docs/development.md`, codekb, backlog, `make check`, CI e relatório
+- [x] T-6.1 Migração `planning/0002` e regras do planejamento — FR-14; testes: convergência com três bancos, conversão com cópia
+- [x] T-6.2 Planejamento na troca com todo par, histórico e aviso na tela — FR-14, FR-15; backup importado volta a trocar tudo
+- [x] T-6.3 `docs/development.md`, codekb, backlog, `make check`, CI e relatório
+
+Resultado (2026-12-05): `make quality` sem achados; desktop verde (`:core` 415, `:data` 260, `:ui` 356 testes);
+`make check` BUILD SUCCESSFUL.
+- O planejamento é trocado com todo aparelho pareado, com cópia antes de alterar e linhas no histórico (assuntos,
+  raias, tarefas e categorias).
+- Convergência [mem: M-42]: 24 sementes de 100 passos com três bancos na suíte e varredura larga de 1000 sementes de
+  200 passos, sem divergência (`PlanningExchangeTest`, 508 s).
+- Backup importado (planejamento ou workspace) é outro registro e volta a comparar tudo; o que os pares têm de mais
+  novo volta [A-4].
+- Leituras: a `planning/0002` só cria tabelas locais; nenhuma consulta mudou [mem: M-44].

@@ -30,19 +30,26 @@ internal fun whenText(atMs: Long, nowMs: Long, tzOffset: TzOffset): String {
     return "$label ${clockOf(atMs, tzOffset)}"
 }
 
-private fun words(kind: HistoryKind): Pair<String, String> = when (kind) {
-    HistoryKind.MATERIAL -> "material" to "materiais"
-    HistoryKind.CARD -> "card" to "cards"
-    HistoryKind.QUESTION -> "questão" to "questões"
-    HistoryKind.TOPIC -> "tópico" to "tópicos"
-    HistoryKind.REVIEW -> "revisão" to "revisões"
-    HistoryKind.ANSWER -> "resposta" to "respostas"
-    HistoryKind.CHAT -> "conversa" to "conversas"
-    HistoryKind.STUDY_TIME -> "intervalo de estudo" to "intervalos de estudo"
-    HistoryKind.IMAGE -> "imagem" to "imagens"
-    HistoryKind.SETTING -> "ajuste" to "ajustes"
-    HistoryKind.OTHER -> "outro dado" to "outros dados"
-}
+/** What one thing of each kind is called, and several of them. */
+private val WORDS: Map<HistoryKind, Pair<String, String>> = mapOf(
+    HistoryKind.MATERIAL to ("material" to "materiais"),
+    HistoryKind.CARD to ("card" to "cards"),
+    HistoryKind.QUESTION to ("questão" to "questões"),
+    HistoryKind.TOPIC to ("tópico" to "tópicos"),
+    HistoryKind.REVIEW to ("revisão" to "revisões"),
+    HistoryKind.ANSWER to ("resposta" to "respostas"),
+    HistoryKind.CHAT to ("conversa" to "conversas"),
+    HistoryKind.STUDY_TIME to ("intervalo de estudo" to "intervalos de estudo"),
+    HistoryKind.IMAGE to ("imagem" to "imagens"),
+    HistoryKind.SETTING to ("ajuste" to "ajustes"),
+    HistoryKind.SUBJECT to ("assunto" to "assuntos"),
+    HistoryKind.LANE to ("raia" to "raias"),
+    HistoryKind.TASK to ("tarefa" to "tarefas"),
+    HistoryKind.CATEGORY to ("categoria" to "categorias"),
+    HistoryKind.OTHER to ("outro dado" to "outros dados"),
+)
+
+private fun words(kind: HistoryKind) = WORDS.getValue(kind)
 
 internal fun countText(kind: KindSummary): String {
     val (one, many) = words(kind.kind)

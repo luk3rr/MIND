@@ -21,18 +21,29 @@ private fun RowChange.isDeleted() = values.string("deleted_at") != null
 private fun itemKind(row: RowChange) =
     if (row.values.string("kind") == "question") HistoryKind.QUESTION else HistoryKind.CARD
 
+private val KIND_OF_ENTITY = mapOf(
+    "material" to HistoryKind.MATERIAL,
+    "topic" to HistoryKind.TOPIC,
+    "review_log" to HistoryKind.REVIEW,
+    "attempt" to HistoryKind.ANSWER,
+    "pretest_attempt" to HistoryKind.ANSWER,
+    "chat_message" to HistoryKind.CHAT,
+    "study_session" to HistoryKind.STUDY_TIME,
+    "image" to HistoryKind.IMAGE,
+    "meta" to HistoryKind.SETTING,
+    "subject" to HistoryKind.SUBJECT,
+    "lane" to HistoryKind.LANE,
+    "task" to HistoryKind.TASK,
+    "marker" to HistoryKind.CATEGORY,
+)
+
 /** The kind a row counts as; `null` for rows that only come along with others. */
-private fun kindOf(row: RowChange): HistoryKind? = when (row.entity) {
-    "material" -> HistoryKind.MATERIAL
-    "item" -> itemKind(row)
-    "topic" -> HistoryKind.TOPIC
-    "review_log" -> HistoryKind.REVIEW
-    "attempt", "pretest_attempt" -> HistoryKind.ANSWER
-    "chat_message" -> HistoryKind.CHAT
-    "study_session" -> HistoryKind.STUDY_TIME
-    "image" -> HistoryKind.IMAGE
-    "meta" -> HistoryKind.SETTING
-    else -> null
+private fun kindOf(row: RowChange): HistoryKind? = if (row.entity ==
+    "item"
+) {
+    itemKind(row)
+} else {
+    KIND_OF_ENTITY[row.entity]
 }
 
 private fun payloadText(row: RowChange): String? = runCatching {
@@ -41,10 +52,15 @@ private fun payloadText(row: RowChange): String? = runCatching {
 }.getOrNull()
 
 private fun nameOf(kind: HistoryKind, row: RowChange): String? = when (kind) {
-    HistoryKind.MATERIAL -> row.values.string("title")
+    HistoryKind.MATERIAL, HistoryKind.SUBJECT, HistoryKind.LANE, HistoryKind.TASK, HistoryKind.CATEGORY ->
+        row.values.string("title")
+
     HistoryKind.CARD, HistoryKind.QUESTION -> payloadText(row)
+
     HistoryKind.TOPIC -> row.values.string("name")
+
     HistoryKind.CHAT -> row.values.string("question")
+
     else -> null
 }?.replace('\n', ' ')?.take(NAME_LENGTH)
 

@@ -52,6 +52,21 @@ internal fun makeSingleFile(path: String) {
 }
 
 /**
+ * Makes the database at [path], taken out of a backup, forget which log it was: it becomes a log of its own and
+ * compares everything with each peer again. A database that never had that, or cannot be read, is left as it is.
+ */
+internal fun forgetSyncLog(path: String) {
+    try {
+        BundledSQLiteDriver().open(path, OPEN_READWRITE).use { connection ->
+            val known = connection.prepare("SELECT 1 FROM sqlite_master WHERE name = 'sync_log'").use { it.step() }
+            if (known) connection.prepare("DELETE FROM sync_log").use { it.step() }
+        }
+    } catch (@Suppress("TooGenericExceptionCaught", "SwallowedException") error: Exception) {
+        // What is wrong with it is found when it is checked.
+    }
+}
+
+/**
  * Keeps a copy of `workspace.db` of [workspaceDir] as it is, when it is about to receive migrations. A new database
  * has nothing to keep. The copy gets its name only once it is whole; when it cannot be made this throws, so nothing
  * is converted without it.
@@ -70,32 +85,39 @@ internal fun keepCopyBeforeMigrating(workspaceDir: String, migrations: List<Migr
     renameFile(draft, target)
 }
 
-/** The path of a new copy in [SYNC_BACKUPS] of [workspaceDir], named after [stamp]; makes the folder. */
-internal fun newSyncBackup(workspaceDir: String, stamp: String): String {
-    val folder = "$workspaceDir/$SYNC_BACKUPS"
+/** The path of a new copy of the database [name] in [SYNC_BACKUPS] of [dir], named after [stamp]; makes the folder. */
+internal fun newSyncBackup(dir: String, stamp: String, name: String = "workspace"): String {
+    val folder = "$dir/$SYNC_BACKUPS"
     createDirectories(folder)
-    val name = "workspace-${stamp.replace(':', '-')}"
+    val copy = "$name-${stamp.replace(':', '-')}"
     return generateSequence(0) { it + 1 }
-        .map { n -> if (n == 0) "$folder/$name.db" else "$folder/$name-$n.db" }
+        .map { n -> if (n == 0) "$folder/$copy.db" else "$folder/$copy-$n.db" }
         .first { !fileExists(it) }
 }
 
-/** Deletes the oldest copies beyond [KEEP_BACKUPS]; one that cannot be deleted is left for the next time. */
-internal fun pruneSyncBackups(workspaceDir: String) {
-    val folder = "$workspaceDir/$SYNC_BACKUPS"
+/** Deletes the oldest copies of [name] beyond [KEEP_BACKUPS]; one that cannot be deleted is left for the next time. */
+internal fun pruneSyncBackups(dir: String, name: String = "workspace") {
+    val folder = "$dir/$SYNC_BACKUPS"
     listFiles(folder)
-        .filter { (name) -> name.startsWith("workspace-") && name.endsWith(".db") }
+        .filter { (file) -> file.startsWith("$name-") && file.endsWith(".db") }
         .sortedWith(compareBy({ it.third }, { it.first }))
         .dropLast(KEEP_BACKUPS)
-        .forEach { (name) -> deleteFile("$folder/$name") }
+        .forEach { (file) -> deleteFile("$folder/$file") }
+}
+
+private fun keepCopyBeforeExchange(dir: String, stamp: String, name: String) {
+    val target = newSyncBackup(dir, stamp, name)
+    val draft = "$target.part"
+    deleteFile(draft)
+    vacuumInto("$dir/$name.db", draft)
+    renameFile(draft, target)
+    pruneSyncBackups(dir, name)
 }
 
 /** Keeps a copy of `workspace.db` of [workspaceDir] as it is; throws when it cannot be made. */
-internal fun keepCopyBeforeExchange(workspaceDir: String, stamp: String) {
-    val target = newSyncBackup(workspaceDir, stamp)
-    val draft = "$target.part"
-    deleteFile(draft)
-    vacuumInto("$workspaceDir/workspace.db", draft)
-    renameFile(draft, target)
-    pruneSyncBackups(workspaceDir)
-}
+internal fun keepCopyBeforeExchange(workspaceDir: String, stamp: String) =
+    keepCopyBeforeExchange(workspaceDir, stamp, "workspace")
+
+/** Keeps a copy of `planning.db` of [dataDir] as it is; throws when it cannot be made. */
+internal fun keepPlanningBeforeExchange(dataDir: String, stamp: String) =
+    keepCopyBeforeExchange(dataDir, stamp, "planning")

@@ -45,7 +45,9 @@ import com.luk3rr.mind.core.store.WriterLock
 import com.luk3rr.mind.core.study.Rating
 import com.luk3rr.mind.core.study.ReviewOutcome
 import com.luk3rr.mind.core.study.StudyService
+import com.luk3rr.mind.core.sync.CorePlanningLog
 import com.luk3rr.mind.core.sync.CoreWorkspaceCatalog
+import com.luk3rr.mind.core.sync.PlanningLog
 import com.luk3rr.mind.core.sync.WorkspaceCatalog
 import com.luk3rr.mind.core.time.TimeEngines
 import com.luk3rr.mind.core.workspaces.TextNormalizer
@@ -315,6 +317,9 @@ class DefaultCoreApi(
     }
     override val imports: ImportApi =
         ImportApiImpl(stores, ImportService(normalizer, nowMs, ids, formats, pictures))
+
+    /** The study planning as synchronization sees it. */
+    val syncPlanning: PlanningLog = CorePlanningLog(planningSession, known.planning.lastOrNull().orEmpty())
 
     /** The workspaces as synchronization sees them; closing one here also closes the store the core keeps open. */
     val syncCatalog: WorkspaceCatalog = CoreWorkspaceCatalog(factory, dataDir, stores, registry)

@@ -209,6 +209,27 @@ class FakeCatalog(private val snapshots: FakeSnapshots, private val writer: Stri
     }
 }
 
+/** The planning of a fake device: there is none until something is written or exchanged. */
+class FakePlanning(writer: String, clock: () -> Long) : PlanningLog {
+    val log = FakeLog(writer, clock)
+    private var made = false
+    var failure: SyncException? = null
+    override var revision = "0002"
+
+    fun write(key: String, text: String) {
+        made = true
+        log.write(key, text)
+    }
+
+    override suspend fun exists() = made
+
+    override suspend fun <T> exchanging(block: (ChangeLog) -> T): T {
+        failure?.let { throw it }
+        made = true
+        return block(log)
+    }
+}
+
 class MemoryState : SyncState {
     private var on = false
     private val devices = mutableMapOf<String, PairedDevice>()
@@ -356,6 +377,7 @@ class Node(val name: String, val world: World, scope: CoroutineScope, index: Int
     private val clock = { world.nowMs + skewMs }
     val snapshots = FakeSnapshots(id, clock)
     val catalog = FakeCatalog(snapshots, id, clock)
+    val planning = FakePlanning(id, clock)
     val state = MemoryState()
     val history = MemoryHistory()
     val discovery = FakeDiscovery()
@@ -367,6 +389,7 @@ class Node(val name: String, val world: World, scope: CoroutineScope, index: Int
         kept = history,
         snapshots = snapshots,
         catalog = catalog,
+        planning = planning,
         connector = { address, expected ->
             val target = world.servers[address]
             val wrongCertificate = target != null && expected != null && target.second != expected

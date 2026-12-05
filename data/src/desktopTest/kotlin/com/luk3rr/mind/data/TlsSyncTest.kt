@@ -85,7 +85,7 @@ private class FakeHandlers(private val self: DeviceIdentity) : SyncHandlers {
         listOf(WorkspaceEntry("w", "Study", "0012", LogHead("log", "writer", 3)))
 
     override suspend fun changes(caller: String, syncId: String, request: ChangesRequest) =
-        ChangeBatch("log", request.since, request.since + 1, emptyList())
+        ChangeBatch("log", request.since, (request.since ?: 0) + 1, emptyList())
 
     override suspend fun result(caller: String, syncId: String, result: ExchangeResult) {
         calls += "result:$caller:$syncId:${result.upTo}:${result.applied}"

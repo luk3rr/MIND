@@ -67,6 +67,7 @@ object MindSync {
             kept = FileSyncHistory(dataDir),
             snapshots = FileSnapshotStore(dataDir, MindCore.known, nowMs),
             catalog = core.syncCatalog,
+            planning = core.syncPlanning,
             connector = PeerConnector { address, fingerprint -> TlsPeerClient(identity, address, fingerprint) },
             server = server,
             discovery = discovery,

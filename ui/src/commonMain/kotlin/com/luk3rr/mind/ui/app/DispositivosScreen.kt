@@ -150,6 +150,11 @@ private fun Device(
                     Modifier.testTag("device-problem-${device.deviceId}"),
                 )
             }
+            Text(
+                "O planejamento de estudos é trocado com todo aparelho pareado.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             device.workspaces.forEach { link ->
                 LabeledCheck(
                     "Enviar e receber \"${link.name}\"",

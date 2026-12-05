@@ -241,7 +241,12 @@ class BundledStoreFactory(
 
     override suspend fun openPlanning(dataDir: String, writable: Boolean): PlanningStore {
         val path = planningFile(dataDir)
-        return SqlPlanningStore(if (writable) writableDriver(path) else readOnlyDriver(path))
+        if (!writable) return SqlPlanningStore(readOnlyDriver(path))
+        return SqlPlanningStore(
+            writableDriver(path),
+            writer = ChangeWriter(writerId(dataDir), nowMs),
+            keepCopy = { keepPlanningBeforeExchange(dataDir, it) },
+        )
     }
 
     override fun planningCopies(dataDir: String) = planningCopiesOf(dataDir)

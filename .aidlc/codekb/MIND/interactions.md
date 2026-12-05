@@ -21,7 +21,7 @@ O dia de estudo vira às 4 h no fuso local. [src: core/clock/StudyDay.kt; core/s
 
 ## Sincronizar
 
-Dois aparelhos pareados comparam vetores de versão por workspace e trocam o banco inteiro (e as imagens por hash); em conflito o usuário escolhe, e a versão trocada vai para `sync-backups/`. [src: core/sync/; docs/sync-protocol.md]
+Dois aparelhos pareados trocam, por workspace ligado e para o planejamento (com todo par), as linhas mudadas desde a posição que cada um guarda do registro do outro, e juntam linha a linha: não há conflito a escolher (apagar vence; senão a mudança mais nova). Quem não tem o workspace recebe uma cópia inteira; sem posição, compara o conteúdo todo. Antes de substituir algo, fica uma cópia em `sync-backups/`. Acontece pelo botão ou quando um par aparece na rede, não ao vivo; o histórico fica em `sync/history.json`. [src: core/sync/, data/.../exchange/; docs/sync-protocol.md]
 
 ## Geração
 

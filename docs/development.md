@@ -80,7 +80,8 @@ marca só é criada depois que você confirma na tela. Sem dados antigos, abra a
 uma porta de rede enquanto a sincronização está ligada (veja abaixo); o Android declara apenas a permissão `INTERNET`.
 
 O planejamento de estudos fica em `planning.db`, na raiz da pasta de dados, e só é criado na primeira gravação. Ele
-não entra no backup de workspace (que é por workspace) e ainda não sincroniza entre aparelhos. Tem backup próprio, no
+não entra no backup de workspace (que é por workspace) e vai para todo aparelho pareado quando a sincronização está
+ligada. Tem backup próprio, no
 menu "Mais" do Ciclo: um `.zip` com `manifest.json` (formato `mind-planning`) e `planning.db`. Importar substitui o
 planejamento inteiro, depois de mostrar o que há aqui e no arquivo; antes, o atual é guardado em `planning-backups/`,
 na pasta de dados (ficam as 5 cópias mais recentes feitas ao importar). Um planejamento que não passa na conferência
@@ -122,8 +123,11 @@ workspaces vão para cada aparelho e sincroniza; não há escolha de versão. Qu
 vale a mudança mais nova, e o que foi apagado continua apagado. Antes de uma troca alterar algo que já existia, o app
 grava uma cópia em `sync-backups/` dentro do workspace (ficam as 5 mais novas). Relógios que diferem em mais de 5
 minutos recusam a troca. "Histórico", na tela Dispositivos, lista as trocas com mudanças ou falha (`sync/history.json`, as 200 mais
-recentes, só neste aparelho). Os arquivos originais dos materiais não vão, e as telas abertas não se atualizam
-sozinhas.
+recentes, só neste aparelho). O planejamento de estudos é trocado com todo aparelho pareado, sem escolha, com as
+mesmas regras (cópias em `sync-backups/`, na pasta de dados). A troca acontece pelo botão ou quando um aparelho
+pareado aparece na rede: não é ao vivo. Os arquivos originais dos materiais não vão, e as telas abertas não se
+atualizam sozinhas. Importar um backup (de workspace ou do planejamento) não desfaz o que os outros aparelhos já têm:
+na troca seguinte a versão mais nova deles volta.
 
 Antes de converter um workspace para um formato novo, o app grava uma cópia do banco em `format-backups/`, dentro da
 pasta do workspace, e não a apaga; sem a cópia, nada é convertido. O arquivo `writer-id`, na pasta de dados, é o

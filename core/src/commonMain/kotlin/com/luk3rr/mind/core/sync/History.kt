@@ -12,7 +12,23 @@ import kotlinx.serialization.Serializable
 const val HISTORY_LIMIT = 200
 
 /** The kinds of things the history counts, in the order it shows them. */
-enum class HistoryKind { MATERIAL, CARD, QUESTION, TOPIC, REVIEW, ANSWER, CHAT, STUDY_TIME, IMAGE, SETTING, OTHER }
+enum class HistoryKind {
+    MATERIAL,
+    CARD,
+    QUESTION,
+    TOPIC,
+    REVIEW,
+    ANSWER,
+    CHAT,
+    STUDY_TIME,
+    IMAGE,
+    SETTING,
+    SUBJECT,
+    LANE,
+    TASK,
+    CATEGORY,
+    OTHER,
+}
 
 /** One thing that travelled, by name; [effect] is `null` while the other device did not say what it did with it. */
 @Serializable

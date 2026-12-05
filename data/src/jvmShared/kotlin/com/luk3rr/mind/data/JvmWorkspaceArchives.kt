@@ -144,6 +144,7 @@ private class StagedZip(private val file: File) : StagedArchive {
                 }
             }
         }
+        File(directory, "workspace.db").takeIf { it.isFile }?.let { forgetSyncLog(it.absolutePath) }
         true
     }
 

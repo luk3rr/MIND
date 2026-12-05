@@ -27,6 +27,7 @@ internal const val DEVICE_FOLDER = "study"
 internal val DEVICE_KNOWN = KnownMigrations(
     app = GeneratedMigrations.app.map { it.id },
     workspace = GeneratedMigrations.workspace.map { it.id },
+    planning = GeneratedMigrations.planning.map { it.id },
 )
 
 /** One device: its own data folder, its own identity, a real TLS server and the engine over them. */
@@ -50,6 +51,7 @@ internal class Device(val dir: File, val name: String, private val scope: Corout
         kept = FileSyncHistory(dir.path),
         snapshots = snapshots,
         catalog = (core as DefaultCoreApi).syncCatalog,
+        planning = core.syncPlanning,
         connector = PeerConnector { address, fingerprint -> TlsPeerClient(identity, address, fingerprint) },
         server = server,
         discovery = object : com.luk3rr.mind.core.sync.Discovery {

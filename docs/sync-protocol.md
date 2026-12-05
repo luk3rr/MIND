@@ -4,9 +4,9 @@ This document is the contract of the local-network synchronization between MIND 
 
 ## 1. Scope and goals
 
-- Two or more devices that belong to the same person exchange the study data of a workspace over the local network, with both apps open.
+- Two or more devices that belong to the same person exchange the study data of a workspace, and their study planning, over the local network, with both apps open.
 - What is exchanged is the **rows that changed** in a workspace database, merged one by one; a whole copy of the database (a **snapshot**) goes to a device that does not have the workspace yet. Image files go with them, identified by hash.
-- Never exchanged: the AI provider key, the consent record, the device settings, the cost ledger and the model prices. They live in the device-local `app.db` and in the system secret store; only `workspace.db` is read or copied.
+- Never exchanged: the AI provider key, the consent record, the device settings, the cost ledger and the model prices. They live in the device-local `app.db` and in the system secret store; of the databases, only `workspace.db` and `planning.db` are read.
 - The original files of the materials are not exchanged.
 - No cloud, no accounts. The protocol is only offered while the user has turned synchronization on.
 
@@ -29,12 +29,16 @@ The synced tables of a workspace are, in this order (each after the ones its row
 
 A change is `{ entity, uid, stamp, device, values }`, where `values` holds every column of the row that travels. A batch is `{ logId, since, upTo, changes }`.
 
+### The planning
+
+The study planning (`planning.db`) is one database per data folder, above the workspaces. Its synced tables are `subject`, `lane`, `task`, `marker`, `task_marker`, `task_tag` and `queue`; every column travels as it is, and the uid of a row is its own column `uid` (`task_marker` and `task_tag` make it from the pair they stand for; `queue` is the single row `queue`). Its changes, log identity and cursors follow the rules of this section. It goes to **every paired device**, under the sync id `planning`, and has its own schema revision.
+
 ### Which version stays
 
 Two versions of a row are compared the same way on every device, and the greater one stays:
 
 1. For topics, a version that was joined into another topic (`merged_into` set) is above one that was not; of two joins, the one into the smaller uid is greater.
-2. For `topic`, `material`, `review_log`, `study_session` and `chat_message`, a deleted version is above any live one: deletion wins.
+2. For `topic`, `material`, `review_log`, `study_session` and `chat_message`, and in the planning for `subject`, `lane`, `task` and `marker`, a deleted version is above any live one: deletion wins.
 3. Then the greater `stamp`, then the greater `device`, then the greater content (the columns by name, written as `name=value` and joined by U+0000).
 
 The order is total, so devices that received the same versions in any order hold the same rows. A version that loses to one that did not see it is kept on the device that merges (never for `card_state`, which follows from the reviews).
@@ -47,7 +51,10 @@ At most one live topic has a given name, compared without case. When two meet, t
 
 Each database has a **log identity** (a random id) made for its writer. A database that finds an identity made for another writer, or that is told it was replaced, takes a new one and forgets what it knew about the peers. A database made from a snapshot records where it was **born**: the log it was copied from and the position of it.
 
+A database taken out of a backup (a workspace imported as a new one, or a planning restored) forgets its log identity and what it knew about the peers, and so compares everything with each of them again. What a peer holds in a newer version comes back: restoring a backup does not undo the changes other devices already have.
+
 A device remembers, per peer log: `received`, the last position of that log applied here, and `seen`, the last position of its own log the peer is known to have.
+
 ## 4. Pairing
 
 Pairing joins two devices that are side by side. The secret that proves they are meant for each other is short enough to type and never crosses the network: each side sends only a proof computed from it.
@@ -73,13 +80,15 @@ All bodies are JSON (UTF-8) unless stated. Errors are `{ "code": "...", "message
 | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
 | `POST /v1/pair` `{ proof, deviceId, name, certFingerprint, port? }` | `{ deviceId, name, proof }`                                                             |
 | `GET /v1/hello`                                                     | `{ protocol: 2, deviceId, name, appVersion, nowMs }`                                    |
-| `GET /v1/workspaces`                                                | `[{ syncId, name, schemaRevision, log: <log head> }]`, only those turned on for the caller |
-| `POST /v1/workspaces/{syncId}/changes` `{ reader, since, nowMs }`   | a batch: the changes after `since`; `reader` is the log head of who asks                |
+| `GET /v1/workspaces`                                                | `[{ syncId, name, schemaRevision, log: <log head> }]`: those turned on for the caller, and `planning` if there is one |
+| `POST /v1/workspaces/{syncId}/changes` `{ reader, since, nowMs }`   | a batch: the changes after `since`, or the whole content if `null`; `reader` asks       |
 | `POST /v1/workspaces/{syncId}/result` `{ logId, upTo, applied, message?, items? }` | `202`; whether the caller applied what it read up to `upTo`; `logId` is the caller's log |
 | `POST /v1/workspaces/{syncId}/snapshots` `{ nowMs }`                | manifest, see 7                                                                         |
 | `GET /v1/snapshots/{snapshotId}`                                    | the database bytes (`application/octet-stream`)                                         |
 | `GET /v1/workspaces/{syncId}/files/{hash}`                          | the file bytes                                                                          |
 | `POST /v1/workspaces/{syncId}/pull-request` `{ port }`              | `202`; the receiver then runs an exchange with the caller                               |
+
+`reader` is the log head of who asks. A `pull-request` and a `result` for `planning` need nothing turned on. Snapshots and files exist only for workspaces. A device that has no planning, or cannot write the one it has, leaves it out of the list.
 
 Error codes: `PROTOCOL_VERSION`, `NOT_PAIRED`, `SYNC_OFF`, `PAIR_REFUSED`, `SCHEMA_NEWER`, `SCHEMA_DIFFERENT`, `CLOCK_SKEW`, `SAME_WRITER`, `EXCHANGE_INCOMPLETE`, `WRITER_ACTIVE`, `SNAPSHOT_GONE`, `HASH_MISMATCH`, `FOLDER_NOT_CLAIMED`, `OFFER_INVALID`, `OFFER_EXPIRED`.
 
@@ -113,6 +122,8 @@ The device that starts an exchange (by the button, or when a paired device shows
   4. It fetches the image files the batch refers to and does not have, merges the batch (section 9) and, when the batch had anything, sends `result`.
   5. When it holds changes the peer is not known to have, or the whole content was compared, it sends `pull-request`; the peer then runs this procedure in the other direction. A device that has nothing to tell sends none, so the two do not loop.
 
+**The planning** is exchanged with every paired device while synchronization is on. When the peer lists `planning`, the same steps apply, except that there is never a snapshot: the whole content is `changes` with `since: null`, and a device without a planning makes one first. When the peer lists none and the device that starts has one, it only sends `pull-request`.
+
 Exchanges with more than two devices need nothing else: a change keeps its stamp and writer wherever it goes and takes a new `seq` there, so it is passed on, and is not sent back to who wrote it.
 
 ## 9. Applying
@@ -121,7 +132,7 @@ Exchanges with more than two devices need nothing else: a change keeps its stamp
 
 A batch is applied in one transaction, through the same connection and lock as the app's own writes, and either whole or not at all:
 
-1. When a row of the batch differs from one the database already has, a copy of the database is first kept in `sync-backups/` inside the workspace (the 5 newest stay). Without the copy nothing is applied.
+1. When a row of the batch differs from one the database already has, a copy of the database is first kept in `sync-backups/` (inside the workspace, or in the data folder for the planning; the 5 newest stay). Without the copy nothing is applied.
 2. The stamp of this database moves up to the greatest stamp received.
 3. Rows are written following section 3, topics first. A row that points at a row not yet there waits for it. If some row can never be written, nothing is applied (`EXCHANGE_INCOMPLETE`), the reader sends `result` with `applied: false` and the next exchange with that peer compares the whole content.
 4. `received` for the peer's log becomes `upTo`. A row applied is recorded in this log with a new `seq` and the stamp and writer it came with.
@@ -145,6 +156,7 @@ Once every device a workspace goes to is known to have the deletion of a materia
 ## 10. Versioning
 
 `protocol` is `2`. A device does not exchange with one that answers another number in `hello`, and a request it cannot read is answered `PROTOCOL_VERSION`. New optional fields may be added to messages; receivers ignore fields they do not know. Version 1, which exchanged whole databases ordered by version vectors, is not spoken any more.
+
 ## 11. Test vectors
 
 `fixtures/sync/vectors.json` holds: `sha256` (snapshot hashing), `pairingProofs` (the client and server proofs for a secret and two fingerprints), `offers` (valid pairing offers with their exact text), `invalidOffers` (with the expected error) and `errorCodes`. The file is static: change it only together with this document and bump the protocol version when a rule changes. The rules of section 3 are proven by tests over real databases, not by these vectors.

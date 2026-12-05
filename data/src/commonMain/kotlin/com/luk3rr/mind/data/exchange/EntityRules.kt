@@ -158,3 +158,33 @@ internal val WORKSPACE_RULES: List<EntityRules> = listOf(
     ),
     EntityRules("meta", Identity.Own("key"), text("value"), onlyWhere = SYNCED_SETTINGS),
 )
+
+/**
+ * The synced tables of the study planning. Its rows point to each other by global identifier and there are no foreign
+ * keys, so they travel as they are.
+ */
+internal val PLANNING_RULES: List<EntityRules> = listOf(
+    EntityRules(
+        "subject",
+        OWN,
+        text("title", "rank", "workspace_uid", "seen_at", "completed_at", "created_at", "deleted_at"),
+        deleteWins = true,
+    ),
+    EntityRules(
+        "lane",
+        OWN,
+        text("subject_uid", "title", "state", "rank", "created_at", "deleted_at"),
+        deleteWins = true,
+    ),
+    EntityRules(
+        "task",
+        OWN,
+        text("subject_uid", "lane_uid", "parent_uid", "title", "description", "due_date", "rank") +
+            text("created_at", "deleted_at"),
+        deleteWins = true,
+    ),
+    EntityRules("marker", OWN, text("title", "rank", "created_at", "deleted_at"), deleteWins = true),
+    EntityRules("task_marker", OWN, text("task_uid", "marker_uid", "created_at", "deleted_at")),
+    EntityRules("task_tag", OWN, text("task_uid", "title", "created_at", "deleted_at")),
+    EntityRules("queue", OWN, text("current_uid", "created_at", "deleted_at")),
+)

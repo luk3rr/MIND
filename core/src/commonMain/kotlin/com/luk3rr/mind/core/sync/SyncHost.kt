@@ -7,12 +7,14 @@
 package com.luk3rr.mind.core.sync
 
 /** The server side of the exchange: what this device answers to the devices it paired with. */
+@Suppress("TooManyFunctions") // one function per route of the protocol, and what they share
 internal class SyncHost(
     private val identity: Identity,
     private val state: SyncState,
     private val snapshots: SnapshotStore,
     private val links: LocalLinks,
     private val catalog: WorkspaceCatalog,
+    private val planning: PlanningLog,
     private val nowMs: () -> Long,
     private val window: PairingWindow,
     private val proofs: PairingProofs,
@@ -23,12 +25,31 @@ internal class SyncHost(
     private val history: ExchangeHistory,
     private val cleanup: Cleanup,
 ) : SyncHandlers {
-    private suspend fun subject(caller: String, linked: LinkedWorkspace) = Subject(
+    private suspend fun subject(caller: String, target: ExchangeTarget) = Subject(
         caller,
         state.paired().firstOrNull { it.deviceId == caller }?.name ?: caller,
-        linked.state.syncId,
-        linked.workspace.name,
+        target.syncId,
+        target.name,
     )
+
+    /** What the device [caller] reads and confirms under [syncId]. */
+    private suspend fun served(caller: String, syncId: String): ExchangeTarget = if (syncId == PLANNING_SYNC_ID) {
+        PlanningTarget(planning)
+    } else {
+        WorkspaceTarget(snapshots, catalog, links.find(caller, syncId).workspace, syncId)
+    }
+
+    /** The planning as it is listed; left out while there is none or it cannot be written. */
+    private suspend fun planningEntry(): WorkspaceEntry? = if (planning.exists()) {
+        try {
+            val head = planning.exchanging { it.head() }
+            WorkspaceEntry(PLANNING_SYNC_ID, PLANNING_NAME, planning.revision, head)
+        } catch (@Suppress("SwallowedException") error: SyncException) {
+            null
+        }
+    } else {
+        null
+    }
 
     override suspend fun pair(request: PairRequest, remoteHost: String): PairReply {
         val secret = window.accept { given ->
@@ -48,26 +69,26 @@ internal class SyncHost(
         val head = catalog.exchanging(it.workspace) { log -> log.head() }
         val state = snapshots.stateOf(it.workspace.folder)
         WorkspaceEntry(checkNotNull(state.syncId), it.workspace.name, state.schemaRevision, head)
-    }
+    } + listOfNotNull(planningEntry())
 
     override suspend fun changes(caller: String, syncId: String, request: ChangesRequest): ChangeBatch {
         requireSameClock(request.nowMs, nowMs())
-        val linked = links.find(caller, syncId)
-        val batch = catalog.exchanging(linked.workspace) { log ->
+        val target = served(caller, syncId)
+        val batch = target.exchanging { log ->
             log.repairClock()
             // Who asks for what came after a position has everything up to it.
-            log.noteSeen(request.reader.logId, request.since)
+            request.since?.let { log.noteSeen(request.reader.logId, it) }
             log.export(request.since, request.reader.writer)
         }
-        history.sent(subject(caller, linked), itemsSent(batch))
+        history.sent(subject(caller, target), itemsSent(batch), wholeCopy = request.since == null)
         return batch
     }
 
     override suspend fun result(caller: String, syncId: String, result: ExchangeResult) {
-        val workspace = links.find(caller, syncId).workspace
+        val target = served(caller, syncId)
         if (result.applied) {
-            catalog.exchanging(workspace) { it.noteSeen(result.logId, result.upTo) }
-            cleanup.after(caller, workspace, syncId, result.logId)
+            target.exchanging { it.noteSeen(result.logId, result.upTo) }
+            if (target is WorkspaceTarget) cleanup.after(caller, target.workspace, syncId, result.logId)
         }
         history.confirmed(caller, syncId, result)
     }
@@ -80,7 +101,8 @@ internal class SyncHost(
             it.head()
         }
         val manifest = snapshots.create(linked.workspace.folder, linked.workspace.name)
-        history.sent(subject(caller, linked), ExchangeItems(), wholeCopy = true)
+        val target = WorkspaceTarget(snapshots, catalog, linked.workspace, syncId)
+        history.sent(subject(caller, target), ExchangeItems(), wholeCopy = true)
         return manifest
     }
 
@@ -91,7 +113,7 @@ internal class SyncHost(
         snapshots.readFile(links.find(caller, syncId).workspace.folder, hash, sink)
 
     override suspend fun pullRequested(caller: String, syncId: String, request: PullRequest, remoteHost: String) {
-        links.find(caller, syncId)
+        if (syncId != PLANNING_SYNC_ID) links.find(caller, syncId)
         if (request.port > 0) onPullRequested(caller, PeerAddress(remoteHost, request.port))
     }
 }

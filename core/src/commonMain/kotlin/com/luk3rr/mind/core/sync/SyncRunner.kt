@@ -14,14 +14,15 @@ internal class SyncRunner(
     private val state: SyncState,
     snapshots: SnapshotStore,
     catalog: WorkspaceCatalog,
+    private val planning: PlanningLog,
     private val links: LocalLinks,
     private val connector: PeerConnector,
     private val nowMs: () -> Long,
-    serverPort: () -> Int?,
+    private val serverPort: () -> Int?,
     history: ExchangeHistory,
     cleanup: Cleanup,
 ) {
-    private val exchange = WorkspaceExchange(snapshots, catalog, nowMs, serverPort, history, cleanup)
+    private val exchange = WorkspaceExchange(snapshots, catalog, planning, nowMs, serverPort, history, cleanup)
 
     /** What each device offers and this one does not have, as of the last exchange. */
     val offered = mutableMapOf<String, List<WorkspaceEntry>>()
@@ -38,9 +39,26 @@ internal class SyncRunner(
         requireSameClock(hello.nowMs, nowMs())
         val remote = client.workspaces()
         val local = links.linkedTo(device.deviceId)
-        offered[device.deviceId] = remote.filter { entry -> local.none { it.state.syncId == entry.syncId } }
-        val outcomes = remote.mapNotNull { entry -> outcomeFor(client, device, entry, local) }
+        val (planned, workspaces) = remote.partition { it.syncId == PLANNING_SYNC_ID }
+        offered[device.deviceId] = workspaces.filter { entry -> local.none { it.state.syncId == entry.syncId } }
+        val outcomes = workspaces.mapNotNull { entry -> outcomeFor(client, device, entry, local) } +
+            listOfNotNull(planningOutcome(client, device, planned.singleOrNull()))
         return DeviceOutcome(device.deviceId, device.name, outcomes)
+    }
+
+    /**
+     * The planning goes to every paired device. A device that has one and sees none on the other asks it to come and
+     * take it.
+     */
+    private suspend fun planningOutcome(client: PeerClient, device: PairedDevice, entry: WorkspaceEntry?) = when {
+        entry != null -> guarded(entry.copy(name = PLANNING_NAME)) { exchange.run(client, device, entry, null) }
+
+        planning.exists() && serverPort() != null -> {
+            client.requestPull(PLANNING_SYNC_ID, checkNotNull(serverPort()))
+            WorkspaceOutcome(PLANNING_SYNC_ID, PLANNING_NAME, SyncAction.ASKED_PEER)
+        }
+
+        else -> null
     }
 
     private suspend fun outcomeFor(
