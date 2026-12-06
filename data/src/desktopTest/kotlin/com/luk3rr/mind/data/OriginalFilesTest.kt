@@ -15,7 +15,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class OriginalFilesTest {
-    private val root = Files.createTempDirectory("originals").toFile()
+    private val root = scratchFolder("originals")
     private val workspace = File(root, "workspace").apply { File(this, "files/m1").mkdirs() }
     private val material = File(workspace, "files/m1/a.pdf").apply { writeText("pdf") }
     private val outside = File(root, "secret.txt").apply { writeText("secret") }

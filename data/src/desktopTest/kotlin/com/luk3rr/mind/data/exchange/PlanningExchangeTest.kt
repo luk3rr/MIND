@@ -15,11 +15,11 @@ import com.luk3rr.mind.data.PLANNING_TABLES
 import com.luk3rr.mind.data.SYNC_BACKUPS
 import com.luk3rr.mind.data.migrateDatabase
 import com.luk3rr.mind.data.planningDb
+import com.luk3rr.mind.data.scratchFolder
 import com.luk3rr.mind.data.texts
 import com.luk3rr.mind.data.writableDriver
 import kotlinx.coroutines.runBlocking
 import java.io.File
-import java.nio.file.Files
 import kotlin.random.Random
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -158,7 +158,7 @@ private fun settle(planners: List<Planner>) {
 }
 
 class PlanningExchangeTest {
-    private val root = Files.createTempDirectory("mind-planning-exchange").toFile()
+    private val root = scratchFolder("mind-planning-exchange")
 
     @AfterTest
     fun remove() {

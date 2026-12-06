@@ -14,6 +14,7 @@ import com.luk3rr.mind.ui.app.placeWindow
 import java.awt.Rectangle
 import java.io.File
 import java.nio.file.Files
+import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -21,8 +22,13 @@ import kotlin.test.assertNull
 private val screen = Rectangle(0, 0, 1920, 1080)
 
 class DesktopMemoryTest {
-    private val folder = Files.createTempDirectory("mind-memory").toFile().also { it.deleteOnExit() }
+    private val folder = Files.createTempDirectory("mind-memory").toFile()
     private val file = File(folder, "new/session.properties")
+
+    @AfterTest
+    fun remove() {
+        folder.deleteRecursively()
+    }
 
     @Test
     fun whatWasSavedComesBackInTheNextRun() {

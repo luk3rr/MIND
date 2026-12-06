@@ -9,7 +9,6 @@ package com.luk3rr.mind.data
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.sqlite.execSQL
 import java.io.File
-import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
@@ -72,7 +71,7 @@ internal fun fillLarge(database: File) {
 class LargeWorkspaceTest {
     @Test
     fun aLargeWorkspaceConvertsInTimeWithoutGrowingMuch() {
-        val workspace = Files.createTempDirectory("mind-large").toFile()
+        val workspace = scratchFolder("mind-large")
         try {
             val database = File(workspace, "workspace.db")
             migrateFile(database, frozenMigrations)

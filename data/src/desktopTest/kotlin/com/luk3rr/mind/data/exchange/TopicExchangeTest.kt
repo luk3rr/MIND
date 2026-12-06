@@ -6,7 +6,7 @@
 
 package com.luk3rr.mind.data.exchange
 
-import java.nio.file.Files
+import com.luk3rr.mind.data.scratchFolder
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -18,7 +18,7 @@ private const val OF_CARDS = "SELECT i.payload_json || ' ' || coalesce(t.name, '
 
 /** Topics made, renamed and joined apart on several devices. */
 class TopicExchangeTest {
-    private val root = Files.createTempDirectory("mind-topics").toFile()
+    private val root = scratchFolder("mind-topics")
     private val base = Replica(root, "base").also {
         it.study("One")
         it.study("Two")

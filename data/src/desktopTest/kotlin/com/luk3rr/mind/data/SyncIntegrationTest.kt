@@ -101,8 +101,7 @@ class SyncIntegrationTest {
         folders += it
     }
 
-    private fun scratch(prefix: String): File =
-        java.nio.file.Files.createTempDirectory(prefix).toFile().also { folders += it }
+    private fun scratch(prefix: String): File = scratchFolder(prefix).also { folders += it }
 
     /** Two devices that start from the same data folder, paired over real TLS on this machine. */
     private suspend fun pairedDevices(): Pair<Device, Device> {

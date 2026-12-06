@@ -10,9 +10,9 @@ import com.luk3rr.mind.core.sync.Merged
 import com.luk3rr.mind.data.fillLarge
 import com.luk3rr.mind.data.frozenMigrations
 import com.luk3rr.mind.data.migrateFile
+import com.luk3rr.mind.data.scratchFolder
 import com.luk3rr.mind.data.writableDriver
 import java.io.File
-import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -51,7 +51,7 @@ class ExchangeTimeTest {
 
     @Test
     fun aLargeWorkspaceExchangesInTime() {
-        val root = Files.createTempDirectory("mind-exchange-time").toFile()
+        val root = scratchFolder("mind-exchange-time")
         try {
             val shared = File(root, "shared/workspace.db")
             shared.parentFile.mkdirs()

@@ -84,7 +84,7 @@ class TwoProcessSyncTest {
             it.stop()
         }
         scope.cancel()
-        val b = java.nio.file.Files.createTempDirectory("mind-process-b-").toFile().also { a.copyRecursively(it, true) }
+        val b = scratchFolder("mind-process-b-").also { a.copyRecursively(it, true) }
         forgetWhoItWas(b)
         return a to b
     }

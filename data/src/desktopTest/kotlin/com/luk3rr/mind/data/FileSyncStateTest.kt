@@ -11,18 +11,17 @@ import com.luk3rr.mind.core.sync.PeerAddress
 import com.luk3rr.mind.core.sync.SyncProblem
 import kotlinx.coroutines.runBlocking
 import java.io.File
-import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class FileSyncStateTest {
-    private fun state() = FileSyncState(Files.createTempDirectory("mind-state-").toFile().path)
+    private fun state() = FileSyncState(scratchFolder("mind-state-").path)
 
     @Test
     fun theLogOfEachCopySurvivesAndGoesWithTheDevice() = runBlocking {
-        val dir = Files.createTempDirectory("mind-state-").toFile()
+        val dir = scratchFolder("mind-state-")
         try {
             val state = FileSyncState(dir.path)
             state.setLinked("tablet", "sync-1", true)
@@ -49,7 +48,7 @@ class FileSyncStateTest {
 
     @Test
     fun aStateWrittenWithConflictsIsStillRead() = runBlocking {
-        val dir = Files.createTempDirectory("mind-state-").toFile()
+        val dir = scratchFolder("mind-state-")
         File(dir, "sync").mkdirs()
         File(dir, "sync/state.json").writeText("{\"enabled\":true,\"conflicts\":[{\"deviceId\":\"tablet\"}]}")
         assertTrue(FileSyncState(dir.path).enabled())

@@ -9,7 +9,6 @@ package com.luk3rr.mind.data
 import com.luk3rr.mind.core.contract.ErrorCode
 import com.luk3rr.mind.core.ingestion.ExtractionException
 import java.io.File
-import java.nio.file.Files
 import java.text.Normalizer
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -53,7 +52,7 @@ class OcrTest {
 
     @Test
     fun theTesseractOfTheAppReadsAScannedPage() {
-        val folder = Files.createTempDirectory("tessdata").toFile()
+        val folder = scratchFolder("tessdata")
         val ocr = TesseractOcr(folder)
         val result = read("scanned", ocr)
         val text = plain(result.segments.joinToString(" ") { it.text })

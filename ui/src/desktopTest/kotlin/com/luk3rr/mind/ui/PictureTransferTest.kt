@@ -131,7 +131,15 @@ class PictureTransferTest {
 
     @Test
     fun copiedPictureFilesAreReadAndDroppedFilesAreAllOffered() {
-        val folder = Files.createTempDirectory("mind-drop").toFile().also { it.deleteOnExit() }
+        val folder = Files.createTempDirectory("mind-drop").toFile()
+        try {
+            droppedAndCopied(folder)
+        } finally {
+            folder.deleteRecursively()
+        }
+    }
+
+    private fun droppedAndCopied(folder: File) {
         val picture = File(folder, "um desenho.PNG").also { it.writeBytes(byteArrayOf(1, 2)) }
         val notes = File(folder, "notes.txt").also { it.writeText("n") }
 

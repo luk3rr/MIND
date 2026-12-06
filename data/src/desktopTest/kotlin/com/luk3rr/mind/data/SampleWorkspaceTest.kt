@@ -159,7 +159,7 @@ class SchemaTest {
     @Test
     fun migrationsBuildTheSameSchemaAsTheSampleDatabase() {
         val dir = copySampleDataDir(migrated = false)
-        val fresh = File.createTempFile("fresh-", ".db").also { it.deleteOnExit() }
+        val fresh = scratchFile("fresh-", ".db")
         val sql = "SELECT type, name, sql FROM sqlite_master WHERE name NOT LIKE 'sqlite_%' ORDER BY type, name"
         writable(fresh).use { driver ->
             MigrationRunner(driver) { "2026-01-01T00:00:00.000Z" }.apply(frozenMigrations)

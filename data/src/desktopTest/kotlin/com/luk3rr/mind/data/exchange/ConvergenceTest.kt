@@ -7,7 +7,7 @@
 package com.luk3rr.mind.data.exchange
 
 import com.luk3rr.mind.core.sync.Merged
-import java.nio.file.Files
+import com.luk3rr.mind.data.scratchFolder
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -66,7 +66,7 @@ private fun Replica.countIdentifiers() {
 
 /** One random history of [devices] copies of a workspace; fails naming the seed when they do not end equal. */
 private fun run(seed: Int, devices: Int, steps: Int) {
-    val root = Files.createTempDirectory("mind-random").toFile()
+    val root = scratchFolder("mind-random")
     try {
         val random = Random(seed)
         val base = Replica(root, "base").also {

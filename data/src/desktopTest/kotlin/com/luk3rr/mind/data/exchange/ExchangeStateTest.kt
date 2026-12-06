@@ -9,8 +9,8 @@ package com.luk3rr.mind.data.exchange
 import com.luk3rr.mind.core.sync.CLOCK_TOLERANCE_MS
 import com.luk3rr.mind.core.sync.LogPosition
 import com.luk3rr.mind.data.ChangeWriter
+import com.luk3rr.mind.data.scratchFolder
 import com.luk3rr.mind.data.writableDriver
-import java.nio.file.Files
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -25,7 +25,7 @@ private const val TITLES = "SELECT title FROM material ORDER BY title"
 
 /** What a database remembers around the merge itself: the clock, where to read a peer from and the copy kept. */
 class ExchangeStateTest {
-    private val root = Files.createTempDirectory("mind-exchange-state").toFile()
+    private val root = scratchFolder("mind-exchange-state")
     private val base = Replica(root, "base").also { it.study("Shared") }
     private val pc = Replica(root, "pc", base.database)
     private val tablet = Replica(root, "tablet", base.database)

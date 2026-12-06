@@ -15,7 +15,6 @@ import com.luk3rr.mind.core.contract.WorkspaceCreateInput
 import com.luk3rr.mind.core.store.KnownMigrations
 import kotlinx.coroutines.runBlocking
 import java.io.File
-import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -39,7 +38,7 @@ private fun coreOf(dir: File) = DefaultCoreApi(
     ids = IdSource { "abcdef01-0000-4000-8000-000000000001" },
 ) { NOW }
 
-private fun scratch(): File = Files.createTempDirectory("mind-fresh").toFile().also { it.deleteOnExit() }
+private fun scratch(): File = scratchFolder("mind-fresh")
 
 /** Starting from nothing, on a real disk, for who has no data to bring. */
 class FreshFolderTest {

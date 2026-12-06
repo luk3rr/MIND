@@ -35,7 +35,6 @@ import java.io.File
 import java.io.IOException
 import java.net.ConnectException
 import java.net.Socket
-import java.nio.file.Files
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -50,7 +49,7 @@ private const val BIG = 3 * 1024 * 1024
 
 private fun identity(name: String): DeviceIdentity {
     var n = 0
-    val dir = Files.createTempDirectory("mind-identity-").toFile().also { it.deleteOnExit() }
+    val dir = scratchFolder("mind-identity-")
     return DeviceIdentity.loadOrCreate(dir.path, name, IdSource { "device-$name-${++n}" }) { NOW }
 }
 
@@ -141,7 +140,7 @@ private class Pair(val log: MutableList<String> = CopyOnWriteArrayList()) {
 class TlsSyncTest {
     @Test
     fun theIdentityIsMadeOnceAndKept() {
-        val dir = Files.createTempDirectory("mind-identity-").toFile()
+        val dir = scratchFolder("mind-identity-")
         val first = DeviceIdentity.loadOrCreate(dir.path, "PC", IdSource { "id-1" }) { NOW }
         val again = DeviceIdentity.loadOrCreate(dir.path, "PC", IdSource { "id-2" }) { NOW }
         assertEquals("id-1", first.deviceId)

@@ -11,7 +11,6 @@ import com.luk3rr.mind.core.store.ImageRow
 import com.luk3rr.mind.core.store.WorkspaceWriter
 import kotlinx.coroutines.runBlocking
 import java.io.File
-import java.nio.file.Files
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertContains
@@ -64,7 +63,7 @@ private val DELETIONS = listOf(
 /** Deleting marks a row and the app reads as if it had been removed. */
 @Suppress("TooManyFunctions") // one test per behaviour
 class TombstoneTest {
-    private val root = Files.createTempDirectory("mind-tombstone").toFile()
+    private val root = scratchFolder("mind-tombstone")
 
     @AfterTest
     fun remove() {

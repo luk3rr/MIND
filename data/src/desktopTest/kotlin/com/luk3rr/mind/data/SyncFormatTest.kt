@@ -12,7 +12,6 @@ import androidx.sqlite.execSQL
 import com.luk3rr.mind.core.store.CardScheduleRow
 import kotlinx.coroutines.runBlocking
 import java.io.File
-import java.nio.file.Files
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -101,7 +100,7 @@ internal fun File.changes(): List<String> = sqlTexts("SELECT entity, uid FROM ch
 /** The conversion of a workspace to the format that can be synchronized row by row, and the log of its changes. */
 @Suppress("TooManyFunctions") // one test per behaviour
 class SyncFormatTest {
-    private val root = Files.createTempDirectory("mind-format").toFile()
+    private val root = scratchFolder("mind-format")
 
     @AfterTest
     fun remove() {

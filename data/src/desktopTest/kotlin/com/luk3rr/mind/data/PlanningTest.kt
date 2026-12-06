@@ -21,7 +21,6 @@ import com.luk3rr.mind.core.planning.matches
 import com.luk3rr.mind.core.planning.placedTasks
 import kotlinx.coroutines.runBlocking
 import java.io.File
-import java.nio.file.Files
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -46,7 +45,7 @@ private fun PlanView.titles() = queue.map { it.title }
 /** The study planning over a real `planning.db`, in folders of its own that are removed after each test. */
 @Suppress("TooManyFunctions") // one test per behaviour
 class PlanningTest {
-    private val root = Files.createTempDirectory("mind-planning").toFile()
+    private val root = scratchFolder("mind-planning")
     private var now = START
 
     @AfterTest

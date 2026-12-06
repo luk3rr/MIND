@@ -25,7 +25,6 @@ import kotlinx.coroutines.runBlocking
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
-import java.nio.file.Files
 import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
 import java.util.zip.ZipOutputStream
@@ -82,7 +81,7 @@ private fun unzip(file: File): Map<String, ByteArray> = ZipFile(file).use { zip 
 /** Importing a backup of the planning over real files, in folders of its own that are removed after each test. */
 @Suppress("TooManyFunctions") // one test per behaviour, and what they share
 class PlanningImportTest {
-    private val root = Files.createTempDirectory("mind-planning-import").toFile()
+    private val root = scratchFolder("mind-planning-import")
     private var now = START
 
     @AfterTest

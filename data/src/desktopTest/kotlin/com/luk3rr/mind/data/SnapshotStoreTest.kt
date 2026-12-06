@@ -152,7 +152,7 @@ class SnapshotStoreTest {
         assertEquals(manifest.dbSize, bytes.size.toLong())
         assertEquals(manifest.dbSha256, sha(bytes))
         assertEquals(writerId(dir.absolutePath), manifest.writer)
-        val copy = File.createTempFile("mind-snapshot-", ".db").also { folders += it }.also { it.writeBytes(bytes) }
+        val copy = scratchFile("mind-snapshot-", ".db").also { folders += it }.also { it.writeBytes(bytes) }
         val driver = readOnlyDriver(copy.path)
         val tables = driver.executeQuery(
             null,

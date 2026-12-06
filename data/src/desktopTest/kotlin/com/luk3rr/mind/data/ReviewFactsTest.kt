@@ -14,7 +14,6 @@ import com.luk3rr.mind.core.contract.WorkspaceCreateInput
 import com.luk3rr.mind.core.contract.WorkspaceOnlyInput
 import kotlinx.coroutines.runBlocking
 import java.io.File
-import java.nio.file.Files
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -58,7 +57,7 @@ private fun review(at: String, previousDue: String?, device: String?) =
 
 /** What the review decided is kept on the items, and undo takes back what was done here last. */
 class ReviewFactsTest {
-    private val root = Files.createTempDirectory("mind-facts").toFile()
+    private val root = scratchFolder("mind-facts")
 
     @AfterTest
     fun remove() {

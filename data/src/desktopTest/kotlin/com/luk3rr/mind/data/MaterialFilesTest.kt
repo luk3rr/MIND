@@ -8,14 +8,13 @@ package com.luk3rr.mind.data
 
 import kotlinx.coroutines.runBlocking
 import java.io.File
-import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class MaterialFilesTest {
     private fun dataDir(): File {
-        val dir = Files.createTempDirectory("mind-materials-").toFile()
+        val dir = scratchFolder("mind-materials-")
         for (path in listOf("files/a/original.pdf", "files/b/original.pdf", "workspace.db")) {
             File(dir, "workspaces/study/$path").also { it.parentFile.mkdirs() }.writeText("x")
         }

@@ -17,7 +17,6 @@ import org.apache.pdfbox.pdmodel.interactive.documentnavigation.outline.PDDocume
 import org.apache.pdfbox.pdmodel.interactive.documentnavigation.outline.PDOutlineItem
 import java.awt.Color
 import java.io.File
-import java.nio.file.Files
 import javax.imageio.ImageIO
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -50,7 +49,7 @@ class PdfBoxDocumentsTest {
 
     @Test
     fun aBrokenFileIsRefusedAndOnlyAFewDocumentsStayOpen() = runBlocking {
-        val folder = Files.createTempDirectory("pdfbox").toFile()
+        val folder = scratchFolder("pdfbox")
         val broken = File(folder, "broken.pdf").apply { writeText("not a pdf") }
         val refused = assertFailsWith<ExtractionException> { documents.pageSizes(broken.path) }
         assertEquals(ErrorCode.EXTRACTION_FAILED, refused.code)
@@ -60,7 +59,7 @@ class PdfBoxDocumentsTest {
 
     @Test
     fun theBookmarksAreReadInOrderWithTheirDepth() = runBlocking {
-        val file = File(Files.createTempDirectory("outline").toFile(), "bookmarks.pdf")
+        val file = File(scratchFolder("outline"), "bookmarks.pdf")
         PDDocument().use { document ->
             val pages = List(3) { PDPage().also(document::addPage) }
             fun entry(name: String, page: Int) = PDOutlineItem().apply {

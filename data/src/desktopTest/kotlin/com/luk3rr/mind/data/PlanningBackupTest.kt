@@ -15,7 +15,6 @@ import com.luk3rr.mind.core.contract.Result
 import kotlinx.coroutines.runBlocking
 import java.io.ByteArrayOutputStream
 import java.io.File
-import java.nio.file.Files
 import java.util.zip.ZipFile
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -40,7 +39,7 @@ private class Collected : ByteSink {
 /** The backup of the planning over real files, in folders of its own that are removed after each test. */
 @Suppress("TooManyFunctions") // one test per behaviour, and what they share
 class PlanningBackupTest {
-    private val root = Files.createTempDirectory("mind-planning-backup").toFile()
+    private val root = scratchFolder("mind-planning-backup")
 
     @AfterTest
     fun remove() {

@@ -7,9 +7,9 @@
 package com.luk3rr.mind.data.exchange
 
 import com.luk3rr.mind.core.sync.Merged
+import com.luk3rr.mind.data.scratchFolder
 import kotlinx.serialization.json.JsonObject
 import java.io.File
-import java.nio.file.Files
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -31,7 +31,7 @@ private const val CITED = "SELECT m.question, c.text, a.title FROM chat_message 
 /** The merge of one workspace changed apart on several devices. */
 @Suppress("TooManyFunctions") // one test per behaviour
 class RowExchangeTest {
-    private val root = Files.createTempDirectory("mind-exchange").toFile()
+    private val root = scratchFolder("mind-exchange")
     private val base = Replica(root, "base").also { it.study("Shared") }
     private val pc = Replica(root, "pc", base.database)
     private val tablet = Replica(root, "tablet", base.database)

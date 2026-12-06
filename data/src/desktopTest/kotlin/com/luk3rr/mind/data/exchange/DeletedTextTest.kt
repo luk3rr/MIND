@@ -6,7 +6,7 @@
 
 package com.luk3rr.mind.data.exchange
 
-import java.nio.file.Files
+import com.luk3rr.mind.data.scratchFolder
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -19,7 +19,7 @@ private const val FOUND = "SELECT count(*) FROM chunk_fts WHERE chunk_fts MATCH 
 
 /** The text of what was deleted goes once every device the workspace goes to has the deletion. */
 class DeletedTextTest {
-    private val root = Files.createTempDirectory("mind-deleted-text").toFile()
+    private val root = scratchFolder("mind-deleted-text")
     private val base = Replica(root, "base").also { it.study("Shared") }
     private val pc = Replica(root, "pc", base.database)
     private val tablet = Replica(root, "tablet", base.database)

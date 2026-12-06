@@ -9,7 +9,6 @@ package com.luk3rr.mind.data
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import java.io.File
-import java.nio.file.Files
 import java.security.MessageDigest
 
 private object Anchor
@@ -19,8 +18,7 @@ private object Anchor
  * current format unless [migrated] says to keep it as it was frozen.
  */
 fun copySampleDataDir(migrated: Boolean = true): File {
-    val dir = Files.createTempDirectory("mind-sample-").toFile()
-    dir.deleteOnExit()
+    val dir = scratchFolder("mind-sample-")
     for (path in listOf("app.db", "workspaces/sample/workspace.db")) {
         val target = File(dir, path)
         target.parentFile.mkdirs()
@@ -36,8 +34,7 @@ fun copySampleDataDir(migrated: Boolean = true): File {
 
 /** Copies a frozen workspace of `fixtures/parity/db/<set>` (with the folder it uses) to a fresh data folder. */
 fun copyFixtureDataDir(set: String, folder: String): File {
-    val dir = Files.createTempDirectory("mind-$set-").toFile()
-    dir.deleteOnExit()
+    val dir = scratchFolder("mind-$set-")
     // Every file the manifest lists: the two databases and, when there are any, the picture files.
     val manifest = Json.parseToJsonElement(fixtureText("db/$set/manifest.json")).jsonObject
     val listed = manifest["files"]?.jsonObject?.keys ?: emptySet()

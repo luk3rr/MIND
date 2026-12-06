@@ -13,7 +13,6 @@ import com.sun.net.httpserver.HttpServer
 import kotlinx.coroutines.runBlocking
 import java.io.File
 import java.net.InetSocketAddress
-import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -23,7 +22,7 @@ import kotlin.test.assertTrue
 private const val COMPAT_KEY = "sk-or-compat-key-1234"
 
 private fun copyKeyFiles(): File {
-    val dir = Files.createTempDirectory("mind-keys-").toFile()
+    val dir = scratchFolder("mind-keys-")
     for (name in listOf("keystore.key", "credentials.enc")) {
         File(dir, name).writeBytes(
             checkNotNull(SettingsTest::class.java.getResourceAsStream("/parity/settings/ai/$name")) { name }
@@ -47,7 +46,7 @@ class SettingsTest {
 
     @Test
     fun aKeySavedHereIsReadBackAndRemoved() {
-        val dir = Files.createTempDirectory("mind-keys-").toFile()
+        val dir = scratchFolder("mind-keys-")
         val store = FileKeyStore(dir) { null }
         assertNull(store.apiKey())
         store.save("sk-or-kotlin-key-9876")
