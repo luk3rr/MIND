@@ -86,6 +86,12 @@ internal class ScriptedSync(initial: SyncStatus) : SyncApi {
 
     override val status: StateFlow<SyncStatus> = flow
 
+    /** What the exchanges changed, as the test says. */
+    val changes = kotlinx.coroutines.flow.MutableSharedFlow<com.luk3rr.mind.core.sync.DataChanged>(
+        extraBufferCapacity = 8,
+    )
+    override val dataChanged: kotlinx.coroutines.flow.Flow<com.luk3rr.mind.core.sync.DataChanged> get() = changes
+
     private fun note(call: String) {
         calls += call
         failure?.let { throw it }

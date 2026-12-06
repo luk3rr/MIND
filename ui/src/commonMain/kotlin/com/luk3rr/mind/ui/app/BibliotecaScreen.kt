@@ -104,7 +104,8 @@ internal sealed interface MaterialAction {
 /** The library: the materials of the workspace, a search over their text and the way into their chunks. */
 @Composable
 fun BibliotecaScreen(model: BibliotecaModel, canWrite: Boolean, pretests: LibraryPretests = LibraryPretests()) {
-    LaunchedEffect(model) { if (!model.loaded) model.load() }
+    val revision = LocalDataRevision.current
+    LaunchedEffect(model, revision) { if (!model.loaded || revision > 0) model.load() }
     LaunchedEffect(model.working) {
         while (model.working) {
             delay(WORK_POLL_MS)

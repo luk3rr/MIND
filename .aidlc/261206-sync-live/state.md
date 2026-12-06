@@ -32,8 +32,8 @@ Legend: [x] done · [>] current · [ ] pending · [S] skipped (reason) · [!] ne
 
 | Unit | Depends on | Status | Verified |
 |---|---|---|---|
-| UNIT-1 | - | in progress | |
-| UNIT-2 | UNIT-1 | not started | |
+| UNIT-1 | - | verified (CI em andamento) | 2026-12-06 |
+| UNIT-2 | UNIT-1 | verified (commit a autorizar) | 2026-12-06 |
 | UNIT-3 | UNIT-2 | not started | |
 | UNIT-4 | UNIT-3 | not started | |
 | UNIT-5 | UNIT-1 | not started | |

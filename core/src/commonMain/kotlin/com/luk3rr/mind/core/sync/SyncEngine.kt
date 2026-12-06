@@ -10,14 +10,17 @@ import com.luk3rr.mind.core.IdSource
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 private const val AUTO_SYNC_GAP_MS = 30_000L
+private const val CHANGE_BUFFER = 16
 private const val CODE_GROUP = 4
 private const val CODE_LENGTH = 12
 
@@ -54,13 +57,16 @@ class SyncEngine(
     private val lastAuto = mutableMapOf<String, Long>()
     private val mutableStatus =
         MutableStateFlow(SyncStatus(false, identity.name, null, emptyList(), emptyList(), null))
+    private val changes = MutableSharedFlow<DataChanged>(extraBufferCapacity = CHANGE_BUFFER)
     private var port: Int? = null
     private var watching: Job? = null
     private var last: LastExchange? = null
     private val history = ExchangeHistory(kept, ids, nowMs)
     private val cleanup = Cleanup(state, catalog)
     private val runner =
-        SyncRunner(identity, state, snapshots, catalog, planning, links, connector, nowMs, { port }, history, cleanup)
+        SyncRunner(identity, state, snapshots, catalog, planning, links, connector, nowMs, { port }, history, cleanup) {
+            changes.tryEmit(it)
+        }
     private val host = SyncHost(
         identity,
         state,
@@ -82,6 +88,8 @@ class SyncEngine(
     private val live = LiveSync(scope, state, LiveNotices(), onStatus = { scope.launch { refresh() } })
 
     override val status: StateFlow<SyncStatus> = mutableStatus
+
+    override val dataChanged: Flow<DataChanged> = changes.asSharedFlow()
 
     override suspend fun start() {
         if (state.enabled()) listen() else refresh()

@@ -168,9 +168,13 @@ class ScriptedStudy(cards: List<CardView>, var failRating: Boolean = false, var 
 
     private fun counts() = StudyCounts(0, queue.size, 0, newWaiting, rated.size, 0, queue.size)
 
-    override suspend fun today(input: StudyTodayInput) = Result.Ok(
-        TodayStudy(counts(), SETTINGS, SETTINGS, facets),
-    )
+    /** How many times Today asked for the day. */
+    var todayReads = 0
+
+    override suspend fun today(input: StudyTodayInput): Result.Ok<TodayStudy> {
+        todayReads++
+        return Result.Ok(TodayStudy(counts(), SETTINGS, SETTINGS, facets))
+    }
 
     override suspend fun next(input: StudyNextInput): Result<StudyNextOutput> {
         asked += input

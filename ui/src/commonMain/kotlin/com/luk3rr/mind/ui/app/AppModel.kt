@@ -20,8 +20,12 @@ import com.luk3rr.mind.core.store.WRITER_ACTIVE
 import com.luk3rr.mind.core.sync.SyncApi
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.TimeSource
 
 /** Where the person is: choosing a data folder, choosing a workspace, or inside one. */
 sealed interface Stage {
@@ -101,6 +105,36 @@ class AppModel(
     /** The screens of synchronization, once the folder is the app's own copy and the platform can synchronize. */
     var sync: SyncModel? by mutableStateOf(null)
         private set
+
+    /** Goes up when another device changed what the open workspace shows; see [LocalDataRevision]. */
+    var revision by mutableStateOf(0)
+        private set
+    private var watching: Job? = null
+    private var lastBump = TimeSource.Monotonic.markNow() - (REFRESH_GAP_MS * 2).milliseconds
+    private var bumpScheduled = false
+
+    private fun watch(api: SyncApi) {
+        watching?.cancel()
+        watching = background.launch {
+            api.dataChanged.collect { change ->
+                val open = (stage as? Stage.Inside)?.workspace?.id
+                if (change.workspaceId == null || change.workspaceId == open) bump()
+            }
+        }
+    }
+
+    /** At once when it has been quiet, and at most once per [REFRESH_GAP_MS] otherwise. */
+    private suspend fun bump() {
+        val wait = REFRESH_GAP_MS - lastBump.elapsedNow().inWholeMilliseconds
+        if (wait > 0) {
+            if (bumpScheduled) return
+            bumpScheduled = true
+            delay(wait)
+            bumpScheduled = false
+        }
+        lastBump = TimeSource.Monotonic.markNow()
+        revision++
+    }
 
     /** The hint shown on the banner while the folder is not the app's own copy. */
     val readOnlyHint: String get() = NOT_CLAIMED_HINT
@@ -312,11 +346,16 @@ class AppModel(
 
     private suspend fun startSync(api: CoreApi) {
         if (sync == null) {
-            sync = openSync?.invoke(dataDir, api)?.also { it.start() }?.let(::SyncModel)
+            sync = openSync?.invoke(dataDir, api)?.also {
+                it.start()
+                watch(it)
+            }?.let(::SyncModel)
         }
     }
 
     fun close() {
+        watching?.cancel()
+        watching = null
         syncOpen = false
         sync?.api?.let { api -> background.launch { api.stop() } }
         sync = null

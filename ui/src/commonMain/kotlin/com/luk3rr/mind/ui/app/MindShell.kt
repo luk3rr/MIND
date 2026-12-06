@@ -13,6 +13,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
@@ -63,7 +64,9 @@ fun MindShell(
             }
         }
     }
-    ShellFrame(section, choose, chromeOf(model, workspace, core, models), content)
+    CompositionLocalProvider(LocalDataRevision provides model.revision) {
+        ShellFrame(section, choose, chromeOf(model, workspace, core, models), content)
+    }
     QuickSwitcher(inMenuOrder(sections), choose)
     DetachedReaders(models.windows, pictures, !model.readOnly, keyboardHints)
     if (model.askingToClaim) {

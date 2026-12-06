@@ -41,7 +41,9 @@ fun HojeScreen(
     actions: TodayActions = TodayActions(),
     timer: @Composable () -> Unit = {},
 ) {
-    LaunchedEffect(model) { model.load() }
+    // Read again when another device changed something.
+    val revision = LocalDataRevision.current
+    LaunchedEffect(model, revision) { model.load() }
     Column(
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(16.dp),

@@ -74,10 +74,10 @@ fun EstudarScreen(
     fun openSettings() {
         scope.launch { settings = model.settings() }
     }
-    LaunchedEffect(model) {
-        model.open()
-        focus.requestFocus()
-    }
+    val revision = LocalDataRevision.current
+    LaunchedEffect(model) { focus.requestFocus() }
+    // Also when another device changed something: the card being answered stays, what waits is read again.
+    LaunchedEffect(model, revision) { model.open() }
     Column(
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
             .testTag(STUDY_SCREEN_TAG).focusRequester(focus).focusable().onPreviewKeyEvent { event ->

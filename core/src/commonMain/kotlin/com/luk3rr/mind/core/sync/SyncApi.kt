@@ -6,7 +6,9 @@
 
 package com.luk3rr.mind.core.sync
 
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.emptyFlow
 
 /** The refusals of a whole device whose message is already written for the person. */
 val EXPLAINED_REFUSALS: Set<SyncErrorCode> = setOf(SyncErrorCode.CLOCK_SKEW, SyncErrorCode.PROTOCOL_VERSION)
@@ -82,6 +84,9 @@ data class LastExchange(val deviceName: String, val atMs: Long, val workspaces: 
 @Suppress("TooManyFunctions") // one function per thing the person can do
 interface SyncApi {
     val status: StateFlow<SyncStatus>
+
+    /** What each exchange changed in this device, so open screens read it again; it holds no content. */
+    val dataChanged: Flow<DataChanged> get() = emptyFlow()
 
     /** Brings the state of a previous run back (the server and the discovery start again if synchronization is on). */
     suspend fun start()

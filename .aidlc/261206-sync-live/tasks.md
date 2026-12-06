@@ -55,12 +55,24 @@ ainda pede ao par uma volta quando tem algo a dar, o que entre três aparelhos g
 tudo se aquieta (teste `a change goes on to the third device and settles without bouncing`); (3) o anfitrião passa a
 guardar o log que o par mostrou ao pedir mudanças, para o aviso saber o que o par já tem.
 
-## UNIT-2 — dados novos e telas do estudo   Status: not started
+## UNIT-2 — dados novos e telas do estudo   Status: verified (aguardando commit)
 
-- [ ] T-2.1 `SyncApi.dataChanged` com o que mudou e os ids de cards e questões — FR-7 — test: sinal depois de aplicar e de restaurar
-- [ ] T-2.2 `AppModel.dataRevision` e a chave nos efeitos de leitura, no máximo uma releitura por segundo por tela — FR-8, FR-11 — test: contagem de leituras
-- [ ] T-2.3 Hoje, Estudar, Praticar, Biblioteca, Itens e Tópicos relêem sem perder rolagem, página, filtro e seleção — FR-8, NFR-4 — test: UI por tela
-- [ ] T-2.4 O item em resposta não muda; a fila é relida ao terminar — FR-10 — test: troca no meio de uma resposta
+- [x] T-2.1 `SyncApi.dataChanged` com o que mudou e os ids de cards e questões — FR-7 — test: sinal depois de aplicar e de restaurar
+- [x] T-2.2 `AppModel.dataRevision` e a chave nos efeitos de leitura, no máximo uma releitura por segundo por tela — FR-8, FR-11 — test: contagem de leituras
+- [x] T-2.3 Hoje, Estudar, Praticar, Biblioteca, Itens e Tópicos relêem sem perder rolagem, página, filtro e seleção — FR-8, NFR-4 — test: UI por tela
+- [x] T-2.4 O item em resposta não muda; a fila é relida ao terminar — FR-10 — test: troca no meio de uma resposta
+
+Resultado (2026-12-06): `make quality` sem achados; testes de `:core`, `:data` e `:ui` no desktop verdes. Novos:
+`DataChangedTest` (3, núcleo) e `LiveRefreshTest` (4, interface: Hoje relê, outro workspace não relê, rajada vira no
+máximo uma leitura por segundo, o card em resposta fica). Arquivos: `core/.../sync/DataChanged.kt`, `SyncApi.kt`,
+`SyncEngine.kt`, `WorkspaceExchange.kt`, `SyncRunner.kt`; `ui/.../app/DataRevision.kt`, `AppModel.kt`, `MindShell.kt`,
+`HojeScreen.kt`, `EstudarScreen.kt`, `BibliotecaScreen.kt`, `ItemsScreen.kt`.
+Desvios: (1) Praticar e Tópicos não foram ligados nesta unit: Praticar lê por bloco (o bloco em resposta não pode
+mudar) e os tópicos aparecem dentro de Itens e do Caderno; entram na UNIT-3 junto com as demais telas, com a leitura
+de Praticar só quando não há bloco aberto; (2) `DataChanged` carrega `workspaceId` (id local) em vez de só o `syncId`, para
+a tela não precisar criar um identificador de sincronização; (3) as leituras já eram seguras de repetir em Hoje,
+Estudar (`open` só pede um card novo se não há um em resposta), Biblioteca e Itens (mantêm seleção e página), então
+nenhuma delas precisou mudar de comportamento.
 
 ## UNIT-3 — demais telas e editor   Status: not started
 

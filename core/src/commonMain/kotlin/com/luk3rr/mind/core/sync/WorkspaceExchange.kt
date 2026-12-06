@@ -55,6 +55,8 @@ internal class WorkspaceExchange(
     private val serverPort: () -> Int?,
     private val history: ExchangeHistory,
     private val cleanup: Cleanup,
+    /** Told what an exchange changed here, so the open screens read it again. */
+    private val changed: (DataChanged) -> Unit = {},
 ) {
     /**
      * Exchanges what [entry] names with [device]: [mine] is the local workspace, or `null` when this device does not
@@ -110,6 +112,7 @@ internal class WorkspaceExchange(
         val items = itemsCopied(content)
         progress.arrived = true
         history.received(subject, items, wholeCopy = true)
+        changed(DataChanged(entry.syncId, workspace.id, content.changes.map { it.entity }.toSet(), null))
         head.born?.let {
             client.result(entry.syncId, ExchangeResult(head.logId, it.seq, applied = true, items = items))
         }
@@ -140,6 +143,9 @@ internal class WorkspaceExchange(
         target.fetchFilesOf(client, batch)
         val merged = apply(client, target, mine, batch)
         val items = itemsOf(merged)
+        if (merged.applied.isNotEmpty()) {
+            changed(dataChangedBy(entry.syncId, (target as? WorkspaceTarget)?.workspace?.id, merged.applied))
+        }
         progress.arrived = !items.isEmpty
         history.received(subject, items, wholeCopy = since == null)
         if (since == null || batch.changes.isNotEmpty()) {

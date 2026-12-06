@@ -42,7 +42,8 @@ internal fun ItemsSections(section: Section, models: ShellModels, canWrite: Bool
 fun ItemsScreen(model: ItemsModel, novo: NovoItemModel, importer: ImportModel, canWrite: Boolean) {
     val scope = rememberCoroutineScope()
     // Asked again on every visit and after something new was written or imported.
-    LaunchedEffect(model, importer.active, novo.created) { model.load() }
+    val revision = LocalDataRevision.current
+    LaunchedEffect(model, importer.active, novo.created, revision) { model.load() }
     if (importer.active) {
         ImportScreen(importer, back = "‹ Itens") {
             scope.launch {
