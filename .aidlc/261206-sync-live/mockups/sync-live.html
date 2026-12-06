@@ -1,0 +1,265 @@
+<!doctype html>
+<!--
+Filename: sync-live.html
+Created on: December 6, 2026
+Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+-->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MIND: sincronização ao vivo</title>
+<style>
+:root{--bg:#282A36;--panel:#21222C;--frame:#191A21;--raised:#343746;--line:#44475A;--text:#F8F8F2;--muted:#A7ABBE;--accent:#BD93F9;--on:#21222C;--ok:#50FA7B;--warn:#FFB86C;--danger:#FF5555;--info:#8BE9FD}
+:root[data-theme=light]{--bg:#FFFBEB;--panel:#F5F0DC;--frame:#EBE6D1;--raised:#FFFFFF;--line:#D9D4C0;--text:#1F1F1F;--muted:#5F5A45;--accent:#644AC9;--on:#FFFFFF;--ok:#14710A;--warn:#A34D14;--danger:#CB3A2A;--info:#036A96}
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:var(--frame);color:var(--text);font:13.5px/1.45 Inter,system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:var(--text)}
+button{cursor:pointer;min-height:30px;border-radius:4px;border:1px solid var(--line);background:var(--raised);padding:4px 12px}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:600}
+button.text{background:none;border-color:transparent;color:var(--accent)}
+button.danger{background:var(--danger);border-color:var(--danger);color:var(--on);font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+select{min-height:30px;border-radius:4px;border:1px solid var(--line);background:var(--panel);padding:4px 8px;max-width:100%}
+input[type=text],textarea{width:100%;border-radius:4px;border:1px solid var(--line);background:var(--panel);padding:5px 8px}
+textarea{min-height:64px;resize:vertical}
+label.field{display:block;font-size:12.5px;color:var(--muted);margin-bottom:2px}
+label.check{display:inline-flex;gap:6px;align-items:center;min-height:30px}
+h1{margin:0;font-size:20px;font-weight:600}
+h2{margin:0;font-size:14.5px;font-weight:600}
+.muted{color:var(--muted)}
+.small{font-size:12.5px}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.grow{flex:1}
+.controls{margin-bottom:12px}
+.controls button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+.window{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg);margin:0 auto;position:relative;min-height:720px;display:flex;flex-direction:column}
+.window.narrow{max-width:420px}
+.row{display:flex;flex:1;min-height:0}
+aside{width:216px;flex:none;background:var(--frame);border-right:1px solid var(--line);padding:12px 8px;display:flex;flex-direction:column;gap:2px}
+.logo{width:52px;height:52px;border-radius:8px;background:var(--raised);margin:0 auto 8px;display:grid;place-items:center;font-size:26px}
+aside button{background:none;border:0;border-left:3px solid transparent;text-align:left;font-weight:600}
+aside button.on{background:var(--raised);border-left-color:var(--accent)}
+.content{flex:1;min-width:0;display:flex;flex-direction:column}
+.band{background:var(--frame);border-bottom:1px solid var(--line);padding:8px 12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.subject{text-align:left;min-width:108px;line-height:1.25;padding:5px 10px}
+.subject.today{border:2px solid var(--accent)}
+.subject.open{outline:2px dashed var(--muted);outline-offset:1px}
+.apptabs{display:flex;gap:2px;background:var(--frame);padding:6px 12px 0}
+.apptabs button{border:0;border-radius:6px 6px 0 0;background:none;font-weight:600;color:var(--muted)}
+.apptabs button.on{background:var(--bg);color:var(--text)}
+main{padding:16px;display:flex;flex-direction:column;gap:12px;flex:1}
+.cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;align-items:start}
+.narrow .cols{grid-template-columns:1fr}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.panel.today{border:2px solid var(--accent)}
+.task{background:var(--raised);border:1px solid var(--line);border-radius:6px;padding:8px;display:flex;flex-direction:column;gap:4px;cursor:pointer}
+.pill{display:inline-block;border:1px solid currentColor;border-radius:4px;padding:0 6px;font-size:12px}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--danger)}.info{color:var(--info)}.acc{color:var(--accent)}
+.note{border-left:2px solid var(--warn);padding-left:8px;font-size:12.5px}
+.meter{display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--line)}
+.meter i{display:block}
+.meter i:first-child{background:var(--ok)}.meter i+i{background:var(--info)}
+.status{background:var(--frame);border-top:1px solid var(--line);padding:5px 12px;font-size:12.5px;color:var(--muted);display:flex;gap:16px}
+.bottom{display:flex;flex-wrap:wrap;justify-content:space-around;background:var(--frame);border-top:1px solid var(--line);padding:6px}
+.bottom button{border:0;background:none;min-height:48px;padding:4px 6px;font-size:12.5px}
+.bottom button.on{color:var(--accent);font-weight:600}
+.narrow button,.narrow select{min-height:48px}
+.shade{position:absolute;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-start;justify-content:center;padding:32px 12px;overflow:auto}
+.dialog{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;width:560px;max-width:100%;display:flex;flex-direction:column;gap:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.narrow .two{grid-template-columns:1fr}
+.line{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:6px}
+.line input[type=text]{width:150px}
+.empty{align-items:flex-start;padding:24px}
+.banner{border:1px solid var(--warn);color:var(--warn);border-radius:6px;padding:8px 12px}
+.skeleton{height:56px;border-radius:6px;background:var(--raised);opacity:.6}
+.doc{max-width:80ch;color:var(--muted);margin:0 0 12px}
+.menu{position:absolute;right:0;top:calc(100% + 2px);z-index:2;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px;display:flex;flex-direction:column;min-width:200px}
+.menu button{border:0;background:none;text-align:left}
+.menu button:hover{background:var(--raised)}
+.okline{border:1px solid var(--ok);color:var(--ok);border-radius:6px;padding:8px 12px;overflow-wrap:anywhere}
+.badline{border:1px solid var(--danger);color:var(--danger);border-radius:6px;padding:8px 12px}
+table{width:100%;border-collapse:collapse}
+th{text-align:right;font-size:12px;color:var(--muted);text-transform:uppercase;font-weight:600;padding:4px 6px}
+td{border-top:1px solid var(--line);padding:5px 6px;text-align:right;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+</style>
+<style>
+.history td,.history th{text-align:left;vertical-align:top}
+.history tr.pick{cursor:pointer}
+.history tr.pick:hover{background:var(--raised)}
+.history td.detail{background:var(--panel);cursor:default}
+.scroll{overflow-x:auto}
+.narrow .history thead{display:none}
+.narrow .history tr{display:block;border-top:1px solid var(--line);padding:8px 0}
+.narrow .history td{display:block;border:0;padding:1px 4px}
+.entry{display:flex;gap:8px}
+.entry .pill{align-self:flex-start;min-width:72px;text-align:center}
+ul{margin:4px 0 8px;padding:0;list-style:none;display:flex;flex-direction:column;gap:3px}
+</style>
+</head>
+<body>
+<div class="bar controls" id="screens"></div>
+<div class="bar controls">
+  <button id="theme">Alternar tema</button>
+  <button id="narrow" aria-pressed="false">Janela estreita</button>
+  <span class="muted">Mockup com dados fictícios. Os botões respondem.</span>
+</div>
+<p class="doc" id="doc"></p>
+<div class="window" id="window"></div>
+<script>
+const SCREENS = [
+  ["ao-vivo","Dispositivos: ao vivo","Dispositivos com a troca ao vivo ligada: estado em cima, Pausar e Sincronizar agora, e a situação de cada aparelho."],
+  ["pausada","Dispositivos: pausada","Pausar pára tudo que é automático; só \"Sincronizar agora\" troca. A pausa fica gravada até retomar."],
+  ["sem-par","Dispositivos: sem par","Sincronização ligada, mas nenhum aparelho pareado está visível na rede."],
+  ["falha","Dispositivos: falha","A troca ao vivo falhou com um aparelho (relógio errado); nada foi alterado e o app tenta de novo sozinho."],
+  ["lista","Lista atualizada","Chegou uma mudança: a lista se atualiza sozinha, sem mexer na rolagem, e um aviso discreto diz o que veio."],
+  ["editor","Editor aberto","O item aberto mudou em outro aparelho: o rascunho fica e aparece um aviso com a escolha."],
+  ["perdedoras","Versões substituídas","Lista das versões que perderam num conflito, com Restaurar."],
+  ["restaurar","Restaurar: confirmação","Confirmar antes de restaurar; o que vale hoje é substituído e vira, ele mesmo, uma versão substituída."],
+  ["recusada","Restaurar: recusada","Pai apagado ou nome já reusado: a restauração é recusada com o motivo, sem mudar nada."],
+  ["perdedoras-vazio","Versões substituídas: vazio","Nenhuma versão foi substituída."],
+  ["colecoes","Workspaces: coleções","As coleções vindas de outro aparelho aparecem sozinhas; duas coleções de mesmo nome viram uma."],
+  ["historico","Histórico juntado","Trocas seguidas com o mesmo aparelho viram uma linha; falhas ficam separadas."]
+];
+const $ = id => document.getElementById(id);
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; };
+const btn = (label, cls, click) => { const b = el("button", cls, label); b.onclick = click || null; return b; };
+const bar = (...kids) => { const d = el("div","bar"); d.append(...kids.filter(Boolean)); return d; };
+const space = () => el("span","grow");
+let screen = "ao-vivo", narrow = false;
+const go = s => { screen = s; draw(); };
+
+function liveChip(kind) {
+  const m = {live:'<span class="pill ok">● Ao vivo</span>', paused:'<span class="pill warn">❚❚ Pausada</span>', none:'<span class="pill info">○ Sem aparelho por perto</span>', fail:'<span class="pill bad">● Com falha</span>'};
+  return el("span","",m[kind]);
+}
+
+function devices(main, kind) {
+  main.append(bar(el("h1","","Dispositivos"), space(), btn("Histórico","text",()=>go("historico")), el("span","","Sincronização: ligada")));
+  main.append(bar(liveChip(kind), space(),
+    kind === "paused" ? btn("Retomar","primary") : btn("Pausar"),
+    btn("Sincronizar agora", kind === "paused" ? "primary" : "")));
+  if (kind === "paused") main.append(el("div","note","Pausada: nada é avisado nem trocado sozinho, nem ao achar um aparelho. Use \"Sincronizar agora\" ou retome."));
+  main.append(el("div","muted","Este aparelho: Computador. A porta de rede só fica aberta enquanto a sincronização está ligada."));
+  if (kind === "live") main.append(el("div","okline","Recebido de Notebook há 3 s: 2 cards, 6 revisões."));
+  main.append(bar(el("h2","","Aparelhos pareados"), space(), btn("Parear novo","primary")));
+  const rows = kind === "none" ? [["Notebook","○ fora da rede · última troca 10:42"],["Tablet","○ fora da rede · última troca ontem"]]
+    : [["Notebook", kind === "fail" ? "● online · última troca 10:42" : "● online · ao vivo, última troca há 3 s"],["Tablet","○ fora da rede · última troca ontem"]];
+  rows.forEach(([n,s],i) => {
+    const p = el("div","panel");
+    p.append(el("h2","",n), el("div","muted",s));
+    if (kind === "fail" && i === 0) p.append(el("div","badline","Os relógios dos dois aparelhos diferem em mais de 5 minutos. Confira a data e a hora nos dois. Nada foi alterado neste aparelho; o app tenta de novo em 1 minuto."));
+    ["Biologia","História"].forEach(w => p.append(el("label","check",`<input type="checkbox" ${w==="Biologia"||i?"checked":""}> Enviar e receber "${w}"`)));
+    p.append(el("div","muted small","O planejamento de estudos e as coleções são trocados com todo aparelho pareado."));
+    p.append(bar(btn("Sincronizar agora"), btn("Esquecer")));
+    main.append(p);
+  });
+}
+
+function list(main) {
+  main.append(bar(el("h1","","Itens"), space(), el("span","okline small","Atualizado: 2 cards novos de Notebook")));
+  const t = el("table");
+  t.innerHTML = "<thead><tr><th>Pergunta</th><th>Tópico</th><th>Origem</th></tr></thead><tbody>" +
+    ["O que é a bomba de sódio e potássio?|Membrana|novo, do Notebook","Qual a função do complexo de Golgi?|Organelas|novo, do Notebook","Defina osmose.|Membrana|","Qual a organela da respiração?|Organelas|"]
+      .map((r,i)=>{const [a,b,c]=r.split("|");return `<tr${i<2?' style="background:var(--raised)"':""}><td>${a}</td><td>${b}</td><td class="${c?"acc":"muted"}">${c}</td></tr>`}).join("") + "</tbody>";
+  t.querySelectorAll("th:nth-child(n+2),td:nth-child(n+2)").forEach(c=>c.style.textAlign="left");
+  main.append(t);
+  main.append(el("div","muted small","A rolagem, a seleção e o filtro ficam como estavam; as linhas novas só entram na lista."));
+}
+
+function editor(main) {
+  main.append(bar(btn("← Itens","text"), el("h1","","Editar card")));
+  main.append(el("div","banner","Este item mudou em outro aparelho (Notebook, há 12 s). O que você está digitando continua aqui. <span class='bar' style='display:inline-flex;margin-left:8px'><button>Ver a versão nova</button><button class='text'>Manter a minha</button></span>"));
+  const a = el("div"); a.innerHTML = '<label class="field">Pergunta</label><textarea>Qual a função do complexo de Golgi no transporte de proteínas? (rascunho ainda sem salvar)</textarea>';
+  const b = el("div"); b.innerHTML = '<label class="field">Resposta</label><textarea>Modifica, empacota e envia proteínas</textarea>';
+  main.append(a,b,bar(btn("Salvar","primary"),btn("Cancelar")));
+  main.append(el("div","muted small","\"Ver a versão nova\" troca o texto pelo que chegou, depois de perguntar. Se você salvar sem olhar, vale a gravação mais recente, como sempre."));
+}
+
+const LOST = [
+  ["hoje 10:42","Notebook","Card","Qual a função do complexo de Golgi?","Pergunta e resposta editadas aqui, às 10:40"],
+  ["hoje 10:42","Notebook","Material","Capítulo 3: membrana celular","Título editado aqui, às 10:39"],
+  ["ontem 21:10","Tablet","Tópico","Genética","Renomeado aqui, às 21:05"]
+];
+function lost(main, kind) {
+  main.append(bar(btn("← Dispositivos","text"), el("h1","","Versões substituídas")));
+  main.append(el("div","muted small","Quando dois aparelhos mudam a mesma linha, vale a mais recente; a que perdeu fica aqui. Só deste aparelho."));
+  if (kind === "empty") { const p = el("div","panel empty"); p.append(el("div","","Nenhuma versão foi substituída."), btn("Voltar")); main.append(p); return; }
+  const t = el("table");
+  t.innerHTML = "<thead><tr><th>Quando</th><th>Aparelho</th><th>O quê</th><th>Nome</th><th>Versão que perdeu</th><th></th></tr></thead>";
+  const body = el("tbody");
+  LOST.forEach((r,i) => { const tr = el("tr"); tr.innerHTML = r.map(c=>`<td style="text-align:left">${c}</td>`).join("") + "<td></td>"; tr.lastChild.append(btn("Restaurar","",()=>go(i===2?"recusada":"restaurar"))); body.append(tr); });
+  t.append(body); const w = el("div","scroll"); w.append(t); main.append(w);
+  main.append(el("div","muted small","Ficam as 100 mais recentes por tipo; o resto é apagado ao passar disso."));
+}
+
+function dialog(main, kind) {
+  lost(main);
+  const shade = el("div","shade"); const d = el("div","dialog");
+  if (kind === "confirm") {
+    d.append(el("h2","","Restaurar esta versão?"), el("div","","A versão de hoje 10:40 de \"Qual a função do complexo de Golgi?\" volta a valer. A que vale agora fica guardada aqui, e o outro aparelho recebe a mudança na próxima troca."), bar(space(), btn("Cancelar","",()=>go("perdedoras")), btn("Restaurar","primary",()=>go("perdedoras"))));
+  } else {
+    d.append(el("h2","","Não foi possível restaurar"), el("div","badline","O nome \"Genética\" já é de outro tópico. Renomeie ou junte o tópico atual antes de restaurar. Nada foi alterado."), bar(space(), btn("Entendi","primary",()=>go("perdedoras"))));
+  }
+  shade.append(d); $("window").append(shade);
+}
+
+function collections(main) {
+  main.append(bar(el("h1","","Workspaces"), space(), el("span","okline small","Coleção \"Concursos\" chegou de Notebook"), btn("Novo workspace","primary")));
+  const cols = el("div","cols");
+  [["Concursos","3 workspaces · de Notebook"],["Faculdade","2 workspaces"],["Idiomas","1 workspace · \"Idiomas\" aqui e no Tablet viraram uma só"]].forEach(([n,s]) => { const p = el("div","panel"); p.append(el("h2","",n), el("div","muted",s), bar(btn("Abrir"), btn("Renomear"))); cols.append(p); });
+  main.append(cols);
+  main.append(el("div","muted small","Coleções de mesmo nome (sem diferenciar maiúsculas) se juntam com os workspaces de cada uma; apagar uma coleção em qualquer aparelho vale para todos."));
+}
+
+function historyView(main) {
+  main.append(bar(btn("← Voltar","text"), el("h1","","Histórico da sincronização")));
+  main.append(el("div","muted small","Trocas seguidas com o mesmo aparelho, no mesmo sentido, em até 2 minutos viram uma linha."));
+  const t = el("table");
+  t.innerHTML = "<thead><tr><th>Quando</th><th>Aparelho</th><th>O quê</th><th>Direção</th><th>Itens</th><th>Resultado</th></tr></thead><tbody>" +
+    [["10:38 a 10:42 (7 trocas)","Notebook","Biologia","↓ Recebido","9 cards, 62 revisões",'<span class="pill ok">Concluída</span>'],
+     ["10:41","Notebook","Planejamento","↓ Recebido","1 tarefa",'<span class="pill ok">Concluída</span>'],
+     ["10:30","Notebook","Biologia","↑ Enviado","1 relógio fora",'<span class="pill bad">Falhou</span>'],
+     ["10:12 a 10:20 (4 trocas)","Tablet","Coleções","↓ Recebido","2 coleções",'<span class="pill ok">Concluída</span>']]
+      .map(r=>"<tr>"+r.map(c=>`<td style="text-align:left">${c}</td>`).join("")+"</tr>").join("") + "</tbody>";
+  main.append(t);
+}
+
+function draw() {
+  const w = $("window"); w.innerHTML = ""; w.className = "window" + (narrow ? " narrow" : "");
+  const row = el("div","row");
+  const section = {"ao-vivo":"Dispositivos",pausada:"Dispositivos","sem-par":"Dispositivos",falha:"Dispositivos",historico:"Dispositivos",lista:"Biblioteca",editor:"Biblioteca",colecoes:"Hoje"}[screen] || "Dispositivos";
+  if (!narrow) {
+    const a = el("aside"); a.append(el("div","logo","◆"));
+    ["Hoje","Estudar","Biblioteca","Plano","Estatísticas","Dispositivos","Configurações"].forEach(n => a.append(btn(n, n===section?"on":"")));
+    row.append(a);
+  }
+  const content = el("div","content"); const main = el("main");
+  const k = {"ao-vivo":"live",pausada:"paused","sem-par":"none",falha:"fail"}[screen];
+  if (k) devices(main,k);
+  else if (screen === "lista") list(main);
+  else if (screen === "editor") editor(main);
+  else if (screen === "perdedoras") lost(main);
+  else if (screen === "perdedoras-vazio") lost(main,"empty");
+  else if (screen === "restaurar") { content.append(main); row.append(content); w.append(row); dialog(main, "confirm"); finish(w); return; }
+  else if (screen === "recusada") { content.append(main); row.append(content); w.append(row); dialog(main, "refused"); finish(w); return; }
+  else if (screen === "colecoes") collections(main);
+  else historyView(main);
+  content.append(main); row.append(content); w.append(row);
+  finish(w);
+}
+function finish(w) {
+  if (narrow) { const b = el("div","bottom"); ["Hoje","Estudar","Biblioteca","Mais"].forEach(n => b.append(btn(n, n==="Mais"?"on":""))); w.append(b); }
+  const st = el("div","status"); st.append(el("span","","Sincronização: ligada"), el("span","", screen === "pausada" ? "Troca ao vivo: pausada" : "Troca ao vivo: ligada")); w.append(st);
+  const nav = $("screens"); nav.innerHTML = "";
+  SCREENS.forEach(([id,label]) => { const b = btn(label,"",()=>go(id)); b.setAttribute("aria-pressed", id===screen); nav.append(b); });
+  $("doc").textContent = SCREENS.find(s => s[0]===screen)[2];
+}
+$("theme").onclick = () => { const r = document.documentElement; r.dataset.theme = r.dataset.theme === "light" ? "" : "light"; };
+$("narrow").onclick = e => { narrow = !narrow; e.target.setAttribute("aria-pressed", narrow); draw(); };
+draw();
+</script>
+</body>
+</html>
