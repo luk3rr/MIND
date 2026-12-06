@@ -13,6 +13,7 @@ import kotlinx.serialization.json.JsonPrimitive
 internal const val COLLECTIONS_FORMAT = "mind-collections"
 internal const val COLLECTIONS_FORMAT_VERSION = 1
 
+private const val DATE_CHARS = 10
 private const val SQL_SUFFIX = ".sql"
 
 /** How the backups of the collections are described and named, and the copies the app takes on its own. */
@@ -22,6 +23,9 @@ internal class CollectionsArchiver(
     private val nowMs: Clock,
 ) {
     private fun now() = Iso.format(nowMs())
+
+    /** The name offered for the file of a backup, such as `mind-colecoes-2026-11-14.zip`. */
+    fun fileName() = "mind-colecoes-${now().take(DATE_CHARS)}.zip"
 
     /** The manifest of a backup whose database has the migrations up to [revision]. */
     fun manifest(revision: String): String = listOf(

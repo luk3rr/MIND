@@ -51,6 +51,17 @@ internal class CollectionsSession(
         }
     }
 
+    /** Runs [block] on the database while no other action of the collections runs. */
+    suspend fun <T> alone(what: String, block: suspend (CollectionsDatabase) -> Result<T>): Result<T> =
+        lock.withLock { guarded(what) { block(database) } }
+
+    /** Like [alone], for what replaces the collections: refused while they may not be written. */
+    suspend fun <T> replacing(what: String, block: suspend (CollectionsDatabase) -> Result<T>): Result<T> =
+        lock.withLock {
+            if (!writable()) return@withLock fail(ErrorCode.VALIDATION_ERROR, NOT_WRITABLE)
+            guarded(what) { block(database) }
+        }
+
     private suspend fun <T> guarded(what: String, block: suspend () -> Result<T>): Result<T> = try {
         block()
     } catch (refused: Refused) {

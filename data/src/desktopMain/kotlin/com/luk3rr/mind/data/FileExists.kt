@@ -34,6 +34,9 @@ internal actual fun workspaceArchivesOf(dataDir: String): com.luk3rr.mind.core.b
 internal actual fun planningCopiesOf(dataDir: String): com.luk3rr.mind.core.planning.PlanningCopies =
     JvmPlanningCopies(dataDir)
 
+internal actual fun collectionsCopiesOf(dataDir: String): com.luk3rr.mind.core.collections.CollectionsCopies =
+    JvmCollectionCopies(dataDir)
+
 internal actual fun writeBytesAtomically(path: String, bytes: ByteArray) {
     val target = File(path)
     target.absoluteFile.parentFile?.mkdirs()

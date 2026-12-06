@@ -31,11 +31,11 @@ Plano de código (a aprovar): `core/.../collections/` (`CollectionName`, `Collec
 - [x] T-2.6 Contrato: a API de coleções usa tipos próprios, como o planejamento (nenhum canal novo no contrato); as fixtures de paridade ficam intactas — covers contratos — test: `ContractTest`, `ParityFixturesTest` sem mudança
 - [x] T-2.7 Nada do `collections.db` entra na troca — covers FR-17 — test: o snapshot de um workspace, feito com `collections.db` na pasta, não traz as tabelas de coleção (`CollectionsTest`)
 
-### UNIT-3 Backup das coleções   Status: pending
+### UNIT-3 Backup das coleções   Status: verified
 Plano de código (a aprovar): `core/.../collections/CollectionsBackup.kt`, `CollectionsImporter.kt`, `CollectionsArchiver.kt`, `CollectionsCopies.kt` (porta), `core/.../CollectionsBackupApi.kt`; `data/src/jvmShared/.../JvmCollectionCopies.kt`; fiação em `BundledStoreFactory`/`MindCore`.
-- [ ] T-3.1 Exportar: manifesto e cópia consistente — covers FR-13 — test: ida e volta
-- [ ] T-3.2 Importar: examinar (formato, revisão, membros, tamanho, integridade), recusas — covers FR-13 — test: tabela de arquivos inválidos, incluindo planejamento e workspace
-- [ ] T-3.3 Confirmar: cópia antes, instalar por renome, escrever sob `writer` novo, podar para 5 — covers FR-13, FR-16, NFR-2, M-45 — test: cópia que falha não troca; interrupção simulada deixa um banco inteiro
+- [x] T-3.1 Exportar: manifesto e cópia consistente — covers FR-13 — test: ida e volta
+- [x] T-3.2 Importar: examinar (formato, revisão, membros, tamanho, integridade), recusas — covers FR-13 — test: tabela de arquivos inválidos, incluindo planejamento e workspace
+- [x] T-3.3 Confirmar: cópia antes, instalar por renome, escrever sob `writer` novo, podar para 5 — covers FR-13, FR-16, NFR-2, M-45 — test: cópia que falha não troca; interrupção simulada deixa um banco inteiro
 
 ### UNIT-4 Tela Workspaces, menu de troca e filtro do Plano   Status: pending
 Plano de código (a aprovar): `ui/.../app/WorkspacesScreen.kt`, novos `CollectionPanel.kt`, `CollectionDialogs.kt`, `CollectionsModel.kt`; `AppModel.kt`, `WorkspaceMenu.kt`, `PlanFilterBar.kt`, `PlanningModel.kt`; capturas em novo `CollectionsScreenshots.kt`.
@@ -56,3 +56,4 @@ Plano de código (a aprovar): `ui/.../app/CollectionsBackupDialog.kt` (ou parte 
 
 - UNIT-1 (2026-12-06): `make quality` ok; `./gradlew :core:desktopTest :data:desktopTest :ui:desktopTest` exit 0 (inclui `CollectionsDatabaseTest`, 8 testes).
 - UNIT-2 (2026-12-06): `make quality` ok; `./gradlew :core:desktopTest :data:desktopTest :ui:desktopTest` sem falhas (1189 testes). Novos: `CollectionsServiceTest` (15), `CollectionsTest` (6, banco real), caso de coleção em `PlanFiltersTest`. NFR-3 provado com 60 workspaces reais, 200 coleções e 2.000 vínculos (menos de 1 s, teto do teste); os 500 workspaces do requisito não foram medidos.
+- UNIT-3 (2026-12-06): `make quality` ok; `./gradlew :core:desktopTest :data:desktopTest :ui:desktopTest` exit 0 (1201 testes, 0 falhas). Novo: `CollectionsBackupTest` (12): ida e volta, recusas (planejamento, workspace, mais nova, danificado, membro extra), cópia antes de trocar, interrupção em cada passo deixa banco inteiro (M-45).

@@ -239,7 +239,23 @@ class DefaultCoreApi(
 
     override val workspaces: WorkspacesApi = WorkspacesLeavingCollections(registry, identities, collectionsService)
     override val collections: CollectionsApi =
-        CollectionsApiImpl(collectionsService, object : com.luk3rr.mind.core.collections.CollectionsBackupApi {})
+        CollectionsApiImpl(
+            collectionsService,
+            com.luk3rr.mind.core.collections.CollectionsBackupApiImpl(
+                com.luk3rr.mind.core.collections.CollectionsBackup(collectionsSession, collectionsArchiver),
+                com.luk3rr.mind.core.collections.CollectionsImporter(
+                    collectionsSession,
+                    collectionsArchiver,
+                    identities,
+                    collectionsService,
+                    com.luk3rr.mind.core.collections.CollectionsSurroundings(
+                        factory.workspaceArchives(dataDir),
+                        known,
+                        nowMs,
+                    ),
+                ),
+            ),
+        )
 
     private val originalPath: suspend (Int, String) -> String? = { workspaceId, storedPath ->
         stores.folderOf(workspaceId)?.let { factory.originalFile(dataDir, it, storedPath) }

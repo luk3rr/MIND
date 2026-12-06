@@ -63,6 +63,9 @@ internal expect fun workspaceArchivesOf(dataDir: String): com.luk3rr.mind.core.b
 /** The backups of the planning of a data folder, which the platform provides. */
 internal expect fun planningCopiesOf(dataDir: String): com.luk3rr.mind.core.planning.PlanningCopies
 
+/** The backups of the collections of a data folder, which the platform provides. */
+internal expect fun collectionsCopiesOf(dataDir: String): com.luk3rr.mind.core.collections.CollectionsCopies
+
 internal expect fun writeBytesAtomically(path: String, bytes: ByteArray)
 
 internal expect fun deleteFile(path: String)
@@ -275,6 +278,8 @@ class BundledStoreFactory(
 
     override suspend fun migrateCollections(dataDir: String, appliedAt: String) =
         migrateDatabase(collectionsFile(dataDir), GeneratedMigrations.collections, appliedAt)
+
+    override fun collectionsCopies(dataDir: String) = collectionsCopiesOf(dataDir)
 
     private fun collectionsFile(dataDir: String) = "$dataDir/collections.db"
 
