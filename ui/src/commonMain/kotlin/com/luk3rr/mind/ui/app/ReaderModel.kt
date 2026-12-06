@@ -38,12 +38,20 @@ private const val LONGEST_SEARCH = 200
 /** What the reader is asked to open: a material, and optionally a page and a passage cited on it. */
 data class ReaderTarget(val materialId: Int, val page: Int? = null, val quote: String? = null)
 
-/** A request to show a page, at a height on it (in points); a new one scrolls even to the same place again. */
-class PageJump(val page: Int, val top: Double? = null)
+/**
+ * A request to show a page, at a height on it (in points) or at its very end; a new one scrolls even to the same place
+ * again.
+ */
+class PageJump(val page: Int, val top: Double? = null, val toEnd: Boolean = false)
 
 /** The reader of the PDF of one material: the page being read, the zoom, the search and the cited passage. */
 @Suppress("TooManyFunctions") // one small function per thing the person can do in the reader
-class ReaderModel(private val core: CoreApi, private val workspaceId: Int, val target: ReaderTarget) {
+class ReaderModel(
+    private val core: CoreApi,
+    private val workspaceId: Int,
+    val target: ReaderTarget,
+    private val reading: ReadingMode = ReadingMode(),
+) {
     var info: ReaderInfo? by mutableStateOf(null)
         private set
 
@@ -61,6 +69,12 @@ class ReaderModel(private val core: CoreApi, private val workspaceId: Int, val t
     var outline: List<OutlineEntry> by mutableStateOf(emptyList())
         private set
 
+    /** Where the pages are looking, which the way of reading and the keys share. */
+    internal val spot = ViewSpot()
+
+    /** True while a text field of the reader has the focus: the letters of the shortcuts are being typed then. */
+    internal var typing = false
+
     /** The panel at the side of the pages. */
     internal val side = ReaderSide()
     var jump: PageJump? by mutableStateOf(null)
@@ -69,8 +83,9 @@ class ReaderModel(private val core: CoreApi, private val workspaceId: Int, val t
     /** The chosen zoom (1 is a point for each dp), or `null` to fit the width. */
     var zoom: Float? by mutableStateOf(null)
         private set
-    var continuous by mutableStateOf(false)
-        private set
+
+    /** Whether the pages are scrolled one after the other; the person's choice for every PDF. */
+    val continuous: Boolean get() = reading.continuous
     var query by mutableStateOf("")
         private set
 
@@ -117,6 +132,7 @@ class ReaderModel(private val core: CoreApi, private val workspaceId: Int, val t
                 outline = (core.reader.outline(ReaderTargetInput(workspaceId, target.materialId)) as? Result.Ok)
                     ?.data?.entries.orEmpty()
                 page = first
+                spot.page = first
                 jump = PageJump(first, cited.minOfOrNull { it.y })
             }
         }
@@ -130,10 +146,10 @@ class ReaderModel(private val core: CoreApi, private val workspaceId: Int, val t
         return (core.reader.locate(input) as? Result.Ok)?.data?.rects.orEmpty()
     }
 
-    fun goTo(next: Int) {
+    fun goTo(next: Int, toEnd: Boolean = false) {
         if (total == 0) return
         page = next.coerceIn(1, total)
-        jump = PageJump(page)
+        jump = PageJump(page, toEnd = toEnd)
     }
 
     /** The page the person scrolled to. */
@@ -144,19 +160,19 @@ class ReaderModel(private val core: CoreApi, private val workspaceId: Int, val t
     /** Moves the zoom to the next quarter from [shown], the zoom on screen. */
     fun zoomBy(delta: Float, shown: Float) = zoomTo(((shown + delta) / ZOOM_STEP).roundToInt() * ZOOM_STEP)
 
+    /** The pages keep the point on screen: the screen rescales its scroll, so there is no jump to ask for. */
     fun zoomTo(value: Float) {
         zoom = value.coerceIn(MIN_ZOOM, MAX_ZOOM)
-        jump = PageJump(page)
     }
 
     fun fit() {
         zoom = null
-        jump = PageJump(page)
     }
 
-    fun toggleContinuous() {
-        continuous = !continuous
-        jump = PageJump(page)
+    /** Changes the way of reading and remembers it; the screen keeps the point that was on screen. */
+    fun readContinuously(continuous: Boolean) {
+        if (!continuous && spot.page in 1..total) page = spot.page
+        reading.choose(continuous)
     }
 
     fun type(text: String) {

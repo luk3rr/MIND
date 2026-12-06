@@ -79,6 +79,9 @@ class AppModel(
     var syncOpen by mutableStateOf(false)
         private set
 
+    /** How the person scrolls the PDFs, kept between runs. */
+    val readingMode = ReadingMode(memory)
+
     /** Where the filter of a study queue of the open folder is remembered. */
     fun filterStore(workspaceId: Int, screen: String): FilterStore =
         FilterStore(memory, "$dataDir#$workspaceId#$screen")

@@ -43,12 +43,12 @@ internal fun ReaderSidePanel(model: ReaderModel, onPicked: () -> Unit) {
         onPicked()
     }
     Card(Modifier.fillMaxSize().testTag("reader-side")) {
+        PanelTabs(
+            SideTab.entries.map { it.title },
+            tab.ordinal,
+            listOf("reader-tab-outline", "reader-tab-pages"),
+        ) { model.side.tab = SideTab.entries[it] }
         Column(Modifier.padding(Space.s)) {
-            PanelTabs(
-                SideTab.entries.map { it.title },
-                tab.ordinal,
-                listOf("reader-tab-outline", "reader-tab-pages"),
-            ) { model.side.tab = SideTab.entries[it] }
             when (tab) {
                 SideTab.OUTLINE -> Outline(model, ::go)
                 SideTab.PAGES -> Pages(model, ::go)
@@ -93,7 +93,7 @@ private fun Pages(model: ReaderModel, go: (Int) -> Unit) {
     }
     LazyColumn(Modifier.fillMaxSize().padding(top = Space.s).testTag("reader-page-list"), state = list) {
         items(model.total) { index ->
-            PanelRow("Página ${index + 1}", index + 1 == model.page, "reader-page-link-${index + 1}", { go(index + 1) })
+            PanelRow("${index + 1}", index + 1 == model.page, "reader-page-link-${index + 1}", { go(index + 1) })
         }
     }
 }

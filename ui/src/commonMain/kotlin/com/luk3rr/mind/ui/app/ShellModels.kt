@@ -29,6 +29,8 @@ class ShellModels(
     val planning: PlanningModel = PlanningModel(core.planning) {
         (core.listWorkspaces() as? Result.Ok)?.data?.workspaces.orEmpty()
     },
+    /** How the person scrolls the PDFs, shared by every reader. */
+    private val reading: ReadingMode = ReadingMode(),
     /** The filter of a study queue of this workspace, by the name of the screen. */
     filters: (String) -> FilterStore = { FilterStore() },
 ) {
@@ -71,13 +73,13 @@ class ShellModels(
         private set
 
     /** The readers that are open in windows of their own. */
-    val windows = ReaderWindows(core, workspaceId)
+    val windows = ReaderWindows(core, workspaceId, reading)
 
     /** Whether this device can show PDF files. */
     val readsPdf: Boolean get() = core.reader.available
 
     fun openReader(target: ReaderTarget) {
-        reader = ReaderModel(core, workspaceId, target)
+        reader = ReaderModel(core, workspaceId, target, reading)
     }
 
     fun closeReader() {

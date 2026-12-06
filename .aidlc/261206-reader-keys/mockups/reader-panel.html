@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Leitor: abas do painel, lista de páginas e dica de teclas</title>
+<style>
+:root{--bg:#282A36;--panel:#21222C;--frame:#191A21;--raised:#343746;--line:#44475A;--text:#F8F8F2;--muted:#A7ABBE;--accent:#BD93F9}
+body.light{--bg:#FFFBEB;--panel:#F5F0DC;--frame:#EBE6D1;--raised:#FFFFFF;--line:#D9D4C0;--text:#1F1F1F;--muted:#5F5A45;--accent:#644AC9}
+body{margin:0;padding:16px;background:var(--bg);color:var(--text);font:13.5px system-ui,sans-serif}
+button.theme{background:var(--raised);color:var(--text);border:1px solid var(--line);border-radius:4px;padding:6px 12px;margin-bottom:12px}
+.row{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.col{width:230px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow:hidden;height:300px}
+.bar{background:var(--frame);display:flex;gap:4px;padding:4px 0 0 4px}
+.tab{flex:1;text-align:center;padding:8px 6px;border-radius:6px 6px 0 0;color:var(--muted);font-weight:600}
+.tab.on{background:var(--panel);color:var(--text)}
+.list{padding:6px}
+.item{padding:6px;border-radius:4px}
+.item.sel{background:var(--raised)}
+h4{margin:0 0 6px;color:var(--muted);font-weight:500}
+.hint{color:var(--muted);margin-top:12px;max-width:620px}
+.pages{flex:1;min-width:260px;background:var(--panel);border:1px solid var(--line);border-radius:6px;height:300px;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+</style></head><body>
+<button class="theme" onclick="document.body.classList.toggle('light')">Alternar tema (Dracula / Alucard)</button>
+<div class="row">
+ <div class="col"><h4>Aba Índice ativa</h4><div class="card"><div class="bar"><div class="tab on">Índice</div><div class="tab">Páginas</div></div>
+  <div class="list"><div class="item sel">Introdução</div><div class="item">Membranas</div><div class="item">Transporte</div></div></div></div>
+ <div class="col"><h4>Aba Páginas ativa, só o número</h4><div class="card"><div class="bar"><div class="tab">Índice</div><div class="tab on">Páginas</div></div>
+  <div class="list"><div class="item">1</div><div class="item sel">2</div><div class="item">3</div><div class="item">4</div></div></div></div>
+ <div class="pages">(páginas do PDF)</div>
+</div>
+<p class="hint">Faixa de baixo (só no PC): Página 2 de 3 · ← → ou h l: página · j k: rolar · gg G: início e fim · / busca · n N: ocorrências · Ctrl + e −: zoom</p>
+<p class="hint">Padrão das abas do guia de estilo: a atual tem a cor do painel e se une ao conteúdo; as demais ficam recuadas na barra da cor da moldura; cantos só em cima (6).</p>
+</body></html>

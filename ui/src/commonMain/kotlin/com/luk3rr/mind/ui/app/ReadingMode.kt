@@ -1,0 +1,30 @@
+/*
+ * Filename: ReadingMode.kt
+ * Created on: December 6, 2026
+ * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+ */
+
+package com.luk3rr.mind.ui.app
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+
+private const val SCROLL = "reader-scroll"
+private const val CONTINUOUS = "continuous"
+private const val BY_PAGE = "page"
+
+/**
+ * How the person likes to scroll the PDFs: a page at a time or all of them one after the other. It is a preference of
+ * the person, not of a file, so every reader (and every window) shares it, and it is kept in [memory] where there is
+ * one.
+ */
+class ReadingMode(private val memory: SessionMemory? = null) {
+    var continuous by mutableStateOf(memory?.preference(SCROLL) == CONTINUOUS)
+        private set
+
+    fun choose(continuous: Boolean) {
+        this.continuous = continuous
+        memory?.savePreference(SCROLL, if (continuous) CONTINUOUS else BY_PAGE)
+    }
+}

@@ -7,19 +7,23 @@
 package com.luk3rr.mind.ui
 
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.v2.runComposeUiTest
@@ -27,11 +31,28 @@ import androidx.compose.ui.test.withKeyDown
 import com.luk3rr.mind.core.contract.OutlineEntry
 import com.luk3rr.mind.core.contract.PageBox
 import com.luk3rr.mind.core.contract.ReaderHit
+import com.luk3rr.mind.ui.app.LastPlace
 import com.luk3rr.mind.ui.app.Section
+import com.luk3rr.mind.ui.app.SessionMemory
 import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+
+/** What the device remembers, kept across two runs of the screen. */
+private class ScrollPreference : SessionMemory {
+    val saved = mutableMapOf<String, String>()
+
+    override fun load(): LastPlace? = null
+
+    override fun save(place: LastPlace) = Unit
+
+    override fun preference(key: String): String? = saved[key]
+
+    override fun savePreference(key: String, value: String?) {
+        if (value == null) saved.remove(key) else saved[key] = value
+    }
+}
 
 @Suppress("TooManyFunctions") // one test for each thing the person does in the reader
 @OptIn(ExperimentalTestApi::class)
@@ -70,7 +91,7 @@ class ReaderScreenTest {
     }
 
     @Test
-    fun onlyAPdfIsReadAndThePagesTurnAndAreRemembered() = runComposeUiTest {
+    fun onlyAPdfIsReadAndThePagesTurnAndAreScrollPreference() = runComposeUiTest {
         openLibrary()
         assertEquals(1, onAllNodesWithTag("read-${library.materials[0].id}").fetchSemanticsNodes().size)
         assertEquals(0, onAllNodesWithTag("read-${library.materials[1].id}").fetchSemanticsNodes().size)
@@ -251,5 +272,138 @@ class ReaderScreenTest {
         goTo(Section.CHAT)
         waitForIdle()
         assertEquals(0, onAllNodesWithTag("see-pdf-chat-1-0").fetchSemanticsNodes().size)
+    }
+
+    private fun ComposeUiTest.press(key: Key, shift: Boolean = false) {
+        onNodeWithTag("reader").performKeyInput {
+            if (shift) withKeyDown(Key.ShiftLeft) { pressKey(key) } else pressKey(key)
+        }
+        waitForIdle()
+        mainClock.advanceTimeBy(500)
+        waitForIdle()
+    }
+
+    private fun ComposeUiTest.top(tag: String) = onNodeWithTag(tag).fetchSemanticsNode().positionInRoot.y
+
+    @Test
+    fun jAndKScrollInsideThePageAndPassToTheNeighbourPageAtTheEnds() = runComposeUiTest {
+        read()
+        val before = top("reader-page-1")
+        press(Key.J)
+        assertTrue(top("reader-page-1") < before)
+        press(Key.K)
+        assertEquals(before, top("reader-page-1"), 1f)
+        repeat(2) { press(Key.J) }
+        shows("reader-position", "Página 2 de 3")
+        press(Key.K)
+        shows("reader-position", "Página 1 de 3")
+        assertTrue(top("reader-page-1") < before)
+    }
+
+    @Test
+    fun theKeysOfVimTurnPagesAndGoToTheEnds() = runComposeUiTest {
+        read()
+        press(Key.L)
+        shows("reader-position", "Página 2 de 3")
+        press(Key.H)
+        shows("reader-position", "Página 1 de 3")
+        press(Key.G, shift = true)
+        shows("reader-position", "Página 3 de 3")
+        press(Key.G)
+        shows("reader-position", "Página 3 de 3")
+        press(Key.G)
+        shows("reader-position", "Página 1 de 3")
+    }
+
+    @Test
+    fun slashFocusesTheSearchAndNAndShiftNWalkThroughTheOccurrences() = runComposeUiTest {
+        val box = PageBox(50.0, 50.0, 40.0, 15.0)
+        reader.hits = listOf(ReaderHit(2, listOf(box)), ReaderHit(3, listOf(box)))
+        read()
+        press(Key.Slash)
+        onNodeWithTag("reader-query").assertIsFocused()
+        onNodeWithTag("reader-query").performTextReplacement("página")
+        onNodeWithTag("reader-query").performImeAction()
+        waitForIdle()
+        shows("reader-hits", "1 de 2 ocorrências")
+        press(Key.N)
+        shows("reader-hits", "2 de 2 ocorrências")
+        press(Key.N, shift = true)
+        shows("reader-hits", "1 de 2 ocorrências")
+    }
+
+    @Test
+    fun theLettersAreNotShortcutsWhileTextIsBeingTyped() = runComposeUiTest {
+        read()
+        onNodeWithTag("reader-query").performClick()
+        onNodeWithTag("reader-query").performKeyInput {
+            pressKey(Key.L)
+            pressKey(Key.J)
+            pressKey(Key.G)
+        }
+        onNodeWithTag("reader-query").performTextInput("jl")
+        waitForIdle()
+        shows("reader-position", "Página 1 de 3")
+    }
+
+    @Test
+    fun theKeysOfVimScrollTheContinuousModeAndTheZoomKeepsThePointOnScreen() = runComposeUiTest {
+        read()
+        click("reader-mode")
+        click("reader-mode-1")
+        repeat(2) { press(Key.J) }
+        val before = top("reader-page-1")
+        assertTrue(before < 0f, "scrolled into the first page")
+        click("reader-zoom-in")
+        val after = top("reader-page-1")
+        assertTrue(after < before, "zoomed in, the same point is further from the top: $before -> $after")
+        assertTrue(after < 0f)
+    }
+
+    @Test
+    fun changingTheModeKeepsWhereThePersonWas() = runComposeUiTest {
+        read()
+        press(Key.J)
+        val before = top("reader-page-1")
+        click("reader-mode")
+        click("reader-mode-1")
+        assertEquals(before, top("reader-page-1"), 2f)
+        click("reader-mode")
+        click("reader-mode-0")
+        assertEquals(before, top("reader-page-1"), 2f)
+    }
+
+    @Test
+    fun theChosenWayOfScrollingIsScrollPreferenceForTheNextPdf() {
+        val memory = ScrollPreference()
+        runComposeUiTest {
+            show(core(), memory = memory)
+            goTo(Section.BIBLIOTECA)
+            waitForIdle()
+            onNodeWithTag("read-${library.materials[0].id}").performScrollTo()
+            click("read-${library.materials[0].id}")
+            assertEquals(0, onAllNodesWithTag("reader-scroll").fetchSemanticsNodes().size)
+            click("reader-mode")
+            click("reader-mode-1")
+        }
+        runComposeUiTest {
+            show(core(), memory = memory)
+            goTo(Section.BIBLIOTECA)
+            waitForIdle()
+            onNodeWithTag("read-${library.materials[0].id}").performScrollTo()
+            click("read-${library.materials[0].id}")
+            onNodeWithTag("reader-scroll").assertIsDisplayed()
+        }
+    }
+
+    @Test
+    fun theListOfPagesShowsOnlyTheNumbersAndTheCurrentTabIsMarked() = runComposeUiTest {
+        reader.contents = listOf(OutlineEntry("Começo", 1, 0))
+        read()
+        onNodeWithTag("reader-tab-outline").assertIsSelected()
+        click("reader-tab-pages")
+        onNodeWithTag("reader-tab-pages").assertIsSelected()
+        onNodeWithTag("reader-page-link-2").assertTextContains("2")
+        assertEquals(0, onAllNodesWithText("Página 2").fetchSemanticsNodes().size)
     }
 }

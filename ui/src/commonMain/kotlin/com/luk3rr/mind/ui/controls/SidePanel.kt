@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,12 +33,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.luk3rr.mind.ui.theme.Corners
 import com.luk3rr.mind.ui.theme.LocalPalette
 import com.luk3rr.mind.ui.theme.Space
 
 private val SIDE_PANEL_WIDTH = 230.dp
 private val ROOM_FOR_BOTH = 700.dp
 private val INDENT = 14.dp
+private val TAB_SHAPE = RoundedCornerShape(topStart = Corners.tab, topEnd = Corners.tab)
 private const val SCRIM = 0.6f
 
 /** Whether a side panel fits beside the content; with less room than this it opens over it, as a drawer. */
@@ -73,13 +77,31 @@ fun SidePanelLayout(
     }
 }
 
-/** The tabs at the top of a panel; [tags] names them for tests. */
+/**
+ * The tabs at the top of a panel, as in the editor tabs of the frame: they sit in a bar of the frame color, and the
+ * current one has the color of the panel under it, so it reads as joined to its content. [tags] names them for tests.
+ */
 @Composable
 fun PanelTabs(titles: List<String>, selected: Int, tags: List<String>, onSelect: (Int) -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(Space.xs)) {
+    val palette = LocalPalette.current
+    Row(
+        Modifier.fillMaxWidth().clip(TAB_SHAPE).background(palette.frame).padding(start = Space.xs, top = Space.xs),
+        horizontalArrangement = Arrangement.spacedBy(Space.xs),
+    ) {
         titles.forEachIndexed { index, title ->
-            PanelEntry(selected == index, { onSelect(index) }, Modifier.weight(1f), tags[index]) {
-                Text(title, style = MaterialTheme.typography.titleSmall)
+            val current = selected == index
+            Box(
+                Modifier.weight(1f).clip(TAB_SHAPE).background(if (current) palette.panel else Color.Transparent)
+                    .selectable(current, role = Role.Tab) { onSelect(index) }.testTag(tags[index])
+                    .heightIn(min = TOUCH_TARGET).padding(horizontal = Space.s),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    title,
+                    color = if (current) palette.text else palette.muted,
+                    style = MaterialTheme.typography.titleSmall,
+                    maxLines = 1,
+                )
             }
         }
     }

@@ -27,13 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEvent
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.isCtrlPressed
-import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.ui.controls.SidePanelLayout
@@ -44,6 +38,9 @@ import com.luk3rr.mind.ui.theme.Space
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+
+private const val KEY_HINTS =
+    "← → ou h l: página · j k: rolar · gg G: início e fim · / busca · n N: ocorrências · Ctrl + e −: zoom"
 
 /** How long a page stays on screen before it is remembered as where the person is. */
 private const val SAVE_AFTER_MS = 800L
@@ -59,6 +56,7 @@ private class PdfControls(
     val keyboardHints: Boolean,
     val shown: ShownZoom,
     val search: FocusRequester,
+    val reader: FocusRequester,
 )
 
 /** The open document: the toolbar, what was marked, the side panel with the pages beside it and where the person is. */
@@ -70,7 +68,8 @@ private fun OpenPdf(model: ReaderModel, novo: NovoItemModel, controls: PdfContro
         val overlay = !hasRoomForSidePanel(maxWidth)
         val open = model.side.shown ?: !overlay
         Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(Space.s)) {
-            ReaderToolbar(model, ToolbarState(open, controls.shown, controls.search, controls.keyboardHints), scope)
+            val toolbar = ToolbarState(open, controls.shown, controls.search, controls.keyboardHints, controls.reader)
+            ReaderToolbar(model, toolbar, scope)
             model.error?.let { Notice(it, MaterialTheme.colorScheme.error) }
             SelectionPanel(model, novo, controls.canWrite)
             novo.created?.let { Text(it, Modifier.testTag("reader-created")) }
@@ -84,7 +83,7 @@ private fun OpenPdf(model: ReaderModel, novo: NovoItemModel, controls: PdfContro
             ) { ReaderPages(model, info, controls.shown, Modifier.fillMaxSize()) }
             Text(
                 "Página ${model.page} de ${model.total}" +
-                    if (controls.keyboardHints) " · ← → mudam de página, Ctrl + e − o zoom, Ctrl F busca" else "",
+                    if (controls.keyboardHints) " · $KEY_HINTS" else "",
                 Modifier.testTag("reader-position"),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -107,6 +106,7 @@ fun ReaderScreen(
     val keys = remember { FocusRequester() }
     val search = remember { FocusRequester() }
     val shown = remember { ShownZoom() }
+    val shortcuts = remember(model) { ReaderKeys(model, search, scope) { shown.value } }
     LaunchedEffect(model) { model.load() }
     LaunchedEffect(model, model.page, model.total) {
         if (model.total > 0) {
@@ -118,7 +118,7 @@ fun ReaderScreen(
     // The keys of the reader keep working after the way of reading or the panel changes.
     LaunchedEffect(model.info, model.continuous, model.side.shown) { if (model.info != null) keys.requestFocus() }
     Column(
-        modifier.fillMaxSize().focusRequester(keys).onKeyEvent { onShortcut(it, model, shown.value, search) }
+        modifier.fillMaxSize().focusRequester(keys).onKeyEvent { shortcuts.handle(it) }
             .focusable().testTag("reader"),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -127,37 +127,10 @@ fun ReaderScreen(
         when {
             model.failure != null -> Notice(checkNotNull(model.failure), MaterialTheme.colorScheme.error)
             info == null -> Text("Abrindo o PDF…")
-            else -> OpenPdf(model, novo, PdfControls(canWrite, keyboardHints, shown, search), Modifier.weight(1f))
+            else -> OpenPdf(model, novo, PdfControls(canWrite, keyboardHints, shown, search, keys), Modifier.weight(1f))
         }
     }
     ReaderDialogs(model, novo, scope)
-}
-
-private fun onShortcut(event: KeyEvent, model: ReaderModel, zoom: Float, search: FocusRequester): Boolean {
-    if (event.type != KeyEventType.KeyDown) return false
-    val action: (() -> Unit)? = if (event.isCtrlPressed) {
-        zoomShortcut(event.key, model, zoom) ?: focusSearch(search).takeIf { event.key == Key.F }
-    } else {
-        pageShortcut(event.key, model)
-    }
-    action?.invoke()
-    return action != null
-}
-
-private fun focusSearch(search: FocusRequester): () -> Unit = { search.requestFocus() }
-
-private fun zoomShortcut(key: Key, model: ReaderModel, zoom: Float): (() -> Unit)? = when (key) {
-    Key.Equals, Key.Plus, Key.NumPadAdd -> { -> model.zoomBy(ZOOM_STEP, zoom) }
-    Key.Minus, Key.NumPadSubtract -> { -> model.zoomBy(-ZOOM_STEP, zoom) }
-    Key.Zero, Key.NumPad0 -> model::fit
-    else -> null
-}
-
-/** The arrows turn the page; in the continuous mode the page keys scroll the usual way. */
-private fun pageShortcut(key: Key, model: ReaderModel): (() -> Unit)? = when {
-    key == Key.DirectionRight || (key == Key.PageDown && !model.continuous) -> { -> model.goTo(model.page + 1) }
-    key == Key.DirectionLeft || (key == Key.PageUp && !model.continuous) -> { -> model.goTo(model.page - 1) }
-    else -> null
 }
 
 @Composable

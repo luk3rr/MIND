@@ -30,12 +30,25 @@ import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.contract.PageBox
 import com.luk3rr.mind.core.contract.ReaderHit
 import com.luk3rr.mind.core.contract.TextLine
+import com.luk3rr.mind.ui.app.LastPlace
 import com.luk3rr.mind.ui.app.MindApp
 import com.luk3rr.mind.ui.app.Section
+import com.luk3rr.mind.ui.app.SessionMemory
+import com.luk3rr.mind.ui.app.ThemeChoice
 import com.luk3rr.mind.ui.theme.MindTheme
 import java.io.File
 import javax.imageio.ImageIO
 import kotlin.test.Test
+
+/** A device that remembers only which theme to draw, so the pictures come out in the theme they are named for. */
+private class ThemeOnly(private val dark: Boolean) : SessionMemory {
+    override fun load(): LastPlace? = null
+
+    override fun save(place: LastPlace) = Unit
+
+    override fun preference(key: String): String? =
+        if (key == "theme") (if (dark) ThemeChoice.DARK else ThemeChoice.LIGHT).name else null
+}
 
 /** Pictures of the reader, inside the app; written only when `MIND_SCREENSHOTS` names a folder. */
 @OptIn(ExperimentalTestApi::class)
@@ -69,7 +82,7 @@ class ReaderScreenshots {
             setContent {
                 MindTheme(darkTheme = dark) {
                     Surface(Modifier.width(width.dp).height(height.dp), color = MaterialTheme.colorScheme.background) {
-                        MindApp({ core }, "/data", { NOW }, { 0 }, true)
+                        MindApp({ core }, "/data", { NOW }, { 0 }, true, memory = ThemeOnly(dark))
                     }
                 }
             }
@@ -114,6 +127,7 @@ class ReaderScreenshots {
     @Test
     fun screens() {
         shoot("reader-1-desktop-escuro", true, 1000, 900)
+        shoot("reader-1b-desktop-claro", false, 1000, 900)
         shoot("reader-2-estreito-claro", false, 800, 1000)
         shoot("reader-3-trecho-marcado", true, 1000, 900, marked = true)
         shoot("reader-4-gerar-do-trecho", true, 1000, 900, marked = true, asked = true)

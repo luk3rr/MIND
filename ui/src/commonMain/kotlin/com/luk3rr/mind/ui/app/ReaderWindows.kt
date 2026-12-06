@@ -42,9 +42,14 @@ val LocalReaderWindows = staticCompositionLocalOf<ReaderWindowHost?> { null }
 val LocalPdfWindow = staticCompositionLocalOf<((ReaderTarget) -> Unit)?> { null }
 
 /** One material open in a window of its own. */
-class DetachedReader(private val core: CoreApi, private val workspaceId: Int, target: ReaderTarget) {
+class DetachedReader(
+    private val core: CoreApi,
+    private val workspaceId: Int,
+    target: ReaderTarget,
+    private val reading: ReadingMode,
+) {
     val materialId = target.materialId
-    var model by mutableStateOf(ReaderModel(core, workspaceId, target))
+    var model by mutableStateOf(ReaderModel(core, workspaceId, target, reading))
         private set
     val novo = NovoItemModel(core, workspaceId)
 
@@ -59,21 +64,25 @@ class DetachedReader(private val core: CoreApi, private val workspaceId: Int, ta
     fun show(target: ReaderTarget) {
         if (target.page != null) {
             novo.close()
-            model = ReaderModel(core, workspaceId, target)
+            model = ReaderModel(core, workspaceId, target, reading)
         }
         raised += 1
     }
 }
 
 /** The windows of the reader that are open: at most one for each material. */
-class ReaderWindows(private val core: CoreApi, private val workspaceId: Int) {
+class ReaderWindows(
+    private val core: CoreApi,
+    private val workspaceId: Int,
+    private val reading: ReadingMode = ReadingMode(),
+) {
     val open = mutableStateListOf<DetachedReader>()
 
     val anyFocused get() = open.any { it.focused }
 
     fun show(target: ReaderTarget) {
         open.firstOrNull { it.materialId == target.materialId }?.show(target)
-            ?: open.add(DetachedReader(core, workspaceId, target))
+            ?: open.add(DetachedReader(core, workspaceId, target, reading))
     }
 
     fun close(reader: DetachedReader) {

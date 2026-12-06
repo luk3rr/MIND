@@ -78,7 +78,7 @@ Todos em `com.luk3rr.mind.ui.controls`, com os mesmos nomes e parâmetros dos do
 | Estado de algo | `Pill` | Etiqueta na cor do estado; nunca se clica |
 | Comparar uma taxa | `Meter`, junto do número | Barra curta |
 | Andamento em duas partes (feito e em andamento) | `SplitMeter`, junto da contagem em texto | Barra curta com o feito e o em andamento em tons diferentes |
-| Painel ao lado de uma tela | `SidePanelLayout`, com `PanelTabs` e `PanelRow` | Fixo ao lado; sem espaço (menos de 700 dp), gaveta sobre o conteúdo |
+| Painel ao lado de uma tela | `SidePanelLayout`, com `PanelTabs` e `PanelRow` | Fixo ao lado; sem espaço (menos de 700 dp), gaveta sobre o conteúdo; as abas do painel seguem o padrão das abas da moldura: a atual na cor do painel, unida ao conteúdo, e as demais recuadas na barra da cor `frame`, com cantos só em cima |
 
 Regras de uso:
 

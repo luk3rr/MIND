@@ -744,6 +744,7 @@ fun ComposeUiTest.show(
     readerWindow: com.luk3rr.mind.ui.app.ReaderWindowHost? = null,
     quickSwitch: com.luk3rr.mind.ui.app.QuickSwitch? = null,
     updates: com.luk3rr.mind.ui.app.UpdateNotices? = null,
+    memory: com.luk3rr.mind.ui.app.SessionMemory? = null,
 ) {
     setContent {
         Box(Modifier.width(width.dp).fillMaxHeight()) {
@@ -762,6 +763,7 @@ fun ComposeUiTest.show(
                 readerWindow = readerWindow,
                 quickSwitch = quickSwitch,
                 updates = updates,
+                memory = memory,
             )
         }
     }

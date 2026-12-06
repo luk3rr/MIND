@@ -41,7 +41,7 @@ fun MindShell(
     // The models live outside the layout, so resizing the window (side menu or bottom menu) keeps the session.
     val sync = model.sync
     val models = remember(workspace.id, sync) {
-        ShellModels(core, workspace.id, nowMs, sync, model.planning) { screen ->
+        ShellModels(core, workspace.id, nowMs, sync, model.planning, model.readingMode) { screen ->
             model.filterStore(workspace.id, screen)
         }
     }

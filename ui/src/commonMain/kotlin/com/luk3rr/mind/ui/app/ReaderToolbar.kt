@@ -23,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
@@ -42,6 +43,8 @@ internal class ToolbarState(
     val shown: ShownZoom,
     val search: FocusRequester,
     val keyboardHints: Boolean,
+    /** The reader itself: the keys of the shortcuts work there, so a search sends the focus back to it. */
+    val reader: FocusRequester = FocusRequester(),
 )
 
 /** The controls of the reader, in groups: the panel, the page, the zoom, the way of reading and the search. */
@@ -89,7 +92,7 @@ private fun Zoom(model: ReaderModel, shown: ShownZoom) {
 @Composable
 private fun Reading(model: ReaderModel) {
     fun read(continuous: Boolean) {
-        if (model.continuous != continuous) model.toggleContinuous()
+        if (model.continuous != continuous) model.readContinuously(continuous)
     }
     Chooser(
         "reader-mode",
@@ -107,11 +110,17 @@ private fun Search(model: ReaderModel, state: ToolbarState, scope: CoroutineScop
     OutlinedTextField(
         model.query,
         model::type,
-        Modifier.width(SEARCH_FIELD).focusRequester(state.search).testTag("reader-query"),
+        Modifier.width(SEARCH_FIELD).focusRequester(state.search).onFocusChanged { model.typing = it.isFocused }
+            .testTag("reader-query"),
         placeholder = { Text("Buscar no PDF" + if (state.keyboardHints) " (Ctrl+F)" else "") },
         singleLine = true,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        keyboardActions = KeyboardActions(onSearch = { scope.launch { model.search() } }),
+        keyboardActions = KeyboardActions(
+            onSearch = {
+                scope.launch { model.search() }
+                state.reader.requestFocus()
+            },
+        ),
     )
     Action("Buscar", "reader-search", model.query.isNotBlank()) { scope.launch { model.search() } }
     SearchResult(model)
@@ -124,7 +133,7 @@ private fun PageField(model: ReaderModel) {
     OutlinedTextField(
         typed ?: model.page.toString(),
         { typed = it.filter(Char::isDigit) },
-        Modifier.width(PAGE_FIELD).testTag("reader-page-field"),
+        Modifier.width(PAGE_FIELD).onFocusChanged { model.typing = it.isFocused }.testTag("reader-page-field"),
         singleLine = true,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
         keyboardActions = KeyboardActions(

@@ -9,9 +9,11 @@ package com.luk3rr.mind.ui.app
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.drag
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -28,6 +30,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,6 +38,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.snapshots.Snapshot
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -87,6 +92,37 @@ private class Layout(val info: ReaderInfo, val width: Dp, val height: Dp, privat
     }
 }
 
+/**
+ * Where the person is looking, which outlives the way of reading, and how the keys scroll what is on screen. [page] and
+ * [offset] (pixels into it) are what the other way of reading opens at.
+ */
+internal class ViewSpot {
+    var page = 1
+    var offset = 0
+
+    /** The last jump that was carried out, so a way of reading that starts later does not repeat it. */
+    var applied: PageJump? = null
+
+    /** Scrolls the pages by this many dp, smoothly, and tells how many pixels they moved; `null` before they exist. */
+    var scroll: (suspend (Float) -> Float)? = null
+}
+
+/** What a change of the zoom needs to keep the point that was on screen: the scroll to go to once it is drawn. */
+private class ZoomTrack(var chosen: Float?, var zoom: Float) {
+    var pending: Pair<Int, Int>? = null
+
+    /** Called while composing, before the pages are laid out with the new zoom; [here] is where they are now. */
+    fun changed(chosenNow: Float?, zoomNow: Float, here: () -> Pair<Int, Int>) {
+        if (chosenNow == chosen) return
+        if (zoomNow != zoom) {
+            val (index, offset) = here()
+            pending = index to (offset * zoomNow / zoom).roundToInt()
+        }
+        chosen = chosenNow
+        zoom = zoomNow
+    }
+}
+
 /** The pages of the document: one at a time, or all of them one after the other. */
 @Composable
 internal fun ReaderPages(model: ReaderModel, info: ReaderInfo, shown: ShownZoom, modifier: Modifier) {
@@ -94,7 +130,7 @@ internal fun ReaderPages(model: ReaderModel, info: ReaderInfo, shown: ShownZoom,
         val layout = Layout(info, maxWidth, maxHeight, model.zoom)
         val zoom = layout.zoomOf(model.page)
         LaunchedEffect(zoom) { shown.value = zoom }
-        if (model.continuous) ContinuousPages(model, layout) else SinglePage(model, layout)
+        if (model.continuous) ContinuousPages(model, layout, zoom) else SinglePage(model, layout, zoom)
     }
 }
 
@@ -113,10 +149,37 @@ private fun Modifier.zoomWithTheWheel(model: ReaderModel, shown: ShownZoom) = po
 }
 
 @Composable
-private fun SinglePage(model: ReaderModel, layout: Layout) {
-    val scroll: ScrollState = rememberScrollState()
+private fun SinglePage(model: ReaderModel, layout: Layout, zoom: Float) {
+    val spot = model.spot
+    val scroll: ScrollState = rememberScrollState(spot.offset)
     val density = LocalDensity.current.density
-    LaunchedEffect(model.jump) { model.jump?.let { scroll.scrollTo(layout.inset(it, density)) } }
+    val track = remember { ZoomTrack(model.zoom, zoom) }
+    track.changed(model.zoom, zoom) { 0 to Snapshot.withoutReadObservation { scroll.value } }
+    LaunchedEffect(model.zoom) {
+        track.pending?.let {
+            track.pending = null
+            withFrameNanos {}
+            scroll.scrollTo(it.second)
+        }
+    }
+    LaunchedEffect(model.jump) {
+        val jump = model.jump
+        if (jump != null && jump !== spot.applied) {
+            spot.applied = jump
+            if (jump.toEnd) withFrameNanos {}
+            scroll.scrollTo(if (jump.toEnd) scroll.maxValue else layout.inset(jump, density))
+        }
+    }
+    LaunchedEffect(scroll) {
+        snapshotFlow { model.page to scroll.value }.collect { (page, offset) ->
+            spot.page = page
+            spot.offset = offset
+        }
+    }
+    DisposableEffect(scroll, density) {
+        spot.scroll = { dp -> scroll.animateScrollBy(dp * density) }
+        onDispose { spot.scroll = null }
+    }
     Column(Modifier.fillMaxSize().verticalScroll(scroll).horizontalScroll(rememberScrollState())) {
         Box(Modifier.width(maxOf(layout.width, layout.widest)), contentAlignment = Alignment.TopCenter) {
             PageView(model, layout.info.pages[model.page - 1], model.page, layout.zoomOf(model.page))
@@ -125,19 +188,41 @@ private fun SinglePage(model: ReaderModel, layout: Layout) {
 }
 
 @Composable
-private fun ContinuousPages(model: ReaderModel, layout: Layout) {
-    val list: LazyListState = rememberLazyListState()
+private fun ContinuousPages(model: ReaderModel, layout: Layout, zoom: Float) {
+    val spot = model.spot
+    val list: LazyListState = rememberLazyListState(spot.page - 1, spot.offset)
     val density = LocalDensity.current.density
     // Where the last jump left the list: what is seen there is the page asked for, even if it could not reach the top.
-    var rest by remember { mutableStateOf(0 to 0) }
+    var rest by remember { mutableStateOf(spot.page - 1 to spot.offset) }
+    val track = remember { ZoomTrack(model.zoom, zoom) }
+    track.changed(model.zoom, zoom) {
+        Snapshot.withoutReadObservation { list.firstVisibleItemIndex to list.firstVisibleItemScrollOffset }
+    }
+    LaunchedEffect(model.zoom) {
+        track.pending?.let {
+            track.pending = null
+            withFrameNanos {}
+            list.scrollToItem(it.first, it.second)
+            rest = it
+        }
+    }
     LaunchedEffect(model.jump) {
-        model.jump?.let {
-            list.scrollToItem(it.page - 1, layout.inset(it, density))
+        val jump = model.jump
+        if (jump != null && jump !== spot.applied) {
+            spot.applied = jump
+            list.scrollToItem(jump.page - 1, layout.inset(jump, density))
+            if (jump.toEnd && jump.page == layout.info.pageCount) list.scrollBy(Float.MAX_VALUE)
             rest = list.firstVisibleItemIndex to list.firstVisibleItemScrollOffset
         }
     }
+    DisposableEffect(list, density) {
+        spot.scroll = { dp -> list.animateScrollBy(dp * density) }
+        onDispose { spot.scroll = null }
+    }
     LaunchedEffect(model, list) {
         snapshotFlow { list.firstVisibleItemIndex to list.firstVisibleItemScrollOffset }.collect { position ->
+            spot.page = position.first + 1
+            spot.offset = position.second
             if (position != rest) {
                 rest = -1 to -1
                 val info = list.layoutInfo
