@@ -44,12 +44,12 @@ Plano de código (a aprovar): `ui/.../app/BibliotecaModel.kt`, `BibliotecaScreen
 - [x] T-3.6 Importar na pasta escolhida; só leitura — covers FR-6, FR-14
 - [x] T-3.7 Testes de interface e capturas dos dois temas e da largura estreita — covers NFR-5
 
-### UNIT-4 Gerar itens, busca, guia e documentação   Status: not started
+### UNIT-4 Gerar itens, busca, guia e documentação   Status: verified
 Plano de código (a aprovar): `ui/.../app/GerarScreen.kt`, `GerarModel.kt`, `LibraryFilterBar.kt` (reuso), busca em `BibliotecaScreen.kt`/`BibliotecaModel.kt`, `docs/guides/style-guide.md`, codekb `interactions.md`, `.aidlc/backlog.md`.
-- [ ] T-4.1 Faixa de filtro no Gerar itens com `SelectBox` de pasta e tags — covers FR-12
+- [x] T-4.1 Faixa de filtro no Gerar itens com `SelectBox` de pasta e tags — covers FR-12
 - [x] T-4.2 Busca da Biblioteca com o filtro ativo e resumo — covers FR-11
-- [ ] T-4.3 Guia de estilo (painel de pastas, faixa de filtro), codekb, backlog (BL-52 desta intent, BL-53 teclas vim na Biblioteca) — covers docs
-- [ ] T-4.4 `make check` completo e retrospectiva
+- [x] T-4.3 Guia de estilo (painel de pastas, faixa de filtro), codekb, backlog (BL-52 desta intent, BL-53 teclas vim na Biblioteca) — covers docs
+- [x] T-4.4 `make check` completo e retrospectiva
 
 ## Registro de verificação
 (preenchido na Construction)

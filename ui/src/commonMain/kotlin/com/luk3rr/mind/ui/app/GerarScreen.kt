@@ -151,12 +151,16 @@ private fun TrainingBanner(model: GerarModel) {
 @Composable
 private fun SourceFields(model: GerarModel, canWrite: Boolean) {
     val material = model.material ?: return
+    FilterStrip(model.narrowing, model::chooseFolder, model::toggleTag, model::clearFilter)
     Chooser(
         "generate-material",
         "Material",
         material.title,
-        model.indexed.map { entry -> Choice(entry.title) { model.chooseMaterial(entry.id) } },
+        model.candidates.map { entry -> Choice(entry.title) { model.chooseMaterial(entry.id) } },
     )
+    if (model.candidates.isEmpty()) {
+        Info("Nenhum material nesta pasta com todas as tags escolhidas.", "generate-no-candidates")
+    }
     SubjectLine(model, material, canWrite)
     if (material.analysis.state != AnalysisState.DONE) {
         Info(

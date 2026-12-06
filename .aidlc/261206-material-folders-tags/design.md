@@ -23,7 +23,7 @@ O mockup do 1.6 vale. Ajustes que o desenho de domínio trouxe, já refletidos n
 ```mermaid
 flowchart LR
   UI["ui: BibliotecaScreen, GerarScreen,\nFolderPanel, MaterialTagsDialog"] --> M["BibliotecaModel / GerarModel"]
-  M --> API["core: LibraryApi\n(folder:*, material:move/tag, search)"]
+  M --> API["core: FolderApi + LibraryApi\n(folders, move, tags, list e search com filtro)"]
   API --> SVC["LibraryService + MaterialFilter"]
   SVC --> ST["LibraryReads / LibraryWriter"]
   ST --> SQL["data: SqlLibrary\nmaterial_folder, material_tag, material.folder_id"]
@@ -94,7 +94,7 @@ A migração `0013` roda no abrir do workspace pelo `MigrationRunner` já existe
 - DoD: verificação passa; testes de classificação, de gatilhos, de junção de pastas, de convergência com sorteios de semente fixa, de conversão com cópia (e falha simulada), de backup (ida e volta), de leituras antes e depois num workspace grande fictício.
 
 ### UNIT-2 Núcleo: pastas, tags e filtro
-- Purpose: `LibraryStore` (leituras e escritas), `LibraryService`, `MaterialFilter`, DTOs e canais (`folder:create/rename/delete`, `material:move`, `material:tag`, `material:list` com pastas e tags, `search` com filtro), importação em pasta, `SqlLibrary`.
+- Purpose: `LibraryStore` (leituras e escritas), `LibraryService`, `MaterialFilter`, DTOs, `FolderApi` e `FolderService` (criar, renomear, apagar, mover, tags), `list` com pastas e tags, `search` com filtro, `SqlLibrary`.
 - Covers: FR-1..FR-9 (regras), FR-11, FR-16, FR-18. Depends on: UNIT-1.
 - DoD: verificação; testes de serviço e de contrato (as fixtures de paridade lidas, intactas e sem diferença); cenário SQL com banco real temporário.
 
@@ -134,6 +134,7 @@ Acréscimos ao contrato do núcleo (todos com valor padrão para não mudar o qu
 - `FolderCreateInput(workspaceId, name)`, `FolderRenameInput(workspaceId, id, name)`, `FolderDeleteInput(workspaceId, id)`: devolvem `FolderView` (apagar devolve `EmptyOutput`).
 - `MaterialMoveInput(workspaceId, ids, folderId: Int?, newFolderName: String?)`: um dos dois de destino, ou nenhum (Sem pasta).
 - `MaterialTagsInput(workspaceId, ids, add, remove)`.
-- `SearchInput` + `folder: FolderSelector? = null`, `tags: List<String> = emptyList()`.
-- Erros novos em `ErrorCode`: `FOLDER_NAME_TAKEN`, `FOLDER_NOT_FOUND`, `TAG_LIMIT`, reusando `INVALID_INPUT`/`NOT_FOUND` onde couber.
+- `SearchInput` + `folder: FolderChoice? = null`, `tags: List<String> = emptyList()`.
+- Erros: sem `ErrorCode` novo (congelado pelas fixtures de paridade); nome repetido, limites e pasta ou material inexistente voltam como `VALIDATION_ERROR` com `FieldError`. As pastas ficam em `FolderApi` (`core.folders`), não em canais de `LibraryApi`.
+- Importação na pasta escolhida: a UI faz um "mover" com os materiais que o import devolve; o pipeline de importação não mudou.
 - Troca entre aparelhos: tabelas e colunas da seção "Sincronização e fusão"; revisão do esquema `0013_...`.

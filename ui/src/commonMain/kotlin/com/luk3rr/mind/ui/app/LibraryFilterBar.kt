@@ -7,6 +7,7 @@
 package com.luk3rr.mind.ui.app
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import com.luk3rr.mind.core.contract.FolderChoice
 import com.luk3rr.mind.ui.controls.Button
 import com.luk3rr.mind.ui.controls.Card
 import com.luk3rr.mind.ui.controls.OutlinedButton
@@ -49,6 +51,27 @@ internal fun TagFilter(narrowing: MaterialFilterState, onToggle: (String) -> Uni
             }
         }
         if (narrowing.filter.active) TextButton(onClear, Modifier.testTag("filter-clear")) { Text("Limpar filtro") }
+    }
+}
+
+/** The strip above a list of materials to generate from: a folder to choose and the tags, as in the library. */
+@Composable
+internal fun FilterStrip(
+    narrowing: MaterialFilterState,
+    onFolder: (FolderChoice?) -> Unit,
+    onTag: (String) -> Unit,
+    onClear: () -> Unit,
+) {
+    if (narrowing.folders.isEmpty() && narrowing.tags.isEmpty()) return
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.s)) {
+        if (narrowing.folders.isNotEmpty()) {
+            val choices = listOf(
+                Choice("Todos os materiais") { onFolder(null) },
+                Choice(MaterialFilterState.NO_FOLDER) { onFolder(FolderChoice(none = true)) },
+            ) + narrowing.folders.map { folder -> Choice(folder.name) { onFolder(FolderChoice(folder.id)) } }
+            Chooser("generate-folder", "Pasta", narrowing.folderName ?: "Todos os materiais", choices)
+        }
+        TagFilter(narrowing, onTag, onClear)
     }
 }
 

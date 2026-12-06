@@ -136,6 +136,33 @@ class GerarScreenTest {
     }
 
     @Test
+    fun theMaterialsOfferedFollowTheFolderAndTheTagsChosen() = runComposeUiTest {
+        library.folders += com.luk3rr.mind.core.contract.FolderView(10, "Biologia", 0)
+        library.replace(
+            library.materials.map {
+                if (it.id == 1) it.copy(folderId = 10, tags = listOf("prova")) else it.copy(tags = listOf("resumo"))
+            },
+        )
+        open()
+        click("generate-material")
+        onNodeWithTag("generate-material-1").assertExists()
+        onNodeWithTag("generate-material-1").performClick()
+        settle()
+        click("generate-folder")
+        onNodeWithTag("generate-folder-2").performClick()
+        settle()
+        click("generate-material")
+        onNodeWithTag("generate-material-0").assertExists()
+        onNodeWithTag("generate-material-1").assertDoesNotExist()
+        onNodeWithTag("generate-material-0").performClick()
+        settle()
+        click("filter-tag-1")
+        onNodeWithTag("generate-no-candidates").assertExists()
+        click("filter-clear")
+        onNodeWithTag("generate-no-candidates").assertDoesNotExist()
+    }
+
+    @Test
     fun theSubjectCanBeChangedAndTheAnalysisNoticeIsShownWithoutOne() = runComposeUiTest {
         materials.refusal = "Sem chave."
         library.materials[0] = material(1, "Biologia celular", AnalysisState.NONE)

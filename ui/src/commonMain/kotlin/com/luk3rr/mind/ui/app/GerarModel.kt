@@ -147,6 +147,18 @@ class GerarModel(private val core: CoreApi, private val workspaceId: Int) {
     /** The materials that can be generated from. */
     val indexed: List<MaterialView> get() = materials.filter { it.status == "indexed" }
 
+    /** The folders and tags, and which of them narrow the materials offered. */
+    val narrowing = MaterialFilterState()
+
+    /** The materials offered to choose from: those that can be generated from and pass the folder and the tags. */
+    val candidates: List<MaterialView> get() = narrowing.apply(indexed)
+
+    fun chooseFolder(choice: com.luk3rr.mind.core.contract.FolderChoice?) = narrowing.chooseFolder(choice)
+
+    fun toggleTag(tag: String) = narrowing.toggleTag(tag)
+
+    fun clearFilter() = narrowing.clear()
+
     /** The material of the form: the chosen one, else the first. */
     val material: MaterialView?
         get() = indexed.firstOrNull { it.id == form.materialId } ?: indexed.firstOrNull()
@@ -173,7 +185,11 @@ class GerarModel(private val core: CoreApi, private val workspaceId: Int) {
 
     suspend fun loadMaterials() {
         when (val result = core.library.list(WorkspaceOnlyInput(workspaceId))) {
-            is Result.Ok -> materials = result.data.materials
+            is Result.Ok -> {
+                materials = result.data.materials
+                narrowing.update(result.data)
+            }
+
             is Result.Fail -> error = result.error.message
         }
     }

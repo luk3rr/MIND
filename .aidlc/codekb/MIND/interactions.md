@@ -23,6 +23,10 @@ O dia de estudo vira às 4 h no fuso local. [src: core/clock/StudyDay.kt; core/s
 
 Dois aparelhos pareados trocam, por workspace ligado e para o planejamento (com todo par), as linhas mudadas desde a posição que cada um guarda do registro do outro, e juntam linha a linha: não há conflito a escolher (apagar vence; senão a mudança mais nova). Quem não tem o workspace recebe uma cópia inteira; sem posição, compara o conteúdo todo. Antes de substituir algo, fica uma cópia em `sync-backups/`. Acontece pelo botão ou quando um par aparece na rede, não ao vivo; o histórico fica em `sync/history.json`. [src: core/sync/, data/.../exchange/; docs/sync-protocol.md]
 
+## Pastas e tags dos materiais
+
+Cada material fica em no máximo uma pasta (um nível) e tem tags livres. A Biblioteca mostra o painel de pastas e a faixa de tags; pasta e tags combinam com E, e o mesmo filtro vale no Gerar itens e na busca por texto (o serviço resolve os materiais antes de buscar). Apagar uma pasta devolve os materiais a "Sem pasta". Um arquivo importado com uma pasta escolhida entra nela: a UI faz um "mover" depois do import. Pastas de mesmo nome criadas em aparelhos diferentes se juntam na troca, como os tópicos. [src: core/FolderApi.kt; core/library/FolderService.kt; core/library/MaterialFilter.kt; ui/app/FolderPanel.kt]
+
 ## Geração
 
 Ver [areas/generation.md](areas/generation.md).
