@@ -1,7 +1,7 @@
 # AI-DLC State — sync-live
 
 - Intent: 261206-sync-live
-- Status: IN_PROGRESS
+- Status: COMPLETE
 - Profile: custom (D-1, 2026-12-06)   Depth: Standard   Tests: Standard
 - Project type: brownfield   Repos: MIND
 - Switches: collaborators=off reviewers=off plan_approval=on walking_skeleton=off autonomy=gated iteration=unit-major
@@ -40,7 +40,7 @@ Legend: [x] done · [>] current · [ ] pending · [S] skipped (reason) · [!] ne
 | UNIT-6 | UNIT-5 | verified (CI verde) | 2026-12-06 |
 | UNIT-7 | UNIT-5 | verified (CI verde) | 2026-12-06 |
 | UNIT-8 | UNIT-7 | verified (commit fecbfe3) | 2026-12-06 |
-| UNIT-9 | UNIT-4, UNIT-6, UNIT-8 | built, awaiting commit | 2026-12-06 |
+| UNIT-9 | UNIT-4, UNIT-6, UNIT-8 | verified (CI verde, e3fff5b) | 2026-12-06 |
 
 ## Open assumptions
 
