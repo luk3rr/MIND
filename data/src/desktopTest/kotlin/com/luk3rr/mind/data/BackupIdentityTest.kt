@@ -17,6 +17,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
@@ -26,6 +27,11 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNotEquals
+import kotlin.test.assertTrue
+
+private const val WAIT_MS = 10_000L
+private const val POLL_MS = 50L
+private const val RENAMED = "Chemistry only in the original"
 
 private fun <T> Result<T>.data(): T = assertIs<Result.Ok<T>>(this).data
 
@@ -129,6 +135,23 @@ class BackupIdentityTest {
             again.workspaces.associate { it.syncId to it.action },
             "$again",
         )
+
+        // A change made only in the original reaches the other device, and the import stays as it was. The first
+        // exchange asked each side to pull in the background, so that pull may carry the change before this call
+        // does: no round is expected to be the one that pulls, only the end state and what each round may touch.
+        a.rename("Chemistry", RENAMED)
+        val rounds = mutableListOf<Map<String, SyncAction>>()
+        val until = System.currentTimeMillis() + WAIT_MS
+        do {
+            val round = b.engine.syncNow(a.identity.deviceId).single()
+            rounds += round.workspaces.associate { it.syncId to it.action }
+            delay(POLL_MS)
+        } while (RENAMED !in b.topicsOf(1) && System.currentTimeMillis() < until)
+        assertTrue(RENAMED in b.topicsOf(1), "the original never received the rename: $rounds")
+        assertTrue(rounds.all { it[originalId] in setOf(SyncAction.PULLED, SyncAction.NOTHING) }, "$rounds")
+        assertTrue(rounds.all { it[copyId] == SyncAction.NOTHING }, "the import was exchanged: $rounds")
+        assertTrue(RENAMED !in b.topicsOf(received.single().id), "the rename reached the import: $rounds")
+        assertTrue(RENAMED !in a.topicsOf(copy.id), "the rename reached the import here: $rounds")
         a.stop()
         b.stop()
     }
