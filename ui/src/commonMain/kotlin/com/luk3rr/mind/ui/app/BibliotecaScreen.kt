@@ -9,8 +9,10 @@
 package com.luk3rr.mind.ui.app
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -36,8 +38,10 @@ import com.luk3rr.mind.ui.controls.Button
 import com.luk3rr.mind.ui.controls.Card
 import com.luk3rr.mind.ui.controls.OutlinedButton
 import com.luk3rr.mind.ui.controls.OutlinedTextField
+import com.luk3rr.mind.ui.controls.SidePanelLayout
 import com.luk3rr.mind.ui.controls.TOUCH_TARGET
 import com.luk3rr.mind.ui.controls.TextButton
+import com.luk3rr.mind.ui.controls.hasRoomForSidePanel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -114,8 +118,59 @@ fun BibliotecaScreen(model: BibliotecaModel, canWrite: Boolean, pretests: Librar
     }
 }
 
+/** The materials with the folders beside them, or over them as a drawer when the width is short. */
 @Composable
 private fun Materials(model: BibliotecaModel, canWrite: Boolean, pretests: LibraryPretests) {
+    var folderAction: FolderAction? by remember { mutableStateOf(null) }
+    var drawer by remember { mutableStateOf(false) }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val overlay = !hasRoomForSidePanel(maxWidth)
+        SidePanelLayout(
+            open = !overlay || drawer,
+            overlay = overlay,
+            dismiss = { drawer = false },
+            panel = { FolderPanel(model, canWrite, { folderAction = it }) { if (overlay) drawer = false } },
+            modifier = Modifier.fillMaxSize(),
+        ) {
+            MaterialList(model, canWrite, pretests, if (overlay) ({ drawer = true }) else null) { folderAction = it }
+        }
+    }
+    folderAction?.let { FolderDialog(it, model) { folderAction = null } }
+}
+
+/** What the list says when no material shows: no material at all, an empty folder or a filter that finds none. */
+@Composable
+private fun EmptyList(model: BibliotecaModel) {
+    val narrowing = model.narrowing
+    val text = when {
+        model.materials.isEmpty() ->
+            "Nenhum material ainda. Adicione um arquivo ou uma página da web para começar a gerar cards."
+
+        narrowing.filter.tags.isEmpty() && narrowing.filter.folder?.none == false ->
+            "A pasta “${narrowing.folderName.orEmpty()}” está vazia. Marque materiais na tabela e use “Mover para…”."
+
+        else -> "Nenhum material nesta pasta com todas as tags escolhidas."
+    }
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(text, Modifier.testTag("library-empty"))
+            if (narrowing.filter.active) {
+                TextButton(model::clearFilter, Modifier.testTag("empty-clear")) {
+                    Text("Limpar filtro")
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MaterialList(
+    model: BibliotecaModel,
+    canWrite: Boolean,
+    pretests: LibraryPretests,
+    openFolders: (() -> Unit)?,
+    askFolder: (FolderAction) -> Unit,
+) {
     val scope = rememberCoroutineScope()
     var action: MaterialAction? by remember { mutableStateOf(null) }
     Column(
@@ -131,6 +186,9 @@ private fun Materials(model: BibliotecaModel, canWrite: Boolean, pretests: Libra
         model.addNotice?.let { Notice(it, MaterialTheme.colorScheme.primary, Modifier.testTag("library-add-notice")) }
         SearchBox(model, scope)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            openFolders?.let {
+                OutlinedButton(it, Modifier.heightIn(min = TOUCH_TARGET).testTag("folders-open")) { Text("Pastas") }
+            }
             AddFile(model, canWrite, scope)
             if (canWrite && model.readsWebPages) {
                 OutlinedButton(
@@ -139,19 +197,25 @@ private fun Materials(model: BibliotecaModel, canWrite: Boolean, pretests: Libra
                 ) { Text("Adicionar página da web") }
             }
         }
-        if (model.loaded && model.materials.isEmpty()) {
-            Card(Modifier.fillMaxWidth()) {
-                Text(
-                    "Nenhum material ainda. Adicione um arquivo ou uma página da web para começar a gerar cards.",
-                    Modifier.padding(24.dp).testTag("library-empty"),
-                )
-            }
-        }
-        ListSearch(model.materialsPosition, model.materials.size, "Filtrar materiais pelo nome", "materials-search")
+        TagFilter(model.narrowing, model::toggleTag, model::clearFilter)
+        FilterSummary(model.narrowing, model.visibleMaterials.size)
+        SelectionBar(model.selected.size, askFolder, model.selected.toList(), model::clearSelection)
+        if (model.loaded && model.visibleMaterials.isEmpty()) EmptyList(model)
+        ListSearch(
+            model.materialsPosition,
+            model.visibleMaterials.size,
+            "Filtrar materiais pelo nome",
+            "materials-search",
+        )
         if (model.materials.size > 1) SortButton(model)
-        val slice = model.materialsPosition.slice(model.orderedMaterials) { "${it.title} ${it.kind} ${it.filename}" }
+        val slice = model.materialsPosition.slice(model.visibleMaterials) { "${it.title} ${it.kind} ${it.filename}" }
         if (slice.items.isNotEmpty()) {
-            MaterialsTable(slice.items, MaterialHandlers(model, canWrite, pretests) { chosen -> action = chosen })
+            MaterialsTable(
+                slice.items,
+                MaterialHandlers(model, canWrite, pretests, { chosen ->
+                    action = chosen
+                }, askFolder),
+            )
         }
         Pager(model.materialsPosition, slice)
         if (canWrite) ImagesCard(model, scope)

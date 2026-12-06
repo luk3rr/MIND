@@ -33,21 +33,21 @@ Plano de código (a aprovar): `core/.../store/LibraryStore.kt` (+ `FolderRow`, l
 - [x] T-2.4 Tags: `setTags`, unicidade sem diferenciar maiúsculas, limites, remover e tags em uso — covers FR-7, FR-8, FR-18
 - [x] T-2.5 `list` devolve pastas, contagens e tags; leitura de pasta apagada como "Sem pasta" — covers FR-9, FR-15
 - [x] T-2.6 `MaterialFilter` e `search` com filtro — covers FR-9, FR-11 — test: tabela de casos
-- [ ] T-2.7 Importação com pasta de destino — covers FR-6  (decisão: a importação na pasta é um "mover" feito pela UI depois de importar, na UNIT-3)
-### UNIT-3 Biblioteca: painel de pastas, tabela, mover e tags   Status: not started
+- [x] T-2.7 Importação com pasta de destino — covers FR-6  (feita como "mover" pela UI depois do import: T-3.6)
+### UNIT-3 Biblioteca: painel de pastas, tabela, mover e tags   Status: verified
 Plano de código (a aprovar): `ui/.../app/BibliotecaModel.kt`, `BibliotecaScreen.kt`, `MaterialsTable.kt`, novos `FolderPanel.kt`, `MaterialTagsDialog.kt`, `FolderDialogs.kt`, `LibraryFilterBar.kt`; `LibraryExtras.kt` se preciso; capturas em `LibraryScreenshots.kt`.
-- [ ] T-3.1 Modelo: filtro, seleção, pastas, tags, ações (criar, renomear, apagar, mover, marcar tags) — covers FR-1..FR-9
-- [ ] T-3.2 `FolderPanel` com `SidePanelLayout`, contagens, menu da pasta, "Nova pasta" — covers FR-9, FR-13
-- [ ] T-3.3 Faixa de tags, resumo, "Limpar filtro", estados vazios — covers FR-9
-- [ ] T-3.4 Colunas Pasta e Tags, caixas de seleção, barra de seleção, "Mais" da linha — covers FR-5, FR-10
-- [ ] T-3.5 Diálogos: nova pasta, renomear, apagar, mover (com "nova pasta e mover"), tags com `TagPicker` — covers FR-1..FR-8
-- [ ] T-3.6 Importar na pasta escolhida; só leitura — covers FR-6, FR-14
-- [ ] T-3.7 Testes de interface e capturas dos dois temas e da largura estreita — covers NFR-5
+- [x] T-3.1 Modelo: filtro, seleção, pastas, tags, ações (criar, renomear, apagar, mover, marcar tags) — covers FR-1..FR-9
+- [x] T-3.2 `FolderPanel` com `SidePanelLayout`, contagens, menu da pasta, "Nova pasta" — covers FR-9, FR-13
+- [x] T-3.3 Faixa de tags, resumo, "Limpar filtro", estados vazios — covers FR-9
+- [x] T-3.4 Colunas Pasta e Tags, caixas de seleção, barra de seleção, "Mais" da linha — covers FR-5, FR-10
+- [x] T-3.5 Diálogos: nova pasta, renomear, apagar, mover (com "nova pasta e mover"), tags com `TagPicker` — covers FR-1..FR-8
+- [x] T-3.6 Importar na pasta escolhida; só leitura — covers FR-6, FR-14
+- [x] T-3.7 Testes de interface e capturas dos dois temas e da largura estreita — covers NFR-5
 
 ### UNIT-4 Gerar itens, busca, guia e documentação   Status: not started
 Plano de código (a aprovar): `ui/.../app/GerarScreen.kt`, `GerarModel.kt`, `LibraryFilterBar.kt` (reuso), busca em `BibliotecaScreen.kt`/`BibliotecaModel.kt`, `docs/guides/style-guide.md`, codekb `interactions.md`, `.aidlc/backlog.md`.
 - [ ] T-4.1 Faixa de filtro no Gerar itens com `SelectBox` de pasta e tags — covers FR-12
-- [ ] T-4.2 Busca da Biblioteca com o filtro ativo e resumo — covers FR-11
+- [x] T-4.2 Busca da Biblioteca com o filtro ativo e resumo — covers FR-11
 - [ ] T-4.3 Guia de estilo (painel de pastas, faixa de filtro), codekb, backlog (BL-52 desta intent, BL-53 teclas vim na Biblioteca) — covers docs
 - [ ] T-4.4 `make check` completo e retrospectiva
 

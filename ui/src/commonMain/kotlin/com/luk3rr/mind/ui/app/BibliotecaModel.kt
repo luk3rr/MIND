@@ -15,11 +15,18 @@ import com.luk3rr.mind.core.contract.ChunkLabelInput
 import com.luk3rr.mind.core.contract.ChunkPage
 import com.luk3rr.mind.core.contract.ChunkRole
 import com.luk3rr.mind.core.contract.ChunksInput
+import com.luk3rr.mind.core.contract.FolderChoice
+import com.luk3rr.mind.core.contract.FolderCreateInput
+import com.luk3rr.mind.core.contract.FolderDeleteInput
+import com.luk3rr.mind.core.contract.FolderRenameInput
 import com.luk3rr.mind.core.contract.ImageStats
 import com.luk3rr.mind.core.contract.ImageSweepInput
 import com.luk3rr.mind.core.contract.MaterialIdInput
+import com.luk3rr.mind.core.contract.MaterialList
+import com.luk3rr.mind.core.contract.MaterialMoveInput
 import com.luk3rr.mind.core.contract.MaterialRenameInput
 import com.luk3rr.mind.core.contract.MaterialSubjectInput
+import com.luk3rr.mind.core.contract.MaterialTagsInput
 import com.luk3rr.mind.core.contract.MaterialView
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.SearchHit
@@ -43,7 +50,8 @@ sealed interface LibraryView {
     /** The chunks of a material; [role] is a role name, `none` or `null` for all. */
     data class Chunks(val material: MaterialView, val role: String?) : LibraryView
 
-    data class Results(val query: String) : LibraryView
+    /** The hits of a search; [within] says which folder and tags narrowed it, empty when it looked everywhere. */
+    data class Results(val query: String, val within: String = "") : LibraryView
 }
 
 private fun MaterialView.beingRead() = status == "queued" || status == "importing"
@@ -64,8 +72,107 @@ class BibliotecaModel(private val core: CoreApi, private val workspaceId: Int) {
     var order by mutableStateOf(MaterialOrder.RECENT)
         private set
 
+    /** The folders and tags, and which of them narrow the list. */
+    val narrowing = MaterialFilterState()
+
+    /** The materials the person marked to move or tag. */
+    var selected: Set<Int> by mutableStateOf(emptySet())
+        private set
+
     /** The materials in the order the person asked for. */
     val orderedMaterials: List<MaterialView> get() = order.sort(materials)
+
+    /** The ordered materials that pass the folder and the tags chosen. */
+    val visibleMaterials: List<MaterialView> get() = narrowing.apply(orderedMaterials)
+
+    fun toggleSelected(id: Int) {
+        selected = if (id in selected) selected - id else selected + id
+    }
+
+    fun clearSelection() {
+        selected = emptySet()
+    }
+
+    /** Narrows the list to a folder (`null` is all of them) and goes back to its first page. */
+    fun chooseFolder(choice: FolderChoice?) {
+        narrowing.chooseFolder(choice)
+        materialsPosition.go(1)
+    }
+
+    fun toggleTag(tag: String) {
+        narrowing.toggleTag(tag)
+        materialsPosition.go(1)
+    }
+
+    fun clearFilter() {
+        narrowing.clear()
+        materialsPosition.go(1)
+    }
+
+    /** Searches the same text again, without the folder and the tags. */
+    suspend fun searchEverywhere() {
+        clearFilter()
+        search()
+    }
+
+    /** A material added while a folder is chosen goes into it; a refusal leaves it in no folder, as it came. */
+    private suspend fun intoChosenFolder(ids: List<Int>) {
+        val folder = narrowing.filter.folder?.takeUnless { it.none }?.folderId ?: return
+        if (ids.isNotEmpty()) core.folders.move(MaterialMoveInput(workspaceId, ids, folder))
+    }
+
+    /** Takes what the library answered as the list now. */
+    private fun adopt(list: MaterialList) {
+        materials = list.materials
+        narrowing.update(list)
+        selected = selected.filter { id -> list.materials.any { it.id == id } }.toSet()
+    }
+
+    /** Makes a folder; the message says why it was refused, `null` when it was made. */
+    suspend fun createFolder(name: String): String? = folderChange {
+        core.folders.create(FolderCreateInput(workspaceId, name))
+    }
+
+    suspend fun renameFolder(id: Int, name: String): String? = folderChange {
+        core.folders.rename(FolderRenameInput(workspaceId, id, name))
+    }
+
+    /** Deletes a folder; its materials go back to no folder, and the filter leaves it. */
+    suspend fun deleteFolder(id: Int): String? = folderChange {
+        core.folders.delete(FolderDeleteInput(workspaceId, id))
+    }
+
+    /** Moves the [ids] to a folder, to a new one named [newName] or, with neither, out of any. */
+    suspend fun move(ids: Collection<Int>, folderId: Int?, newName: String? = null): String? =
+        when (val result = core.folders.move(MaterialMoveInput(workspaceId, ids.toList(), folderId, newName))) {
+            is Result.Ok -> {
+                adopt(result.data)
+                clearSelection()
+                null
+            }
+
+            is Result.Fail -> result.message()
+        }
+
+    /** Adds and takes away tags of the [ids]; the message says why it was refused. */
+    suspend fun changeTags(ids: Collection<Int>, add: List<String>, remove: List<String>): String? =
+        when (val result = core.folders.changeTags(MaterialTagsInput(workspaceId, ids.toList(), add, remove))) {
+            is Result.Ok -> {
+                adopt(result.data)
+                null
+            }
+
+            is Result.Fail -> result.message()
+        }
+
+    private suspend fun <T> folderChange(block: suspend () -> Result<T>): String? = when (val result = block()) {
+        is Result.Fail -> result.message()
+
+        is Result.Ok -> {
+            load()
+            null
+        }
+    }
 
     /** Goes to the next order and back to the first page. */
     fun nextOrder() {
@@ -114,6 +221,7 @@ class BibliotecaModel(private val core: CoreApi, private val workspaceId: Int) {
     suspend fun addPage(url: String): String? = when (val result = core.materials.importUrl(workspaceId, url)) {
         is Result.Ok -> {
             addNotice = "A página \"${result.data.title}\" foi adicionada e está sendo baixada."
+            intoChosenFolder(listOf(result.data.id))
             load()
             null
         }
@@ -142,6 +250,7 @@ class BibliotecaModel(private val core: CoreApi, private val workspaceId: Int) {
                 addNotice = result.data.errors.firstOrNull()?.message
                     ?: "\"${file.name}\" foi adicionado e está sendo lido."
                 error = null
+                intoChosenFolder(result.data.materials.map { it.id })
                 load()
             }
 
@@ -183,7 +292,7 @@ class BibliotecaModel(private val core: CoreApi, private val workspaceId: Int) {
                 justRead = result.data.materials.any {
                     it.id in reading && !it.beingRead() && it.analysis.state == AnalysisState.NONE
                 }
-                materials = result.data.materials
+                adopt(result.data)
                 error = null
             }
 
@@ -270,10 +379,12 @@ class BibliotecaModel(private val core: CoreApi, private val workspaceId: Int) {
     suspend fun search() {
         val text = query.trim()
         if (text.isEmpty()) return
-        when (val result = core.library.search(SearchInput(workspaceId, text))) {
+        val filter = narrowing.filter
+        val input = SearchInput(workspaceId, text, folder = filter.folder, tags = filter.tags.toList())
+        when (val result = core.library.search(input)) {
             is Result.Ok -> {
                 hits = result.data.hits
-                view = LibraryView.Results(text)
+                view = LibraryView.Results(text, narrowing.description())
                 error = null
             }
 

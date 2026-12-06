@@ -182,10 +182,30 @@ internal fun ResultsScreen(model: BibliotecaModel, view: LibraryView.Results) {
             modifier = Modifier.testTag(SCREEN_TITLE_TAG),
         )
         SearchBox(model, scope)
+        SearchSummary(model, view, scope)
         if (model.hits.isEmpty()) {
             Text("Nada encontrado.", Modifier.testTag("no-hits"), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         model.hits.forEach { hit -> HitCard(hit) { scope.launch { model.openHit(hit) } } }
+    }
+}
+
+/** "6 trechos em 2 materiais · só em pasta “Cálculo I”", with the way to search everywhere when it was narrowed. */
+@Composable
+private fun SearchSummary(model: BibliotecaModel, view: LibraryView.Results, scope: CoroutineScope) {
+    if (model.hits.isEmpty() && view.within.isEmpty()) return
+    val found = "${chunksText(model.hits.size)} em ${model.hits.map { it.materialId }.toSet().size} materiais"
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            found + if (view.within.isEmpty()) "" else " · só em ${view.within}",
+            Modifier.testTag("search-summary"),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (view.within.isNotEmpty()) {
+            TextButton({ scope.launch { model.searchEverywhere() } }, Modifier.testTag("search-everywhere")) {
+                Text("Limpar filtro")
+            }
+        }
     }
 }
 

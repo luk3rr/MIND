@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,6 +40,9 @@ private val COUNT_WIDTH = 64.dp
 private val STATUS_WIDTH = 92.dp
 private val DATE_WIDTH = 84.dp
 private val ACTIONS_WIDTH = 200.dp
+private val CHECK_WIDTH = 44.dp
+private val FOLDER_WIDTH = 110.dp
+private val TAGS_WIDTH = 130.dp
 
 /** What the rows of the table of materials need to act on them. */
 internal class MaterialHandlers(
@@ -46,16 +50,21 @@ internal class MaterialHandlers(
     val canWrite: Boolean,
     val pretests: LibraryPretests,
     val ask: (MaterialAction) -> Unit,
+    val askFolder: (FolderAction) -> Unit = {},
 )
 
 /** The materials, one in each row, each with what can be done with it. */
 @Composable
 internal fun MaterialsTable(materials: List<MaterialView>, handlers: MaterialHandlers) {
+    val folders = handlers.model.narrowing.folders.associate { it.id to it.name }
     val columns = listOf(
-        TableColumn<MaterialView>("Material", TITLE_WIDTH, grow = 1.2f, primary = true) { Title(it, handlers) },
-        textColumn("Tipo", KIND_WIDTH) { kindLabel(it.kind) },
+        TableColumn<MaterialView>("", CHECK_WIDTH, primary = true) { Mark(it, handlers) },
+        TableColumn("Material", TITLE_WIDTH, grow = 1.2f, primary = true) { Title(it, handlers) },
+        textColumn("Pasta", FOLDER_WIDTH) { folders[it.folderId] ?: MaterialFilterState.NO_FOLDER },
+        TableColumn("Tags", TAGS_WIDTH) { Tags(it) },
         textColumn("Trechos", COUNT_WIDTH, numeric = true) { it.chunkCount.toString() },
         TableColumn("Situação", STATUS_WIDTH, primary = true) { Status(it) },
+        textColumn("Tipo", KIND_WIDTH) { kindLabel(it.kind) },
         textColumn("Importado", DATE_WIDTH) { it.createdAt.take(DATE_CHARS) },
         TableColumn("", ACTIONS_WIDTH, grow = 1f, primary = true) { Actions(it, handlers) },
     )
@@ -68,6 +77,27 @@ internal fun MaterialsTable(materials: List<MaterialView>, handlers: MaterialHan
             rowTag = { "material-${it.id}" },
         )
     }
+}
+
+/** The box that marks a material to be moved or tagged along with others; read-only devices have none. */
+@Composable
+private fun Mark(material: MaterialView, handlers: MaterialHandlers) {
+    if (!handlers.canWrite) return
+    Checkbox(
+        material.id in handlers.model.selected,
+        { handlers.model.toggleSelected(material.id) },
+        Modifier.testTag("select-${material.id}"),
+    )
+}
+
+/** "#prova #lista", or a dash when the material has no tag. */
+@Composable
+private fun Tags(material: MaterialView) {
+    Text(
+        if (material.tags.isEmpty()) "–" else material.tags.joinToString(" ") { "#$it" },
+        Modifier.testTag("tags-${material.id}"),
+        style = MaterialTheme.typography.bodySmall,
+    )
 }
 
 @Composable
@@ -116,6 +146,12 @@ private fun Actions(material: MaterialView, handlers: MaterialHandlers) {
             .takeIf { model.opensOriginals },
         analyzeText(material)?.let { label ->
             MenuAction(label, "analyze-${material.id}", write) { scope.launch { model.analyze(material.id) } }
+        },
+        MenuAction("Mover para…", "move-${material.id}", write) {
+            handlers.askFolder(FolderAction.Move(listOf(material.id)))
+        },
+        MenuAction("Tags…", "tags-menu-${material.id}", write) {
+            handlers.askFolder(FolderAction.Tags(listOf(material.id)))
         },
         MenuAction("Renomear", "rename-${material.id}", write) { handlers.ask(MaterialAction.Rename(material)) },
         MenuAction("Disciplina", "subject-${material.id}", write) { handlers.ask(MaterialAction.Subject(material)) },

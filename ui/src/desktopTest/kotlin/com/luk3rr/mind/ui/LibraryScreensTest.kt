@@ -16,6 +16,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import com.luk3rr.mind.core.contract.AnalysisInfo
 import com.luk3rr.mind.core.contract.AnalysisState
 import com.luk3rr.mind.core.contract.ChunkInfo
@@ -32,6 +33,10 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+
+// A window wide enough for every column of the table beside the panel of folders.
+private const val WIDE = 1800
+private const val TALL = 1200
 
 internal fun material(
     id: Int,
@@ -92,8 +97,10 @@ class LibraryScreensTest {
     }
 
     @Test
-    fun theMenuHasTheLibraryAndItListsTheMaterialsWithWhereEachIs() = runComposeUiTest {
-        open(library())
+    fun theMenuHasTheLibraryAndItListsTheMaterialsWithWhereEachIs() = runDesktopComposeUiTest(WIDE, TALL) {
+        show(ScriptedCore(ScriptedStudy(cards(1)), library = library()), WIDE)
+        goTo(Section.BIBLIOTECA)
+        waitForIdle()
         onNodeWithText("Biologia celular").assertIsDisplayed()
         onCell("material-1", "4").assertIsDisplayed()
         onCell("material-1", "Pronto").assertIsDisplayed()
