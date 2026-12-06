@@ -379,4 +379,34 @@ class CollectionsBackupTest {
         untouched(dir)
         core.close()
     }
+
+    private fun query(dir: File, sql: String): List<String?> =
+        readOnlyDriver(File(dir, "collections.db").absolutePath).use { driver ->
+            driver.rows(sql) { Columns(it).text() }
+        }
+
+    @Test
+    fun aRestoredBackupIsALogOfItsOwnAndForgetsWhatWasRememberedAboutPeers() = runBlocking {
+        val (sourceDir, source) = folder("source")
+        source.fill()
+        writableDriver(File(sourceDir, "collections.db").absolutePath).use { driver ->
+            driver.run(
+                "INSERT INTO sync_log (id, log_id, owner, born_log, born_seq) VALUES (1, 'old', 'someone', NULL, NULL)",
+                emptyList(),
+            )
+            driver.run("INSERT INTO sync_peer (log_id, received, seen) VALUES ('peer', 5, 5)", emptyList())
+        }
+        val backup = source.exported()
+        val sourceWriter = query(sourceDir, "SELECT device FROM writer").single()
+        source.close()
+        val (dir, core) = folder("target")
+
+        core.collections.prepareImport(sourceOf(backup)).data()
+        core.collections.confirmImport().data()
+        core.close()
+
+        assertEquals(emptyList(), query(dir, "SELECT log_id FROM sync_log"))
+        assertEquals(emptyList(), query(dir, "SELECT log_id FROM sync_peer"))
+        assertTrue(query(dir, "SELECT device FROM writer").single() != sourceWriter)
+    }
 }

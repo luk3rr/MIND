@@ -10,6 +10,7 @@ import com.luk3rr.mind.core.contract.readFixture
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -51,6 +52,13 @@ class SyncVectorsTest {
             val result = readPairingOffer(case.getValue("text").jsonPrimitive.content, now)
             assertEquals(OfferResult.Refused(expected), result, case.getValue("name").jsonPrimitive.content)
         }
+    }
+
+    @Test
+    fun `the protocol version and the databases that go to every device are the ones of the vectors`() {
+        assertEquals(SYNC_PROTOCOL, vectors.getValue("protocol").jsonPrimitive.int)
+        val shared = vectors.getValue("sharedSyncIds").jsonArray.map { it.jsonPrimitive.content }
+        assertEquals(listOf(PLANNING_SYNC_ID, COLLECTIONS_SYNC_ID), shared)
     }
 
     @Test

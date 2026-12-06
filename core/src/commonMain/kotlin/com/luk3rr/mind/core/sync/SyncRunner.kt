@@ -14,7 +14,7 @@ internal class SyncRunner(
     private val state: SyncState,
     snapshots: SnapshotStore,
     catalog: WorkspaceCatalog,
-    private val planning: PlanningLog,
+    private val shared: SharedDatabases,
     private val links: LocalLinks,
     private val connector: PeerConnector,
     private val nowMs: () -> Long,
@@ -23,7 +23,7 @@ internal class SyncRunner(
     cleanup: Cleanup,
     changed: (DataChanged) -> Unit,
 ) {
-    private val exchange = WorkspaceExchange(snapshots, catalog, planning, nowMs, serverPort, history, cleanup, changed)
+    private val exchange = WorkspaceExchange(snapshots, catalog, shared, nowMs, serverPort, history, cleanup, changed)
 
     /** What each device offers and this one does not have, as of the last exchange. */
     val offered = mutableMapOf<String, List<WorkspaceEntry>>()
@@ -44,23 +44,30 @@ internal class SyncRunner(
         val remote = client.workspaces()
         remote.forEach { peerLogs[device.deviceId to it.syncId] = it.log }
         val local = links.linkedTo(device.deviceId)
-        val (planned, workspaces) = remote.partition { it.syncId == PLANNING_SYNC_ID }
+        val (listed, workspaces) = remote.partition { shared.isShared(it.syncId) }
         offered[device.deviceId] = workspaces.filter { entry -> local.none { it.state.syncId == entry.syncId } }
         val outcomes = workspaces.mapNotNull { entry -> outcomeFor(client, device, entry, local) } +
-            listOfNotNull(planningOutcome(client, device, planned.singleOrNull()))
+            shared.all.mapNotNull {
+                sharedOutcome(client, device, it, listed.singleOrNull { e -> e.syncId == it.syncId })
+            }
         return DeviceOutcome(device.deviceId, device.name, outcomes)
     }
 
     /**
-     * The planning goes to every paired device. A device that has one and sees none on the other asks it to come and
-     * take it.
+     * The planning and the collections go to every paired device. A device that has one and sees none on the other
+     * asks it to come and take it.
      */
-    private suspend fun planningOutcome(client: PeerClient, device: PairedDevice, entry: WorkspaceEntry?) = when {
-        entry != null -> guarded(entry.copy(name = PLANNING_NAME)) { exchange.run(client, device, entry, null) }
+    private suspend fun sharedOutcome(
+        client: PeerClient,
+        device: PairedDevice,
+        target: SharedTarget,
+        entry: WorkspaceEntry?,
+    ) = when {
+        entry != null -> guarded(entry.copy(name = target.name)) { exchange.run(client, device, entry, null) }
 
-        planning.exists() && serverPort() != null -> {
-            client.requestPull(PLANNING_SYNC_ID, checkNotNull(serverPort()))
-            WorkspaceOutcome(PLANNING_SYNC_ID, PLANNING_NAME, SyncAction.ASKED_PEER)
+        target.exists() && serverPort() != null -> {
+            client.requestPull(target.syncId, checkNotNull(serverPort()))
+            WorkspaceOutcome(target.syncId, target.name, SyncAction.ASKED_PEER)
         }
 
         else -> null

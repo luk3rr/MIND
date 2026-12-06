@@ -38,14 +38,14 @@ internal interface ExchangeTarget {
     suspend fun fetchFilesOf(client: PeerClient, batch: ChangeBatch) = Unit
 }
 
-/** The study planning: small enough for its whole content to travel as changes. */
-internal class PlanningTarget(private val planning: PlanningLog) : ExchangeTarget {
-    override val syncId = PLANNING_SYNC_ID
-    override val name = PLANNING_NAME
+/** The planning or the collections: small enough for the whole content to travel as changes. */
+internal class SharedTarget(override val syncId: String, override val name: String, private val log: SharedLog) :
+    ExchangeTarget {
+    suspend fun exists() = log.exists()
 
-    override suspend fun revision() = planning.revision
+    override suspend fun revision() = log.revision
 
-    override suspend fun <T> exchanging(block: (ChangeLog) -> T) = planning.exchanging(block)
+    override suspend fun <T> exchanging(block: (ChangeLog) -> T) = log.exchanging(block)
 
     override suspend fun contentFrom(client: PeerClient, reader: LogHead, nowMs: Long) =
         client.changes(syncId, ChangesRequest(reader, since = null, nowMs = nowMs))

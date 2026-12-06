@@ -121,3 +121,7 @@ internal fun keepCopyBeforeExchange(workspaceDir: String, stamp: String) =
 /** Keeps a copy of `planning.db` of [dataDir] as it is; throws when it cannot be made. */
 internal fun keepPlanningBeforeExchange(dataDir: String, stamp: String) =
     keepCopyBeforeExchange(dataDir, stamp, "planning")
+
+/** Keeps a copy of `collections.db` of [dataDir] as it is; throws when it cannot be made. */
+internal fun keepCollectionsBeforeExchange(dataDir: String, stamp: String) =
+    keepCopyBeforeExchange(dataDir, stamp, "collections")

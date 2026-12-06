@@ -383,6 +383,10 @@ class DefaultCoreApi(
     /** The study planning as synchronization sees it. */
     val syncPlanning: PlanningLog = CorePlanningLog(planningSession, known.planning.lastOrNull().orEmpty())
 
+    /** The collections of workspaces as synchronization sees them. */
+    val syncCollections: com.luk3rr.mind.core.sync.CollectionsLog =
+        com.luk3rr.mind.core.sync.CoreCollectionsLog(collectionsSession, known.collections.lastOrNull().orEmpty())
+
     /** The workspaces as synchronization sees them; closing one here also closes the store the core keeps open. */
     val syncCatalog: WorkspaceCatalog = CoreWorkspaceCatalog(factory, dataDir, stores, registry)
 

@@ -233,6 +233,25 @@ class FakePlanning(writer: String, clock: () -> Long) : PlanningLog {
     }
 }
 
+/** The collections of a fake device: there are none until something is written or exchanged. */
+class FakeCollections(writer: String, clock: () -> Long) : CollectionsLog {
+    val log = FakeLog(writer, clock)
+    private var made = false
+    override var revision = "0001"
+
+    fun write(key: String, text: String) {
+        made = true
+        log.write(key, text)
+    }
+
+    override suspend fun exists() = made
+
+    override suspend fun <T> exchanging(block: (ChangeLog) -> T): T {
+        made = true
+        return block(log)
+    }
+}
+
 class MemoryState : SyncState {
     private var on = false
     private val devices = mutableMapOf<String, PairedDevice>()
@@ -284,6 +303,9 @@ class World {
     val servers = mutableMapOf<PeerAddress, Pair<SyncHandlers, String>>()
     var nowMs = 1_000_000L
     var unreachable = false
+
+    /** The protocol a device says it speaks, by device id, when it is not the one of this app. */
+    val protocols = mutableMapOf<String, Int>()
 
     /** How many connections were refused because [unreachable] was set. */
     var refused = 0
@@ -347,8 +369,11 @@ private class LoopClient(
     private val callerHost: String,
     private val serverFingerprint: String,
     private val pulls: MutableList<Pair<String, String>>,
+    private val protocols: Map<String, Int> = emptyMap(),
 ) : PeerClient {
-    override suspend fun hello() = handlers.hello(caller)
+    override suspend fun hello() = handlers.hello(caller).let { hello ->
+        protocols[hello.deviceId]?.let { hello.copy(protocol = it) } ?: hello
+    }
 
     override suspend fun pair(build: (String) -> PairRequest) = handlers.pair(build(serverFingerprint), callerHost)
 
@@ -398,6 +423,14 @@ class Node(val name: String, val world: World, scope: CoroutineScope, index: Int
     val snapshots = FakeSnapshots(id, clock)
     val catalog = FakeCatalog(snapshots, id, clock)
     val planning = FakePlanning(id, clock)
+    val collections = FakeCollections(id, clock)
+
+    /** Says another protocol version than this app's. */
+    var protocol: Int?
+        get() = world.protocols[id]
+        set(value) {
+            if (value == null) world.protocols.remove(id) else world.protocols[id] = value
+        }
     val state = MemoryState()
     val history = MemoryHistory()
     val discovery = FakeDiscovery()
@@ -413,6 +446,7 @@ class Node(val name: String, val world: World, scope: CoroutineScope, index: Int
         snapshots = snapshots,
         catalog = catalog,
         planning = planning,
+        collections = collections,
         connector = { address, expected ->
             val target = world.servers[address]
             val wrongCertificate = target != null && expected != null && target.second != expected
@@ -421,7 +455,7 @@ class Node(val name: String, val world: World, scope: CoroutineScope, index: Int
                 throw IllegalStateException("cannot connect to $address")
             }
             // a device in the middle shows another certificate: the proof then cannot match
-            LoopClient(target.first, id, host, world.impostor ?: target.second, world.pulls)
+            LoopClient(target.first, id, host, world.impostor ?: target.second, world.pulls, world.protocols)
         },
         server = server,
         discovery = discovery,

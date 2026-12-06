@@ -50,13 +50,22 @@ class CollectionsDatabaseTest {
         create()
         assertTrue(factory.collectionsExists(dir))
         assertEquals(
-            listOf("0000_init.sql"),
+            listOf("0000_init.sql", "0001_sync_exchange.sql"),
             factory.openCollections(dir, writable = false).use {
                 it.appliedMigrations()
             },
         )
         assertEquals(
-            listOf("change", "collection", "collection_workspace", "writer").sorted(),
+            listOf(
+                "change",
+                "collection",
+                "collection_workspace",
+                "sqlite_sequence",
+                "sync_discarded",
+                "sync_log",
+                "sync_peer",
+                "writer",
+            ).sorted(),
             texts("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE '%migrations' ORDER BY name"),
         )
         assertEquals(emptyList(), File(dir).list().orEmpty().filter { it.endsWith(".new") })
@@ -67,7 +76,7 @@ class CollectionsDatabaseTest {
         create()
         factory.migrateCollections(dir, "2027-01-01T00:00:00.000Z")
         assertEquals(
-            listOf("0000_init.sql"),
+            listOf("0000_init.sql", "0001_sync_exchange.sql"),
             factory.openCollections(dir, writable = false).use {
                 it.appliedMigrations()
             },

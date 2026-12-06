@@ -50,7 +50,7 @@ private fun failureText(error: Exception, arrived: Boolean): String {
 internal class WorkspaceExchange(
     private val snapshots: SnapshotStore,
     private val catalog: WorkspaceCatalog,
-    private val planning: PlanningLog,
+    private val shared: SharedDatabases,
     private val nowMs: () -> Long,
     private val serverPort: () -> Int?,
     private val history: ExchangeHistory,
@@ -60,7 +60,7 @@ internal class WorkspaceExchange(
 ) {
     /**
      * Exchanges what [entry] names with [device]: [mine] is the local workspace, or `null` when this device does not
-     * have it or [entry] is the planning. A failure is written in the history and thrown.
+     * have it or [entry] is the planning or the collections. A failure is written in the history and thrown.
      */
     suspend fun run(
         client: PeerClient,
@@ -68,13 +68,13 @@ internal class WorkspaceExchange(
         entry: WorkspaceEntry,
         mine: LocalWorkspace?,
     ): SyncAction {
-        val planned = entry.syncId == PLANNING_SYNC_ID
-        val name = if (planned) PLANNING_NAME else mine?.name ?: entry.name
+        val sharedTarget = shared.find(entry.syncId)
+        val name = sharedTarget?.name ?: mine?.name ?: entry.name
         val subject = Subject(device.deviceId, device.name, entry.syncId, name)
         val progress = Progress()
         return try {
             when {
-                planned -> merge(client, subject, PlanningTarget(planning), entry, progress)
+                sharedTarget != null -> merge(client, subject, sharedTarget, entry, progress)
 
                 mine == null -> firstCopy(client, subject, entry, progress)
 

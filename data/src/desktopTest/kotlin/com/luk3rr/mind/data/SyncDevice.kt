@@ -52,6 +52,7 @@ internal class Device(val dir: File, val name: String, private val scope: Corout
         snapshots = snapshots,
         catalog = (core as DefaultCoreApi).syncCatalog,
         planning = core.syncPlanning,
+        collections = core.syncCollections,
         connector = PeerConnector { address, fingerprint -> TlsPeerClient(identity, address, fingerprint) },
         server = server,
         discovery = object : com.luk3rr.mind.core.sync.Discovery {

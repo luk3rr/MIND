@@ -35,7 +35,7 @@ class SyncEngine(
     kept: HistoryStore,
     private val snapshots: SnapshotStore,
     private val catalog: WorkspaceCatalog,
-    private val planning: PlanningLog,
+    planning: PlanningLog,
     private val connector: PeerConnector,
     private val server: SyncServer,
     private val discovery: Discovery,
@@ -49,7 +49,10 @@ class SyncEngine(
     private val localHost: () -> String? = { null },
     /** What this device writes in the databases that are exchanged; it makes the exchange live. */
     private val writes: Flow<WriteSignal> = emptyFlow(),
+    /** The collections of workspaces, which go to every paired device like the planning. */
+    collections: CollectionsLog = NoCollections,
 ) : SyncApi {
+    private val shared = SharedDatabases(planning, collections)
     private val gate = Mutex()
     private val links = LocalLinks(state, snapshots, catalog)
     private val seen = mutableMapOf<String, PeerAddress>()
@@ -64,7 +67,7 @@ class SyncEngine(
     private val history = ExchangeHistory(kept, ids, nowMs)
     private val cleanup = Cleanup(state, catalog)
     private val runner =
-        SyncRunner(identity, state, snapshots, catalog, planning, links, connector, nowMs, { port }, history, cleanup) {
+        SyncRunner(identity, state, snapshots, catalog, shared, links, connector, nowMs, { port }, history, cleanup) {
             changes.tryEmit(it)
         }
     private val host = SyncHost(
@@ -73,7 +76,7 @@ class SyncEngine(
         snapshots,
         links,
         catalog,
-        planning,
+        shared,
         nowMs,
         window,
         proofs,
@@ -135,7 +138,7 @@ class SyncEngine(
         if (state.paused()) return
         live.reappeared(device.deviceId)
         val due = nowMs() - (lastAuto[device.deviceId] ?: Long.MIN_VALUE / 2) >= AUTO_SYNC_GAP_MS
-        if (due && (planning.exists() || anyLinked(device.deviceId))) {
+        if (due && (shared.all.any { it.exists() } || anyLinked(device.deviceId))) {
             lastAuto[device.deviceId] = nowMs()
             syncNow(device.deviceId)
         }
@@ -156,9 +159,9 @@ class SyncEngine(
             is WriteSignal.Workspace ->
                 links.known().firstOrNull { it.workspace.folder == signal.folder }?.state?.syncId
 
-            WriteSignal.Planning -> PLANNING_SYNC_ID.takeIf { planning.exists() }
+            WriteSignal.Planning -> PLANNING_SYNC_ID.takeIf { shared.find(PLANNING_SYNC_ID)?.exists() == true }
 
-            WriteSignal.Collections -> null
+            WriteSignal.Collections -> COLLECTIONS_SYNC_ID.takeIf { shared.find(COLLECTIONS_SYNC_ID)?.exists() == true }
         }
         syncId?.let(live::changed)
     }
@@ -363,19 +366,13 @@ class SyncEngine(
     private inner class LiveNotices : LivePeers {
         override fun visible(deviceId: String) = seen[deviceId]
 
-        override suspend fun wants(device: PairedDevice, syncId: String) = if (syncId == PLANNING_SYNC_ID) {
-            planning.exists()
-        } else {
-            state.isLinked(device.deviceId, syncId) && links.known().any { it.state.syncId == syncId }
-        }
+        override suspend fun wants(device: PairedDevice, syncId: String) = shared.find(syncId)?.exists()
+            ?: (state.isLinked(device.deviceId, syncId) && links.known().any { it.state.syncId == syncId })
 
         override suspend fun pending(device: PairedDevice, syncId: String): Boolean {
             val head = runner.peerLogs[device.deviceId to syncId] ?: return true
-            val target = if (syncId == PLANNING_SYNC_ID) {
-                PlanningTarget(planning)
-            } else {
-                WorkspaceTarget(snapshots, catalog, links.find(device.deviceId, syncId).workspace, syncId)
-            }
+            val target = shared.find(syncId)
+                ?: WorkspaceTarget(snapshots, catalog, links.find(device.deviceId, syncId).workspace, syncId)
             return target.exchanging { it.pending(head) }
         }
 
@@ -384,6 +381,6 @@ class SyncEngine(
             connector.connect(address, device.fingerprint).requestPull(syncId, listening)
         }
 
-        override suspend fun everything() = listOf(PLANNING_SYNC_ID) + links.known().mapNotNull { it.state.syncId }
+        override suspend fun everything() = shared.all.map { it.syncId } + links.known().mapNotNull { it.state.syncId }
     }
 }

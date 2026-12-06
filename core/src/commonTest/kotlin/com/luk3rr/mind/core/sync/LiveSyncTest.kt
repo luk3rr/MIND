@@ -281,6 +281,16 @@ class LiveSyncTest {
     }
 
     @Test
+    fun `the collections are told like the planning`() = runTest {
+        val trio = trio()
+        trio.sees(trio.a, trio.b)
+        trio.a.collections.write("c", "Concurso")
+        trio.a.writes.emit(WriteSignal.Collections)
+        settle()
+        assertEquals("Concurso", trio.b.collections.log.content()["c"])
+    }
+
+    @Test
     fun `the planning is told like a workspace`() = runTest {
         val trio = trio()
         trio.sees(trio.a, trio.b)

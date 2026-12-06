@@ -1,6 +1,11 @@
 {
   "format": "mind-sync-vectors",
-  "version": 2,
+  "version": 3,
+  "protocol": 3,
+  "sharedSyncIds": [
+    "planning",
+    "collections"
+  ],
   "sha256": [
     {
       "utf8": "",

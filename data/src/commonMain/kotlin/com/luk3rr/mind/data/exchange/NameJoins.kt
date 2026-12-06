@@ -17,16 +17,24 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
 /**
- * A synced table whose rows are told apart by a name that only one live row has (compared without case): the topics
- * and the folders of the materials. [pointing] are the tables whose rows hold the local number of one of its rows in
- * [column].
+ * A synced table whose rows are told apart by a name that only one live row has (compared without case): the topics,
+ * the folders of the materials and the collections. [pointing] are the tables whose rows hold the local number of one
+ * of its rows in [column].
  */
-internal data class NamedTable(val table: String, val column: String, val pointing: List<String>)
+internal data class NamedTable(
+    val table: String,
+    val column: String,
+    val pointing: List<String>,
+    /** The table also notes when a row was made, which a row made here to replace others has to say. */
+    val stamped: Boolean = false,
+)
 
 /** The tables of names, each before the ones that point at it. */
 internal val NAMED_TABLES = listOf(
     NamedTable("topic", "topic_id", listOf("item", "generation_run", "study_session")),
     NamedTable("material_folder", "folder_id", listOf("material")),
+    // The links of a collection hold its global identifier and are read through `merged_into`, so nothing is repointed.
+    NamedTable("collection", "", emptyList(), stamped = true),
 )
 
 /** Marks the identifier of a row made to replace rows that were joined into each other. */
@@ -43,7 +51,7 @@ internal class NameJoins(private val driver: SqlDriver, private val named: Named
     private val table = named.table
 
     private fun rowsOf(): List<Named> =
-        driver.rows("SELECT id, uid, name, deleted_at IS NULL, merged_into FROM $table") {
+        driver.rows("SELECT rowid, uid, name, deleted_at IS NULL, merged_into FROM $table") {
             with(Columns(it)) {
                 Named(checkNotNull(long()), checkNotNull(text()), checkNotNull(text()), long() == 1L, text())
             }
@@ -115,7 +123,14 @@ internal class NameJoins(private val driver: SqlDriver, private val named: Named
             if (rowsOf().none { it.uid == replacement }) {
                 val twins = rowsOf().filter { it.live && it.name.lowercase() == first.name.lowercase() }
                 twins.forEach { join(it.uid, replacement) }
-                driver.run("INSERT INTO $table (uid, name) VALUES (?, ?)", listOf(replacement, first.name))
+                if (named.stamped) {
+                    driver.run(
+                        "INSERT INTO $table (uid, name, created_at) VALUES (?, ?, ?)",
+                        listOf(replacement, first.name, driver.writeTime()),
+                    )
+                } else {
+                    driver.run("INSERT INTO $table (uid, name) VALUES (?, ?)", listOf(replacement, first.name))
+                }
             }
             ring.forEach { join(it.uid, replacement) }
             ring = ring()

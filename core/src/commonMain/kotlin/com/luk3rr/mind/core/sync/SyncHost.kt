@@ -14,7 +14,7 @@ internal class SyncHost(
     private val snapshots: SnapshotStore,
     private val links: LocalLinks,
     private val catalog: WorkspaceCatalog,
-    private val planning: PlanningLog,
+    private val shared: SharedDatabases,
     private val nowMs: () -> Long,
     private val window: PairingWindow,
     private val proofs: PairingProofs,
@@ -35,22 +35,21 @@ internal class SyncHost(
     )
 
     /** What the device [caller] reads and confirms under [syncId]. */
-    private suspend fun served(caller: String, syncId: String): ExchangeTarget = if (syncId == PLANNING_SYNC_ID) {
-        PlanningTarget(planning)
-    } else {
-        WorkspaceTarget(snapshots, catalog, links.find(caller, syncId).workspace, syncId)
-    }
+    private suspend fun served(caller: String, syncId: String): ExchangeTarget =
+        shared.find(syncId) ?: WorkspaceTarget(snapshots, catalog, links.find(caller, syncId).workspace, syncId)
 
-    /** The planning as it is listed; left out while there is none or it cannot be written. */
-    private suspend fun planningEntry(): WorkspaceEntry? = if (planning.exists()) {
-        try {
-            val head = planning.exchanging { it.head() }
-            WorkspaceEntry(PLANNING_SYNC_ID, PLANNING_NAME, planning.revision, head)
-        } catch (@Suppress("SwallowedException") error: SyncException) {
+    /** The planning and the collections as they are listed; left out while there is none or it cannot be written. */
+    private suspend fun sharedEntries(): List<WorkspaceEntry> = shared.all.mapNotNull { target ->
+        if (target.exists()) {
+            try {
+                val head = target.exchanging { it.head() }
+                WorkspaceEntry(target.syncId, target.name, target.revision(), head)
+            } catch (@Suppress("SwallowedException") error: SyncException) {
+                null
+            }
+        } else {
             null
         }
-    } else {
-        null
     }
 
     override suspend fun pair(request: PairRequest, remoteHost: String): PairReply {
@@ -71,7 +70,7 @@ internal class SyncHost(
         val head = catalog.exchanging(it.workspace) { log -> log.head() }
         val state = snapshots.stateOf(it.workspace.folder)
         WorkspaceEntry(checkNotNull(state.syncId), it.workspace.name, state.schemaRevision, head)
-    } + listOfNotNull(planningEntry())
+    } + sharedEntries()
 
     override suspend fun changes(caller: String, syncId: String, request: ChangesRequest): ChangeBatch {
         requireSameClock(request.nowMs, nowMs())
@@ -116,7 +115,7 @@ internal class SyncHost(
         snapshots.readFile(links.find(caller, syncId).workspace.folder, hash, sink)
 
     override suspend fun pullRequested(caller: String, syncId: String, request: PullRequest, remoteHost: String) {
-        if (syncId != PLANNING_SYNC_ID) links.find(caller, syncId)
+        if (!shared.isShared(syncId)) links.find(caller, syncId)
         if (request.port > 0) onPullRequested(caller, PeerAddress(remoteHost, request.port))
     }
 }

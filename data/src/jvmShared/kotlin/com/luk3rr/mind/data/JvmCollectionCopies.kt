@@ -25,6 +25,10 @@ internal const val COLLECTIONS_IMPORT = "collections-import"
 
 private const val DATABASE = "collections.db"
 private val SIDE_FILES = listOf("-wal", "-shm")
+private const val NEW_WRITER = "UPDATE writer SET device = lower(hex(randomblob(16)))"
+
+/** What the database remembers about the exchange; a restored one is a log of its own and compares everything again. */
+private val EXCHANGE_MEMORY = listOf("sync_log", "sync_peer", "sync_discarded")
 
 /** The backups of the collections of a data folder, over the JVM. Tests interrupt the swap with [beforeSwap]. */
 @Suppress("TooManyFunctions") // one function per file operation of the port
@@ -89,7 +93,12 @@ internal class JvmCollectionCopies(private val dataDir: String, private val befo
     override suspend fun openReceived(): CollectionsStore = SqlCollectionsStore(readOnlyDriver(received.absolutePath))
 
     override suspend fun adopt(appliedAt: String) = withContext(Dispatchers.IO) {
+        // The identifier comes first, so that what a conversion changes is written by this device too.
+        writableDriver(received.absolutePath).use { it.run(NEW_WRITER, emptyList()) }
         migrateDatabase(received.absolutePath, GeneratedMigrations.collections, appliedAt)
+        writableDriver(received.absolutePath).use { driver ->
+            EXCHANGE_MEMORY.forEach { driver.run("DELETE FROM $it", emptyList()) }
+        }
         makeSingleFile(received.absolutePath)
     }
 

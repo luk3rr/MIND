@@ -35,8 +35,8 @@ Legend: [x] done · [>] current · [ ] pending · [S] skipped (reason) · [!] ne
 | UNIT-1 | - | verified (CI verde após reexecução do Windows) | 2026-12-06 |
 | UNIT-2 | UNIT-1 | verified (CI verde) | 2026-12-06 |
 | UNIT-3 | UNIT-2 | verified (CI verde) | 2026-12-06 |
-| UNIT-4 | UNIT-3 | verified (commit a autorizar) | 2026-12-06 |
-| UNIT-5 | UNIT-1 | not started | |
+| UNIT-4 | UNIT-3 | verified (CI verde) | 2026-12-06 |
+| UNIT-5 | UNIT-1 | verified (commit a autorizar) | 2026-12-06 |
 | UNIT-6 | UNIT-5 | not started | |
 | UNIT-7 | UNIT-5 | not started | |
 | UNIT-8 | UNIT-7 | not started | |

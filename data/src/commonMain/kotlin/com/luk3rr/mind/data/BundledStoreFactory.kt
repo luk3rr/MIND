@@ -291,7 +291,8 @@ class BundledStoreFactory(
         if (!writable) return SqlCollectionsStore(readOnlyDriver(path))
         return SqlCollectionsStore(
             writableDriver(path),
-            writerId(dataDir),
+            writer = ChangeWriter(writerId(dataDir), nowMs),
+            keepCopy = { keepCollectionsBeforeExchange(dataDir, it) },
             onWritten = { written.tryEmit(WriteSignal.Collections) },
         )
     }

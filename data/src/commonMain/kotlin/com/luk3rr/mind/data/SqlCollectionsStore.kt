@@ -14,22 +14,49 @@ import com.luk3rr.mind.core.store.CollectionRows
 import com.luk3rr.mind.core.store.CollectionsStore
 import com.luk3rr.mind.core.store.CollectionsWriter
 import com.luk3rr.mind.core.store.linkUid
+import com.luk3rr.mind.core.sync.ChangeLog
+import com.luk3rr.mind.core.sync.ExchangingStore
+import com.luk3rr.mind.data.exchange.COLLECTIONS_RULES
+import com.luk3rr.mind.data.exchange.RowExchange
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-/** What `collections.db` holds. */
-internal fun SqlDriver.collectionRows(): CollectionRows = CollectionRows(
-    rows("SELECT uid, name, created_at, deleted_at FROM collection ORDER BY uid") {
+/** Where a collection joined into another went: the last of the chain, for a ring the smallest identifier of it. */
+private fun joinedInto(uid: String, into: Map<String, String>): String {
+    val path = mutableListOf(uid)
+    var next = into[uid]
+    while (next != null && next !in path) {
+        path += next
+        next = into[next]
+    }
+    return if (next == null) path.last() else path.subList(path.indexOf(next), path.size).min()
+}
+
+/**
+ * What `collections.db` holds. A collection that was joined into another is deleted, and what was put in it counts
+ * as put in the one it went into (once, when both had it).
+ */
+internal fun SqlDriver.collectionRows(): CollectionRows {
+    val into = mutableMapOf<String, String>()
+    val collections = rows("SELECT uid, name, created_at, deleted_at, merged_into FROM collection ORDER BY uid") {
         with(Columns(it)) {
-            CollectionRow(checkNotNull(text()), checkNotNull(text()), checkNotNull(text()), deleted = text() != null)
+            val uid = checkNotNull(text())
+            val row = CollectionRow(uid, checkNotNull(text()), checkNotNull(text()), deleted = text() != null)
+            text()?.let { target -> into[uid] = target }
+            row
         }
-    },
-    rows("SELECT collection_uid, workspace_uid, deleted_at FROM collection_workspace ORDER BY uid") {
+    }
+    val links = rows(
+        "SELECT collection_uid, workspace_uid, deleted_at FROM collection_workspace ORDER BY uid",
+    ) {
         with(Columns(it)) {
-            CollectionLinkRow(checkNotNull(text()), checkNotNull(text()), deleted = text() != null)
+            CollectionLinkRow(joinedInto(checkNotNull(text()), into), checkNotNull(text()), deleted = text() != null)
         }
-    },
-)
+    }
+    val merged = links.groupBy { it.collectionUid to it.workspaceUid }
+        .map { (_, same) -> same.firstOrNull { !it.deleted } ?: same.first() }
+    return CollectionRows(collections, merged)
+}
 
 /**
  * `collections.db` over one connection. Rows are only inserted and updated: the database refuses to remove them, and
@@ -37,11 +64,14 @@ internal fun SqlDriver.collectionRows(): CollectionRows = CollectionRows(
  */
 internal class SqlCollectionsStore(
     private val driver: SqlDriver,
-    /** Who the changes of this connection are written by; a read-only connection has none. */
-    private val device: String? = null,
+    /** Who and when the changes of this connection are; a read-only connection has none and cannot exchange. */
+    private val writer: ChangeWriter? = null,
+    /** Keeps a copy of the database before an exchange replaces something, under a name made from the time given. */
+    private val keepCopy: (String) -> Unit = {},
     /** Told after each write that was committed. */
     private val onWritten: () -> Unit = {},
-) : CollectionsStore {
+) : CollectionsStore,
+    ExchangingStore {
     private val lock = Mutex()
     private val transacter = object : TransacterImpl(driver) {}
 
@@ -52,9 +82,14 @@ internal class SqlCollectionsStore(
     override suspend fun <T> write(nowMs: Long, block: CollectionsWriter.() -> T): T = lock.withLock {
         transacter.transactionWithResult {
             driver.run("UPDATE writer SET now_ms = ?", listOf(nowMs))
-            device?.let { driver.run("UPDATE writer SET device = ?", listOf(it)) }
+            writer?.let { driver.run("UPDATE writer SET device = ?", listOf(it.device)) }
             SqlCollectionsWriter(driver).block()
         }.also { onWritten() }
+    }
+
+    override suspend fun <T> exchanging(block: (ChangeLog) -> T): T = lock.withLock {
+        val who = checkNotNull(writer) { "an exchange needs to know who writes" }
+        block(RowExchange(driver, COLLECTIONS_RULES, who, keepCopy))
     }
 
     override fun close() = driver.close()

@@ -86,13 +86,13 @@ nenhuma delas precisou mudar de comportamento.
 - [x] T-4.2 Histórico juntado (`joined()`, `fromMs`, faixa de horas na tela) — FR-17 — test: `HistoryTest`, `HistoryScreenTest`
 - [x] T-4.3 Capturas dos dois temas — NFR-8 — `SyncScreenshots` (sync-11 a 13)
 
-## UNIT-5 — coleções na troca   Status: not started
+## UNIT-5 — coleções na troca   Status: verified (commit a autorizar)
 
-- [ ] T-5.1 Migração `collections/0001` e regras — FR-12, FR-13 — test: toda coluna classificada, conversão sem perda
-- [ ] T-5.2 Fusão das coleções e junção de nome — FR-13 — test: apagar vence, vínculo mais recente, mesmo nome, anel
-- [ ] T-5.3 Alvo e protocolo 3 — FR-12, FR-18 — test: troca de coleções entre dois e três aparelhos
-- [ ] T-5.4 Backup de coleções esquece identidade e cursores — FR-14 — test: restaurar e trocar
-- [ ] T-5.5 `docs/sync-protocol.md` e vetores — FR-18 — test: vetores lidos
+- [x] T-5.1 Migração `collections/0001` e regras (`COLLECTIONS_RULES` com `merged_into`) — FR-12, FR-13 — test: `CollectionsExchangeTest` (toda coluna classificada), `CollectionsDatabaseTest`
+- [x] T-5.2 Fusão das coleções e junção de nome (`NamedTable` das coleções; vínculos lidos por `merged_into`, nada reescrito) — FR-13 — test: apagar vence, vínculo mais recente, mesmo nome, convergência de 3 aparelhos (24 sementes na suíte; 300×250 na varredura larga)
+- [x] T-5.3 Alvo compartilhado (`SharedTarget`/`SharedDatabases`) e protocolo 3 — FR-12, FR-18 — test: `CollectionsSyncTest`, `LiveSyncTest`
+- [x] T-5.4 Backup de coleções esquece identidade e cursores — FR-14 — test: `CollectionsBackupTest`
+- [x] T-5.5 `docs/sync-protocol.md` e vetores — FR-18 — test: `SyncVectorsTest`
 
 ## UNIT-6 — coleções na tela   Status: not started
 
