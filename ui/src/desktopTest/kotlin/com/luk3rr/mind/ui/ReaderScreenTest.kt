@@ -8,6 +8,8 @@ package com.luk3rr.mind.ui
 
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
@@ -54,6 +56,9 @@ private class ScrollPreference : SessionMemory {
     }
 }
 
+/** The most presses of j a test makes to reach the end of a page. */
+private const val MOST_PRESSES = 12
+
 @Suppress("TooManyFunctions") // one test for each thing the person does in the reader
 @OptIn(ExperimentalTestApi::class)
 class ReaderScreenTest {
@@ -84,6 +89,9 @@ class ReaderScreenTest {
     private fun ComposeUiTest.shows(tag: String, text: String) {
         onNodeWithTag(tag).assertTextContains(text, substring = true)
     }
+
+    private fun ComposeUiTest.positionShows(text: String) = onNodeWithTag("reader-position").fetchSemanticsNode().config
+        .getOrNull(SemanticsProperties.Text)?.joinToString { it.text }.orEmpty().contains(text)
 
     private fun ComposeUiTest.settle() {
         mainClock.advanceTimeBy(1_000)
@@ -293,7 +301,10 @@ class ReaderScreenTest {
         assertTrue(top("reader-page-1") < before)
         press(Key.K)
         assertEquals(before, top("reader-page-1"), 1f)
-        repeat(2) { press(Key.J) }
+        // How many presses reach the end depends on the room the area has, so press until the next page comes.
+        repeat(MOST_PRESSES) {
+            if (!positionShows("Página 2 de 3")) press(Key.J)
+        }
         shows("reader-position", "Página 2 de 3")
         press(Key.K)
         shows("reader-position", "Página 1 de 3")
