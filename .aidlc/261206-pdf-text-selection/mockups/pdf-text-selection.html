@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Leitor: seleção direta de texto, entre páginas</title>
+<style>
+:root{--bg:#282A36;--panel:#21222C;--frame:#191A21;--raised:#343746;--line:#44475A;--text:#F8F8F2;--muted:#A7ABBE;--accent:#BD93F9;--onaccent:#21222C;--danger:#FF5555;--warning:#FFB86C;--sel:rgba(63,140,255,.27);--hit:rgba(255,193,7,.33)}
+body.light{--bg:#FFFBEB;--panel:#F5F0DC;--frame:#EBE6D1;--raised:#FFFFFF;--line:#D9D4C0;--text:#1F1F1F;--muted:#5F5A45;--accent:#644AC9;--onaccent:#FFFFFF;--danger:#CB3A2A;--warning:#A34D14}
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:var(--bg);color:var(--text);font:13.5px system-ui,sans-serif}
+button{font:inherit;color:var(--text);background:var(--raised);border:1px solid var(--line);border-radius:4px;padding:6px 12px;cursor:pointer}
+button.pri{background:var(--accent);color:var(--onaccent);border-color:var(--accent)}
+button[disabled]{opacity:.45;cursor:default}
+.top{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tab{background:var(--frame)}.tab.on{background:var(--panel);border-color:var(--accent)}
+.screen{display:none}.screen.on{display:block}
+.reader{display:flex;gap:0;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--panel);height:520px}
+.area{flex:1;background:var(--frame);overflow:hidden;position:relative;padding:12px 0;display:flex;flex-direction:column;align-items:center;gap:16px}
+.page{position:relative;background:#fff;color:#222;width:360px;height:250px;padding:18px 22px;font:12px/18px Georgia,serif;box-shadow:0 0 0 1px #0002;overflow:hidden;flex:none}
+.page.tall{height:190px}
+.pn{position:absolute;right:8px;bottom:4px;font:10px system-ui;color:#888}
+.page span.s{background:var(--sel);border-radius:2px}
+.page span.cur{background:var(--hit)}
+.bar{position:absolute;z-index:3;background:var(--raised);border:1px solid var(--line);border-radius:6px;padding:6px;display:flex;gap:6px;align-items:center;box-shadow:0 4px 14px #0006;flex-wrap:wrap;max-width:420px}
+.bar .info{color:var(--muted);font-size:12px;padding:0 4px;width:100%}
+.bar .warn{color:var(--warning);font-size:12px;padding:0 4px;width:100%}
+.side{width:200px;background:var(--panel);border-left:1px solid var(--line);padding:10px;color:var(--muted)}
+.side b{color:var(--text)}
+.strip{background:var(--frame);padding:6px 12px;color:var(--muted);border-top:1px solid var(--line)}
+.note{color:var(--muted);max-width:760px;margin:10px 0}
+.badge{position:absolute;top:40px;left:50%;transform:translateX(-50%);background:var(--raised);border:1px solid var(--line);border-radius:6px;padding:6px 12px;z-index:3}
+.rect{position:absolute;border:2px dashed var(--accent);background:var(--sel)}
+.figure{position:absolute;left:60px;top:90px;width:120px;height:90px;border:1px solid #999;background:linear-gradient(135deg,#cfe 0,#9cf 100%)}
+.ocr{position:absolute;inset:0;background:#0000;display:flex}
+</style></head><body>
+<div class="top">
+ <button onclick="document.body.classList.toggle('light')">Alternar tema (Dracula / Alucard)</button>
+ <button class="tab on" data-t="a">1 · Uma página</button>
+ <button class="tab" data-t="b">2 · Entre páginas</button>
+ <button class="tab" data-t="c">3 · Página escaneada</button>
+ <button class="tab" data-t="d">4 · Alt + arrastar (área)</button>
+ <button class="tab" data-t="e">5 · Trecho grande e sem texto</button>
+</div>
+
+<div class="screen on" id="a">
+ <div class="reader"><div class="area">
+  <div class="page tall">A membrana plasmática é formada por uma bicamada de fosfolipídios. <span class="s">As proteínas inseridas na bicamada controlam a passagem de substâncias e recebem sinais do meio.</span> O transporte pode ser passivo ou ativo, conforme o gasto de energia.<div class="pn">12</div></div>
+  <div class="bar" style="left:calc(50% - 40px);top:118px"><div class="info">94 caracteres · p. 12</div><button class="pri">Copiar</button><button>Criar card do trecho</button><button>Gerar com o modelo</button><button>Recortar imagem</button></div>
+ </div><div class="side"><b>Páginas</b><br>12<br>13<br>14</div></div>
+ <div class="strip">Página 12 de 40 · arraste sobre o texto para selecionar · duplo clique: palavra · triplo: linha · Alt + arrastar: área · Ctrl+C copia · Esc limpa</div>
+ <p class="note">Arrastar seleciona direto, sem botão antes. A barra aparece junto ao fim da seleção, com os mesmos botões de hoje mais "Copiar". Com a barra em cima da seleção ela se desloca para o lado livre mais próximo.</p>
+</div>
+
+<div class="screen" id="b">
+ <div class="reader"><div class="area">
+  <div class="page tall">… o gasto de energia define o tipo de transporte. No transporte ativo, a célula usa ATP para mover substâncias <span class="s">contra o gradiente de concentração. Isso exige proteínas específicas, as bombas, que</span><div class="pn">12</div></div>
+  <div class="page tall"><span class="s">mudam de forma ao receber o fosfato do ATP e empurram o soluto para o outro lado.</span> Já no transporte passivo não há gasto de energia e o movimento ocorre a favor do gradiente.<div class="pn">13</div></div>
+  <div class="bar" style="left:calc(50% + 10px);top:340px"><div class="info">252 caracteres · p. 12 a 13</div><button class="pri">Copiar</button><button>Criar card do trecho</button><button>Gerar com o modelo</button><button>Recortar imagem</button></div>
+ </div><div class="side"><b>Páginas</b><br>12<br>13<br>14</div></div>
+ <div class="strip">Página 13 de 40 · arrastar perto da borda de baixo ou de cima rola a área sozinho; shift + clique estende a seleção</div>
+ <p class="note">Modo contínuo: a seleção cruza a quebra de página sem interrupção. Páginas do meio, se houver, ficam realçadas por inteiro. Fonte do item gerado: a página onde o trecho citado começa (aqui, 12).</p>
+</div>
+
+<div class="screen" id="c">
+ <div class="reader"><div class="area">
+  <div class="page tall" style="background:#f3f1ea;color:#333;filter:contrast(.9)">Fotossíntese: a luz é absorvida pela clorofila nos cloroplastos e a energia é guardada em açúcares.<div class="pn">3</div></div>
+  <div class="badge">Lendo a página… <span style="color:var(--muted)">(só na primeira vez)</span></div>
+ </div><div class="side"><b>Páginas</b><br>2<br>3<br>4</div></div>
+ <div class="strip">Página 3 de 8 · página escaneada: o texto é reconhecido ao tocar a página e guardado no aparelho</div>
+ <p class="note">Primeiro toque numa página sem texto: aviso curto (alguns segundos). Depois, a seleção é igual à do PDF com texto, apoiada nas caixas das palavras do OCR; o resultado fica em cache de arquivo e não sincroniza.</p>
+</div>
+
+<div class="screen" id="d">
+ <div class="reader"><div class="area">
+  <div class="page tall"><div class="figure"></div><div class="rect" style="left:48px;top:80px;width:150px;height:112px"></div>Figura 3: curva de absorção.<div class="pn">5</div></div>
+  <div class="bar" style="left:calc(50% + 20px);top:150px"><div class="info">área · p. 5</div><button class="pri">Recortar imagem</button></div>
+ </div><div class="side"><b>Páginas</b><br>4<br>5<br>6</div></div>
+ <div class="strip">Segure Alt e arraste para marcar uma área (figura, tabela, fórmula) · Esc limpa</div>
+ <p class="note">O retângulo livre continua existindo para figuras e páginas sem texto; depois de cortada, a imagem oferece Card com a imagem, Questão com a imagem e Anexar a um item, como hoje.</p>
+</div>
+
+<div class="screen" id="e">
+ <div class="reader"><div class="area">
+  <div class="page tall"><span class="s">Texto longo selecionado por várias páginas, mais de oito mil caracteres no total…</span><div class="pn">20</div></div>
+  <div class="bar" style="left:calc(50% - 60px);top:130px"><div class="info">9 412 caracteres · p. 20 a 23</div><div class="warn">Trecho grande demais para gerar com o modelo (máx. 8000): reduza a seleção.</div><button class="pri">Copiar</button><button>Criar card do trecho</button><button disabled>Gerar com o modelo</button><button>Recortar imagem</button></div>
+ </div><div class="side"><b>Páginas</b><br>20<br>21<br>22</div></div>
+ <div class="strip">Página 22 de 40</div>
+ <p class="note">Sem texto na página (escaneada sem OCR ou página em branco): a barra diz "Esta página não tem texto selecionável"; Alt + arrastar continua valendo.</p>
+</div>
+<script>
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab,.screen').forEach(x=>x.classList.remove('on'));b.classList.add('on');document.getElementById(b.dataset.t).classList.add('on')})
+</script>
+</body></html>
