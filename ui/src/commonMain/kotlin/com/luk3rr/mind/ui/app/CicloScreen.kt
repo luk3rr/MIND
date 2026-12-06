@@ -89,7 +89,10 @@ private fun LazyStaggeredGridScope.subjects(model: PlanningModel, plan: PlanView
             )
         }
     }
-    val shown = plan.queue.withIndex().filter { filter.subjectUid == null || it.value.uid == filter.subjectUid }
+    val shown = plan.queue.withIndex().filter {
+        (filter.subjectUid == null || it.value.uid == filter.subjectUid) &&
+            (filter.collectionUid == null || filter.collectionUid in it.value.collectionUids)
+    }
     items(shown, key = { it.value.uid }) { (index, subject) ->
         val tasks = found[subject.uid].orEmpty()
         SubjectPanel(model, index + 1, subject) {

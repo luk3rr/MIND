@@ -7,8 +7,10 @@
 package com.luk3rr.mind.ui.app
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -33,8 +35,10 @@ import com.luk3rr.mind.ui.controls.Button
 import com.luk3rr.mind.ui.controls.Card
 import com.luk3rr.mind.ui.controls.OutlinedButton
 import com.luk3rr.mind.ui.controls.OutlinedTextField
+import com.luk3rr.mind.ui.controls.SidePanelLayout
 import com.luk3rr.mind.ui.controls.TOUCH_TARGET
 import com.luk3rr.mind.ui.controls.TextButton
+import com.luk3rr.mind.ui.controls.hasRoomForSidePanel
 import kotlinx.coroutines.launch
 
 private const val MAX_NAME = 80
@@ -48,13 +52,51 @@ private sealed interface WorkspaceAction {
     data class Delete(val workspace: WorkspaceInfo) : WorkspaceAction
 }
 
-/** The workspaces of the data folder: open one, make a new one, rename or delete (typing its name to confirm). */
+/**
+ * The workspaces of the data folder: open one, make a new one, rename or delete (typing its name to confirm). The
+ * collections sit beside them, or over them as a drawer when the width is short.
+ */
 @Composable
 fun WorkspacesScreen(model: AppModel, stage: Stage.Workspaces, onPick: (WorkspaceInfo) -> Unit) {
+    var collectionAction: CollectionAction? by remember { mutableStateOf(null) }
+    var drawer by remember { mutableStateOf(false) }
+    val collections = model.collections
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val overlay = !hasRoomForSidePanel(maxWidth)
+        SidePanelLayout(
+            open = !overlay || drawer,
+            overlay = overlay,
+            dismiss = { drawer = false },
+            panel = {
+                CollectionPanel(
+                    collections,
+                    stage.list.size,
+                    collections.view.unassigned(stage.list.map { it.id }).size,
+                    { collectionAction = it },
+                ) { if (overlay) drawer = false }
+            },
+            modifier = Modifier.fillMaxSize(),
+        ) {
+            WorkspaceList(model, stage, onPick, { collectionAction = it }, if (overlay) ({ drawer = true }) else null)
+        }
+    }
+    collectionAction?.let { CollectionDialog(it, collections) { collectionAction = null } }
+}
+
+@Composable
+private fun WorkspaceList(
+    model: AppModel,
+    stage: Stage.Workspaces,
+    onPick: (WorkspaceInfo) -> Unit,
+    ask: (CollectionAction) -> Unit,
+    openPanel: (() -> Unit)?,
+) {
     var action: WorkspaceAction? by remember { mutableStateOf(null) }
     var backupProblem: String? by remember { mutableStateOf(null) }
     val scope = rememberCoroutineScope()
     val saver = LocalBackupSaver.current
+    val collections = model.collections
+    val shown = collections.narrow(stage.list)
     Column(
         Modifier.padding(24.dp).verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -64,9 +106,15 @@ fun WorkspacesScreen(model: AppModel, stage: Stage.Workspaces, onPick: (Workspac
             style = MaterialTheme.typography.headlineMedium,
             modifier = Modifier.testTag(SCREEN_TITLE_TAG),
         )
+        if (openPanel != null) {
+            OutlinedButton(openPanel, Modifier.heightIn(min = TOUCH_TARGET).testTag("collections-open")) {
+                Text("Coleções")
+            }
+        }
         model.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         model.backupNotice?.let { Notice(it, MaterialTheme.colorScheme.primary, Modifier.testTag("backup-notice")) }
         backupProblem?.let { Notice(it, MaterialTheme.colorScheme.error, Modifier.testTag("backup-error")) }
+        (collections.choice as? CollectionChoice.One)?.let { chosen -> AbsentNote(collections, chosen.uid) }
         if (stage.list.isEmpty()) {
             Card(Modifier.fillMaxWidth()) {
                 Text(
@@ -74,12 +122,19 @@ fun WorkspacesScreen(model: AppModel, stage: Stage.Workspaces, onPick: (Workspac
                     Modifier.padding(24.dp).testTag("workspaces-empty"),
                 )
             }
+        } else if (shown.isEmpty()) {
+            Card(Modifier.fillMaxWidth()) {
+                Text("Nenhum workspace aqui.", Modifier.padding(24.dp).testTag("workspaces-none-here"))
+            }
         }
-        stage.list.forEach { workspace ->
+        shown.forEach { workspace ->
             Row(
                 workspace,
+                collections.view.of(workspace.id).map { it.name },
+                collections.view.writable,
                 onPick,
                 { action = it },
+                { ask(CollectionAction.Assign(workspace)) },
                 saver?.let { save ->
                     {
                         scope.launch {
@@ -93,6 +148,20 @@ fun WorkspacesScreen(model: AppModel, stage: Stage.Workspaces, onPick: (Workspac
         ListActions(model, onNew = { action = WorkspaceAction.Create }, onProblem = { backupProblem = it })
     }
     action?.let { WorkspaceDialog(it, model) { action = null } }
+}
+
+/** Says how many workspaces of the chosen collection are not on this device. */
+@Composable
+private fun AbsentNote(collections: CollectionsModel, uid: String) {
+    val absent = collections.view.collection(uid)?.absent ?: 0
+    if (absent > 0) {
+        val text = if (absent == 1) {
+            "1 workspace desta coleção não está neste aparelho."
+        } else {
+            "$absent workspaces desta coleção não estão neste aparelho."
+        }
+        Text(text, Modifier.testTag("collection-absent"), style = MaterialTheme.typography.bodySmall)
+    }
 }
 
 /** The buttons under the list: a new workspace, a backup to import, another folder and the devices. */
@@ -121,13 +190,23 @@ private fun ListActions(model: AppModel, onNew: () -> Unit, onProblem: (String?)
 @Composable
 private fun Row(
     workspace: WorkspaceInfo,
+    collections: List<String>,
+    canGroup: Boolean,
     onPick: (WorkspaceInfo) -> Unit,
     onAction: (WorkspaceAction) -> Unit,
+    onGroup: () -> Unit,
     onExport: (() -> Unit)?,
 ) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(workspace.name, style = MaterialTheme.typography.titleMedium)
+            if (collections.isNotEmpty()) {
+                Text(
+                    collections.joinToString(" · "),
+                    Modifier.testTag("collections-of-${workspace.id}"),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Button(
                     { onPick(workspace) },
@@ -138,6 +217,12 @@ private fun Row(
                         onExport,
                         Modifier.heightIn(min = TOUCH_TARGET).testTag("export-${workspace.id}"),
                     ) { Text("Exportar") }
+                }
+                if (canGroup) {
+                    OutlinedButton(
+                        onGroup,
+                        Modifier.heightIn(min = TOUCH_TARGET).testTag("collections-${workspace.id}"),
+                    ) { Text("Coleções…") }
                 }
                 OutlinedButton(
                     { onAction(WorkspaceAction.Rename(workspace)) },

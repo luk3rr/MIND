@@ -50,7 +50,17 @@ class ScriptedPlanning(
     /** The last draft saved, as the screens wrote it. */
     var saved: TaskDraft? = null
 
-    private fun plan() = PlanView(queue, writable, concluded, folded, markers, today = "1999-01-15")
+    /** The collections the plan knows, and the subjects in each, by subject uid. */
+    var collections = emptyList<com.luk3rr.mind.core.collections.CollectionRef>()
+
+    fun place(subjectUid: String, collectionUid: String) {
+        queue = queue.map {
+            if (it.uid == subjectUid) it.copy(collectionUids = it.collectionUids + collectionUid) else it
+        }
+    }
+
+    private fun plan() =
+        PlanView(queue, writable, concluded, folded, markers, today = "1999-01-15", collections = collections)
 
     private fun done(): Result<PlanView> = Result.Ok(plan())
 

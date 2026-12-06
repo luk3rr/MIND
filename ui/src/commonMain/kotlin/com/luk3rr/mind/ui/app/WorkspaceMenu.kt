@@ -59,6 +59,7 @@ internal fun WorkspaceMenu(model: AppModel, workspace: WorkspaceInfo, collapsed:
     val scope = rememberCoroutineScope()
     LaunchedEffect(open) {
         if (open) {
+            model.collections.refresh()
             others = (model.core?.listWorkspaces() as? Result.Ok)?.data?.workspaces.orEmpty()
                 .filter { it.id != workspace.id }
         }
@@ -66,16 +67,23 @@ internal fun WorkspaceMenu(model: AppModel, workspace: WorkspaceInfo, collapsed:
     Box {
         CurrentWorkspace(workspace.name, collapsed) { open = true }
         DropdownMenu(open, { open = false }) {
-            others.forEach { other ->
-                DropdownMenuItem(
-                    { Text(other.name) },
-                    {
-                        open = false
-                        scope.launch { model.open(other) }
-                    },
-                    Modifier.testTag("switch-workspace-${other.id}"),
-                )
+            val view = model.collections.view
+            val groups = view.collections.mapNotNull { collection ->
+                others.filter { it.id in collection.workspaceIds }.takeIf { it.isNotEmpty() }
+                    ?.let { collection.uid to (collection.name to it) }
             }
+            val loose = others.filter { other -> view.of(other.id).isEmpty() }
+            val pick: (WorkspaceInfo) -> Unit = { other ->
+                open = false
+                scope.launch { model.open(other) }
+            }
+            val shown = mutableSetOf<Int>()
+            groups.forEach { (uid, group) ->
+                MenuHeading(group.first, "switch-group-$uid")
+                group.second.forEach { other -> SwitchItem(other, shown.add(other.id), uid, pick) }
+            }
+            if (groups.isNotEmpty() && loose.isNotEmpty()) MenuHeading("Sem coleção", "switch-group-none")
+            loose.forEach { other -> SwitchItem(other, shown.add(other.id), "none", pick) }
             if (others.isNotEmpty()) HorizontalDivider()
             DropdownMenuItem(
                 { Text("Gerenciar workspaces…") },
@@ -117,4 +125,25 @@ private fun CurrentWorkspace(name: String, collapsed: Boolean, onClick: () -> Un
             Icon(openIcon, contentDescription = null, Modifier.size(16.dp), tint = palette.muted)
         }
     }
+}
+
+/** The name of a collection over the workspaces in it, which the menu shows but does not pick. */
+@Composable
+private fun MenuHeading(name: String, tag: String) {
+    Text(
+        name,
+        Modifier.padding(horizontal = 12.dp, vertical = 4.dp).testTag(tag),
+        color = LocalPalette.current.muted,
+        style = MaterialTheme.typography.labelMedium,
+    )
+}
+
+/** A workspace to go to; one that is in several collections is listed in each, and only the first has the tag. */
+@Composable
+private fun SwitchItem(other: WorkspaceInfo, first: Boolean, group: String, pick: (WorkspaceInfo) -> Unit) {
+    DropdownMenuItem(
+        { Text(other.name) },
+        { pick(other) },
+        Modifier.testTag(if (first) "switch-workspace-${other.id}" else "switch-workspace-$group-${other.id}"),
+    )
 }

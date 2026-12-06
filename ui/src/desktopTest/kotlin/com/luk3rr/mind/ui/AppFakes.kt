@@ -671,6 +671,7 @@ class ScriptedCore(
     override val dataFolder: com.luk3rr.mind.core.DataFolderApi = ScriptedDataFolder(),
     override val planning: com.luk3rr.mind.core.PlanningApi = ScriptedPlanning(),
     override val folders: com.luk3rr.mind.core.FolderApi = ScriptedFolders(library),
+    override val collections: com.luk3rr.mind.core.CollectionsApi = ScriptedCollections(),
 ) : CoreApi {
     var claimed = 0
 

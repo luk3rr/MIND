@@ -37,14 +37,14 @@ Plano de código (a aprovar): `core/.../collections/CollectionsBackup.kt`, `Coll
 - [x] T-3.2 Importar: examinar (formato, revisão, membros, tamanho, integridade), recusas — covers FR-13 — test: tabela de arquivos inválidos, incluindo planejamento e workspace
 - [x] T-3.3 Confirmar: cópia antes, instalar por renome, escrever sob `writer` novo, podar para 5 — covers FR-13, FR-16, NFR-2, M-45 — test: cópia que falha não troca; interrupção simulada deixa um banco inteiro
 
-### UNIT-4 Tela Workspaces, menu de troca e filtro do Plano   Status: pending
+### UNIT-4 Tela Workspaces, menu de troca e filtro do Plano   Status: verified
 Plano de código (a aprovar): `ui/.../app/WorkspacesScreen.kt`, novos `CollectionPanel.kt`, `CollectionDialogs.kt`, `CollectionsModel.kt`; `AppModel.kt`, `WorkspaceMenu.kt`, `PlanFilterBar.kt`, `PlanningModel.kt`; capturas em novo `CollectionsScreenshots.kt`.
-- [ ] T-4.1 Modelo: lista, filtro, ações, só leitura — covers FR-1..FR-6, FR-12
-- [ ] T-4.2 Painel em `SidePanelLayout` e gaveta abaixo de 700 dp — covers FR-6, FR-7
-- [ ] T-4.3 Cartões com as coleções e "Coleções…"; diálogos de nova, renomear, apagar e marcar — covers FR-1..FR-5
-- [ ] T-4.4 Menu de troca agrupado — covers FR-8
-- [ ] T-4.5 Filtro "Coleção" no Plano — covers FR-9
-- [ ] T-4.6 Testes de interface e capturas dos dois temas e da largura estreita — covers NFR-4
+- [x] T-4.1 Modelo: lista, filtro, ações, só leitura — covers FR-1..FR-6, FR-12
+- [x] T-4.2 Painel em `SidePanelLayout` e gaveta abaixo de 700 dp — covers FR-6, FR-7
+- [x] T-4.3 Cartões com as coleções e "Coleções…"; diálogos de nova, renomear, apagar e marcar — covers FR-1..FR-5
+- [x] T-4.4 Menu de troca agrupado — covers FR-8
+- [x] T-4.5 Filtro "Coleção" no Plano — covers FR-9
+- [x] T-4.6 Testes de interface e capturas dos dois temas e da largura estreita — covers NFR-4
 
 ### UNIT-5 Backup na tela, guia, documentação e fechamento   Status: pending
 Plano de código (a aprovar): `ui/.../app/CollectionsBackupDialog.kt` (ou parte de `CollectionDialogs.kt`), `docs/guides/style-guide.md`, codekb `data-model.md` e `interactions.md`, `.aidlc/backlog.md`.
@@ -57,3 +57,4 @@ Plano de código (a aprovar): `ui/.../app/CollectionsBackupDialog.kt` (ou parte 
 - UNIT-1 (2026-12-06): `make quality` ok; `./gradlew :core:desktopTest :data:desktopTest :ui:desktopTest` exit 0 (inclui `CollectionsDatabaseTest`, 8 testes).
 - UNIT-2 (2026-12-06): `make quality` ok; `./gradlew :core:desktopTest :data:desktopTest :ui:desktopTest` sem falhas (1189 testes). Novos: `CollectionsServiceTest` (15), `CollectionsTest` (6, banco real), caso de coleção em `PlanFiltersTest`. NFR-3 provado com 60 workspaces reais, 200 coleções e 2.000 vínculos (menos de 1 s, teto do teste); os 500 workspaces do requisito não foram medidos.
 - UNIT-3 (2026-12-06): `make quality` ok; `./gradlew :core:desktopTest :data:desktopTest :ui:desktopTest` exit 0 (1201 testes, 0 falhas). Novo: `CollectionsBackupTest` (12): ida e volta, recusas (planejamento, workspace, mais nova, danificado, membro extra), cópia antes de trocar, interrupção em cada passo deixa banco inteiro (M-45).
+- UNIT-4 (2026-12-06): `make quality` ok; `./gradlew :core:desktopTest :data:desktopTest :ui:desktopTest` exit 0. Novos: `CollectionsScreenTest` (10: lista, filtro, criar/renomear/apagar, marcar, só leitura, ausentes, menu agrupado, filtro do Plano, gaveta estreita) e `CollectionsScreenshots` (dois temas, largura 420). O filtro do Plano também vale para a lista do Ciclo.

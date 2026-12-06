@@ -53,6 +53,7 @@ internal fun PlanFilterBar(model: PlanningModel, plan: PlanView) {
             listOf(Choice(ANY_MASCULINE) { choose { copy(subjectUid = null) } }) +
                 plan.subjects.map { subject -> Choice(subject.title) { choose { copy(subjectUid = subject.uid) } } },
         )
+        CollectionChooser(plan, filter, ::choose)
         Chooser(
             "filter-lane",
             "Raia",
@@ -86,4 +87,19 @@ internal fun PlanFilterBar(model: PlanningModel, plan: PlanView) {
             enabled = filter != PlanFilter(),
         ) { Text("Limpar filtros") }
     }
+}
+
+/** The collections of the workspaces the subjects belong to; it is only there once there is a collection. */
+@Composable
+private fun CollectionChooser(plan: PlanView, filter: PlanFilter, choose: (PlanFilter.() -> PlanFilter) -> Unit) {
+    if (plan.collections.isEmpty()) return
+    Chooser(
+        "filter-collection",
+        "Coleção",
+        plan.collections.firstOrNull { it.uid == filter.collectionUid }?.name ?: ANY_FEMININE,
+        listOf(Choice(ANY_FEMININE) { choose { copy(collectionUid = null) } }) +
+            plan.collections.map { collection ->
+                Choice(collection.name) { choose { copy(collectionUid = collection.uid) } }
+            },
+    )
 }

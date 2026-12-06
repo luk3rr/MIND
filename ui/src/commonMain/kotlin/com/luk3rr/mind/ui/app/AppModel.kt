@@ -75,6 +75,9 @@ class AppModel(
     var planning: PlanningModel = PlanningModel(NoPlanningYet)
         private set
 
+    /** The collections of the open folder, which group its workspaces. */
+    val collections = CollectionsModel { core?.collections }
+
     /** True while the screens of synchronization are open over the list of workspaces (no workspace needed). */
     var syncOpen by mutableStateOf(false)
         private set
@@ -115,7 +118,11 @@ class AppModel(
         if (emptyDir != null) return
         startSync(api)
         when (val result = api.listWorkspaces()) {
-            is Result.Ok -> show(Stage.Workspaces(result.data.workspaces))
+            is Result.Ok -> {
+                collections.refresh()
+                show(Stage.Workspaces(result.data.workspaces))
+            }
+
             is Result.Fail -> error = result.error.message
         }
     }
@@ -232,7 +239,11 @@ class AppModel(
     suspend fun backToWorkspaces() {
         val api = core ?: return
         when (val result = api.listWorkspaces()) {
-            is Result.Ok -> show(Stage.Workspaces(result.data.workspaces))
+            is Result.Ok -> {
+                collections.refresh()
+                show(Stage.Workspaces(result.data.workspaces))
+            }
+
             is Result.Fail -> error = result.error.message
         }
     }
