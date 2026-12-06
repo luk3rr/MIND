@@ -60,14 +60,17 @@ private val READER_HELP = listOf(
     ),
     HelpGroup(
         "Navegação",
+        listOf("← → ou h l" to "página anterior e seguinte", "j k" to "rolar", "gg G" to "início e fim do documento"),
+    ),
+    HelpGroup("Busca", listOf("/" to "buscar no PDF", "n N" to "próxima e anterior ocorrência")),
+    HelpGroup(
+        "Zoom",
         listOf(
-            "← → ou h l" to "página",
-            "j k" to "rolar",
-            "gg G" to "início e fim",
-            "Ctrl + e −" to "zoom",
+            "Ctrl + e Ctrl −" to "aumentar e diminuir",
+            "Ctrl + roda do mouse" to "aumentar e diminuir",
+            "Ctrl 0" to "ajustar à janela",
         ),
     ),
-    HelpGroup("Busca", listOf("/" to "buscar", "n N" to "ocorrências")),
 )
 
 /** How long a page stays on screen before it is remembered as where the person is. */
@@ -113,10 +116,10 @@ private fun OpenPdf(model: ReaderModel, novo: NovoItemModel, controls: PdfContro
                     SelectionOverlay(model, novo, controls.canWrite)
                 }
             }
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.s)) {
                 Text(
                     "Página ${model.page} de ${model.total}",
-                    Modifier.weight(1f).testTag("reader-position"),
+                    Modifier.testTag("reader-position"),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 if (controls.keyboardHints) {

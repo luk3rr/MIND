@@ -217,5 +217,10 @@ class PdfTextSelectionTest {
         onNodeWithText("Alt + arrastar").assertExists()
         onNodeWithText("selecionar uma área").assertExists()
         onNodeWithText("Navegação").assertExists()
+        repeat(100) { mainClock.advanceTimeBy(100) }
+        onNodeWithText("Alt + arrastar").assertExists()
+        onNodeWithTag("reader-position").performMouseInput { moveTo(center) }
+        repeat(20) { mainClock.advanceTimeBy(100) }
+        onNodeWithText("Alt + arrastar").assertDoesNotExist()
     }
 }

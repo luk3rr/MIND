@@ -22,6 +22,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runComposeUiTest
@@ -75,6 +76,7 @@ class ReaderScreenshots {
         marked: Boolean = false,
         asked: Boolean = false,
         area: Boolean = false,
+        help: Boolean = false,
     ) {
         val target = folder ?: return
         runComposeUiTest {
@@ -99,6 +101,7 @@ class ReaderScreenshots {
             waitForIdle()
             if (marked) mark()
             if (area) markArea()
+            if (help) showHelp()
             if (asked) {
                 onNodeWithTag("selection-generate").performClick()
                 waitForIdle()
@@ -119,6 +122,12 @@ class ReaderScreenshots {
         waitForIdle()
     }
 
+    private fun ComposeUiTest.showHelp() {
+        mainClock.autoAdvance = false
+        onNodeWithTag("reader-help").performMouseInput { moveTo(center) }
+        repeat(20) { mainClock.advanceTimeBy(100) }
+    }
+
     private fun ComposeUiTest.markArea() {
         val page = rootOf("reader-page-1")
         val width = onNodeWithTag("reader-page-1").fetchSemanticsNode().size.width.toFloat()
@@ -137,6 +146,8 @@ class ReaderScreenshots {
         shoot("reader-3-trecho-marcado", true, 1000, 900, marked = true)
         shoot("reader-3b-trecho-claro", false, 1000, 900, marked = true)
         shoot("reader-4-gerar-do-trecho", true, 1000, 900, marked = true, asked = true)
+        shoot("reader-6-ajuda-escuro", true, 1000, 900, help = true)
+        shoot("reader-6b-ajuda-claro", false, 1000, 900, help = true)
         shoot("reader-5-area-escuro", true, 1000, 900, area = true)
         shoot("reader-5b-area-claro", false, 1000, 900, area = true)
     }

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -34,7 +35,8 @@ import com.luk3rr.mind.ui.theme.LocalPalette
 import com.luk3rr.mind.ui.theme.Space
 
 private val ICON_SIZE = 18.dp
-private val KEY_WIDTH = 160.dp
+private val KEY_WIDTH = 150.dp
+private val TOOLTIP_WIDTH = 380.dp
 
 /**
  * A discreet "?" that lists [groups] in a tooltip while the pointer is over it. It reads [description] for screen
@@ -47,13 +49,21 @@ fun HelpHint(description: String, groups: List<HelpGroup>, modifier: Modifier = 
     TooltipBox(
         positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
         tooltip = {
-            PlainTooltip(containerColor = palette.frame, contentColor = palette.text, shadowElevation = 4.dp) {
-                Column(Modifier.padding(Space.s), verticalArrangement = Arrangement.spacedBy(Space.s)) {
+            PlainTooltip(
+                maxWidth = TOOLTIP_WIDTH,
+                containerColor = palette.frame,
+                contentColor = palette.text,
+                shadowElevation = 4.dp,
+            ) {
+                Column(
+                    Modifier.width(TOOLTIP_WIDTH - Space.m - Space.m).padding(vertical = Space.xs),
+                    verticalArrangement = Arrangement.spacedBy(Space.m),
+                ) {
                     groups.forEach { group -> HelpGroupView(group) }
                 }
             }
         },
-        state = rememberTooltipState(),
+        state = rememberTooltipState(isPersistent = true),
         modifier = modifier,
     ) {
         Box(
@@ -71,12 +81,12 @@ fun HelpHint(description: String, groups: List<HelpGroup>, modifier: Modifier = 
 @Composable
 private fun HelpGroupView(group: HelpGroup) {
     val palette = LocalPalette.current
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    Column(Modifier.fillMaxWidth()) {
         Text(group.title, style = MaterialTheme.typography.labelMedium, color = palette.accent)
         group.lines.forEach { (keys, what) ->
-            Row(horizontalArrangement = Arrangement.spacedBy(Space.m)) {
-                Text(keys, Modifier.width(KEY_WIDTH), color = palette.text)
-                Text(what, color = palette.muted)
+            Row(Modifier.fillMaxWidth()) {
+                Text(keys, Modifier.width(KEY_WIDTH), style = MaterialTheme.typography.bodySmall, color = palette.text)
+                Text(what, style = MaterialTheme.typography.bodySmall, color = palette.muted)
             }
         }
     }
