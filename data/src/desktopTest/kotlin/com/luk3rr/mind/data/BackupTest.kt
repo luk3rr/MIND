@@ -167,4 +167,38 @@ class BackupTest {
             replay.close()
         }
     }
+
+    @Test
+    fun theFoldersAndTagsOfTheMaterialsGoThroughABackupAndComeBack() = runBlocking {
+        val dir = copyFixtureDataDir("review", "study")
+        val source = File(dir, "workspaces/study/workspace.db")
+        migrateFile(source)
+        source.runSql(
+            "INSERT INTO material_folder (name) VALUES ('Site')",
+            "UPDATE material SET folder_id = (SELECT id FROM material_folder) " +
+                "WHERE id = (SELECT min(id) FROM material)",
+            "INSERT INTO material_tag (uid, material_id, title, created_at) SELECT uid || ':exam', id, 'Exam', " +
+                "'2026-03-10T15:00:00.000Z' FROM material WHERE id = (SELECT min(id) FROM material)",
+        )
+        val replay = ScenarioReplay(dir, "study")
+        replay.start()
+        try {
+            val out = ByteArrayOutputStream()
+            val sink = object : ByteSink {
+                override suspend fun write(bytes: ByteArray, length: Int) = out.write(bytes, 0, length)
+            }
+            assertIs<Result.Ok<*>>(replay.core.backup.export(1, sink))
+            val copy = assertIs<Result.Ok<WorkspaceInfo>>(replay.core.backup.import(sourceOf(out.toByteArray()))).data
+            replay.close()
+            val database = File(replay.dir, "workspaces/${folderOf(replay.dir, copy.id)}/workspace.db")
+            assertEquals(listOf("Site"), database.sqlTexts("SELECT name FROM live_material_folder"))
+            assertEquals(listOf("Exam"), database.sqlTexts("SELECT title FROM live_material_tag"))
+            assertEquals(
+                listOf("Site"),
+                database.sqlTexts("SELECT f.name FROM material m INNER JOIN material_folder f ON f.id = m.folder_id"),
+            )
+        } finally {
+            replay.close()
+        }
+    }
 }

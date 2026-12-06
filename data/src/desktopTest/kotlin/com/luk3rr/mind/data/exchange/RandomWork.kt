@@ -30,6 +30,8 @@ private class Draw(val replica: Replica, val random: Random) {
     fun material() = pick("SELECT id FROM live_material")
 
     fun topic() = pick("SELECT id FROM live_topic")
+
+    fun folder() = pick("SELECT id FROM live_material_folder")
 }
 
 /** Cards: drafted, decided, edited and studied. */
@@ -124,6 +126,78 @@ private class TopicWork(private val draw: Draw) {
     }
 }
 
+private val TAGS = listOf("exam", "Exam", "list", "summary", "site")
+
+/** Folders of the materials, and where the materials are and what tags they carry. */
+private class FolderWork(private val draw: Draw) {
+    val actions: List<() -> Unit> = listOf(
+        ::makeFolder,
+        ::renameFolder,
+        ::joinFolders,
+        ::deleteFolder,
+        ::move,
+        ::move,
+        ::tag,
+        ::tag,
+        ::untag,
+    )
+
+    private fun makeFolder() {
+        val name = NAMES[draw.random.nextInt(NAMES.size)]
+        if (draw.pick("SELECT id FROM live_material_folder WHERE lower(name) = lower('$name')") == null) {
+            draw.replica.sql("INSERT INTO material_folder (name) VALUES ('$name')")
+        }
+    }
+
+    private fun renameFolder() {
+        val id = draw.folder() ?: return
+        val name = NAMES[draw.random.nextInt(NAMES.size)]
+        if (draw.pick("SELECT id FROM live_material_folder WHERE lower(name) = lower('$name') AND id != $id") == null) {
+            draw.replica.sql("UPDATE material_folder SET name = '$name' WHERE id = $id")
+        }
+    }
+
+    private fun joinFolders() {
+        val source = draw.folder() ?: return
+        val target = draw.pick("SELECT id FROM live_material_folder WHERE id != $source") ?: return
+        draw.replica.sql(
+            "UPDATE material SET folder_id = $target WHERE folder_id = $source",
+            "UPDATE material_folder SET deleted_at = $AT, merged_into = " +
+                "(SELECT uid FROM material_folder WHERE id = $target) WHERE id = $source",
+        )
+    }
+
+    private fun deleteFolder() {
+        val id = draw.folder() ?: return
+        draw.replica.sql(
+            "UPDATE material SET folder_id = NULL WHERE folder_id = $id",
+            "UPDATE material_folder SET deleted_at = $AT WHERE id = $id",
+        )
+    }
+
+    private fun move() {
+        val material = draw.material() ?: return
+        val folder = if (draw.random.nextInt(4) == 0) null else draw.folder()
+        draw.replica.sql("UPDATE material SET folder_id = $folder WHERE id = $material")
+    }
+
+    private fun tag() {
+        val material = draw.material() ?: return
+        val title = TAGS[draw.random.nextInt(TAGS.size)]
+        draw.replica.sql(
+            "INSERT INTO material_tag (uid, material_id, title, created_at) VALUES ((SELECT uid FROM material " +
+                "WHERE id = $material) || ':' || lower('$title'), $material, '$title', $AT) " +
+                "ON CONFLICT (uid) DO UPDATE SET deleted_at = NULL, title = excluded.title",
+        )
+    }
+
+    private fun untag() {
+        draw.pick("SELECT id FROM live_material_tag")?.let {
+            draw.replica.sql("UPDATE material_tag SET deleted_at = $AT WHERE id = $it")
+        }
+    }
+}
+
 /** Everything else: materials, timer, chat, settings and images. */
 private class LibraryWork(private val draw: Draw) {
     val actions: List<() -> Unit> = listOf(
@@ -194,7 +268,8 @@ private class LibraryWork(private val draw: Draw) {
 internal class RandomWork(private val replica: Replica, private val random: Random) {
     private val draw = Draw(replica, random)
 
-    private val actions = CardWork(draw).actions + TopicWork(draw).actions + LibraryWork(draw).actions
+    private val actions =
+        CardWork(draw).actions + TopicWork(draw).actions + FolderWork(draw).actions + LibraryWork(draw).actions
 
     fun act() {
         if (random.nextInt(SKEW_ONE_IN) == 0) {

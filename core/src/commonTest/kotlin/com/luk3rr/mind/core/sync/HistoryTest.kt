@@ -157,4 +157,13 @@ class HistoryTest {
         assertEquals(listOf(NamedChange("Capítulo 3", Effect.DELETED)), items.kinds.single().names)
         assertEquals(HistoryKind.OTHER, itemsSent(ChangeBatch("log", 0, 2, listOf(chunk))).kinds.single().kind)
     }
+
+    @Test
+    fun `a folder is counted with its name and a tag of a material only comes along`() {
+        val folder = row("material_folder", "f1", "name" to "Cálculo I")
+        val tag = row("material_tag", "t1", "title" to "prova")
+        val items = itemsOf(Merged.Whole(listOf(Applied(folder, Effect.CREATED), Applied(tag, Effect.CREATED)), 0))
+        assertEquals(listOf(HistoryKind.FOLDER), items.kinds.map { it.kind })
+        assertEquals(listOf(NamedChange("Cálculo I", Effect.CREATED)), items.kinds.single().names)
+    }
 }

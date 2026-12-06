@@ -19,7 +19,10 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 
 /** The tables whose rows the app deletes; each has a view of what is left. */
-private val MARKED = listOf("material", "topic", "card_state", "review_log", "study_session", "chat_message", "image")
+private val MARKED = listOf(
+    "material", "material_folder", "material_tag", "topic", "card_state", "review_log", "study_session",
+    "chat_message", "image",
+)
 
 /** The tables read through a view, because of what they hold or what they point to. */
 private val VIEWED = MARKED + listOf("chunk", "item", "generation_run")
@@ -181,7 +184,7 @@ class TombstoneTest {
         val direct = Regex("(?<!DELETE )\\b(FROM|JOIN)\\s+(${VIEWED.joinToString("|")})\\b")
         // The views themselves, the planning, which keeps its marks in a database of its own, and what in the
         // exchange has to see the rows that are gone.
-        val exempt = setOf("Views.sq", "SqlPlanningStore.kt", "TopicJoins.kt", "DeletedText.kt")
+        val exempt = setOf("Views.sq", "SqlPlanningStore.kt", "NameJoins.kt", "DeletedText.kt")
         val offending = File(root, "data/src").walk()
             .filter { it.extension in setOf("kt", "sq") && "Test" !in it.path && it.name !in exempt }
             .flatMap { file ->

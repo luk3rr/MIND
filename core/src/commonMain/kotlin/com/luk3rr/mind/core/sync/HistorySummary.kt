@@ -24,6 +24,7 @@ private fun itemKind(row: RowChange) =
 private val KIND_OF_ENTITY = mapOf(
     "material" to HistoryKind.MATERIAL,
     "topic" to HistoryKind.TOPIC,
+    "material_folder" to HistoryKind.FOLDER,
     "review_log" to HistoryKind.REVIEW,
     "attempt" to HistoryKind.ANSWER,
     "pretest_attempt" to HistoryKind.ANSWER,
@@ -57,7 +58,7 @@ private fun nameOf(kind: HistoryKind, row: RowChange): String? = when (kind) {
 
     HistoryKind.CARD, HistoryKind.QUESTION -> payloadText(row)
 
-    HistoryKind.TOPIC -> row.values.string("name")
+    HistoryKind.TOPIC, HistoryKind.FOLDER -> row.values.string("name")
 
     HistoryKind.CHAT -> row.values.string("question")
 

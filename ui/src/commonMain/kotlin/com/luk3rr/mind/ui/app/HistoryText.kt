@@ -36,6 +36,7 @@ private val WORDS: Map<HistoryKind, Pair<String, String>> = mapOf(
     HistoryKind.CARD to ("card" to "cards"),
     HistoryKind.QUESTION to ("questão" to "questões"),
     HistoryKind.TOPIC to ("tópico" to "tópicos"),
+    HistoryKind.FOLDER to ("pasta" to "pastas"),
     HistoryKind.REVIEW to ("revisão" to "revisões"),
     HistoryKind.ANSWER to ("resposta" to "respostas"),
     HistoryKind.CHAT to ("conversa" to "conversas"),

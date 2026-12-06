@@ -1,0 +1,12 @@
+-- Filename: MaterialTag.sq
+-- Created on: December 6, 2026
+-- Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+
+CREATE TABLE material_tag (
+  id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+  uid TEXT NOT NULL,
+  material_id INTEGER NOT NULL REFERENCES material(id),
+  title TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  deleted_at TEXT
+);

@@ -21,24 +21,22 @@ internal class Incomplete(val rows: Int) : RuntimeException()
 
 private class Step(val applied: Applied? = null, val discarded: Boolean = false, val waiting: Boolean = false)
 
-private const val TOPIC = "topic"
-
 /**
  * Applies one batch inside the transaction already open. [seen] is the position of this log the peer is known to
  * have: what was changed here after it did not see what arrives.
  */
 internal class BatchMerge(
     private val driver: SqlDriver,
-    /** The tables of the exchange, each after the ones its rows point to; topics, when there are, come first. */
+    /** The tables of the exchange, each after the ones its rows point to; the tables of names come first. */
     private val tables: Map<String, RowTable>,
     private val seen: Long,
 ) {
-    private val joins = TopicJoins(driver)
+    private val named = NAMED_TABLES.filter { it.table in tables }.associateWith { NameJoins(driver, it) }
     private val applied = mutableListOf<Applied>()
     private var discarded = 0
 
-    /** The two topics a topic was joined into, here and elsewhere: the one that won and the one that lost. */
-    private val split = mutableListOf<Pair<String, String>>()
+    /** The two rows a row was joined into, here and elsewhere: the one that won and the one that lost. */
+    private val split = mutableListOf<Triple<String, String, String>>()
 
     /** The rows as they were here before something of the batch touched them. */
     private val before = mutableMapOf<String, StoredRow>()
@@ -50,21 +48,24 @@ internal class BatchMerge(
             driver.run("UPDATE writer SET last_stamp = max(last_stamp, ?)", listOf(it))
         }
         var rest = tables.keys.flatMap { byEntity[it].orEmpty() }
-        if (TOPIC in tables) {
-            releaseNames(byEntity[TOPIC].orEmpty())
-            applyAll(rest.filter { it.entity == TOPIC })
-            split.forEach { (won, lost) -> joins.unite(lost, won) }
-            joins.openRings()
-            joins.repoint()
-            val stayed = joins.stayed()
-            rest = rest.filter { it.entity != TOPIC }.map { it.pointingAt(stayed) }
+        if (named.isNotEmpty()) {
+            named.forEach { (table, joins) -> releaseNames(table.table, joins, byEntity[table.table].orEmpty()) }
+            named.forEach { (table, joins) ->
+                applyAll(rest.filter { it.entity == table.table })
+                split.filter { it.first == table.table }.forEach { (_, won, lost) -> joins.unite(lost, won) }
+                joins.openRings()
+                joins.repoint()
+            }
+            val stayed = named.mapKeys { it.key.column }.mapValues { it.value.stayed() }
+            val names = named.keys.map { it.table }.toSet()
+            rest = rest.filter { it.entity !in names }.map { it.pointingAt(stayed) }
         }
         applyAll(rest)
         return Merged.Whole(applied, discarded)
     }
 
-    private fun releaseNames(arriving: List<RowChange>) {
-        val table = tables.getValue(TOPIC)
+    private fun releaseNames(name: String, joins: NameJoins, arriving: List<RowChange>) {
+        val table = tables.getValue(name)
         val renamed = arriving.mapNotNull { change ->
             table.find(change.uid)?.takeIf {
                 it.change.values["name"] != change.values["name"] && table.rules.compare(change, it.change) > 0
@@ -74,10 +75,12 @@ internal class BatchMerge(
         joins.release(renamed.map { it.change.uid })
     }
 
-    /** The row with its topic replaced by the one that stayed, when the topic it names was joined into another. */
-    private fun RowChange.pointingAt(stayed: Map<String, String>): RowChange {
-        val kept = values["topic_id"]?.text()?.let(stayed::get) ?: return this
-        return copy(values = JsonObject(values + ("topic_id" to JsonPrimitive(kept))))
+    /** The row with what it names replaced by the one that stayed, when that was joined into another. */
+    private fun RowChange.pointingAt(stayed: Map<String, Map<String, String>>): RowChange {
+        val changed = stayed.mapNotNull { (column, kept) ->
+            values[column]?.text()?.let(kept::get)?.let { column to JsonPrimitive(it) }
+        }
+        return if (changed.isEmpty()) this else copy(values = JsonObject(values + changed))
     }
 
     private fun applyAll(changes: List<RowChange>) {
@@ -121,16 +124,18 @@ internal class BatchMerge(
         val arriving = change.joinedInto() ?: return
         val held = here?.change?.joinedInto() ?: return
         if (arriving != held) {
-            split += if (rules.compare(change, here.change) > 0) arriving to held else held to arriving
+            val (won, lost) = if (rules.compare(change, here.change) > 0) arriving to held else held to arriving
+            split += Triple(rules.table, won, lost)
         }
     }
 
     private fun written(table: RowTable, change: RowChange, here: StoredRow?): Step {
-        val fitted = if (change.entity == TOPIC) joins.fit(change) else change
+        val joins = named.entries.firstOrNull { it.key.table == change.entity }?.value
+        val fitted = joins?.fit(change) ?: change
         return if (!table.write(fitted, here)) {
             Step(waiting = true)
         } else {
-            // A topic joined on arrival is a change made here: the log already has it as one.
+            // A row joined on arrival is a change made here: the log already has it as one.
             if (fitted === change) note(change)
             val aside = here != null && unseen(here) && setAside(table.rules, here.change)
             Step(Applied(fitted, effectOf(fitted, here?.change)), discarded = aside)

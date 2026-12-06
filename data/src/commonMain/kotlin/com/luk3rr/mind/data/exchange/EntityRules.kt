@@ -70,15 +70,22 @@ private const val SYNCED_SETTINGS =
 /** The synced tables of a workspace, each after the ones its rows point to. */
 internal val WORKSPACE_RULES: List<EntityRules> = listOf(
     EntityRules("topic", OWN, text("name", "deleted_at", "merged_into"), listOf("id"), deleteWins = true),
+    EntityRules("material_folder", OWN, text("name", "deleted_at", "merged_into"), listOf("id"), deleteWins = true),
     EntityRules(
         "material",
         OWN,
         text("title", "kind", "filename", "stored_path", "status") + whole("page_count", "char_count") +
             real("ocr_confidence") +
             text("error_code", "error_detail", "source_url", "created_at", "subject_user", "subject_inferred") +
-            text("analyzed_at", "deleted_at"),
+            text("analyzed_at", "deleted_at") + ref("folder_id", "material_folder"),
         listOf("id", "job_id", "analysis_job_id"),
         deleteWins = true,
+    ),
+    EntityRules(
+        "material_tag",
+        OWN,
+        ref("material_id", "material") + text("title", "created_at", "deleted_at"),
+        listOf("id"),
     ),
     EntityRules(
         "chunk",

@@ -17,6 +17,7 @@ enum class HistoryKind {
     CARD,
     QUESTION,
     TOPIC,
+    FOLDER,
     REVIEW,
     ANSWER,
     CHAT,

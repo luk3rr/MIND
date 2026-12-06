@@ -1,0 +1,11 @@
+-- Filename: MaterialFolder.sq
+-- Created on: December 6, 2026
+-- Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+
+CREATE TABLE material_folder (
+  id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+  name TEXT NOT NULL,
+  uid TEXT,
+  deleted_at TEXT,
+  merged_into TEXT
+);

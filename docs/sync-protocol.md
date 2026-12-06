@@ -20,7 +20,7 @@ This document is the contract of the local-network synchronization between MIND 
 
 ### Rows and changes
 
-The synced tables of a workspace are, in this order (each after the ones its rows point to): `topic`, `material`, `chunk`, `generation_run`, `item`, `card_state`, `review_log`, `attempt`, `pretest_attempt`, `study_session`, `chat_message`, `image`, `meta` (only the study settings and the reading positions). The columns of each that travel are those of the workspace format; local numbers (`id`, job ids) never travel.
+The synced tables of a workspace are, in this order (each after the ones its rows point to): `topic`, `material_folder`, `material`, `material_tag`, `chunk`, `generation_run`, `item`, `card_state`, `review_log`, `attempt`, `pretest_attempt`, `study_session`, `chat_message`, `image`, `meta` (only the study settings and the reading positions). The columns of each that travel are those of the workspace format; local numbers (`id`, job ids) never travel.
 
 - A row is told apart on every device by its **uid**: its own column `uid`; for `card_state`, the uid of its item; for `image`, the hash; for `meta`, the key.
 - A column that points at another row travels as that row's uid. So do the `chunkId` and `materialId` inside the citations of a chat answer; a citation of something that is no longer in the sender's database holds `null` on the wire and `0` in a database.
@@ -38,10 +38,18 @@ The study planning (`planning.db`) is one database per data folder, above the wo
 Two versions of a row are compared the same way on every device, and the greater one stays:
 
 1. For topics, a version that was joined into another topic (`merged_into` set) is above one that was not; of two joins, the one into the smaller uid is greater.
-2. For `topic`, `material`, `review_log`, `study_session` and `chat_message`, and in the planning for `subject`, `lane`, `task` and `marker`, a deleted version is above any live one: deletion wins.
+2. For `topic`, `material_folder`, `material`, `review_log`, `study_session` and `chat_message`, and in the planning for `subject`, `lane`, `task` and `marker`, a deleted version is above any live one: deletion wins.
 3. Then the greater `stamp`, then the greater `device`, then the greater content (the columns by name, written as `name=value` and joined by U+0000).
 
 The order is total, so devices that received the same versions in any order hold the same rows. A version that loses to one that did not see it is kept on the device that merges (never for `card_state`, which follows from the reviews).
+
+### Folders and tags of the materials
+
+A material is in one folder or in none: its column `folder_id` travels as the uid of the folder (empty means none). A folder is a row of `material_folder` (`name`, `deleted_at`, `merged_into`); it is read as none when it is marked as deleted, and a material that a device moved into a folder deleted elsewhere is then in none. Deleting a folder first sets `folder_id` of its materials to empty and then marks the folder, so both are changes like any other.
+
+Folders follow the rule of the topics below: at most one live folder has a given name, compared without case; when two meet, the one with the greater uid is joined into the one with the smaller, with `merged_into`, and the materials that named it are pointed at the one that stayed without recording a change. Rings and chains of joins are resolved as for the topics.
+
+A tag is a row of `material_tag` (`material_id` as the uid of the material, `title`, `created_at`, `deleted_at`). Its uid is the uid of the material, a colon and the tag in lower case, so the same tag of the same material is the same row on every device. Taking a tag away marks `deleted_at`; writing it again clears the mark. A deleted version does not win over a live one here: the greater stamp stays. The tags of a deleted material are not read.
 
 ### Topics with one name
 

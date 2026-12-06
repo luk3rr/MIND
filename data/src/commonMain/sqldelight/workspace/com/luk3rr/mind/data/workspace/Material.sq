@@ -22,5 +22,6 @@ CREATE TABLE material (
   analysis_job_id INTEGER,
   analyzed_at TEXT,
   uid TEXT,
-  deleted_at TEXT
+  deleted_at TEXT,
+  folder_id INTEGER REFERENCES material_folder(id)
 );

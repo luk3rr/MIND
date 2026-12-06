@@ -8,6 +8,11 @@ CREATE VIEW live_material AS SELECT * FROM material WHERE deleted_at IS NULL;
 
 CREATE VIEW live_topic AS SELECT * FROM topic WHERE deleted_at IS NULL;
 
+CREATE VIEW live_material_folder AS SELECT * FROM material_folder WHERE deleted_at IS NULL;
+
+CREATE VIEW live_material_tag AS SELECT * FROM material_tag
+  WHERE deleted_at IS NULL AND EXISTS (SELECT 1 FROM material m WHERE m.id = material_tag.material_id AND m.deleted_at IS NULL);
+
 CREATE VIEW live_card_state AS SELECT * FROM card_state WHERE deleted_at IS NULL;
 
 CREATE VIEW live_review_log AS SELECT * FROM review_log WHERE deleted_at IS NULL;
