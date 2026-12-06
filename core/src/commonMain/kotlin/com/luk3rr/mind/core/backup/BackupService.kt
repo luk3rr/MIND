@@ -74,6 +74,8 @@ internal class BackupService(
     private val known: KnownMigrations,
     private val appVersion: String,
     private val nowMs: () -> Long,
+    /** Runs on the workspace an import made, so it does not share its sync identity with the original here. */
+    private val renewIdentity: suspend (workspaceId: Int) -> Unit = {},
 ) {
     suspend fun fileName(workspaceId: Int): Result<String> {
         val row =
@@ -105,7 +107,9 @@ internal class BackupService(
                 }.orEmpty(),
             )
                 .ifEmpty { DEFAULT_NAME }
-            return named(base, it)
+            val made = named(base, it)
+            if (made is Result.Ok) renewIdentity(made.data.id)
+            return made
         }
     }
 

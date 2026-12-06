@@ -322,7 +322,16 @@ class DefaultCoreApi(
         ),
     )
     override val backup: BackupApi by lazy {
-        BackupApiImpl(BackupService(registry, factory.workspaceArchives(dataDir), known, appVersion, nowMs))
+        BackupApiImpl(
+            BackupService(
+                registry,
+                factory.workspaceArchives(dataDir),
+                known,
+                appVersion,
+                nowMs,
+                com.luk3rr.mind.core.planning.PlanningDevice(factory, dataDir, stores, registry, ids)::renewIfShared,
+            ),
+        )
     }
     override val imports: ImportApi =
         ImportApiImpl(stores, ImportService(normalizer, nowMs, ids, formats, pictures))

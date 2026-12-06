@@ -57,6 +57,22 @@ internal class PlanningDevice(
         }
     }
 
+    /**
+     * Gives a workspace a new identity across devices when another workspace of this device already has its identity
+     * (a backup imported next to its original), so synchronization sees two workspaces, not one.
+     */
+    suspend fun renewIfShared(workspaceId: Int) {
+        val all = rows()
+        val row = all.firstOrNull { it.id == workspaceId } ?: return
+        val uid = identityOf(row) ?: return
+        if (all.none { it.id != workspaceId && identityOf(it) == uid }) return
+        stores.swapping(workspaceId) {
+            factory.openWritableWorkspace(dataDir, row.folder).use { workspace ->
+                workspace.write { saveMeta(WORKSPACE_SYNC_ID_KEY, ids.newId()) }
+            }
+        }
+    }
+
     private suspend fun identityOf(row: WorkspaceRow): String? {
         if (!factory.workspaceExists(dataDir, row.folder)) return null
         return try {
