@@ -45,6 +45,10 @@ ${render("workspace")},
     val planning: List<Migration> = listOf(
 ${render("planning")},
     )
+
+    val collections: List<Migration> = listOf(
+${render("collections")},
+    )
 }
 """,
         )

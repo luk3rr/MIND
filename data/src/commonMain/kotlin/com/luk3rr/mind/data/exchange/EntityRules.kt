@@ -195,3 +195,13 @@ internal val PLANNING_RULES: List<EntityRules> = listOf(
     EntityRules("task_tag", OWN, text("task_uid", "title", "created_at", "deleted_at")),
     EntityRules("queue", OWN, text("current_uid", "created_at", "deleted_at")),
 )
+
+/**
+ * The tables of `collections.db`, classified for the synchronization of BL-42, which does not exist yet: nothing reads
+ * this list in production, and a test makes sure it names every column of the database. A collection stays deleted
+ * whatever is written to it elsewhere; a workspace in a collection follows the greater stamp, as a tag of a task does.
+ */
+internal val COLLECTIONS_RULES: List<EntityRules> = listOf(
+    EntityRules("collection", OWN, text("name", "created_at", "deleted_at"), deleteWins = true),
+    EntityRules("collection_workspace", OWN, text("collection_uid", "workspace_uid", "created_at", "deleted_at")),
+)

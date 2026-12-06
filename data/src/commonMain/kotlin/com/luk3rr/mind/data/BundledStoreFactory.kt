@@ -13,6 +13,7 @@ import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.sqlite.execSQL
 import com.luk3rr.mind.core.store.AppStore
 import com.luk3rr.mind.core.store.AppWritableStore
+import com.luk3rr.mind.core.store.CollectionsStore
 import com.luk3rr.mind.core.store.FOLDER_MARKER_FILE
 import com.luk3rr.mind.core.store.ImageFiles
 import com.luk3rr.mind.core.store.PlanningStore
@@ -255,6 +256,27 @@ class BundledStoreFactory(
         migrateDatabase(planningFile(dataDir), GeneratedMigrations.planning, appliedAt)
 
     private fun planningFile(dataDir: String) = "$dataDir/planning.db"
+
+    override suspend fun collectionsExists(dataDir: String) = fileExists(collectionsFile(dataDir))
+
+    override suspend fun createCollections(dataDir: String, appliedAt: String) {
+        // Made aside and renamed, so a failure in between never leaves a database with only part of its tables.
+        val draft = collectionsFile(dataDir) + ".new"
+        listOf("", "-wal", "-shm").forEach { deleteFile(draft + it) }
+        createDatabase(draft, GeneratedMigrations.collections, appliedAt)
+        renameFile(draft, collectionsFile(dataDir))
+    }
+
+    override suspend fun openCollections(dataDir: String, writable: Boolean): CollectionsStore {
+        val path = collectionsFile(dataDir)
+        if (!writable) return SqlCollectionsStore(readOnlyDriver(path))
+        return SqlCollectionsStore(writableDriver(path), writerId(dataDir))
+    }
+
+    override suspend fun migrateCollections(dataDir: String, appliedAt: String) =
+        migrateDatabase(collectionsFile(dataDir), GeneratedMigrations.collections, appliedAt)
+
+    private fun collectionsFile(dataDir: String) = "$dataDir/collections.db"
 
     override fun workspaceArchives(dataDir: String) = workspaceArchivesOf(dataDir)
 
