@@ -32,9 +32,22 @@ fun jsonDifference(expected: JsonElement, actual: JsonElement, path: String = ""
 /** A field that is `null` counts as absent: the recordings leave some optional fields out and others null. */
 private fun JsonObject.withoutNulls() = filterValues { it != JsonNull }
 
+/**
+ * The fields the library added after the recordings were made (folders and tags of the materials, intent
+ * 261206-material-folders-tags): the recordings have none of them, so an empty one counts as absent.
+ */
+private val ADDED_AFTER_RECORDING = setOf("folderId", "folders", "tags")
+
+private fun JsonObject.withoutEmptyAdditions(expected: JsonObject) = JsonObject(
+    filterNot { (name, value) ->
+        val empty = value == JsonNull || (value is JsonArray && value.isEmpty())
+        name in ADDED_AFTER_RECORDING && name !in expected && empty
+    },
+)
+
 private fun objectDifference(expected: JsonObject, actual: JsonObject, path: String): String? {
     val wanted = expected.withoutNulls()
-    val got = actual.withoutNulls()
+    val got = actual.withoutEmptyAdditions(expected).withoutNulls()
     if (wanted.keys != got.keys) return "$path: keys ${wanted.keys} != ${got.keys}"
     return wanted.keys.firstNotNullOfOrNull {
         jsonDifference(wanted.getValue(it), got.getValue(it), "$path/$it")

@@ -110,10 +110,103 @@ data class MaterialView(
     val progress: Double?,
     val chunkCount: Int,
     val pretestEligible: Int? = null,
+    /** The folder the material is in; `null` is "Sem pasta". */
+    val folderId: Int? = null,
+    /** The tags of the material, in alphabetical order. */
+    val tags: List<String> = emptyList(),
 )
 
+/** A folder of the library with how many materials are in it. */
 @Serializable
-data class MaterialList(val materials: List<MaterialView>)
+data class FolderView(val id: Int, val name: String, val materialCount: Int)
+
+/** The materials of a workspace, its folders (alphabetical) and the tags in use (alphabetical, one spelling each). */
+@Serializable
+data class MaterialList(
+    val materials: List<MaterialView>,
+    val folders: List<FolderView> = emptyList(),
+    val tags: List<String> = emptyList(),
+)
+
+private const val MAX_IDS = 1000
+private const val MAX_TAGS_PER_CALL = 30
+
+/** `folder:create` input. */
+@Serializable
+data class FolderCreateInput(val workspaceId: Int, val name: String) {
+    init {
+        positive(workspaceId, "workspaceId")
+        require(name.length <= MAX_TITLE) { "name is at most $MAX_TITLE characters" }
+    }
+}
+
+/** `folder:rename` input. */
+@Serializable
+data class FolderRenameInput(val workspaceId: Int, val id: Int, val name: String) {
+    init {
+        positive(workspaceId, "workspaceId")
+        positive(id, "id")
+        require(name.length <= MAX_TITLE) { "name is at most $MAX_TITLE characters" }
+    }
+}
+
+/** `folder:delete` input: the materials of the folder go back to no folder. */
+@Serializable
+data class FolderDeleteInput(val workspaceId: Int, val id: Int) {
+    init {
+        positive(workspaceId, "workspaceId")
+        positive(id, "id")
+    }
+}
+
+/**
+ * `material:move` input: the materials go to the folder [folderId], to a new folder called [newFolderName], or to no
+ * folder when both are `null`.
+ */
+@Serializable
+data class MaterialMoveInput(
+    val workspaceId: Int,
+    val ids: List<Int>,
+    val folderId: Int? = null,
+    val newFolderName: String? = null,
+) {
+    init {
+        positive(workspaceId, "workspaceId")
+        require(ids.size in 1..MAX_IDS) { "ids has 1 to $MAX_IDS materials" }
+        ids.forEach { positive(it, "ids") }
+        require(folderId == null || folderId >= 1) { "folderId starts at 1" }
+        require(folderId == null || newFolderName == null) { "folderId or newFolderName, not both" }
+        require(newFolderName == null || newFolderName.length <= MAX_TITLE) {
+            "newFolderName is at most $MAX_TITLE characters"
+        }
+    }
+}
+
+/** `material:tag` input: tags added to and taken away from every one of the materials. */
+@Serializable
+data class MaterialTagsInput(
+    val workspaceId: Int,
+    val ids: List<Int>,
+    val add: List<String> = emptyList(),
+    val remove: List<String> = emptyList(),
+) {
+    init {
+        positive(workspaceId, "workspaceId")
+        require(ids.size in 1..MAX_IDS) { "ids has 1 to $MAX_IDS materials" }
+        ids.forEach { positive(it, "ids") }
+        require(add.size <= MAX_TAGS_PER_CALL && remove.size <= MAX_TAGS_PER_CALL) { "too many tags" }
+        (add + remove).forEach { require(it.length <= MAX_TITLE) { "a tag is at most $MAX_TITLE characters" } }
+    }
+}
+
+/** A way of narrowing the materials to a folder: [folderId] `null` with [none] set is "Sem pasta". */
+@Serializable
+data class FolderChoice(val folderId: Int? = null, val none: Boolean = false) {
+    init {
+        require(folderId == null || folderId >= 1) { "folderId starts at 1" }
+        require(!(none && folderId != null)) { "none or folderId, not both" }
+    }
+}
 
 /** `material:rename` input. */
 @Serializable
@@ -207,8 +300,17 @@ data class ChunkPage(
 
 /** `material:search` input. */
 @Serializable
-data class SearchInput(val workspaceId: Int, val query: String, val limit: Int? = null) {
+data class SearchInput(
+    val workspaceId: Int,
+    val query: String,
+    val limit: Int? = null,
+    /** Search only in the materials of this folder. */
+    val folder: FolderChoice? = null,
+    /** Search only in the materials that have all of these tags. */
+    val tags: List<String> = emptyList(),
+) {
     init {
+        require(tags.size <= MAX_TAGS_PER_CALL) { "too many tags" }
         positive(workspaceId, "workspaceId")
         require(query.length <= MAX_QUERY) { "query is at most $MAX_QUERY characters" }
         require(limit == null || limit in 1..MAX_HITS) { "limit is 1 to $MAX_HITS" }

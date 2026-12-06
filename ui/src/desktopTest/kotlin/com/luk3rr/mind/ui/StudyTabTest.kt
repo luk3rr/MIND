@@ -134,6 +134,8 @@ private class FakeCore(private val warnings: List<String> = emptyList()) : CoreA
 
     override val library: com.luk3rr.mind.core.LibraryApi get() = error("not used")
 
+    override val folders: com.luk3rr.mind.core.FolderApi get() = error("not used")
+
     override val review: com.luk3rr.mind.core.ReviewApi get() = error("not used")
 
     override val authoring: com.luk3rr.mind.core.AuthoringApi get() = error("not used")

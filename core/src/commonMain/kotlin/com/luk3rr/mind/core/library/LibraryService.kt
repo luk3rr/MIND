@@ -14,6 +14,7 @@ import com.luk3rr.mind.core.contract.ChunksInput
 import com.luk3rr.mind.core.contract.EmptyOutput
 import com.luk3rr.mind.core.contract.ErrorCode
 import com.luk3rr.mind.core.contract.FieldError
+import com.luk3rr.mind.core.contract.FolderView
 import com.luk3rr.mind.core.contract.MaterialList
 import com.luk3rr.mind.core.contract.MaterialView
 import com.luk3rr.mind.core.contract.Result
@@ -34,9 +35,9 @@ private const val DEFAULT_HITS = 20
 private const val MAX_TERMS = 32
 private val TERM = Regex("[\\p{L}\\p{N}_]+")
 
-private fun notFound(id: Int) = fail(ErrorCode.MATERIAL_NOT_FOUND, "Não existe material com id $id.")
+internal fun notFound(id: Int) = fail(ErrorCode.MATERIAL_NOT_FOUND, "Não existe material com id $id.")
 
-private fun invalid(field: String, message: String, detail: String = message) =
+internal fun invalid(field: String, message: String, detail: String = message) =
     fail(ErrorCode.VALIDATION_ERROR, message, listOf(FieldError(field, detail)))
 
 private fun ChunkRow.info() = ChunkInfo(
@@ -59,10 +60,16 @@ internal fun matchQuery(query: String): String? {
 
 /** Materials, their chunks and the search (BM25). */
 internal class LibraryService {
-    suspend fun list(store: WorkspaceStore): MaterialList =
-        MaterialList(store.materials().map { viewOf(it, store.eligibleQuestions(it.id).size) })
+    suspend fun list(store: WorkspaceStore): MaterialList {
+        val rows = store.materials()
+        return MaterialList(
+            rows.map { viewOf(it, store.eligibleQuestions(it.id).size) },
+            store.folders().map { FolderView(it.id, it.name, it.materialCount) },
+            tagsInUse(rows),
+        )
+    }
 
-    private suspend fun get(store: WorkspaceStore, id: Int): MaterialRow? = store.material(id)
+    internal suspend fun get(store: WorkspaceStore, id: Int): MaterialRow? = store.material(id)
 
     private suspend fun view(store: WorkspaceStore, id: Int): Result<MaterialView> =
         get(store, id)?.let { Result.Ok(viewOf(it)) } ?: notFound(id)
@@ -161,7 +168,17 @@ internal class LibraryService {
     suspend fun search(store: WorkspaceStore, input: SearchInput): Result<SearchOutput> {
         val limit = input.limit ?: DEFAULT_HITS
         val match = matchQuery(input.query)
-        val rows = if (match == null) emptyList() else store.search(match, limit)
+        val filter = MaterialFilter(input.folder, input.tags.toSet())
+        val rows = when {
+            match == null -> emptyList()
+
+            !filter.active -> store.search(match, limit)
+
+            else -> {
+                val allowed = list(store).materials.filteredBy(filter).map { it.id }.toSet()
+                store.searchIn(match, limit, allowed)
+            }
+        }
         return Result.Ok(
             SearchOutput(
                 rows.map {

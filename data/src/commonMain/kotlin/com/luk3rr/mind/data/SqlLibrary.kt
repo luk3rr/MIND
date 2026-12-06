@@ -11,6 +11,7 @@ import app.cash.sqldelight.db.SqlCursor
 import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.db.SqlPreparedStatement
 import com.luk3rr.mind.core.store.ChunkRow
+import com.luk3rr.mind.core.store.FolderRow
 import com.luk3rr.mind.core.store.JobRow
 import com.luk3rr.mind.core.store.LibraryReads
 import com.luk3rr.mind.core.store.LibraryWriter
@@ -25,7 +26,8 @@ private const val MATERIAL_COLUMNS =
         "m.subject_inferred, m.analyzed_at, m.created_at, " +
         "ij.state, ij.progress, ij.error_code, ij.error_detail, " +
         "aj.state, aj.progress, aj.error_code, aj.error_detail, " +
-        "(SELECT COUNT(*) FROM live_chunk c WHERE c.material_id = m.id) " +
+        "(SELECT COUNT(*) FROM live_chunk c WHERE c.material_id = m.id), " +
+        "CASE WHEN EXISTS (SELECT 1 FROM live_material_folder f WHERE f.id = m.folder_id) THEN m.folder_id END " +
         "FROM live_material m LEFT JOIN job ij ON ij.id = m.job_id LEFT JOIN job aj ON aj.id = m.analysis_job_id "
 
 private const val CHUNK_COLUMNS =
@@ -104,6 +106,7 @@ private fun materialOf(cursor: SqlCursor): MaterialRow = with(Columns(cursor)) {
         importJob = job(),
         analysisJob = job(),
         chunkCount = checkNotNull(int()),
+        folderId = int(),
     )
 }
 
@@ -129,9 +132,28 @@ private fun roleClause(role: String?): Pair<String, List<Any?>> = when (role) {
 }
 
 /** The reads of the library over the bundled SQLite; one connection, so every call takes the [lock]. */
+@Suppress("TooManyFunctions") // one function for each read of the library
 internal class SqlLibraryReads(private val driver: SqlDriver, private val lock: Mutex) : LibraryReads {
     override suspend fun materials(): List<MaterialRow> = lock.withLock {
-        driver.rows(MATERIAL_COLUMNS + "ORDER BY m.id DESC", map = ::materialOf)
+        withTags(driver.rows(MATERIAL_COLUMNS + "ORDER BY m.id DESC", map = ::materialOf))
+    }
+
+    /** The rows with their tags, from one read of the tags of every material. */
+    private fun withTags(rows: List<MaterialRow>, only: Int? = null): List<MaterialRow> {
+        val where = if (only == null) "" else "WHERE material_id = $only "
+        val tags = driver.rows(
+            "SELECT material_id, title FROM live_material_tag ${where}ORDER BY lower(title), title",
+        ) {
+            with(Columns(it)) { checkNotNull(int()) to checkNotNull(text()) }
+        }.groupBy({ it.first }, { it.second })
+        return rows.map { it.copy(tags = tags[it.id].orEmpty()) }
+    }
+
+    override suspend fun folders(): List<FolderRow> = lock.withLock {
+        driver.rows(
+            "SELECT f.id, f.name, (SELECT COUNT(*) FROM live_material m WHERE m.folder_id = f.id) " +
+                "FROM live_material_folder f ORDER BY lower(f.name), f.name",
+        ) { with(Columns(it)) { FolderRow(checkNotNull(int()), checkNotNull(text()), checkNotNull(int())) } }
     }
 
     override suspend fun activeJobs(): List<Int> = lock.withLock {
@@ -141,7 +163,7 @@ internal class SqlLibraryReads(private val driver: SqlDriver, private val lock: 
     }
 
     override suspend fun material(id: Int): MaterialRow? = lock.withLock {
-        driver.rows(MATERIAL_COLUMNS + "WHERE m.id = ?", listOf(id), ::materialOf).firstOrNull()
+        withTags(driver.rows(MATERIAL_COLUMNS + "WHERE m.id = ?", listOf(id), ::materialOf), only = id).firstOrNull()
     }
 
     override suspend fun chunks(materialId: Int, offset: Int, limit: Int, role: String?): List<ChunkRow> =
@@ -180,12 +202,18 @@ internal class SqlLibraryReads(private val driver: SqlDriver, private val lock: 
         driver.rows(CHUNK_COLUMNS + "WHERE id = ?", listOf(id), ::chunkOf).firstOrNull()
     }
 
-    override suspend fun search(match: String, limit: Int): List<SearchRow> = lock.withLock {
+    override suspend fun search(match: String, limit: Int): List<SearchRow> = found(match, limit, null)
+
+    override suspend fun searchIn(match: String, limit: Int, materialIds: Set<Int>): List<SearchRow> =
+        if (materialIds.isEmpty()) emptyList() else found(match, limit, materialIds)
+
+    private suspend fun found(match: String, limit: Int, only: Set<Int>?): List<SearchRow> = lock.withLock {
+        val inside = only?.let { "AND c.material_id IN (${it.joinToString()}) " }.orEmpty()
         driver.rows(
             "SELECT c.id, c.material_id, m.title, c.page, c.section, c.text, bm25(chunk_fts) AS rank " +
                 "FROM chunk_fts JOIN live_chunk c ON c.id = chunk_fts.rowid " +
                 "JOIN live_material m ON m.id = c.material_id " +
-                "WHERE chunk_fts MATCH ? ORDER BY rank LIMIT ?",
+                "WHERE chunk_fts MATCH ? ${inside}ORDER BY rank LIMIT ?",
             listOf(match, limit),
         ) {
             with(Columns(it)) {
@@ -249,5 +277,50 @@ internal class SqlLibraryWriter(private val driver: SqlDriver) : LibraryWriter {
 
     override fun deleteMaterial(id: Int) {
         driver.markDeleted("material", "id = ?", listOf(id))
+    }
+
+    override fun insertFolder(name: String): Int {
+        driver.run("INSERT INTO material_folder (name) VALUES (?)", listOf(name))
+        return driver.rows("SELECT id FROM live_material_folder WHERE name = ?", listOf(name)) {
+            checkNotNull(Columns(it).int())
+        }.single()
+    }
+
+    override fun renameFolder(id: Int, name: String) {
+        driver.run("UPDATE material_folder SET name = ? WHERE id = ?", listOf(name, id))
+    }
+
+    override fun deleteFolder(id: Int) {
+        driver.run("UPDATE material SET folder_id = NULL WHERE folder_id = ?", listOf(id))
+        driver.markDeleted("material_folder", "id = ?", listOf(id))
+    }
+
+    override fun moveMaterials(ids: List<Int>, folderId: Int?) {
+        ids.forEach {
+            driver.run(
+                "UPDATE material SET folder_id = ? WHERE id = ? AND folder_id IS NOT ?",
+                listOf(folderId, it, folderId),
+            )
+        }
+    }
+
+    override fun changeTags(materialId: Int, add: List<String>, remove: List<String>) {
+        val at = driver.writeTime()
+        add.forEach { title ->
+            driver.run(
+                "INSERT INTO material_tag (uid, material_id, title, created_at) VALUES " +
+                    "((SELECT uid FROM live_material WHERE id = ?) || ':' || ?, ?, ?, ?) " +
+                    "ON CONFLICT (uid) DO UPDATE SET deleted_at = NULL, title = excluded.title " +
+                    "WHERE material_tag.deleted_at IS NOT NULL",
+                listOf(materialId, title.lowercase(), materialId, title, at),
+            )
+        }
+        remove.forEach { title ->
+            driver.markDeleted(
+                "material_tag",
+                "uid = (SELECT uid FROM live_material WHERE id = ?) || ':' || ?",
+                listOf(materialId, title.lowercase()),
+            )
+        }
     }
 }

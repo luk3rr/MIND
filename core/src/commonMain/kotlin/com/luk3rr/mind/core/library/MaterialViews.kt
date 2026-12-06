@@ -77,5 +77,11 @@ internal fun viewOf(row: MaterialRow, pretestEligible: Int? = null): MaterialVie
         progress = if (importing) row.importJob?.progress else null,
         chunkCount = row.chunkCount,
         pretestEligible = pretestEligible,
+        folderId = row.folderId,
+        tags = row.tags,
     )
 }
+
+/** The tags in use, one spelling of each (without regard to case), alphabetical. */
+internal fun tagsInUse(rows: List<MaterialRow>): List<String> =
+    rows.flatMap { it.tags }.distinctBy { it.lowercase() }.sortedBy { it.lowercase() }

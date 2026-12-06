@@ -25,15 +25,15 @@ Plano de código (a aprovar): `data/migrations/workspace/0013_material_folders_t
 - [x] T-1.7 Tipo "Pastas" no histórico da sincronização — covers FR-19 — test: `HistorySummary`
 - [x] T-1.8 `docs/sync-protocol.md` §3 e codekb `data-model.md` — covers docs
 
-### UNIT-2 Núcleo: pastas, tags e filtro   Status: not started
+### UNIT-2 Núcleo: pastas, tags e filtro   Status: verified
 Plano de código (a aprovar): `core/.../store/LibraryStore.kt` (+ `FolderRow`, leituras de pastas e tags, escritas de pasta, mover e tags), `core/.../library/LibraryService.kt`, `MaterialViews.kt`, novo `core/.../library/MaterialFilter.kt`, `core/.../contract/LibraryDtos.kt` e `ErrorCode.kt`, `core/.../LibraryApi.kt`, `MaterialImportApi`/serviço de importação (pasta de destino), `data/.../SqlLibrary.kt`, `SqlMaterialImportWriter.kt`.
-- [ ] T-2.1 DTOs e canais novos com padrão (fixtures de paridade lidas sem diferença) — covers contratos — test: `ContractTest`, `ParityFixturesTest`
-- [ ] T-2.2 Serviço de pastas: criar, renomear, apagar (devolve materiais) com as regras de nome — covers FR-1..FR-3 — test: serviço com armazém falso e cenário com banco temporário
-- [ ] T-2.3 Mover e "nova pasta e mover" em uma transação — covers FR-4, FR-5
-- [ ] T-2.4 Tags: `setTags`, unicidade sem diferenciar maiúsculas, limites, remover e tags em uso — covers FR-7, FR-8, FR-18
-- [ ] T-2.5 `list` devolve pastas, contagens e tags; leitura de pasta apagada como "Sem pasta" — covers FR-9, FR-15
-- [ ] T-2.6 `MaterialFilter` e `search` com filtro — covers FR-9, FR-11 — test: tabela de casos
-- [ ] T-2.7 Importação com pasta de destino — covers FR-6
+- [x] T-2.1 DTOs e canais novos com padrão (fixtures de paridade lidas sem diferença) — covers contratos — test: `ContractTest`, `ParityFixturesTest`
+- [x] T-2.2 Serviço de pastas: criar, renomear, apagar (devolve materiais) com as regras de nome — covers FR-1..FR-3 — test: serviço com armazém falso e cenário com banco temporário
+- [x] T-2.3 Mover e "nova pasta e mover" em uma transação — covers FR-4, FR-5
+- [x] T-2.4 Tags: `setTags`, unicidade sem diferenciar maiúsculas, limites, remover e tags em uso — covers FR-7, FR-8, FR-18
+- [x] T-2.5 `list` devolve pastas, contagens e tags; leitura de pasta apagada como "Sem pasta" — covers FR-9, FR-15
+- [x] T-2.6 `MaterialFilter` e `search` com filtro — covers FR-9, FR-11 — test: tabela de casos
+- [ ] T-2.7 Importação com pasta de destino — covers FR-6  (decisão: a importação na pasta é um "mover" feito pela UI depois de importar, na UNIT-3)
 ### UNIT-3 Biblioteca: painel de pastas, tabela, mover e tags   Status: not started
 Plano de código (a aprovar): `ui/.../app/BibliotecaModel.kt`, `BibliotecaScreen.kt`, `MaterialsTable.kt`, novos `FolderPanel.kt`, `MaterialTagsDialog.kt`, `FolderDialogs.kt`, `LibraryFilterBar.kt`; `LibraryExtras.kt` se preciso; capturas em `LibraryScreenshots.kt`.
 - [ ] T-3.1 Modelo: filtro, seleção, pastas, tags, ações (criar, renomear, apagar, mover, marcar tags) — covers FR-1..FR-9

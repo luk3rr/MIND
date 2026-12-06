@@ -670,6 +670,7 @@ class ScriptedCore(
     override val updates: com.luk3rr.mind.core.UpdateApi = ScriptedUpdates(),
     override val dataFolder: com.luk3rr.mind.core.DataFolderApi = ScriptedDataFolder(),
     override val planning: com.luk3rr.mind.core.PlanningApi = ScriptedPlanning(),
+    override val folders: com.luk3rr.mind.core.FolderApi = ScriptedFolders(library),
 ) : CoreApi {
     var claimed = 0
 
@@ -790,8 +791,22 @@ class ScriptedLibrary(
         return openRefusal?.let { fail(ErrorCode.OPEN_FAILED, it) } ?: Result.Ok(EmptyOutput())
     }
 
-    override suspend fun list(input: WorkspaceOnlyInput) =
-        Result.Ok(com.luk3rr.mind.core.contract.MaterialList(materials.toList()))
+    /** The folders of the library, in the order they were made; the list answers them alphabetical with counts. */
+    val folders = mutableListOf<com.luk3rr.mind.core.contract.FolderView>()
+
+    override suspend fun list(input: WorkspaceOnlyInput) = Result.Ok(listing())
+
+    internal fun listing() = com.luk3rr.mind.core.contract.MaterialList(
+        materials.toList(),
+        folders.sortedBy { it.name.lowercase() }
+            .map { it.copy(materialCount = materials.count { m -> m.folderId == it.id }) },
+        materials.flatMap { it.tags }.distinctBy { it.lowercase() }.sortedBy { it.lowercase() },
+    )
+
+    internal fun replace(list: List<com.luk3rr.mind.core.contract.MaterialView>) {
+        materials.clear()
+        materials += list
+    }
 
     override suspend fun rename(
         input: com.luk3rr.mind.core.contract.MaterialRenameInput,
@@ -1036,5 +1051,81 @@ class ScriptedMaterials(private val library: ScriptedLibrary?, var refusal: Stri
         val index = materials.indexOfFirst { it.id == input.id }
         materials[index] = materials[index].copy(analysis = info)
         return com.luk3rr.mind.core.contract.Result.Ok(com.luk3rr.mind.core.contract.AnalyzeOutput(true, info))
+    }
+}
+
+/** Folders and tags over a [ScriptedLibrary]: they change its lists and remember what they were asked. */
+class ScriptedFolders(private val library: ScriptedLibrary) : com.luk3rr.mind.core.FolderApi {
+    val calls = mutableListOf<String>()
+    private var next = 1
+
+    private fun taken(name: String, except: Int? = null) =
+        library.folders.any { it.id != except && it.name.equals(name.trim(), ignoreCase = true) }
+
+    private fun problem(name: String, except: Int?): Result.Fail? = when {
+        name.isBlank() -> refuse("O nome da pasta não pode ser vazio.")
+        taken(name, except) -> refuse("Já existe uma pasta com esse nome.")
+        else -> null
+    }
+
+    private fun refuse(message: String): Result.Fail =
+        fail(ErrorCode.VALIDATION_ERROR, message, listOf(com.luk3rr.mind.core.contract.FieldError("name", message)))
+
+    override suspend fun create(
+        input: com.luk3rr.mind.core.contract.FolderCreateInput,
+    ): Result<com.luk3rr.mind.core.contract.FolderView> {
+        calls += "create:${input.name}"
+        problem(input.name, null)?.let { return it }
+        val folder = com.luk3rr.mind.core.contract.FolderView(next++, input.name.trim(), 0)
+        library.folders += folder
+        return Result.Ok(folder)
+    }
+
+    override suspend fun rename(
+        input: com.luk3rr.mind.core.contract.FolderRenameInput,
+    ): Result<com.luk3rr.mind.core.contract.FolderView> {
+        calls += "rename:${input.id}:${input.name}"
+        problem(input.name, input.id)?.let { return it }
+        val index = library.folders.indexOfFirst { it.id == input.id }
+        library.folders[index] = library.folders[index].copy(name = input.name.trim())
+        return Result.Ok(library.folders[index])
+    }
+
+    override suspend fun delete(input: com.luk3rr.mind.core.contract.FolderDeleteInput): Result<EmptyOutput> {
+        calls += "delete:${input.id}"
+        library.folders.removeAll { it.id == input.id }
+        library.replace(library.materials.map { if (it.folderId == input.id) it.copy(folderId = null) else it })
+        return Result.Ok(EmptyOutput())
+    }
+
+    override suspend fun move(
+        input: com.luk3rr.mind.core.contract.MaterialMoveInput,
+    ): Result<com.luk3rr.mind.core.contract.MaterialList> {
+        calls += "move:${input.ids}:${input.folderId}:${input.newFolderName}"
+        val target = input.newFolderName?.let {
+            val made = create(com.luk3rr.mind.core.contract.FolderCreateInput(input.workspaceId, it))
+            if (made is Result.Fail) return made
+            (made as Result.Ok).data.id
+        } ?: input.folderId
+        library.replace(library.materials.map { if (it.id in input.ids) it.copy(folderId = target) else it })
+        return Result.Ok(library.listing())
+    }
+
+    override suspend fun changeTags(
+        input: com.luk3rr.mind.core.contract.MaterialTagsInput,
+    ): Result<com.luk3rr.mind.core.contract.MaterialList> {
+        calls += "tags:${input.ids}:+${input.add}:-${input.remove}"
+        library.replace(
+            library.materials.map { material ->
+                if (material.id !in input.ids) {
+                    material
+                } else {
+                    val kept = material.tags.filter { tag -> input.remove.none { it.equals(tag, ignoreCase = true) } }
+                    val added = input.add.filter { tag -> kept.none { it.equals(tag, ignoreCase = true) } }
+                    material.copy(tags = (kept + added).sortedBy { it.lowercase() })
+                }
+            },
+        )
+        return Result.Ok(library.listing())
     }
 }
