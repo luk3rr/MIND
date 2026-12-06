@@ -78,6 +78,17 @@ data class TextLine(val text: String, val x: Double, val y: Double, val width: D
 @Serializable
 data class PageTextView(val width: Double, val height: Double, val lines: List<TextLine>)
 
+/**
+ * One line of a page for selecting text: [edges] has one more position than [text] has characters, and character `i`
+ * lies between `edges[i]` and `edges[i + 1]` (points from the left of the page); [y] and [height] are the line's.
+ */
+@Serializable
+data class LayoutLine(val text: String, val edges: List<Double>, val y: Double, val height: Double)
+
+/** `reader:layout` answer; [recognized] is `true` when the lines were read from the picture of a scanned page. */
+@Serializable
+data class PageLayout(val width: Double, val height: Double, val lines: List<LayoutLine>, val recognized: Boolean)
+
 /** `reader:search` input. */
 @Serializable
 data class ReaderSearchInput(val workspaceId: Int, val materialId: Int, val query: String) {

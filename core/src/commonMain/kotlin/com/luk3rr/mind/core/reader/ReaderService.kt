@@ -13,6 +13,7 @@ import com.luk3rr.mind.core.contract.ErrorCode
 import com.luk3rr.mind.core.contract.ImagePutInput
 import com.luk3rr.mind.core.contract.PageBox
 import com.luk3rr.mind.core.contract.PageImage
+import com.luk3rr.mind.core.contract.PageLayout
 import com.luk3rr.mind.core.contract.PageSize
 import com.luk3rr.mind.core.contract.PageTextView
 import com.luk3rr.mind.core.contract.ReaderCropInput
@@ -166,6 +167,14 @@ internal class ReaderService(
         withPdf(input.workspaceId, input.materialId, input.page) { engine, pdf ->
             val size = pdf.pages[input.page - 1]
             Result.Ok(PageTextView(size.width, size.height, textLines(engine.glyphs(pdf.path, input.page))))
+        }
+
+    /** The lines of a page with the place of every character, read from the picture when the page has no text. */
+    suspend fun layout(input: ReaderPageInput): Result<PageLayout> =
+        withPdf(input.workspaceId, input.materialId, input.page) { engine, pdf ->
+            val size = pdf.pages[input.page - 1]
+            val read = engine.layoutGlyphs(pdf.path, input.page)
+            Result.Ok(PageLayout(size.width, size.height, pageLayout(read.glyphs), read.recognized))
         }
 
     suspend fun search(input: ReaderSearchInput): Result<ReaderSearch> =

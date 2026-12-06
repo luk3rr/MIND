@@ -109,12 +109,16 @@ enum class AuthoredOrigin {
     READER,
 }
 
-/** The part of a material an item points to; [page] is `null` for materials with no pages. */
+/**
+ * The part of a material an item points to; [page] is `null` for materials with no pages. A quote taken from several
+ * pages gives the first as [page] and the last as [lastPage].
+ */
 @Serializable
-data class ItemSource(val materialId: Int, val page: Int?, val quote: String) {
+data class ItemSource(val materialId: Int, val page: Int?, val quote: String, val lastPage: Int? = null) {
     init {
         positive(materialId, "materialId")
         require(page == null || page >= 1) { "pages start at 1" }
+        require(lastPage == null || (page != null && lastPage >= page)) { "the last page is not before the first" }
         require(quote.length in 1..MAX_QUOTE) { "quote is 1 to $MAX_QUOTE characters" }
     }
 }
@@ -138,13 +142,20 @@ data class CreateItemInput(
 @Serializable
 data class CreatedItem(val itemId: Int, val topicCreated: Boolean, val sourceLinked: Boolean)
 
-/** `source:resolve` input. */
+/** `source:resolve` input; the text is looked for on [page] or, with [lastPage], on the pages from it to there. */
 @Serializable
-data class ResolveSourceInput(val workspaceId: Int, val materialId: Int, val page: Int?, val text: String) {
+data class ResolveSourceInput(
+    val workspaceId: Int,
+    val materialId: Int,
+    val page: Int?,
+    val text: String,
+    val lastPage: Int? = null,
+) {
     init {
         positive(workspaceId, "workspaceId")
         positive(materialId, "materialId")
         require(page == null || page >= 1) { "pages start at 1" }
+        require(lastPage == null || (page != null && lastPage >= page)) { "the last page is not before the first" }
         require(text.length in 1..MAX_SOURCE_TEXT) { "text is 1 to $MAX_SOURCE_TEXT characters" }
     }
 }

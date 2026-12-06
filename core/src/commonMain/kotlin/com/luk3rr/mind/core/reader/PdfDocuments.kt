@@ -14,6 +14,9 @@ import com.luk3rr.mind.core.contract.PageSize
 /** One character of a page, with its box (none for the space between words or lines) and the number of its line. */
 data class Glyph(val ch: String, val box: PageBox?, val line: Int)
 
+/** The characters a page gave for selecting text, and whether they were read from its picture. */
+data class LayoutGlyphs(val glyphs: List<Glyph>, val recognized: Boolean)
+
 /** A part of the drawn page, in pixels of the page drawn at the scale asked for. */
 data class PixelArea(val left: Int, val top: Int, val width: Int, val height: Int)
 
@@ -30,6 +33,12 @@ interface PdfDocuments {
 
     /** The characters of a page in reading order; the end of a line is a space without a box. */
     suspend fun glyphs(path: String, page: Int): List<Glyph>
+
+    /**
+     * The characters of a page as [glyphs], and when the page has no text of its own and the platform can read it from
+     * the picture, the characters that reading found. Search and quotes never use it: it can be slow.
+     */
+    suspend fun layoutGlyphs(path: String, page: Int): LayoutGlyphs = LayoutGlyphs(glyphs(path, page), false)
 
     /** A page drawn at [scale] pixels per point: all of it, or only [area]. */
     suspend fun draw(path: String, page: Int, scale: Double, area: PixelArea? = null): PageImage

@@ -11,9 +11,11 @@ import com.luk3rr.mind.core.contract.CroppedImage
 import com.luk3rr.mind.core.contract.EmptyOutput
 import com.luk3rr.mind.core.contract.ErrorCode
 import com.luk3rr.mind.core.contract.ImageRef
+import com.luk3rr.mind.core.contract.LayoutLine
 import com.luk3rr.mind.core.contract.OutlineEntry
 import com.luk3rr.mind.core.contract.PageBox
 import com.luk3rr.mind.core.contract.PageImage
+import com.luk3rr.mind.core.contract.PageLayout
 import com.luk3rr.mind.core.contract.PageSize
 import com.luk3rr.mind.core.contract.PageTextView
 import com.luk3rr.mind.core.contract.ReaderCropInput
@@ -80,6 +82,16 @@ class ScriptedReader(var pages: Int = 3, override var available: Boolean = true)
 
     override suspend fun text(input: ReaderPageInput) = Result.Ok(PageTextView(595.0, 842.0, lines))
 
+    /** The lines of a page as set for the test; without a set one, [lines] with every character as wide as the next. */
+    var layouts: Map<Int, PageLayout> = emptyMap()
+    val laidOut = mutableListOf<Int>()
+
+    override suspend fun layout(input: ReaderPageInput): Result<PageLayout> {
+        laidOut += input.page
+        val set = layouts[input.page]
+        return Result.Ok(set ?: PageLayout(595.0, 842.0, lines.map(::layoutLineOf), false))
+    }
+
     override suspend fun search(input: ReaderSearchInput): Result<ReaderSearch> {
         searched += input.query
         return Result.Ok(ReaderSearch(hits, false))
@@ -99,4 +111,10 @@ class ScriptedReader(var pages: Int = 3, override var available: Boolean = true)
         cropped += input
         return Result.Ok(CroppedImage(ImageRef("a".repeat(64)), StoredImageInfo("image/png", 10, 2, 2, false)))
     }
+}
+
+/** A line whose characters are all of the same width, spread over the width of the line. */
+private fun layoutLineOf(line: TextLine): LayoutLine {
+    val step = line.width / line.text.length.coerceAtLeast(1)
+    return LayoutLine(line.text, List(line.text.length + 1) { line.x + step * it }, line.y, line.height)
 }

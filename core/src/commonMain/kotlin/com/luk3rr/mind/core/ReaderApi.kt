@@ -9,6 +9,7 @@ package com.luk3rr.mind.core
 import com.luk3rr.mind.core.contract.CroppedImage
 import com.luk3rr.mind.core.contract.EmptyOutput
 import com.luk3rr.mind.core.contract.PageImage
+import com.luk3rr.mind.core.contract.PageLayout
 import com.luk3rr.mind.core.contract.PageTextView
 import com.luk3rr.mind.core.contract.ReaderCropInput
 import com.luk3rr.mind.core.contract.ReaderInfo
@@ -37,6 +38,9 @@ interface ReaderApi {
 
     suspend fun text(input: ReaderPageInput): Result<PageTextView>
 
+    /** The lines of a page with the place of each character; a page that is a picture is read first. */
+    suspend fun layout(input: ReaderPageInput): Result<PageLayout>
+
     suspend fun search(input: ReaderSearchInput): Result<ReaderSearch>
 
     suspend fun locate(input: ReaderLocateInput): Result<ReaderLocation>
@@ -57,6 +61,8 @@ internal class ReaderApiImpl(private val reader: ReaderService) : ReaderApi {
     override suspend fun page(input: ReaderRenderInput) = reader.page(input)
 
     override suspend fun text(input: ReaderPageInput) = reader.text(input)
+
+    override suspend fun layout(input: ReaderPageInput) = reader.layout(input)
 
     override suspend fun search(input: ReaderSearchInput) = reader.search(input)
 

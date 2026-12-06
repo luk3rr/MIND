@@ -110,6 +110,20 @@ class ReaderServiceTest {
     private fun Result<*>.code() = assertIs<Result.Fail>(this).error.code
 
     @Test
+    fun theLayoutOfAPageGivesTheLinesWithTheirCharacterBorders() = runTest {
+        val layout = reader().layout(ReaderPageInput(1, 1, 1)).data()
+        assertEquals(A4_WIDTH, layout.width)
+        assertEquals(listOf("Primeira linha", "com a Função"), layout.lines.map { it.text })
+        assertEquals(15, layout.lines.first().edges.size)
+        assertFalse(layout.recognized)
+    }
+
+    @Test
+    fun theLayoutOfAPageThatDoesNotExistIsRefused() = runTest {
+        assertEquals(ErrorCode.VALIDATION_ERROR, reader().layout(ReaderPageInput(1, 1, 3)).code())
+    }
+
+    @Test
     fun theTableOfContentsKeepsOnlyEntriesThatPointAtAPageAndHaveAName() = runTest {
         val outline = reader().outline(ReaderTargetInput(1, 1))
         assertEquals(listOf(OutlineEntry("Começo", 1, 0)), (outline as Result.Ok).data.entries)

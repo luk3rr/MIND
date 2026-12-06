@@ -15,12 +15,12 @@ Goal: a pessoa seleciona direto, entre páginas, e age pela barra. DoD: testes d
 
 ## Tasks
 
-### UNIT-1 Núcleo   Status: pending
+### UNIT-1 Núcleo   Status: verified (2026-12-06, exit 0)
 Plano de código (a aprovar): `core/.../contract/ReaderDtos.kt` (`LayoutLine`, `PageLayout`), `contract/AuthoringDtos.kt` (`lastPage`, `ResolvedSource.page`), `core/.../reader/PdfDocuments.kt` (`layoutGlyphs`), novo `core/.../reader/PageLayouts.kt` (glyphs → linhas com bordas), `ReaderService.kt` (`layout`), `core/.../ReaderApi.kt`, `authoring/AuthoringService.kt` (páginas e junção), `store/AuthoringStore` se preciso, `CoreApi.close`; testes em `core/src/commonTest`.
-- [ ] T-1.1 `pageLayout(glyphs)`: bordas por caractere, ligaduras repartidas, espaços entre palavras e linhas — covers FR-5 — test: casos de glifos simulados
-- [ ] T-1.2 `reader:layout` no serviço e na API, com `recognized` — covers FR-1, FR-11 — test: `ReaderServiceTest` com documentos simulados
-- [ ] T-1.3 `lastPage` e `ResolvedSource.page`; busca em várias páginas e junção na quebra; `create` grava a página do chunk — covers FR-7, FR-9 — test: trecho inteiro na 2ª página, trecho que cruza a quebra (FULL), trecho parcial, página sem chunk
-- [ ] T-1.4 Contrato: campos novos com padrão, JSON antigo continua válido — covers contratos — test: `ContractTest`, `ParityFixturesTest` sem diferença
+- [x] T-1.1 `pageLayout(glyphs)`: bordas por caractere, ligaduras repartidas, espaços entre palavras e linhas — covers FR-5 — test: casos de glifos simulados
+- [x] T-1.2 `reader:layout` no serviço e na API, com `recognized` — covers FR-1, FR-11 — test: `ReaderServiceTest` com documentos simulados
+- [x] T-1.3 `lastPage` e `PlacedSource` interno (a página não vai ao contrato: o replay de paridade compara a resposta de `source:resolve`); busca em várias páginas e junção na quebra; `create` grava a página do chunk — covers FR-7, FR-9 — test: trecho inteiro na 2ª página, trecho que cruza a quebra (FULL), trecho parcial, página sem chunk
+- [x] T-1.4 Contrato: campos novos com padrão, JSON antigo continua válido — covers contratos — test: `ContractTest`, `ParityFixturesTest` sem diferença
 
 ### UNIT-2 Dados: OCR com caixas e cache   Status: pending
 Plano de código (a aprovar): `data/.../TesseractOcr.kt` (palavras com caixa e linha, `OcrWord`), novo `OcrCache.kt` (JSON por página, chave por arquivo), `PdfBoxDocuments.kt` (`layoutGlyphs`, `AutoCloseable`, motor e cache), `DesktopDocuments.kt` e `BundledStoreFactory.kt`/`FileExists.kt` (`pdfDocuments(dataDir)`), `MindCore.kt`, `CoreApi.close`; testes em `data/src/desktopTest`.
