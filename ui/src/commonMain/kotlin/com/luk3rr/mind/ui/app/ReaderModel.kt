@@ -75,6 +75,9 @@ class ReaderModel(
     /** True while a text field of the reader has the focus: the letters of the shortcuts are being typed then. */
     internal var typing = false
 
+    /** The `/` key took the person to the search and its character has not arrived yet: it must not be written. */
+    internal var slashPending = false
+
     /** The panel at the side of the pages. */
     internal val side = ReaderSide()
     var jump: PageJump? by mutableStateOf(null)

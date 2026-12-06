@@ -24,6 +24,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.utf16CodePoint
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
@@ -111,7 +118,7 @@ private fun Search(model: ReaderModel, state: ToolbarState, scope: CoroutineScop
         model.query,
         model::type,
         Modifier.width(SEARCH_FIELD).focusRequester(state.search).onFocusChanged { model.typing = it.isFocused }
-            .testTag("reader-query"),
+            .onPreviewKeyEvent { leaveOrSkip(it, model, state.reader) }.testTag("reader-query"),
         placeholder = { Text("Buscar no PDF" + if (state.keyboardHints) " (Ctrl+F)" else "") },
         singleLine = true,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
@@ -124,6 +131,25 @@ private fun Search(model: ReaderModel, state: ToolbarState, scope: CoroutineScop
     )
     Action("Buscar", "reader-search", model.query.isNotBlank()) { scope.launch { model.search() } }
     SearchResult(model)
+}
+
+/** Esc leaves the search and goes back to the reader; the `/` that took the person here is not written into it. */
+private fun leaveOrSkip(event: KeyEvent, model: ReaderModel, reader: FocusRequester): Boolean {
+    if (event.type == KeyEventType.KeyUp) {
+        model.slashPending = false
+        return false
+    }
+    if (event.type == KeyEventType.KeyDown && event.key == Key.Escape) {
+        model.slashPending = false
+        reader.requestFocus()
+        return true
+    }
+    val typedSlash = event.type != KeyEventType.KeyDown && event.utf16CodePoint == '/'.code
+    if (model.slashPending && typedSlash) {
+        model.slashPending = false
+        return true
+    }
+    return false
 }
 
 @Composable

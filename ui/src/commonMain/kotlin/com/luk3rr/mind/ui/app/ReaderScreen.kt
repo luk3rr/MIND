@@ -27,7 +27,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.ui.controls.SidePanelLayout
@@ -118,8 +122,8 @@ fun ReaderScreen(
     // The keys of the reader keep working after the way of reading or the panel changes.
     LaunchedEffect(model.info, model.continuous, model.side.shown) { if (model.info != null) keys.requestFocus() }
     Column(
-        modifier.fillMaxSize().focusRequester(keys).onKeyEvent { shortcuts.handle(it) }
-            .focusable().testTag("reader"),
+        modifier.fillMaxSize().focusRequester(keys).onFocusChanged { if (!it.hasFocus) shortcuts.release() }
+            .onKeyEvent { shortcuts.handle(it) }.takeFocusOnPress(keys).focusable().testTag("reader"),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Header(model, scope, onBack)
@@ -131,6 +135,19 @@ fun ReaderScreen(
         }
     }
     ReaderDialogs(model, novo, scope)
+}
+
+/**
+ * A click anywhere in the reader gives it the focus back, so that the keys work after a field was used: it only
+ * looks at the click (a field that is clicked takes the focus again) and leaves it to whatever is clicked.
+ */
+private fun Modifier.takeFocusOnPress(keys: FocusRequester) = pointerInput(keys) {
+    awaitPointerEventScope {
+        while (true) {
+            val event = awaitPointerEvent(PointerEventPass.Initial)
+            if (event.type == PointerEventType.Press) keys.requestFocus()
+        }
+    }
 }
 
 @Composable
