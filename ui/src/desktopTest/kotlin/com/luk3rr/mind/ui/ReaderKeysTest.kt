@@ -106,6 +106,8 @@ class ReaderKeysTest {
             "the same distance on every interval, no restarts: $deltas",
         )
         val stopped = scrolled()
+        // Let go, it stops where it is: at most the frame that was already on its way, not another step.
+        assertTrue(stopped - start - samples.last() < 0.05f * KEY_SPEED * density, "it kept going after the release")
         mainClock.advanceTimeBy(500)
         assertEquals(stopped, scrolled(), 0.5f)
         // A tap is one step.
@@ -229,5 +231,6 @@ class ReaderKeysTest {
 
     private companion object {
         const val KEY_STEP = 120f
+        const val KEY_SPEED = 900f
     }
 }

@@ -183,8 +183,8 @@ private fun SearchResult(model: ReaderModel) {
             if (found.truncated) " · mostrando as primeiras" else "",
         Modifier.testTag("reader-hits"),
     )
-    Action("‹ achado", "reader-hit-prev") { model.moveHit(-1) }
-    Action("achado ›", "reader-hit-next") { model.moveHit(1) }
+    Action("‹ Anterior", "reader-hit-prev") { model.moveHit(-1) }
+    Action("Próximo ›", "reader-hit-next") { model.moveHit(1) }
 }
 
 @Composable

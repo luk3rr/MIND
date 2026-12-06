@@ -20,6 +20,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.key.utf16CodePoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
 
@@ -135,10 +136,14 @@ private class HeldScroll(private val model: ReaderModel, private val scope: Coro
     /** The j or k that is being held down and the scrolling it started. */
     private var held: Hold? = null
 
+    /** When the last held key was let go, so a release followed at once by a press of the same key is one hold. */
+    private var letGo: Pair<Key, TimeSource.Monotonic.ValueTimeMark>? = null
+
     fun isHolding(key: Key) = held?.key == key
 
     /** Lets go of the held key: the scrolling stops, after the step a short tap always makes. */
     fun release() {
+        held?.let { letGo = it.key to TimeSource.Monotonic.markNow() }
         held?.released = true
         held = null
     }
@@ -148,30 +153,39 @@ private class HeldScroll(private val model: ReaderModel, private val scope: Coro
      * step). Where the page cannot go any further, a page at a time moves to the next or the previous.
      */
     fun hold(key: Key, direction: Float) {
+        // Some systems send a release and a press for every repeat of a held key: that goes on, it is not a new tap.
+        val again = letGo?.let { it.first == key && it.second.elapsedNow() < SAME_HOLD }
         release()
         val hold = Hold(key)
+        if (again == true) hold.tap = false
         held = hold
         scope.launch { scrollWhileHeld(hold, direction) }
     }
 
     private suspend fun scrollWhileHeld(hold: Hold, direction: Float) {
-        var left = KEY_SCROLL_STEP
+        var left = if (hold.tap) KEY_SCROLL_STEP else 0f
         var travelled = 0f
         var last = withFrameNanos { it }
-        while (!hold.released || left > 0f) {
+        var going = true
+        while (going && (!hold.released || left > 0f)) {
             val now = withFrameNanos { it }
-            var step = KEY_SCROLL_SPEED * (now - last) / NANOS_PER_SECOND
+            val seconds = minOf((now - last) / NANOS_PER_SECOND, LONGEST_FRAME)
             last = now
+            // The key may have been let go while waiting for the frame: not a step more than what is owed.
+            var step = if (hold.released && left <= 0f) 0f else KEY_SCROLL_SPEED * seconds
             if (hold.released) step = minOf(step, left)
             left -= step
-            val moved = model.spot.scroll?.invoke(direction * step) ?: return
-            if (moved == 0f && step > 0f) {
-                // Only a press that could not move the page at all turns to the next one.
-                if (travelled == 0f && !model.continuous) turnPage(direction)
-                return
-            }
-            travelled += kotlin.math.abs(moved)
+            val moved = if (step > 0f) model.spot.scroll?.invoke(direction * step) else 0f
+            going = moved != null && !stuck(moved, step, travelled, direction)
+            travelled += kotlin.math.abs(moved ?: 0f)
         }
+    }
+
+    /** Whether the pages did not move though they were asked to; a press that moved nothing at all turns the page. */
+    private fun stuck(moved: Float, step: Float, travelled: Float, direction: Float): Boolean {
+        if (moved != 0f || step <= 0f) return false
+        if (travelled == 0f && !model.continuous) turnPage(direction)
+        return true
     }
 
     private fun turnPage(direction: Float) {
@@ -184,7 +198,16 @@ private class HeldScroll(private val model: ReaderModel, private val scope: Coro
 
     private class Hold(val key: Key) {
         var released = false
+
+        /** Whether a short press must make a whole step; not when it goes on from a hold that was just let go. */
+        var tap = true
     }
 }
 
 private const val NANOS_PER_SECOND = 1_000_000_000f
+
+/** A slow frame must not make a jump: the scrolling counts at most this many seconds for it. */
+private const val LONGEST_FRAME = 0.05f
+
+/** A press of the same key this soon after its release goes on with the same hold. */
+private val SAME_HOLD = 80.milliseconds
