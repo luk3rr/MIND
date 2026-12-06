@@ -17,6 +17,7 @@ import com.luk3rr.mind.core.contract.WorkspaceDeleteInput
 import com.luk3rr.mind.core.contract.WorkspaceInfo
 import com.luk3rr.mind.core.contract.WorkspaceRenameInput
 import com.luk3rr.mind.core.store.WRITER_ACTIVE
+import com.luk3rr.mind.core.sync.COLLECTIONS_SYNC_ID
 import com.luk3rr.mind.core.sync.SyncApi
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -118,6 +119,7 @@ class AppModel(
         watching = background.launch {
             api.dataChanged.collect { change ->
                 val open = (stage as? Stage.Inside)?.workspace?.id
+                if (change.syncId == COLLECTIONS_SYNC_ID) collections.refresh()
                 if (change.workspaceId == null || change.workspaceId == open) bump()
             }
         }

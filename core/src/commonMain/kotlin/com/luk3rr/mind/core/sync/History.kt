@@ -28,6 +28,7 @@ enum class HistoryKind {
     LANE,
     TASK,
     CATEGORY,
+    COLLECTION,
     OTHER,
 }
 

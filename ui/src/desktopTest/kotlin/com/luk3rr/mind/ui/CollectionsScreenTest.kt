@@ -278,4 +278,26 @@ class CollectionsScreenTest {
         onNodeWithTag("collections-error").assertIsDisplayed()
         assertEquals(2, data.rows.size)
     }
+
+    @Test
+    fun aCollectionThatArrivesFromAnotherDeviceAppearsWithTheListOpen() = runComposeUiTest {
+        val data = collections()
+        val sync = ScriptedSync(status())
+        val core = core(data)
+        setContent {
+            com.luk3rr.mind.ui.app.MindApp({ core }, "/data", { NOW }, { 0 }, openSync = { _, _ -> sync })
+        }
+        onNodeWithText("Abrir").performClick()
+        waitForIdle()
+        onAllNodesWithTag("collection-c3").assertCountEquals(0)
+
+        data.rows += ScriptedCollection("c3", "Residência", mutableSetOf(3))
+        kotlinx.coroutines.runBlocking {
+            sync.changes.emit(com.luk3rr.mind.core.sync.DataChanged("collections", null, setOf("collection"), null))
+        }
+        waitUntil(timeoutMillis = 5_000) {
+            onAllNodesWithTag("collection-c3").fetchSemanticsNodes().isNotEmpty()
+        }
+        onNodeWithTag("collection-c3").assertIsDisplayed()
+    }
 }

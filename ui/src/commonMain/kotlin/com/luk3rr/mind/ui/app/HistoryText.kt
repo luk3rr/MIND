@@ -55,6 +55,7 @@ private val WORDS: Map<HistoryKind, Pair<String, String>> = mapOf(
     HistoryKind.LANE to ("raia" to "raias"),
     HistoryKind.TASK to ("tarefa" to "tarefas"),
     HistoryKind.CATEGORY to ("categoria" to "categorias"),
+    HistoryKind.COLLECTION to ("coleção" to "coleções"),
     HistoryKind.OTHER to ("outro dado" to "outros dados"),
 )
 

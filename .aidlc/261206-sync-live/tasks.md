@@ -94,10 +94,10 @@ nenhuma delas precisou mudar de comportamento.
 - [x] T-5.4 Backup de coleções esquece identidade e cursores — FR-14 — test: `CollectionsBackupTest`
 - [x] T-5.5 `docs/sync-protocol.md` e vetores — FR-18 — test: `SyncVectorsTest`
 
-## UNIT-6 — coleções na tela   Status: not started
+## UNIT-6 — coleções na tela   Status: verified (commit a autorizar)
 
-- [ ] T-6.1 Painel de Workspaces e menu de troca relêem com o sinal — FR-8 — test: coleção nova chega com a tela aberta
-- [ ] T-6.2 Nomes do assunto "Coleções" nos resultados e no histórico — FR-17 — test: texto
+- [x] T-6.1 Painel de Workspaces relê as coleções com o sinal (`AppModel.watch`); o menu de troca já relê ao abrir — FR-8 — test: `CollectionsScreenTest` (coleção nova chega com a tela aberta)
+- [x] T-6.2 Nomes do assunto "Coleções" nos resultados e no histórico (`HistoryKind.COLLECTION`, "coleção/coleções") — FR-17 — test: `HistoryTest`, `CollectionsSyncTest`
 
 ## UNIT-7 — lista de versões substituídas   Status: not started
 

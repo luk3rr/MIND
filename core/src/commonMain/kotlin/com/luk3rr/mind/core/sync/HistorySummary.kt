@@ -36,6 +36,7 @@ private val KIND_OF_ENTITY = mapOf(
     "lane" to HistoryKind.LANE,
     "task" to HistoryKind.TASK,
     "marker" to HistoryKind.CATEGORY,
+    "collection" to HistoryKind.COLLECTION,
 )
 
 /** The kind a row counts as; `null` for rows that only come along with others. */
@@ -58,7 +59,7 @@ private fun nameOf(kind: HistoryKind, row: RowChange): String? = when (kind) {
 
     HistoryKind.CARD, HistoryKind.QUESTION -> payloadText(row)
 
-    HistoryKind.TOPIC, HistoryKind.FOLDER -> row.values.string("name")
+    HistoryKind.TOPIC, HistoryKind.FOLDER, HistoryKind.COLLECTION -> row.values.string("name")
 
     HistoryKind.CHAT -> row.values.string("question")
 

@@ -240,6 +240,17 @@ class HistoryTest {
     }
 
     @Test
+    fun `a collection is counted with its name and a workspace put in it only comes along`() {
+        val collection = row("collection", "c1", "name" to "Concurso A")
+        val link = row("collection_workspace", "c1:w1", "collection_uid" to "c1")
+        val items = itemsOf(
+            Merged.Whole(listOf(Applied(collection, Effect.CREATED), Applied(link, Effect.CREATED)), 0),
+        )
+        assertEquals(listOf(HistoryKind.COLLECTION), items.kinds.map { it.kind })
+        assertEquals(listOf(NamedChange("Concurso A", Effect.CREATED)), items.kinds.single().names)
+    }
+
+    @Test
     fun `a folder is counted with its name and a tag of a material only comes along`() {
         val folder = row("material_folder", "f1", "name" to "Cálculo I")
         val tag = row("material_tag", "t1", "title" to "prova")
