@@ -429,6 +429,7 @@ class DefaultCoreApi(
         planningSession.close()
         registry.close()
         stores.close()
+        (extractor as? AutoCloseable)?.close()
     }
 }
 

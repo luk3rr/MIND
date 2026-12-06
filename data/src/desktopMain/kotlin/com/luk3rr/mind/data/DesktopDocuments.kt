@@ -17,6 +17,7 @@ internal fun desktopReader(ocr: OcrEngine?): MaterialExtractor = DocumentReader(
         "pdf" to { bytes, progress -> readPdf(bytes, ocr, progress) },
         "url" to ::readPage,
     ),
+    closing = ocr,
 )
 
 internal actual fun documentReader(dataDir: String): MaterialExtractor =

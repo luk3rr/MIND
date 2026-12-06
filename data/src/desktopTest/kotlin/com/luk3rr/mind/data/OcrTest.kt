@@ -61,6 +61,18 @@ class OcrTest {
         assertTrue(checkNotNull(result.ocrConfidence) > 60.0)
         // The same engine reads a second document.
         assertEquals(1, read("scanned", ocr).pageCount)
+        // Closing ends the engine; closing again does nothing, and a later page starts it again.
+        ocr.close()
+        ocr.close()
+        assertEquals(1, read("scanned", ocr).pageCount)
+        ocr.close()
+        folder.deleteRecursively()
+    }
+
+    @Test
+    fun closingAnEngineThatNeverStartedDoesNothing() {
+        val folder = scratchFolder("tessdata-idle")
+        TesseractOcr(folder).close()
         folder.deleteRecursively()
     }
 }
