@@ -7,7 +7,7 @@
 - Switches: collaborators=off reviewers=off plan_approval=on walking_skeleton=off iteration=unit-major autonomy=gated
 - Verification command: `make quality && ./gradlew :core:desktopTest :data:desktopTest :ui:desktopTest` por unit (só os módulos tocados); `make check` no fim (aprovado 2026-12-06)
 - Language: chat=pt-BR files=pt-BR
-- Current: phase=construction stage=3.5 Code Generation (UNIT-3)   Updated: 2026-12-06
+- Current: phase=construction stage=3.5 Code Generation (UNIT-4)   Updated: 2026-12-06
 - Entrega: commits direto na `main` (D-2); backlog BL-55 (item 52 do dono)
 
 ## Route
@@ -47,7 +47,7 @@ Legend: [x] done · [>] current · [ ] pending · [S] skipped (reason) · [!] ne
 |---|---|---|---|
 | UNIT-1 Núcleo | - | verified | 2026-12-06 |
 | UNIT-2 Dados e OCR | UNIT-1 | verified | 2026-12-06 |
-| UNIT-3 Modelo da seleção | UNIT-1 | pending | |
+| UNIT-3 Modelo da seleção | UNIT-1 | verified | 2026-12-06 |
 | UNIT-4 Gestos e barra | UNIT-3 | pending | |
 | UNIT-5 Capturas e docs | UNIT-2, UNIT-4 | pending | |
 

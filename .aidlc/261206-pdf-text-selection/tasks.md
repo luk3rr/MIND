@@ -30,11 +30,11 @@ Plano de código (a aprovar): `data/.../TesseractOcr.kt` (palavras com caixa e l
 - [x] T-2.4 `pdfDocuments(dataDir)` ligado, fechamento no `close` — covers FR-10
 - [x] T-2.5 A pasta `cache/` só nasce em pasta liberada para gravação (em pasta somente leitura a página escaneada não é lida: `layoutGlyphs(recognize=false)`), fica fora de backup e de sincronização como a `tessdata` — covers M-10, M-45 — test: `ScannedLayoutTest`, `ReaderServiceTest`
 
-### UNIT-3 Modelo da seleção na tela   Status: pending
-Plano de código (a aprovar): novo `ui/.../app/TextSelection.kt` (`TextPos`, ancora e foco, palavra, linha, texto, páginas, retângulos por página), `PageGeometry.kt` (limites de página na área e conversão), `ReaderSelection.kt` (sem `active` e `toggle`; guarda texto e área), `ReaderModel.kt` (`layoutOf(page)` com cache e estado "Lendo a página…"); testes em `ui/src/desktopTest`.
-- [ ] T-3.1 `TextSelection`: ordem, palavra, linha, extensão com shift, texto entre páginas, retângulos por linha — covers FR-1..FR-3, FR-5 — test: unidade pura
-- [ ] T-3.2 `PageGeometry`: ponto da área → (página, ponto), mais próxima entre páginas — covers FR-2 — test: unidade pura
-- [ ] T-3.3 `ReaderModel.layoutOf` com cache, indicador de leitura e falha — covers FR-10, FR-11, NFR-2 — test: leitor simulado
+### UNIT-3 Modelo da seleção na tela   Status: verified (2026-12-06, exit 0)
+Plano de código (a aprovar): novo `ui/.../app/TextSelection.kt` (`TextPos`, ancora e foco, palavra, linha, texto, páginas, retângulos por página), `PageGeometry.kt` (limites de página na área e conversão), `ReaderSelection.kt` (ganha texto e trecho; `active` e `toggle` saem na UNIT-4 junto com o botão, para cada unit compilar), `ReaderModel.kt` (`layoutOf(page)` com cache e estado "Lendo a página…"); testes em `ui/src/desktopTest`.
+- [x] T-3.1 `TextSelection`: ordem, palavra, linha, extensão com shift, texto entre páginas, retângulos por linha — covers FR-1..FR-3, FR-5 — test: unidade pura
+- [x] T-3.2 `PageGeometry`: ponto da área → (página, ponto), mais próxima entre páginas — covers FR-2 — test: unidade pura
+- [x] T-3.3 `ReaderModel.layoutOf` com cache, indicador de leitura e falha — covers FR-10, FR-11, NFR-2 — test: leitor simulado
 
 ### UNIT-4 Gestos, realce e barra   Status: pending
 Plano de código (a aprovar): `ReaderPages.kt` (gestos na área, realce, geometria, rolagem automática, Alt + arrastar), novo `SelectionBar.kt` (barra flutuante), `ReaderPanel.kt` (sai o `SelectionPanel` do painel), `ReaderToolbar.kt` (sai o botão de marcar), `ReaderKeys.kt` (Ctrl+C, Esc, dica), `ReaderScreen.kt` (dica e barra), `SelectionGeneration.kt` e `SelectionGenerationDialog.kt` (intervalo de páginas), `NovoItemModel.kt` (`lastPage`); `docs/guides/style-guide.md` (barra); testes de interface.

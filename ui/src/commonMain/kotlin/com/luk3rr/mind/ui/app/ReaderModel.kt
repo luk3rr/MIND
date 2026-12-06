@@ -7,6 +7,7 @@
 package com.luk3rr.mind.ui.app
 
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.luk3rr.mind.core.CoreApi
@@ -15,6 +16,7 @@ import com.luk3rr.mind.core.contract.MaterialIdInput
 import com.luk3rr.mind.core.contract.OutlineEntry
 import com.luk3rr.mind.core.contract.PageBox
 import com.luk3rr.mind.core.contract.PageImage
+import com.luk3rr.mind.core.contract.PageLayout
 import com.luk3rr.mind.core.contract.ReaderHit
 import com.luk3rr.mind.core.contract.ReaderInfo
 import com.luk3rr.mind.core.contract.ReaderLocateInput
@@ -25,6 +27,8 @@ import com.luk3rr.mind.core.contract.ReaderSearchInput
 import com.luk3rr.mind.core.contract.ReaderTargetInput
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.TimeActivityInput
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlin.math.roundToInt
 
 internal const val MIN_ZOOM = 0.5f
@@ -102,6 +106,14 @@ class ReaderModel(
     var cited: List<PageBox> by mutableStateOf(emptyList())
         private set
 
+    /** The lines of the pages that were read to choose text on them, with the place of every character. */
+    internal val layouts = mutableStateMapOf<Int, PageLayout>()
+
+    /** The page being read for its text, while that takes place: a page that is a picture takes a few seconds. */
+    var waitingFor: Int? by mutableStateOf(null)
+        private set
+    private val layoutLock = Mutex()
+
     /** What is marked on the pages. */
     val selection = ReaderSelection(core, workspaceId, target.materialId)
 
@@ -118,6 +130,24 @@ class ReaderModel(
     }
 
     val total: Int get() = info?.pageCount ?: 0
+
+    /** The lines of a page and their characters; read once, then kept. `null` when the page cannot be read. */
+    internal suspend fun layoutOf(number: Int): PageLayout? {
+        layouts[number]?.let { return it }
+        return layoutLock.withLock {
+            layouts[number] ?: run {
+                waitingFor = number
+                try {
+                    when (val result = core.reader.layout(ReaderPageInput(workspaceId, target.materialId, number))) {
+                        is Result.Fail -> null.also { error = result.error.message }
+                        is Result.Ok -> result.data.also { layouts[number] = it }
+                    }
+                } finally {
+                    waitingFor = null
+                }
+            }
+        }
+    }
 
     val opensOriginals: Boolean get() = core.library.opensOriginals
 
