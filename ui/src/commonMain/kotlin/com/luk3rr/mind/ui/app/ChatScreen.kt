@@ -44,7 +44,7 @@ import kotlinx.coroutines.launch
  */
 @Composable
 fun ChatScreen(model: ChatModel, canWrite: Boolean, scope: CoroutineScope, onSource: (CitationInfo) -> Unit) {
-    LaunchedEffect(model) { model.load() }
+    LaunchedEffect(model, LocalDataRevision.current) { model.load() }
     var confirming by remember { mutableStateOf(false) }
     Column(
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),

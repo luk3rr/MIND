@@ -94,7 +94,7 @@ internal fun ShellContent(
 @Composable
 private fun PlanHeader(screen: ShellScreen) {
     val planning = screen.models.planning
-    LaunchedEffect(planning, screen.model.readOnly) { planning.load() }
+    LaunchedEffect(planning, screen.model.readOnly, LocalDataRevision.current) { planning.load() }
     PlanBand(planning) { subject ->
         // Choosing the section closes what was open over it, so the board is opened after.
         screen.choose(Section.PLANO)

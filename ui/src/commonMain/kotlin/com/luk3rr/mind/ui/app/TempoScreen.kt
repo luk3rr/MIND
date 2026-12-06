@@ -90,7 +90,7 @@ fun TempoScreen(model: TimeModel, nowMs: () -> Long, canWrite: Boolean) {
 internal fun tickingNow(model: TimeModel, nowMs: () -> Long, canWrite: Boolean): Long {
     var now by remember { mutableLongStateOf(nowMs()) }
     // The timer needs to write; in a read-only folder the screen only explains why it is off.
-    LaunchedEffect(model, canWrite) { if (canWrite) model.load() }
+    LaunchedEffect(model, canWrite, LocalDataRevision.current) { if (canWrite) model.load() }
     LaunchedEffect(model) {
         var sinceRead = 0L
         while (true) {

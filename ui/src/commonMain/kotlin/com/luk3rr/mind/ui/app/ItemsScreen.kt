@@ -68,7 +68,9 @@ fun ItemsScreen(model: ItemsModel, novo: NovoItemModel, importer: ImportModel, c
         if (model.loaded) ItemCatalogList(model, canWrite)
     }
     if (novo.open) NovoItemDialog(novo)
-    model.fix.editing?.let { item -> EditDialog(item, model::save, model.fix::close) }
+    model.fix.editing?.let { item ->
+        EditDialog(item, model::save, model.fix::close, saved = { model.fix.saved(item.id) })
+    }
 }
 
 /** The ways to add items: writing one or importing a spreadsheet. */

@@ -37,7 +37,7 @@ private const val ALL_TOPICS = "Todos os tópicos"
 @Composable
 fun CadernoScreen(model: CadernoModel, onRedo: suspend () -> Unit, onStudy: () -> Unit) {
     val scope = rememberCoroutineScope()
-    LaunchedEffect(model) { model.load() }
+    LaunchedEffect(model, LocalDataRevision.current) { model.load() }
     Column(
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(16.dp),

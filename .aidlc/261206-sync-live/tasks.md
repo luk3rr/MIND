@@ -74,11 +74,11 @@ a tela não precisar criar um identificador de sincronização; (3) as leituras 
 Estudar (`open` só pede um card novo se não há um em resposta), Biblioteca e Itens (mantêm seleção e página), então
 nenhuma delas precisou mudar de comportamento.
 
-## UNIT-3 — demais telas e editor   Status: not started
+## UNIT-3 — demais telas e editor   Status: verified (commit a autorizar)
 
-- [ ] T-3.1 Plano (quadro e visão global), Estatísticas, Caderno, Chat, Revisão, Gerar e Tempo — FR-8 — test: UI por tela
-- [ ] T-3.2 Aviso no editor de card e de questão com rascunho — FR-9 — test: rascunho intacto, aviso, "Ver a versão nova" pergunta antes
-- [ ] T-3.3 Capturas dos dois temas — NFR-8 — test: `*Screenshots`
+- [x] T-3.1 Plano (faixa), Estatísticas, Caderno, Chat, Pendente, Tópicos, Revisão/Itens e Tempo relêem com o sinal; Gerar e Praticar não, para não interromper o que está em andamento — FR-8 — test: `LiveRefreshTest`
+- [x] T-3.2 Aviso no editor de card e de questão com rascunho — FR-9 — test: rascunho intacto, aviso, "Ver a versão nova" pergunta antes
+- [x] T-3.3 Capturas dos dois temas — NFR-8 — test: `EditElsewhereScreenshots`
 
 ## UNIT-4 — controles e histórico   Status: not started
 

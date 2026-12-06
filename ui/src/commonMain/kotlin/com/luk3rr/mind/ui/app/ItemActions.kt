@@ -99,6 +99,7 @@ internal fun ItemActions(
                 refused
             },
             onClose = fix::close,
+            saved = { fix.saved(item.id) },
         )
     }
     if (asking) {

@@ -237,6 +237,10 @@ class RevisaoModel(private val core: CoreApi, private val workspaceId: Int) {
     suspend fun edit(item: ReviewItem, changes: ItemChanges): String? =
         saveItem(core.review, workspaceId, item, changes).also { if (it == null) afterChange() }
 
+    /** The item as it is saved now; `null` when it no longer exists. */
+    suspend fun saved(itemId: Int): ReviewItem? =
+        (core.review.get(ReviewItemInput(workspaceId, itemId)) as? Result.Ok)?.data?.item
+
     suspend fun showSource(item: ReviewItem) {
         when (val result = core.review.get(ReviewItemInput(workspaceId, item.id))) {
             is Result.Ok -> source = result.data

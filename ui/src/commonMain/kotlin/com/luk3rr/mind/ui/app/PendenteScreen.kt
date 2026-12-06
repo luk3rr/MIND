@@ -31,7 +31,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun PendenteScreen(model: PendenteModel, canWrite: Boolean, onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
-    LaunchedEffect(model) { model.load() }
+    LaunchedEffect(model, LocalDataRevision.current) { model.load() }
     Column(
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(16.dp),

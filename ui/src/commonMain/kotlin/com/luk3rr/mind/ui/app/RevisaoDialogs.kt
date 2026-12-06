@@ -20,6 +20,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -39,7 +40,7 @@ import com.luk3rr.mind.ui.controls.TextButton
 import kotlinx.coroutines.launch
 
 /** What the person has typed in the edit dialog of one item. */
-internal class EditState(item: ReviewItem) {
+internal class EditState(private val item: ReviewItem) {
     var front by mutableStateOf(item.front)
     var back by mutableStateOf(item.back)
     var topic by mutableStateOf(item.topic.orEmpty())
@@ -49,7 +50,27 @@ internal class EditState(item: ReviewItem) {
     var imagesChanged by mutableStateOf(false)
     var problem: String? by mutableStateOf(null)
     val help = HelpState()
+
+    /** Whether anything differs from [base], the item as it was when the dialog (or the last choice) started. */
+    fun typedOver(base: ReviewItem) = front != base.front || back != base.back || topic != base.topic.orEmpty() ||
+        answer != base.answer.orEmpty() || options.toList() != base.options || images != base.images
+
+    /** Replaces what is typed with [other], as when the person takes the version that came from another device. */
+    fun adopt(other: ReviewItem) {
+        front = other.front
+        back = other.back
+        topic = other.topic.orEmpty()
+        answer = other.answer.orEmpty()
+        options.clear()
+        options.addAll(other.options)
+        images = other.images
+        imagesChanged = false
+    }
 }
+
+/** What the item is for the person: its texts, topic, options and pictures; the rest does not change what is edited. */
+private fun ReviewItem.sameContent(other: ReviewItem) = front == other.front && back == other.back &&
+    topic == other.topic && answer == other.answer && options == other.options && images == other.images
 
 /** The fields of the edit dialog: the texts, the pictures of each field, the topic and the options of a question. */
 @Composable
@@ -88,15 +109,23 @@ private fun EditFields(item: ReviewItem, state: EditState) {
 
 /** Edits the text and the pictures of an item, its topic and, for a question, its options and the right answer. */
 @Composable
-internal fun EditDialog(item: ReviewItem, onSave: suspend (ItemChanges) -> String?, onClose: () -> Unit) {
+internal fun EditDialog(
+    item: ReviewItem,
+    onSave: suspend (ItemChanges) -> String?,
+    onClose: () -> Unit,
+    /** The item as it is saved now; with it, the dialog notices that another device changed the item. */
+    saved: (suspend () -> ReviewItem?)? = null,
+) {
     val scope = rememberCoroutineScope()
     val state = remember(item.id) { EditState(item) }
+    val elsewhere = rememberChangedElsewhere(item, state, saved)
     val optionsEditable = item.kind == "question" && item.subtype != "certo_errado"
     AlertDialog(
         onDismissRequest = onClose,
         title = { Text("Editar item") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                ChangedElsewhere(elsewhere, state)
                 EditFields(item, state)
             }
         },
@@ -217,6 +246,100 @@ private fun QuestionFields(
                 label = { Text(it.key) },
                 modifier = Modifier.heightIn(min = TOUCH_TARGET).testTag("edit-answer-${it.key}"),
             )
+        }
+    }
+}
+
+/** What the dialog knows about the item having changed in another device while it is open. */
+internal class ChangedElsewhere {
+    /** The version that came from the other device, until the person chooses. */
+    var newer: ReviewItem? by mutableStateOf(null)
+        internal set
+
+    /** The item was deleted in another device. */
+    var gone by mutableStateOf(false)
+        internal set
+
+    /** The person asked to take [newer] and is being asked to confirm. */
+    var confirming by mutableStateOf(false)
+        internal set
+
+    /** What the dialog compares with: the item as it was when it opened or as the person last chose to keep it. */
+    internal var base: ReviewItem? = null
+}
+
+/**
+ * Reads the item again each time another device changed something. Without anything typed the new version just
+ * replaces the old one; with a draft the draft stays and the person is told.
+ */
+@Composable
+private fun rememberChangedElsewhere(
+    item: ReviewItem,
+    state: EditState,
+    saved: (suspend () -> ReviewItem?)?,
+): ChangedElsewhere {
+    val memory = remember(item.id) { ChangedElsewhere().also { it.base = item } }
+    val revision = LocalDataRevision.current
+    LaunchedEffect(item.id, revision) {
+        val base = memory.base
+        val now = if (revision > 0 && saved != null && base != null) saved() else return@LaunchedEffect
+        when {
+            now == null -> memory.gone = true
+
+            now.sameContent(base) -> memory.newer = null
+
+            !state.typedOver(base) -> {
+                state.adopt(now)
+                memory.base = now
+                memory.newer = null
+            }
+
+            else -> memory.newer = now
+        }
+    }
+    return memory
+}
+
+/** The notice above the fields: the item changed elsewhere, and what the person can do about it. */
+@Composable
+internal fun ChangedElsewhere(memory: ChangedElsewhere, state: EditState) {
+    if (memory.gone) {
+        Text(
+            "Este item foi apagado em outro aparelho.",
+            Modifier.testTag("edit-gone"),
+            color = MaterialTheme.colorScheme.error,
+        )
+        return
+    }
+    val newer = memory.newer ?: return
+    Column(Modifier.testTag("edit-elsewhere"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text("Este item mudou em outro aparelho. O que você digitou continua aqui.")
+        if (memory.confirming) {
+            Text("Trocar pelo texto novo? O que você digitou será perdido.")
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(
+                    {
+                        state.adopt(newer)
+                        memory.base = newer
+                        memory.newer = null
+                        memory.confirming = false
+                    },
+                    Modifier.testTag("edit-elsewhere-confirm"),
+                ) { Text("Trocar") }
+                TextButton({ memory.confirming = false }) { Text("Cancelar") }
+            }
+        } else {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TextButton({ memory.confirming = true }, Modifier.testTag("edit-elsewhere-see")) {
+                    Text("Ver a versão nova")
+                }
+                TextButton({
+                    memory.base = newer
+                    memory.newer = null
+                }, Modifier.testTag("edit-elsewhere-keep")) {
+                    Text("Manter a minha")
+                }
+            }
         }
     }
 }

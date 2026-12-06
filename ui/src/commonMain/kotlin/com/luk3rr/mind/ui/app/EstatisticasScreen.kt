@@ -48,7 +48,7 @@ fun EstatisticasScreen(
     onTrain: (Int) -> Unit = {},
     onSeeItems: (Int) -> Unit = {},
 ) {
-    LaunchedEffect(model) { model.load() }
+    LaunchedEffect(model, LocalDataRevision.current) { model.load() }
     Column(
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(16.dp),

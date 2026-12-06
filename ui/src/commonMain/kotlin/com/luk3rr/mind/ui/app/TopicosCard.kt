@@ -60,7 +60,7 @@ fun TopicosCard(
     onTrain: (TopicInfo) -> Unit = {},
     onSeeItems: (Int) -> Unit = {},
 ) {
-    LaunchedEffect(model) { model.load() }
+    LaunchedEffect(model, LocalDataRevision.current) { model.load() }
     var action: TopicAction? by remember { mutableStateOf(null) }
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -201,7 +201,9 @@ private fun Items(model: RevisaoModel, run: RunView, canWrite: Boolean) {
         slice.items.forEach { ItemCard(it, model, canWrite, scope) { item -> editing = item } }
         Pager(model.itemsPosition, slice)
     }
-    editing?.let { item -> EditDialog(item, { model.edit(item, it) }) { editing = null } }
+    editing?.let { item ->
+        EditDialog(item, { model.edit(item, it) }, { editing = null }, saved = { model.saved(item.id) })
+    }
     if (topicDialog) TopicDialog({ model.bulk(BulkAction.TOPIC, it) }) { topicDialog = false }
     model.source?.let { SourceDialog(it, model::closeSource) }
 }
