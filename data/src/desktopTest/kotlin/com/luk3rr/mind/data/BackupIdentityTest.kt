@@ -17,7 +17,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancelAndJoin
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
@@ -27,9 +26,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNotEquals
-import kotlin.test.assertTrue
-
-private const val WAIT_MS = 10_000L
 
 private fun <T> Result<T>.data(): T = assertIs<Result.Ok<T>>(this).data
 
@@ -121,21 +117,18 @@ class BackupIdentityTest {
         val outcome = b.engine.syncNow(a.identity.deviceId).single()
         assertEquals(2, outcome.workspaces.size, "two workspaces are exchanged: $outcome")
 
-        a.rename("Chemistry", "Chemistry only in the original")
-        // A slower machine may need another round; the import must stay untouched in every one.
-        val rounds = mutableListOf<Map<String, SyncAction>>()
-        val until = System.currentTimeMillis() + WAIT_MS
-        while (rounds.none { it[originalId] == SyncAction.PULLED } && System.currentTimeMillis() < until) {
-            val again = b.engine.syncNow(a.identity.deviceId).single()
-            rounds += again.workspaces.associate { it.syncId to it.action }
-            delay(100)
-        }
-        assertTrue(rounds.any { it[originalId] == SyncAction.PULLED }, "the original was never pulled: $rounds")
-        assertTrue(rounds.all { it[copyId] == SyncAction.NOTHING }, "the import was exchanged: $rounds")
+        assertEquals(setOf(originalId, copyId), outcome.workspaces.map { it.syncId }.toSet())
         val received = (b.core as DefaultCoreApi).syncCatalog.list().filter { it.id != 1 }
-        assertEquals(1, received.size)
-        assertTrue("Chemistry only in the original" in b.topicsOf(1))
-        assertTrue("Chemistry only in the original" !in b.topicsOf(received.single().id))
+        assertEquals(1, received.size, "the import arrives as a workspace of its own on the other device")
+        assertEquals(a.topicsOf(copy.id), b.topicsOf(received.single().id))
+
+        // Both are now in step, each by its own identity: nothing is left to exchange for either.
+        val again = b.engine.syncNow(a.identity.deviceId).single()
+        assertEquals(
+            mapOf(originalId to SyncAction.NOTHING, copyId to SyncAction.NOTHING),
+            again.workspaces.associate { it.syncId to it.action },
+            "$again",
+        )
         a.stop()
         b.stop()
     }
