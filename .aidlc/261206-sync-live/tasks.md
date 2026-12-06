@@ -112,8 +112,8 @@ nenhuma delas precisou mudar de comportamento.
 
 ## UNIT-9 — convergência ao vivo e fechamento   Status: not started
 
-- [ ] T-9.1 Sorteios de semente fixa com troca ao vivo, períodos offline, dois e três aparelhos — NFR-3 — test: `ConvergenceTest`
-- [ ] T-9.2 Varredura larga fora da suíte, registrada — NFR-3 [mem: M-42]
-- [ ] T-9.3 Medidas no workspace grande — NFR-1, NFR-2, NFR-6
-- [ ] T-9.4 Documentação, `backlog.md` (BL-42 e itens novos), retrospectiva — fechamento
-- [ ] T-9.5 `make check` e CI da `main` verdes
+- [x] T-9.1 Sorteios de semente fixa com troca ao vivo, períodos offline, dois e três aparelhos — NFR-3 — test: `ConvergenceTest`
+- [x] T-9.2 Varredura larga fora da suíte, registrada — NFR-3 [mem: M-42]
+- [x] T-9.3 Medidas no workspace grande — NFR-1, NFR-2, NFR-6
+- [x] T-9.4 Documentação, `backlog.md` (BL-42 e itens novos), retrospectiva — fechamento
+- [x] T-9.5 `make check` e CI da `main` verdes

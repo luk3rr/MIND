@@ -17,12 +17,20 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.measureTime
 
 private val FIRST_LIMIT = 60.seconds
 private val NIGHT_LIMIT = 5.seconds
 private val QUIET_LIMIT = 1.seconds
+
+/** The 5 s from a write to the other device, less the 2 s a live exchange waits for the writing to go quiet. */
+private val LIVE_LIMIT = 3.seconds
+
+/** What it costs to see whether there is something to tell a device that has everything. */
+private val LOOK_LIMIT = 50.milliseconds
+private const val LOOKS = 5
 
 private const val REVIEWED = 150
 private const val OTHER = 50
@@ -73,6 +81,37 @@ class ExchangeTimeTest {
             assertTrue(first <= FIRST_LIMIT, "first exchange in $first")
             assertTrue(night <= NIGHT_LIMIT, "a night of study in $night")
             assertTrue(quiet <= QUIET_LIMIT, "nothing new in $quiet")
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun aSingleWriteReachesTheOtherDeviceInTimeAndLookingForOneCostsLittle() {
+        val root = scratchFolder("mind-exchange-live")
+        try {
+            val shared = File(root, "shared/workspace.db")
+            shared.parentFile.mkdirs()
+            migrateFile(shared, frozenMigrations)
+            fillLarge(shared)
+            migrateFile(shared)
+            val here = Replica(root, "here", shared)
+            val there = Replica(root, "there", shared)
+            here.take(there, null)
+            there.take(here, null)
+
+            val peer = there.exchange { it.head() }
+            val before = here.database.readBytes().contentHashCode()
+            val look = (1..LOOKS).minOf { measureTime { assertEquals(false, here.exchange { it.pending(peer) }) } }
+            assertEquals(before, here.database.readBytes().contentHashCode(), "looking wrote something")
+
+            there.sql("UPDATE item SET edited = 1, source_title = 'there' WHERE id = (SELECT min(id) FROM item)")
+            assertTrue(there.exchange { it.pending(here.exchange { head -> head.head() }) })
+            val live = here.take(there, File(root, "live.db"))
+
+            println("large workspace live: one write reaches the other in $live, looking for something to tell $look")
+            assertTrue(live <= LIVE_LIMIT, "one write in $live")
+            assertTrue(look <= LOOK_LIMIT, "looking in $look")
         } finally {
             root.deleteRecursively()
         }

@@ -25,7 +25,7 @@ private const val MINUTE = 60_000L
 
 /** Three fake devices that paired with each other and share one workspace; none of them sees the others yet. */
 @OptIn(ExperimentalCoroutinesApi::class)
-private class Trio(private val scope: TestScope) {
+internal class Trio(private val scope: TestScope) {
     val world = World()
     private var n = 0
     private val ids = IdSource { "live-${++n}" }

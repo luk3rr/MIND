@@ -39,8 +39,8 @@ Legend: [x] done · [>] current · [ ] pending · [S] skipped (reason) · [!] ne
 | UNIT-5 | UNIT-1 | verified (CI verde) | 2026-12-06 |
 | UNIT-6 | UNIT-5 | verified (CI verde) | 2026-12-06 |
 | UNIT-7 | UNIT-5 | verified (CI verde) | 2026-12-06 |
-| UNIT-8 | UNIT-7 | built, awaiting commit | 2026-12-06 |
-| UNIT-9 | UNIT-4, UNIT-6, UNIT-8 | not started | |
+| UNIT-8 | UNIT-7 | verified (commit fecbfe3) | 2026-12-06 |
+| UNIT-9 | UNIT-4, UNIT-6, UNIT-8 | built, awaiting commit | 2026-12-06 |
 
 ## Open assumptions
 
