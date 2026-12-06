@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Coleções de workspaces</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#282A36;--panel:#21222C;--frame:#191A21;--raised:#343746;--line:#44475A;--text:#F8F8F2;--muted:#A7ABBE;--accent:#BD93F9;--success:#50FA7B;--info:#8BE9FD;--danger:#FF5555;--warning:#FFB86C}
+body.light{--bg:#FFFBEB;--panel:#F5F0DC;--frame:#EBE6D1;--raised:#FFFFFF;--line:#D9D4C0;--text:#1F1F1F;--muted:#5F5A45;--accent:#644AC9;--success:#14710A;--info:#036A96;--danger:#CB3A2A;--warning:#A34D14}
+*{box-sizing:border-box}
+body{margin:0;background:var(--frame);color:var(--text);font:13.5px system-ui,sans-serif}
+.bar{display:flex;gap:6px;flex-wrap:wrap;padding:10px 16px;background:var(--frame);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
+.bar button{background:var(--raised);color:var(--text);border:1px solid var(--line);border-radius:4px;padding:5px 10px;cursor:pointer}
+.bar button.on{border-color:var(--accent);color:var(--accent)}
+.screen{display:none;padding:16px}.screen.on{display:block}
+.note{color:var(--muted);max-width:820px;margin:0 0 12px}
+.app{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:16px;max-width:1040px}
+.app.narrow{max-width:420px}
+h2{margin:0 0 10px;font-size:20px;font-weight:600}
+.split{display:flex;gap:12px;align-items:flex-start}
+.side{width:190px;flex:none;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px}
+.side h4{margin:2px 4px 6px;color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.fol{display:flex;justify-content:space-between;gap:6px;padding:5px 8px;border-radius:4px;border-left:3px solid transparent}
+.fol.sel{background:var(--raised);border-left-color:var(--accent)}
+.fol .n{color:var(--muted)}
+.main{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
+.line{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.field{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:5px 8px;color:var(--muted);flex:1;min-width:120px}
+.field.focus{border-color:var(--accent);color:var(--text)}
+.btn{background:var(--raised);border:1px solid var(--line);border-radius:4px;padding:5px 10px;color:var(--text)}
+.btn.main{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.btn.danger{background:var(--danger);border-color:var(--danger);color:var(--bg)}
+.txt{color:var(--accent);padding:5px 6px}
+.tag{border:1px solid var(--line);background:var(--raised);border-radius:4px;padding:2px 7px;display:inline-block}
+.tag.on{border-color:var(--accent);color:var(--accent)}
+.pill{border-radius:10px;padding:1px 8px;border:1px solid currentColor;font-size:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{width:100%;border-collapse:collapse}
+th{color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;text-align:left;padding:6px 10px;font-weight:500}
+td{padding:7px 10px;vertical-align:top}
+tr:nth-child(even) td{background:rgba(127,127,127,.07)}
+tr.act td{background:rgba(127,127,127,.18)}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+.sub{color:var(--muted);font-size:12.5px}
+.chk{display:inline-block;width:14px;height:14px;border:1px solid var(--muted);border-radius:3px;vertical-align:middle}
+.chk.on{background:var(--accent);border-color:var(--accent)}
+.sel-bar{display:flex;gap:8px;align-items:center;background:var(--raised);border:1px solid var(--accent);border-radius:6px;padding:6px 10px}
+.dialog{width:380px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px}
+.dialog h3{margin:0 0 8px;font-size:14.5px}
+.dialog p{margin:0 0 10px;color:var(--muted)}
+.dialog .foot{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+label{display:block;color:var(--muted);font-size:12px;margin:8px 0 3px}
+.list{margin-top:4px;background:var(--raised);border:1px solid var(--line);border-radius:4px}
+.opt{padding:5px 8px;display:flex;justify-content:space-between}.opt.sel{background:var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.empty{padding:22px;text-align:center;color:var(--muted)}
+.drawer{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px;margin-bottom:10px}
+.tip{color:var(--muted);font-size:12px}
+.row2{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.menu{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px;width:250px}.menu .g{color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;padding:6px 8px 2px}.menu .i{padding:6px 8px;border-radius:4px}.menu .i.cur{background:var(--raised);border-left:3px solid var(--accent)}.menu hr{border:0;border-top:1px solid var(--line);margin:4px 0}.wcard{padding:12px 14px;display:flex;flex-direction:column;gap:8px;margin-bottom:8px}.wcard .btns{display:flex;gap:6px;flex-wrap:wrap}.dim{opacity:.6}</style></head><body>
+<div class="bar" id="bar"></div>
+
+<div class="screen on" id="s1"><p class="note">1. Tela Workspaces no PC. À esquerda o painel de coleções (<code>SidePanelLayout</code>, como o de pastas da Biblioteca): Todas, Sem coleção e cada coleção com a contagem; escolher uma filtra os cartões. Cada cartão mostra as coleções do workspace e ganha "Coleções…". Um workspace em duas coleções aparece nas duas.</p>
+<div class="app"><h2>Workspaces</h2><div class="split">
+ <div class="side"><h4>Coleções</h4>
+  <div class="fol"><span>Todas</span><span class="n">6</span></div>
+  <div class="fol"><span>Sem coleção</span><span class="n">1</span></div>
+  <div class="fol sel"><span>Concurso A</span><span class="n">4</span></div>
+  <div class="fol"><span>Concurso B</span><span class="n">3</span></div>
+  <div class="fol"><span>Idiomas</span><span class="n">1</span></div>
+  <div style="margin-top:8px" class="line"><span class="txt">+ Nova coleção</span></div>
+  <div class="tip" style="padding:4px 8px">Renomear e Apagar no menu da coleção (⋯)</div></div>
+ <div class="main">
+  <div class="sub">Coleção “Concurso A” · 4 de 6 workspaces</div>
+  <div class="card wcard"><b>Direito Constitucional</b><div class="sub">Coleções: <span class="tag">Concurso A</span></div><div class="btns"><span class="btn main">Abrir</span><span class="btn">Coleções…</span><span class="btn">Exportar</span><span class="btn">Renomear</span><span class="btn">Excluir</span></div></div>
+  <div class="card wcard"><b>Matemática Básica</b><div class="sub">Coleções: <span class="tag">Concurso A</span> <span class="tag">Concurso B</span></div><div class="btns"><span class="btn main">Abrir</span><span class="btn">Coleções…</span><span class="btn">Exportar</span><span class="btn">Renomear</span><span class="btn">Excluir</span></div></div>
+  <div class="card wcard"><b>Português</b><div class="sub">Coleções: <span class="tag">Concurso A</span></div><div class="btns"><span class="btn main">Abrir</span><span class="btn">Coleções…</span><span class="btn">Exportar</span><span class="btn">Renomear</span><span class="btn">Excluir</span></div></div>
+  <div class="line"><span class="btn main">Novo workspace</span><span class="btn">Importar backup</span><span class="btn">Backup das coleções…</span><span class="btn">Trocar de pasta</span><span class="btn">Dispositivos</span></div>
+ </div></div></div></div>
+
+<div class="screen" id="s2"><p class="note">2. Criar, renomear e apagar coleção. Nome aparado, 1 a 80 caracteres, único sem diferenciar maiúsculas (mensagem sob o campo). Apagar remove só a coleção: os workspaces nunca são apagados e voltam a "Sem coleção" se não estiverem em outra; o botão usa danger.</p>
+<div class="row2"><div class="dialog"><h3>Nova coleção</h3><label>Nome</label><div class="field focus">Concurso B</div><div class="foot"><span class="txt">Cancelar</span><span class="btn main">Criar</span></div></div>
+<div class="dialog"><h3>Renomear coleção</h3><label>Nome</label><div class="field focus">concurso a</div><p style="color:var(--danger);margin:6px 0 0">Já existe uma coleção com esse nome.</p><div class="foot"><span class="txt">Cancelar</span><span class="btn main">Salvar</span></div></div>
+<div class="dialog"><h3>Apagar coleção</h3><p>Apagar “Concurso A” remove só a coleção. Os 4 workspaces dela continuam como estão; 3 deles não estão em outra coleção e passam para “Sem coleção”. Isso não pode ser desfeito.</p><div class="foot"><span class="txt">Cancelar</span><span class="btn danger">Apagar coleção</span></div></div></div></div>
+
+<div class="screen" id="s3"><p class="note">3. "Coleções…" de um workspace: caixas de seleção, uma por coleção (várias podem estar marcadas). "Nova coleção e marcar" cria e já marca. Gravar é uma ação só.</p>
+<div class="row2"><div class="dialog"><h3>Coleções de “Matemática Básica”</h3><p>Marque as coleções a que este workspace pertence.</p>
+ <div class="list"><div class="opt"><span><span class="chk on"></span> Concurso A</span><span class="sub">4</span></div><div class="opt"><span><span class="chk on"></span> Concurso B</span><span class="sub">3</span></div><div class="opt"><span><span class="chk"></span> Idiomas</span><span class="sub">1</span></div></div>
+ <div class="line" style="margin-top:8px"><span class="txt">+ Nova coleção e marcar</span></div><div class="foot"><span class="txt">Cancelar</span><span class="btn main">Salvar</span></div></div></div></div>
+
+<div class="screen" id="s4"><p class="note">4. Troca de workspace pelo menu lateral: os outros workspaces agrupados por coleção (o que está em duas aparece nas duas); sem coleção por último. Fica como hoje quando não há coleções.</p>
+<div class="row2"><div class="menu"><div class="i cur">Direito Constitucional ▾</div><hr><div class="g">Concurso A</div><div class="i">Matemática Básica</div><div class="i">Português</div><div class="g">Concurso B</div><div class="i">Matemática Básica</div><div class="i">Raciocínio Lógico</div><div class="g">Sem coleção</div><div class="i">Anotações soltas</div><hr><div class="i">Gerenciar workspaces…</div></div>
+<div class="menu"><div class="g">Sem coleções criadas</div><div class="i">Matemática Básica</div><div class="i">Português</div><hr><div class="i">Gerenciar workspaces…</div></div></div></div>
+
+<div class="screen" id="s5"><p class="note">5. Plano: um filtro "Coleção" na faixa de filtros do Plano (junto de Assunto, Raia, Tag, Prazo). Com uma coleção escolhida, a fila, o ciclo e os cartões mostram só os assuntos ligados a workspaces dela; assunto sem workspace só aparece em "todas". A fila continua única e global.</p>
+<div class="app"><h2>Plano</h2><div class="line" style="margin-bottom:8px"><span class="btn">Coleção: Concurso A ▾</span><span class="btn">Assunto: todos ▾</span><span class="btn">Raia: todas ▾</span><span class="btn">Tag: todas ▾</span><span class="txt">Limpar filtro</span></div>
+ <div class="sub" style="margin-bottom:6px">3 de 5 assuntos · coleção “Concurso A”</div>
+ <div class="card"><table><tr><th>Assunto</th><th>Workspace</th><th style="text-align:right">Feito</th><th>Visto</th></tr><tr class="act"><td><b>Direito Constitucional</b></td><td>Direito Constitucional</td><td class="num">8 de 20</td><td>há 1 dia</td></tr><tr><td><b>Matemática Básica</b></td><td>Matemática Básica</td><td class="num">12 de 15</td><td>há 3 dias</td></tr><tr><td><b>Português</b></td><td>Português</td><td class="num">2 de 9</td><td>há 5 dias</td></tr></table></div></div></div>
+
+<div class="screen" id="s6"><p class="note">6. Backup das coleções: arquivo próprio (.zip, formato <code>mind-collections</code>), com exportar e importar, como o do planejamento. Importar examina o arquivo antes, diz o que traria e o que substituiria, guarda uma cópia das coleções atuais e só então troca. Workspaces ausentes neste aparelho ficam guardados como vínculos.</p>
+<div class="row2"><div class="dialog"><h3>Backup das coleções</h3><p>Guarda as coleções e a quais workspaces cada uma liga, num arquivo só delas. Os workspaces não vão no arquivo.</p><div class="foot"><span class="btn">Importar…</span><span class="btn main">Exportar</span></div></div>
+<div class="dialog"><h3>Importar backup das coleções</h3><p>O arquivo é de 2026-12-06 e tem 3 coleções com 8 vínculos (2 de workspaces que não estão neste aparelho). Importar substitui as 2 coleções atuais; uma cópia delas fica em <code>collections-backups/</code>.</p><div class="foot"><span class="txt">Cancelar</span><span class="btn main">Importar</span></div></div></div></div>
+
+<div class="screen" id="s7"><p class="note">7. Estados. (a) Sem coleções: o painel mostra só Todas e "+ Nova coleção". (b) Coleção vazia. (c) Workspace de outro aparelho: "2 fora deste aparelho" na contagem. (d) Estreita (menos de 700 dp): gaveta "Coleções". (e) Só leitura (outro aparelho escrevendo): ações de coleção desativadas.</p>
+<div class="row2">
+ <div class="app" style="width:330px"><h2>(a) Sem coleções</h2><div class="card"><div class="empty">Nenhuma coleção ainda.<br>Crie uma para agrupar workspaces, como as matérias de um concurso.<br><span class="txt">+ Nova coleção</span></div></div></div>
+ <div class="app" style="width:330px"><h2>(b) Coleção vazia</h2><div class="card"><div class="empty">A coleção “Idiomas” está vazia.<br>Use “Coleções…” em um workspace para colocá-lo aqui.</div></div></div>
+ <div class="app" style="width:330px"><h2>(c) Fora deste aparelho</h2><div class="side" style="width:auto"><div class="fol sel"><span>Concurso B</span><span class="n">3</span></div></div><div class="sub" style="margin-top:6px">3 workspaces · 1 fora deste aparelho (não aparece na lista)</div></div>
+ <div class="app narrow" style="width:330px"><h2>(d) Estreita</h2><div class="line" style="margin-bottom:8px"><span class="btn">Coleções ▾</span><span class="sub">Concurso A</span></div><div class="drawer"><div class="fol"><span>Todas</span><span class="n">6</span></div><div class="fol"><span>Sem coleção</span><span class="n">1</span></div><div class="fol sel"><span>Concurso A</span><span class="n">4</span></div></div></div>
+ <div class="app" style="width:330px"><h2>(e) Só leitura</h2><div class="line"><span class="btn dim">+ Nova coleção</span><span class="btn dim">Coleções…</span></div><div class="sub" style="margin-top:6px">Outro aparelho está escrevendo: as coleções só podem ser lidas.</div></div>
+</div></div>
+
+<script>
+var names=['1 Workspaces','2 Criar, renomear, apagar','3 Coleções do workspace','4 Menu de troca','5 Plano','6 Backup','7 Estados'];
+var bar=document.getElementById('bar');
+names.forEach(function(n,i){var b=document.createElement('button');b.textContent=n;b.onclick=function(){show(i)};bar.appendChild(b)});
+var t=document.createElement('button');t.textContent='Tema: Dracula / Alucard';t.onclick=function(){document.body.classList.toggle('light')};bar.appendChild(t);
+function show(i){names.forEach(function(_,j){document.getElementById('s'+(j+1)).classList.toggle('on',i==j);bar.children[j].classList.toggle('on',i==j)})}show(0);
+</script></body></html>
