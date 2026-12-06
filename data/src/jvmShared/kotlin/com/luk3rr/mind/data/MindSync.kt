@@ -78,6 +78,7 @@ object MindSync {
             nowMs = nowMs,
             appVersion = appVersion,
             localHost = ::localNetworkHost,
+            writes = core.syncWrites,
         )
     }
 }

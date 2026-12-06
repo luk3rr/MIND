@@ -20,6 +20,7 @@ import com.luk3rr.mind.core.sync.DeviceOutcome
 import com.luk3rr.mind.core.sync.DeviceView
 import com.luk3rr.mind.core.sync.LastExchange
 import com.luk3rr.mind.core.sync.LinkView
+import com.luk3rr.mind.core.sync.LiveState
 import com.luk3rr.mind.core.sync.NearbyView
 import com.luk3rr.mind.core.sync.PairedDevice
 import com.luk3rr.mind.core.sync.PairingInvite
@@ -97,6 +98,11 @@ internal class ScriptedSync(initial: SyncStatus) : SyncApi {
     override suspend fun setEnabled(on: Boolean) {
         note("enabled:$on")
         flow.value = flow.value.copy(enabled = on, port = if (on) 47653 else null)
+    }
+
+    override suspend fun setPaused(on: Boolean) {
+        note("paused:$on")
+        flow.value = flow.value.copy(live = if (on) LiveState.PAUSED else LiveState.LIVE)
     }
 
     override suspend fun offerPairing(): PairingInvite {

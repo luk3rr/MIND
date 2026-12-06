@@ -72,11 +72,14 @@ data class SyncStatus(
     val nearby: List<NearbyView>,
     /** A short sentence about the last exchange that changed something, for the notice of the home screen. */
     val lastExchange: LastExchange?,
+    /** Whether the exchange happens by itself, and why not when it does not. */
+    val live: LiveState = LiveState.OFF,
 )
 
 data class LastExchange(val deviceName: String, val atMs: Long, val workspaces: List<String>)
 
 /** What the screens and the app use to synchronize. Failures of the protocol are [SyncException]s. */
+@Suppress("TooManyFunctions") // one function per thing the person can do
 interface SyncApi {
     val status: StateFlow<SyncStatus>
 
@@ -85,6 +88,12 @@ interface SyncApi {
 
     /** Closes the port and leaves the network without changing the choice of the person (the app is closing). */
     suspend fun stop()
+
+    /**
+     * Pausing stops everything automatic (notices, answers to notices, exchange on finding a device); resuming
+     * restarts it.
+     */
+    suspend fun setPaused(on: Boolean)
 
     /** Turning it on opens the port and announces the device; turning it off closes both. */
     suspend fun setEnabled(on: Boolean)

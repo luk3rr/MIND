@@ -386,6 +386,9 @@ class DefaultCoreApi(
     /** The workspaces as synchronization sees them; closing one here also closes the store the core keeps open. */
     val syncCatalog: WorkspaceCatalog = CoreWorkspaceCatalog(factory, dataDir, stores, registry)
 
+    /** What the stores of this core commit, for live synchronization. */
+    val syncWrites: kotlinx.coroutines.flow.Flow<com.luk3rr.mind.core.sync.WriteSignal> = factory.writes
+
     override suspend fun listWorkspaces(): Result<WorkspaceList> {
         val writable = folder.claimed() && !writer.active()
         return stores.withApp {

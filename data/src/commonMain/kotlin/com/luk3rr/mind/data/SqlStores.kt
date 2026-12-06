@@ -649,19 +649,22 @@ class SqlWritableWorkspaceStore private constructor(
     private val reader: SqlWorkspaceStore,
     private val writer: ChangeWriter?,
     private val keepCopy: (String) -> Unit,
+    private val onWritten: () -> Unit,
 ) : WritableWorkspaceStore,
     ExchangingStore,
     WorkspaceStore by reader {
     /**
      * [writer] says who and when the changes of this connection are; without it they keep the identifier the database
-     * has, and nothing can be exchanged. [keepCopy] is what keeps a copy before an exchange replaces something.
+     * has, and nothing can be exchanged. [keepCopy] is what keeps a copy before an exchange replaces something and
+     * [onWritten] is told after each write that was committed.
      */
     constructor(
         driver: SqlDriver,
         lock: Mutex = Mutex(),
         writer: ChangeWriter? = null,
         keepCopy: (String) -> Unit = {},
-    ) : this(driver, lock, SqlWorkspaceStore(driver, lock), writer, keepCopy)
+        onWritten: () -> Unit = {},
+    ) : this(driver, lock, SqlWorkspaceStore(driver, lock), writer, keepCopy, onWritten)
 
     internal val database: WorkspaceDatabase get() = reader.database
 
@@ -669,7 +672,7 @@ class SqlWritableWorkspaceStore private constructor(
         reader.database.transactionWithResult {
             writer?.let { driver.run("UPDATE writer SET device = ?, now_ms = ?", listOf(it.device, it.nowMs())) }
             SqlWorkspaceWriter(reader.database, driver).block()
-        }
+        }.also { onWritten() }
     }
 
     override suspend fun <T> exchanging(block: (ChangeLog) -> T): T = lock.withLock {

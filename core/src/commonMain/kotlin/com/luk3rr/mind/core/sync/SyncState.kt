@@ -31,6 +31,11 @@ interface SyncState {
 
     suspend fun setEnabled(on: Boolean)
 
+    /** Whether the automatic exchange is paused: nothing is announced, answered or exchanged by itself. */
+    suspend fun paused(): Boolean
+
+    suspend fun setPaused(on: Boolean)
+
     suspend fun paired(): List<PairedDevice>
 
     suspend fun save(device: PairedDevice)

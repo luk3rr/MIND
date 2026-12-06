@@ -6,6 +6,10 @@
 
 package com.luk3rr.mind.core.store
 
+import com.luk3rr.mind.core.sync.WriteSignal
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
+
 /** The `meta` key of the identity of a workspace across devices. */
 const val WORKSPACE_SYNC_ID_KEY: String = "sync.workspace_id"
 
@@ -244,6 +248,9 @@ interface StoreFactory :
 
     /** Opens `<dataDir>/workspaces/<folder>/workspace.db` for writing, with the pragmas of the data format. */
     suspend fun openWritableWorkspace(dataDir: String, folder: String): WritableWorkspaceStore
+
+    /** What the stores opened for writing commit, for live synchronization; nothing by default. */
+    val writes: Flow<WriteSignal> get() = emptyFlow()
 
     /** The text of `<dataDir>/.mind-kmp-data`, or `null` when the folder has not been claimed. */
     suspend fun folderMarkerText(dataDir: String): String?

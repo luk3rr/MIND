@@ -39,6 +39,8 @@ internal class SqlCollectionsStore(
     private val driver: SqlDriver,
     /** Who the changes of this connection are written by; a read-only connection has none. */
     private val device: String? = null,
+    /** Told after each write that was committed. */
+    private val onWritten: () -> Unit = {},
 ) : CollectionsStore {
     private val lock = Mutex()
     private val transacter = object : TransacterImpl(driver) {}
@@ -52,7 +54,7 @@ internal class SqlCollectionsStore(
             driver.run("UPDATE writer SET now_ms = ?", listOf(nowMs))
             device?.let { driver.run("UPDATE writer SET device = ?", listOf(it)) }
             SqlCollectionsWriter(driver).block()
-        }
+        }.also { onWritten() }
     }
 
     override fun close() = driver.close()

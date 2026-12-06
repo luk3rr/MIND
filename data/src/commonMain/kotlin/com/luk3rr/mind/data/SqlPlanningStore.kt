@@ -113,6 +113,8 @@ internal class SqlPlanningStore(
     private val writer: ChangeWriter? = null,
     /** Keeps a copy of the database before an exchange replaces something, under a name made from the time given. */
     private val keepCopy: (String) -> Unit = {},
+    /** Told after each write that was committed. */
+    private val onWritten: () -> Unit = {},
 ) : PlanningStore,
     ExchangingStore {
     private val lock = Mutex()
@@ -127,7 +129,7 @@ internal class SqlPlanningStore(
             driver.run("UPDATE writer SET now_ms = ?", listOf(nowMs))
             writer?.let { driver.run("UPDATE writer SET device = ?", listOf(it.device)) }
             SqlPlanningWriter(driver).block()
-        }
+        }.also { onWritten() }
     }
 
     override suspend fun <T> exchanging(block: (ChangeLog) -> T): T = lock.withLock {

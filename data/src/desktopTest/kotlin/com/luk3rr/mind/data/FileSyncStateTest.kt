@@ -13,6 +13,7 @@ import kotlinx.coroutines.runBlocking
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -44,6 +45,22 @@ class FileSyncStateTest {
         state.save(device)
         assertNull(state.paired().single().problem)
         assertEquals(device, state.paired().single())
+    }
+
+    @Test
+    fun thePauseSurvivesARestartAndIsNotTurnedOnByDefault() = runBlocking {
+        val dir = scratchFolder("mind-state-")
+        try {
+            assertFalse(FileSyncState(dir.path).paused())
+            FileSyncState(dir.path).setPaused(true)
+            assertTrue(FileSyncState(dir.path).paused())
+            FileSyncState(dir.path).setEnabled(true)
+            assertTrue(FileSyncState(dir.path).paused(), "turning synchronization on does not resume it")
+            FileSyncState(dir.path).setPaused(false)
+            assertFalse(FileSyncState(dir.path).paused())
+        } finally {
+            dir.deleteRecursively()
+        }
     }
 
     @Test

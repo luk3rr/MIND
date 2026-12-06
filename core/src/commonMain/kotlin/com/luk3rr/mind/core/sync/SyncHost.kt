@@ -24,6 +24,8 @@ internal class SyncHost(
     private val onPaired: () -> Unit,
     private val history: ExchangeHistory,
     private val cleanup: Cleanup,
+    /** Called with the log a device showed when it asked for changes, so the live notices know what it has. */
+    private val heard: (deviceId: String, syncId: String, LogHead) -> Unit = { _, _, _ -> },
 ) : SyncHandlers {
     private suspend fun subject(caller: String, target: ExchangeTarget) = Subject(
         caller,
@@ -74,6 +76,7 @@ internal class SyncHost(
     override suspend fun changes(caller: String, syncId: String, request: ChangesRequest): ChangeBatch {
         requireSameClock(request.nowMs, nowMs())
         val target = served(caller, syncId)
+        heard(caller, syncId, request.reader)
         val batch = target.exchanging { log ->
             log.repairClock()
             // Who asks for what came after a position has everything up to it.

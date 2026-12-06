@@ -198,6 +198,9 @@ class FakeCatalog(private val snapshots: FakeSnapshots, private val writer: Stri
 
     override suspend fun list() = all.toList()
 
+    /** The only workspace of this device. */
+    fun only() = all.single()
+
     override suspend fun create(name: String) = add(name)
 
     override suspend fun <T> exchanging(workspace: LocalWorkspace, block: (ChangeLog) -> T): T =
@@ -241,6 +244,14 @@ class MemoryState : SyncState {
         this.on = on
     }
 
+    private var pause = false
+
+    override suspend fun paused() = pause
+
+    override suspend fun setPaused(on: Boolean) {
+        pause = on
+    }
+
     override suspend fun paired() = devices.values.toList()
 
     override suspend fun save(device: PairedDevice) {
@@ -273,6 +284,12 @@ class World {
     val servers = mutableMapOf<PeerAddress, Pair<SyncHandlers, String>>()
     var nowMs = 1_000_000L
     var unreachable = false
+
+    /** How many connections were refused because [unreachable] was set. */
+    var refused = 0
+
+    /** Every request to fetch something that was made, as `caller -> syncId`. */
+    val pulls = mutableListOf<Pair<String, String>>()
 
     /** The fingerprint a device in the middle would show to whoever connects without a pinned one. */
     var impostor: String? = null
@@ -329,6 +346,7 @@ private class LoopClient(
     private val caller: String,
     private val callerHost: String,
     private val serverFingerprint: String,
+    private val pulls: MutableList<Pair<String, String>>,
 ) : PeerClient {
     override suspend fun hello() = handlers.hello(caller)
 
@@ -347,8 +365,10 @@ private class LoopClient(
 
     override suspend fun file(syncId: String, hash: String, sink: ByteSink) = handlers.file(caller, syncId, hash, sink)
 
-    override suspend fun requestPull(syncId: String, port: Int) =
+    override suspend fun requestPull(syncId: String, port: Int) {
+        pulls += caller to syncId
         handlers.pullRequested(caller, syncId, PullRequest(port), callerHost)
+    }
 }
 
 class MemoryHistory : HistoryStore {
@@ -381,6 +401,9 @@ class Node(val name: String, val world: World, scope: CoroutineScope, index: Int
     val state = MemoryState()
     val history = MemoryHistory()
     val discovery = FakeDiscovery()
+
+    /** What this device writes in its databases, as the stores say it. */
+    val writes = MutableSharedFlow<WriteSignal>(extraBufferCapacity = 16)
     val server = FakeServer(world, host, 4000 + index, fingerprint)
     private var secrets = 0
     val engine = SyncEngine(
@@ -394,10 +417,11 @@ class Node(val name: String, val world: World, scope: CoroutineScope, index: Int
             val target = world.servers[address]
             val wrongCertificate = target != null && expected != null && target.second != expected
             if (world.unreachable || target == null || wrongCertificate) {
+                if (world.unreachable) world.refused++
                 throw IllegalStateException("cannot connect to $address")
             }
             // a device in the middle shows another certificate: the proof then cannot match
-            LoopClient(target.first, id, host, world.impostor ?: target.second)
+            LoopClient(target.first, id, host, world.impostor ?: target.second, world.pulls)
         },
         server = server,
         discovery = discovery,
@@ -408,5 +432,6 @@ class Node(val name: String, val world: World, scope: CoroutineScope, index: Int
         nowMs = clock,
         appVersion = "test",
         localHost = { host },
+        writes = writes,
     )
 }

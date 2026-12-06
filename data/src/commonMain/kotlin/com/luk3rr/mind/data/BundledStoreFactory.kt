@@ -21,6 +21,11 @@ import com.luk3rr.mind.core.store.StoreFactory
 import com.luk3rr.mind.core.store.WRITER_LOCK_FILE
 import com.luk3rr.mind.core.store.WorkspaceStore
 import com.luk3rr.mind.core.store.WritableWorkspaceStore
+import com.luk3rr.mind.core.sync.WriteSignal
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlin.random.Random
 import kotlin.time.Clock
 
@@ -119,6 +124,9 @@ internal const val WRITER_ID_FILE = "writer-id"
 
 private const val WRITER_ID_BYTES = 16
 
+/** How many writes wait to be read before the oldest are dropped; they only say "something changed". */
+private const val WRITE_BUFFER = 64
+
 /** Whether a file exists; the platform modules implement it with their file API. */
 internal expect fun fileExists(path: String): Boolean
 
@@ -181,6 +189,13 @@ class BundledStoreFactory(
     /** The clock the changes of a workspace are stamped with, in epoch milliseconds. */
     private val nowMs: () -> Long = { Clock.System.now().toEpochMilliseconds() },
 ) : StoreFactory {
+    private val written = MutableSharedFlow<WriteSignal>(
+        extraBufferCapacity = WRITE_BUFFER,
+        onBufferOverflow = BufferOverflow.DROP_OLDEST,
+    )
+
+    override val writes: Flow<WriteSignal> = written.asSharedFlow()
+
     override suspend fun openApp(dataDir: String): AppStore = SqlAppStore(readOnlyDriver("$dataDir/app.db"))
 
     override suspend fun openWritableApp(dataDir: String): AppWritableStore =
@@ -250,6 +265,7 @@ class BundledStoreFactory(
             writableDriver(path),
             writer = ChangeWriter(writerId(dataDir), nowMs),
             keepCopy = { keepPlanningBeforeExchange(dataDir, it) },
+            onWritten = { written.tryEmit(WriteSignal.Planning) },
         )
     }
 
@@ -273,7 +289,11 @@ class BundledStoreFactory(
     override suspend fun openCollections(dataDir: String, writable: Boolean): CollectionsStore {
         val path = collectionsFile(dataDir)
         if (!writable) return SqlCollectionsStore(readOnlyDriver(path))
-        return SqlCollectionsStore(writableDriver(path), writerId(dataDir))
+        return SqlCollectionsStore(
+            writableDriver(path),
+            writerId(dataDir),
+            onWritten = { written.tryEmit(WriteSignal.Collections) },
+        )
     }
 
     override suspend fun migrateCollections(dataDir: String, appliedAt: String) =
@@ -298,6 +318,7 @@ class BundledStoreFactory(
             writableDriver("$dataDir/workspaces/$folder/workspace.db"),
             writer = ChangeWriter(writerId(dataDir), nowMs),
             keepCopy = { keepCopyBeforeExchange("$dataDir/workspaces/$folder", it) },
+            onWritten = { written.tryEmit(WriteSignal.Workspace(folder)) },
         )
 
     override suspend fun folderMarkerText(dataDir: String): String? = readTextOrNull("$dataDir/$FOLDER_MARKER_FILE")

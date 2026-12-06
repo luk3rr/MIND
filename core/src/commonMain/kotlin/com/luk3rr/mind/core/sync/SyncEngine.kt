@@ -8,8 +8,11 @@ package com.luk3rr.mind.core.sync
 
 import com.luk3rr.mind.core.IdSource
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -41,6 +44,8 @@ class SyncEngine(
     private val appVersion: String = "",
     /** This device's address on the local network, for the pairing offer; `null` when it has none. */
     private val localHost: () -> String? = { null },
+    /** What this device writes in the databases that are exchanged; it makes the exchange live. */
+    private val writes: Flow<WriteSignal> = emptyFlow(),
 ) : SyncApi {
     private val gate = Mutex()
     private val links = LocalLinks(state, snapshots, catalog)
@@ -50,6 +55,7 @@ class SyncEngine(
     private val mutableStatus =
         MutableStateFlow(SyncStatus(false, identity.name, null, emptyList(), emptyList(), null))
     private var port: Int? = null
+    private var watching: Job? = null
     private var last: LastExchange? = null
     private val history = ExchangeHistory(kept, ids, nowMs)
     private val cleanup = Cleanup(state, catalog)
@@ -70,7 +76,10 @@ class SyncEngine(
         { scope.launch { refresh() } },
         history,
         cleanup,
+        { deviceId, syncId, log -> runner.peerLogs[deviceId to syncId] = log },
     )
+
+    private val live = LiveSync(scope, state, LiveNotices(), onStatus = { scope.launch { refresh() } })
 
     override val status: StateFlow<SyncStatus> = mutableStatus
 
@@ -90,11 +99,15 @@ class SyncEngine(
             port = server.start(host)
             discovery.announce(checkNotNull(port), identity.deviceId, identity.name)
             scope.launch { discovery.find().collect { found(it) } }
+            watching = scope.launch { writes.collect { wrote(it) } }
         }
         refresh()
     }
 
     private suspend fun stopListening() {
+        watching?.cancel()
+        watching = null
+        live.stop()
         discovery.stopAnnounce()
         server.stop()
         port = null
@@ -111,6 +124,8 @@ class SyncEngine(
         }
         seen[device.deviceId] = peer.address
         refresh()
+        if (state.paused()) return
+        live.reappeared(device.deviceId)
         val due = nowMs() - (lastAuto[device.deviceId] ?: Long.MIN_VALUE / 2) >= AUTO_SYNC_GAP_MS
         if (due && (planning.exists() || anyLinked(device.deviceId))) {
             lastAuto[device.deviceId] = nowMs()
@@ -124,7 +139,32 @@ class SyncEngine(
 
     private fun pullRequested(deviceId: String, address: PeerAddress) {
         seen[deviceId] = address
-        scope.launch { syncNow(deviceId) }
+        scope.launch { if (!state.paused()) syncNow(deviceId) }
+    }
+
+    /** Something was written here: the databases it touched are told to the paired devices after a short wait. */
+    private suspend fun wrote(signal: WriteSignal) {
+        val syncId = when (signal) {
+            is WriteSignal.Workspace ->
+                links.known().firstOrNull { it.workspace.folder == signal.folder }?.state?.syncId
+
+            WriteSignal.Planning -> PLANNING_SYNC_ID.takeIf { planning.exists() }
+
+            WriteSignal.Collections -> null
+        }
+        syncId?.let(live::changed)
+    }
+
+    override suspend fun setPaused(on: Boolean) {
+        state.setPaused(on)
+        if (on) {
+            live.stop()
+        } else if (state.enabled()) {
+            // Whatever a device told this one meanwhile was ignored: compare with the ones around right away.
+            seen.keys.toList().forEach { deviceId -> scope.launch { syncNow(deviceId) } }
+            live.resumed()
+        }
+        refresh()
     }
 
     override suspend fun offerPairing(): PairingInvite {
@@ -177,6 +217,7 @@ class SyncEngine(
     }
 
     override suspend fun forget(deviceId: String) {
+        live.forget(deviceId)
         state.forget(deviceId)
         seen.remove(deviceId)
         refresh()
@@ -197,6 +238,7 @@ class SyncEngine(
         val devices = state.paired().filter { deviceId == null || it.deviceId == deviceId }
         val outcomes = devices.map { exchangeWith(it) }
         noteChanges(outcomes)
+        passOn(outcomes)
         refresh()
         outcomes
     }
@@ -238,6 +280,15 @@ class SyncEngine(
                 current.copy(problem = SyncProblem(failure, nowMs()))
             },
         )
+    }
+
+    /** What arrived from one device may have to go on to the others; a device that was exchanged with owes nothing. */
+    private suspend fun passOn(outcomes: List<DeviceOutcome>) {
+        for (outcome in outcomes) {
+            if (outcome.problem == null) live.settled(outcome.deviceId)
+            outcome.workspaces.filter { it.action == SyncAction.PULLED }
+                .forEach { live.changed(it.syncId, from = outcome.deviceId) }
+        }
     }
 
     private fun noteChanges(outcomes: List<DeviceOutcome>) {
@@ -290,6 +341,41 @@ class SyncEngine(
         val around = nearby.values.filter {
             it.deviceId !in paired
         }.map { NearbyView(it.deviceId, it.name, it.address) }
-        mutableStatus.value = SyncStatus(state.enabled(), identity.name, port, devices, around, last)
+        val liveState = when {
+            !state.enabled() -> LiveState.OFF
+            state.paused() -> LiveState.PAUSED
+            devices.none { it.online } -> LiveState.NO_PEER
+            devices.any { it.problem != null || it.deviceId in live.failing() } -> LiveState.FAILING
+            else -> LiveState.LIVE
+        }
+        mutableStatus.value = SyncStatus(state.enabled(), identity.name, port, devices, around, last, liveState)
+    }
+
+    /** What [LiveSync] needs to know and do about the paired devices. */
+    private inner class LiveNotices : LivePeers {
+        override fun visible(deviceId: String) = seen[deviceId]
+
+        override suspend fun wants(device: PairedDevice, syncId: String) = if (syncId == PLANNING_SYNC_ID) {
+            planning.exists()
+        } else {
+            state.isLinked(device.deviceId, syncId) && links.known().any { it.state.syncId == syncId }
+        }
+
+        override suspend fun pending(device: PairedDevice, syncId: String): Boolean {
+            val head = runner.peerLogs[device.deviceId to syncId] ?: return true
+            val target = if (syncId == PLANNING_SYNC_ID) {
+                PlanningTarget(planning)
+            } else {
+                WorkspaceTarget(snapshots, catalog, links.find(device.deviceId, syncId).workspace, syncId)
+            }
+            return target.exchanging { it.pending(head) }
+        }
+
+        override suspend fun notice(device: PairedDevice, address: PeerAddress, syncId: String) {
+            val listening = port ?: return
+            connector.connect(address, device.fingerprint).requestPull(syncId, listening)
+        }
+
+        override suspend fun everything() = listOf(PLANNING_SYNC_ID) + links.known().mapNotNull { it.state.syncId }
     }
 }

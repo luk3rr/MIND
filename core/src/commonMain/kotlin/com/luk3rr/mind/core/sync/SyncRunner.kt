@@ -27,6 +27,9 @@ internal class SyncRunner(
     /** What each device offers and this one does not have, as of the last exchange. */
     val offered = mutableMapOf<String, List<WorkspaceEntry>>()
 
+    /** The log each device showed for each database in the last exchange, by device and sync id. */
+    val peerLogs = mutableMapOf<Pair<String, String>, LogHead>()
+
     suspend fun exchange(device: PairedDevice, address: PeerAddress): DeviceOutcome {
         val client = connector.connect(address, device.fingerprint)
         val hello = client.hello()
@@ -38,6 +41,7 @@ internal class SyncRunner(
         }
         requireSameClock(hello.nowMs, nowMs())
         val remote = client.workspaces()
+        remote.forEach { peerLogs[device.deviceId to it.syncId] = it.log }
         val local = links.linkedTo(device.deviceId)
         val (planned, workspaces) = remote.partition { it.syncId == PLANNING_SYNC_ID }
         offered[device.deviceId] = workspaces.filter { entry -> local.none { it.state.syncId == entry.syncId } }

@@ -31,6 +31,7 @@ import java.io.File
 /** Everything the state remembers; one JSON file, written in one step. */
 private class Snapshot(
     val enabled: Boolean = false,
+    val paused: Boolean = false,
     val paired: List<PairedDevice> = emptyList(),
     val links: Map<String, Set<String>> = emptyMap(),
     /** Per device, the log it was last seen to have for each workspace. */
@@ -71,6 +72,7 @@ private fun parse(text: String?): Snapshot {
     val root = text?.let { runCatching { SyncJson.parseToJsonElement(it).jsonObject }.getOrNull() } ?: return Snapshot()
     return Snapshot(
         enabled = root["enabled"]?.jsonPrimitive?.booleanOrNull ?: false,
+        paused = root["paused"]?.jsonPrimitive?.booleanOrNull ?: false,
         paired = root["paired"]?.jsonArray.orEmpty().map { readDevice(it.jsonObject) },
         links = root["links"]?.jsonObject.orEmpty()
             .mapValues { (_, ids) -> ids.jsonArray.map { it.jsonPrimitive.content }.toSet() },
@@ -82,6 +84,7 @@ private fun parse(text: String?): Snapshot {
 
 private fun render(snapshot: Snapshot): String = buildJsonObject {
     put("enabled", snapshot.enabled)
+    put("paused", snapshot.paused)
     put("paired", JsonArray(snapshot.paired.map(::writeDevice)))
     put(
         "links",
@@ -120,14 +123,19 @@ class FileSyncState(dataDir: String) : SyncState {
 
     private fun Snapshot.copy(
         enabled: Boolean = this.enabled,
+        paused: Boolean = this.paused,
         paired: List<PairedDevice> = this.paired,
         links: Map<String, Set<String>> = this.links,
         logs: Map<String, Map<String, String>> = this.logs,
-    ) = Snapshot(enabled, paired, links, logs)
+    ) = Snapshot(enabled, paused, paired, links, logs)
 
     override suspend fun enabled() = reading { it.enabled }
 
     override suspend fun setEnabled(on: Boolean) = changing { it.copy(enabled = on) }
+
+    override suspend fun paused() = reading { it.paused }
+
+    override suspend fun setPaused(on: Boolean) = changing { it.copy(paused = on) }
 
     override suspend fun paired() = reading { it.paired }
 
