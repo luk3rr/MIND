@@ -61,8 +61,9 @@ enum class HistoryResult {
 }
 
 /**
- * One line of the history. [syncId] and [what] name the workspace; both are `null` when the exchange with the device
- * failed before reaching one.
+ * One line of the history; [atMs] is when the last exchange of the line ended. [syncId] and [what] name the
+ * workspace; both are `null` when the exchange with the
+ * device failed before reaching one.
  */
 @Serializable
 data class HistoryEntry(
@@ -77,6 +78,8 @@ data class HistoryEntry(
     val items: ExchangeItems = ExchangeItems(),
     val wholeCopy: Boolean = false,
     val reason: String? = null,
+    /** When the first of the exchanges joined in this line began; `null` for a line of one exchange. */
+    val fromMs: Long? = null,
 )
 
 /** The history, newest first, and the time it was read at. */

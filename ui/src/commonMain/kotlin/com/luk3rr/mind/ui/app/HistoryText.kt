@@ -30,6 +30,14 @@ internal fun whenText(atMs: Long, nowMs: Long, tzOffset: TzOffset): String {
     return "$label ${clockOf(atMs, tzOffset)}"
 }
 
+/** The time of a line of the history: `hoje 10:42`, or `hoje 10:42–10:48` when several exchanges were joined in it. */
+internal fun whenText(entry: com.luk3rr.mind.core.sync.HistoryEntry, nowMs: Long, tzOffset: TzOffset): String {
+    val from = entry.fromMs ?: return whenText(entry.atMs, nowMs, tzOffset)
+    val start = whenText(from, nowMs, tzOffset)
+    val sameDay = calendarDay(from, tzOffset) == calendarDay(entry.atMs, tzOffset)
+    return start + "–" + if (sameDay) clockOf(entry.atMs, tzOffset) else whenText(entry.atMs, nowMs, tzOffset)
+}
+
 /** What one thing of each kind is called, and several of them. */
 private val WORDS: Map<HistoryKind, Pair<String, String>> = mapOf(
     HistoryKind.MATERIAL to ("material" to "materiais"),

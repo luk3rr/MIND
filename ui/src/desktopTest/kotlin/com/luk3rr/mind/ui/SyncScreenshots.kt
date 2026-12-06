@@ -44,6 +44,8 @@ private const val NARROW = 380
  * Pictures of the screens of synchronization for the visual approval. They are written only when the environment
  * variable `MIND_SCREENSHOTS` names a folder; a normal test run does nothing here.
  */
+// One picture of the screens per test, as the other files of screenshots do.
+@Suppress("TooManyFunctions")
 @OptIn(ExperimentalTestApi::class)
 class SyncScreenshots {
     private val folder: File? = System.getenv("MIND_SCREENSHOTS")?.takeIf { it.isNotBlank() }?.let(::File)
@@ -107,6 +109,34 @@ class SyncScreenshots {
                 device(online = false).copy(deviceId = "notebook", name = "Notebook", available = emptyList()),
             ),
         ),
+    )
+
+    @Test
+    fun devicesLive() = both(
+        "sync-11-ao-vivo",
+        { DispositivosScreen(it, { 0 }) },
+        status().copy(live = com.luk3rr.mind.core.sync.LiveState.LIVE),
+    )
+
+    @Test
+    fun devicesPausedLive() = both(
+        "sync-12-pausada",
+        { DispositivosScreen(it, { 0 }) },
+        status().copy(live = com.luk3rr.mind.core.sync.LiveState.PAUSED),
+    )
+
+    @Test
+    fun devicesFailingLive() = both(
+        "sync-13-com-falha",
+        { DispositivosScreen(it, { 0 }) },
+        status(
+            devices = listOf(
+                device(
+                    linked = true,
+                    problem = SyncProblem("Os relógios dos dois aparelhos diferem em mais de 5 minutos.", NOW),
+                ),
+            ),
+        ).copy(live = com.luk3rr.mind.core.sync.LiveState.FAILING),
     )
 
     @Test

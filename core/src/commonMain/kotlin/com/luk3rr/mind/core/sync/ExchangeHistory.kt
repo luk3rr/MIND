@@ -54,7 +54,7 @@ internal class ExchangeHistory(
         if (waiting == null) {
             entries
         } else {
-            entries.mapNotNull { if (it.id == waiting.id) answered(it, result) else it }
+            entries.mapNotNull { if (it.id == waiting.id) answered(it, result) else it }.joined()
         }
     }
 
@@ -76,7 +76,7 @@ internal class ExchangeHistory(
         subject.what,
     )
 
-    private suspend fun add(entry: HistoryEntry) = update { (listOf(entry) + it).take(HISTORY_LIMIT) }
+    private suspend fun add(entry: HistoryEntry) = update { (listOf(entry) + it).joined().take(HISTORY_LIMIT) }
 
     private suspend fun update(change: (List<HistoryEntry>) -> List<HistoryEntry>) {
         try {
@@ -87,4 +87,44 @@ internal class ExchangeHistory(
             // The history only tells what happened; the exchange goes on without it.
         }
     }
+}
+
+/** Exchanges that follow each other closer than this, with the same device, are told in one line. */
+internal const val JOIN_WITHIN_MS = 120_000L
+
+/**
+ * The entries, newest first, with the settled ones that follow each other joined: same device, workspace and
+ * direction, and the older ending less than [JOIN_WITHIN_MS] before the newer began. The counts add up and the line
+ * tells from when to when. A failure, a line that waits for the other device and a whole copy always stay alone.
+ */
+internal fun List<HistoryEntry>.joined(): List<HistoryEntry> {
+    val out = ArrayList<HistoryEntry>(size)
+    for (entry in this) {
+        val newer = out.lastOrNull()
+        if (newer != null && newer.joinsWith(entry)) out[out.lastIndex] = newer.after(entry) else out += entry
+    }
+    return out
+}
+
+private fun HistoryEntry.joinsWith(older: HistoryEntry) = result == HistoryResult.DONE &&
+    older.result == HistoryResult.DONE &&
+    !wholeCopy && !older.wholeCopy &&
+    deviceId == older.deviceId && direction == older.direction &&
+    syncId == older.syncId && what == older.what &&
+    (fromMs ?: atMs) - older.atMs < JOIN_WITHIN_MS
+
+/** This line with [older], which came before it, counted in. */
+private fun HistoryEntry.after(older: HistoryEntry): HistoryEntry {
+    val kinds = (items.kinds + older.items.kinds).groupBy { it.kind }.map { (kind, parts) ->
+        KindSummary(
+            kind,
+            parts.sumOf { it.count },
+            parts.flatMap { it.names }.take(NAMES_PER_KIND),
+            parts.sumOf { it.subjects },
+        )
+    }.sortedBy { it.kind.ordinal }
+    return copy(
+        items = ExchangeItems(kinds, items.replaced + older.items.replaced),
+        fromMs = older.fromMs ?: older.atMs,
+    )
 }

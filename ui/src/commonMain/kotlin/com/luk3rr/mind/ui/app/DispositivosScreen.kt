@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -32,12 +33,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.sync.DeviceView
+import com.luk3rr.mind.core.sync.LiveState
 import com.luk3rr.mind.ui.controls.Button
 import com.luk3rr.mind.ui.controls.Card
 import com.luk3rr.mind.ui.controls.OutlinedButton
 import com.luk3rr.mind.ui.controls.OutlinedTextField
+import com.luk3rr.mind.ui.controls.Pill
 import com.luk3rr.mind.ui.controls.TOUCH_TARGET
 import com.luk3rr.mind.ui.controls.TextButton
+import com.luk3rr.mind.ui.theme.LocalPalette
 import kotlinx.coroutines.launch
 
 private const val MINUTES_PER_DAY = 1_440L
@@ -70,6 +74,7 @@ fun DispositivosScreen(model: SyncModel, tzOffset: (Long) -> Int) {
         if (!status.enabled) {
             Disabled(model, scope)
         } else {
+            LiveRow(status.live, model, scope)
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text("Aparelhos pareados", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
                 Button(
@@ -108,6 +113,51 @@ private fun Header(enabled: Boolean, model: SyncModel, scope: kotlinx.coroutines
             Text("Sincronização", Modifier.padding(end = 8.dp))
             Switch(enabled, { scope.launch { model.setEnabled(it) } }, Modifier.testTag("sync-switch"))
         }
+    }
+}
+
+/** The state of the exchange that happens by itself, and what pauses it or does it right now. */
+@Composable
+private fun LiveRow(live: LiveState, model: SyncModel, scope: kotlinx.coroutines.CoroutineScope) {
+    val palette = LocalPalette.current
+    val paused = live == LiveState.PAUSED
+    FlowRow(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        when (live) {
+            LiveState.PAUSED -> Pill("❚❚ Pausada", palette.warning, Modifier.testTag("live-state"))
+            LiveState.NO_PEER -> Pill("○ Sem aparelho por perto", palette.info, Modifier.testTag("live-state"))
+            LiveState.FAILING -> Pill("● Com falha", MaterialTheme.colorScheme.error, Modifier.testTag("live-state"))
+            else -> Pill("● Ao vivo", palette.success, Modifier.testTag("live-state"))
+        }
+        Spacer(Modifier.weight(1f))
+        if (paused) {
+            Button(
+                { scope.launch { model.setPaused(false) } },
+                Modifier.heightIn(min = TOUCH_TARGET).testTag("live-resume"),
+            ) { Text("Retomar") }
+        } else {
+            OutlinedButton(
+                { scope.launch { model.setPaused(true) } },
+                Modifier.heightIn(min = TOUCH_TARGET).testTag("live-pause"),
+            ) { Text("Pausar") }
+        }
+        OutlinedButton(
+            { scope.launch { model.syncNow(null) } },
+            Modifier.heightIn(min = TOUCH_TARGET).testTag("sync-now-all"),
+            enabled = !model.busy,
+        ) { Text("Sincronizar agora") }
+    }
+    if (paused) {
+        Text(
+            "Pausada: nada é avisado nem trocado sozinho, nem ao achar um aparelho. " +
+                "Use \"Sincronizar agora\" ou retome.",
+            Modifier.testTag("live-paused-note"),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 

@@ -99,7 +99,7 @@ private fun Empty(text: String, action: String, tag: String, onAction: () -> Uni
 }
 
 private fun columns(nowMs: Long, tzOffset: TzOffset) = listOf(
-    TableColumn<HistoryEntry>("Quando", WHEN_WIDTH, primary = true) { Text(whenText(it.atMs, nowMs, tzOffset)) },
+    TableColumn<HistoryEntry>("Quando", WHEN_WIDTH, primary = true) { Text(whenText(it, nowMs, tzOffset)) },
     TableColumn("Aparelho", PEER_WIDTH, PEER_GROW) { Text(it.deviceName) },
     TableColumn("O quê", WHAT_WIDTH, PEER_GROW, primary = true) { Text(it.what ?: "—") },
     TableColumn("Direção", DIRECTION_WIDTH) { Text(directionText(it.direction)) },

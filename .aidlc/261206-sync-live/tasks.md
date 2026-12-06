@@ -80,11 +80,11 @@ nenhuma delas precisou mudar de comportamento.
 - [x] T-3.2 Aviso no editor de card e de questão com rascunho — FR-9 — test: rascunho intacto, aviso, "Ver a versão nova" pergunta antes
 - [x] T-3.3 Capturas dos dois temas — NFR-8 — test: `EditElsewhereScreenshots`
 
-## UNIT-4 — controles e histórico   Status: not started
+## UNIT-4 — controles e histórico   Status: verified (commit a autorizar)
 
-- [ ] T-4.1 Dispositivos: estado, Pausar ou Retomar, Sincronizar agora, falha com o motivo — FR-6, FR-20 — test: quatro estados, janela estreita
-- [ ] T-4.2 Histórico juntado — FR-17 — test: `HistoryTest`
-- [ ] T-4.3 Capturas dos dois temas — NFR-8
+- [x] T-4.1 Dispositivos: estado, Pausar ou Retomar, Sincronizar agora, falha com o motivo (o aviso do aparelho já existente) — FR-6, FR-20 — test: `LiveControlsTest` (quatro estados, janela estreita)
+- [x] T-4.2 Histórico juntado (`joined()`, `fromMs`, faixa de horas na tela) — FR-17 — test: `HistoryTest`, `HistoryScreenTest`
+- [x] T-4.3 Capturas dos dois temas — NFR-8 — `SyncScreenshots` (sync-11 a 13)
 
 ## UNIT-5 — coleções na troca   Status: not started
 

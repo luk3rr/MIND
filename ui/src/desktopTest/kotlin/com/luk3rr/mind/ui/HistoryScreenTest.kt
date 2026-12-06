@@ -98,6 +98,13 @@ class HistoryScreenTest {
     }
 
     @Test
+    fun exchangesJoinedInOneLineShowTheRangeOfHours() = runComposeUiTest {
+        val joined = entry("1", 0, HistoryResult.DONE, items = STUDY).copy(fromMs = NOW - 6 * 60_000L)
+        openHistory(ScriptedSync(status()).also { it.past = SyncHistory(NOW, listOf(joined)) })
+        onNodeWithText("hoje 14:54–15:00").assertIsDisplayed()
+    }
+
+    @Test
     fun aLineOpensWithTheNamesOfWhatTravelled() = runComposeUiTest {
         openHistory(ScriptedSync(status()).also { it.past = HISTORY })
         onNodeWithTag("history-1").performClick()

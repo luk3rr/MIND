@@ -147,6 +147,12 @@ class SyncModel(val api: SyncApi) {
         null
     }
 
+    /** Stops, or lets go on, everything the synchronization does by itself; the button of each device still works. */
+    suspend fun setPaused(on: Boolean) = attempt {
+        api.setPaused(on)
+        null
+    }
+
     suspend fun showPairing() {
         invite = null
         attempt {

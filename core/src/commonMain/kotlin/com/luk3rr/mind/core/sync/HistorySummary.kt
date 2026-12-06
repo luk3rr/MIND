@@ -11,7 +11,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 
-private const val NAMES_PER_KIND = 100
+internal const val NAMES_PER_KIND = 100
 private const val NAME_LENGTH = 80
 
 private fun JsonObject.string(name: String) = (this[name] as? JsonPrimitive)?.contentOrNull
