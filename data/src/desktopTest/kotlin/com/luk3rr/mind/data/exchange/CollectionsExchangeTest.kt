@@ -8,6 +8,7 @@ package com.luk3rr.mind.data.exchange
 
 import com.luk3rr.mind.core.sync.ChangeLog
 import com.luk3rr.mind.core.sync.ExchangingStore
+import com.luk3rr.mind.core.sync.LOST_PER_KIND
 import com.luk3rr.mind.core.sync.Merged
 import com.luk3rr.mind.data.BundledStoreFactory
 import com.luk3rr.mind.data.Columns
@@ -263,5 +264,43 @@ class CollectionsExchangeTest {
             )
             folder.deleteRecursively()
         }
+    }
+
+    @Test
+    fun theVersionThatLostIsListedWithWhatIsThereNowNewestFirst() {
+        val a = Collector(root, "a")
+        val b = Collector(root, "b")
+        a.sql("INSERT INTO collection (uid, name, created_at) VALUES ('c1', 'Concurso', $AT)")
+        b.pull(a)
+        b.sql("UPDATE collection SET name = 'Concurso do b' WHERE uid = 'c1'")
+        a.now += 100_000
+        a.sql("UPDATE collection SET name = 'Concurso do a' WHERE uid = 'c1'")
+        settle(listOf(a, b))
+
+        // The version that lost is set aside once, by whichever device met it when it was not known to the other.
+        val lost = (a.exchange { it.lost() } + b.exchange { it.lost() }).single()
+        assertEquals("Concurso do b", lost.version.values["name"]?.toString()?.trim('"'))
+        assertEquals("Concurso do a", lost.current?.values?.get("name")?.toString()?.trim('"'))
+    }
+
+    @Test
+    fun onlyTheNewestHundredLostVersionsOfAKindStay() {
+        val a = Collector(root, "a")
+        val b = Collector(root, "b")
+        a.sql("INSERT INTO collection (uid, name, created_at) VALUES ('c1', 'Start', $AT)")
+        b.pull(a)
+        repeat(LOST_PER_KIND + 5) {
+            b.sql("UPDATE collection SET name = 'b$it' WHERE uid = 'c1'")
+            a.now += 100_000
+            b.now = a.now + 1
+            a.sql("UPDATE collection SET name = 'a$it' WHERE uid = 'c1'")
+            b.pull(a)
+            a.pull(b)
+        }
+        // Which device set the versions aside depends on who met them first; either keeps at most the newest hundred.
+        val lost = listOf(a, b).map { device -> device.exchange { log -> log.lost(LOST_PER_KIND * 3) } }
+            .maxBy { it.size }
+        assertEquals(LOST_PER_KIND, lost.size)
+        assertEquals(lost.sortedByDescending { it.replacedAtMs }.map { it.replacedAtMs }, lost.map { it.replacedAtMs })
     }
 }

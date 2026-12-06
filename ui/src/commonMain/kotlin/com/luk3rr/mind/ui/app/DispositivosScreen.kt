@@ -56,14 +56,14 @@ internal fun clockOf(epochMs: Long, tzOffset: (Long) -> Int): String {
 
 /** The devices this one paired with: turn synchronization on, pair, choose what goes where, exchange. */
 @Composable
-fun DispositivosScreen(model: SyncModel, tzOffset: (Long) -> Int) {
+fun DispositivosScreen(model: SyncModel, tzOffset: (Long) -> Int, workspaceId: Int? = null) {
     val status by model.status.collectAsState()
     val scope = rememberCoroutineScope()
     Column(
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Header(status.enabled, model, scope)
+        Header(status.enabled, model, workspaceId, scope)
         Text(
             "Este aparelho: ${status.deviceName}. A porta de rede só fica aberta enquanto a sincronização está ligada.",
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -94,7 +94,7 @@ fun DispositivosScreen(model: SyncModel, tzOffset: (Long) -> Int) {
 
 /** The title with what is switched or opened from here; in a narrow window they go to a line of their own. */
 @Composable
-private fun Header(enabled: Boolean, model: SyncModel, scope: kotlinx.coroutines.CoroutineScope) {
+private fun Header(enabled: Boolean, model: SyncModel, workspaceId: Int?, scope: kotlinx.coroutines.CoroutineScope) {
     FlowRow(
         Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -106,6 +106,10 @@ private fun Header(enabled: Boolean, model: SyncModel, scope: kotlinx.coroutines
             style = MaterialTheme.typography.headlineMedium,
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
+            TextButton(
+                { scope.launch { model.openLost(workspaceId) } },
+                Modifier.heightIn(min = TOUCH_TARGET).padding(end = 8.dp).testTag("sync-lost"),
+            ) { Text("Versões substituídas") }
             TextButton(
                 { scope.launch { model.openHistory() } },
                 Modifier.heightIn(min = TOUCH_TARGET).padding(end = 8.dp).testTag("sync-history"),

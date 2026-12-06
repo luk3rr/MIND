@@ -40,7 +40,7 @@ private val KIND_OF_ENTITY = mapOf(
 )
 
 /** The kind a row counts as; `null` for rows that only come along with others. */
-private fun kindOf(row: RowChange): HistoryKind? = if (row.entity ==
+internal fun kindOf(row: RowChange): HistoryKind? = if (row.entity ==
     "item"
 ) {
     itemKind(row)
@@ -53,7 +53,7 @@ private fun payloadText(row: RowChange): String? = runCatching {
     payload.string("front") ?: payload.string("statement")
 }.getOrNull()
 
-private fun nameOf(kind: HistoryKind, row: RowChange): String? = when (kind) {
+internal fun nameOf(kind: HistoryKind, row: RowChange): String? = when (kind) {
     HistoryKind.MATERIAL, HistoryKind.SUBJECT, HistoryKind.LANE, HistoryKind.TASK, HistoryKind.CATEGORY ->
         row.values.string("title")
 

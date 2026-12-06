@@ -13,10 +13,16 @@ import com.luk3rr.mind.core.sync.ChangeBatch
 import com.luk3rr.mind.core.sync.ChangeLog
 import com.luk3rr.mind.core.sync.LogHead
 import com.luk3rr.mind.core.sync.LogPosition
+import com.luk3rr.mind.core.sync.LostRow
 import com.luk3rr.mind.core.sync.Merged
+import com.luk3rr.mind.core.sync.RowChange
+import com.luk3rr.mind.core.sync.SyncJson
 import com.luk3rr.mind.data.ChangeWriter
+import com.luk3rr.mind.data.Columns
+import com.luk3rr.mind.data.rows
 import com.luk3rr.mind.data.run
 import com.luk3rr.mind.data.writeTime
+import kotlinx.serialization.json.JsonObject
 
 /**
  * The exchange of changes of one database: what it has to tell a peer, and the merge of what a peer tells. Every
@@ -113,6 +119,22 @@ internal class RowExchange(
         val seenByAll = peerLogs.minOfOrNull { log.cursor(it)?.seen ?: 0 } ?: 0
         // Only a workspace has the large texts that are emptied.
         if (seenByAll > 0 && rules === WORKSPACE_RULES) driver.emptyDeletedText(seenByAll)
+    }
+
+    override fun lost(limit: Int): List<LostRow> = transaction {
+        driver.rows(
+            "SELECT entity, uid, values_json, stamp, device, replaced_at FROM sync_discarded " +
+                "ORDER BY replaced_at DESC, id DESC LIMIT ?",
+            listOf(limit),
+        ) {
+            with(Columns(it)) {
+                val entity = checkNotNull(text())
+                val uid = checkNotNull(text())
+                val values = SyncJson.parseToJsonElement(checkNotNull(text())) as JsonObject
+                val version = RowChange(entity, uid, checkNotNull(long()), checkNotNull(text()), values)
+                LostRow(version, checkNotNull(long()), tables[entity]?.find(uid)?.change)
+            }
+        }
     }
 
     override fun repairClock() = transaction {

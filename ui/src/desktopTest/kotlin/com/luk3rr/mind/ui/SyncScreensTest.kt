@@ -146,6 +146,14 @@ internal class ScriptedSync(initial: SyncStatus) : SyncApi {
         return past
     }
 
+    /** What the list of lost versions answers. */
+    var lostNow = com.luk3rr.mind.core.sync.LostList(NOW, emptyList())
+
+    override suspend fun lostVersions(workspaceId: Int?): com.luk3rr.mind.core.sync.LostList {
+        note("lost:$workspaceId")
+        return lostNow
+    }
+
     override suspend fun setAddress(deviceId: String, host: String, port: Int) = note("address:$deviceId:$host:$port")
 }
 

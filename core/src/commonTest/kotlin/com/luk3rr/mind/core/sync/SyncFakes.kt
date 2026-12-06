@@ -96,6 +96,8 @@ class FakeLog(private val writer: String, private val clock: () -> Long, born: L
 
     override fun pending(peer: LogHead) = export(seen[peer.logId] ?: 0, peer.writer).changes.isNotEmpty()
 
+    override fun lost(limit: Int): List<LostRow> = emptyList()
+
     override fun repairClock() {
         if (!repairs) return
         val now = clock()

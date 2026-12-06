@@ -31,6 +31,7 @@ import com.luk3rr.mind.core.sync.PeerAddress
 import com.luk3rr.mind.core.sync.SyncProblem
 import com.luk3rr.mind.ui.app.DispositivosScreen
 import com.luk3rr.mind.ui.app.HistoryScreen
+import com.luk3rr.mind.ui.app.LostScreen
 import com.luk3rr.mind.ui.app.PairScreen
 import com.luk3rr.mind.ui.app.SyncModel
 import com.luk3rr.mind.ui.theme.MindTheme
@@ -138,6 +139,34 @@ class SyncScreenshots {
             ),
         ).copy(live = com.luk3rr.mind.core.sync.LiveState.FAILING),
     )
+
+    @Test
+    fun lostVersions() = both(
+        "sync-14-versoes-substituidas",
+        { LostScreen(it, { 0 }) },
+        status(),
+        prepare = { model ->
+            (model.api as ScriptedSync).lostNow = com.luk3rr.mind.core.sync.LostList(
+                NOW,
+                listOf(
+                    com.luk3rr.mind.core.sync.LostVersion(
+                        "k1", "s", "Biologia", com.luk3rr.mind.core.sync.HistoryKind.CARD,
+                        "Qual a função do complexo de Golgi?", "Notebook", NOW - 120_000, NOW, listOf("payload_json"),
+                    ),
+                    com.luk3rr.mind.core.sync.LostVersion(
+                        "k2", "s", "Biologia", com.luk3rr.mind.core.sync.HistoryKind.TOPIC,
+                        "Genética", "Tablet", NOW - 90_000_000, NOW - 86_400_000, listOf("name"),
+                    ),
+                ),
+            )
+            model.openLost(1)
+        },
+    )
+
+    @Test
+    fun lostVersionsEmpty() = both("sync-15-versoes-vazio", {
+        LostScreen(it, { 0 })
+    }, status(), prepare = { it.openLost(1) })
 
     @Test
     fun devicesWithNotice() = both(

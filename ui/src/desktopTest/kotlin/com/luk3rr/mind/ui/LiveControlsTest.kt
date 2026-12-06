@@ -81,7 +81,7 @@ class LiveControlsTest {
         val sync = ScriptedSync(status().copy(live = LiveState.PAUSED))
         setContent {
             MindTheme {
-                Box(Modifier.width(360.dp).height(600.dp)) { DispositivosScreen(SyncModel(sync)) { 0 } }
+                Box(Modifier.width(360.dp).height(600.dp)) { DispositivosScreen(SyncModel(sync), { 0 }) }
             }
         }
         waitForIdle()

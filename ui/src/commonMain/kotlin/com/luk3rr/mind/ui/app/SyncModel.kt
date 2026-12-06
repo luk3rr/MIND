@@ -11,6 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.luk3rr.mind.core.sync.DeviceOutcome
 import com.luk3rr.mind.core.sync.EXPLAINED_REFUSALS
+import com.luk3rr.mind.core.sync.LostList
 import com.luk3rr.mind.core.sync.PairingInvite
 import com.luk3rr.mind.core.sync.PeerAddress
 import com.luk3rr.mind.core.sync.SyncAction
@@ -29,6 +30,8 @@ sealed interface SyncView {
     data object Pair : SyncView
 
     data object History : SyncView
+
+    data object Lost : SyncView
 }
 
 /** What the screen of the history has read. */
@@ -38,6 +41,15 @@ sealed interface HistoryState {
     data object Failed : HistoryState
 
     data class Read(val history: SyncHistory) : HistoryState
+}
+
+/** What the screen of lost versions has read. */
+sealed interface LostState {
+    data object Loading : LostState
+
+    data object Failed : LostState
+
+    data class Read(val list: LostList) : LostState
 }
 
 /** What a failure of synchronization says to the person, in plain words. */
@@ -100,6 +112,7 @@ internal fun outcomeText(outcome: DeviceOutcome): String {
 }
 
 /** The state of the screens of synchronization over [api]. */
+@Suppress("TooManyFunctions") // one function per thing the screens ask for
 class SyncModel(val api: SyncApi) {
     val status: StateFlow<SyncStatus> get() = api.status
     var view: SyncView by mutableStateOf(SyncView.Devices)
@@ -114,6 +127,24 @@ class SyncModel(val api: SyncApi) {
         private set
     var history: HistoryState by mutableStateOf(HistoryState.Loading)
         private set
+
+    var lost: LostState by mutableStateOf(LostState.Loading)
+        private set
+    private var lostFor: Int? = null
+
+    /** Lists the versions that lost to another device's, for the workspace [workspaceId] and what is shared. */
+    suspend fun openLost(workspaceId: Int? = lostFor) {
+        lostFor = workspaceId
+        view = SyncView.Lost
+        lost = LostState.Loading
+        lost = try {
+            LostState.Read(api.lostVersions(workspaceId))
+        } catch (cancel: CancellationException) {
+            throw cancel
+        } catch (@Suppress("TooGenericExceptionCaught", "SwallowedException") error: Exception) {
+            LostState.Failed
+        }
+    }
 
     suspend fun openHistory() {
         view = SyncView.History

@@ -21,6 +21,7 @@ import kotlinx.coroutines.sync.withLock
 
 private const val AUTO_SYNC_GAP_MS = 30_000L
 private const val CHANGE_BUFFER = 16
+private const val OTHER_DEVICE = "outro aparelho"
 private const val CODE_GROUP = 4
 private const val CODE_LENGTH = 12
 
@@ -310,6 +311,42 @@ class SyncEngine(
     }
 
     override suspend fun history(): SyncHistory = history.read()
+
+    override suspend fun lostVersions(workspaceId: Int?): LostList {
+        val names = runner.peerLogs.entries.associate { (key, head) ->
+            head.writer to (state.paired().firstOrNull { it.deviceId == key.first }?.name ?: OTHER_DEVICE)
+        }
+        val sources = mutableListOf<LostSource>()
+        workspaceId?.let { id ->
+            catalog.list().firstOrNull { it.id == id }?.let { workspace ->
+                val syncId = snapshots.stateOf(workspace.folder).syncId ?: workspace.folder
+                sources += LostSource(syncId, workspace.name) { catalog.exchanging(workspace, it) }
+            }
+        }
+        shared.all.filter { it.exists() }.forEach { target ->
+            sources += LostSource(target.syncId, target.name) { target.exchanging(it) }
+        }
+        val versions = sources.flatMap { source ->
+            try {
+                source.read { log ->
+                    lostVersionsOf(log.lost(), source.syncId, source.place, log.head().writer) {
+                        names[it]
+                            ?: OTHER_DEVICE
+                    }
+                }
+            } catch (@Suppress("SwallowedException") error: SyncException) {
+                emptyList()
+            }
+        }.sortedByDescending { it.replacedAtMs }
+        return LostList(nowMs(), versions)
+    }
+
+    /** One database whose lost versions are listed, and how to run something over its log. */
+    private class LostSource(
+        val syncId: String,
+        val place: String,
+        val read: suspend ((ChangeLog) -> List<LostVersion>) -> List<LostVersion>,
+    )
 
     override suspend fun setAddress(deviceId: String, host: String, port: Int) {
         val device = state.paired().first { it.deviceId == deviceId }

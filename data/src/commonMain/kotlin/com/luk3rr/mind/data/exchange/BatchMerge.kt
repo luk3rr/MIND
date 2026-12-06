@@ -10,6 +10,7 @@ import app.cash.sqldelight.db.SqlDriver
 import com.luk3rr.mind.core.sync.Applied
 import com.luk3rr.mind.core.sync.ChangeBatch
 import com.luk3rr.mind.core.sync.Effect
+import com.luk3rr.mind.core.sync.LOST_PER_KIND
 import com.luk3rr.mind.core.sync.Merged
 import com.luk3rr.mind.core.sync.RowChange
 import com.luk3rr.mind.data.run
@@ -170,6 +171,12 @@ internal class BatchMerge(
                 "INSERT INTO sync_discarded (entity, uid, values_json, stamp, device, replaced_at) " +
                     "VALUES (?, ?, ?, ?, ?, (SELECT now_ms FROM writer))",
                 listOf(lost.entity, lost.uid, lost.values.toString(), lost.stamp, lost.device),
+            )
+            // What is kept is bounded per kind of row: the oldest go first.
+            driver.run(
+                "DELETE FROM sync_discarded WHERE entity = ? AND id NOT IN (SELECT id FROM sync_discarded " +
+                    "WHERE entity = ? ORDER BY replaced_at DESC, id DESC LIMIT ?)",
+                listOf(lost.entity, lost.entity, LOST_PER_KIND),
             )
         }
         return rules.keepsLosers

@@ -99,10 +99,10 @@ nenhuma delas precisou mudar de comportamento.
 - [x] T-6.1 Painel de Workspaces relê as coleções com o sinal (`AppModel.watch`); o menu de troca já relê ao abrir — FR-8 — test: `CollectionsScreenTest` (coleção nova chega com a tela aberta)
 - [x] T-6.2 Nomes do assunto "Coleções" nos resultados e no histórico (`HistoryKind.COLLECTION`, "coleção/coleções") — FR-17 — test: `HistoryTest`, `CollectionsSyncTest`
 
-## UNIT-7 — lista de versões substituídas   Status: not started
+## UNIT-7 — lista de versões substituídas   Status: verified (commit a autorizar)
 
-- [ ] T-7.1 `lost()` dos três bancos — FR-15 — test: lista, ordem, limite
-- [ ] T-7.2 Tela "Versões substituídas" — FR-15, NFR-8 — test: lista, vazio, erro, janela estreita
+- [x] T-7.1 `lost()` dos três bancos (`RowExchange.lost`, poda de 100 por tipo em `BatchMerge.setAside`, `lostVersionsOf`, `SyncApi.lostVersions`) — FR-15 — test: `CollectionsExchangeTest` (lista, ordem, limite), `LostVersionsTest`
+- [x] T-7.2 Tela "Versões substituídas" (`LostScreen`, botão em Dispositivos) — FR-15, NFR-8 — test: `LostScreenTest` (lista, vazio, erro, detalhe da janela estreita); capturas sync-14 e 15
 
 ## UNIT-8 — restaurar   Status: not started
 

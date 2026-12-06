@@ -125,6 +125,12 @@ interface SyncApi {
     /** What the exchanges of this device did, newest first. */
     suspend fun history(): SyncHistory
 
+    /**
+     * The versions that lost to a concurrent one in the workspace [workspaceId] (when given), the planning and the
+     * collections of this device, the newest first.
+     */
+    suspend fun lostVersions(workspaceId: Int?): LostList = LostList(0, emptyList())
+
     /** Tells where a paired device is when discovery does not find it; the certificate is checked on the first call. */
     suspend fun setAddress(deviceId: String, host: String, port: Int)
 }

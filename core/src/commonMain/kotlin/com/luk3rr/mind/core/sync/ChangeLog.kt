@@ -23,6 +23,18 @@ sealed interface Merged {
     data class Waiting(val rows: Int) : Merged
 }
 
+/** How many versions that lost a conflict a database keeps of each kind of row. */
+const val LOST_PER_KIND = 100
+
+/** How many lost versions a list reads at most. */
+const val LOST_LISTED = 1_000
+
+/**
+ * A version of a row that lost to a concurrent one and was set aside here. [version] is what it was, [replacedAtMs]
+ * when it was replaced; [current] is the row as it is now, or `null` when it is not here any more.
+ */
+data class LostRow(val version: RowChange, val replacedAtMs: Long, val current: RowChange?)
+
 /** The log of changes of one database, as it is exchanged with other devices. Every operation is atomic. */
 interface ChangeLog {
     fun head(): LogHead
@@ -47,6 +59,9 @@ interface ChangeLog {
 
     /** Whether this copy has changes that [peer] is not known to have. */
     fun pending(peer: LogHead): Boolean
+
+    /** The versions that lost to a concurrent one and were set aside, newest first; at most [limit]. */
+    fun lost(limit: Int = LOST_LISTED): List<LostRow>
 
     /**
      * Brings back to the present the changes stamped ahead of the clock. Called only after the clock was found to

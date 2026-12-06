@@ -37,8 +37,8 @@ Legend: [x] done · [>] current · [ ] pending · [S] skipped (reason) · [!] ne
 | UNIT-3 | UNIT-2 | verified (CI verde) | 2026-12-06 |
 | UNIT-4 | UNIT-3 | verified (CI verde) | 2026-12-06 |
 | UNIT-5 | UNIT-1 | verified (CI verde) | 2026-12-06 |
-| UNIT-6 | UNIT-5 | verified (commit a autorizar) | 2026-12-06 |
-| UNIT-7 | UNIT-5 | not started | |
+| UNIT-6 | UNIT-5 | verified (CI verde) | 2026-12-06 |
+| UNIT-7 | UNIT-5 | verified (commit a autorizar) | 2026-12-06 |
 | UNIT-8 | UNIT-7 | not started | |
 | UNIT-9 | UNIT-4, UNIT-6, UNIT-8 | not started | |
 

@@ -145,7 +145,7 @@ private fun SettingsSections(
     if (section == Section.CONFIGURACOES) {
         ConfiguracoesScreen(models.configuracoes, canWrite)
     } else {
-        models.sync?.let { SyncContent(it, tzOffset, scanQr) }
+        models.sync?.let { SyncContent(it, tzOffset, scanQr, models.workspaceId) }
     }
 }
 
@@ -219,11 +219,17 @@ private fun ChatSection(models: ShellModels, canWrite: Boolean, onSection: (Sect
 
 /** The screen of synchronization that is open. */
 @Composable
-internal fun SyncContent(sync: SyncModel, tzOffset: (Long) -> Int, scanQr: (suspend () -> String?)?) {
+internal fun SyncContent(
+    sync: SyncModel,
+    tzOffset: (Long) -> Int,
+    scanQr: (suspend () -> String?)?,
+    workspaceId: Int? = null,
+) {
     when (sync.view) {
-        SyncView.Devices -> DispositivosScreen(sync, tzOffset)
+        SyncView.Devices -> DispositivosScreen(sync, tzOffset, workspaceId)
         SyncView.Pair -> PairScreen(sync, scanQr)
         SyncView.History -> HistoryScreen(sync, tzOffset)
+        SyncView.Lost -> LostScreen(sync, tzOffset)
     }
 }
 

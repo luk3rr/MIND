@@ -21,7 +21,7 @@ import com.luk3rr.mind.core.contract.WorkspaceOnlyInput
  */
 class ShellModels(
     private val core: CoreApi,
-    private val workspaceId: Int,
+    val workspaceId: Int,
     val nowMs: () -> Long,
     /** Synchronization with other devices; `null` while the folder is not the app's own copy. */
     val sync: SyncModel? = null,
