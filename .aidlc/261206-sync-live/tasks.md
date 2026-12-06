@@ -104,11 +104,11 @@ nenhuma delas precisou mudar de comportamento.
 - [x] T-7.1 `lost()` dos três bancos (`RowExchange.lost`, poda de 100 por tipo em `BatchMerge.setAside`, `lostVersionsOf`, `SyncApi.lostVersions`) — FR-15 — test: `CollectionsExchangeTest` (lista, ordem, limite), `LostVersionsTest`
 - [x] T-7.2 Tela "Versões substituídas" (`LostScreen`, botão em Dispositivos) — FR-15, NFR-8 — test: `LostScreenTest` (lista, vazio, erro, detalhe da janela estreita); capturas sync-14 e 15
 
-## UNIT-8 — restaurar   Status: not started
+## UNIT-8 — restaurar   Status: code done, verifying
 
-- [ ] T-8.1 `restore()` — FR-16 — test: restaura, vira mudança nova, guarda a vigente
-- [ ] T-8.2 Recusas por pai e por nome, atômico, cópia antes — FR-16 — test: nada muda em recusa e em interrupção
-- [ ] T-8.3 Diálogos de confirmar e de recusa — FR-16 — test: UI
+- [x] T-8.1 `restore()` — FR-16 — test: restaura, vira mudança nova, guarda a vigente
+- [x] T-8.2 Recusas por pai e por nome, atômico, cópia antes — FR-16 — test: nada muda em recusa e em interrupção
+- [x] T-8.3 Diálogos de confirmar e de recusa — FR-16 — test: UI
 
 ## UNIT-9 — convergência ao vivo e fechamento   Status: not started
 

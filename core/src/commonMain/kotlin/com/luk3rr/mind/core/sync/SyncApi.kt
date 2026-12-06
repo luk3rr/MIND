@@ -131,6 +131,13 @@ interface SyncApi {
      */
     suspend fun lostVersions(workspaceId: Int?): LostList = LostList(0, emptyList())
 
+    /**
+     * Brings [version] back as a change of this device (see [ChangeLog.restore]); it goes to the paired devices like
+     * any other. [workspaceId] is the workspace the list was read for.
+     */
+    suspend fun restoreVersion(workspaceId: Int?, version: LostVersion): Restoration =
+        Restoration.Refused(RestoreRefusal.GONE)
+
     /** Tells where a paired device is when discovery does not find it; the certificate is checked on the first call. */
     suspend fun setAddress(deviceId: String, host: String, port: Int)
 }

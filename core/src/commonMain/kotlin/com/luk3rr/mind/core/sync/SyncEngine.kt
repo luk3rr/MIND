@@ -341,6 +341,28 @@ class SyncEngine(
         return LostList(nowMs(), versions)
     }
 
+    override suspend fun restoreVersion(workspaceId: Int?, version: LostVersion): Restoration {
+        val workspace = workspaceId?.let { id -> catalog.list().firstOrNull { it.id == id } }
+        val onWorkspace = workspace != null && snapshots.stateOf(workspace.folder).syncId.let { it == version.syncId }
+        val target = shared.find(version.syncId)
+        val result = when {
+            onWorkspace -> catalog.exchanging(checkNotNull(workspace)) {
+                it.restore(version.entity, version.uid, version.replacedAtMs)
+            }
+
+            target != null -> target.exchanging { it.restore(version.entity, version.uid, version.replacedAtMs) }
+
+            else -> Restoration.Refused(RestoreRefusal.GONE)
+        }
+        if (result == Restoration.Done) {
+            changes.tryEmit(
+                DataChanged(version.syncId, if (onWorkspace) workspaceId else null, setOf(version.entity), null),
+            )
+            live.changed(version.syncId)
+        }
+        return result
+    }
+
     /** One database whose lost versions are listed, and how to run something over its log. */
     private class LostSource(
         val syncId: String,

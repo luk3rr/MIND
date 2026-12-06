@@ -12,8 +12,11 @@ import androidx.compose.runtime.setValue
 import com.luk3rr.mind.core.sync.DeviceOutcome
 import com.luk3rr.mind.core.sync.EXPLAINED_REFUSALS
 import com.luk3rr.mind.core.sync.LostList
+import com.luk3rr.mind.core.sync.LostVersion
 import com.luk3rr.mind.core.sync.PairingInvite
 import com.luk3rr.mind.core.sync.PeerAddress
+import com.luk3rr.mind.core.sync.Restoration
+import com.luk3rr.mind.core.sync.RestoreRefusal
 import com.luk3rr.mind.core.sync.SyncAction
 import com.luk3rr.mind.core.sync.SyncApi
 import com.luk3rr.mind.core.sync.SyncErrorCode
@@ -144,6 +147,22 @@ class SyncModel(val api: SyncApi) {
         } catch (@Suppress("TooGenericExceptionCaught", "SwallowedException") error: Exception) {
             LostState.Failed
         }
+    }
+
+    /**
+     * Brings [version] back. The list is read again afterwards, since what was restored is not a lost version any more
+     * and what is in the way may have left it. `null` when it could not even be tried; nothing was changed then.
+     */
+    suspend fun restore(version: LostVersion): Restoration? {
+        val result = try {
+            api.restoreVersion(lostFor, version)
+        } catch (cancel: CancellationException) {
+            throw cancel
+        } catch (@Suppress("TooGenericExceptionCaught", "SwallowedException") error: Exception) {
+            return null
+        }
+        if (result == Restoration.Done || result == Restoration.Refused(RestoreRefusal.GONE)) openLost()
+        return result
     }
 
     suspend fun openHistory() {

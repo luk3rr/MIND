@@ -154,6 +154,17 @@ internal class ScriptedSync(initial: SyncStatus) : SyncApi {
         return lostNow
     }
 
+    /** What bringing a lost version back answers. */
+    var restoration: com.luk3rr.mind.core.sync.Restoration = com.luk3rr.mind.core.sync.Restoration.Done
+
+    override suspend fun restoreVersion(
+        workspaceId: Int?,
+        version: com.luk3rr.mind.core.sync.LostVersion,
+    ): com.luk3rr.mind.core.sync.Restoration {
+        note("restore:$workspaceId:${version.key}")
+        return restoration
+    }
+
     override suspend fun setAddress(deviceId: String, host: String, port: Int) = note("address:$deviceId:$host:$port")
 }
 

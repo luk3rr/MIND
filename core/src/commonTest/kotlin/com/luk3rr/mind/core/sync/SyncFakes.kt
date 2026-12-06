@@ -96,7 +96,18 @@ class FakeLog(private val writer: String, private val clock: () -> Long, born: L
 
     override fun pending(peer: LogHead) = export(seen[peer.logId] ?: 0, peer.writer).changes.isNotEmpty()
 
-    override fun lost(limit: Int): List<LostRow> = emptyList()
+    /** The versions that lost, as [lost] lists them. */
+    val lostRows = mutableListOf<LostRow>()
+
+    override fun lost(limit: Int): List<LostRow> = lostRows.take(limit)
+
+    override fun restore(entity: String, uid: String, replacedAtMs: Long): Restoration {
+        val row = lostRows.firstOrNull { it.version.uid == uid && it.replacedAtMs == replacedAtMs }
+            ?: return Restoration.Refused(RestoreRefusal.GONE)
+        lostRows -= row
+        put(row.version.copy(stamp = clock(), device = writer))
+        return Restoration.Done
+    }
 
     override fun repairClock() {
         if (!repairs) return

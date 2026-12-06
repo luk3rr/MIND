@@ -10,6 +10,8 @@ import com.luk3rr.mind.core.sync.ChangeLog
 import com.luk3rr.mind.core.sync.ExchangingStore
 import com.luk3rr.mind.core.sync.LOST_PER_KIND
 import com.luk3rr.mind.core.sync.Merged
+import com.luk3rr.mind.core.sync.Restoration
+import com.luk3rr.mind.core.sync.RestoreRefusal
 import com.luk3rr.mind.data.BundledStoreFactory
 import com.luk3rr.mind.data.Columns
 import com.luk3rr.mind.data.SYNC_BACKUPS
@@ -142,6 +144,7 @@ private fun settle(devices: List<Collector>) {
     error("the collections never stopped changing")
 }
 
+@Suppress("TooManyFunctions")
 class CollectionsExchangeTest {
     private val root = scratchFolder("mind-collections-exchange")
 
@@ -302,5 +305,74 @@ class CollectionsExchangeTest {
             .maxBy { it.size }
         assertEquals(LOST_PER_KIND, lost.size)
         assertEquals(lost.sortedByDescending { it.replacedAtMs }.map { it.replacedAtMs }, lost.map { it.replacedAtMs })
+    }
+
+    /** Two devices that renamed the collection `c1` at the same time; the one with the later change wins. */
+    private fun conflict(): Pair<Collector, Collector> {
+        val a = Collector(root, "a")
+        val b = Collector(root, "b")
+        a.sql("INSERT INTO collection (uid, name, created_at) VALUES ('c1', 'Concurso', $AT)")
+        b.pull(a)
+        b.sql("UPDATE collection SET name = 'Concurso do b' WHERE uid = 'c1'")
+        a.now += 100_000
+        a.sql("UPDATE collection SET name = 'Concurso do a' WHERE uid = 'c1'")
+        settle(listOf(a, b))
+        return a to b
+    }
+
+    private fun Collector.lostOnes() = exchange { it.lost() }
+
+    @Test
+    fun aLostVersionComesBackAsANewChangeThatWinsOnEveryDevice() {
+        val (a, b) = conflict()
+        val holder = listOf(a, b).first { it.lostOnes().isNotEmpty() }
+        val lost = holder.lostOnes().single()
+
+        val done = holder.exchange { it.restore("collection", "c1", lost.replacedAtMs) }
+
+        assertEquals(Restoration.Done, done)
+        assertEquals(listOf<String?>("Concurso do b"), holder.live())
+        assertTrue(File(holder.dir, SYNC_BACKUPS).list().orEmpty().any { it.startsWith("collections-") })
+        // What was valid until then is the one set aside now, and the restored one is not listed twice.
+        val after = holder.lostOnes().map { it.version.values["name"]?.toString()?.trim('"') }
+        assertEquals(listOf("Concurso do a"), after)
+        settle(listOf(a, b))
+        assertEquals(listOf<String?>("Concurso do b"), a.live())
+        assertEquals(a.content(), b.content())
+    }
+
+    @Test
+    fun aRestoredNameThatAnotherLiveCollectionHasIsRefusedAndNothingChanges() {
+        val (a, b) = conflict()
+        val holder = listOf(a, b).first { it.lostOnes().isNotEmpty() }
+        val lost = holder.lostOnes().single()
+        holder.sql("INSERT INTO collection (uid, name, created_at) VALUES ('c2', 'Concurso do b', $AT)")
+        val before = holder.content()
+
+        val refused = holder.exchange { it.restore("collection", "c1", lost.replacedAtMs) }
+
+        assertEquals(Restoration.Refused(RestoreRefusal.NAME_TAKEN, "Concurso do b"), refused)
+        assertEquals(before, holder.content())
+        assertEquals(1, holder.lostOnes().size)
+    }
+
+    @Test
+    fun aVersionOfADeletedRowIsNotBroughtBack() {
+        val (a, b) = conflict()
+        val holder = listOf(a, b).first { it.lostOnes().isNotEmpty() }
+        val lost = holder.lostOnes().single()
+        holder.sql("UPDATE collection SET deleted_at = $AT WHERE uid = 'c1'")
+
+        val refused = holder.exchange { it.restore("collection", "c1", lost.replacedAtMs) }
+
+        assertEquals(Restoration.Refused(RestoreRefusal.DELETED), refused)
+    }
+
+    @Test
+    fun aVersionThatIsNotListedAnyMoreIsRefused() {
+        val (a, b) = conflict()
+        val holder = listOf(a, b).first { it.lostOnes().isNotEmpty() }
+        val refused = holder.exchange { it.restore("collection", "c1", 1L) }
+        assertEquals(Restoration.Refused(RestoreRefusal.GONE), refused)
     }
 }

@@ -150,16 +150,39 @@ class SyncScreenshots {
                 NOW,
                 listOf(
                     com.luk3rr.mind.core.sync.LostVersion(
-                        "k1", "s", "Biologia", com.luk3rr.mind.core.sync.HistoryKind.CARD,
+                        "k1", "s", "item", "u1", "Biologia", com.luk3rr.mind.core.sync.HistoryKind.CARD,
                         "Qual a função do complexo de Golgi?", "Notebook", NOW - 120_000, NOW, listOf("payload_json"),
                     ),
                     com.luk3rr.mind.core.sync.LostVersion(
-                        "k2", "s", "Biologia", com.luk3rr.mind.core.sync.HistoryKind.TOPIC,
+                        "k2", "s", "topic", "u2", "Biologia", com.luk3rr.mind.core.sync.HistoryKind.TOPIC,
                         "Genética", "Tablet", NOW - 90_000_000, NOW - 86_400_000, listOf("name"),
                     ),
                 ),
             )
             model.openLost(1)
+        },
+    )
+
+    @Test
+    fun lostVersionRestore() = both(
+        "sync-16-restaurar",
+        { LostScreen(it, { 0 }) },
+        status(),
+        prepare = { model ->
+            (model.api as ScriptedSync).lostNow = com.luk3rr.mind.core.sync.LostList(
+                NOW,
+                listOf(
+                    com.luk3rr.mind.core.sync.LostVersion(
+                        "k1", "s", "item", "u1", "Biologia", com.luk3rr.mind.core.sync.HistoryKind.CARD,
+                        "Qual a função do complexo de Golgi?", "Notebook", NOW - 120_000, NOW, listOf("payload_json"),
+                    ),
+                ),
+            )
+            model.openLost(1)
+        },
+        after = {
+            onNodeWithTag("lost-k1").performClick()
+            waitForIdle()
         },
     )
 

@@ -35,6 +35,28 @@ const val LOST_LISTED = 1_000
  */
 data class LostRow(val version: RowChange, val replacedAtMs: Long, val current: RowChange?)
 
+/** Why a lost version could not be brought back; nothing was changed. */
+enum class RestoreRefusal {
+    /** The version is not in the list any more. */
+    GONE,
+
+    /** The row it belongs to was deleted, and a deletion stays whatever is written over it. */
+    DELETED,
+
+    /** What the version belongs to (a topic, a folder, a subject, a lane…) is deleted or not here. */
+    PARENT,
+
+    /** Its name is now the name of another live topic, folder or collection. */
+    NAME_TAKEN,
+}
+
+/** The answer to bringing a lost version back. [about] names what is in the way, when something is. */
+sealed interface Restoration {
+    data object Done : Restoration
+
+    data class Refused(val why: RestoreRefusal, val about: String? = null) : Restoration
+}
+
 /** The log of changes of one database, as it is exchanged with other devices. Every operation is atomic. */
 interface ChangeLog {
     fun head(): LogHead
@@ -62,6 +84,14 @@ interface ChangeLog {
 
     /** The versions that lost to a concurrent one and were set aside, newest first; at most [limit]. */
     fun lost(limit: Int = LOST_LISTED): List<LostRow>
+
+    /**
+     * Brings back the version that lost, listed under [replacedAtMs], as a new change of this device: it then wins
+     * everywhere. What was valid until now is set aside in its place and a copy of the database is kept first. It is
+     * refused, changing nothing, when what the version belongs to is deleted or missing, when its name is another live
+     * row's, or when the row was deleted.
+     */
+    fun restore(entity: String, uid: String, replacedAtMs: Long): Restoration
 
     /**
      * Brings back to the present the changes stamped ahead of the clock. Called only after the clock was found to

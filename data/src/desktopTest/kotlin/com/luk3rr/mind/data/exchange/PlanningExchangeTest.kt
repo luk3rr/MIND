@@ -9,6 +9,8 @@ package com.luk3rr.mind.data.exchange
 import com.luk3rr.mind.core.sync.ChangeLog
 import com.luk3rr.mind.core.sync.ExchangingStore
 import com.luk3rr.mind.core.sync.Merged
+import com.luk3rr.mind.core.sync.Restoration
+import com.luk3rr.mind.core.sync.RestoreRefusal
 import com.luk3rr.mind.data.BundledStoreFactory
 import com.luk3rr.mind.data.GeneratedMigrations
 import com.luk3rr.mind.data.PLANNING_TABLES
@@ -231,5 +233,32 @@ class PlanningExchangeTest {
         val store = BundledStoreFactory { START }.openPlanning(root.path, writable = true)
         val batch = store.use { (it as ExchangingStore).exchanging { log -> log.export(null, "") } }
         assertTrue(batch.changes.any { it.entity == "subject" && it.uid == "s" })
+    }
+
+    @Test
+    fun aLostTaskIsNotBroughtBackUnderALaneThatWasDeleted() {
+        val a = Planner(root, "a")
+        val b = Planner(root, "b")
+        a.sql(
+            "INSERT INTO subject (uid, title, rank, created_at) VALUES ('s', 'Algebra', 'h', $AT)",
+            "INSERT INTO lane (uid, subject_uid, title, state, rank, created_at) " +
+                "VALUES ('l', 's', 'A fazer', 'todo', 'h', $AT)",
+            "INSERT INTO task (uid, subject_uid, lane_uid, title, rank, created_at) " +
+                "VALUES ('t', 's', 'l', 'Listas', 'h', $AT)",
+        )
+        b.pull(a)
+        b.sql("UPDATE task SET title = 'Listas do b' WHERE uid = 't'")
+        a.now += 100_000
+        a.sql("UPDATE task SET title = 'Listas do a' WHERE uid = 't'")
+        settle(listOf(a, b))
+        val holder = listOf(a, b).first { it.exchange { log -> log.lost() }.isNotEmpty() }
+        val lost = holder.exchange { it.lost() }.single()
+        holder.sql("UPDATE lane SET deleted_at = $AT WHERE uid = 'l'")
+        val before = holder.content()
+
+        val refused = holder.exchange { it.restore("task", "t", lost.replacedAtMs) }
+
+        assertEquals(Restoration.Refused(RestoreRefusal.PARENT, "A fazer"), refused)
+        assertEquals(before, holder.content())
     }
 }

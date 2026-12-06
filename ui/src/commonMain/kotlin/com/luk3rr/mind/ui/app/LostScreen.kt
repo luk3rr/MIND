@@ -14,10 +14,15 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -26,6 +31,9 @@ import com.luk3rr.mind.core.clock.TzOffset
 import com.luk3rr.mind.core.sync.HistoryKind
 import com.luk3rr.mind.core.sync.LostList
 import com.luk3rr.mind.core.sync.LostVersion
+import com.luk3rr.mind.core.sync.Restoration
+import com.luk3rr.mind.core.sync.RestoreRefusal
+import com.luk3rr.mind.ui.controls.Button
 import com.luk3rr.mind.ui.controls.Card
 import com.luk3rr.mind.ui.controls.DataTable
 import com.luk3rr.mind.ui.controls.OutlinedButton
@@ -76,6 +84,19 @@ internal fun changedText(version: LostVersion): String = if (version.changed.isE
     "Diferia em: " + version.changed.joinToString { COLUMN_WORDS[it] ?: it }
 }
 
+/** What stands in the way of bringing a version back, in the words shown to the person. */
+internal fun refusalText(version: LostVersion, refusal: Restoration.Refused?): String {
+    val what = kindText(version.kind).lowercase()
+    val reason = when (refusal?.why) {
+        null -> "Não foi possível tentar agora."
+        RestoreRefusal.GONE -> "Esta versão já não está na lista."
+        RestoreRefusal.DELETED -> "Este $what foi apagado, e o que se apaga continua apagado."
+        RestoreRefusal.PARENT -> "Aquilo a que ele pertence foi apagado ou não está aqui."
+        RestoreRefusal.NAME_TAKEN -> "O nome \"${refusal.about ?: version.name}\" já é de outro item."
+    }
+    return "$reason Nada foi alterado."
+}
+
 /** The versions that lost to those of another device, the newest first, so that nothing is lost without a trace. */
 @Composable
 fun LostScreen(model: SyncModel, tzOffset: TzOffset) {
@@ -111,7 +132,9 @@ fun LostScreen(model: SyncModel, tzOffset: TzOffset) {
             is LostState.Read -> if (state.list.versions.isEmpty()) {
                 Empty("Nenhuma versão foi substituída.", "Voltar", "lost-empty-back", model::back)
             } else {
-                Versions(state.list, tzOffset)
+                Versions(state.list, tzOffset) { version, refused ->
+                    scope.launch { refused(model.restore(version)) }
+                }
             }
         }
     }
@@ -136,17 +159,49 @@ private fun columns(nowMs: Long, tzOffset: TzOffset) = listOf(
 )
 
 @Composable
-private fun Versions(list: LostList, tzOffset: TzOffset) {
+private fun Versions(list: LostList, tzOffset: TzOffset, onRestore: (LostVersion, (Restoration?) -> Unit) -> Unit) {
+    var asking by remember { mutableStateOf<LostVersion?>(null) }
+    var answer by remember { mutableStateOf<Pair<LostVersion, Restoration?>?>(null) }
     Card(Modifier.fillMaxWidth()) {
         DataTable(columns(list.nowMs, tzOffset), list.versions, {
             it.key
-        }, rowTag = { "lost-${it.key}" }, detail = { Detail(it) })
+        }, rowTag = { "lost-${it.key}" }, detail = { Detail(it) { version -> asking = version } })
+    }
+    asking?.let { version ->
+        AlertDialog(
+            onDismissRequest = { asking = null },
+            title = { Text("Restaurar esta versão?") },
+            text = {
+                Text(
+                    "A versão de ${version.deviceName} volta a valer neste aparelho. A que vale agora fica guardada " +
+                        "aqui, e o outro aparelho recebe a mudança na próxima troca.",
+                )
+            },
+            confirmButton = {
+                Button(
+                    {
+                        asking = null
+                        onRestore(version) { result -> if (result != Restoration.Done) answer = version to result }
+                    },
+                    Modifier.testTag("lost-restore-confirm"),
+                ) { Text("Restaurar") }
+            },
+            dismissButton = { TextButton({ asking = null }) { Text("Cancelar") } },
+        )
+    }
+    answer?.let { (version, result) ->
+        AlertDialog(
+            onDismissRequest = { answer = null },
+            title = { Text("Não foi possível restaurar") },
+            text = { Text(refusalText(version, result as? Restoration.Refused), Modifier.testTag("lost-refusal")) },
+            confirmButton = { Button({ answer = null }, Modifier.testTag("lost-refusal-ok")) { Text("Entendi") } },
+        )
     }
 }
 
 /** What the narrow window left out of the line: who wrote the version and how it differed. */
 @Composable
-private fun Detail(version: LostVersion) {
+private fun Detail(version: LostVersion, onRestore: (LostVersion) -> Unit) {
     Column(
         Modifier.fillMaxWidth().padding(horizontal = Space.m, vertical = Space.s),
         verticalArrangement = Arrangement.spacedBy(Space.s),
@@ -154,5 +209,9 @@ private fun Detail(version: LostVersion) {
         Text("Escrita por ${version.deviceName}", color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(changedText(version))
         Text("Em ${version.place}", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        OutlinedButton(
+            { onRestore(version) },
+            Modifier.heightIn(min = TOUCH_TARGET).testTag("lost-restore-${version.key}"),
+        ) { Text("Restaurar") }
     }
 }

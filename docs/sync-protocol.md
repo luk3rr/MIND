@@ -167,6 +167,10 @@ A device that did not have the workspace puts the snapshot in its place; it must
 
 Once every device a workspace goes to is known to have the deletion of a material or of a chat message (its `seen` reaches that change), a device may empty the text of the material's chunks and the question, answer and citations of the message. The rows stay and no change is recorded: deletion wins, so none of them is read again.
 
+### A restored version
+
+A version that lost a conflict is kept on the device that met it (the 100 newest of each kind). Bringing it back is local, not a message: the version is written as a new change of this device, stamped now, so it wins everywhere after the next exchange, and the row that was valid is set aside in its place. It happens in one transaction after a copy of the database is kept, and it is refused, changing nothing, when the row was deleted, when what it belongs to (topic, folder, subject, lane…) is deleted or missing, or when its name is now another live row's name.
+
 ## 10. Versioning
 
 `protocol` is `3`; version 3 added the collections, which a device of version 2 does not list or ask for. A device does not exchange with one that answers another number in `hello`, and a request it cannot read is answered `PROTOCOL_VERSION`. New optional fields may be added to messages; receivers ignore fields they do not know. Version 1, which exchanged whole databases ordered by version vectors, is not spoken any more.

@@ -28,6 +28,8 @@ private val BOOKKEEPING = setOf("deleted_at", "merged_into", "updated_at")
 data class LostVersion(
     val key: String,
     val syncId: String,
+    val entity: String,
+    val uid: String,
     val place: String,
     val kind: HistoryKind,
     val name: String,
@@ -55,6 +57,8 @@ internal fun lostVersionsOf(
     LostVersion(
         key = "$syncId:${row.version.entity}:${row.version.uid}:${row.replacedAtMs}",
         syncId = syncId,
+        entity = row.version.entity,
+        uid = row.version.uid,
         place = place,
         kind = kind,
         name = name,
