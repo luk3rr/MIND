@@ -105,12 +105,19 @@ class MainActivity : ComponentActivity() {
         saving = answer
         saver.launch(suggestedName)
         val uri = answer.await() ?: return false
-        withContext(Dispatchers.IO) {
-            contentResolver.openOutputStream(uri)?.use { out ->
-                write(object : ByteSink {
-                    override suspend fun write(bytes: ByteArray, length: Int) = out.write(bytes, 0, length)
-                })
+        // The backup is built whole in a private file first; the chosen document is touched only once it is complete.
+        val draft = java.io.File.createTempFile("mind-backup-", ".part", cacheDir)
+        try {
+            withContext(Dispatchers.IO) {
+                draft.outputStream().use { out ->
+                    write(object : ByteSink {
+                        override suspend fun write(bytes: ByteArray, length: Int) = out.write(bytes, 0, length)
+                    })
+                }
+                contentResolver.openOutputStream(uri, "wt")?.use { out -> draft.inputStream().use { it.copyTo(out) } }
             }
+        } finally {
+            draft.delete()
         }
         return true
     }
