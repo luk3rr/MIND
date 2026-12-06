@@ -33,6 +33,7 @@ import com.luk3rr.mind.core.images.ImageService
 import com.luk3rr.mind.core.ingestion.ExtractionException
 import com.luk3rr.mind.core.store.WorkspaceStore
 import com.luk3rr.mind.core.workspaces.TextNormalizer
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlin.math.ceil
@@ -73,6 +74,12 @@ internal fun regionArea(size: PageSize, rect: PageBox): Pair<Double, PixelArea> 
     val width = max(ceil(x1 * size.width * scale).toInt() - left, 1)
     val height = max(ceil(y1 * size.height * scale).toInt() - top, 1)
     return scale to PixelArea(left, top, width, height)
+}
+
+/** What the person sees when drawing an area fails: the reader goes on, only the cut is lost. */
+private fun cropFailed(failure: Throwable): Result<CroppedImage> {
+    val reason = if (failure is OutOfMemoryError) "falta de memória" else failure::class.simpleName.orEmpty()
+    return fail(ErrorCode.INTERNAL_ERROR, "Não foi possível recortar esta área do PDF ($reason).")
 }
 
 /** The last drawn pages, so going back and forth does not draw the same page again. */
@@ -208,7 +215,15 @@ internal class ReaderService(
     suspend fun cropRegion(input: ReaderCropInput): Result<CroppedImage> =
         withPdf(input.workspaceId, input.materialId, input.page) { engine, pdf ->
             val (scale, area) = regionArea(pdf.pages[input.page - 1], input.rect)
-            val cut = engine.draw(pdf.path, input.page, scale, area)
+            val cut = try {
+                engine.draw(pdf.path, input.page, scale, area)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (@Suppress("TooGenericExceptionCaught") failure: Exception) {
+                return@withPdf cropFailed(failure)
+            } catch (failure: OutOfMemoryError) {
+                return@withPdf cropFailed(failure)
+            }
             stores.writing(input.workspaceId) { store ->
                 when (val put = pictures.put(store, ImagePutInput(input.workspaceId, cut.png, confirmLarge = true))) {
                     is Result.Fail -> put

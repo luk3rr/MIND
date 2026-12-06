@@ -57,6 +57,7 @@ private class FakePdf : PdfDocuments {
     var sizes = listOf(PageSize(A4_WIDTH, A4_HEIGHT), PageSize(A4_WIDTH, A4_HEIGHT))
     var text = listOf(glyphsOf("Primeira linha", "com a Função"), glyphsOf("   "))
     var broken: ExtractionException? = null
+    var drawFails: Throwable? = null
     val drawn = mutableListOf<Pair<Double, PixelArea?>>()
 
     override suspend fun pageSizes(path: String) = broken?.let { throw it } ?: sizes
@@ -75,6 +76,7 @@ private class FakePdf : PdfDocuments {
     }
 
     override suspend fun draw(path: String, page: Int, scale: Double, area: PixelArea?): PageImage {
+        drawFails?.let { throw it }
         drawn += scale to area
         return PageImage(png(), 2, 3)
     }
@@ -229,5 +231,24 @@ class ReaderServiceTest {
         assertEquals(PixelArea(1487, 1169, 166, 586), area)
         val refused = reader(writable = false).cropRegion(ReaderCropInput(1, 1, 1, PageBox(0.0, 0.0, 1.0, 1.0)))
         assertEquals(ErrorCode.VALIDATION_ERROR, refused.code())
+    }
+
+    @Test
+    fun aCutThatCannotBeDrawnIsAnErrorForThePersonAndNotAnExceptionThatClosesTheApp() = runTest {
+        val failures = listOf(IllegalArgumentException("bad content"), IllegalStateException("bad"), OutOfMemoryError())
+        for (failure in failures) {
+            pdf.drawFails = failure
+            val refused = reader().cropRegion(ReaderCropInput(1, 1, 1, PageBox(0.0, 0.0, 1.0, 1.0)))
+            assertEquals(ErrorCode.INTERNAL_ERROR, refused.code())
+            assertTrue(assertIs<Result.Fail>(refused).error.message.startsWith("Não foi possível recortar"))
+        }
+    }
+
+    @Test
+    fun aCutOfAHugePageNeverAsksForMorePixelsThanThePageLimit() = runTest {
+        pdf.sizes = listOf(PageSize(14_400.0, 14_400.0))
+        reader().cropRegion(ReaderCropInput(1, 1, 1, PageBox(0.0, 0.0, 1.0, 1.0))).data()
+        val area = checkNotNull(pdf.drawn.single().second)
+        assertTrue(area.width.toDouble() * area.height <= MAX_PIXELS * 1.01, "${area.width}x${area.height}")
     }
 }
