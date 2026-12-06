@@ -42,7 +42,7 @@ private fun collections() = ScriptedCollections(
 )
 
 @OptIn(ExperimentalTestApi::class)
-@Suppress("TooManyFunctions") // one test per behaviour
+@Suppress("TooManyFunctions", "LargeClass") // one test per behaviour
 class CollectionsScreenTest {
     private fun core(collections: ScriptedCollections = collections()) =
         ScriptedCore(ScriptedStudy(cards(1)), workspaces = workspaces(), collections = collections)
@@ -194,5 +194,88 @@ class CollectionsScreenTest {
         waitForIdle()
         onAllNodesWithTag("collection-panel").assertCountEquals(0)
         onNodeWithTag("open-2").assertIsDisplayed()
+    }
+
+    private val chooser: com.luk3rr.mind.ui.app.BackupChooser = {
+        object : com.luk3rr.mind.core.backup.ByteSource {
+            override val name = "mind-colecoes-2026-12-01.zip"
+
+            override suspend fun read(buffer: ByteArray) = -1
+
+            override fun close() = Unit
+        }
+    }
+
+    private fun androidx.compose.ui.test.ComposeUiTest.openBackup(core: ScriptedCore) {
+        setContent {
+            com.luk3rr.mind.ui.app.MindApp(
+                { core },
+                "/data",
+                { NOW },
+                { 0 },
+                saveBackup = { _, write ->
+                    write(
+                        object : com.luk3rr.mind.core.backup.ByteSink {
+                            override suspend fun write(bytes: ByteArray, length: Int) = Unit
+                        },
+                    )
+                    true
+                },
+                chooseBackup = chooser,
+            )
+        }
+        onNodeWithText("Abrir").performClick()
+        waitForIdle()
+        onNodeWithTag("collections-backup").performClick()
+        waitForIdle()
+    }
+
+    @Test
+    fun theCollectionsAreExportedToAFileOfTheirOwn() = runComposeUiTest {
+        val data = collections()
+        openBackup(core(data))
+        onNodeWithTag("collections-export").performClick()
+        waitForIdle()
+        onNodeWithText("Backup das coleções salvo.").assertIsDisplayed()
+        assertEquals(listOf("export"), data.imports)
+    }
+
+    @Test
+    fun anImportIsExaminedAndOnlyReplacesWhatIsHereAfterConfirming() = runComposeUiTest {
+        val data = collections()
+        openBackup(core(data))
+        onNodeWithTag("collections-import").performClick()
+        waitForIdle()
+        onNodeWithText("Substituir as coleções?").assertIsDisplayed()
+        onNodeWithTag("collections-import-origin").assertIsDisplayed()
+        assertEquals(listOf("prepare"), data.imports)
+        assertEquals(2, data.rows.size)
+        onNodeWithTag("collections-import-confirm").performClick()
+        waitForIdle()
+        assertEquals(listOf("prepare", "confirm"), data.imports)
+        onNodeWithText("Coleções importadas.", substring = true).assertIsDisplayed()
+        assertEquals(listOf("Importada"), data.rows.map { it.name })
+    }
+
+    @Test
+    fun cancellingAnImportChangesNothing() = runComposeUiTest {
+        val data = collections()
+        openBackup(core(data))
+        onNodeWithTag("collections-import").performClick()
+        waitForIdle()
+        onNodeWithTag("collections-import-cancel").performClick()
+        waitForIdle()
+        assertEquals(listOf("prepare", "cancel"), data.imports)
+        assertEquals(2, data.rows.size)
+    }
+
+    @Test
+    fun aBackupThatIsRefusedSaysWhy() = runComposeUiTest {
+        val data = collections().also { it.refuseBackup = "Este arquivo não é um backup de coleções." }
+        openBackup(core(data))
+        onNodeWithTag("collections-import").performClick()
+        waitForIdle()
+        onNodeWithTag("collections-error").assertIsDisplayed()
+        assertEquals(2, data.rows.size)
     }
 }

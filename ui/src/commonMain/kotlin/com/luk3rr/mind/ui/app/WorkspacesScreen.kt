@@ -93,6 +93,7 @@ private fun WorkspaceList(
 ) {
     var action: WorkspaceAction? by remember { mutableStateOf(null) }
     var backupProblem: String? by remember { mutableStateOf(null) }
+    var backing by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val saver = LocalBackupSaver.current
     val collections = model.collections
@@ -115,18 +116,7 @@ private fun WorkspaceList(
         model.backupNotice?.let { Notice(it, MaterialTheme.colorScheme.primary, Modifier.testTag("backup-notice")) }
         backupProblem?.let { Notice(it, MaterialTheme.colorScheme.error, Modifier.testTag("backup-error")) }
         (collections.choice as? CollectionChoice.One)?.let { chosen -> AbsentNote(collections, chosen.uid) }
-        if (stage.list.isEmpty()) {
-            Card(Modifier.fillMaxWidth()) {
-                Text(
-                    "Crie seu primeiro workspace para organizar um assunto de estudo.",
-                    Modifier.padding(24.dp).testTag("workspaces-empty"),
-                )
-            }
-        } else if (shown.isEmpty()) {
-            Card(Modifier.fillMaxWidth()) {
-                Text("Nenhum workspace aqui.", Modifier.padding(24.dp).testTag("workspaces-none-here"))
-            }
-        }
+        EmptyNote(stage.list.isEmpty(), shown.isEmpty())
         shown.forEach { workspace ->
             Row(
                 workspace,
@@ -145,9 +135,26 @@ private fun WorkspaceList(
                 },
             )
         }
-        ListActions(model, onNew = { action = WorkspaceAction.Create }, onProblem = { backupProblem = it })
+        ListActions(model, { action = WorkspaceAction.Create }, { backing = true }) { backupProblem = it }
     }
     action?.let { WorkspaceDialog(it, model) { action = null } }
+    if (backing) CollectionsBackupDialog(collections.backup, collections.view.writable) { backing = false }
+}
+
+/** What to say when there is no workspace to show: none at all, or none in the collection chosen. */
+@Composable
+private fun EmptyNote(noneAtAll: Boolean, noneHere: Boolean) {
+    if (!noneAtAll && !noneHere) return
+    Card(Modifier.fillMaxWidth()) {
+        if (noneAtAll) {
+            Text(
+                "Crie seu primeiro workspace para organizar um assunto de estudo.",
+                Modifier.padding(24.dp).testTag("workspaces-empty"),
+            )
+        } else {
+            Text("Nenhum workspace aqui.", Modifier.padding(24.dp).testTag("workspaces-none-here"))
+        }
+    }
 }
 
 /** Says how many workspaces of the chosen collection are not on this device. */
@@ -166,7 +173,7 @@ private fun AbsentNote(collections: CollectionsModel, uid: String) {
 
 /** The buttons under the list: a new workspace, a backup to import, another folder and the devices. */
 @Composable
-private fun ListActions(model: AppModel, onNew: () -> Unit, onProblem: (String?) -> Unit) {
+private fun ListActions(model: AppModel, onNew: () -> Unit, onBackup: () -> Unit, onProblem: (String?) -> Unit) {
     val scope = rememberCoroutineScope()
     val chooser = LocalBackupChooser.current
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -176,6 +183,11 @@ private fun ListActions(model: AppModel, onNew: () -> Unit, onProblem: (String?)
                 { scope.launch { onProblem(model.importBackup(chooser)) } },
                 Modifier.heightIn(min = TOUCH_TARGET).testTag("backup-import"),
             ) { Text("Importar backup") }
+        }
+        if (LocalBackupSaver.current != null || chooser != null) {
+            OutlinedButton(onBackup, Modifier.heightIn(min = TOUCH_TARGET).testTag("collections-backup")) {
+                Text("Backup das coleções…")
+            }
         }
         OutlinedButton({ model.leave() }, Modifier.heightIn(min = TOUCH_TARGET)) { Text("Trocar de pasta") }
         if (model.sync != null) {

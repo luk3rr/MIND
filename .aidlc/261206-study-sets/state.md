@@ -36,7 +36,7 @@ Legend: [x] done · [>] current · [ ] pending · [S] skipped (reason) · [!] ne
 | UNIT-2 | UNIT-1 | verified | 2026-12-06 |
 | UNIT-3 | UNIT-2 | verified | 2026-12-06 |
 | UNIT-4 | UNIT-2 | verified | 2026-12-06 |
-| UNIT-5 | UNIT-3, UNIT-4 | pending | |
+| UNIT-5 | UNIT-3, UNIT-4 | verified | 2026-12-06 |
 
 ## Open assumptions
 

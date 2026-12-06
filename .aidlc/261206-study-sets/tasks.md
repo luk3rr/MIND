@@ -46,11 +46,11 @@ Plano de código (a aprovar): `ui/.../app/WorkspacesScreen.kt`, novos `Collectio
 - [x] T-4.5 Filtro "Coleção" no Plano — covers FR-9
 - [x] T-4.6 Testes de interface e capturas dos dois temas e da largura estreita — covers NFR-4
 
-### UNIT-5 Backup na tela, guia, documentação e fechamento   Status: pending
+### UNIT-5 Backup na tela, guia, documentação e fechamento   Status: verified
 Plano de código (a aprovar): `ui/.../app/CollectionsBackupDialog.kt` (ou parte de `CollectionDialogs.kt`), `docs/guides/style-guide.md`, codekb `data-model.md` e `interactions.md`, `.aidlc/backlog.md`.
-- [ ] T-5.1 Diálogo "Backup das coleções": exportar, importar com exame e confirmação — covers FR-13
-- [ ] T-5.2 Guia de estilo, codekb, backlog (BL-58 desta intent; nota no BL-42 sobre o `collections.db`) — covers docs
-- [ ] T-5.3 `make check` completo e retrospectiva
+- [x] T-5.1 Diálogo "Backup das coleções": exportar, importar com exame e confirmação — covers FR-13
+- [x] T-5.2 Guia de estilo, codekb, backlog (BL-58 desta intent; nota no BL-42 sobre o `collections.db`) — covers docs
+- [x] T-5.3 `make check` completo e retrospectiva
 
 ## Registro de verificação
 
@@ -58,3 +58,4 @@ Plano de código (a aprovar): `ui/.../app/CollectionsBackupDialog.kt` (ou parte 
 - UNIT-2 (2026-12-06): `make quality` ok; `./gradlew :core:desktopTest :data:desktopTest :ui:desktopTest` sem falhas (1189 testes). Novos: `CollectionsServiceTest` (15), `CollectionsTest` (6, banco real), caso de coleção em `PlanFiltersTest`. NFR-3 provado com 60 workspaces reais, 200 coleções e 2.000 vínculos (menos de 1 s, teto do teste); os 500 workspaces do requisito não foram medidos.
 - UNIT-3 (2026-12-06): `make quality` ok; `./gradlew :core:desktopTest :data:desktopTest :ui:desktopTest` exit 0 (1201 testes, 0 falhas). Novo: `CollectionsBackupTest` (12): ida e volta, recusas (planejamento, workspace, mais nova, danificado, membro extra), cópia antes de trocar, interrupção em cada passo deixa banco inteiro (M-45).
 - UNIT-4 (2026-12-06): `make quality` ok; `./gradlew :core:desktopTest :data:desktopTest :ui:desktopTest` exit 0. Novos: `CollectionsScreenTest` (10: lista, filtro, criar/renomear/apagar, marcar, só leitura, ausentes, menu agrupado, filtro do Plano, gaveta estreita) e `CollectionsScreenshots` (dois temas, largura 420). O filtro do Plano também vale para a lista do Ciclo.
+- UNIT-5 (2026-12-06): `make quality` ok; suíte de `core`, `data` e `ui` sem falhas; `make check` ok (exit 0, com o APK de depuração). Novos: 4 testes de backup em `CollectionsScreenTest` (exportar, importar com exame e confirmação, cancelar, recusa com o motivo). Guia de estilo, codekb e backlog atualizados; retrospectiva em `construction/build-and-test.md`.

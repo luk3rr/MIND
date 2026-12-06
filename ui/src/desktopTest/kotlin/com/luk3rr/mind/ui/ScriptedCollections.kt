@@ -7,8 +7,14 @@
 package com.luk3rr.mind.ui
 
 import com.luk3rr.mind.core.CollectionsApi
+import com.luk3rr.mind.core.backup.ByteSink
+import com.luk3rr.mind.core.backup.ByteSource
 import com.luk3rr.mind.core.collections.CollectionView
+import com.luk3rr.mind.core.collections.CollectionsCounts
+import com.luk3rr.mind.core.collections.CollectionsImport
+import com.luk3rr.mind.core.collections.CollectionsImported
 import com.luk3rr.mind.core.collections.CollectionsView
+import com.luk3rr.mind.core.contract.EmptyOutput
 import com.luk3rr.mind.core.contract.ErrorCode
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.fail
@@ -17,6 +23,7 @@ import com.luk3rr.mind.core.contract.fail
 class ScriptedCollection(val uid: String, var name: String, val workspaceIds: MutableSet<Int> = mutableSetOf())
 
 /** The collections kept in memory; [writable] false is a folder the app only reads. */
+@Suppress("TooManyFunctions") // one function per function of the port
 class ScriptedCollections(
     val rows: MutableList<ScriptedCollection> = mutableListOf(),
     var writable: Boolean = true,
@@ -70,4 +77,40 @@ class ScriptedCollections(
             rows += ScriptedCollection("c${next++}", name.trim(), mutableSetOf(workspaceId))
             view()
         }
+
+    /** Why a backup is refused; `null` for backups that work. */
+    var refuseBackup: String? = null
+
+    /** What a backup being examined holds. */
+    var offered = CollectionsImport("2026-12-01", CollectionsCounts(2, 3, 0), CollectionsCounts(1, 1, 0))
+
+    /** What the backup went through, in order. */
+    val imports = mutableListOf<String>()
+
+    override suspend fun backupFileName(): Result<String> = Result.Ok("mind-colecoes-2026-12-06.zip")
+
+    override suspend fun exportBackup(sink: ByteSink): Result<EmptyOutput> {
+        refuseBackup?.let { return fail(ErrorCode.OPEN_FAILED, it) }
+        sink.write("zip".encodeToByteArray(), 3)
+        imports += "export"
+        return Result.Ok(EmptyOutput())
+    }
+
+    override suspend fun prepareImport(source: ByteSource): Result<CollectionsImport> {
+        refuseBackup?.let { return fail(ErrorCode.ARCHIVE_INVALID, it) }
+        imports += "prepare"
+        return Result.Ok(offered)
+    }
+
+    override suspend fun confirmImport(): Result<CollectionsImported> {
+        imports += "confirm"
+        rows.clear()
+        rows += ScriptedCollection("c9", "Importada", mutableSetOf(1))
+        return Result.Ok(CollectionsImported(view().data, "collections-backups/antes.zip"))
+    }
+
+    override suspend fun cancelImport(): Result<EmptyOutput> {
+        imports += "cancel"
+        return Result.Ok(EmptyOutput())
+    }
 }

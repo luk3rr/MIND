@@ -40,3 +40,7 @@ modelo ou recorta a imagem; Ctrl + C copia e Esc solta (nenhum dos dois durante 
 caracteres. A citação guarda a página onde o trecho começa; a última página só aparece no texto da barra e do diálogo.
 O código está em `SelectionDriver` (gestos), `PageGeometry` (posição na página), `TextSelection` (modelo) e
 `SelectionBar`. Páginas sem texto próprio são lidas por OCR sob demanda e a seleção usa as palavras reconhecidas.
+
+## Coleções de workspaces
+
+Na tela Workspaces, o painel `CollectionPanel` (em `SidePanelLayout`; gaveta abaixo de 700 dp) filtra a lista por coleção, "Todos" ou "Sem coleção". Um workspace pode estar em várias coleções ou em nenhuma; "Coleções…" no cartão marca as dela. Apagar uma coleção não toca nos workspaces. O menu de troca (`WorkspaceMenu`) agrupa os outros workspaces por coleção, e o Plano ganha o filtro "Coleção" (vale também para a fila do Ciclo). Em pasta só de leitura nada se altera. Apagar um workspace o tira das coleções. O botão "Backup das coleções…" exporta e importa, com exame e confirmação antes de trocar. [src: ui/.../CollectionPanel.kt, CollectionDialogs.kt, CollectionsBackupDialog.kt, WorkspaceMenu.kt, PlanFilterBar.kt]

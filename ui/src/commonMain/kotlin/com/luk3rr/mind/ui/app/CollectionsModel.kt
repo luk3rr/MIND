@@ -34,6 +34,9 @@ class CollectionsModel(private val api: () -> CollectionsApi?) {
     var choice: CollectionChoice by mutableStateOf(CollectionChoice.Every)
         private set
 
+    /** The backup of the collections, a file of its own. */
+    val backup = CollectionsBackupActions(api) { view = it }
+
     /** Reads the collections again; a failure leaves the screen with none and read-only. */
     suspend fun refresh() {
         view = (api()?.load() as? Result.Ok)?.data ?: CollectionsView()
