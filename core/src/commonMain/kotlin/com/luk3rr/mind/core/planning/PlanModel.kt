@@ -6,6 +6,8 @@
 
 package com.luk3rr.mind.core.planning
 
+import com.luk3rr.mind.core.collections.CollectionRef
+
 /** A subject as it is stored, deleted ones included (their place in the queue still matters). */
 data class SubjectRow(
     val uid: String,
@@ -39,6 +41,10 @@ data class SubjectView(
     val workspace: LinkedWorkspace? = null,
     /** The board of the subject. */
     val lanes: List<LaneView> = emptyList(),
+    /** The identity across devices of the workspace the subject leads to, even when it is not on this device. */
+    val workspaceUid: String? = null,
+    /** The collections that hold the workspace the subject leads to. */
+    val collectionUids: Set<String> = emptySet(),
 ) {
     val tasks: List<TaskView> get() = lanes.flatMap { it.tasks }
 }
@@ -59,6 +65,8 @@ data class PlanView(
     val markers: List<MarkerView> = emptyList(),
     /** The study day, as `yyyy-mm-dd`, against which due dates are told. */
     val today: String = "",
+    /** The collections of workspaces, which the subjects can be filtered by. */
+    val collections: List<CollectionRef> = emptyList(),
 ) {
     /** Every subject, those in the queue first. */
     val subjects: List<SubjectView> get() = queue + concluded

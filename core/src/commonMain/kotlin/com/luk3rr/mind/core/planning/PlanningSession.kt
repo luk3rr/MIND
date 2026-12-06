@@ -8,6 +8,7 @@ package com.luk3rr.mind.core.planning
 
 import com.luk3rr.mind.core.clock.Clock
 import com.luk3rr.mind.core.clock.TzOffset
+import com.luk3rr.mind.core.collections.CollectionRef
 import com.luk3rr.mind.core.contract.ErrorCode
 import com.luk3rr.mind.core.contract.FieldError
 import com.luk3rr.mind.core.contract.Result
@@ -42,6 +43,8 @@ internal class PlanningSession(
     private val nowMs: Clock,
     private val tz: TzOffset,
     private val device: PlanningDevice,
+    /** The collections of workspaces, to filter the subjects by; nothing when there are none. */
+    private val collections: suspend () -> List<CollectionRef> = { emptyList() },
     /** Whether the data folder may be written: it is the app's own copy and no other app holds it. */
     private val writable: suspend () -> Boolean,
 ) : AutoCloseable {
@@ -120,7 +123,7 @@ internal class PlanningSession(
 
     private suspend fun view(rows: PlanRows, writable: Boolean): PlanView {
         val wanted = rows.subjects.filter { !it.deleted }.mapNotNull { it.workspaceUid }.toSet()
-        val context = ViewContext(writable, nowMs(), tz, device.linked(wanted), device.bandCollapsed())
+        val context = ViewContext(writable, nowMs(), tz, device.linked(wanted), device.bandCollapsed(), collections())
         return QueueRules.view(rows, context)
     }
 

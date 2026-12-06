@@ -17,6 +17,8 @@ data class PlanFilter(
     val tag: String? = null,
     val due: DueFilter? = null,
     val parentUid: String? = null,
+    /** A collection of workspaces: only the subjects that lead to a workspace in it. */
+    val collectionUid: String? = null,
 )
 
 /** A task with where it is. */
@@ -56,6 +58,7 @@ fun PlanFilter.within(plan: PlanView): PlanFilter {
         lane = lane?.takeIf { wanted -> options.lanes.any { it.equals(wanted, ignoreCase = true) } },
         tag = tag?.takeIf { wanted -> options.tags.any { it.equals(wanted, ignoreCase = true) } },
         parentUid = parentUid?.takeIf { wanted -> options.parents.any { it.uid == wanted } },
+        collectionUid = collectionUid?.takeIf { wanted -> plan.collections.any { it.uid == wanted } },
     )
 }
 
@@ -63,7 +66,8 @@ fun PlanFilter.matches(placed: PlacedTask): Boolean = holdsPlace(placed) && hold
 
 private fun PlanFilter.holdsPlace(placed: PlacedTask): Boolean {
     val subjectHolds = subjectUid == null || placed.subject.uid == subjectUid
-    return subjectHolds && (lane == null || placed.lane.title.equals(lane, ignoreCase = true))
+    val collectionHolds = collectionUid == null || collectionUid in placed.subject.collectionUids
+    return subjectHolds && collectionHolds && (lane == null || placed.lane.title.equals(lane, ignoreCase = true))
 }
 
 private fun PlanFilter.holdsTask(task: TaskView): Boolean {

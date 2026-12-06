@@ -9,6 +9,7 @@ package com.luk3rr.mind.core.planning
 import com.luk3rr.mind.core.clock.StudyDay
 import com.luk3rr.mind.core.clock.TzOffset
 import com.luk3rr.mind.core.clock.instantOf
+import com.luk3rr.mind.core.collections.CollectionRef
 
 private const val DAY_MS = 86_400_000L
 
@@ -59,6 +60,12 @@ internal object QueueRules {
         return ((dayOf(nowMs) - dayOf(instantOf(seenAt))) / DAY_MS).toInt().coerceAtLeast(0)
     }
 
+    private fun collectionsOf(subject: SubjectRow, collections: List<CollectionRef>): Set<String> =
+        subject.workspaceUid?.let { uid ->
+            collections.filter { uid in it.workspaceUids }.mapTo(mutableSetOf()) { it.uid }
+        }
+            .orEmpty()
+
     fun view(rows: PlanRows, context: ViewContext): PlanView {
         val current = current(rows)?.uid
         val today = StudyDay.of(context.nowMs, context.tz)
@@ -69,6 +76,8 @@ internal object QueueRules {
             subject.uid == current,
             subject.workspaceUid?.let(context.workspaces::get),
             BoardRules.board(rows, subject.uid, today),
+            subject.workspaceUid,
+            collectionsOf(subject, context.collections),
         )
         return PlanView(
             queue(rows).map(::viewOf),
@@ -77,6 +86,7 @@ internal object QueueRules {
             context.bandCollapsed,
             BoardRules.markers(rows).map { MarkerView(it.uid, it.title) },
             today,
+            context.collections,
         )
     }
 }
@@ -89,4 +99,6 @@ internal data class ViewContext(
     /** The workspaces of this device by their identifier across devices. */
     val workspaces: Map<String, LinkedWorkspace> = emptyMap(),
     val bandCollapsed: Boolean = false,
+    /** The collections of workspaces. */
+    val collections: List<CollectionRef> = emptyList(),
 )

@@ -136,6 +136,9 @@ interface CoreApi {
     /** The study planning, above the workspaces. */
     val planning: PlanningApi get() = NoPlanning
 
+    /** The collections: named groups of workspaces, above the workspaces. */
+    val collections: CollectionsApi get() = NoCollections
+
     /** Mirrors `workspace:list`. */
     suspend fun listWorkspaces(): Result<WorkspaceList>
 
@@ -217,7 +220,26 @@ class DefaultCoreApi(
             folder.claimed() && !writer.active()
         }
 
-    override val workspaces: WorkspacesApi = registry
+    private val collectionsArchiver =
+        com.luk3rr.mind.core.collections.CollectionsArchiver(factory.collectionsCopies(dataDir), appVersion, nowMs)
+    private val collectionsSession =
+        com.luk3rr.mind.core.collections.CollectionsSession(
+            com.luk3rr.mind.core.collections.CollectionsDatabase(
+                factory,
+                dataDir,
+                known.collections,
+                nowMs,
+                collectionsArchiver::keepBeforeMigrating,
+            ),
+            nowMs,
+        ) { folder.claimed() && !writer.active() }
+    private val identities = com.luk3rr.mind.core.planning.PlanningDevice(factory, dataDir, stores, registry, ids)
+    private val collectionsService =
+        com.luk3rr.mind.core.collections.CollectionsService(collectionsSession, identities, ids)
+
+    override val workspaces: WorkspacesApi = WorkspacesLeavingCollections(registry, identities, collectionsService)
+    override val collections: CollectionsApi =
+        CollectionsApiImpl(collectionsService, object : com.luk3rr.mind.core.collections.CollectionsBackupApi {})
 
     private val originalPath: suspend (Int, String) -> String? = { workspaceId, storedPath ->
         stores.folderOf(workspaceId)?.let { factory.originalFile(dataDir, it, storedPath) }
@@ -307,6 +329,7 @@ class DefaultCoreApi(
             nowMs,
             tzOffset,
             com.luk3rr.mind.core.planning.PlanningDevice(factory, dataDir, stores, registry, ids),
+            collectionsService::refs,
         ) { folder.claimed() && !writer.active() }
     override val planning: PlanningApi = PlanningApiImpl(
         com.luk3rr.mind.core.planning.PlanningService(planningSession, ids),
@@ -432,6 +455,7 @@ class DefaultCoreApi(
     override fun close() {
         jobs.close()
         planningSession.close()
+        collectionsSession.close()
         registry.close()
         stores.close()
         (extractor as? AutoCloseable)?.close()

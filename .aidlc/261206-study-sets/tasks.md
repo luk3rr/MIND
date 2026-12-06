@@ -21,15 +21,15 @@ Plano de código (a aprovar): `data/migrations/collections/0000_init.sql`; `data
 - [x] T-1.3 `SqlCollectionsStore` (linhas e escritas numa transação) — covers FR-1..FR-5 (dados) — test: leitura depois de escrita, vínculo repetido limpa a marca
 - [x] T-1.4 Classificação de colunas: toda coluna viaja ou é local, listada num único lugar — covers FR-14, NFR-1 — test: `everyColumnIsClassified`
 
-### UNIT-2 Núcleo: coleções, vínculos e Plano   Status: pending
+### UNIT-2 Núcleo: coleções, vínculos e Plano   Status: verified (2026-12-06, exit 0)
 Plano de código (a aprovar): `core/.../collections/` (`CollectionName`, `CollectionsSession`, `CollectionsService`, `CollectionsDirectory`, DTOs), `core/.../CollectionsApi.kt`, `CoreApi.kt` (fiação e `deleteWorkspace` → `forgetWorkspace`), `core/.../planning/PlanModel.kt`, `PlanFilters.kt`, `PlanningSession.kt`, `QueueRules.kt`, `PlanningDevice.kt` (interface `WorkspaceIdentity`).
-- [ ] T-2.1 Regras de nome e serviço: criar, renomear, apagar (conta quem fica sem coleção) — covers FR-1..FR-3 — test: tabela de casos e cenário com banco temporário
-- [ ] T-2.2 Vínculos: `setMembership`, `createAndAssign`, identidade dada sob demanda, coleção apagada no meio — covers FR-4, FR-5, FR-15 — test: serviço
-- [ ] T-2.3 `list` com ids locais, contagem de ausentes e "Sem coleção", só leitura — covers FR-6, FR-11, FR-12, NFR-3 — test: serviço e desempenho fictício
-- [ ] T-2.4 Apagar workspace tira dos vínculos — covers FR-10 — test: serviço
-- [ ] T-2.5 Plano: `PlanView.collections`, `PlanFilter.collectionUid`, `PlanView` sem coleção igual ao anterior — covers FR-9, M-44 — test: filtro e comparação antes e depois
-- [ ] T-2.6 Contrato: DTOs e canais novos; as fixtures de paridade lidas intactas — covers contratos — test: `ContractTest`, `ParityFixturesTest`
-- [ ] T-2.7 Nada do `collections.db` entra na troca — covers FR-17 — test: a troca do planejamento e a de workspace não o abrem
+- [x] T-2.1 Regras de nome e serviço: criar, renomear, apagar (conta quem fica sem coleção) — covers FR-1..FR-3 — test: tabela de casos e cenário com banco temporário
+- [x] T-2.2 Vínculos: `setMembership`, `createAndAssign`, identidade dada sob demanda, coleção apagada no meio — covers FR-4, FR-5, FR-15 — test: serviço
+- [x] T-2.3 `list` com ids locais, contagem de ausentes e "Sem coleção", só leitura — covers FR-6, FR-11, FR-12, NFR-3 — test: serviço e desempenho fictício
+- [x] T-2.4 Apagar workspace tira dos vínculos — covers FR-10 — test: serviço
+- [x] T-2.5 Plano: `PlanView.collections`, `PlanFilter.collectionUid`, `PlanView` sem coleção igual ao anterior — covers FR-9, M-44 — test: filtro e comparação antes e depois
+- [x] T-2.6 Contrato: a API de coleções usa tipos próprios, como o planejamento (nenhum canal novo no contrato); as fixtures de paridade ficam intactas — covers contratos — test: `ContractTest`, `ParityFixturesTest` sem mudança
+- [x] T-2.7 Nada do `collections.db` entra na troca — covers FR-17 — test: o snapshot de um workspace, feito com `collections.db` na pasta, não traz as tabelas de coleção (`CollectionsTest`)
 
 ### UNIT-3 Backup das coleções   Status: pending
 Plano de código (a aprovar): `core/.../collections/CollectionsBackup.kt`, `CollectionsImporter.kt`, `CollectionsArchiver.kt`, `CollectionsCopies.kt` (porta), `core/.../CollectionsBackupApi.kt`; `data/src/jvmShared/.../JvmCollectionCopies.kt`; fiação em `BundledStoreFactory`/`MindCore`.
@@ -55,3 +55,4 @@ Plano de código (a aprovar): `ui/.../app/CollectionsBackupDialog.kt` (ou parte 
 ## Registro de verificação
 
 - UNIT-1 (2026-12-06): `make quality` ok; `./gradlew :core:desktopTest :data:desktopTest :ui:desktopTest` exit 0 (inclui `CollectionsDatabaseTest`, 8 testes).
+- UNIT-2 (2026-12-06): `make quality` ok; `./gradlew :core:desktopTest :data:desktopTest :ui:desktopTest` sem falhas (1189 testes). Novos: `CollectionsServiceTest` (15), `CollectionsTest` (6, banco real), caso de coleção em `PlanFiltersTest`. NFR-3 provado com 60 workspaces reais, 200 coleções e 2.000 vínculos (menos de 1 s, teto do teste); os 500 workspaces do requisito não foram medidos.

@@ -8,6 +8,7 @@ package com.luk3rr.mind.core.planning
 
 import com.luk3rr.mind.core.IdSource
 import com.luk3rr.mind.core.OpenWorkspaces
+import com.luk3rr.mind.core.collections.WorkspaceIdentity
 import com.luk3rr.mind.core.contract.ErrorCode
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.store.StoreFactory
@@ -28,11 +29,11 @@ internal class PlanningDevice(
     private val stores: OpenWorkspaces,
     private val registry: WorkspaceRegistry,
     private val ids: IdSource,
-) {
+) : WorkspaceIdentity {
     private suspend fun rows(): List<WorkspaceRow> = factory.openApp(dataDir).use { it.workspaces() }
 
     /** The workspaces of this device among those with the identifiers [wanted]; one that cannot be read is left out. */
-    suspend fun linked(wanted: Set<String>): Map<String, LinkedWorkspace> {
+    override suspend fun linked(wanted: Set<String>): Map<String, LinkedWorkspace> {
         if (wanted.isEmpty()) return emptyMap()
         val found = mutableMapOf<String, LinkedWorkspace>()
         for (row in rows()) {
@@ -46,7 +47,7 @@ internal class PlanningDevice(
      * The identity across devices of a workspace, given to it now when it has none. It is the one synchronization uses,
      * and giving it does not turn synchronization on.
      */
-    suspend fun identify(workspaceId: Int): String {
+    override suspend fun identify(workspaceId: Int): String {
         val row = rows().firstOrNull { it.id == workspaceId } ?: refuse(ErrorCode.WORKSPACE_NOT_FOUND, NO_WORKSPACE)
         return identityOf(row) ?: stores.swapping(workspaceId) {
             factory.openWritableWorkspace(dataDir, row.folder).use { workspace ->
@@ -56,6 +57,10 @@ internal class PlanningDevice(
             }
         }
     }
+
+    override suspend fun existing(workspaceId: Int): String? = rows().firstOrNull {
+        it.id == workspaceId
+    }?.let { identityOf(it) }
 
     /**
      * Gives a workspace a new identity across devices when another workspace of this device already has its identity

@@ -6,6 +6,7 @@
 
 package com.luk3rr.mind.core.planning
 
+import com.luk3rr.mind.core.collections.CollectionRef
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -68,6 +69,22 @@ class PlanFiltersTest {
         assertEquals(listOf("futura"), found(PlanFilter(due = DueFilter.UPCOMING)))
         assertEquals(listOf("pai", "andando"), found(PlanFilter(due = DueFilter.NONE)))
         assertEquals(listOf("filha"), found(PlanFilter(parentUid = "pai")))
+    }
+
+    @Test
+    fun aCollectionKeepsTheSubjectsOfItsWorkspacesAndCombinesWithTheOthers() {
+        val inCollection = PLAN.copy(
+            queue = listOf(FIRST.copy(collectionUids = setOf("c1"))) + PLAN.queue.drop(1),
+            collections = listOf(CollectionRef("c1", "Concurso A", setOf("w1"))),
+        )
+        fun foundIn(filter: PlanFilter) = inCollection.placedTasks().filter(filter::matches).map { it.task.uid }
+
+        assertEquals(listOf("pai", "filha", "andando", "antiga"), foundIn(PlanFilter(collectionUid = "c1")))
+        assertEquals(emptyList(), foundIn(PlanFilter(collectionUid = "other")))
+        assertEquals(listOf("andando"), foundIn(PlanFilter(collectionUid = "c1", lane = "Fazendo")))
+        assertEquals(foundIn(PlanFilter()), inCollection.placedTasks().map { it.task.uid })
+        assertEquals(PlanFilter(), PlanFilter(collectionUid = "gone").within(inCollection))
+        assertEquals(PlanFilter(collectionUid = "c1"), PlanFilter(collectionUid = "c1").within(inCollection))
     }
 
     @Test
