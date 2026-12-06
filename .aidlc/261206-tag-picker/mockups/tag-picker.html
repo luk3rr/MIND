@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Editor de cartão: seletor de tags</title>
+<style>
+:root{--bg:#282A36;--panel:#21222C;--raised:#343746;--line:#44475A;--text:#F8F8F2;--muted:#A7ABBE;--accent:#BD93F9}
+body.light{--bg:#FFFBEB;--panel:#F5F0DC;--raised:#FFFFFF;--line:#D9D4C0;--text:#1F1F1F;--muted:#5F5A45;--accent:#644AC9}
+body{margin:0;padding:16px;background:var(--bg);color:var(--text);font:13.5px system-ui,sans-serif}
+button.theme{background:var(--raised);color:var(--text);border:1px solid var(--line);border-radius:4px;padding:6px 12px;margin-bottom:12px}
+.row{display:flex;gap:16px;flex-wrap:wrap}
+.dialog{width:340px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px}
+h4{margin:0 0 8px;color:var(--muted);font-weight:500}
+label{display:block;color:var(--muted);font-size:12px;margin-bottom:3px}
+.field{background:var(--raised);border:1px solid var(--line);border-radius:4px;padding:6px 8px;height:18px}
+.field.focus{border-color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{background:var(--raised);border:1px solid var(--line);border-radius:4px;padding:3px 8px}
+.chip.sug{border-color:var(--accent);color:var(--accent)}
+.list{margin-top:4px;background:var(--raised);border:1px solid var(--line);border-radius:4px}
+.opt{padding:5px 8px}.opt.sel{background:var(--line)}
+.cap{color:var(--muted);font-size:12px;margin-top:8px}
+.hint{color:var(--muted);margin-top:12px;max-width:760px}
+</style></head><body>
+<button class="theme" onclick="document.body.classList.toggle('light')">Alternar tema (Dracula / Alucard)</button>
+<div class="row">
+ <div><h4>1. Campo vazio: tags existentes para clicar</h4><div class="dialog">
+  <label>Tags</label><div class="field focus"><span style="color:var(--muted)">Nova tag</span></div>
+  <div class="cap">Já usadas no board (clique para adicionar)</div>
+  <div class="chips"><span class="chip sug">+ #base</span><span class="chip sug">+ #prova</span><span class="chip sug">+ #revisão</span></div>
+  <div class="cap">Neste cartão</div><div class="chips"><span class="chip">#lista ×</span></div></div></div>
+ <div><h4>2. Digitando "pro": sugestões, seta escolhe, Enter adiciona</h4><div class="dialog">
+  <label>Tags</label><div class="field focus">pro</div>
+  <div class="list"><div class="opt sel">#prova</div><div class="opt">#projeto</div></div>
+  <div class="cap">↑ ↓ escolhem · Enter adiciona · sem sugestão, Enter cria a tag digitada</div>
+  <div class="chips"><span class="chip">#lista ×</span></div></div></div>
+ <div><h4>3. Tag já no cartão não é sugerida de novo</h4><div class="dialog">
+  <label>Tags</label><div class="field focus">LISTA</div>
+  <div class="cap">Nenhuma sugestão: "#lista" já está neste cartão (maiúsculas não contam). Enter não duplica.</div>
+  <div class="chips"><span class="chip">#lista ×</span></div></div></div>
+</div>
+<p class="hint">Sugestões vêm das tags do filtro do board (as de todas as tarefas do plano), sem mudança no banco. A busca ignora maiúsculas e acentos de caixa; ao escolher, vale a grafia já existente. Atalhos de letras (j, k, g, /) só digitam enquanto o campo tem o foco. Mesmo componente (<code>TagPicker</code>, em ui/controls) para as tags dos materiais.</p>
+</body></html>

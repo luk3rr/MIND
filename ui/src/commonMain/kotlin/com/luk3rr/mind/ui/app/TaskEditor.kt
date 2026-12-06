@@ -39,9 +39,10 @@ class TaskEditor(val taskUid: String?, subjectUid: String, laneUid: String, task
         markers = if (checked) markers + markerUid else markers - markerUid
     }
 
-    fun addTag() {
-        if (newTag.isBlank()) return
-        tags = tags + newTag.trim()
+    /** Puts a tag on the task, once: the same tag in another case is the one it has. */
+    fun addTag(tag: String) {
+        val text = tag.trim()
+        if (text.isNotEmpty() && tags.none { it.equals(text, ignoreCase = true) }) tags = tags + text
         newTag = ""
     }
 
@@ -56,7 +57,7 @@ class TaskEditor(val taskUid: String?, subjectUid: String, laneUid: String, task
         title,
         markers,
         description,
-        if (newTag.isBlank()) tags else tags + newTag,
+        if (newTag.isBlank() || tags.any { it.equals(newTag.trim(), ignoreCase = true) }) tags else tags + newTag,
         due,
         parentUid,
     )

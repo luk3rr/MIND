@@ -9,21 +9,18 @@ package com.luk3rr.mind.ui.app
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.input.ImeAction
+import com.luk3rr.mind.core.planning.filterOptions
 import com.luk3rr.mind.core.planning.mayBeParent
 import com.luk3rr.mind.ui.controls.DateField
-import com.luk3rr.mind.ui.controls.OutlinedButton
 import com.luk3rr.mind.ui.controls.OutlinedTextField
+import com.luk3rr.mind.ui.controls.TagPicker
 import com.luk3rr.mind.ui.controls.TextButton
 import com.luk3rr.mind.ui.theme.Space
 
@@ -41,7 +38,7 @@ internal fun TaskFields(model: PlanningModel, editor: TaskEditor) {
         label = { Text("Descrição") },
         minLines = DESCRIPTION_LINES,
     )
-    Tags(editor)
+    Tags(model, editor)
     DateField("task-due", "Prazo (opcional)", editor.due, model.plan?.today.orEmpty()) { editor.due = it }
     Parent(model, editor)
 }
@@ -69,32 +66,16 @@ private fun Markers(model: PlanningModel, editor: TaskEditor) {
 }
 
 @Composable
-private fun Tags(editor: TaskEditor) {
-    Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
-        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(Space.s)) {
-            OutlinedTextField(
-                editor.newTag,
-                { editor.newTag = it },
-                Modifier.weight(1f).testTag("task-new-tag"),
-                label = { Text("Tags") },
-                placeholder = { Text("Nova tag") },
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(onDone = { editor.addTag() }),
-                singleLine = true,
-            )
-            OutlinedButton(editor::addTag, Modifier.testTag("task-add-tag"), enabled = editor.newTag.isNotBlank()) {
-                Text("Adicionar")
-            }
-        }
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(Space.s),
-            verticalArrangement = Arrangement.spacedBy(Space.s),
-        ) {
-            editor.tags.forEachIndexed { index, tag ->
-                OutlinedButton({ editor.removeTag(tag) }, Modifier.testTag("task-tag-$index")) { Text("#$tag ×") }
-            }
-        }
-    }
+private fun Tags(model: PlanningModel, editor: TaskEditor) {
+    TagPicker(
+        editor.tags,
+        model.plan?.filterOptions()?.tags.orEmpty(),
+        editor.newTag,
+        { editor.newTag = it },
+        editor::addTag,
+        editor::removeTag,
+        testTag = "task",
+    )
 }
 
 /** The parent of a task: one level only, so a task with children has none. */
