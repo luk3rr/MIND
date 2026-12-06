@@ -15,7 +15,6 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runComposeUiTest
@@ -28,7 +27,6 @@ import com.luk3rr.mind.core.contract.QuestionDraft
 import com.luk3rr.mind.core.contract.TextLine
 import com.luk3rr.mind.ui.app.Section
 import com.luk3rr.mind.ui.app.areaBetween
-import com.luk3rr.mind.ui.app.passageIn
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlin.test.Test
@@ -45,14 +43,7 @@ private val LINES = listOf(
     TextLine("muito abaixo", 50.0, 700.0, 140.0, 15.0),
 )
 
-class ReaderPassageTest {
-    @Test
-    fun aRectangleTakesTheLinesWhoseMiddleItHolds() {
-        assertEquals("Primeira linha segunda linha", passageIn(LINES, PageBox(40.0, 45.0, 60.0, 40.0)))
-        assertEquals("segunda linha", passageIn(LINES, PageBox(40.0, 66.0, 60.0, 15.0)))
-        assertEquals("", passageIn(LINES, PageBox(300.0, 45.0, 60.0, 40.0)))
-    }
-
+class ReaderAreaTest {
     @Test
     fun theCornersMayComeInAnyOrderAndAClickIsNoArea() {
         val area = assertNotNull(areaBetween(0.8, 1.4, -0.2, 0.5))
@@ -97,21 +88,17 @@ class ReaderSelectionTest {
         waitForIdle()
         onNodeWithTag("read-1").performScrollTo()
         click("read-1")
-        click("reader-select")
     }
 
-    /** Drags between two points given in fractions of the page, which may be taller than what is on screen. */
-    private fun ComposeUiTest.drag(from: Offset, to: Offset) {
-        onNodeWithTag("reader-drag-1").performMouseInput {
-            val page = Offset(width.toFloat(), width * A4_RATIO)
-            fun at(point: Offset) = Offset(page.x * point.x, page.y * point.y)
-            moveTo(at(from))
-            press()
-            moveTo(at((from + to) / 2f))
-            moveTo(at(to))
-            release()
-        }
-        waitForIdle()
+    /**
+     * Drags between two points given in fractions of the page, which may be taller than what is on screen; with [alt]
+     * it draws an area instead of choosing text.
+     */
+    private fun ComposeUiTest.drag(from: Offset, to: Offset, alt: Boolean = false) {
+        val page = rootOf("reader-page-1")
+        val width = onNodeWithTag("reader-page-1").fetchSemanticsNode().size.width.toFloat()
+        fun at(point: Offset) = page + Offset(width * point.x, width * A4_RATIO * point.y)
+        Mouse(this, alt = alt).drag(at(from), at(to))
     }
 
     private val overTheLines = Offset(0.05f, 0.04f) to Offset(0.5f, 0.11f)
@@ -125,8 +112,8 @@ class ReaderSelectionTest {
     fun aMarkedPassageBecomesACardThatKeepsItAsItsSource() = runComposeUiTest {
         mark()
         drag(overTheLines.first, overTheLines.second)
-        onNodeWithTag("selection-text").assertTextContains("Primeira linha segunda linha")
-        onNodeWithTag("reader-selected").assertExists()
+        onNodeWithTag("selection-info").assertTextContains("28 caracteres · p. 1")
+        assertEquals(2, onAllNodesWithTag("reader-selected").fetchSemanticsNodes().size, "one box for each line")
         click("selection-copy")
         click("selection-card")
         onNodeWithTag("novo-front").performTextReplacement("O que diz a página?")
@@ -139,12 +126,13 @@ class ReaderSelectionTest {
     }
 
     @Test
-    fun aMarkedAreaIsCutAndStartsAQuestionWithThePicture() = runComposeUiTest {
+    fun aDrawnAreaIsCutAndStartsAQuestionWithThePicture() = runComposeUiTest {
         reader.lines = emptyList()
         mark()
-        drag(overTheLines.first, overTheLines.second)
-        onNodeWithTag("selection-text").assertTextContains("Nenhum texto nesta área", substring = true)
-        onNodeWithTag("selection-card").assertIsNotEnabled()
+        drag(overTheLines.first, overTheLines.second, alt = true)
+        onNodeWithTag("selection-info").assertTextContains("área · p. 1")
+        assertEquals(0, onAllNodesWithTag("selection-card").fetchSemanticsNodes().size)
+        onNodeWithTag("reader-picked").assertExists()
         click("selection-cut")
         val area = reader.cropped.single().rect
         assertTrue(area.width in 0.4..0.5 && area.height in 0.05..0.09, "$area")
@@ -159,10 +147,13 @@ class ReaderSelectionTest {
     }
 
     @Test
-    fun theCutPictureAlsoStartsACardAndLeavingTheReaderDropsTheForm() = runComposeUiTest {
+    fun theTextCutAsAPictureAlsoStartsACardAndClosingTheBarForgetsIt() = runComposeUiTest {
         mark()
         drag(overTheLines.first, overTheLines.second)
         click("selection-cut")
+        val box = reader.cropped.single()
+        assertEquals(1, box.page)
+        assertTrue(box.rect.width in 0.2..0.3 && box.rect.height in 0.03..0.05, "${box.rect}")
         click("cut-card")
         onNodeWithTag("novo-front").performTextReplacement("Frente")
         onNodeWithTag("novo-back").performTextReplacement("Verso")
@@ -171,8 +162,7 @@ class ReaderSelectionTest {
         assertTrue("front" in images.jsonObject)
         click("selection-dismiss")
         assertEquals(0, onAllNodesWithTag("selection-panel").fetchSemanticsNodes().size)
-        click("reader-select")
-        assertEquals(0, onAllNodesWithTag("reader-drag-1").fetchSemanticsNodes().size)
+        assertEquals(0, onAllNodesWithTag("reader-selected").fetchSemanticsNodes().size)
     }
 
     @Test
@@ -180,6 +170,7 @@ class ReaderSelectionTest {
         mark(readOnly = true)
         drag(overTheLines.first, overTheLines.second)
         onNodeWithTag("selection-card").assertIsNotEnabled()
+        onNodeWithTag("selection-generate").assertIsNotEnabled()
         onNodeWithTag("selection-cut").assertIsNotEnabled()
         click("selection-copy")
     }

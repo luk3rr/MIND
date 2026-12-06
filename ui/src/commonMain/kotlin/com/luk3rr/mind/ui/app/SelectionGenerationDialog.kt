@@ -167,7 +167,10 @@ internal fun SelectionGenerationDialog(
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), Arrangement.spacedBy(8.dp)) {
                 Text(
-                    "Trecho · p. ${model.page} · ${model.passage.length} de $MAX_PASSAGE caracteres",
+                    "Trecho · ${passagePages(
+                        model.page,
+                        model.lastPage,
+                    )} · ${model.passage.length} de $MAX_PASSAGE caracteres",
                     style = MaterialTheme.typography.labelMedium,
                 )
                 Text("“${model.passage}”", maxLines = SHOWN_LINES, overflow = TextOverflow.Ellipsis)
@@ -193,3 +196,6 @@ internal fun SelectionGenerationDialog(
         dismissButton = { TextButton(onClose, Modifier.testTag("gen-close")) { Text("Fechar") } },
     )
 }
+
+/** "p. 12" for one page and "p. 12 a 13" for a passage that goes over a page break. */
+internal fun passagePages(first: Int, last: Int) = if (last > first) "p. $first a $last" else "p. $first"

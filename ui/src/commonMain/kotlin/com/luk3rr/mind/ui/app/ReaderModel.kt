@@ -114,6 +114,9 @@ class ReaderModel(
         private set
     private val layoutLock = Mutex()
 
+    /** Where the pages are on screen, for the pointer. */
+    internal val geometry = PageGeometry()
+
     /** What is marked on the pages. */
     val selection = ReaderSelection(core, workspaceId, target.materialId)
 
@@ -121,8 +124,15 @@ class ReaderModel(
     var generation: SelectionGeneration? by mutableStateOf(null)
         private set
 
-    fun startGeneration(picked: PickedArea) {
-        generation = SelectionGeneration(core, workspaceId, target.materialId, picked.page, picked.text)
+    fun startGeneration(passage: SelectedPassage) {
+        generation = SelectionGeneration(
+            core,
+            workspaceId,
+            target.materialId,
+            passage.firstPage,
+            passage.lastPage,
+            passage.text,
+        )
     }
 
     fun closeGeneration() {

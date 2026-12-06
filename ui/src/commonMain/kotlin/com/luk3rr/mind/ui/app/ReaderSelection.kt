@@ -13,17 +13,14 @@ import com.luk3rr.mind.core.CoreApi
 import com.luk3rr.mind.core.contract.ImageRef
 import com.luk3rr.mind.core.contract.PageBox
 import com.luk3rr.mind.core.contract.PageLayout
-import com.luk3rr.mind.core.contract.PageSize
 import com.luk3rr.mind.core.contract.ReaderCropInput
-import com.luk3rr.mind.core.contract.ReaderPageInput
 import com.luk3rr.mind.core.contract.Result
-import com.luk3rr.mind.core.contract.TextLine
 
 /** A smaller rectangle than this, in fractions of the page, is a click and not a selection. */
 private const val SMALLEST = 0.005
 
-/** A rectangle chosen on a page, in fractions of it, and the lines of text it touches. */
-data class PickedArea(val page: Int, val area: PageBox, val text: String)
+/** A rectangle chosen on a page, in fractions of it. */
+data class PickedArea(val page: Int, val area: PageBox)
 
 /** The rectangle between two points given in fractions of a page, or `null` when it is too small to mean something. */
 internal fun areaBetween(x0: Double, y0: Double, x1: Double, y1: Double): PageBox? {
@@ -34,12 +31,6 @@ internal fun areaBetween(x0: Double, y0: Double, x1: Double, y1: Double): PageBo
     return PageBox(left, top, width, height).takeIf { width > SMALLEST && height > SMALLEST }
 }
 
-/** The lines whose middle is inside the rectangle (in points) and that reach into it, as one passage. */
-internal fun passageIn(lines: List<TextLine>, box: PageBox): String = lines.filter {
-    val middle = it.y + it.height / 2
-    middle >= box.y && middle <= box.y + box.height && it.x < box.x + box.width && it.x + it.width > box.x
-}.joinToString(" ") { it.text.trim() }
-
 /**
  * The text chosen on the pages: the first and last page it touches, the text and, on the first page, the box that holds
  * its lines as fractions of the page (to cut it as a picture), or `null` when that page has none of it.
@@ -48,9 +39,13 @@ data class SelectedPassage(val firstPage: Int, val lastPage: Int, val text: Stri
 
 /** What the person marks on the pages of the reader: a passage to make a card of, or a part to cut as a picture. */
 class ReaderSelection(private val core: CoreApi, private val workspaceId: Int, private val materialId: Int) {
-    /** Whether dragging over a page selects. */
-    var active by mutableStateOf(false)
-        private set
+    /** The rectangle being drawn with Alt and the pointer, before it is let go. */
+    var drawing: PickedArea? by mutableStateOf(null)
+        internal set
+
+    /** The page whose text was asked for and has none: the pointer went down on it and there was nothing to select. */
+    var withoutText: Int? by mutableStateOf(null)
+        internal set
     var picked: PickedArea? by mutableStateOf(null)
         private set
 
@@ -61,6 +56,9 @@ class ReaderSelection(private val core: CoreApi, private val workspaceId: Int, p
     /** What the text chosen says and where, once the pointer is let go. */
     var passage: SelectedPassage? by mutableStateOf(null)
         private set
+
+    /** Whether there is text, an area or a picture to let go of. */
+    val hasSomething: Boolean get() = text != null || picked != null || picture != null
 
     /** Chooses text, or clears the choice with `null`; the area and the picture of an earlier choice go away. */
     internal fun select(selection: TextSelection?) {
@@ -118,12 +116,9 @@ class ReaderSelection(private val core: CoreApi, private val workspaceId: Int, p
         attached = true
     }
 
-    fun toggle() {
-        active = !active
-        clear()
-    }
-
     fun clear() {
+        drawing = null
+        withoutText = null
         text = null
         passage = null
         picked = null
@@ -133,22 +128,25 @@ class ReaderSelection(private val core: CoreApi, private val workspaceId: Int, p
         attached = false
     }
 
-    suspend fun choose(page: Int, area: PageBox, size: PageSize) {
+    /** Keeps the rectangle let go on a page as the area to cut. */
+    internal fun chooseArea(page: Int, area: PageBox) {
         clear()
-        val points = PageBox(
-            area.x * size.width,
-            area.y * size.height,
-            area.width * size.width,
-            area.height * size.height,
-        )
-        val read = core.reader.text(ReaderPageInput(workspaceId, materialId, page))
-        problem = (read as? Result.Fail)?.error?.message
-        picked = PickedArea(page, area, (read as? Result.Ok)?.data?.let { passageIn(it.lines, points) }.orEmpty())
+        picked = PickedArea(page, area)
+    }
+
+    /** Cuts the box that holds the lines of the text chosen, as a picture of the first page. */
+    suspend fun cutText() {
+        val chosen = passage ?: return
+        val box = chosen.firstBox ?: return
+        when (val result = core.reader.cropRegion(ReaderCropInput(workspaceId, materialId, chosen.firstPage, box))) {
+            is Result.Ok -> picture = result.data.ref
+            is Result.Fail -> problem = result.error.message
+        }
     }
 
     /** Cuts the picked rectangle and stores it as a picture of the workspace. */
     suspend fun cut() {
-        val chosen = picked ?: return
+        val chosen = picked ?: return cutText()
         when (val result = core.reader.cropRegion(ReaderCropInput(workspaceId, materialId, chosen.page, chosen.area))) {
             is Result.Ok -> picture = result.data.ref
             is Result.Fail -> problem = result.error.message

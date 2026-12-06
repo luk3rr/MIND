@@ -69,6 +69,11 @@ class NovoItemModel(private val core: CoreApi, private val workspaceId: Int) {
     var quote by mutableStateOf("")
     var materialId: Int? by mutableStateOf(null)
 
+    /** First and last page of the passage the form started from; the last counts only while the page is the first. */
+    private var passageEnd: Pair<Int, Int>? = null
+
+    private fun lastPageFor(first: Int?): Int? = passageEnd?.takeIf { first != null && it.first == first }?.second
+
     /** Whether the item is typed here or made from what was marked in the reader. */
     private var origin = AuthoredOrigin.MANUAL
 
@@ -110,11 +115,12 @@ class NovoItemModel(private val core: CoreApi, private val workspaceId: Int) {
     }
 
     /** A card about a passage marked in the reader, which stays as its source. */
-    suspend fun startFromPassage(material: Int, at: Int, passage: String) {
+    suspend fun startFromPassage(material: Int, at: Int, passage: String, last: Int = at) {
         start()
         origin = AuthoredOrigin.READER
         materialId = material
         page = at.toString()
+        passageEnd = last.takeIf { it > at }?.let { at to it }
         quote = passage.take(MAX_QUOTE)
     }
 
@@ -123,9 +129,10 @@ class NovoItemModel(private val core: CoreApi, private val workspaceId: Int) {
         suggestion: SelectionDraft,
         material: Int,
         at: Int,
+        last: Int,
         saved: (CreateItemInput, CreatedItem) -> Unit,
     ) {
-        startFromPassage(material, at, suggestion.quote)
+        startFromPassage(material, at, suggestion.quote, last)
         topic = suggestion.topic.orEmpty()
         isQuestion = suggestion.draft is QuestionDraft
         when (val draft = suggestion.draft) {
@@ -163,6 +170,7 @@ class NovoItemModel(private val core: CoreApi, private val workspaceId: Int) {
         answer = "A"
         topic = ""
         page = ""
+        passageEnd = null
         quote = ""
         materialId = null
         images = JsonObject(emptyMap())
@@ -310,7 +318,11 @@ class NovoItemModel(private val core: CoreApi, private val workspaceId: Int) {
 
             is Result.Ok -> number.data
         }
-        when (val result = core.authoring.resolveSource(ResolveSourceInput(workspaceId, id, pageValue, quote))) {
+        when (
+            val result = core.authoring.resolveSource(
+                ResolveSourceInput(workspaceId, id, pageValue, quote, lastPageFor(pageValue)),
+            )
+        ) {
             is Result.Ok -> {
                 match = result.data
                 problem = null
@@ -349,7 +361,13 @@ class NovoItemModel(private val core: CoreApi, private val workspaceId: Int) {
                 workspaceId,
                 draft(),
                 topic.ifBlank { null },
-                if (id != null && quote.isNotBlank()) ItemSource(id, pageValue, quote) else null,
+                if (id != null &&
+                    quote.isNotBlank()
+                ) {
+                    ItemSource(id, pageValue, quote, lastPageFor(pageValue))
+                } else {
+                    null
+                },
                 origin,
             )
         } catch (_: IllegalArgumentException) {

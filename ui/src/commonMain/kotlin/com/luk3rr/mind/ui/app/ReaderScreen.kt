@@ -8,6 +8,7 @@ package com.luk3rr.mind.ui.app
 
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -32,6 +33,7 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.ui.controls.SidePanelLayout
@@ -44,7 +46,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 private const val KEY_HINTS =
-    "← → ou h l: página · j k: rolar · gg G: início e fim · / busca · n N: ocorrências · Ctrl + e −: zoom"
+    "arrastar: selecionar · duplo e triplo clique: palavra e linha · Alt + arrastar: área · Ctrl+C: copiar · " +
+        "Esc: limpar · ← → ou h l: página · j k: rolar · gg G: início e fim · / busca · n N: ocorrências · " +
+        "Ctrl + e −: zoom"
 
 /** How long a page stays on screen before it is remembered as where the person is. */
 private const val SAVE_AFTER_MS = 800L
@@ -75,7 +79,6 @@ private fun OpenPdf(model: ReaderModel, novo: NovoItemModel, controls: PdfContro
             val toolbar = ToolbarState(open, controls.shown, controls.search, controls.keyboardHints, controls.reader)
             ReaderToolbar(model, toolbar, scope)
             model.error?.let { Notice(it, MaterialTheme.colorScheme.error) }
-            SelectionPanel(model, novo, controls.canWrite)
             novo.created?.let { Text(it, Modifier.testTag("reader-created")) }
             if (model.selection.attached) Text("Imagem anexada ao item.", Modifier.testTag("reader-attached"))
             SidePanelLayout(
@@ -84,7 +87,12 @@ private fun OpenPdf(model: ReaderModel, novo: NovoItemModel, controls: PdfContro
                 dismiss = { model.side.shown = false },
                 panel = { ReaderSidePanel(model) { if (overlay) model.side.shown = false } },
                 Modifier.weight(1f).fillMaxWidth(),
-            ) { ReaderPages(model, info, controls.shown, Modifier.fillMaxSize()) }
+            ) {
+                Box(Modifier.fillMaxSize()) {
+                    ReaderPages(model, info, controls.shown, Modifier.fillMaxSize())
+                    SelectionOverlay(model, novo, controls.canWrite)
+                }
+            }
             Text(
                 "Página ${model.page} de ${model.total}" +
                     if (controls.keyboardHints) " · $KEY_HINTS" else "",
@@ -110,7 +118,11 @@ fun ReaderScreen(
     val keys = remember { FocusRequester() }
     val search = remember { FocusRequester() }
     val shown = remember { ShownZoom() }
-    val shortcuts = remember(model) { ReaderKeys(model, search, scope) { shown.value } }
+    val clipboard = LocalClipboard.current
+    val copy: () -> Unit = {
+        model.selection.passage?.let { scope.launch { clipboard.setClipEntry(textClip(it.text)) } }
+    }
+    val shortcuts = remember(model) { ReaderKeys(model, search, scope, { shown.value }) { copy() } }
     LaunchedEffect(model) { model.load() }
     LaunchedEffect(model, model.page, model.total) {
         if (model.total > 0) {

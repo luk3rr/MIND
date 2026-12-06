@@ -15,7 +15,6 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runComposeUiTest
@@ -71,14 +70,12 @@ class SelectionGenerationTest {
         waitForIdle()
         onNodeWithTag("read-1").performScrollTo()
         click("read-1")
-        click("reader-select")
-        onNodeWithTag("reader-drag-1").performMouseInput {
-            moveTo(Offset(width * 0.05f, width * PAGE_RATIO * 0.04f))
-            press()
-            moveTo(Offset(width * 0.3f, width * PAGE_RATIO * 0.07f))
-            moveTo(Offset(width * 0.5f, width * PAGE_RATIO * 0.11f))
-            release()
-        }
+        val page = rootOf("reader-page-1")
+        val width = onNodeWithTag("reader-page-1").fetchSemanticsNode().size.width.toFloat()
+        Mouse(this).drag(
+            page + Offset(width * 0.05f, width * PAGE_RATIO * 0.04f),
+            page + Offset(width * 0.5f, width * PAGE_RATIO * 0.11f),
+        )
         waitForIdle()
         click("selection-generate")
     }

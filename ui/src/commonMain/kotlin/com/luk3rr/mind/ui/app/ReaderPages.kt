@@ -44,10 +44,17 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.PointerType
+import androidx.compose.ui.input.pointer.isAltPressed
 import androidx.compose.ui.input.pointer.isCtrlPressed
+import androidx.compose.ui.input.pointer.isPrimaryPressed
+import androidx.compose.ui.input.pointer.isShiftPressed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -55,7 +62,6 @@ import com.luk3rr.mind.core.contract.PageBox
 import com.luk3rr.mind.core.contract.PageSize
 import com.luk3rr.mind.core.contract.ReaderInfo
 import com.luk3rr.mind.ui.theme.PageMarks
-import kotlinx.coroutines.launch
 import kotlin.math.exp
 import kotlin.math.roundToInt
 
@@ -128,7 +134,17 @@ private class Rest(var at: Pair<Int, Int>)
 /** The pages of the document: one at a time, or all of them one after the other. */
 @Composable
 internal fun ReaderPages(model: ReaderModel, info: ReaderInfo, shown: ShownZoom, modifier: Modifier) {
-    BoxWithConstraints(modifier.zoomWithTheWheel(model, shown).testTag("reader-area")) {
+    val scope = rememberCoroutineScope()
+    val density = LocalDensity.current.density
+    val doubleClick = LocalViewConfiguration.current.doubleTapTimeoutMillis
+    val driver = remember(model, density) { SelectionDriver(model, scope, density, doubleClick) }
+    BoxWithConstraints(
+        modifier.zoomWithTheWheel(model, shown).selectWithThePointer(driver).onGloballyPositioned {
+            model.geometry.origin = it.positionInWindow()
+            model.geometry.areaWidth = it.size.width.toFloat()
+            model.geometry.areaHeight = it.size.height.toFloat()
+        }.testTag("reader-area"),
+    ) {
         val layout = Layout(info, maxWidth, maxHeight, model.zoom)
         val zoom = layout.zoomOf(model.page)
         LaunchedEffect(zoom) { shown.value = zoom }
@@ -247,8 +263,23 @@ private fun PageView(model: ReaderModel, size: PageSize, number: Int, zoom: Floa
     LaunchedEffect(model, number, scale) {
         model.image(number, scale)?.let { drawn -> picture = decodePicture(drawn.png) }
     }
+    val geometry = model.geometry
+    DisposableEffect(geometry, number) { onDispose { geometry.remove(number) } }
     Box(
         Modifier.size((size.width.toFloat() * zoom).dp, (size.height.toFloat() * zoom).dp)
+            .onGloballyPositioned {
+                val at = it.positionInWindow() - geometry.origin
+                geometry.place(
+                    number,
+                    PageFrame(
+                        at.x,
+                        at.y,
+                        it.size.width.toFloat(),
+                        it.size.height.toFloat(),
+                        zoom * density,
+                    ),
+                )
+            }
             .background(Color.White).testTag("reader-page-$number"),
     ) {
         picture?.let {
@@ -259,7 +290,7 @@ private fun PageView(model: ReaderModel, size: PageSize, number: Int, zoom: Floa
                 contentScale = ContentScale.FillBounds,
             )
         }
-        SelectionLayer(model, size, number, zoom)
+        SelectionMarks(model, size, number, zoom)
         model.citedOn(number).forEach { Mark(it, zoom, PageMarks.cited, "reader-cited") }
         model.hitsOn(number).forEach { (hit, current) ->
             hit.rects.forEach { Mark(it, zoom, if (current) PageMarks.currentHit else PageMarks.hit, "reader-mark") }
@@ -276,40 +307,46 @@ private fun Mark(box: PageBox, zoom: Float, color: Color, tag: String) {
     )
 }
 
-/** The rectangle being dragged or already picked on a page; while marking is on, dragging draws it. */
+/** What is selected on a page: the text chosen (its lines are read when the page is in the selection) and the area. */
 @Composable
-private fun SelectionLayer(model: ReaderModel, size: PageSize, number: Int, zoom: Float) {
+private fun SelectionMarks(model: ReaderModel, size: PageSize, number: Int, zoom: Float) {
     val selection = model.selection
-    val scope = rememberCoroutineScope()
-    var dragged: PageBox? by remember { mutableStateOf(null) }
-    val shown = dragged ?: selection.picked?.takeIf { it.page == number }?.area
-    shown?.let {
-        val points = PageBox(it.x * size.width, it.y * size.height, it.width * size.width, it.height * size.height)
-        Mark(points, zoom, PageMarks.selected, "reader-selected")
+    val chosen = selection.text
+    if (chosen != null && number in chosen.pages) {
+        val layout = model.layouts[number]
+        LaunchedEffect(model, number, layout == null) { if (layout == null) model.layoutOf(number) }
+        layout?.let {
+            chosen.boxesOn(number, it).forEach { box -> Mark(box, zoom, PageMarks.selected, "reader-selected") }
+        }
     }
-    if (!selection.active) return
-    Box(
-        Modifier.fillMaxSize().testTag("reader-drag-$number").pointerInput(model, number) {
-            awaitEachGesture {
-                val down = awaitFirstDown()
-                down.consume()
-                selection.clear()
-                var to = down.position
-                fun area() = areaBetween(
-                    (down.position.x / this@pointerInput.size.width).toDouble(),
-                    (down.position.y / this@pointerInput.size.height).toDouble(),
-                    (to.x / this@pointerInput.size.width).toDouble(),
-                    (to.y / this@pointerInput.size.height).toDouble(),
-                )
-                val ended = drag(down.id) { change ->
-                    change.consume()
-                    to = change.position
-                    dragged = area()
-                }
-                val chosen = area()
-                dragged = null
-                if (ended && chosen != null) scope.launch { selection.choose(number, chosen, size) }
-            }
-        },
-    )
+    (selection.drawing ?: selection.picked)?.takeIf { it.page == number }?.let {
+        val area = it.area
+        val points = PageBox(
+            area.x * size.width,
+            area.y * size.height,
+            area.width * size.width,
+            area.height * size.height,
+        )
+        Mark(points, zoom, PageMarks.selected, "reader-picked")
+    }
+}
+
+/**
+ * A drag over the pages selects text, a double or triple click a word or a line, and Alt with a drag draws an area; the
+ * mouse only (a finger keeps scrolling the pages). The pointer is followed from the whole area, so the selection can
+ * cross from one page to another.
+ */
+private fun Modifier.selectWithThePointer(driver: SelectionDriver) = pointerInput(driver) {
+    awaitEachGesture {
+        val down = awaitFirstDown()
+        if (down.type != PointerType.Mouse || !currentEvent.buttons.isPrimaryPressed) return@awaitEachGesture
+        val keys = currentEvent.keyboardModifiers
+        down.consume()
+        driver.press(down.position.x, down.position.y, down.uptimeMillis, keys.isAltPressed, keys.isShiftPressed)
+        drag(down.id) { change ->
+            change.consume()
+            driver.move(change.position.x, change.position.y)
+        }
+        driver.release()
+    }
 }

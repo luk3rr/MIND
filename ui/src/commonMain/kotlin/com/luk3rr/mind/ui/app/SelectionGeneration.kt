@@ -53,6 +53,7 @@ class SelectionGeneration(
     private val workspaceId: Int,
     val materialId: Int,
     val page: Int,
+    val lastPage: Int,
     val passage: String,
 ) {
     var kind by mutableStateOf("card")
@@ -141,7 +142,7 @@ class SelectionGeneration(
             workspaceId,
             found.draft,
             found.topic,
-            ItemSource(materialId, page, found.quote),
+            ItemSource(materialId, page, found.quote, lastPage.takeIf { it > page }),
             AuthoredOrigin.READER,
         )
         when (val result = core.authoring.create(input)) {

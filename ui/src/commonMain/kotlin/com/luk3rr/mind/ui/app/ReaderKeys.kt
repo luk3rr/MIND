@@ -53,6 +53,7 @@ internal class ReaderKeys(
     private val search: FocusRequester,
     private val scope: CoroutineScope,
     private val zoom: () -> Float,
+    private val copy: () -> Unit = {},
 ) {
     private var firstG: TimeSource.Monotonic.ValueTimeMark? = null
 
@@ -67,16 +68,27 @@ internal class ReaderKeys(
         if (event.type != KeyEventType.KeyDown) return false
         // The repeats of a held j or k only keep it going: the scrolling of the first press goes on by itself.
         if (scrolling.isHolding(event.key) && !event.isCtrlPressed) return true
-        val action: (() -> Unit)? = when {
-            event.isCtrlPressed -> zoomShortcut(event.key) ?: focusSearch().takeIf { event.key == Key.F }
-            else -> pageShortcut(event.key) ?: vimShortcut(event)
-        }
+        val action = if (event.isCtrlPressed) ctrlShortcut(event.key) else plainShortcut(event)
         if (event.key !in MODIFIERS && (event.key != Key.G || event.isShiftPressed)) firstG = null
         action?.invoke()
         return action != null
     }
 
-    private fun focusSearch(): () -> Unit = { search.requestFocus() }
+    private fun ctrlShortcut(key: Key): (() -> Unit)? = zoomShortcut(key) ?: when {
+        key == Key.F -> { -> search.requestFocus() }
+
+        // Ctrl+C copies the text selected, unless a field of the reader is being typed in and has its own copy.
+        key == Key.C && !model.typing && model.selection.passage != null -> copy
+
+        else -> null
+    }
+
+    private fun plainShortcut(event: KeyEvent): (() -> Unit)? = pageShortcut(event.key) ?: when {
+        // Esc lets go of the selection and the area, unless it is leaving a field.
+        event.key == Key.Escape && !model.typing && model.selection.hasSomething -> model.selection::clear
+
+        else -> vimShortcut(event)
+    }
 
     /** Takes the person to the search for the `/` key, which must not be written into it. */
     private fun focusSearchBySlash(): () -> Unit = {

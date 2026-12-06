@@ -36,15 +36,15 @@ Plano de código (a aprovar): novo `ui/.../app/TextSelection.kt` (`TextPos`, anc
 - [x] T-3.2 `PageGeometry`: ponto da área → (página, ponto), mais próxima entre páginas — covers FR-2 — test: unidade pura
 - [x] T-3.3 `ReaderModel.layoutOf` com cache, indicador de leitura e falha — covers FR-10, FR-11, NFR-2 — test: leitor simulado
 
-### UNIT-4 Gestos, realce e barra   Status: pending
+### UNIT-4 Gestos, realce e barra   Status: done
 Plano de código (a aprovar): `ReaderPages.kt` (gestos na área, realce, geometria, rolagem automática, Alt + arrastar), novo `SelectionBar.kt` (barra flutuante), `ReaderPanel.kt` (sai o `SelectionPanel` do painel), `ReaderToolbar.kt` (sai o botão de marcar), `ReaderKeys.kt` (Ctrl+C, Esc, dica), `ReaderScreen.kt` (dica e barra), `SelectionGeneration.kt` e `SelectionGenerationDialog.kt` (intervalo de páginas), `NovoItemModel.kt` (`lastPage`); `docs/guides/style-guide.md` (barra); testes de interface.
-- [ ] T-4.1 Gestos: arrastar, duplo, triplo, shift+clique, clique limpa, no modo contínuo e por página — covers FR-1..FR-3 — test: `PdfTextSelectionTest` com leitor simulado
-- [ ] T-4.2 Arrastar entre páginas com rolagem automática — covers FR-2 — test: seleção que termina na página seguinte
-- [ ] T-4.3 Realce por página e barra junto ao fim, com contagem e intervalo, aviso de trecho grande — covers FR-4, FR-8 — test: tags e textos da barra
-- [ ] T-4.4 Copiar, Ctrl+C, Esc (não durante a digitação), dica na faixa e botões — covers FR-4, FR-12, M-22 — test: `ReaderKeysTest` ampliado
-- [ ] T-4.5 Alt + arrastar desenha a área; saem o botão e o modo; "Recortar imagem" do texto e da área, imagens como hoje — covers FR-6 — test: recorte, card com imagem, anexar
-- [ ] T-4.6 Criar card e Gerar com o modelo com o trecho de várias páginas (página inicial e final, citação) — covers FR-7, FR-8, FR-9 — test: `SelectionGenerationTest` e card do trecho, `ReaderSelectionTest` adaptado
-- [ ] T-4.7 Página sem texto: mensagem e Alt + arrastar valendo — covers FR-11
+- [x] T-4.1 Gestos: arrastar, duplo, triplo, shift+clique, clique limpa, no modo contínuo e por página — covers FR-1..FR-3 — test: `PdfTextSelectionTest` com leitor simulado
+- [x] T-4.2 Arrastar entre páginas com rolagem automática — covers FR-2 — test: seleção que termina na página seguinte
+- [x] T-4.3 Realce por página e barra junto ao fim, com contagem e intervalo, aviso de trecho grande — covers FR-4, FR-8 — test: tags e textos da barra
+- [x] T-4.4 Copiar, Ctrl+C, Esc (não durante a digitação), dica na faixa e botões — covers FR-4, FR-12, M-22 — test: `ReaderKeysTest` ampliado
+- [x] T-4.5 Alt + arrastar desenha a área; saem o botão e o modo; "Recortar imagem" do texto e da área, imagens como hoje — covers FR-6 — test: recorte, card com imagem, anexar
+- [x] T-4.6 Criar card e Gerar com o modelo com o trecho de várias páginas (página inicial e final, citação) — covers FR-7, FR-8, FR-9 — test: `SelectionGenerationTest` e card do trecho, `ReaderSelectionTest` adaptado
+- [x] T-4.7 Página sem texto: mensagem e Alt + arrastar valendo — covers FR-11
 
 ### UNIT-5 Capturas, guia e documentação   Status: pending
 Plano de código (a aprovar): `ReaderScreenshots.kt` (cinco estados, dois temas), `docs/guides/style-guide.md`, codekb `interactions.md` e `data-model.md` (cache), `.aidlc/backlog.md` (BL-55), `state.md`.

@@ -121,8 +121,9 @@ class PageGeometryTest {
         assertEquals(2, spot.page)
         assertEquals(50.0, spot.x)
         assertEquals(50.0, spot.y)
-        assertEquals(1, geometry.pageAt(150f, 10f))
-        assertNull(geometry.pageAt(10f, 10f))
+        val onPage1 = assertNotNull(geometry.pointOn(1, 150f, 626f))
+        assertEquals(626.0, onPage1.y, "a point of another page is told in the page asked for")
+        assertNull(geometry.pointOn(7, 150f, 626f))
     }
 
     @Test
@@ -143,8 +144,10 @@ class PageGeometryTest {
 
     @Test
     fun theEdgesPushTheScrollAndTheMiddleDoesNot() {
-        assertEquals(0f, geometry.overshoot(300f, 600f, 40f))
-        assertTrue(geometry.overshoot(5f, 600f, 40f) < 0f)
-        assertTrue(geometry.overshoot(595f, 600f, 40f) > 0f)
+        geometry.areaHeight = 600f
+        assertEquals(0f, geometry.overshoot(300f, 40f))
+        assertTrue(geometry.overshoot(5f, 40f) < 0f)
+        assertTrue(geometry.overshoot(595f, 40f) > 0f)
+        assertEquals(40f, geometry.overshoot(900f, 40f))
     }
 }

@@ -107,9 +107,6 @@ private fun Reading(model: ReaderModel) {
         if (model.continuous) "contínua" else "por página",
         listOf(Choice("por página") { read(false) }, Choice("contínua") { read(true) }),
     )
-    Action(if (model.selection.active) "Parar de marcar" else "Marcar trecho", "reader-select") {
-        model.selection.toggle()
-    }
 }
 
 @Composable
