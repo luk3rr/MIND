@@ -25,3 +25,10 @@ erDiagram
 - `planning.db` (planejamento de estudos, um por pasta de dados, criado na primeira gravação): `subject`, `lane`, `task`, `marker`, `task_marker`, `task_tag`, `queue`, `change`, `writer`, e `sync_log`, `sync_peer`, `sync_discarded` como no workspace. Trocado linha a linha com todo aparelho pareado (BL-42): chave `uid` em texto (linha de par derivada das duas pontas), ordem por `rank` em texto, apagado por `deleted_at` (gatilhos recusam `DELETE`) e registro de mudanças em `change`, preenchido por gatilhos. Só a linha pedida é marcada; o que depende dela é resolvido na leitura. O ligar a um workspace guarda `sync.workspace_id`. Tem backup próprio (`.zip`, formato `mind-planning`): importar examina uma cópia em `planning-import/`, troca o banco por um renome e guarda o anterior em `planning-backups/` (5 cópias de importação; as de antes de converter e as de banco ilegível ficam); o banco importado escreve sob um `writer.device` novo e esquece a identidade do registro (compara tudo de novo com cada par). [src: data/migrations/planning, core/.../planning, data/.../JvmPlanningCopies.kt]
 - Fora dos bancos: arquivos originais e imagens na pasta do workspace; chave do provedor cifrada em `ai/`; estado e identidade da sincronização em `sync/`. Nada disso de chave, consentimento ou configurações do aparelho sincroniza. [mem: M-38, M-25]
 - Migrações aplicadas ficam em `_migrations`; um banco com um id desconhecido é recusado, não alterado. [src: data/.../MigrationRunner.kt]
+
+## Cache do OCR de seleção
+
+Para selecionar texto de páginas escaneadas, as palavras reconhecidas (texto e caixa em pontos da página) ficam em
+`<pasta de dados>/cache/ocr/<sha256 de caminho, tamanho e data>/<página>.json`. Não faz parte dos dados da pessoa: não
+migra, não sincroniza e pode ser apagado a qualquer hora (a página é lida de novo). Pastas somente leitura nunca
+rodam OCR nem gravam o cache. Um arquivo danificado equivale a nenhum arquivo.

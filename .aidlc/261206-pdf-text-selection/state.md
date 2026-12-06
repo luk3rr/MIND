@@ -1,7 +1,7 @@
 # AI-DLC State — pdf-text-selection
 
 - Intent: 261206-pdf-text-selection
-- Status: IN PROGRESS
+- Status: COMPLETE
 - Profile: classic com mockup (rota enxuta, decidida pelo dono em 2026-12-06)   Depth: Standard   Tests: Standard
 - Project type: brownfield   Repos: MIND
 - Switches: collaborators=off reviewers=off plan_approval=on walking_skeleton=off iteration=unit-major autonomy=gated
@@ -49,7 +49,7 @@ Legend: [x] done · [>] current · [ ] pending · [S] skipped (reason) · [!] ne
 | UNIT-2 Dados e OCR | UNIT-1 | verified | 2026-12-06 |
 | UNIT-3 Modelo da seleção | UNIT-1 | verified | 2026-12-06 |
 | UNIT-4 Gestos e barra | UNIT-3 | done | `make quality` e `:ui:desktopTest` verdes |
-| UNIT-5 Capturas e docs | UNIT-2, UNIT-4 | pending | |
+| UNIT-5 Capturas e docs | UNIT-2, UNIT-4 | done | capturas dos dois temas conferidas |
 
 ## Open assumptions
 

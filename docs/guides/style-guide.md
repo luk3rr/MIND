@@ -129,6 +129,14 @@ A tabela e o painel lateral se adaptam sozinhos ao espaço; nenhuma tela cria a 
 Os controles vêm em grupos que não se quebram (no leitor: painel, página, zoom, modo de leitura e busca), separados
 por um espaço maior. Todos têm a mesma altura, e um campo curto não carrega texto dentro dele: "de 154" fica ao lado.
 
+## Seleção de texto no leitor
+
+Arrastar sobre as páginas seleciona texto, sem botão nem modo. O realce usa a cor `accent` com transparência, uma
+faixa por linha e por página. Junto ao fim da seleção fica uma barra flutuante, na cor `frame`, com a contagem de
+caracteres e o intervalo de páginas (ou "área" no retângulo de Alt + arrastar) e as ações Copiar, Criar card do trecho,
+Gerar com o modelo, Recortar imagem e Fechar. Ela não cobre o fim da seleção, fica dentro da área das páginas e some
+com Esc ou ao clicar fora. A faixa de dicas do leitor lista os gestos.
+
 ## Como o padrão é mantido
 
 - `scripts/check-ui-style.sh` (no pre-commit, no `make check` e no CI) falha se uma tela importar um controle do

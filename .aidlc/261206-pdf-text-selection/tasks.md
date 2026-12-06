@@ -46,11 +46,11 @@ Plano de código (a aprovar): `ReaderPages.kt` (gestos na área, realce, geometr
 - [x] T-4.6 Criar card e Gerar com o modelo com o trecho de várias páginas (página inicial e final, citação) — covers FR-7, FR-8, FR-9 — test: `SelectionGenerationTest` e card do trecho, `ReaderSelectionTest` adaptado
 - [x] T-4.7 Página sem texto: mensagem e Alt + arrastar valendo — covers FR-11
 
-### UNIT-5 Capturas, guia e documentação   Status: pending
+### UNIT-5 Capturas, guia e documentação   Status: done
 Plano de código (a aprovar): `ReaderScreenshots.kt` (cinco estados, dois temas), `docs/guides/style-guide.md`, codekb `interactions.md` e `data-model.md` (cache), `.aidlc/backlog.md` (BL-55), `state.md`.
-- [ ] T-5.1 Capturas dos dois temas conferidas com o mockup — covers NFR-4
-- [ ] T-5.2 Guia de estilo, codekb, backlog — covers docs
-- [ ] T-5.3 `make check` completo e retrospectiva
+- [x] T-5.1 Capturas dos dois temas conferidas com o mockup — covers NFR-4
+- [x] T-5.2 Guia de estilo, codekb, backlog — covers docs
+- [x] T-5.3 `make check` completo e retrospectiva
 
 ## Registro de verificação
 (preenchido na Construction)

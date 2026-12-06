@@ -30,3 +30,13 @@ Cada material fica em no máximo uma pasta (um nível) e tem tags livres. A Bibl
 ## Geração
 
 Ver [areas/generation.md](areas/generation.md).
+
+## Selecionar texto do PDF
+
+Arrastar sobre as páginas seleciona texto como num navegador, também entre páginas vizinhas, com rolagem automática
+nas bordas da área. Duplo clique pega a palavra, triplo a linha, shift + clique estende, Alt + arrastar desenha um
+retângulo (recorte de imagem). Uma barra flutuante junto ao fim da seleção copia, cria card do trecho, gera com o
+modelo ou recorta a imagem; Ctrl + C copia e Esc solta (nenhum dos dois durante a digitação). O trecho vale até 8000
+caracteres. A citação guarda a página onde o trecho começa; a última página só aparece no texto da barra e do diálogo.
+O código está em `SelectionDriver` (gestos), `PageGeometry` (posição na página), `TextSelection` (modelo) e
+`SelectionBar`. Páginas sem texto próprio são lidas por OCR sob demanda e a seleção usa as palavras reconhecidas.

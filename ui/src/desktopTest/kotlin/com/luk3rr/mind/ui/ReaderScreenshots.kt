@@ -74,6 +74,7 @@ class ReaderScreenshots {
         height: Int,
         marked: Boolean = false,
         asked: Boolean = false,
+        area: Boolean = false,
     ) {
         val target = folder ?: return
         runComposeUiTest {
@@ -97,6 +98,7 @@ class ReaderScreenshots {
             mainClock.advanceTimeBy(400)
             waitForIdle()
             if (marked) mark()
+            if (area) markArea()
             if (asked) {
                 onNodeWithTag("selection-generate").performClick()
                 waitForIdle()
@@ -117,12 +119,25 @@ class ReaderScreenshots {
         waitForIdle()
     }
 
+    private fun ComposeUiTest.markArea() {
+        val page = rootOf("reader-page-1")
+        val width = onNodeWithTag("reader-page-1").fetchSemanticsNode().size.width.toFloat()
+        Mouse(this, alt = true).drag(
+            page + Offset(width * 0.1f, width * 0.1f),
+            page + Offset(width * 0.6f, width * 0.3f),
+        )
+        waitForIdle()
+    }
+
     @Test
     fun screens() {
         shoot("reader-1-desktop-escuro", true, 1000, 900)
         shoot("reader-1b-desktop-claro", false, 1000, 900)
         shoot("reader-2-estreito-claro", false, 800, 1000)
         shoot("reader-3-trecho-marcado", true, 1000, 900, marked = true)
+        shoot("reader-3b-trecho-claro", false, 1000, 900, marked = true)
         shoot("reader-4-gerar-do-trecho", true, 1000, 900, marked = true, asked = true)
+        shoot("reader-5-area-escuro", true, 1000, 900, area = true)
+        shoot("reader-5b-area-claro", false, 1000, 900, area = true)
     }
 }
