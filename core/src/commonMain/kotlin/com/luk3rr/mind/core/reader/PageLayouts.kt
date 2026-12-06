@@ -60,7 +60,7 @@ private fun union(boxes: List<PageBox>): PageBox {
  * The lines of a page with the place of every character, for choosing text with the pointer. A line is the characters
  * the glyphs call one line; lines with no visible character are left out and trailing spaces are cut.
  */
-internal fun pageLayout(glyphs: List<Glyph>): List<LayoutLine> = glyphs.groupBy { it.line }.values.mapNotNull { line ->
+fun pageLayout(glyphs: List<Glyph>): List<LayoutLine> = glyphs.groupBy { it.line }.values.mapNotNull { line ->
     val boxes = line.mapNotNull { it.box }
     val chars = placed(line)
     fillGaps(chars)

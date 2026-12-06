@@ -12,9 +12,11 @@ import com.luk3rr.mind.core.contract.PageImage
 import com.luk3rr.mind.core.contract.PageSize
 import com.luk3rr.mind.core.ingestion.ExtractionException
 import com.luk3rr.mind.core.reader.Glyph
+import com.luk3rr.mind.core.reader.LayoutGlyphs
 import com.luk3rr.mind.core.reader.PdfDocuments
 import com.luk3rr.mind.core.reader.PixelArea
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -22,6 +24,7 @@ import org.apache.pdfbox.Loader
 import org.apache.pdfbox.pdmodel.PDDocument
 import org.apache.pdfbox.pdmodel.PDPage
 import org.apache.pdfbox.pdmodel.encryption.InvalidPasswordException
+import org.apache.pdfbox.rendering.ImageType
 import org.apache.pdfbox.rendering.PDFRenderer
 import org.apache.pdfbox.text.PDFTextStripper
 import org.apache.pdfbox.text.TextPosition
@@ -135,8 +138,35 @@ private fun load(path: String): PDDocument = try {
     throw ExtractionException(ErrorCode.EXTRACTION_FAILED, "O PDF está corrompido ou não pôde ser aberto.", failure)
 }
 
-/** Reads and draws PDF files with PDFBox, keeping a few documents open; one call runs at a time. */
-internal class PdfBoxDocuments : PdfDocuments {
+/** The resolution a scanned page is drawn in for the OCR, as in the import. */
+private const val OCR_DPI = 200f
+private const val POINTS_PER_INCH = 72.0
+
+/** A page with fewer characters than this has no text of its own: it is a picture. */
+private const val MIN_PAGE_CHARS = 20
+
+/** The characters of the words of a page as glyphs: a word shares its box among its letters, a space fills the gap. */
+internal fun glyphsOf(words: List<OcrWord>): List<Glyph> {
+    val glyphs = mutableListOf<Glyph>()
+    words.forEachIndexed { at, word ->
+        val step = word.width / word.text.length
+        word.text.forEachIndexed { index, ch ->
+            glyphs += Glyph(ch.toString(), PageBox(word.x + step * index, word.y, step, word.height), word.line)
+        }
+        glyphs += Glyph(" ", null, word.line)
+        val next = words.getOrNull(at + 1)
+        if (next != null && next.line != word.line) glyphs += Glyph(" ", null, word.line)
+    }
+    return glyphs
+}
+
+/**
+ * Reads and draws PDF files with PDFBox, keeping a few documents open; one call runs at a time. A page that is a
+ * picture is read by [ocr] when its characters are asked for to select text, and its words are kept in [cache].
+ */
+internal class PdfBoxDocuments(private val ocr: OcrEngine? = null, private val cache: OcrCache? = null) :
+    PdfDocuments,
+    AutoCloseable {
     private val open = linkedMapOf<String, PDDocument>()
     private val guard = Mutex()
 
@@ -161,6 +191,47 @@ internal class PdfBoxDocuments : PdfDocuments {
         stripper.getText(document)
         stripper.endLine()
         stripper.glyphs.toList()
+    }
+
+    override suspend fun layoutGlyphs(path: String, page: Int, recognize: Boolean): LayoutGlyphs {
+        val own = glyphs(path, page)
+        val engine = ocr
+        if (engine == null || !recognize ||
+            own.count { it.ch.isNotBlank() } >= MIN_PAGE_CHARS
+        ) {
+            return LayoutGlyphs(own, false)
+        }
+        val file = File(path)
+        val words = cache?.read(file, page) ?: recognize(engine, path, page).also { cache?.write(file, page, it) }
+        return if (words.isEmpty()) LayoutGlyphs(own, false) else LayoutGlyphs(glyphsOf(words), true)
+    }
+
+    /** The words of a page read from its picture, in points; the picture is drawn with the document, read outside. */
+    private suspend fun recognize(engine: OcrEngine, path: String, page: Int): List<OcrWord> {
+        val image = with(path) { PDFRenderer(it).renderImageWithDPI(page - 1, OCR_DPI, ImageType.GRAY) }
+        val toPoints = POINTS_PER_INCH / OCR_DPI
+        return withContext(Dispatchers.Default) {
+            engine.words(image).map {
+                OcrWord(
+                    it.text,
+                    it.x * toPoints,
+                    it.y * toPoints,
+                    it.width * toPoints,
+                    it.height * toPoints,
+                    it.line,
+                )
+            }
+        }
+    }
+
+    override fun close() {
+        runBlocking {
+            guard.withLock {
+                open.values.forEach { it.close() }
+                open.clear()
+            }
+        }
+        ocr?.close()
     }
 
     override suspend fun draw(path: String, page: Int, scale: Double, area: PixelArea?) =

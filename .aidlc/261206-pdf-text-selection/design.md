@@ -97,4 +97,4 @@ Ver a tabela acima; `LayoutLine(text: String, edges: List<Double>, y: Double, he
 - R-2: Alt + arrastar pode ser tomado pelo gerenciador de janelas em alguns ambientes Linux (A-3); o caminho "Recortar imagem" do texto selecionado cobre o caso.
 - R-3: rolagem automática no arrasto em modo por página depende de a rolagem informar que não anda mais; provar em teste de interface com leitor simulado.
 - R-4: a suavidade do arrasto e a rolagem automática percebidas a olho no app real não se provam por teste (como na BL-54); fica registrado.
-- R-5: a pasta `cache/` na raiz da pasta de dados não pode ser tomada por dado desconhecido pela proteção de gravação e pela cópia da pasta; checar em T-2.5.
+- R-5: a pasta `cache/` na raiz da pasta de dados só pode nascer em pasta liberada para gravação (a proteção de gravação, M-10): em pasta somente leitura o núcleo manda `recognize=false` e a página escaneada fica sem texto selecionável. A `tessdata` já vive ali (precedente).

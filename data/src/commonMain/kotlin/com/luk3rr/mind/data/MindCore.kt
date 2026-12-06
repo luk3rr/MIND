@@ -38,7 +38,7 @@ object MindCore {
         extractor = documentReader(dataDir),
         webPages = webPages(),
         opener = systemOpener(),
-        pdfs = pdfDocuments(),
+        pdfs = pdfDocuments(dataDir),
         appVersion = appVersion,
         http = httpFetch(),
         links = linkOpener(),

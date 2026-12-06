@@ -435,6 +435,7 @@ class DefaultCoreApi(
         registry.close()
         stores.close()
         (extractor as? AutoCloseable)?.close()
+        (pdfs as? AutoCloseable)?.close()
     }
 }
 

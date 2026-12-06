@@ -22,13 +22,13 @@ Plano de código (a aprovar): `core/.../contract/ReaderDtos.kt` (`LayoutLine`, `
 - [x] T-1.3 `lastPage` e `PlacedSource` interno (a página não vai ao contrato: o replay de paridade compara a resposta de `source:resolve`); busca em várias páginas e junção na quebra; `create` grava a página do chunk — covers FR-7, FR-9 — test: trecho inteiro na 2ª página, trecho que cruza a quebra (FULL), trecho parcial, página sem chunk
 - [x] T-1.4 Contrato: campos novos com padrão, JSON antigo continua válido — covers contratos — test: `ContractTest`, `ParityFixturesTest` sem diferença
 
-### UNIT-2 Dados: OCR com caixas e cache   Status: pending
+### UNIT-2 Dados: OCR com caixas e cache   Status: verified (2026-12-06, exit 0)
 Plano de código (a aprovar): `data/.../TesseractOcr.kt` (palavras com caixa e linha, `OcrWord`), novo `OcrCache.kt` (JSON por página, chave por arquivo), `PdfBoxDocuments.kt` (`layoutGlyphs`, `AutoCloseable`, motor e cache), `DesktopDocuments.kt` e `BundledStoreFactory.kt`/`FileExists.kt` (`pdfDocuments(dataDir)`), `MindCore.kt`, `CoreApi.close`; testes em `data/src/desktopTest`.
-- [ ] T-2.1 Palavras do Tesseract com caixa em pontos e linha (R-1) — covers FR-10 — test: `scanned.pdf` real, termos conhecidos com caixas dentro da página
-- [ ] T-2.2 `layoutGlyphs`: página sem texto passa pelo OCR; com texto não — covers FR-11 — test: `long.pdf` não chama o motor, `scanned.pdf` chama
-- [ ] T-2.3 Cache em arquivo: grava, relê sem chamar o motor, refaz se estiver corrompido, chave muda com o arquivo — covers FR-10, M-43 — test: pasta temporária apagada
-- [ ] T-2.4 `pdfDocuments(dataDir)` ligado, fechamento no `close` — covers FR-10
-- [ ] T-2.5 A pasta `cache/` não atrapalha proteção de gravação, backup nem cópia da pasta de dados (R-5) — covers M-10, M-45 — test: cenário com a pasta presente
+- [x] T-2.1 Palavras do Tesseract com caixa em pontos e linha (R-1) — covers FR-10 — test: `scanned.pdf` real, termos conhecidos com caixas dentro da página
+- [x] T-2.2 `layoutGlyphs`: página sem texto passa pelo OCR; com texto não — covers FR-11 — test: `long.pdf` não chama o motor, `scanned.pdf` chama
+- [x] T-2.3 Cache em arquivo: grava, relê sem chamar o motor, refaz se estiver corrompido, chave muda com o arquivo — covers FR-10, M-43 — test: pasta temporária apagada
+- [x] T-2.4 `pdfDocuments(dataDir)` ligado, fechamento no `close` — covers FR-10
+- [x] T-2.5 A pasta `cache/` só nasce em pasta liberada para gravação (em pasta somente leitura a página escaneada não é lida: `layoutGlyphs(recognize=false)`), fica fora de backup e de sincronização como a `tessdata` — covers M-10, M-45 — test: `ScannedLayoutTest`, `ReaderServiceTest`
 
 ### UNIT-3 Modelo da seleção na tela   Status: pending
 Plano de código (a aprovar): novo `ui/.../app/TextSelection.kt` (`TextPos`, ancora e foco, palavra, linha, texto, páginas, retângulos por página), `PageGeometry.kt` (limites de página na área e conversão), `ReaderSelection.kt` (sem `active` e `toggle`; guarda texto e área), `ReaderModel.kt` (`layoutOf(page)` com cache e estado "Lendo a página…"); testes em `ui/src/desktopTest`.

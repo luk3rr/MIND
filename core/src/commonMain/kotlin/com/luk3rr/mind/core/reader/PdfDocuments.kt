@@ -36,9 +36,11 @@ interface PdfDocuments {
 
     /**
      * The characters of a page as [glyphs], and when the page has no text of its own and the platform can read it from
-     * the picture, the characters that reading found. Search and quotes never use it: it can be slow.
+     * the picture, the characters that reading found, unless [recognize] is `false` (what is read is kept in files, so
+     * a folder the app may not write to does not read pictures). Search and quotes never use it: it can be slow.
      */
-    suspend fun layoutGlyphs(path: String, page: Int): LayoutGlyphs = LayoutGlyphs(glyphs(path, page), false)
+    suspend fun layoutGlyphs(path: String, page: Int, recognize: Boolean = true): LayoutGlyphs =
+        LayoutGlyphs(glyphs(path, page), false)
 
     /** A page drawn at [scale] pixels per point: all of it, or only [area]. */
     suspend fun draw(path: String, page: Int, scale: Double, area: PixelArea? = null): PageImage

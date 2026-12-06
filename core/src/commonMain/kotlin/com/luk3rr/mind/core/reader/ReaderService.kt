@@ -173,7 +173,7 @@ internal class ReaderService(
     suspend fun layout(input: ReaderPageInput): Result<PageLayout> =
         withPdf(input.workspaceId, input.materialId, input.page) { engine, pdf ->
             val size = pdf.pages[input.page - 1]
-            val read = engine.layoutGlyphs(pdf.path, input.page)
+            val read = engine.layoutGlyphs(pdf.path, input.page, stores[input.workspaceId]?.writable == true)
             Result.Ok(PageLayout(size.width, size.height, pageLayout(read.glyphs), read.recognized))
         }
 

@@ -67,6 +67,13 @@ private class FakePdf : PdfDocuments {
 
     override suspend fun glyphs(path: String, page: Int) = text[page - 1]
 
+    val recognizing = mutableListOf<Boolean>()
+
+    override suspend fun layoutGlyphs(path: String, page: Int, recognize: Boolean): LayoutGlyphs {
+        recognizing += recognize
+        return LayoutGlyphs(text[page - 1], recognize)
+    }
+
     override suspend fun draw(path: String, page: Int, scale: Double, area: PixelArea?): PageImage {
         drawn += scale to area
         return PageImage(png(), 2, 3)
@@ -115,7 +122,15 @@ class ReaderServiceTest {
         assertEquals(A4_WIDTH, layout.width)
         assertEquals(listOf("Primeira linha", "com a Função"), layout.lines.map { it.text })
         assertEquals(15, layout.lines.first().edges.size)
+        assertTrue(layout.recognized)
+        assertEquals(listOf(true), pdf.recognizing)
+    }
+
+    @Test
+    fun aFolderThatCannotBeWrittenToDoesNotReadPictures() = runTest {
+        val layout = reader(writable = false).layout(ReaderPageInput(1, 1, 1)).data()
         assertFalse(layout.recognized)
+        assertEquals(listOf(false), pdf.recognizing)
     }
 
     @Test
