@@ -135,7 +135,8 @@ Arrastar sobre as páginas seleciona texto, sem botão nem modo. O realce usa a 
 faixa por linha e por página. Junto ao fim da seleção fica uma barra flutuante, na cor `frame`, com a contagem de
 caracteres e o intervalo de páginas (ou "área" no retângulo de Alt + arrastar) e as ações Copiar, Criar card do trecho,
 Gerar com o modelo, Recortar imagem e Fechar. Ela não cobre o fim da seleção, fica dentro da área das páginas e some
-com Esc ou ao clicar fora. A faixa de dicas do leitor lista os gestos.
+com Esc ou ao clicar fora. Os gestos e teclas ficam num ícone "?" discreto na faixa de baixo, que os lista em grupos ao passar o mouse
+(`HelpHint`); a faixa só mostra a página.
 
 ## Como o padrão é mantido
 

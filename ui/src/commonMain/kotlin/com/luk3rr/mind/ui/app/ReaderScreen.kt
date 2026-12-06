@@ -36,6 +36,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import com.luk3rr.mind.ui.controls.HelpGroup
+import com.luk3rr.mind.ui.controls.HelpHint
 import com.luk3rr.mind.ui.controls.SidePanelLayout
 import com.luk3rr.mind.ui.controls.TOUCH_TARGET
 import com.luk3rr.mind.ui.controls.TextButton
@@ -45,10 +47,28 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-private const val KEY_HINTS =
-    "arrastar: selecionar · duplo e triplo clique: palavra e linha · Alt + arrastar: área · Ctrl+C: copiar · " +
-        "Esc: limpar · ← → ou h l: página · j k: rolar · gg G: início e fim · / busca · n N: ocorrências · " +
-        "Ctrl + e −: zoom"
+private val READER_HELP = listOf(
+    HelpGroup(
+        "Seleção",
+        listOf(
+            "arrastar" to "selecionar texto",
+            "duplo e triplo clique" to "palavra e linha",
+            "Alt + arrastar" to "selecionar uma área",
+            "Ctrl+C" to "copiar",
+            "Esc" to "limpar a seleção",
+        ),
+    ),
+    HelpGroup(
+        "Navegação",
+        listOf(
+            "← → ou h l" to "página",
+            "j k" to "rolar",
+            "gg G" to "início e fim",
+            "Ctrl + e −" to "zoom",
+        ),
+    ),
+    HelpGroup("Busca", listOf("/" to "buscar", "n N" to "ocorrências")),
+)
 
 /** How long a page stays on screen before it is remembered as where the person is. */
 private const val SAVE_AFTER_MS = 800L
@@ -93,12 +113,16 @@ private fun OpenPdf(model: ReaderModel, novo: NovoItemModel, controls: PdfContro
                     SelectionOverlay(model, novo, controls.canWrite)
                 }
             }
-            Text(
-                "Página ${model.page} de ${model.total}" +
-                    if (controls.keyboardHints) " · $KEY_HINTS" else "",
-                Modifier.testTag("reader-position"),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    "Página ${model.page} de ${model.total}",
+                    Modifier.weight(1f).testTag("reader-position"),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                if (controls.keyboardHints) {
+                    HelpHint("Atalhos e gestos do leitor", READER_HELP, Modifier.testTag("reader-help"))
+                }
+            }
         }
     }
 }

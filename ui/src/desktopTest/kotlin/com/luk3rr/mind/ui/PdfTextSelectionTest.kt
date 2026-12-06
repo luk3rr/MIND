@@ -12,12 +12,16 @@ import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.v2.runComposeUiTest
@@ -202,9 +206,16 @@ class PdfTextSelectionTest {
     }
 
     @Test
-    fun theHintOfTheStripTeachesTheGestures() = runComposeUiTest {
+    fun theStripKeepsOnlyAHelpIconThatListsTheGesturesOnHover() = runComposeUiTest {
         open()
-        onNodeWithTag("reader-position").assertTextContains("arrastar: selecionar", substring = true)
-        onNodeWithTag("reader-position").assertTextContains("Alt + arrastar: área", substring = true)
+        onNodeWithTag("reader-position").assertTextEquals("Página 1 de 3")
+        onNodeWithTag("reader-help").assertContentDescriptionEquals("Atalhos e gestos do leitor")
+        onNodeWithText("Alt + arrastar").assertDoesNotExist()
+        mainClock.autoAdvance = false
+        onNodeWithTag("reader-help").performMouseInput { moveTo(center) }
+        repeat(20) { mainClock.advanceTimeBy(100) }
+        onNodeWithText("Alt + arrastar").assertExists()
+        onNodeWithText("selecionar uma área").assertExists()
+        onNodeWithText("Navegação").assertExists()
     }
 }
