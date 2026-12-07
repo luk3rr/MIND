@@ -6,6 +6,8 @@
 
 package com.luk3rr.mind.core.acervo
 
+import com.luk3rr.mind.core.contract.ReaderInfo
+
 /** What is known about the file of a book (`book_file.status`). */
 object BookStatus {
     /** Found by the scan and not read yet: its name, cover and page count are still to be made. */
@@ -86,3 +88,9 @@ data class OpenedBook(
 
 /** What the screen shows about one book beyond its card. */
 data class BookDetails(val view: BookView, val contentHash: String?, val titleFrom: String)
+
+/** Where a book is and which state of its file this is; the reader draws pages from it. */
+data class BookLocation(val path: String, val title: String, val version: String)
+
+/** What the reader of a book needs to start: the PDF, and how the person left the book. */
+data class BookReaderInfo(val info: ReaderInfo, val zoom: Double?, val continuous: Boolean?)

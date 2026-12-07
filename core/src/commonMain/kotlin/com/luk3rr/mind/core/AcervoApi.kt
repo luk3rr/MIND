@@ -8,14 +8,41 @@ package com.luk3rr.mind.core
 
 import com.luk3rr.mind.core.acervo.AcervoService
 import com.luk3rr.mind.core.acervo.BookDetails
+import com.luk3rr.mind.core.acervo.BookReader
+import com.luk3rr.mind.core.acervo.BookReaderInfo
 import com.luk3rr.mind.core.acervo.CatalogView
 import com.luk3rr.mind.core.acervo.OpenedBook
 import com.luk3rr.mind.core.acervo.ScanProgress
 import com.luk3rr.mind.core.acervo.ScanReport
 import com.luk3rr.mind.core.contract.EmptyOutput
 import com.luk3rr.mind.core.contract.ErrorCode
+import com.luk3rr.mind.core.contract.PageImage
+import com.luk3rr.mind.core.contract.PageLayout
+import com.luk3rr.mind.core.contract.ReaderLocation
+import com.luk3rr.mind.core.contract.ReaderOutline
+import com.luk3rr.mind.core.contract.ReaderSearch
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.fail
+
+/** The reader of the books of the catalog; every call names the folder and the book. */
+interface BookReaderApi {
+    /** Opens a book: its pages, and where and how the person left it. */
+    suspend fun info(root: String, uid: String): Result<BookReaderInfo> = unavailable()
+
+    suspend fun outline(root: String, uid: String): Result<ReaderOutline> = unavailable()
+
+    suspend fun page(root: String, uid: String, number: Int, scale: Double): Result<PageImage> = unavailable()
+
+    /** The lines of a page with the place of each character; a page that is a picture is read first. */
+    suspend fun layout(root: String, uid: String, number: Int): Result<PageLayout> = unavailable()
+
+    suspend fun search(root: String, uid: String, query: String): Result<ReaderSearch> = unavailable()
+
+    suspend fun locate(root: String, uid: String, number: Int, quote: String): Result<ReaderLocation> = unavailable()
+
+    /** Lets go of the file of a book whose reader was closed. */
+    suspend fun release(root: String, uid: String): Result<EmptyOutput> = unavailable()
+}
 
 /**
  * The catalog of books of a folder the person chose (the Acervo), above the workspaces. The folder is given with each
@@ -24,6 +51,9 @@ import com.luk3rr.mind.core.contract.fail
 interface AcervoApi {
     /** Whether this device can keep a catalog of books. */
     val available: Boolean get() = false
+
+    /** The reader of the books. */
+    val reader: BookReaderApi get() = NoBookReader
 
     /** The books of the catalog, whether it may be changed and whether [root] can be reached; never scans. */
     suspend fun load(root: String?): Result<CatalogView> = unavailable()
@@ -56,7 +86,27 @@ private fun <T> unavailable(): Result<T> =
 /** For cores without a catalog of books. */
 internal object NoAcervo : AcervoApi
 
-internal class AcervoApiImpl(private val service: AcervoService) : AcervoApi {
+internal object NoBookReader : BookReaderApi
+
+internal class BookReaderApiImpl(private val reader: BookReader) : BookReaderApi {
+    override suspend fun info(root: String, uid: String) = reader.info(root, uid)
+
+    override suspend fun outline(root: String, uid: String) = reader.outline(root, uid)
+
+    override suspend fun page(root: String, uid: String, number: Int, scale: Double) =
+        reader.page(root, uid, number, scale)
+
+    override suspend fun layout(root: String, uid: String, number: Int) = reader.layout(root, uid, number)
+
+    override suspend fun search(root: String, uid: String, query: String) = reader.search(root, uid, query)
+
+    override suspend fun locate(root: String, uid: String, number: Int, quote: String) =
+        reader.locate(root, uid, number, quote)
+
+    override suspend fun release(root: String, uid: String) = reader.release(root, uid)
+}
+
+internal class AcervoApiImpl(private val service: AcervoService, override val reader: BookReaderApi) : AcervoApi {
     override val available: Boolean get() = true
 
     override suspend fun load(root: String?) = service.load(root)

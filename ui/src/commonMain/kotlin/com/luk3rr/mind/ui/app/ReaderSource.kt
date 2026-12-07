@@ -1,0 +1,143 @@
+/*
+ * Filename: ReaderSource.kt
+ * Created on: December 7, 2026
+ * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+ */
+
+package com.luk3rr.mind.ui.app
+
+import com.luk3rr.mind.core.CoreApi
+import com.luk3rr.mind.core.contract.ActivitySource
+import com.luk3rr.mind.core.contract.MaterialIdInput
+import com.luk3rr.mind.core.contract.PageImage
+import com.luk3rr.mind.core.contract.PageLayout
+import com.luk3rr.mind.core.contract.ReaderInfo
+import com.luk3rr.mind.core.contract.ReaderLocateInput
+import com.luk3rr.mind.core.contract.ReaderLocation
+import com.luk3rr.mind.core.contract.ReaderOutline
+import com.luk3rr.mind.core.contract.ReaderPageInput
+import com.luk3rr.mind.core.contract.ReaderRenderInput
+import com.luk3rr.mind.core.contract.ReaderSearch
+import com.luk3rr.mind.core.contract.ReaderSearchInput
+import com.luk3rr.mind.core.contract.ReaderTargetInput
+import com.luk3rr.mind.core.contract.Result
+import com.luk3rr.mind.core.contract.TimeActivityInput
+
+/** Where the reader gets its PDF from: a material of a workspace, or a book of the catalog. */
+@Suppress("TooManyFunctions") // one function per thing the reader asks of a document
+interface ReaderSource {
+    /** Whether what is selected can become items of a workspace (cards, questions, pictures). */
+    val canGenerate: Boolean
+
+    /** Whether the file can also be opened in the application of the system. */
+    val opensOriginals: Boolean
+
+    /** The zoom the person left the document at, known once [info] answered; `null` fits the width. */
+    val savedZoom: Float? get() = null
+
+    /** The way of reading the person left the document at, known once [info] answered; `null` follows the app. */
+    val savedContinuous: Boolean? get() = null
+
+    suspend fun info(): Result<ReaderInfo>
+
+    suspend fun outline(): Result<ReaderOutline>
+
+    suspend fun page(number: Int, scale: Double): Result<PageImage>
+
+    suspend fun layout(number: Int): Result<PageLayout>
+
+    suspend fun search(text: String): Result<ReaderSearch>
+
+    suspend fun locate(page: Int, quote: String): Result<ReaderLocation>
+
+    /** Remembers where the person is. */
+    suspend fun savePosition(page: Int, zoom: Float?, continuous: Boolean)
+
+    /** What the person does in the reader, for the time of reading. */
+    suspend fun interact() = Unit
+
+    /** Opens the file in the application of the system; the reason it could not be, or `null`. */
+    suspend fun openOriginal(): String? = null
+
+    /** The reader was closed: the file can be let go. */
+    suspend fun close() = Unit
+}
+
+/** The original PDF of a material of the open workspace. */
+class MaterialSource(private val core: CoreApi, private val workspaceId: Int, private val materialId: Int) :
+    ReaderSource {
+    private var saved: Int? = null
+
+    override val canGenerate get() = true
+
+    override val opensOriginals: Boolean get() = core.library.opensOriginals
+
+    override suspend fun info() = core.reader.info(ReaderTargetInput(workspaceId, materialId))
+
+    override suspend fun outline() = core.reader.outline(ReaderTargetInput(workspaceId, materialId))
+
+    override suspend fun page(number: Int, scale: Double) =
+        core.reader.page(ReaderRenderInput(workspaceId, materialId, number, scale))
+
+    override suspend fun layout(number: Int) = core.reader.layout(ReaderPageInput(workspaceId, materialId, number))
+
+    override suspend fun search(text: String) = core.reader.search(ReaderSearchInput(workspaceId, materialId, text))
+
+    override suspend fun locate(page: Int, quote: String): Result<ReaderLocation> =
+        core.reader.locate(ReaderLocateInput(workspaceId, materialId, page, quote))
+
+    override suspend fun savePosition(page: Int, zoom: Float?, continuous: Boolean) {
+        if (page == saved) return
+        saved = page
+        core.reader.savePosition(ReaderPageInput(workspaceId, materialId, page))
+    }
+
+    override suspend fun interact() {
+        core.time.activity(TimeActivityInput(workspaceId, ActivitySource.READING, materialId = materialId))
+    }
+
+    override suspend fun openOriginal(): String? =
+        (core.library.openOriginal(MaterialIdInput(workspaceId, materialId)) as? Result.Fail)?.error?.message
+}
+
+/** A book of the catalog: no workspace, nothing to generate, and where the person is is kept for the book. */
+class BookSource(private val core: CoreApi, private val root: String, private val uid: String) : ReaderSource {
+    private var zoom: Float? = null
+    private var continuous: Boolean? = null
+
+    override val canGenerate get() = false
+
+    override val opensOriginals get() = false
+
+    override val savedZoom get() = zoom
+
+    override val savedContinuous get() = continuous
+
+    override suspend fun info(): Result<ReaderInfo> = when (val result = core.acervo.reader.info(root, uid)) {
+        is Result.Fail -> result
+
+        is Result.Ok -> {
+            zoom = result.data.zoom?.toFloat()
+            continuous = result.data.continuous
+            Result.Ok(result.data.info)
+        }
+    }
+
+    override suspend fun outline() = core.acervo.reader.outline(root, uid)
+
+    override suspend fun page(number: Int, scale: Double) = core.acervo.reader.page(root, uid, number, scale)
+
+    override suspend fun layout(number: Int) = core.acervo.reader.layout(root, uid, number)
+
+    override suspend fun search(text: String) = core.acervo.reader.search(root, uid, text)
+
+    override suspend fun locate(page: Int, quote: String) = core.acervo.reader.locate(root, uid, page, quote)
+
+    override suspend fun savePosition(page: Int, zoom: Float?, continuous: Boolean) {
+        core.acervo.saveState(uid, page, zoom?.toDouble(), continuous)
+    }
+
+    override suspend fun close() {
+        core.acervo.reader.release(root, uid)
+    }
+}

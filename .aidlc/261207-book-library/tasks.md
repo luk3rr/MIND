@@ -40,12 +40,12 @@ Plano de código (a aprovar): `core/.../acervo/` (`BookFiles` porta, `BookRules`
 - [x] T-3.7 Editar um PDF sintético (acrescentar índice) e reescanear: mantém uid e progresso, relê índice, capa e título; os não editados não são relidos — covers FR-7 — test: ponta a ponta com PDF real de PDFBox
 - [x] T-3.8 5 000 PDFs fictícios: reescaneamento sem ler arquivo e rápido — covers NFR-2 — test: contagem e tempo
 
-### UNIT-4 Leitor de livros   Status: pending
+### UNIT-4 Leitor de livros   Status: in progress (T-4.5 segue na UNIT-5, junto das telas)
 Plano de código (a aprovar): `ui/.../ReaderSource.kt` (interface, `MaterialSource`, `BookSource`), `ReaderModel.kt`, `ReaderSelection.kt`, `ReaderScreen.kt`, `SelectionBar.kt`, `ReaderPanel.kt`, `ReaderWindows.kt`, `ReadingMode.kt`; `ReaderTarget` ganha o livro.
-- [ ] T-4.1 `ReaderSource` e `MaterialSource` com o comportamento de hoje — covers M-44 — test: os testes atuais do leitor passam sem mudança; leituras iguais
-- [ ] T-4.2 `BookSource` sobre `core.acervo` (info, outline, página, layout, busca, posição) — covers FR-14, FR-16 — test: leitor de um livro de teste
-- [ ] T-4.3 Estado por livro: página, zoom e modo lembrados e devolvidos; o modo global não muda; só leitura não grava — covers FR-15 — test: reabrir; global intacto
-- [ ] T-4.4 Seleção só com Copiar; sem tempo de leitura nem escrita em workspace — covers FR-14, FR-20 — test: barra de seleção; `workspace.db` intacto
+- [x] T-4.1 `ReaderSource` e `MaterialSource` com o comportamento de hoje — covers M-44 — test: os testes atuais do leitor passam sem mudança; leituras iguais
+- [x] T-4.2 `BookSource` sobre `core.acervo` (info, outline, página, layout, busca, posição) — covers FR-14, FR-16 — test: leitor de um livro de teste
+- [x] T-4.3 Estado por livro: página, zoom e modo lembrados e devolvidos; o modo global não muda; só leitura não grava — covers FR-15 — test: reabrir; global intacto
+- [x] T-4.4 Seleção só com Copiar; sem tempo de leitura nem escrita em workspace — covers FR-14, FR-20 — test: barra de seleção; `workspace.db` intacto
 - [ ] T-4.5 Janela à parte por livro e "Voltar" — covers FR-14 — test: janelas
 
 ### UNIT-5 Telas e navegação   Status: pending

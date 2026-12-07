@@ -121,7 +121,7 @@ private fun SelectionBar(model: ReaderModel, novo: NovoItemModel, canWrite: Bool
     val selection = model.selection
     val passage = selection.passage
     val picked = selection.picked
-    if (passage == null && picked == null) return
+    if (passage == null && (picked == null || !model.canGenerate)) return
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current.density
     var size by remember { mutableStateOf(IntSize.Zero) }
@@ -156,7 +156,9 @@ private fun SelectionBar(model: ReaderModel, novo: NovoItemModel, canWrite: Bool
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     val picture = selection.picture
-                    if (picture != null) {
+                    if (!model.canGenerate) {
+                        if (passage != null) CopyChoice(passage)
+                    } else if (picture != null) {
                         PictureChoices(model, novo, canWrite)
                     } else {
                         if (passage != null) TextChoices(model, novo, passage, canWrite)
@@ -169,11 +171,18 @@ private fun SelectionBar(model: ReaderModel, novo: NovoItemModel, canWrite: Bool
     }
 }
 
+/** The only thing a book offers on a selection: its text goes to the clipboard. */
 @Composable
-private fun TextChoices(model: ReaderModel, novo: NovoItemModel, passage: SelectedPassage, canWrite: Boolean) {
+private fun CopyChoice(passage: SelectedPassage) {
     val scope = rememberCoroutineScope()
     val clipboard = LocalClipboard.current
     Choice("Copiar", "selection-copy") { scope.launch { clipboard.setClipEntry(textClip(passage.text)) } }
+}
+
+@Composable
+private fun TextChoices(model: ReaderModel, novo: NovoItemModel, passage: SelectedPassage, canWrite: Boolean) {
+    val scope = rememberCoroutineScope()
+    CopyChoice(passage)
     Choice("Criar card do trecho", "selection-card", canWrite) {
         scope.launch {
             novo.startFromPassage(model.target.materialId, passage.firstPage, passage.text, passage.lastPage)

@@ -244,7 +244,17 @@ class DefaultCoreApi(
             nowMs,
         ) { folder.claimed() && !writer.active() }
     override val acervo: AcervoApi = bookFiles?.let {
-        AcervoApiImpl(com.luk3rr.mind.core.acervo.AcervoService(acervoSession, it, pdfs, ids, nowMs))
+        val service = com.luk3rr.mind.core.acervo.AcervoService(acervoSession, it, pdfs, ids, nowMs)
+        val reader = pdfs?.let { documents ->
+            BookReaderApiImpl(
+                com.luk3rr.mind.core.acervo.BookReader(
+                    service,
+                    documents,
+                    com.luk3rr.mind.core.reader.PdfReading(documents, normalizer),
+                ),
+            )
+        } ?: NoBookReader
+        AcervoApiImpl(service, reader)
     } ?: NoAcervo
     private val identities = com.luk3rr.mind.core.planning.PlanningDevice(factory, dataDir, stores, registry, ids)
     private val collectionsService =

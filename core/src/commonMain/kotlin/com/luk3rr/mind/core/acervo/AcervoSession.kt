@@ -51,6 +51,9 @@ internal class AcervoSession(
         }
     }
 
+    /** Whether the catalog may be changed now. */
+    suspend fun canWrite(): Boolean = writable()
+
     /** Whether this device has a catalog. */
     suspend fun exists(): Boolean = lock.withLock { database.exists() }
 

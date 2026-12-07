@@ -259,6 +259,18 @@ internal class AcervoService(
         )
     }
 
+    /** Where a book is on disk now and which state of the file this is, without reading the file. */
+    suspend fun locate(root: String, uid: String): Result<BookLocation> {
+        val read = session.read()
+        if (read !is Result.Ok) return read as Result.Fail
+        val book = read.data.first.books.firstOrNull { it.uid == uid && !it.deleted }
+            ?: return fail(ErrorCode.VALIDATION_ERROR, NOT_FOUND)
+        val found = files.stat(root, book.relPath) ?: return fail(ErrorCode.FILE_MISSING, FILE_GONE)
+        return Result.Ok(BookLocation(joinPath(root, book.relPath), book.title, "${found.size}-${found.modifiedMs}"))
+    }
+
+    suspend fun canWrite() = session.canWrite()
+
     /** Remembers where the person is in a book, and that it was opened now. */
     suspend fun saveState(uid: String, page: Int, zoom: Double?, continuous: Boolean?): Result<EmptyOutput> {
         val saved = session.changing { now ->

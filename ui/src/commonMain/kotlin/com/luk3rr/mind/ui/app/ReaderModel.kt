@@ -11,22 +11,14 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.luk3rr.mind.core.CoreApi
-import com.luk3rr.mind.core.contract.ActivitySource
-import com.luk3rr.mind.core.contract.MaterialIdInput
 import com.luk3rr.mind.core.contract.OutlineEntry
 import com.luk3rr.mind.core.contract.PageBox
 import com.luk3rr.mind.core.contract.PageImage
 import com.luk3rr.mind.core.contract.PageLayout
 import com.luk3rr.mind.core.contract.ReaderHit
 import com.luk3rr.mind.core.contract.ReaderInfo
-import com.luk3rr.mind.core.contract.ReaderLocateInput
-import com.luk3rr.mind.core.contract.ReaderPageInput
-import com.luk3rr.mind.core.contract.ReaderRenderInput
 import com.luk3rr.mind.core.contract.ReaderSearch
-import com.luk3rr.mind.core.contract.ReaderSearchInput
-import com.luk3rr.mind.core.contract.ReaderTargetInput
 import com.luk3rr.mind.core.contract.Result
-import com.luk3rr.mind.core.contract.TimeActivityInput
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlin.math.roundToInt
@@ -55,6 +47,7 @@ class ReaderModel(
     private val workspaceId: Int,
     val target: ReaderTarget,
     private val reading: ReadingMode = ReadingMode(),
+    private val source: ReaderSource = MaterialSource(core, workspaceId, target.materialId),
 ) {
     var info: ReaderInfo? by mutableStateOf(null)
         private set
@@ -148,7 +141,7 @@ class ReaderModel(
             layouts[number] ?: run {
                 waitingFor = number
                 try {
-                    when (val result = core.reader.layout(ReaderPageInput(workspaceId, target.materialId, number))) {
+                    when (val result = source.layout(number)) {
                         is Result.Fail -> null.also { error = result.error.message }
                         is Result.Ok -> result.data.also { layouts[number] = it }
                     }
@@ -159,21 +152,25 @@ class ReaderModel(
         }
     }
 
-    val opensOriginals: Boolean get() = core.library.opensOriginals
+    val opensOriginals: Boolean get() = source.opensOriginals
+
+    /** Whether what is selected can become items of a workspace. */
+    val canGenerate: Boolean get() = source.canGenerate
 
     /** Opens the PDF on the page asked for, or else where the person stopped. */
     suspend fun load() {
         if (info != null) return
         failure = null
-        when (val result = core.reader.info(ReaderTargetInput(workspaceId, target.materialId))) {
+        when (val result = source.info()) {
             is Result.Fail -> failure = result.error.message
 
             is Result.Ok -> {
                 info = result.data
                 val first = (target.page ?: result.data.lastPage ?: 1).coerceIn(1, result.data.pageCount)
                 cited = locate()
-                outline = (core.reader.outline(ReaderTargetInput(workspaceId, target.materialId)) as? Result.Ok)
-                    ?.data?.entries.orEmpty()
+                outline = (source.outline() as? Result.Ok)?.data?.entries.orEmpty()
+                source.savedContinuous?.let(reading::restore)
+                zoom = source.savedZoom?.coerceIn(MIN_ZOOM, MAX_ZOOM)
                 page = first
                 spot.page = first
                 jump = PageJump(first, cited.minOfOrNull { it.y })
@@ -185,8 +182,7 @@ class ReaderModel(
         val on = target.page?.takeIf { it <= total }
         val quote = target.quote?.take(LONGEST_QUOTE)?.takeIf { it.isNotEmpty() }
         if (on == null || quote == null) return emptyList()
-        val input = ReaderLocateInput(workspaceId, target.materialId, on, quote)
-        return (core.reader.locate(input) as? Result.Ok)?.data?.rects.orEmpty()
+        return (source.locate(on, quote) as? Result.Ok)?.data?.rects.orEmpty()
     }
 
     fun goTo(next: Int, toEnd: Boolean = false) {
@@ -225,7 +221,7 @@ class ReaderModel(
     suspend fun search() {
         val text = query.trim()
         if (text.isEmpty()) return
-        when (val result = core.reader.search(ReaderSearchInput(workspaceId, target.materialId, text))) {
+        when (val result = source.search(text)) {
             is Result.Fail -> error = result.error.message
 
             is Result.Ok -> {
@@ -255,23 +251,24 @@ class ReaderModel(
 
     fun citedOn(number: Int): List<PageBox> = if (number == target.page) cited else emptyList()
 
-    suspend fun image(number: Int, scale: Double): PageImage? =
-        when (val result = core.reader.page(ReaderRenderInput(workspaceId, target.materialId, number, scale))) {
-            is Result.Fail -> null.also { error = result.error.message }
-            is Result.Ok -> result.data
-        }
+    suspend fun image(number: Int, scale: Double): PageImage? = when (val result = source.page(number, scale)) {
+        is Result.Fail -> null.also { error = result.error.message }
+        is Result.Ok -> result.data
+    }
 
     suspend fun savePosition() {
-        if (total > 0) core.reader.savePosition(ReaderPageInput(workspaceId, target.materialId, page))
+        if (total > 0) source.savePosition(page, zoom, continuous)
     }
 
     /** What the person does in the reader counts as reading time while the automatic counting is on. */
     suspend fun interact() {
-        core.time.activity(TimeActivityInput(workspaceId, ActivitySource.READING, materialId = target.materialId))
+        source.interact()
     }
 
     suspend fun openOriginal() {
-        val result = core.library.openOriginal(MaterialIdInput(workspaceId, target.materialId))
-        error = (result as? Result.Fail)?.error?.message
+        error = source.openOriginal()
     }
+
+    /** The reader was closed: the file can be let go. */
+    suspend fun close() = source.close()
 }

@@ -19,9 +19,14 @@ private const val BY_PAGE = "page"
  * the person, not of a file, so every reader (and every window) shares it, and it is kept in [memory] where there is
  * one.
  */
-class ReadingMode(private val memory: SessionMemory? = null) {
-    var continuous by mutableStateOf(memory?.preference(SCROLL) == CONTINUOUS)
+class ReadingMode(private val memory: SessionMemory? = null, initial: Boolean? = null) {
+    var continuous by mutableStateOf(initial ?: (memory?.preference(SCROLL) == CONTINUOUS))
         private set
+
+    /** Takes the way of reading a document was left with, without making it the person's choice for all of them. */
+    fun restore(continuous: Boolean) {
+        this.continuous = continuous
+    }
 
     fun choose(continuous: Boolean) {
         this.continuous = continuous
