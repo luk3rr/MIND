@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Acervo de livros</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#282A36;--panel:#21222C;--frame:#191A21;--raised:#343746;--line:#44475A;--text:#F8F8F2;--muted:#A7ABBE;--accent:#BD93F9;--success:#50FA7B;--info:#8BE9FD;--danger:#FF5555;--warning:#FFB86C}
+body.light{--bg:#FFFBEB;--panel:#F5F0DC;--frame:#EBE6D1;--raised:#FFFFFF;--line:#D9D4C0;--text:#1F1F1F;--muted:#5F5A45;--accent:#644AC9;--success:#14710A;--info:#036A96;--danger:#CB3A2A;--warning:#A34D14}
+*{box-sizing:border-box}
+body{margin:0;background:var(--frame);color:var(--text);font:13.5px system-ui,sans-serif}
+.bar{display:flex;gap:6px;flex-wrap:wrap;padding:10px 16px;background:var(--frame);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
+.bar button{background:var(--raised);color:var(--text);border:1px solid var(--line);border-radius:4px;padding:5px 10px;cursor:pointer}
+.bar button.on{border-color:var(--accent);color:var(--accent)}
+.screen{display:none;padding:16px}.screen.on{display:block}
+.note{color:var(--muted);max-width:860px;margin:0 0 12px}
+.app{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:16px;max-width:1040px}
+.app.narrow{max-width:400px}
+h2{margin:0 0 10px;font-size:20px;font-weight:600}
+.line{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.field{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:5px 8px;color:var(--muted);flex:1;min-width:140px}
+.field.focus{border-color:var(--accent);color:var(--text)}
+.btn{background:var(--raised);border:1px solid var(--line);border-radius:4px;padding:5px 10px;color:var(--text);display:inline-block}
+.btn.main{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.btn.danger{background:var(--danger);border-color:var(--danger);color:var(--bg)}
+.btn.dim{opacity:.5}
+.txt{color:var(--accent);padding:5px 6px}
+.sub{color:var(--muted);font-size:12.5px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:10px}
+.book{padding:8px;display:flex;flex-direction:column;gap:6px}
+.book.gone{opacity:.65}
+.cover{height:170px;border-radius:4px;border:1px solid var(--line);display:flex;align-items:flex-end;padding:6px;font-size:11px;color:#fff;background:linear-gradient(160deg,#6272A4,#44475A)}
+.cover.c2{background:linear-gradient(160deg,#BD93F9,#6272A4)}.cover.c3{background:linear-gradient(160deg,#50FA7B55,#44475A)}.cover.c4{background:linear-gradient(160deg,#FFB86C,#FF5555)}
+.cover.ph{background:var(--raised);color:var(--muted);align-items:center;justify-content:center;text-align:center}
+.cover.load{background:repeating-linear-gradient(90deg,var(--raised),var(--raised) 12px,var(--panel) 12px,var(--panel) 24px)}
+.bname{font-weight:600;line-height:1.25;max-height:2.5em;overflow:hidden}
+.prog{height:4px;background:var(--line);border-radius:2px}.prog i{display:block;height:100%;background:var(--accent);border-radius:2px}
+.pill{border-radius:10px;padding:1px 8px;border:1px solid currentColor;font-size:12px;display:inline-block}
+.notice{border:1px solid var(--warning);color:var(--warning);border-radius:6px;padding:8px 10px;margin:8px 0}
+.notice.info{border-color:var(--info);color:var(--info)}
+.notice.err{border-color:var(--danger);color:var(--danger)}
+.dialog{width:400px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px}
+.dialog h3{margin:0 0 8px;font-size:14.5px}.dialog p{margin:0 0 10px;color:var(--muted)}
+.dialog .foot{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+label{display:block;color:var(--muted);font-size:12px;margin:8px 0 3px}
+.menu{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px;width:210px}.menu .i{padding:6px 8px;border-radius:4px}.menu .i.d{color:var(--danger)}.menu hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+.row2{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.shell{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:6px;max-width:1040px;min-height:300px}
+.side{width:190px;background:var(--frame);padding:10px;border-radius:6px 0 0 6px}.side .i{padding:6px 8px;border-radius:4px;border-left:3px solid transparent}.side .i.sel{background:var(--raised);border-left-color:var(--accent)}
+.shell .main{flex:1;padding:16px}
+.reader{background:var(--bg);border:1px solid var(--line);border-radius:6px;max-width:1040px}
+.rtool{display:flex;gap:8px;align-items:center;padding:8px 12px;background:var(--frame);border-bottom:1px solid var(--line);border-radius:6px 6px 0 0;flex-wrap:wrap}
+.rbody{display:flex;min-height:240px}.rpanel{width:160px;background:var(--panel);border-right:1px solid var(--line);padding:8px}.rpage{flex:1;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.rfoot{padding:6px 12px;background:var(--frame);border-top:1px solid var(--line);color:var(--muted);font-size:12px;border-radius:0 0 6px 6px}
+</style></head><body>
+<div class="bar" id="bar"></div>
+
+<div class="screen on" id="s1"><p class="note">1. Acervo com a pasta escolhida. Cabeçalho: caminho da pasta (só deste aparelho), "Reescanear" e "Trocar pasta"; "n livros · última varredura". Busca por nome (mesmo controle da tela Workspaces) e seletor de ordem (Nome A–Z, Aberto por último, Mais recentes na pasta). Cartão = capa, nome e barra de progresso (só quando já foi aberto). Clicar no cartão abre o livro; "⋯" abre o menu do cartão. A linha de aviso conta os arquivos de outros formatos.</p>
+<div class="app"><h2>Acervo</h2>
+<div class="line"><span class="sub">Pasta:</span><b>/mnt/disco/livros</b><span class="btn main">Reescanear</span><span class="btn">Trocar pasta</span></div>
+<div class="sub" style="margin:4px 0 8px">248 livros · varredura de hoje, 09:14 · 7 arquivos de outros formatos ainda não são suportados (EPUB, MOBI)</div>
+<div class="line"><div class="field">Buscar livro</div><span class="btn">Ordem: Nome A–Z ▾</span></div>
+<div class="grid">
+<div class="card book"><div class="cover c2">Cálculo, vol. 1</div><div class="bname">Cálculo, volume 1</div><div class="prog"><i style="width:42%"></i></div><div class="sub">Página 214 de 512</div></div>
+<div class="card book"><div class="cover">Princípios de Química</div><div class="bname">Princípios de Química</div><div class="prog"><i style="width:8%"></i></div><div class="sub">Página 31 de 410</div></div>
+<div class="card book"><div class="cover c3">Álgebra Linear</div><div class="bname">Álgebra Linear</div><div class="sub">Não aberto</div></div>
+<div class="card book"><div class="cover c4">Estruturas de Dados</div><div class="bname">Estruturas de Dados e Algoritmos</div><div class="prog"><i style="width:100%"></i></div><div class="sub">Terminado</div></div>
+<div class="card book"><div class="cover c2">Redes</div><div class="bname">Redes de Computadores</div><div class="sub">Não aberto</div></div>
+<div class="card book"><div class="cover">Física Básica</div><div class="bname">Física Básica 2</div><div class="sub">Não aberto</div></div>
+</div></div></div>
+
+<div class="screen" id="s2"><p class="note">2. Sem pasta ainda (primeira vez). "Escolher pasta" abre o seletor de pastas do sistema; o campo permite colar um caminho. A pasta fica só neste aparelho. O Acervo só lê a pasta: nada é escrito nela.</p>
+<div class="row2"><div class="app" style="width:520px"><h2>Acervo</h2><div class="card"><div class="empty">Escolha a pasta onde estão os seus livros em PDF.<br>O MIND só lê a pasta e nunca altera os arquivos.<br><br><span class="btn main">Escolher pasta</span></div></div></div>
+<div class="dialog"><h3>Pasta do Acervo</h3><p>Escolha a pasta ou cole o caminho. Subpastas também são lidas.</p><label>Caminho</label><div class="field focus">/mnt/disco/livros</div><div class="foot"><span class="txt">Cancelar</span><span class="btn">Procurar…</span><span class="btn main">Usar esta pasta</span></div></div></div></div>
+
+<div class="screen" id="s3"><p class="note">3. Varredura em andamento (botão Reescanear). A lista de nomes aparece primeiro; as capas chegam em segundo plano (listrado = capa ainda não pronta) e a tela continua usável. Um botão cancela. A barra mostra quantos já foram vistos e quantos mudaram.</p>
+<div class="app"><h2>Acervo</h2><div class="line"><span class="sub">Pasta:</span><b>/mnt/disco/livros</b><span class="btn dim">Reescanear</span><span class="btn">Cancelar</span></div>
+<div class="notice info">Procurando livros… 112 PDFs vistos · 3 novos · 1 alterado. As capas aparecem aos poucos.</div>
+<div class="grid"><div class="card book"><div class="cover c2">Cálculo</div><div class="bname">Cálculo, volume 1</div></div><div class="card book"><div class="cover load"></div><div class="bname">Cálculo, volume 2</div></div><div class="card book"><div class="cover load"></div><div class="bname">Álgebra Linear</div></div><div class="card book"><div class="cover c3">Física</div><div class="bname">Física Básica 2</div></div></div></div></div>
+
+<div class="screen" id="s4"><p class="note">4. Estados do cartão. (a) Arquivo não encontrado: pasta acessível, arquivo sumiu; esmaecido, progresso guardado. (b) Protegido por senha e (c) corrompido: capa genérica, nome do arquivo e etiqueta; abrir mostra a mensagem. (d) Editado: depois do reescaneamento, etiqueta "Atualizado" por um tempo; progresso e modo mantidos. (e) Duplicados: dois cartões com o mesmo nome, cada um com o seu caminho no tooltip e no menu "Detalhes".</p>
+<div class="app"><div class="grid">
+<div class="card book gone"><div class="cover c4">Cálculo, vol. 2</div><div class="bname">Cálculo, volume 2</div><span class="pill" style="color:var(--warning)">Arquivo não encontrado</span><div class="sub">Página 120 guardada</div></div>
+<div class="card book"><div class="cover ph">Sem capa<br>🔒</div><div class="bname">prova-de-2019</div><span class="pill" style="color:var(--warning)">Protegido por senha</span></div>
+<div class="card book"><div class="cover ph">Sem capa<br>⚠</div><div class="bname">scan-0042</div><span class="pill" style="color:var(--danger)">Não foi possível abrir</span></div>
+<div class="card book"><div class="cover c2">Redes</div><div class="bname">Redes de Computadores</div><span class="pill" style="color:var(--info)">Atualizado</span><div class="prog"><i style="width:30%"></i></div></div>
+<div class="card book"><div class="cover">Cálculo</div><div class="bname">Cálculo, volume 1</div><div class="sub">Cópia: …/antigos/</div></div>
+</div></div>
+<p class="note" style="margin-top:12px">Pasta fora do ar (disco desmontado): o catálogo continua visível, os cartões ficam esmaecidos e o Reescanear fica desativado até a pasta voltar; nada é marcado como não encontrado nesse caso.</p>
+<div class="app"><h2>Acervo</h2><div class="notice err">A pasta /mnt/disco/livros não está acessível (disco desmontado?). O catálogo mostra o que já se conhecia; o progresso não se perde.</div><div class="line"><span class="btn dim">Reescanear</span><span class="btn">Trocar pasta</span><span class="btn">Tentar de novo</span></div><div class="grid"><div class="card book gone"><div class="cover c2">Cálculo</div><div class="bname">Cálculo, volume 1</div></div><div class="card book gone"><div class="cover">Quím.</div><div class="bname">Princípios de Química</div></div></div></div></div>
+
+<div class="screen" id="s5"><p class="note">5. Menu do cartão (⋯) e diálogos. "Abrir em janela" usa o leitor em janela à parte. "Zerar progresso" cobre o caso de outro livro ter substituído o arquivo. "Remover do catálogo" só tira o registro (nunca o arquivo) e fica disponível também quando o arquivo existe; se o arquivo ainda estiver na pasta, o próximo reescaneamento o traz de volta sem progresso.</p>
+<div class="row2"><div class="menu"><div class="i">Abrir</div><div class="i">Abrir em janela</div><div class="i">Detalhes</div><hr><div class="i">Zerar progresso…</div><div class="i d">Remover do catálogo…</div></div>
+<div class="dialog"><h3>Zerar progresso</h3><p>“Cálculo, volume 1” volta à página 1 e ao modo de leitura padrão. O arquivo não é alterado.</p><div class="foot"><span class="txt">Cancelar</span><span class="btn main">Zerar</span></div></div>
+<div class="dialog"><h3>Remover do catálogo</h3><p>“Cálculo, volume 2” sai do Acervo e o progresso (página 120) é esquecido. O arquivo na pasta não é apagado; se ele ainda existir, o próximo reescaneamento o traz de volta sem progresso.</p><div class="foot"><span class="txt">Cancelar</span><span class="btn danger">Remover</span></div></div>
+<div class="dialog"><h3>Detalhes do livro</h3><p>Caminho: autores/calculo-1/calculo-1.pdf<br>Tamanho: 285 MB · 512 páginas<br>Título: do metadata.opf do Calibre<br>Capa: cover.jpg do Calibre<br>Visto na varredura de 07/12, 09:14</p><div class="foot"><span class="btn">Fechar</span></div></div></div></div>
+
+<div class="screen" id="s6"><p class="note">6. Onde se chega. Dentro de um workspace, o menu lateral ganha a entrada "Acervo" (depois de Biblioteca, sem abas). Na tela Workspaces, um botão "Acervo" ao lado de "Novo workspace". É a mesma tela e o mesmo catálogo nos dois lugares.</p>
+<div class="shell"><div class="side"><div class="i">Hoje</div><div class="i">Plano</div><div class="i">Biblioteca</div><div class="i sel">Acervo</div><div class="i">Gerar</div><div class="i">Estudar</div><div class="i">Estatísticas</div><div class="i">Chat</div><div class="i">Configurações</div></div><div class="main"><h2>Acervo</h2><div class="sub">Livros do app inteiro, abertos em qualquer workspace.</div></div></div>
+<div class="app" style="margin-top:12px"><h2>Workspaces</h2><div class="card" style="padding:12px;margin-bottom:8px"><b>Direito Constitucional</b></div><div class="line"><span class="btn main">Novo workspace</span><span class="btn">Importar backup</span><span class="btn">Acervo</span><span class="btn">Trocar de pasta</span></div></div></div>
+
+<div class="screen" id="s7"><p class="note">7. Leitor de um livro: o mesmo leitor dos materiais (painel de páginas e índice, busca, modos de rolagem, zoom, atalhos vim, dica "?"). Diferenças: "← Acervo" no lugar do voltar, "Abrir em janela", e a barra de seleção só tem "Copiar" (sem cards nem recorte). A última página e o modo de leitura do livro voltam ao reabrir. PDF grande abre sem ler o arquivo inteiro: a primeira página aparece antes de qualquer outra coisa.</p>
+<div class="reader"><div class="rtool"><span class="btn">← Acervo</span><b>Cálculo, volume 1</b><span class="sub">pág. 214 / 512</span><span class="btn">−</span><span class="btn">100%</span><span class="btn">+</span><span class="btn">Contínuo ▾</span><div class="field" style="max-width:180px">Buscar</div><span class="btn">Abrir em janela</span></div>
+<div class="rbody"><div class="rpanel"><div class="sub">Páginas · Índice</div><div>1</div><div>2</div><div style="color:var(--accent)">214</div></div><div class="rpage">(página do PDF)</div></div>
+<div class="rfoot">? atalhos · seleção: Copiar</div></div></div>
+
+<div class="screen" id="s8"><p class="note">8. Janela estreita: os cartões se reorganizam (duas colunas) e o cabeçalho quebra em linhas; a busca e a ordem ocupam a largura toda. Toque: botões com a altura de toque do guia de estilo.</p>
+<div class="app narrow"><h2>Acervo</h2><div class="sub">/mnt/disco/livros</div><div class="line" style="margin:6px 0"><span class="btn main">Reescanear</span><span class="btn">Trocar pasta</span></div><div class="field">Buscar livro</div><div class="grid" style="grid-template-columns:1fr 1fr"><div class="card book"><div class="cover c2">Cálculo</div><div class="bname">Cálculo 1</div></div><div class="card book"><div class="cover c3">Álgebra</div><div class="bname">Álgebra Linear</div></div></div></div></div>
+
+<script>
+var names=['1 Catálogo','2 Escolher pasta','3 Varredura','4 Estados','5 Menu e diálogos','6 Navegação','7 Leitor','8 Estreita'];
+var bar=document.getElementById('bar');
+names.forEach(function(n,i){var b=document.createElement('button');b.textContent=n;b.onclick=function(){show(i)};bar.appendChild(b)});
+var t=document.createElement('button');t.textContent='Tema: Dracula / Alucard';t.onclick=function(){document.body.classList.toggle('light')};bar.appendChild(t);
+function show(i){names.forEach(function(_,j){document.getElementById('s'+(j+1)).classList.toggle('on',i==j);bar.children[j].classList.toggle('on',i==j)})}show(0);
+</script></body></html>
