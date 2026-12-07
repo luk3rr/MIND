@@ -16,7 +16,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toAwtImage
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.acervo.BookStatus
@@ -32,7 +34,13 @@ import kotlin.test.Test
 class AcervoScreenshots {
     private val folder: File? = System.getenv("MIND_SCREENSHOTS")?.takeIf { it.isNotBlank() }?.let(::File)
 
-    private fun shoot(name: String, dark: Boolean, acervo: ScriptedAcervo, chosen: Boolean = true) {
+    private fun shoot(
+        name: String,
+        dark: Boolean,
+        acervo: ScriptedAcervo,
+        chosen: Boolean = true,
+        scroll: Int? = null,
+    ) {
         val target = folder ?: return
         runComposeUiTest {
             val memory = Prefs().apply { if (chosen) this.chosen["acervo.folder"] = "/livros" }
@@ -48,6 +56,7 @@ class AcervoScreenshots {
                 waitUntil(timeoutMillis = 5_000) { model.view != null }
                 waitUntil(timeoutMillis = 5_000) { acervo.books.isEmpty() || model.view?.books?.isNotEmpty() == true }
             }
+            scroll?.let { onNodeWithTag("acervo-books").performScrollToIndex(it) }
             waitForIdle()
             Thread.sleep(500)
             waitForIdle()
@@ -74,6 +83,8 @@ class AcervoScreenshots {
             shoot("acervo-2-escolher-pasta-$suffix", dark, ScriptedAcervo(), chosen = false)
             shoot("acervo-3-pasta-fora-do-ar-$suffix", dark, library().apply { reachable = false })
             shoot("acervo-4-vazio-$suffix", dark, ScriptedAcervo())
+            val many = (1..60).map { book("n$it", "Livro $it") }.toMutableList()
+            shoot("acervo-5-rolado-$suffix", dark, ScriptedAcervo(many), scroll = 30)
         }
     }
 }

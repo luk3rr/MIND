@@ -20,6 +20,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
@@ -355,5 +356,21 @@ class AcervoScreenTest {
         onAllNodesWithTag("book-cover-b", useUnmergedTree = true).assertCountEquals(0)
         onNodeWithTag("acervo-cancel").performClick()
         waitFor("acervo-rescan")
+    }
+
+    @Test
+    fun aLongCatalogHasAScrollBarAndAButtonBackToTheTopOnlyAwayFromIt() = runComposeUiTest {
+        val many = (1..80).map { book("n$it", "Livro %02d".format(it)) }.toMutableList()
+        start(ScriptedAcervo(many), Prefs().apply { chosen["acervo.folder"] = "/livros" })
+        onNodeWithTag("open-acervo").performClick()
+        waitFor("book-n1")
+        onNodeWithTag("acervo-scrollbar").assertExists()
+        onAllNodesWithTag("acervo-top").assertCountEquals(0)
+        onNodeWithTag("acervo-books").performScrollToIndex(70)
+        waitFor("acervo-top")
+        onAllNodesWithTag("book-n1").assertCountEquals(0)
+        onNodeWithTag("acervo-top").performClick()
+        waitFor("book-n1")
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag("acervo-top").fetchSemanticsNodes().isEmpty() }
     }
 }

@@ -75,4 +75,5 @@ Prioridade em MoSCoW. Situação: `Aberto`, `Em intent` (com o nome da pasta) ou
 | BL-61 | Biblioteca de livros, fase 1 (desktop): catálogo global de PDFs de uma pasta, com capa e nome, aberto no leitor, progresso por livro | pedido do dono, 2026-12-07 | Should | Feito (2026-12-07, intent 261207-book-library) | Fase 1 só desktop e só PDF, com Calibre como bônus (capa e título); sem sincronização de arquivos, sem Android |
 | BL-62 | Backup (exportar e importar) do `acervo.db` para não perder o progresso de leitura por livro | 261207-book-library, 2.3 (A-3) | Should | Aberto | O catálogo se refaz pela varredura, o progresso não; fora da fase 1 |
 | BL-63 | Acervo no Android, cópia de livros entre aparelhos e sincronização do catálogo (fase 2 do BL-61) | 261207-book-library, 1.4 | Could | Aberto | O `acervo.db` já nasce no formato pronto para sincronizar |
+| BL-64 | Acervo: barra de rolagem e voltar ao topo, renomear livros, ocultar livros com filtro, busca e exibição do autor | pedido do dono, 2026-12-07 | Should | Em intent: 261207-acervo-refinements | Segue o BL-61 |
 

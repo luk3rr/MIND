@@ -7,9 +7,11 @@
 package com.luk3rr.mind.ui.app
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -24,17 +26,20 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.acervo.ScanPhase
 import com.luk3rr.mind.core.acervo.ScanProgress
 import com.luk3rr.mind.ui.controls.Card
+import com.luk3rr.mind.ui.controls.GridScrollbar
 import com.luk3rr.mind.ui.controls.OutlinedButton
 import com.luk3rr.mind.ui.controls.OutlinedTextField
 import com.luk3rr.mind.ui.controls.SelectBox
@@ -44,6 +49,9 @@ import com.luk3rr.mind.ui.theme.Space
 import kotlinx.coroutines.launch
 
 private val CARD_WIDTH = 160.dp
+
+/** The room at the side of the grid where its scroll bar is. */
+private val SCROLLBAR_ROOM = 14.dp
 
 /**
  * The Acervo: the books of a folder of the device, above the workspaces. It shows the catalog, reads it again when
@@ -80,7 +88,7 @@ fun AcervoScreen(model: AcervoModel, keyboardHints: Boolean, onBack: (() -> Unit
 @Composable
 private fun Header(model: AcervoModel, onBack: (() -> Unit)?) {
     var asking by remember { mutableStateOf(false) }
-    Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         onBack?.let {
             TextButton(it, Modifier.heightIn(min = TOUCH_TARGET).testTag("acervo-back")) { Text("‹ Voltar") }
         }
@@ -187,7 +195,7 @@ private fun Controls(model: AcervoModel, any: Boolean) {
             placeholder = { Text("Buscar livro") },
             singleLine = true,
         )
-        androidx.compose.foundation.layout.Box {
+        Box {
             SelectBox("Ordem", model.order.label, { menu = true }, Modifier.testTag("acervo-order"))
             DropdownMenu(menu, { menu = false }) {
                 BookOrder.entries.forEach { choice ->
@@ -209,21 +217,39 @@ private fun Controls(model: AcervoModel, any: Boolean) {
 private fun Books(model: AcervoModel, books: List<com.luk3rr.mind.core.acervo.BookView>, canWrite: Boolean) {
     var action: BookAction? by remember { mutableStateOf(null) }
     val scope = rememberCoroutineScope()
-    LazyVerticalGrid(
-        GridCells.Adaptive(CARD_WIDTH),
-        Modifier.fillMaxSize().testTag("acervo-books"),
-        horizontalArrangement = Arrangement.spacedBy(Space.m),
-        verticalArrangement = Arrangement.spacedBy(Space.m),
-    ) {
-        items(books, key = { it.uid }) { book ->
-            val actions = BookActions(
-                open = { model.open(book) },
-                openWindow = { model.openWindow(book) },
-                details = { scope.launch { model.showDetails(book) } },
-                reset = { action = BookAction.Reset(book) },
-                remove = { action = BookAction.Remove(book) },
-            )
-            BookCard(book, model, canWrite, actions)
+    val grid = model.grid
+    val away by remember(grid) {
+        derivedStateOf {
+            grid.firstVisibleItemIndex > 0 ||
+                grid.firstVisibleItemScrollOffset > 0
+        }
+    }
+    Box(Modifier.fillMaxSize()) {
+        LazyVerticalGrid(
+            GridCells.Adaptive(CARD_WIDTH),
+            Modifier.fillMaxSize().padding(end = SCROLLBAR_ROOM).testTag("acervo-books"),
+            state = grid,
+            horizontalArrangement = Arrangement.spacedBy(Space.m),
+            verticalArrangement = Arrangement.spacedBy(Space.m),
+        ) {
+            items(books, key = { it.uid }) { book ->
+                val actions = BookActions(
+                    open = { model.open(book) },
+                    openWindow = { model.openWindow(book) },
+                    details = { scope.launch { model.showDetails(book) } },
+                    reset = { action = BookAction.Reset(book) },
+                    remove = { action = BookAction.Remove(book) },
+                )
+                BookCard(book, model, canWrite, actions)
+            }
+        }
+        GridScrollbar(grid, Modifier.align(Alignment.CenterEnd).fillMaxHeight().testTag("acervo-scrollbar"))
+        if (away) {
+            OutlinedButton(
+                { scope.launch { grid.animateScrollToItem(0) } },
+                Modifier.align(Alignment.BottomEnd).padding(end = SCROLLBAR_ROOM + Space.m, bottom = Space.m)
+                    .testTag("acervo-top"),
+            ) { Text("↑ Voltar ao topo") }
         }
     }
     action?.let { BookActionDialog(it, model) { action = null } }

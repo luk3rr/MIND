@@ -6,6 +6,7 @@
 
 package com.luk3rr.mind.ui.app
 
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -101,6 +102,9 @@ class AcervoModel(
         private set
     var details: BookDetails? by mutableStateOf(null)
         private set
+
+    /** Where the grid of books is scrolled to, kept while a book is read. */
+    val grid = LazyGridState()
 
     /** The books open in windows of their own. */
     val windows = mutableStateListOf<DetachedBook>()
