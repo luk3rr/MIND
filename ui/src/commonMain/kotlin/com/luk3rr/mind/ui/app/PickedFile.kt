@@ -16,12 +16,18 @@ class PickedFile(val name: String, val bytes: ByteArray)
 /** Chooses a file with one of these extensions (without the dot); `null` when the person gave up. */
 typealias FileChooser = suspend (extensions: List<String>) -> PickedFile?
 
+/** Chooses a folder of the device and gives its path; `null` when the person gave up. */
+typealias FolderChooser = suspend () -> String?
+
 /** Saves bytes in a file the person names (the suggested name is the first argument); `false` when they gave up. */
 typealias FileSaver = suspend (suggestedName: String, bytes: ByteArray) -> Boolean
 
 /** How the app chooses and saves files; `null` where the device cannot. */
 val LocalFileChooser = staticCompositionLocalOf<FileChooser?> { null }
 val LocalFileSaver = staticCompositionLocalOf<FileSaver?> { null }
+
+/** How the app asks for a folder; `null` where the device cannot, and the path is typed instead. */
+val LocalFolderChooser = staticCompositionLocalOf<FolderChooser?> { null }
 
 /** Asks where to save a backup and runs the writing into the file the person named; `false` when they gave up. */
 typealias BackupSaver = suspend (suggestedName: String, write: suspend (ByteSink) -> Unit) -> Boolean

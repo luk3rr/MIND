@@ -12,7 +12,8 @@ import com.luk3rr.mind.core.text.withoutMarks
 private val COMBINING_MARKS = '\u0300'..'\u036f'
 private val SPACES = Regex("""\s+""")
 
-private fun plain(text: String) = withoutMarks(text).filterNot { it in COMBINING_MARKS }.lowercase()
+/** The text in lower case and without accents: how searches compare words and lists put names in order. */
+fun plain(text: String) = withoutMarks(text).filterNot { it in COMBINING_MARKS }.lowercase()
 
 /** The part of a list that one page shows. */
 class ListSlice<T>(

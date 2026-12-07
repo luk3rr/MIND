@@ -40,23 +40,23 @@ Plano de código (a aprovar): `core/.../acervo/` (`BookFiles` porta, `BookRules`
 - [x] T-3.7 Editar um PDF sintético (acrescentar índice) e reescanear: mantém uid e progresso, relê índice, capa e título; os não editados não são relidos — covers FR-7 — test: ponta a ponta com PDF real de PDFBox
 - [x] T-3.8 5 000 PDFs fictícios: reescaneamento sem ler arquivo e rápido — covers NFR-2 — test: contagem e tempo
 
-### UNIT-4 Leitor de livros   Status: in progress (T-4.5 segue na UNIT-5, junto das telas)
+### UNIT-4 Leitor de livros   Status: verified
 Plano de código (a aprovar): `ui/.../ReaderSource.kt` (interface, `MaterialSource`, `BookSource`), `ReaderModel.kt`, `ReaderSelection.kt`, `ReaderScreen.kt`, `SelectionBar.kt`, `ReaderPanel.kt`, `ReaderWindows.kt`, `ReadingMode.kt`; `ReaderTarget` ganha o livro.
 - [x] T-4.1 `ReaderSource` e `MaterialSource` com o comportamento de hoje — covers M-44 — test: os testes atuais do leitor passam sem mudança; leituras iguais
 - [x] T-4.2 `BookSource` sobre `core.acervo` (info, outline, página, layout, busca, posição) — covers FR-14, FR-16 — test: leitor de um livro de teste
 - [x] T-4.3 Estado por livro: página, zoom e modo lembrados e devolvidos; o modo global não muda; só leitura não grava — covers FR-15 — test: reabrir; global intacto
 - [x] T-4.4 Seleção só com Copiar; sem tempo de leitura nem escrita em workspace — covers FR-14, FR-20 — test: barra de seleção; `workspace.db` intacto
-- [ ] T-4.5 Janela à parte por livro e "Voltar" — covers FR-14 — test: janelas
+- [x] T-4.5 Janela à parte por livro e "Voltar" — covers FR-14 — test: janelas
 
-### UNIT-5 Telas e navegação   Status: pending
+### UNIT-5 Telas e navegação   Status: verified
 Plano de código (a aprovar): `ui/.../AcervoModel.kt`, `AcervoScreen.kt`, `BookCard.kt`, `AcervoDialogs.kt`, `AcervoFolder.kt` (+ `FolderPicker.desktop.kt`), `Section.kt`, `MenuEntry.kt`, `AppModel.kt`, `WorkspacesScreen.kt`, `MindApp.kt`, `ShellModels.kt`.
-- [ ] T-5.1 Navegação: entrada do menu, botão em Workspaces, voltar — covers FR-1, FR-21 — test: de dentro e de fora do workspace; Android sem entrada
-- [ ] T-5.2 Escolher pasta (seletor e campo), preferência do aparelho — covers FR-2 — test: pasta inválida recusada
-- [ ] T-5.3 Catálogo: cartões, busca, ordem, cabeçalho com contagens e aviso de outros formatos — covers FR-4, FR-13 — test: tela
-- [ ] T-5.4 Reescanear com progresso e cancelar; capas em segundo plano — covers FR-3, NFR-3 — test: tela com capas atrasadas
-- [ ] T-5.5 Estados: não encontrado, pasta fora do ar, senha, corrompido, atualizado, duplicado — covers FR-9, FR-10, FR-12 — test: tela
-- [ ] T-5.6 Menu e diálogos: abrir, janela, detalhes, zerar progresso, remover; só leitura desativa — covers FR-9, FR-11, FR-19 — test: diálogos
-- [ ] T-5.7 Capturas nos dois temas e `check-ui-style` — covers NFR-5 — test: capturas
+- [x] T-5.1 Navegação: entrada do menu, botão em Workspaces, voltar — covers FR-1, FR-21 — test: de dentro e de fora do workspace; Android sem entrada
+- [x] T-5.2 Escolher pasta (seletor e campo), preferência do aparelho — covers FR-2 — test: pasta inválida recusada
+- [x] T-5.3 Catálogo: cartões, busca, ordem, cabeçalho com contagens e aviso de outros formatos — covers FR-4, FR-13 — test: tela
+- [x] T-5.4 Reescanear com progresso e cancelar; capas em segundo plano — covers FR-3, NFR-3 — test: tela com capas atrasadas
+- [x] T-5.5 Estados: não encontrado, pasta fora do ar, senha, corrompido, atualizado, duplicado — covers FR-9, FR-10, FR-12 — test: tela
+- [x] T-5.6 Menu e diálogos: abrir, janela, detalhes, zerar progresso, remover; só leitura desativa — covers FR-9, FR-11, FR-19 — test: diálogos
+- [x] T-5.7 Capturas nos dois temas e `check-ui-style` — covers NFR-5 — test: capturas
 
 ### UNIT-6 Fechamento   Status: pending
 - [ ] T-6.1 Guia de estilo (cartão de livro e grade), codekb (`data-model`, `interactions`, `code-structure`), backlog (BL-61 feito, BL-62), roadmap

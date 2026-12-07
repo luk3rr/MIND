@@ -33,6 +33,7 @@ private val icons: Map<MenuEntry, ImageVector> by lazy {
         MenuEntry.HOJE to lines("M3 10 L12 3 L21 10 V21 H15 V14 H9 V21 H3 Z"),
         MenuEntry.PLANO to lines("M20 12 A8 8 0 1 1 17 6 M17 2 V6 H21"),
         MenuEntry.BIBLIOTECA to lines("M4 4 V20 M9 4 V20 M13 6 V20 M16 6 L21 20"),
+        MenuEntry.ACERVO to lines("M5 3 H17 V21 H5 Z M9 3 V21 M12 8 H15"),
         MenuEntry.GERAR to lines("M12 3 L14 10 L21 12 L14 14 L12 21 L10 14 L3 12 L10 10 Z"),
         MenuEntry.ESTUDAR to lines("M7 4 L20 12 L7 20 Z"),
         MenuEntry.ESTATISTICAS to lines("M3 3 V21 H21 M8 17 V13 M13 17 V8 M18 17 V11"),

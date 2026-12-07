@@ -205,6 +205,12 @@ private fun ListActions(model: AppModel, onNew: () -> Unit, onBackup: () -> Unit
             }
         }
         OutlinedButton({ model.leave() }, Modifier.heightIn(min = TOUCH_TARGET)) { Text("Trocar de pasta") }
+        if (model.acervo.available) {
+            OutlinedButton(
+                { model.openAcervo() },
+                Modifier.heightIn(min = TOUCH_TARGET).testTag("open-acervo"),
+            ) { Text("Acervo") }
+        }
         if (model.sync != null) {
             OutlinedButton(
                 { model.openDevices() },

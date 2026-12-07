@@ -140,6 +140,8 @@ fun ReaderScreen(
     modifier: Modifier = Modifier,
     /** Leaves the reader; `null` in a window of its own. */
     onBack: (() -> Unit)? = null,
+    /** Opens the document in a window of its own, when it is not what the shell does for materials. */
+    onNewWindow: (() -> Unit)? = null,
 ) {
     val scope = rememberCoroutineScope()
     val keys = remember { FocusRequester() }
@@ -165,7 +167,7 @@ fun ReaderScreen(
             .onKeyEvent { shortcuts.handle(it) }.takeFocusOnPress(keys).focusable().testTag("reader"),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Header(model, scope, onBack)
+        Header(model, scope, onBack, onNewWindow)
         val info = model.info
         when {
             model.failure != null -> Notice(checkNotNull(model.failure), MaterialTheme.colorScheme.error)
@@ -190,16 +192,17 @@ private fun Modifier.takeFocusOnPress(keys: FocusRequester) = pointerInput(keys)
 }
 
 @Composable
-private fun Header(model: ReaderModel, scope: CoroutineScope, onBack: (() -> Unit)?) {
+private fun Header(model: ReaderModel, scope: CoroutineScope, onBack: (() -> Unit)?, onNewWindow: (() -> Unit)?) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         onBack?.let {
             TextButton(it, Modifier.heightIn(min = TOUCH_TARGET).testTag("reader-back")) { Text("‹ Voltar") }
         }
         Text(model.info?.title ?: "Ler", Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, maxLines = 1)
         val window = LocalPdfWindow.current
-        if (onBack != null && window != null) {
+        val detach = onNewWindow ?: window?.let { open -> { open(ReaderTarget(model.target.materialId, model.page)) } }
+        if (onBack != null && detach != null) {
             TextButton(
-                { window(ReaderTarget(model.target.materialId, model.page)) },
+                detach,
                 Modifier.heightIn(min = TOUCH_TARGET).testTag("reader-new-window"),
             ) { Text("Nova janela") }
         }

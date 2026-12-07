@@ -48,6 +48,7 @@ fun MindApp(
     pickImage: (suspend () -> ByteArray?)? = null,
     pickFile: FileChooser? = null,
     saveFile: FileSaver? = null,
+    chooseFolder: FolderChooser? = null,
     saveBackup: BackupSaver? = null,
     chooseBackup: BackupChooser? = null,
     readerWindow: ReaderWindowHost? = null,
@@ -67,6 +68,7 @@ fun MindApp(
         LocalImagePicker provides pickImage,
         LocalFileChooser provides pickFile,
         LocalFileSaver provides saveFile,
+        LocalFolderChooser provides chooseFolder,
         LocalBackupSaver provides saveBackup,
         LocalBackupChooser provides chooseBackup,
         LocalReaderWindows provides readerWindow,
@@ -82,6 +84,8 @@ fun MindApp(
                     is Stage.Workspaces ->
                         if (model.syncOpen && model.sync != null) {
                             SyncStandalone(model, tzOffset, scanQr) { scope.launch { model.backToWorkspaces() } }
+                        } else if (model.acervoOpen) {
+                            AcervoScreen(model.acervo, keyboardHints, model::closeAcervo)
                         } else {
                             WorkspacesScreen(model, stage) { workspace -> scope.launch { model.open(workspace) } }
                             if (model.askingToClaim) {
@@ -91,6 +95,7 @@ fun MindApp(
 
                     is Stage.Inside -> MindShell(model, stage.workspace, nowMs, tzOffset, keyboardHints, scanQr)
                 }
+                BookWindows(model.acervo, keyboardHints)
             }
         }
     }

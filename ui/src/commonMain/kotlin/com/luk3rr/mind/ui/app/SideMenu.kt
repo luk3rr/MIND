@@ -58,7 +58,12 @@ private val FOOT = MenuEntry.CONFIGURACOES
  * window is too short for all of them) and, at the foot, the settings and the button that collapses it to icons.
  */
 @Composable
-internal fun SideMenu(selected: Section, onSelect: (Section) -> Unit, switcher: @Composable (Boolean) -> Unit) {
+internal fun SideMenu(
+    selected: Section,
+    onSelect: (Section) -> Unit,
+    switcher: @Composable (Boolean) -> Unit,
+    entries: List<MenuEntry> = MenuEntry.entries,
+) {
     val appearance = LocalAppearance.current
     val collapsed = appearance?.menuCollapsed == true
     Column(
@@ -73,7 +78,7 @@ internal fun SideMenu(selected: Section, onSelect: (Section) -> Unit, switcher: 
             Modifier.weight(1f).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
-            MenuEntry.entries.filter { it != FOOT }.forEach { Entry(it, selected, collapsed, onSelect) }
+            entries.filter { it != FOOT }.forEach { Entry(it, selected, collapsed, onSelect) }
         }
         Entry(FOOT, selected, collapsed, onSelect)
         if (appearance != null) {

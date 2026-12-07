@@ -90,6 +90,22 @@ class AppModel(
     /** How the person scrolls the PDFs, kept between runs. */
     val readingMode = ReadingMode(memory)
 
+    /** The books of the device, above the workspaces; the same screen inside and outside a workspace. */
+    val acervo = AcervoModel({ core }, memory, { readingMode.continuous })
+
+    /** True while the Acervo is open over the list of workspaces (no workspace needed). */
+    var acervoOpen by mutableStateOf(false)
+        private set
+
+    fun openAcervo() {
+        acervoOpen = acervo.available
+    }
+
+    fun closeAcervo() {
+        acervoOpen = false
+        acervo.leave()
+    }
+
     /** Where the filter of a study queue of the open folder is remembered. */
     fun filterStore(workspaceId: Int, screen: String): FilterStore =
         FilterStore(memory, "$dataDir#$workspaceId#$screen")
@@ -100,6 +116,7 @@ class AppModel(
 
     fun closeDevices() {
         syncOpen = false
+        acervoOpen = false
         sync?.back()
     }
 

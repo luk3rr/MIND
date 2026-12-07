@@ -1,0 +1,278 @@
+/*
+ * Filename: AcervoModel.kt
+ * Created on: December 7, 2026
+ * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+ */
+
+package com.luk3rr.mind.ui.app
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.ImageBitmap
+import com.luk3rr.mind.core.CoreApi
+import com.luk3rr.mind.core.acervo.BookDetails
+import com.luk3rr.mind.core.acervo.BookView
+import com.luk3rr.mind.core.acervo.CatalogView
+import com.luk3rr.mind.core.acervo.ScanProgress
+import com.luk3rr.mind.core.acervo.ScanReport
+import com.luk3rr.mind.core.contract.Result
+import com.luk3rr.mind.core.listing.plain
+import com.luk3rr.mind.core.listing.sliceOf
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+private const val FOLDER_KEY = "acervo.folder"
+private const val ORDER_KEY = "acervo.order"
+private const val REFRESH_WHILE_SCANNING_MS = 1_000L
+
+/** How the books of the Acervo are put in order. */
+enum class BookOrder(val label: String, val key: String) {
+    NAME("Nome A–Z", "name"),
+    OPENED("Aberto por último", "opened"),
+    NEWEST("Mais recentes na pasta", "newest"),
+    ;
+
+    companion object {
+        fun of(key: String?): BookOrder = entries.firstOrNull { it.key == key } ?: NAME
+    }
+}
+
+/** The books whose name has every word of [query] (ignoring case and accents), in the [order] chosen. */
+internal fun visibleBooks(all: List<BookView>, query: String, order: BookOrder): List<BookView> {
+    val found = sliceOf(all, query, 1, all.size.coerceAtLeast(1)) { it.title }.matched
+    val byName = compareBy<BookView> { plain(it.title) }.thenBy { it.relPath }
+    return when (order) {
+        BookOrder.NAME -> found.sortedWith(byName)
+
+        // Books never opened go to the end.
+        BookOrder.OPENED ->
+            found.sortedWith(
+                compareBy<BookView> { it.openedAt == null }.thenByDescending { it.openedAt.orEmpty() }.then(byName),
+            )
+
+        BookOrder.NEWEST -> found.sortedWith(compareByDescending<BookView> { it.modifiedMs }.then(byName))
+    }
+}
+
+/** What stands between the folder chosen and the catalog being shown. */
+internal fun refusedFolder(path: String): String? = if (path.isBlank()) "Informe a pasta dos livros." else null
+
+/** A book open in the reader of the Acervo, with the state of its own. */
+class BookReading(val book: BookView, val model: ReaderModel, val novo: NovoItemModel)
+
+/** The screen of the Acervo: the folder, the catalog of books, the scan and the book being read. */
+@Suppress("TooManyFunctions") // a state holder: one small function per thing the person can do
+class AcervoModel(
+    private val core: () -> CoreApi?,
+    private val memory: SessionMemory?,
+    /** How the person scrolls PDFs in general, which a book that was never opened starts from. */
+    private val scrolling: () -> Boolean = { false },
+    private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+) {
+    /** Whether this device keeps a catalog of books. */
+    val available: Boolean get() = core()?.acervo?.available == true
+
+    /** The folder of the books, kept on this device only. */
+    var root: String? by mutableStateOf(memory?.preference(FOLDER_KEY)?.takeIf { it.isNotBlank() })
+        private set
+    var view: CatalogView? by mutableStateOf(null)
+        private set
+    var problem: String? by mutableStateOf(null)
+        private set
+    var query by mutableStateOf("")
+    var order by mutableStateOf(BookOrder.of(memory?.preference(ORDER_KEY)))
+        private set
+    var progress: ScanProgress? by mutableStateOf(null)
+        private set
+    var scanning by mutableStateOf(false)
+        private set
+
+    /** What the last scan found, with the formats that are not read. */
+    var report: ScanReport? by mutableStateOf(null)
+        private set
+    var reading: BookReading? by mutableStateOf(null)
+        private set
+    var details: BookDetails? by mutableStateOf(null)
+        private set
+
+    /** The books open in windows of their own. */
+    val windows = mutableStateListOf<DetachedBook>()
+    private var scan: Job? = null
+    private val covers = mutableMapOf<String, ImageBitmap?>()
+
+    private val api get() = core()?.acervo
+
+    fun orderBy(next: BookOrder) {
+        order = next
+        memory?.savePreference(ORDER_KEY, next.key)
+    }
+
+    /** Reads the catalog of the folder, without looking at the folder's files. */
+    suspend fun load() {
+        val acervo = api ?: return
+        when (val result = acervo.load(root)) {
+            is Result.Ok -> {
+                view = result.data
+                problem = null
+            }
+
+            is Result.Fail -> problem = result.error.message
+        }
+    }
+
+    /** Uses [path] as the folder of the books when it can be reached, then looks at it. */
+    suspend fun choose(path: String): Boolean {
+        val acervo = api ?: return false
+        val typed = path.trim()
+        val result = if (refusedFolder(typed) == null) acervo.load(typed) else null
+        val reached = (result as? Result.Ok)?.data?.takeIf { it.folderAvailable }
+        problem = when {
+            reached != null -> null
+            result == null -> refusedFolder(typed)
+            else -> (result as? Result.Fail)?.error?.message ?: "Esta pasta não foi encontrada."
+        }
+        if (reached != null) {
+            root = typed
+            memory?.savePreference(FOLDER_KEY, typed)
+            view = reached
+            report = null
+            startScan()
+        }
+        return reached != null
+    }
+
+    /** Looks at the folder again; the books appear, and then get their covers, as they are read. */
+    fun startScan() {
+        val folder = root ?: return
+        if (scanning || api == null) return
+        scanning = true
+        problem = null
+        scan = scope.launch {
+            try {
+                coroutineScope {
+                    val refresh = launch {
+                        while (true) {
+                            delay(REFRESH_WHILE_SCANNING_MS)
+                            load()
+                        }
+                    }
+                    try {
+                        finishScan(checkNotNull(api).scan(folder) { progress = it })
+                    } finally {
+                        refresh.cancel()
+                    }
+                }
+            } finally {
+                scanning = false
+                progress = null
+                load()
+            }
+        }
+    }
+
+    private fun finishScan(result: Result<ScanReport>) {
+        when (result) {
+            is Result.Ok -> report = result.data
+            is Result.Fail -> problem = result.error.message
+        }
+    }
+
+    /** Stops the scan; what was already read stays in the catalog. */
+    fun cancelScan() {
+        scan?.cancel()
+    }
+
+    /** The picture of the cover of a book, `null` while it is not made. */
+    suspend fun cover(book: BookView): ImageBitmap? {
+        if (!book.coverReady) return null
+        val key = "${book.uid}#${book.modifiedMs}"
+        if (key in covers) return covers[key]
+        val bytes = (api?.cover(book.uid) as? Result.Ok)?.data
+        return bytes?.let(::decodePicture).also { covers[key] = it }
+    }
+
+    private fun readerOf(book: BookView, folder: String, api: CoreApi): ReaderModel = ReaderModel(
+        api,
+        0,
+        ReaderTarget(0),
+        ReadingMode(initial = scrolling()),
+        BookSource(api, folder, book.uid),
+    )
+
+    /** Opens a book in the reader of the app; the file is only read when the reader asks for its pages. */
+    fun open(book: BookView) {
+        val folder = root ?: return
+        val api = core() ?: return
+        reading = BookReading(book, readerOf(book, folder, api), NovoItemModel(api, 0))
+    }
+
+    /** Back from the book, to the catalog that now shows where the person stopped. */
+    fun closeReading() {
+        val open = reading ?: return
+        reading = null
+        scope.launch {
+            open.model.close()
+            load()
+        }
+    }
+
+    /** Opens a book in a window of its own, or brings its window to the front. */
+    fun openWindow(book: BookView) {
+        val folder = root ?: return
+        val api = core() ?: return
+        val shown = windows.firstOrNull { it.book.uid == book.uid }
+        if (shown != null) {
+            shown.raised += 1
+        } else {
+            windows.add(DetachedBook(book, readerOf(book, folder, api), NovoItemModel(api, 0)))
+        }
+    }
+
+    fun closeWindow(window: DetachedBook) {
+        windows.remove(window)
+        scope.launch { window.model.close() }
+    }
+
+    suspend fun showDetails(book: BookView) {
+        details = (api?.details(book.uid) as? Result.Ok)?.data
+    }
+
+    fun closeDetails() {
+        details = null
+    }
+
+    /** Takes the book back to page 1; `null` when it worked, else what to tell the person. */
+    suspend fun resetProgress(book: BookView): String? = change { it.resetProgress(book.uid) }
+
+    /** Takes the book out of the catalog (its file stays where it is); `null` when it worked. */
+    suspend fun remove(book: BookView): String? = change { it.remove(book.uid) }
+
+    private suspend fun change(action: suspend (com.luk3rr.mind.core.AcervoApi) -> Result<*>): String? {
+        val acervo = api ?: return "O acervo não está disponível."
+        val result = action(acervo)
+        load()
+        return (result as? Result.Fail)?.error?.message
+    }
+
+    /** The person left the screen: what is running for it stops, the books in windows stay open. */
+    fun leave() {
+        cancelScan()
+        closeReading()
+    }
+}
+
+/** One book open in a window of its own. */
+class DetachedBook(val book: BookView, val model: ReaderModel, val novo: NovoItemModel) {
+    /** Counts the times the window was asked to come to the front. */
+    var raised by mutableStateOf(0)
+
+    /** Whether this window has the focus. */
+    var focused by mutableStateOf(false)
+}

@@ -1,0 +1,359 @@
+/*
+ * Filename: AcervoScreenTest.kt
+ * Created on: December 7, 2026
+ * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+ */
+
+package com.luk3rr.mind.ui
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.dp
+import com.luk3rr.mind.core.AcervoApi
+import com.luk3rr.mind.core.BookReaderApi
+import com.luk3rr.mind.core.acervo.BookReaderInfo
+import com.luk3rr.mind.core.acervo.BookStatus
+import com.luk3rr.mind.core.acervo.BookView
+import com.luk3rr.mind.core.acervo.CatalogView
+import com.luk3rr.mind.core.acervo.ScanReport
+import com.luk3rr.mind.core.contract.EmptyOutput
+import com.luk3rr.mind.core.contract.PageSize
+import com.luk3rr.mind.core.contract.ReaderInfo
+import com.luk3rr.mind.core.contract.Result
+import com.luk3rr.mind.ui.app.BookOrder
+import com.luk3rr.mind.ui.app.LastPlace
+import com.luk3rr.mind.ui.app.MindApp
+import com.luk3rr.mind.ui.app.Section
+import com.luk3rr.mind.ui.app.SessionMemory
+import com.luk3rr.mind.ui.app.visibleBooks
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+
+internal fun book(
+    uid: String,
+    title: String,
+    status: String = BookStatus.OK,
+    page: Int? = null,
+    opened: String? = null,
+    modified: Long = 1,
+) = BookView(uid, title, "$title.pdf", "pdf", status, 1_000, modified, 200, false, "file", page, opened)
+
+/** A catalog that answers from a list and remembers what it was asked. */
+class ScriptedAcervo(
+    var books: MutableList<BookView> = mutableListOf(),
+    var canWrite: Boolean = true,
+    var reachable: Boolean = true,
+    val folders: Set<String> = setOf("/livros"),
+) : AcervoApi {
+    val calls = mutableListOf<String>()
+    var scans = 0
+
+    /** While set, a scan waits for it; the covers of [withCover] are drawn as soon as they are listed there. */
+    var gate: kotlinx.coroutines.CompletableDeferred<Unit>? = null
+    val withCover = mutableSetOf<String>()
+
+    override val available = true
+
+    override val reader = object : BookReaderApi {
+        override suspend fun info(root: String, uid: String): Result<BookReaderInfo> {
+            calls += "info:$uid"
+            val title = books.first { it.uid == uid }.title
+            return Result.Ok(BookReaderInfo(ReaderInfo(title, 2, List(2) { PageSize(595.0, 842.0) }, null), null, null))
+        }
+
+        override suspend fun release(root: String, uid: String): Result<EmptyOutput> {
+            calls += "release:$uid"
+            return Result.Ok(EmptyOutput())
+        }
+    }
+
+    override suspend fun load(root: String?): Result<CatalogView> {
+        val here = root != null && (root in folders) && reachable
+        val shown = books.map { it.copy(coverReady = it.uid in withCover) }
+        return Result.Ok(CatalogView(if (root == null) emptyList() else shown, canWrite, here))
+    }
+
+    override suspend fun cover(uid: String): Result<ByteArray?> {
+        val image = java.awt.image.BufferedImage(120, 170, java.awt.image.BufferedImage.TYPE_INT_RGB)
+        val tint = java.awt.Color.getHSBColor((uid.hashCode() and 0xff) / 255f, 0.35f, 0.75f)
+        image.createGraphics().apply {
+            color = tint
+            fillRect(0, 0, 120, 170)
+            dispose()
+        }
+        val bytes = java.io.ByteArrayOutputStream().also { javax.imageio.ImageIO.write(image, "png", it) }
+        return Result.Ok(bytes.toByteArray())
+    }
+
+    override suspend fun scan(
+        root: String,
+        onProgress: (com.luk3rr.mind.core.acervo.ScanProgress) -> Unit,
+    ): Result<ScanReport> {
+        scans += 1
+        gate?.await()
+        return Result.Ok(ScanReport(books.size, emptyList(), emptyList(), emptyList(), emptyList(), mapOf("epub" to 2)))
+    }
+
+    override suspend fun details(uid: String): Result<com.luk3rr.mind.core.acervo.BookDetails> =
+        Result.Ok(com.luk3rr.mind.core.acervo.BookDetails(books.first { it.uid == uid }, null, "file"))
+
+    override suspend fun resetProgress(uid: String): Result<EmptyOutput> {
+        calls += "reset:$uid"
+        books.replaceAll { if (it.uid == uid) it.copy(page = null) else it }
+        return Result.Ok(EmptyOutput())
+    }
+
+    override suspend fun remove(uid: String): Result<EmptyOutput> {
+        calls += "remove:$uid"
+        books.removeAll { it.uid == uid }
+        return Result.Ok(EmptyOutput())
+    }
+}
+
+internal class Prefs : SessionMemory {
+    val chosen = mutableMapOf<String, String>()
+
+    override fun preference(key: String) = chosen[key]
+
+    override fun savePreference(key: String, value: String?) {
+        if (value == null) chosen.remove(key) else chosen[key] = value
+    }
+
+    override fun load(): LastPlace? = null
+
+    override fun save(place: LastPlace) = Unit
+}
+
+internal val LIBRARY = listOf(
+    book("a", "Cálculo Vol. 1", page = 10, opened = "2026-12-05T10:00:00.000Z", modified = 5),
+    book("b", "Álgebra Linear", modified = 9),
+    book("c", "Economia", page = 3, opened = "2026-12-06T10:00:00.000Z", modified = 1),
+)
+
+@OptIn(ExperimentalTestApi::class)
+@Suppress("TooManyFunctions") // one test per behaviour
+class AcervoScreenTest {
+    private fun core(acervo: AcervoApi) = ScriptedCore(ScriptedStudy(cards(1)), acervo = acervo)
+
+    private fun ComposeUiTest.start(
+        acervo: AcervoApi,
+        memory: SessionMemory? = null,
+        chooseFolder: (suspend () -> String?)? = null,
+    ) {
+        setContent {
+            Box(Modifier.width(1000.dp).fillMaxHeight()) {
+                MindApp({ core(acervo) }, "/data", { NOW }, { 0 }, memory = memory, chooseFolder = chooseFolder)
+            }
+        }
+        onNodeWithText("Abrir").performClick()
+        waitForIdle()
+    }
+
+    private fun ComposeUiTest.waitFor(tag: String) = waitUntil(timeoutMillis = 5_000) {
+        onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
+    }
+
+    @Test
+    fun theOrdersAreByNameLastOpenedAndNewestInTheFolderAndTheSearchIgnoresAccents() {
+        assertEquals(listOf("b", "a", "c"), visibleBooks(LIBRARY, "", BookOrder.NAME).map { it.uid })
+        assertEquals(listOf("c", "a", "b"), visibleBooks(LIBRARY, "", BookOrder.OPENED).map { it.uid })
+        assertEquals(listOf("b", "a", "c"), visibleBooks(LIBRARY, "", BookOrder.NEWEST).map { it.uid })
+        assertEquals(listOf("a"), visibleBooks(LIBRARY, "calculo", BookOrder.NAME).map { it.uid })
+        assertEquals(emptyList(), visibleBooks(LIBRARY, "física", BookOrder.NAME))
+    }
+
+    @Test
+    fun theButtonOnTheWorkspacesScreenOpensTheCatalogAndBackLeadsToWhereThePersonCameFrom() = runComposeUiTest {
+        start(ScriptedAcervo(LIBRARY.toMutableList()), Prefs().apply { chosen["acervo.folder"] = "/livros" })
+        onNodeWithTag("open-acervo").performClick()
+        waitFor("book-a")
+        onNodeWithTag("acervo-summary").assertIsDisplayed()
+        onNodeWithTag("acervo-back").performClick()
+        waitForIdle()
+        onNodeWithTag("open-1").assertIsDisplayed()
+    }
+
+    @Test
+    fun theSameScreenIsInTheMenuInsideAWorkspace() = runComposeUiTest {
+        val memory = Prefs().apply { chosen["acervo.folder"] = "/livros" }
+        start(ScriptedAcervo(LIBRARY.toMutableList()), memory)
+        onNodeWithTag("open-1").performClick()
+        waitForIdle()
+        goTo(Section.ACERVO)
+        waitFor("book-b")
+        onAllNodesWithTag("acervo-back").assertCountEquals(0)
+    }
+
+    @Test
+    fun withoutACatalogOfBooksThereIsNoButtonAndNoMenuEntry() = runComposeUiTest {
+        setContent {
+            Box(Modifier.width(1000.dp).fillMaxHeight()) {
+                MindApp({ ScriptedCore(ScriptedStudy(cards(1))) }, "/data", { NOW }, { 0 })
+            }
+        }
+        onNodeWithText("Abrir").performClick()
+        waitForIdle()
+        onAllNodesWithTag("open-acervo").assertCountEquals(0)
+        onNodeWithTag("open-1").performClick()
+        waitForIdle()
+        onAllNodesWithTag("menu-ACERVO").assertCountEquals(0)
+    }
+
+    @Test
+    fun aFolderThatDoesNotExistIsRefusedAndNothingIsKeptAndAGoodOneIsKeptOnTheDeviceAndScanned() = runComposeUiTest {
+        val memory = Prefs()
+        val acervo = ScriptedAcervo(LIBRARY.toMutableList())
+        start(acervo, memory, chooseFolder = { "/livros" })
+        onNodeWithTag("open-acervo").performClick()
+        waitFor("acervo-choose")
+        onNodeWithTag("acervo-folder-field").performTextReplacement("/nada")
+        onNodeWithTag("acervo-use-folder").performClick()
+        waitFor("acervo-error")
+        assertNull(memory.chosen["acervo.folder"])
+        onNodeWithTag("acervo-pick-folder").performClick()
+        waitForIdle()
+        onNodeWithTag("acervo-use-folder").performClick()
+        waitFor("book-a")
+        assertEquals("/livros", memory.chosen["acervo.folder"])
+        assertEquals(1, acervo.scans)
+    }
+
+    @Test
+    fun theHeaderCountsTheBooksAndWarnsAboutTheFormatsThatAreIgnored() = runComposeUiTest {
+        start(ScriptedAcervo(LIBRARY.toMutableList()), Prefs().apply { chosen["acervo.folder"] = "/livros" })
+        onNodeWithTag("open-acervo").performClick()
+        waitFor("book-a")
+        onNodeWithTag("acervo-rescan").performClick()
+        waitUntil(timeoutMillis = 5_000) {
+            onAllNodesWithTag("acervo-summary").fetchSemanticsNodes().firstOrNull()?.let { true } == true
+        }
+        onNodeWithText("3 livros em /livros · outros formatos ignorados: 2 EPUB").assertIsDisplayed()
+    }
+
+    @Test
+    fun searchNarrowsTheCardsAndTheOrderIsKeptOnTheDevice() = runComposeUiTest {
+        val memory = Prefs().apply { chosen["acervo.folder"] = "/livros" }
+        start(ScriptedAcervo(LIBRARY.toMutableList()), memory)
+        onNodeWithTag("open-acervo").performClick()
+        waitFor("book-a")
+        onNodeWithTag("acervo-search").performTextReplacement("calc")
+        waitForIdle()
+        onAllNodesWithTag("book-a").assertCountEquals(1)
+        onAllNodesWithTag("book-b").assertCountEquals(0)
+        onNodeWithTag("acervo-search").performTextReplacement("zzz")
+        waitForIdle()
+        onNodeWithTag("acervo-no-match").assertIsDisplayed()
+        onNodeWithTag("acervo-search").performTextReplacement("")
+        onNodeWithTag("acervo-order").performClick()
+        onNodeWithTag("acervo-order-opened").performClick()
+        waitForIdle()
+        assertEquals("opened", memory.chosen["acervo.order"])
+    }
+
+    @Test
+    fun aMissingFileALockedAndABrokenOneAreSaidOnTheirCards() = runComposeUiTest {
+        val books = mutableListOf(
+            book("m", "Sumido", BookStatus.MISSING),
+            book("l", "Trancado", BookStatus.LOCKED),
+            book("x", "Quebrado", BookStatus.BROKEN),
+        )
+        start(ScriptedAcervo(books), Prefs().apply { chosen["acervo.folder"] = "/livros" })
+        onNodeWithTag("open-acervo").performClick()
+        waitFor("book-m")
+        onNodeWithText("Arquivo não encontrado").assertIsDisplayed()
+        onNodeWithText("Protegido por senha").assertIsDisplayed()
+        onNodeWithText("Não foi possível abrir").assertIsDisplayed()
+    }
+
+    @Test
+    fun aFolderThatIsAwayKeepsTheBooksAndDisablesTheScanUntilItComesBack() = runComposeUiTest {
+        val acervo = ScriptedAcervo(LIBRARY.toMutableList(), reachable = false)
+        start(acervo, Prefs().apply { chosen["acervo.folder"] = "/livros" })
+        onNodeWithTag("open-acervo").performClick()
+        waitFor("acervo-away")
+        onNodeWithTag("acervo-rescan").assertIsNotEnabled()
+        onAllNodesWithTag("book-a").assertCountEquals(1)
+        acervo.reachable = true
+        onNodeWithTag("acervo-retry").performClick()
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag("acervo-away").fetchSemanticsNodes().isEmpty() }
+        onNodeWithTag("acervo-rescan").assertIsEnabled()
+    }
+
+    @Test
+    fun resetAndRemoveAskFirstAndTheyAreOffInReadOnly() = runComposeUiTest {
+        val acervo = ScriptedAcervo(LIBRARY.toMutableList())
+        start(acervo, Prefs().apply { chosen["acervo.folder"] = "/livros" })
+        onNodeWithTag("open-acervo").performClick()
+        waitFor("book-a")
+        onNodeWithTag("book-menu-a").performClick()
+        onNodeWithTag("book-reset-a").performClick()
+        onNodeWithTag("book-confirm").performClick()
+        waitUntil(timeoutMillis = 5_000) { "reset:a" in acervo.calls }
+        onNodeWithTag("book-menu-c").performClick()
+        onNodeWithTag("book-remove-c").performClick()
+        onNodeWithTag("book-confirm").performClick()
+        waitUntil(timeoutMillis = 5_000) { "remove:c" in acervo.calls }
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag("book-c").fetchSemanticsNodes().isEmpty() }
+    }
+
+    @Test
+    fun inReadOnlyTheChangingActionsAreDisabledButTheDetailsOpen() = runComposeUiTest {
+        val acervo = ScriptedAcervo(LIBRARY.toMutableList(), canWrite = false)
+        start(acervo, Prefs().apply { chosen["acervo.folder"] = "/livros" })
+        onNodeWithTag("open-acervo").performClick()
+        waitFor("book-a")
+        onNodeWithTag("book-menu-a").performClick()
+        onNodeWithTag("book-reset-a").assertIsNotEnabled()
+        onNodeWithTag("book-remove-a").assertIsNotEnabled()
+        onNodeWithTag("book-details-a").performClick()
+        waitFor("book-details")
+    }
+
+    @Test
+    fun aBookOpensInTheReaderAndBackReturnsToTheCatalogAndLetsTheFileGo() = runComposeUiTest {
+        val acervo = ScriptedAcervo(LIBRARY.toMutableList())
+        start(acervo, Prefs().apply { chosen["acervo.folder"] = "/livros" })
+        onNodeWithTag("open-acervo").performClick()
+        waitFor("book-a")
+        onNodeWithTag("book-menu-a").performClick()
+        onNodeWithTag("book-open-a").performClick()
+        waitFor("reader")
+        waitUntil(timeoutMillis = 5_000) { "info:a" in acervo.calls }
+        onNodeWithTag("reader-back").performClick()
+        waitFor("book-a")
+        waitUntil(timeoutMillis = 5_000) { "release:a" in acervo.calls }
+    }
+
+    @Test
+    fun coversAppearWhileTheScanKeepsReadingAndTheScanCanBeCancelled() = runComposeUiTest {
+        val acervo = ScriptedAcervo(LIBRARY.toMutableList()).apply { gate = kotlinx.coroutines.CompletableDeferred() }
+        start(acervo, Prefs().apply { chosen["acervo.folder"] = "/livros" })
+        onNodeWithTag("open-acervo").performClick()
+        waitFor("book-a")
+        onAllNodesWithTag("book-cover-a", useUnmergedTree = true).assertCountEquals(0)
+        onNodeWithTag("acervo-rescan").performClick()
+        waitFor("acervo-cancel")
+        acervo.withCover += "a"
+        waitUntil(timeoutMillis = 5_000) {
+            onAllNodesWithTag("book-cover-a", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+        }
+        onAllNodesWithTag("book-cover-b", useUnmergedTree = true).assertCountEquals(0)
+        onNodeWithTag("acervo-cancel").performClick()
+        waitFor("acervo-rescan")
+    }
+}

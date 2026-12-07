@@ -19,6 +19,7 @@ enum class MenuEntry(val label: String, vararg tabs: MenuTab) {
     HOJE("Hoje", Section.HOJE named "Hoje"),
     PLANO("Plano", Section.PLANO named "Ciclo", Section.TAREFAS named "Tarefas"),
     BIBLIOTECA("Biblioteca", Section.BIBLIOTECA named "Materiais", Section.ITENS named "Itens"),
+    ACERVO("Acervo", Section.ACERVO named "Acervo"),
     GERAR("Gerar", Section.GERAR named "Gerar", Section.REVISAO named "Revisão"),
     ESTUDAR(
         "Estudar",
@@ -41,6 +42,10 @@ enum class MenuEntry(val label: String, vararg tabs: MenuTab) {
         fun of(section: Section): MenuEntry = entries.first { entry -> entry.tabs.any { it.section == section } }
     }
 }
+
+/** The entries of the menu that have a section in [sections]. */
+internal fun menuOf(sections: List<Section>): List<MenuEntry> =
+    MenuEntry.entries.filter { entry -> entry.tabs.any { it.section in sections } }
 
 /** The [sections] in the order the menu shows them. */
 internal fun inMenuOrder(sections: List<Section>): List<Section> =

@@ -57,13 +57,15 @@ internal fun ShellFrame(
     selected: Section,
     onSelect: (Section) -> Unit,
     chrome: ShellChrome,
+    /** The entries of the menu this device has: the Acervo is left out where there is no catalog of books. */
+    entries: List<MenuEntry> = MenuEntry.entries,
     content: @Composable (Modifier, Boolean) -> Unit,
 ) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         if (maxWidth >= WIDE_LAYOUT) {
             Column(Modifier.fillMaxSize()) {
                 Row(Modifier.weight(1f)) {
-                    SideMenu(selected, onSelect, chrome.switcher)
+                    SideMenu(selected, onSelect, chrome.switcher, entries)
                     VerticalDivider()
                     content(Modifier.weight(1f), true)
                 }
@@ -73,7 +75,7 @@ internal fun ShellFrame(
         } else {
             Column(Modifier.fillMaxSize()) {
                 content(Modifier.weight(1f), false)
-                BottomMenu(selected, onSelect)
+                BottomMenu(selected, onSelect, entries)
             }
         }
     }
@@ -84,12 +86,17 @@ internal fun ShellFrame(
  * since a name broken in the middle cannot be read.
  */
 @Composable
-private fun BottomMenu(selected: Section, onSelect: (Section) -> Unit) {
+private fun BottomMenu(selected: Section, onSelect: (Section) -> Unit, entries: List<MenuEntry>) {
     // The tabs stay above the navigation bar of the system on a phone or tablet.
     val place = Modifier.windowInsetsPadding(NavigationBarDefaults.windowInsets).testTag(NAV_BAR_TAG)
     val current = MenuEntry.of(selected)
-    PrimaryScrollableTabRow(current.ordinal, place, containerColor = LocalPalette.current.frame, edgePadding = 0.dp) {
-        MenuEntry.entries.forEach { entry ->
+    PrimaryScrollableTabRow(
+        entries.indexOf(current).coerceAtLeast(0),
+        place,
+        containerColor = LocalPalette.current.frame,
+        edgePadding = 0.dp,
+    ) {
+        entries.forEach { entry ->
             Tab(
                 entry == current,
                 { onSelect(entry.tabs.first().section) },

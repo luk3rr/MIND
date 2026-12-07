@@ -46,7 +46,9 @@ fun MindShell(
             model.filterStore(workspace.id, screen)
         }
     }
-    val sections = Section.entries.filter { it != Section.DISPOSITIVOS || sync != null }
+    val sections = Section.entries.filter {
+        (it != Section.DISPOSITIVOS || sync != null) && (it != Section.ACERVO || model.acervo.available)
+    }
     // A section remembered from a run that could synchronize may not exist in this one.
     val section = model.section.takeIf { it in sections } ?: Section.HOJE
     val scope = rememberCoroutineScope()
@@ -59,13 +61,17 @@ fun MindShell(
     val screen = ShellScreen(model, workspace, models, sections, section, choose, keyboardHints)
     val content: @Composable (Modifier, Boolean) -> Unit = { modifier, wide ->
         ShellContent(screen, pictures, modifier, wide) {
-            SectionContent(section, model::goTo, models, !model.readOnly, tzOffset, keyboardHints, scanQr, scope) {
-                scope.launch { model.openLinked(it, workspace.id) }
+            if (section == Section.ACERVO) {
+                AcervoScreen(model.acervo, keyboardHints)
+            } else {
+                SectionContent(section, model::goTo, models, !model.readOnly, tzOffset, keyboardHints, scanQr, scope) {
+                    scope.launch { model.openLinked(it, workspace.id) }
+                }
             }
         }
     }
     CompositionLocalProvider(LocalDataRevision provides model.revision) {
-        ShellFrame(section, choose, chromeOf(model, workspace, core, models), content)
+        ShellFrame(section, choose, chromeOf(model, workspace, core, models), menuOf(sections), content)
     }
     QuickSwitcher(inMenuOrder(sections), choose)
     DetachedReaders(models.windows, pictures, !model.readOnly, keyboardHints)
@@ -75,6 +81,7 @@ fun MindShell(
 }
 
 /** The screen of a section, with the sub-screen the section has open (pending feedback, pre-test). */
+@Suppress("CyclomaticComplexMethod") // one branch for each section of the menu
 @Composable
 private fun SectionContent(
     section: Section,
@@ -118,6 +125,10 @@ private fun SectionContent(
                     onSection(Section.ESTATISTICAS)
                 },
             )
+
+        Section.ACERVO -> Unit
+
+        // shown by the shell itself, which owns the model
 
         Section.GERAR -> GerarSection(models, canWrite, onSection)
 
