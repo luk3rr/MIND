@@ -29,6 +29,9 @@ private const val MAX_COVER_BYTES = 20L shl 20
 private val OPF_TITLE =
     Regex("<dc:title[^>]*>(.*?)</dc:title>", setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE))
 
+private val OPF_CREATOR =
+    Regex("<dc:creator[^>]*>(.*?)</dc:creator>", setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE))
+
 private fun unescaped(text: String) = text.replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"")
     .replace("&apos;", "'").replace("&amp;", "&")
 
@@ -37,6 +40,7 @@ private fun unescaped(text: String) = text.replace("&lt;", "<").replace("&gt;", 
  * hidden one, and reads nothing else but the Calibre files beside a book. Covers are kept under `cache/acervo` of the
  * data folder; they are made again when missing.
  */
+@Suppress("TooManyFunctions") // one function for each thing the port asks of the folder
 internal class DesktopBookFiles(dataDir: String) : BookFiles {
     private val covers = File(dataDir, "cache/acervo")
 
@@ -109,13 +113,27 @@ internal class DesktopBookFiles(dataDir: String) : BookFiles {
         digest.digest().joinToString("") { "%02x".format(it) }
     }
 
-    override suspend fun calibreTitle(root: String, relPath: String): String? = withContext(Dispatchers.IO) {
+    /** The text of `metadata.opf` beside a book, when there is one of a sane size. */
+    private fun opfText(root: String, relPath: String): String? {
         val opf = File(file(root, relPath).parentFile, "metadata.opf")
-        if (!opf.isFile || opf.length() > MAX_OPF_BYTES) return@withContext null
-        try {
-            OPF_TITLE.find(opf.readText())?.groupValues?.get(1)?.let(::unescaped)?.trim()?.takeIf { it.isNotEmpty() }
+        if (!opf.isFile || opf.length() > MAX_OPF_BYTES) return null
+        return try {
+            opf.readText()
         } catch (@Suppress("SwallowedException") unreadable: IOException) {
             null
+        }
+    }
+
+    override suspend fun calibreTitle(root: String, relPath: String): String? = withContext(Dispatchers.IO) {
+        opfText(root, relPath)?.let { text ->
+            OPF_TITLE.find(text)?.groupValues?.get(1)?.let(::unescaped)?.trim()?.takeIf { it.isNotEmpty() }
+        }
+    }
+
+    override suspend fun calibreAuthor(root: String, relPath: String): String? = withContext(Dispatchers.IO) {
+        opfText(root, relPath)?.let { text ->
+            OPF_CREATOR.findAll(text).map { unescaped(it.groupValues[1]).trim() }.filter { it.isNotEmpty() }
+                .distinct().joinToString(", ").takeIf { it.isNotEmpty() }
         }
     }
 

@@ -55,20 +55,24 @@ class AcervoTest {
 
     private suspend fun CoreApi.books(): List<BookView> = acervo.load(root).data().books
 
-    private fun pdf(rel: String, pages: Int = 2, title: String? = null): File = File(library, rel).also {
-        it.parentFile.mkdirs()
-        writeSyntheticPdf(it, pages, title = title)
-    }
+    private fun pdf(rel: String, pages: Int = 2, title: String? = null, author: String? = null): File =
+        File(library, rel).also {
+            it.parentFile.mkdirs()
+            writeSyntheticPdf(it, pages, title = title, author = author)
+        }
 
     @Test
     fun aRealFolderIsScannedAndNotChangedByIt() = runBlocking {
         pdf("Autor/Um Livro/um.pdf", 3, title = "Um Título")
-        pdf("solto.pdf")
+        pdf("solto.pdf", author = "Autor do PDF")
         pdf(".oculta/escondido.pdf")
         File(
             library,
             "Autor/Um Livro/metadata.opf",
-        ).writeText("<package><dc:title>Do Calibre &amp; Cia</dc:title></package>")
+        ).writeText(
+            "<package><dc:title>Do Calibre &amp; Cia</dc:title>" +
+                "<dc:creator opf:role=\"aut\">Ana Lima</dc:creator><dc:creator>Bruno Reis</dc:creator></package>",
+        )
         File(library, "livro.epub").writeText("x")
         File(library, "solto.pdf").setLastModified(START - 86_400_000)
         File(library, "corrompido.pdf").writeText("not a pdf")
@@ -80,6 +84,8 @@ class AcervoTest {
         assertEquals("Do Calibre & Cia", books.getValue("Autor/Um Livro/um.pdf").title)
         assertEquals(3, books.getValue("Autor/Um Livro/um.pdf").pages)
         assertEquals("solto", books.getValue("solto.pdf").title)
+        assertEquals("Ana Lima, Bruno Reis", books.getValue("Autor/Um Livro/um.pdf").author)
+        assertEquals("Autor do PDF", books.getValue("solto.pdf").author)
         assertEquals(BookStatus.BROKEN, books.getValue("corrompido.pdf").status)
         assertEquals(mapOf("epub" to 1), report.otherFormats)
         assertTrue(books.values.filter { it.status == BookStatus.OK }.all { it.coverReady })

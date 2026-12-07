@@ -29,6 +29,9 @@ interface BookFiles {
     /** The title the Calibre file beside a book gives it, if there is one. */
     suspend fun calibreTitle(root: String, relPath: String): String?
 
+    /** Who wrote a book, as the Calibre file beside it says (several authors joined by commas), if there is one. */
+    suspend fun calibreAuthor(root: String, relPath: String): String? = null
+
     /** The `cover.jpg` beside a book, if there is one. */
     suspend fun calibreCover(root: String, relPath: String): ByteArray?
 
@@ -64,6 +67,10 @@ fun titleOf(calibre: String?, pdf: String?, relPath: String): Pair<String, Strin
         else -> fileTitle(relPath).ifEmpty { relPath } to TitleSource.FILE
     }
 }
+
+/** Who wrote a book: Calibre, then the metadata of the PDF; empty when neither says. */
+fun authorOf(calibre: String?, pdf: String?): String =
+    calibre?.trim()?.takeIf { it.isNotEmpty() } ?: pdf?.trim().orEmpty()
 
 /** The path of a book on disk. */
 fun joinPath(root: String, relPath: String): String = root.trimEnd('/', '\\') + "/" + relPath

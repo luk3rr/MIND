@@ -172,6 +172,7 @@ private data class Version(val path: String, val length: Long, val modified: Lon
  * Reads and draws PDF files with PDFBox, keeping a few documents open; one call runs at a time. A page that is a
  * picture is read by [ocr] when its characters are asked for to select text, and its words are kept in [cache].
  */
+@Suppress("TooManyFunctions") // one function for each thing the port asks of a document
 internal class PdfBoxDocuments(private val ocr: OcrEngine? = null, private val cache: OcrCache? = null) :
     PdfDocuments,
     AutoCloseable {
@@ -197,6 +198,8 @@ internal class PdfBoxDocuments(private val ocr: OcrEngine? = null, private val c
     internal val openCount: Int get() = open.size
 
     override suspend fun title(path: String): String? = with(path) { it.documentInformation?.title }
+
+    override suspend fun author(path: String): String? = with(path) { it.documentInformation?.author }
 
     override suspend fun release(path: String) = withContext(Dispatchers.IO) {
         guard.withLock { closeOf(path) }

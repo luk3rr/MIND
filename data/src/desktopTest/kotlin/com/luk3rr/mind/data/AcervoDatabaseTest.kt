@@ -23,7 +23,9 @@ private const val AT = "2026-12-07T10:00:00.000Z"
 
 /** What travels to other devices and what is a fact about the files of this one, for every column of `acervo.db`. */
 private val CLASSIFIED = mapOf(
-    "book" to ("uid, rel_path, format, title, content_hash, created_at, deleted_at" to "travels"),
+    "book" to (
+        "uid, rel_path, format, title, content_hash, created_at, deleted_at, custom_title, hidden, author" to "travels"
+        ),
     "book_state" to ("book_uid, page, zoom, continuous, opened_at" to "travels"),
     "book_file" to ("book_uid, size, modified_ms, status, pages, cover_name, title_source, seen_at" to "local"),
     "change" to ("entity, uid, seq, stamp, device" to "log"),
@@ -58,7 +60,10 @@ class AcervoDatabaseTest {
         assertFalse(factory.acervoExists(dir))
         create()
         assertTrue(factory.acervoExists(dir))
-        assertEquals(listOf("0000_init.sql"), factory.openAcervo(dir, writable = false).use { it.appliedMigrations() })
+        assertEquals(
+            listOf("0000_init.sql", "0001_book_extras.sql"),
+            factory.openAcervo(dir, writable = false).use { it.appliedMigrations() },
+        )
         assertFalse(File(root, "acervo.db.new").exists())
     }
 
@@ -88,6 +93,38 @@ class AcervoDatabaseTest {
             assertEquals(listOf(BOOK), rows.books)
             assertEquals(listOf(BookStateRow("b1", 12, 1.5, true, AT)), rows.states)
             assertEquals(listOf(BookFileRow("b1", 100, 5, "ok", 9, null, "file", AT)), rows.files)
+        }
+        assertEquals(listOf("book|b1", "book_state|b1"), texts("SELECT entity, uid FROM change ORDER BY entity"))
+    }
+
+    @Test
+    fun aCatalogOfTheFirstVersionKeepsItsBooksAndProgressAndGainsTheNameHiddenAndAuthor() = runBlocking {
+        val path = File(root, "acervo.db").absolutePath
+        File(path).createNewFile()
+        migrateDatabase(path, GeneratedMigrations.acervo.take(1), AT)
+        writableDriver(path).use { driver ->
+            driver.run(
+                "INSERT INTO book (uid, rel_path, format, title, content_hash, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+                listOf("b1", "autores/livro.pdf", "pdf", "Um livro", null, AT),
+            )
+            driver.run("INSERT INTO book_state (book_uid, page, opened_at) VALUES ('b1', 42, ?)", listOf(AT))
+        }
+        factory.migrateAcervo(dir, AT)
+        factory.openAcervo(dir, writable = true).use { store ->
+            assertEquals(listOf("0000_init.sql", "0001_book_extras.sql"), store.appliedMigrations())
+            assertEquals(BOOK, store.rows().books.single())
+            assertEquals(42, store.rows().states.single().page)
+            store.write(NOW) {
+                renameBook("b1", "Meu nome")
+                hideBook("b1", true)
+                saveAuthor("b1", "Fulana de Tal")
+            }
+            assertEquals(
+                BOOK.copy(customTitle = "Meu nome", hidden = true, author = "Fulana de Tal"),
+                store.rows().books.single(),
+            )
+            store.write(NOW + 1) { renameBook("b1", null) }
+            assertEquals(null, store.rows().books.single().customTitle)
         }
         assertEquals(listOf("book|b1", "book_state|b1"), texts("SELECT entity, uid FROM change ORDER BY entity"))
     }

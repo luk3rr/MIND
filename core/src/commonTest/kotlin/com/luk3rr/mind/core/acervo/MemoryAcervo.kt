@@ -88,6 +88,12 @@ internal class MemoryAcervo(val planning: MemoryPlanning = MemoryPlanning()) : S
         override fun reviveBook(uid: String, relPath: String, title: String, contentHash: String?) =
             edit(uid) { copy(deleted = false, relPath = relPath, title = title, contentHash = contentHash) }
 
+        override fun renameBook(uid: String, customTitle: String?) = edit(uid) { copy(customTitle = customTitle) }
+
+        override fun hideBook(uid: String, hidden: Boolean) = edit(uid) { copy(hidden = hidden) }
+
+        override fun saveAuthor(uid: String, author: String) = edit(uid) { copy(author = author) }
+
         override fun saveState(state: BookStateRow) = change {
             copy(states = states.filterNot { it.bookUid == state.bookUid } + state)
         }

@@ -40,7 +40,13 @@ private fun escaped(text: String) = text.replace("\\", "\\\\").replace("(", "\\(
  * of bytes nothing points to, streamed so that the generator never holds the file in memory. The file is as large as
  * a scanned book while PDFBox only needs the end of it to open it.
  */
-fun writeSyntheticPdf(file: File, pages: Int = 3, junkMegabytes: Int = 0, title: String? = null) {
+fun writeSyntheticPdf(
+    file: File,
+    pages: Int = 3,
+    junkMegabytes: Int = 0,
+    title: String? = null,
+    author: String? = null,
+) {
     val offsets = mutableListOf<Long>()
     Counting(BufferedOutputStream(file.outputStream(), CHUNK)).use { out ->
         fun text(value: String) = out.write(value.toByteArray(Charsets.ISO_8859_1))
@@ -63,7 +69,8 @@ fun writeSyntheticPdf(file: File, pages: Int = 3, junkMegabytes: Int = 0, title:
             )
         }
         obj(3) { text("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>") }
-        val info = title?.let { "<< /Title (${escaped(it)}) >>" } ?: "<< >>"
+        val fields = listOfNotNull(title?.let { "/Title (${escaped(it)})" }, author?.let { "/Author (${escaped(it)})" })
+        val info = "<< ${fields.joinToString(" ")} >>"
         obj(4) { text(info) }
         repeat(pages) { index ->
             obj(first + index) {

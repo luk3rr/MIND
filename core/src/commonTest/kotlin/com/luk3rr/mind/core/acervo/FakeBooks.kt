@@ -26,6 +26,7 @@ internal class FakeBookFiles : BookFiles {
     val disk = linkedMapOf<String, Disk>()
     val others = sortedMapOf<String, Int>()
     val titles = mutableMapOf<String, String>()
+    val authors = mutableMapOf<String, String>()
     val covers = mutableMapOf<String, ByteArray>()
     val cache = mutableMapOf<String, ByteArray>()
     var reachable = true
@@ -54,6 +55,8 @@ internal class FakeBookFiles : BookFiles {
 
     override suspend fun calibreTitle(root: String, relPath: String) = titles[relPath]
 
+    override suspend fun calibreAuthor(root: String, relPath: String) = authors[relPath]
+
     override suspend fun calibreCover(root: String, relPath: String) = covers[relPath]
 
     override suspend fun saveCover(name: String, bytes: ByteArray) {
@@ -73,6 +76,7 @@ internal class FakeBookFiles : BookFiles {
 internal class FakePdfs : PdfDocuments {
     val pages = mutableMapOf<String, Int>()
     val titles = mutableMapOf<String, String>()
+    val authors = mutableMapOf<String, String>()
     val locked = mutableSetOf<String>()
     val broken = mutableSetOf<String>()
     var opened = 0
@@ -99,6 +103,8 @@ internal class FakePdfs : PdfDocuments {
         PageImage(path.toByteArray(), 1, 1)
 
     override suspend fun title(path: String) = titles[path]
+
+    override suspend fun author(path: String) = authors[path]
 
     override suspend fun release(path: String) {
         released += 1

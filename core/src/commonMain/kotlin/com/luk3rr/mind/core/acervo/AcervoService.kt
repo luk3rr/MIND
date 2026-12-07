@@ -28,6 +28,10 @@ private const val NOT_FOUND = "O livro não está no acervo."
 private const val FILE_GONE = "Arquivo não encontrado."
 private const val BUSY = "O acervo já está sendo reescaneado."
 private const val UNREADABLE_FOLDER = "A pasta do acervo não está acessível."
+private const val EMPTY_NAME = "O nome do livro não pode ficar vazio."
+
+/** The name a book is shown with: the one the person gave, else the one its files give. */
+private fun shownTitle(book: BookRow) = book.customTitle ?: book.title
 
 /**
  * The catalog of books: scanning a folder, what the screen shows of each book, and where the person is in each. The
@@ -51,7 +55,7 @@ internal class AcervoService(
         val opened = state?.takeIf { it.openedAt != null }
         return BookView(
             uid = book.uid,
-            title = book.title,
+            title = shownTitle(book),
             relPath = book.relPath,
             format = book.format,
             status = file?.status ?: BookStatus.NEW,
@@ -59,9 +63,12 @@ internal class AcervoService(
             modifiedMs = file?.modifiedMs ?: 0,
             pages = pages,
             coverReady = file?.coverName != null,
-            titleSource = file?.titleSource ?: TitleSource.FILE,
+            titleSource = if (book.customTitle != null) TitleSource.CUSTOM else file?.titleSource ?: TitleSource.FILE,
             page = opened?.page?.let { if (pages != null) it.coerceIn(1, pages) else it },
             openedAt = opened?.openedAt,
+            author = book.author.orEmpty(),
+            hidden = book.hidden,
+            renamed = book.customTitle != null,
         )
     }
 
@@ -127,19 +134,42 @@ internal class AcervoService(
             file.status == BookStatus.NEW ||
                 (file.status == BookStatus.OK && (file.coverName == null || !files.hasCover(file.coverName)))
         }
+        // Books read before the author was kept get it now, without drawing their cover again.
+        val authorless = live.filter { it.author == null && it !in todo && fileOf[it.uid] != null }
+        val total = todo.size + authorless.size
         todo.forEachIndexed { index, book ->
-            onProgress(ScanProgress(ScanPhase.READING, index, todo.size))
+            onProgress(ScanProgress(ScanPhase.READING, index, total))
             val file = checkNotNull(fileOf[book.uid])
             val read = readBook(root, book, file)
             session.changing { now ->
                 updateBook(book.uid, book.relPath, read.title, book.contentHash)
+                saveAuthor(book.uid, read.author)
                 saveFile(read.file.copy(seenAt = now))
             }
         }
-        onProgress(ScanProgress(ScanPhase.READING, todo.size, todo.size))
+        authorless.forEachIndexed { index, book ->
+            onProgress(ScanProgress(ScanPhase.READING, todo.size + index, total))
+            val author = authorOf(files.calibreAuthor(root, book.relPath), pdfAuthor(joinPath(root, book.relPath)))
+            session.changing { saveAuthor(book.uid, author) }
+        }
+        onProgress(ScanProgress(ScanPhase.READING, total, total))
     }
 
-    private class Read(val title: String, val file: BookFileRow)
+    /** The author the metadata of a PDF gives; `null` when it says none or cannot be read. */
+    private suspend fun pdfAuthor(path: String): String? {
+        val engine = pdfs ?: return null
+        return try {
+            engine.author(path)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (@Suppress("SwallowedException") refused: ExtractionException) {
+            null
+        } finally {
+            engine.release(path)
+        }
+    }
+
+    private class Read(val title: String, val author: String, val file: BookFileRow)
 
     private suspend fun readBook(root: String, book: BookRow, file: BookFileRow): Read {
         val calibre = files.calibreTitle(root, book.relPath)
@@ -147,6 +177,7 @@ internal class AcervoService(
         file.coverName?.let { files.deleteCover(it) }
         var status = BookStatus.OK
         var pdfTitle: String? = null
+        var pdfAuthor: String? = null
         var pages: Int? = null
         var cover: Pair<String, ByteArray>? = null
         if (pdfs != null) {
@@ -154,6 +185,7 @@ internal class AcervoService(
                 val sizes = pdfs.pageSizes(path)
                 pages = sizes.size
                 pdfTitle = pdfs.title(path)
+                pdfAuthor = pdfs.author(path)
                 cover = coverOf(root, book, sizes.firstOrNull()?.width)
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -167,7 +199,8 @@ internal class AcervoService(
             coverName(book.uid, file.size, file.modifiedMs, extension).also { files.saveCover(it, bytes) }
         }
         val (title, source) = titleOf(calibre, pdfTitle, book.relPath)
-        return Read(title, file.copy(status = status, pages = pages, coverName = name, titleSource = source))
+        val author = authorOf(files.calibreAuthor(root, book.relPath), pdfAuthor)
+        return Read(title, author, file.copy(status = status, pages = pages, coverName = name, titleSource = source))
     }
 
     /** The cover as `jpg` bytes from the Calibre file or `png` bytes from the first page. */
@@ -255,7 +288,14 @@ internal class AcervoService(
         }
         val state = rows.states.firstOrNull { it.bookUid == uid }
         return Result.Ok(
-            OpenedBook(uid, joinPath(root, book.relPath), book.title, state?.page ?: 1, state?.zoom, state?.continuous),
+            OpenedBook(
+                uid,
+                joinPath(root, book.relPath),
+                shownTitle(book),
+                state?.page ?: 1,
+                state?.zoom,
+                state?.continuous,
+            ),
         )
     }
 
@@ -266,10 +306,38 @@ internal class AcervoService(
         val book = read.data.first.books.firstOrNull { it.uid == uid && !it.deleted }
             ?: return fail(ErrorCode.VALIDATION_ERROR, NOT_FOUND)
         val found = files.stat(root, book.relPath) ?: return fail(ErrorCode.FILE_MISSING, FILE_GONE)
-        return Result.Ok(BookLocation(joinPath(root, book.relPath), book.title, "${found.size}-${found.modifiedMs}"))
+        val version = "${found.size}-${found.modifiedMs}"
+        return Result.Ok(BookLocation(joinPath(root, book.relPath), shownTitle(book), version))
     }
 
     suspend fun canWrite() = session.canWrite()
+
+    /** Gives a book the name the person chose, which no scan changes; `null` goes back to the name of its files. */
+    suspend fun rename(uid: String, title: String?): Result<EmptyOutput> {
+        val name = title?.trim()
+        if (name != null && name.isEmpty()) return fail(ErrorCode.VALIDATION_ERROR, EMPTY_NAME)
+        return changingBook(uid) { renameBook(uid, name) }
+    }
+
+    /** Keeps a book out of the catalog unless the person asks for the hidden ones, or brings it back. */
+    suspend fun setHidden(uid: String, hidden: Boolean): Result<EmptyOutput> =
+        changingBook(uid) { hideBook(uid, hidden) }
+
+    private suspend fun changingBook(
+        uid: String,
+        change: com.luk3rr.mind.core.store.AcervoWriter.() -> Unit,
+    ): Result<EmptyOutput> {
+        var found = false
+        val changed = session.changing {
+            found = rows().books.any { it.uid == uid && !it.deleted }
+            if (found) change()
+        }
+        return when {
+            changed is Result.Fail -> changed
+            !found -> fail(ErrorCode.VALIDATION_ERROR, NOT_FOUND)
+            else -> Result.Ok(EmptyOutput())
+        }
+    }
 
     /** Remembers where the person is in a book, and that it was opened now. */
     suspend fun saveState(uid: String, page: Int, zoom: Double?, continuous: Boolean?): Result<EmptyOutput> {

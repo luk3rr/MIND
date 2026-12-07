@@ -7,7 +7,7 @@
 - Switches: collaborators=off reviewers=off plan_approval=off iteration=unit-major autonomy=gated
 - Verification command: `make quality && ./gradlew :core:desktopTest :data:desktopTest :ui:desktopTest`
 - Language: chat=pt-BR files=pt-BR
-- Current: phase=construction stage=3.5 (UNIT-2)   Updated: 2026-12-07
+- Current: phase=construction stage=3.5 (UNIT-3)   Updated: 2026-12-07
 
 ## Route
 - [x] 2.1 Reverse engineering (codekb e intent 261207-book-library)
@@ -19,5 +19,5 @@
 | Unit | Depends on | Status | Verified |
 |---|---|---|---|
 | UNIT-1 | - | verified | 2026-12-07 |
-| UNIT-2 | - | pending | |
+| UNIT-2 | - | verified | 2026-12-07 |
 | UNIT-3 | UNIT-2 | pending | |

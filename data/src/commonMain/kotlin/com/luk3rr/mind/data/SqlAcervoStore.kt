@@ -20,7 +20,8 @@ import kotlinx.coroutines.sync.withLock
 /** What `acervo.db` holds. */
 internal fun SqlDriver.acervoRows(): AcervoRows {
     val books = rows(
-        "SELECT uid, rel_path, format, title, content_hash, created_at, deleted_at FROM book ORDER BY uid",
+        "SELECT uid, rel_path, format, title, content_hash, created_at, deleted_at, custom_title, hidden, author " +
+            "FROM book ORDER BY uid",
     ) {
         with(Columns(it)) {
             BookRow(
@@ -31,6 +32,9 @@ internal fun SqlDriver.acervoRows(): AcervoRows {
                 contentHash = text(),
                 createdAt = checkNotNull(text()),
                 deleted = text() != null,
+                customTitle = text(),
+                hidden = int() == 1,
+                author = text(),
             )
         }
     }
@@ -113,6 +117,18 @@ private class SqlAcervoWriter(private val driver: SqlDriver) : AcervoWriter {
             "UPDATE book SET deleted_at = NULL, rel_path = ?, title = ?, content_hash = ? WHERE uid = ?",
             listOf(relPath, title, contentHash, uid),
         )
+    }
+
+    override fun renameBook(uid: String, customTitle: String?) {
+        driver.run("UPDATE book SET custom_title = ? WHERE uid = ?", listOf(customTitle, uid))
+    }
+
+    override fun hideBook(uid: String, hidden: Boolean) {
+        driver.run("UPDATE book SET hidden = ? WHERE uid = ?", listOf(if (hidden) 1 else 0, uid))
+    }
+
+    override fun saveAuthor(uid: String, author: String) {
+        driver.run("UPDATE book SET author = ? WHERE uid = ?", listOf(author, uid))
     }
 
     override fun saveState(state: BookStateRow) {

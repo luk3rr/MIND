@@ -48,6 +48,9 @@ interface PdfDocuments {
     /** The title in the metadata of the file, which may be blank; `null` where the platform does not read it. */
     suspend fun title(path: String): String? = null
 
+    /** The author the metadata of the document gives, if any. */
+    suspend fun author(path: String): String? = null
+
     /** Lets go of the file: the documents kept open for [path] are closed, so the file can be changed or removed. */
     suspend fun release(path: String) = Unit
 }

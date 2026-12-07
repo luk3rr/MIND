@@ -29,6 +29,9 @@ object TitleSource {
     const val CALIBRE = "calibre"
     const val PDF = "pdf"
     const val FILE = "file"
+
+    /** The person named the book. */
+    const val CUSTOM = "custom"
 }
 
 /** A PDF seen in the folder: where it is (relative, with `/`), its size and when it was last changed. */
@@ -52,6 +55,11 @@ data class BookView(
     /** The page the person is on, or `null` when the book was never opened. */
     val page: Int?,
     val openedAt: String?,
+    /** Who wrote the book; empty when the files give no one. */
+    val author: String = "",
+    val hidden: Boolean = false,
+    /** Whether [title] is a name the person gave. */
+    val renamed: Boolean = false,
 ) {
     /** Whether the person is at the last page. */
     val finished: Boolean get() = page != null && pages != null && page >= pages

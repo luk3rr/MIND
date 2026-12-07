@@ -15,6 +15,11 @@ data class BookRow(
     val contentHash: String?,
     val createdAt: String,
     val deleted: Boolean,
+    /** The name the person gave the book; `null` shows [title], the name the files give. */
+    val customTitle: String? = null,
+    val hidden: Boolean = false,
+    /** Who wrote the book; `null` until the files were read for it, empty when they give no one. */
+    val author: String? = null,
 )
 
 /** Where the person is in a book; a null [zoom] fits the page to the width, a null [continuous] follows the app. */
@@ -60,6 +65,15 @@ interface AcervoWriter {
 
     /** Gives a deleted book back, as it was found again by the scan, without the state it had. */
     fun reviveBook(uid: String, relPath: String, title: String, contentHash: String?)
+
+    /** Gives a book the name the person chose; `null` goes back to the name the files give. */
+    fun renameBook(uid: String, customTitle: String?)
+
+    /** Keeps a book out of the catalog unless asked for, or brings it back. */
+    fun hideBook(uid: String, hidden: Boolean)
+
+    /** Writes who wrote a book, as the files say; empty when they give no one. */
+    fun saveAuthor(uid: String, author: String)
 
     /** Writes where the person is in a book, replacing what was there. */
     fun saveState(state: BookStateRow)

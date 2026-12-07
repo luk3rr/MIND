@@ -69,6 +69,12 @@ interface AcervoApi {
     /** Takes a book out of the catalog and forgets where the person was in it; the file is never touched. */
     suspend fun remove(uid: String): Result<EmptyOutput> = unavailable()
 
+    /** Gives a book the name the person chose, kept by every scan; `null` goes back to the name of its files. */
+    suspend fun rename(uid: String, title: String?): Result<EmptyOutput> = unavailable()
+
+    /** Keeps a book out of the catalog unless the hidden ones are asked for, or brings it back. */
+    suspend fun setHidden(uid: String, hidden: Boolean): Result<EmptyOutput> = unavailable()
+
     /** Takes the person back to the first page of a book, with the way of reading it had at the start. */
     suspend fun resetProgress(uid: String): Result<EmptyOutput> = unavailable()
 
@@ -120,6 +126,10 @@ internal class AcervoApiImpl(private val service: AcervoService, override val re
     override suspend fun remove(uid: String) = service.remove(uid)
 
     override suspend fun resetProgress(uid: String) = service.resetProgress(uid)
+
+    override suspend fun rename(uid: String, title: String?) = service.rename(uid, title)
+
+    override suspend fun setHidden(uid: String, hidden: Boolean) = service.setHidden(uid, hidden)
 
     override suspend fun open(root: String, uid: String) = service.open(root, uid)
 
