@@ -21,13 +21,13 @@ Plano de código (a aprovar): `core/.../reader/PdfDocuments.kt` (`title`, `relea
 - [x] T-1.3 Gerador de PDF sintético em fluxo (n páginas, N MB de lixo) — covers NFR-1 — test: PDFBox lê o gerado; apagado ao fim (M-43)
 - [x] T-1.4 Teste de memória: JVM filho com `-Xmx96m` abre, lê o tamanho das páginas e desenha a página 1 de um PDF de 256 MB — covers FR-16, NFR-1 — test: o código antigo falharia (prova pelo `readBytes`)
 
-### UNIT-2 Banco `acervo.db`   Status: pending
+### UNIT-2 Banco `acervo.db`   Status: verified (2026-12-07, exit 0)
 Plano de código (a aprovar): `data/migrations/acervo/0000_init.sql`; `data/build.gradle.kts` (`GeneratedMigrations.acervo`); `core/.../store/AcervoStore.kt` (porta, linhas, `AcervoFiles`) e `StoreFactory`; `data/.../SqlAcervoStore.kt`; `BundledStoreFactory`; `KnownMigrations.acervo` e `MindCore`; `core/.../acervo/AcervoDatabase.kt` e `AcervoSession.kt`.
-- [ ] T-2.1 Migração `0000`: tabelas, `change`, `writer`, gatilhos (`DELETE` recusado) — covers FR-18 — test: `AcervoDatabaseTest` (gatilhos, `writer`, `change`)
-- [ ] T-2.2 Registro e migração: criar na primeira gravação, abrir, recusar revisão desconhecida, atualizar banco mais antigo com cópia — covers FR-19 — test: migração de banco (nova e desconhecida), leitura sem criar arquivo
-- [ ] T-2.3 `SqlAcervoStore` (linhas e escritas numa transação) — covers FR-4, FR-15 (dados) — test: leitura depois de escrita
-- [ ] T-2.4 Classificação de colunas: toda coluna viaja ou é local, num único lugar — covers FR-18 — test: `everyColumnIsClassified`
-- [ ] T-2.5 A troca de workspaces e a de coleções não leem o `acervo.db` — covers NFR-6 — test
+- [x] T-2.1 Migração `0000`: tabelas, `change`, `writer`, gatilhos (`DELETE` recusado) — covers FR-18 — test: `AcervoDatabaseTest` (gatilhos, `writer`, `change`)
+- [x] T-2.2 Registro e migração: criar na primeira gravação, abrir, recusar revisão desconhecida, atualizar banco mais antigo com cópia — covers FR-19 — test: migração de banco (nova e desconhecida), leitura sem criar arquivo
+- [x] T-2.3 `SqlAcervoStore` (linhas e escritas numa transação) — covers FR-4, FR-15 (dados) — test: leitura depois de escrita
+- [x] T-2.4 Classificação de colunas: toda coluna viaja ou é local, num único lugar — covers FR-18 — test: `everyColumnIsClassified`
+- [x] T-2.5 A troca de workspaces e a de coleções não leem o `acervo.db` — covers NFR-6 — test
 
 ### UNIT-3 Núcleo: varredura e regras   Status: pending
 Plano de código (a aprovar): `core/.../acervo/` (`BookFiles` porta, `BookRules`, `BookTitle`, `AcervoScanner`, `AcervoService`, `AcervoModels`), `core/.../AcervoApi.kt` e `CoreApi.kt`; `data/.../desktopMain/DesktopBookFiles.kt` e `actual` do Android (sem acervo); testes em `core` (com portas falsas) e `data` (pastas reais temporárias).

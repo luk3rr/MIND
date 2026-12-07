@@ -18,6 +18,7 @@ object MindCore {
             workspace = GeneratedMigrations.workspace.map { it.id },
             planning = GeneratedMigrations.planning.map { it.id },
             collections = GeneratedMigrations.collections.map { it.id },
+            acervo = GeneratedMigrations.acervo.map { it.id },
         )
 
     /**

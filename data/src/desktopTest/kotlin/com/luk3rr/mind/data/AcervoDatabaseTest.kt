@@ -1,0 +1,156 @@
+/*
+ * Filename: AcervoDatabaseTest.kt
+ * Created on: December 7, 2026
+ * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+ */
+
+package com.luk3rr.mind.data
+
+import com.luk3rr.mind.core.store.BookFileRow
+import com.luk3rr.mind.core.store.BookRow
+import com.luk3rr.mind.core.store.BookStateRow
+import kotlinx.coroutines.runBlocking
+import java.io.File
+import kotlin.test.AfterTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+private const val NOW = 1_773_154_800_000L
+private const val AT = "2026-12-07T10:00:00.000Z"
+
+/** What travels to other devices and what is a fact about the files of this one, for every column of `acervo.db`. */
+private val CLASSIFIED = mapOf(
+    "book" to ("uid, rel_path, format, title, content_hash, created_at, deleted_at" to "travels"),
+    "book_state" to ("book_uid, page, zoom, continuous, opened_at" to "travels"),
+    "book_file" to ("book_uid, size, modified_ms, status, cover_name, title_source, seen_at" to "local"),
+    "change" to ("entity, uid, seq, stamp, device" to "log"),
+    "writer" to ("id, device, now_ms, last_stamp, last_seq" to "local"),
+)
+
+private val BOOK = BookRow("b1", "autores/livro.pdf", "pdf", "Um livro", null, AT, deleted = false)
+
+/** `acervo.db` made by its migration, in a folder of its own that is removed after each test. */
+@Suppress("TooManyFunctions") // one test per behaviour
+class AcervoDatabaseTest {
+    private val root = scratchFolder("mind-acervo")
+    private val factory = BundledStoreFactory()
+    private val dir = root.absolutePath
+
+    @AfterTest
+    fun remove() {
+        root.deleteRecursively()
+    }
+
+    private fun texts(sql: String): List<String> = readOnlyDriver(File(root, "acervo.db").absolutePath).use { driver ->
+        driver.rows(sql) { cursor ->
+            val count = sql.substringAfter("SELECT ").substringBefore(" FROM").split(',').size
+            with(Columns(cursor)) { List(count) { text() ?: "∅" }.joinToString("|") }
+        }
+    }
+
+    private suspend fun create() = factory.createAcervo(dir, AT)
+
+    @Test
+    fun theDatabaseIsMadeByItsMigrationAndNothingElse() = runBlocking {
+        assertFalse(factory.acervoExists(dir))
+        create()
+        assertTrue(factory.acervoExists(dir))
+        assertEquals(listOf("0000_init.sql"), factory.openAcervo(dir, writable = false).use { it.appliedMigrations() })
+        assertFalse(File(root, "acervo.db.new").exists())
+    }
+
+    @Test
+    fun everyColumnIsClassifiedAsTravellingOrLocal() = runBlocking {
+        create()
+        for ((table, classified) in CLASSIFIED) {
+            val (columns, _) = classified
+            val real = texts("SELECT name FROM pragma_table_info('$table') ORDER BY cid")
+            assertEquals(columns.split(", "), real, table)
+        }
+        val tables = texts("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'")
+        val known = CLASSIFIED.keys + "__migrations"
+        assertTrue(tables.all { it in known || it.startsWith("_") }, "an unclassified table: $tables")
+    }
+
+    @Test
+    fun aWriteIsReadBackAndNotedInTheLogOfChanges() = runBlocking {
+        create()
+        factory.openAcervo(dir, writable = true).use { store ->
+            store.write(NOW) {
+                insertBook(BOOK)
+                saveState(BookStateRow("b1", 12, 1.5, true, AT))
+                saveFile(BookFileRow("b1", 100, 5, "ok", null, "file", AT))
+            }
+            val rows = store.rows()
+            assertEquals(listOf(BOOK), rows.books)
+            assertEquals(listOf(BookStateRow("b1", 12, 1.5, true, AT)), rows.states)
+            assertEquals(listOf(BookFileRow("b1", 100, 5, "ok", null, "file", AT)), rows.files)
+        }
+        assertEquals(listOf("book|b1", "book_state|b1"), texts("SELECT entity, uid FROM change ORDER BY entity"))
+    }
+
+    @Test
+    fun theFilesOfThisDeviceNeverEnterTheLogOfChanges() = runBlocking {
+        create()
+        factory.openAcervo(dir, writable = true).use { store ->
+            store.write(NOW) { saveFile(BookFileRow("b1", 100, 5, "ok", null, "file", AT)) }
+        }
+        assertEquals(emptyList(), texts("SELECT entity FROM change"))
+    }
+
+    @Test
+    fun aBookIsMarkedAsDeletedNeverRemoved() = runBlocking {
+        create()
+        factory.openAcervo(dir, writable = true).use { store ->
+            store.write(NOW) {
+                insertBook(BOOK)
+                saveState(BookStateRow("b1", 12, 1.5, true, AT))
+                saveFile(BookFileRow("b1", 100, 5, "ok", null, "file", AT))
+            }
+            store.write(NOW + 1) { deleteBook("b1", AT) }
+            val rows = store.rows()
+            assertTrue(rows.books.single().deleted)
+            assertEquals(BookStateRow("b1", 1, null, null, null), rows.states.single())
+            assertTrue(rows.files.isEmpty())
+            store.write(NOW + 2) { reviveBook("b1", "novo/livro.pdf", "Outro", "hash") }
+            assertEquals(
+                BookRow("b1", "novo/livro.pdf", "pdf", "Outro", "hash", AT, deleted = false),
+                store.rows().books.single(),
+            )
+        }
+        val refused = assertFailsWith<Exception> {
+            readOnlyDriver(File(root, "acervo.db").absolutePath).use { it.run("DELETE FROM book") }
+        }
+        assertTrue(refused.message.orEmpty().isNotEmpty())
+        writableDriver(File(root, "acervo.db").absolutePath).use { driver ->
+            val failure = assertFailsWith<Exception> { driver.run("DELETE FROM book") }
+            assertTrue("never removed" in failure.message.orEmpty(), failure.message)
+        }
+    }
+
+    @Test
+    fun theStampsOfChangesGrowAndFollowTheClockOfTheWrite() = runBlocking {
+        create()
+        factory.openAcervo(dir, writable = true).use { store ->
+            store.write(NOW) { insertBook(BOOK) }
+            store.write(NOW) { saveState(BookStateRow("b1", 2, null, null, null)) }
+        }
+        val stamps = texts("SELECT stamp FROM change ORDER BY seq").map { it.toLong() }
+        assertEquals(listOf(NOW, NOW + 1), stamps)
+    }
+
+    @Test
+    fun noWorkspaceOrCollectionExchangeReadsTheCatalog() {
+        val sources =
+            listOf(
+                "../core/src/commonMain/kotlin/com/luk3rr/mind/core/sync",
+                "src/commonMain/kotlin/com/luk3rr/mind/data/exchange",
+            )
+        val files = sources.flatMap { File(it).walkTopDown().filter { f -> f.extension == "kt" }.toList() }
+        assertTrue(files.isNotEmpty())
+        files.forEach { assertFalse("acervo" in it.readText().lowercase(), it.path) }
+    }
+}

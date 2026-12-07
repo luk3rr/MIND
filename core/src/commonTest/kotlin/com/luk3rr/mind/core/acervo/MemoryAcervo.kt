@@ -1,0 +1,99 @@
+/*
+ * Filename: acervo/MemoryAcervo.kt
+ * Created on: December 7, 2026
+ * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+ */
+
+package com.luk3rr.mind.core.acervo
+
+import com.luk3rr.mind.core.planning.MemoryPlanning
+import com.luk3rr.mind.core.store.AcervoRows
+import com.luk3rr.mind.core.store.AcervoStore
+import com.luk3rr.mind.core.store.AcervoWriter
+import com.luk3rr.mind.core.store.BookFileRow
+import com.luk3rr.mind.core.store.BookRow
+import com.luk3rr.mind.core.store.BookStateRow
+import com.luk3rr.mind.core.store.StoreFactory
+
+internal const val ACERVO_MIGRATION = "a0"
+
+/** A data folder whose catalog database is kept in memory; a write that fails leaves it as it was. */
+internal class MemoryAcervo(val planning: MemoryPlanning = MemoryPlanning()) : StoreFactory by planning {
+    var rows: AcervoRows? = null
+    var applied = listOf(ACERVO_MIGRATION)
+    var failWrites = false
+    var migrated = 0
+    val copies = mutableListOf<String>()
+
+    override suspend fun acervoExists(dataDir: String) = rows != null
+
+    override suspend fun createAcervo(dataDir: String, appliedAt: String) {
+        rows = AcervoRows()
+    }
+
+    override suspend fun migrateAcervo(dataDir: String, appliedAt: String) {
+        migrated += 1
+        applied = listOf(ACERVO_MIGRATION)
+    }
+
+    override suspend fun keepAcervoCopy(dataDir: String, why: String) {
+        copies += why
+    }
+
+    override suspend fun openAcervo(dataDir: String, writable: Boolean): AcervoStore = Store(writable)
+
+    private inner class Store(private val writable: Boolean) : AcervoStore {
+        override suspend fun appliedMigrations() = applied
+
+        override suspend fun rows() = checkNotNull(this@MemoryAcervo.rows)
+
+        override suspend fun <T> write(nowMs: Long, block: AcervoWriter.() -> T): T {
+            check(writable) { "read only" }
+            val saved = this@MemoryAcervo.rows
+            return try {
+                Writer().block().also { check(!failWrites) { "the disk is full" } }
+            } catch (@Suppress("TooGenericExceptionCaught") error: Exception) {
+                this@MemoryAcervo.rows = saved
+                throw error
+            }
+        }
+
+        override fun close() = Unit
+    }
+
+    private inner class Writer : AcervoWriter {
+        override fun rows() = checkNotNull(this@MemoryAcervo.rows)
+
+        private fun change(edit: AcervoRows.() -> AcervoRows) {
+            this@MemoryAcervo.rows = rows().edit()
+        }
+
+        private fun edit(uid: String, edit: BookRow.() -> BookRow) = change {
+            copy(books = books.map { if (it.uid == uid) it.edit() else it })
+        }
+
+        override fun insertBook(book: BookRow) = change { copy(books = books + book) }
+
+        override fun updateBook(uid: String, relPath: String, title: String, contentHash: String?) =
+            edit(uid) { copy(relPath = relPath, title = title, contentHash = contentHash) }
+
+        override fun deleteBook(uid: String, deletedAt: String) = change {
+            copy(
+                books = books.map { if (it.uid == uid) it.copy(deleted = true) else it },
+                files = files.filterNot { it.bookUid == uid },
+                states = states.map { if (it.bookUid == uid) BookStateRow(uid, 1, null, null, null) else it },
+            )
+        }
+
+        override fun reviveBook(uid: String, relPath: String, title: String, contentHash: String?) =
+            edit(uid) { copy(deleted = false, relPath = relPath, title = title, contentHash = contentHash) }
+
+        override fun saveState(state: BookStateRow) = change {
+            copy(states = states.filterNot { it.bookUid == state.bookUid } + state)
+        }
+
+        override fun saveFile(file: BookFileRow) = change {
+            copy(files = files.filterNot { it.bookUid == file.bookUid } + file)
+        }
+    }
+}

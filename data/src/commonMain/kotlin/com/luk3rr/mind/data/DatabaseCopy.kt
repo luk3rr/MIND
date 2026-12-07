@@ -105,7 +105,7 @@ internal fun pruneSyncBackups(dir: String, name: String = "workspace") {
         .forEach { (file) -> deleteFile("$folder/$file") }
 }
 
-private fun keepCopyBeforeExchange(dir: String, stamp: String, name: String) {
+internal fun keepCopyBeforeExchange(dir: String, stamp: String, name: String) {
     val target = newSyncBackup(dir, stamp, name)
     val draft = "$target.part"
     deleteFile(draft)

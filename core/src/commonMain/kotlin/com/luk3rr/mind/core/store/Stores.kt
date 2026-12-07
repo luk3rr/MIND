@@ -239,7 +239,8 @@ interface StoreFactory :
     RegistryFiles,
     DataFolderFiles,
     PlanningFiles,
-    CollectionsFiles {
+    CollectionsFiles,
+    AcervoFiles {
     /** Opens `<dataDir>/app.db` read-only; fails with an exception when the file is missing. */
     suspend fun openApp(dataDir: String): AppStore
 
@@ -274,4 +275,5 @@ data class KnownMigrations(
     val workspace: List<String>,
     val planning: List<String> = emptyList(),
     val collections: List<String> = emptyList(),
+    val acervo: List<String> = emptyList(),
 )

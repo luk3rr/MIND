@@ -1,0 +1,67 @@
+/*
+ * Filename: acervo/AcervoSession.kt
+ * Created on: December 7, 2026
+ * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+ */
+
+package com.luk3rr.mind.core.acervo
+
+import com.luk3rr.mind.core.clock.Clock
+import com.luk3rr.mind.core.contract.ErrorCode
+import com.luk3rr.mind.core.contract.Result
+import com.luk3rr.mind.core.contract.fail
+import com.luk3rr.mind.core.fsrs.Iso
+import com.luk3rr.mind.core.planning.Refused
+import com.luk3rr.mind.core.store.AcervoRows
+import com.luk3rr.mind.core.store.AcervoWriter
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+
+private const val NOT_WRITABLE = "O acervo está somente para leitura: nada foi alterado."
+
+/**
+ * The open catalog shared by its use cases: one action at a time, each in one transaction. The database is made on
+ * the first write, so looking at the catalog of a folder that has none leaves it as it was.
+ */
+internal class AcervoSession(
+    private val database: AcervoDatabase,
+    private val nowMs: Clock,
+    /** Whether the data folder may be written: it is the app's own copy and no other app holds it. */
+    private val writable: suspend () -> Boolean,
+) : AutoCloseable {
+    private val lock = Mutex()
+
+    /** What the catalog holds, and whether it may be changed; nothing when there is no database yet. */
+    suspend fun read(): Result<Pair<AcervoRows, Boolean>> = lock.withLock {
+        guarded("Não foi possível abrir o acervo") {
+            val canWrite = writable()
+            val rows = if (database.exists()) database.store(canWrite).rows() else AcervoRows()
+            Result.Ok(rows to canWrite)
+        }
+    }
+
+    /** Runs one action in one transaction; a refusal inside it keeps nothing. */
+    suspend fun <T> changing(block: AcervoWriter.(now: String) -> T): Result<T> = lock.withLock {
+        if (!writable()) return@withLock fail(ErrorCode.VALIDATION_ERROR, NOT_WRITABLE)
+        guarded("Não foi possível gravar o acervo") {
+            val instant = nowMs()
+            val now = Iso.format(instant)
+            database.createIfMissing()
+            Result.Ok(database.store(canWrite = true).write(instant) { block(now) })
+        }
+    }
+
+    /** Whether this device has a catalog. */
+    suspend fun exists(): Boolean = lock.withLock { database.exists() }
+
+    private suspend fun <T> guarded(what: String, block: suspend () -> Result<T>): Result<T> = try {
+        block()
+    } catch (refused: Refused) {
+        refused.failure
+    } catch (@Suppress("TooGenericExceptionCaught") error: Exception) {
+        database.close()
+        fail(ErrorCode.OPEN_FAILED, "$what: ${error.message}")
+    }
+
+    override fun close() = database.close()
+}

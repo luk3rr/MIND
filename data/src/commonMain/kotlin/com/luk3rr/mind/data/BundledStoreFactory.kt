@@ -11,6 +11,7 @@ package com.luk3rr.mind.data
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.sqlite.execSQL
+import com.luk3rr.mind.core.store.AcervoStore
 import com.luk3rr.mind.core.store.AppStore
 import com.luk3rr.mind.core.store.AppWritableStore
 import com.luk3rr.mind.core.store.CollectionsStore
@@ -303,6 +304,29 @@ class BundledStoreFactory(
     override fun collectionsCopies(dataDir: String) = collectionsCopiesOf(dataDir)
 
     private fun collectionsFile(dataDir: String) = "$dataDir/collections.db"
+
+    override suspend fun acervoExists(dataDir: String) = fileExists(acervoFile(dataDir))
+
+    override suspend fun createAcervo(dataDir: String, appliedAt: String) {
+        // Made aside and renamed, so a failure in between never leaves a database with only part of its tables.
+        val draft = acervoFile(dataDir) + ".new"
+        listOf("", "-wal", "-shm").forEach { deleteFile(draft + it) }
+        createDatabase(draft, GeneratedMigrations.acervo, appliedAt)
+        renameFile(draft, acervoFile(dataDir))
+    }
+
+    override suspend fun openAcervo(dataDir: String, writable: Boolean): AcervoStore {
+        val path = acervoFile(dataDir)
+        if (!writable) return SqlAcervoStore(readOnlyDriver(path))
+        return SqlAcervoStore(writableDriver(path), ChangeWriter(writerId(dataDir), nowMs))
+    }
+
+    override suspend fun migrateAcervo(dataDir: String, appliedAt: String) =
+        migrateDatabase(acervoFile(dataDir), GeneratedMigrations.acervo, appliedAt)
+
+    override suspend fun keepAcervoCopy(dataDir: String, why: String) = keepCopyBeforeExchange(dataDir, why, "acervo")
+
+    private fun acervoFile(dataDir: String) = "$dataDir/acervo.db"
 
     override fun workspaceArchives(dataDir: String) = workspaceArchivesOf(dataDir)
 
