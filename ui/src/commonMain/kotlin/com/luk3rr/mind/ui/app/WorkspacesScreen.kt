@@ -31,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.contract.WorkspaceInfo
+import com.luk3rr.mind.core.listing.sliceOf
 import com.luk3rr.mind.ui.controls.Button
 import com.luk3rr.mind.ui.controls.Card
 import com.luk3rr.mind.ui.controls.OutlinedButton
@@ -97,7 +98,8 @@ private fun WorkspaceList(
     val scope = rememberCoroutineScope()
     val saver = LocalBackupSaver.current
     val collections = model.collections
-    val shown = collections.narrow(stage.list)
+    var query by remember { mutableStateOf("") }
+    val shown = findByName(collections.narrow(stage.list), query)
     Column(
         Modifier.padding(24.dp).verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -116,6 +118,15 @@ private fun WorkspaceList(
         model.backupNotice?.let { Notice(it, MaterialTheme.colorScheme.primary, Modifier.testTag("backup-notice")) }
         backupProblem?.let { Notice(it, MaterialTheme.colorScheme.error, Modifier.testTag("backup-error")) }
         (collections.choice as? CollectionChoice.One)?.let { chosen -> AbsentNote(collections, chosen.uid) }
+        if (stage.list.isNotEmpty()) {
+            OutlinedTextField(
+                query,
+                { query = it },
+                Modifier.fillMaxWidth().testTag("workspace-search"),
+                placeholder = { Text("Buscar workspace") },
+                singleLine = true,
+            )
+        }
         EmptyNote(stage.list.isEmpty(), shown.isEmpty())
         shown.forEach { workspace ->
             Row(
@@ -140,6 +151,10 @@ private fun WorkspaceList(
     action?.let { WorkspaceDialog(it, model) { action = null } }
     if (backing) CollectionsBackupDialog(collections.backup, collections.view.writable) { backing = false }
 }
+
+/** The workspaces whose name has every word of [query], ignoring case and accents; all of them when it is blank. */
+internal fun findByName(all: List<WorkspaceInfo>, query: String): List<WorkspaceInfo> =
+    sliceOf(all, query, 1, all.size.coerceAtLeast(1)) { it.name }.matched
 
 /** What to say when there is no workspace to show: none at all, or none in the collection chosen. */
 @Composable
