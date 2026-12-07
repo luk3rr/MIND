@@ -5,7 +5,7 @@
 - Profile: mvp   Depth: Standard   Tests: Standard
 - Project type: brownfield   Repos: ~/Projects/MIND
 - Switches: collaborators=off reviewers=off plan_approval=off walking_skeleton=off autonomy=autonomous iteration=unit-major
-- Verification command: o mesmo das intents anteriores (`.aidlc/261203-kmp-practice-filters/state.md`)
+- Verification command: o mesmo das intents anteriores (`.aidlc/archived/261203-kmp-practice-filters/state.md`)
 - Language: chat=pt-BR files=pt-BR
 - Current: phase=construction   Updated: 2026-12-01
 

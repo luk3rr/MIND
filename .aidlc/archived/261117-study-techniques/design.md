@@ -60,7 +60,7 @@ Ciclo de uma resposta: no modo imediato o feedback é instantâneo; nos outros d
 
 ## 2.1 Codebase analysis
 
-Base de conhecimento: [`.aidlc/codekb/MIND/`](../codekb/MIND/README.md), atualizada de `240ed43` para o HEAD `4e7cc4e` (v0.7.0) em 2026-11-17 e revisada com o usuário (mudanças desde a última análise, baseline e a regra "questões fora do FSRS"). [src: .aidlc/codekb/MIND/README.md]
+Base de conhecimento: [`.aidlc/codekb/MIND/`](../../codekb/MIND/README.md), atualizada de `240ed43` para o HEAD `4e7cc4e` (v0.7.0) em 2026-11-17 e revisada com o usuário (mudanças desde a última análise, baseline e a regra "questões fora do FSRS"). [src: .aidlc/codekb/MIND/README.md]
 
 ### Arquitetura em uma imagem
 

@@ -40,7 +40,7 @@
 
 ### UNIT-1 Base e configurações   Status: verified (2026-11-18, exit 0)
 
-- [x] T-1.1 Rodar o `pnpm e2e` do baseline e registrar as falhas anteriores — covers A11 — files: `.aidlc/261117-study-techniques/construction/build-and-test.md` — test: saída do `pnpm e2e` registrada
+- [x] T-1.1 Rodar o `pnpm e2e` do baseline e registrar as falhas anteriores — covers A11 — files: `.aidlc/archived/261117-study-techniques/construction/build-and-test.md` — test: saída do `pnpm e2e` registrada
 - [x] T-1.2 Acrescentar as colunas `confidence`, `releaseAt` e `seenAt` a `attempt` e a tabela `pretestAttempt` em `workspace-schema.ts` — covers NFR-1 — files: `src/core/db/workspace-schema.ts` — test: `src/core/db/db.test.ts`
 - [x] T-1.3 Gerar a migração `0004` com `pnpm db:generate` e acrescentar o `UPDATE` que marca as respostas antigas como vistas — covers NFR-1 — files: `src/core/db/migrations/workspace/0004_*.sql`, `meta/` — test: migração de um banco `0003` populado (respostas preservadas, `release_at = seen_at = answered_at`)
 - [x] T-1.4 Criar `PracticeSettings` (`get`, `set`, `reset`) com validação zod e os padrões `immediate`, confiança desligada e intercalação desligada — covers FR-21 — files: `src/core/practice/settings.ts` — test: `src/core/practice/settings.test.ts`
