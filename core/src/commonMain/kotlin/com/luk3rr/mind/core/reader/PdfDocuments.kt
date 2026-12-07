@@ -44,4 +44,10 @@ interface PdfDocuments {
 
     /** A page drawn at [scale] pixels per point: all of it, or only [area]. */
     suspend fun draw(path: String, page: Int, scale: Double, area: PixelArea? = null): PageImage
+
+    /** The title in the metadata of the file, which may be blank; `null` where the platform does not read it. */
+    suspend fun title(path: String): String? = null
+
+    /** Lets go of the file: the documents kept open for [path] are closed, so the file can be changed or removed. */
+    suspend fun release(path: String) = Unit
 }

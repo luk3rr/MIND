@@ -80,4 +80,34 @@ class PdfBoxDocumentsTest {
         )
         assertEquals(emptyList(), documents.outline(pdf("three-pages")))
     }
+
+    @Test
+    fun aFileThatIsChangedIsOpenedAgain() = runBlocking {
+        val file = File(scratchFolder("changed"), "book.pdf")
+        writeSyntheticPdf(file, pages = 2)
+        assertEquals(2, documents.pageSizes(file.path).size)
+        writeSyntheticPdf(file, pages = 5)
+        assertEquals(5, documents.pageSizes(file.path).size)
+        assertEquals(1, documents.openCount, "the old version is closed")
+    }
+
+    @Test
+    fun releasingAFileClosesItsDocuments() = runBlocking {
+        val file = File(scratchFolder("release"), "book.pdf")
+        writeSyntheticPdf(file)
+        documents.pageSizes(file.path)
+        assertEquals(1, documents.openCount)
+        documents.release(file.path)
+        assertEquals(0, documents.openCount)
+        assertEquals(3, documents.pageSizes(file.path).size)
+    }
+
+    @Test
+    fun theTitleIsTheOneInTheMetadata() = runBlocking {
+        val folder = scratchFolder("title")
+        val titled = File(folder, "titled.pdf").also { writeSyntheticPdf(it, title = "A (good) title") }
+        val plain = File(folder, "plain.pdf").also { writeSyntheticPdf(it) }
+        assertEquals("A (good) title", documents.title(titled.path))
+        assertTrue(documents.title(plain.path).isNullOrBlank())
+    }
 }

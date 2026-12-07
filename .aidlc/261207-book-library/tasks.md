@@ -14,12 +14,12 @@ Goal: a pessoa escolhe a pasta, vê os livros, lê e retoma. DoD: testes de inte
 
 ## Tasks
 
-### UNIT-1 PDF aberto direto   Status: pending
+### UNIT-1 PDF aberto direto   Status: verified (2026-12-07, exit 0)
 Plano de código (a aprovar): `core/.../reader/PdfDocuments.kt` (`title`, `release`); `data/.../PdfBoxDocuments.kt` (abertura por arquivo, chave, `release`, `title`); testes `PdfBoxDocumentsTest`, `LargePdfTest` e o gerador `SyntheticPdf` (só em teste).
-- [ ] T-1.1 `load` por arquivo e chave `caminho|tamanho|data`; `release(path)` — covers FR-16, NFR-8 — test: arquivo reescrito é relido; `release` solta o arquivo
-- [ ] T-1.2 `title(path)` dos metadados — covers FR-5 — test: PDF com e sem título
-- [ ] T-1.3 Gerador de PDF sintético em fluxo (n páginas, N MB de lixo) — covers NFR-1 — test: PDFBox lê o gerado; apagado ao fim (M-43)
-- [ ] T-1.4 Teste de memória: JVM filho com `-Xmx96m` abre, lê o tamanho das páginas e desenha a página 1 de um PDF de 256 MB — covers FR-16, NFR-1 — test: o código antigo falharia (prova pelo `readBytes`)
+- [x] T-1.1 `load` por arquivo e chave `caminho|tamanho|data`; `release(path)` — covers FR-16, NFR-8 — test: arquivo reescrito é relido; `release` solta o arquivo
+- [x] T-1.2 `title(path)` dos metadados — covers FR-5 — test: PDF com e sem título
+- [x] T-1.3 Gerador de PDF sintético em fluxo (n páginas, N MB de lixo) — covers NFR-1 — test: PDFBox lê o gerado; apagado ao fim (M-43)
+- [x] T-1.4 Teste de memória: JVM filho com `-Xmx96m` abre, lê o tamanho das páginas e desenha a página 1 de um PDF de 256 MB — covers FR-16, NFR-1 — test: o código antigo falharia (prova pelo `readBytes`)
 
 ### UNIT-2 Banco `acervo.db`   Status: pending
 Plano de código (a aprovar): `data/migrations/acervo/0000_init.sql`; `data/build.gradle.kts` (`GeneratedMigrations.acervo`); `core/.../store/AcervoStore.kt` (porta, linhas, `AcervoFiles`) e `StoreFactory`; `data/.../SqlAcervoStore.kt`; `BundledStoreFactory`; `KnownMigrations.acervo` e `MindCore`; `core/.../acervo/AcervoDatabase.kt` e `AcervoSession.kt`.

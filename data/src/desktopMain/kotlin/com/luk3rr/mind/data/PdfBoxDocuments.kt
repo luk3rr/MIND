@@ -129,9 +129,12 @@ private fun render(document: PDDocument, page: Int, scale: Double, area: PixelAr
     return PageImage(png, part.width, part.height)
 }
 
+/**
+ * Opens the file itself: PDFBox reads the parts it needs when it needs them, so a book of hundreds of megabytes costs
+ * little memory. The file stays open while the document is kept, which [PdfBoxDocuments.release] ends.
+ */
 private fun load(path: String): PDDocument = try {
-    // From the bytes, so no handle keeps the file from being removed while it is cached.
-    Loader.loadPDF(File(path).readBytes())
+    Loader.loadPDF(File(path))
 } catch (failure: InvalidPasswordException) {
     throw ExtractionException(ErrorCode.PDF_PROTECTED, "O PDF está protegido por senha.", failure)
 } catch (failure: IOException) {
@@ -160,6 +163,11 @@ internal fun glyphsOf(words: List<OcrWord>): List<Glyph> {
     return glyphs
 }
 
+/** A file as it is on disk: a file that is changed is another document, so it is opened again. */
+private data class Version(val path: String, val length: Long, val modified: Long) {
+    constructor(file: File) : this(file.path, file.length(), file.lastModified())
+}
+
 /**
  * Reads and draws PDF files with PDFBox, keeping a few documents open; one call runs at a time. A page that is a
  * picture is read by [ocr] when its characters are asked for to select text, and its words are kept in [cache].
@@ -167,16 +175,31 @@ internal fun glyphsOf(words: List<OcrWord>): List<Glyph> {
 internal class PdfBoxDocuments(private val ocr: OcrEngine? = null, private val cache: OcrCache? = null) :
     PdfDocuments,
     AutoCloseable {
-    private val open = linkedMapOf<String, PDDocument>()
+    private val open = linkedMapOf<Version, PDDocument>()
     private val guard = Mutex()
+
+    private fun closeOf(path: String, except: Version? = null) {
+        open.keys.filter { it.path == path && it != except }.forEach { open.remove(it)?.close() }
+    }
 
     private suspend fun <T> with(path: String, block: (PDDocument) -> T): T = withContext(Dispatchers.IO) {
         guard.withLock {
-            val document = open.remove(path) ?: load(path)
-            open[path] = document
+            val version = Version(File(path))
+            closeOf(path, except = version)
+            val document = open.remove(version) ?: load(path)
+            open[version] = document
             while (open.size > OPEN_DOCUMENTS) open.remove(open.keys.first())?.close()
             block(document)
         }
+    }
+
+    /** How many documents are kept open. */
+    internal val openCount: Int get() = open.size
+
+    override suspend fun title(path: String): String? = with(path) { it.documentInformation?.title }
+
+    override suspend fun release(path: String) = withContext(Dispatchers.IO) {
+        guard.withLock { closeOf(path) }
     }
 
     override suspend fun pageSizes(path: String) = with(path) { document -> document.pages.map(::sizeOf) }
