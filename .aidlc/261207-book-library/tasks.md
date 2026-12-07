@@ -58,7 +58,7 @@ Plano de código (a aprovar): `ui/.../AcervoModel.kt`, `AcervoScreen.kt`, `BookC
 - [x] T-5.6 Menu e diálogos: abrir, janela, detalhes, zerar progresso, remover; só leitura desativa — covers FR-9, FR-11, FR-19 — test: diálogos
 - [x] T-5.7 Capturas nos dois temas e `check-ui-style` — covers NFR-5 — test: capturas
 
-### UNIT-6 Fechamento   Status: pending
-- [ ] T-6.1 Guia de estilo (cartão de livro e grade), codekb (`data-model`, `interactions`, `code-structure`), backlog (BL-61 feito, BL-62), roadmap
-- [ ] T-6.2 Medição com o PDF real de 285 MB (memória e tempo de abertura da página 1), registrada em `construction/build-and-test.md` sem dados pessoais
-- [ ] T-6.3 `make quality`, `make check` e CI verde na `main`
+### UNIT-6 Fechamento   Status: verified
+- [x] T-6.1 Guia de estilo (cartão de livro e grade), codekb (`data-model`, `interactions`, `code-structure`), backlog (BL-61 feito, BL-62), roadmap
+- [x] T-6.2 Medição com o PDF real de 285 MB (memória e tempo de abertura da página 1), registrada em `construction/build-and-test.md` sem dados pessoais
+- [x] T-6.3 `make quality`, `make check` e CI verde na `main`

@@ -82,6 +82,7 @@ Todos em `com.luk3rr.mind.ui.controls`, com os mesmos nomes e parâmetros dos do
 | Painel ao lado de uma tela | `SidePanelLayout`, com `PanelTabs` e `PanelRow` | Fixo ao lado; sem espaço (menos de 700 dp), gaveta sobre o conteúdo; as abas do painel seguem o padrão das abas da moldura: a atual na cor do painel, unida ao conteúdo, e as demais recuadas na barra da cor `frame`, com cantos só em cima |
 | Pastas de uma lista de materiais | `FolderPanel` em um `SidePanelLayout` (Biblioteca) | "Todos os materiais", "Sem pasta" e cada pasta com a contagem; o menu da pasta (⋯) tem Renomear e Apagar |
 | Coleções de workspaces | `CollectionPanel` em um `SidePanelLayout` (tela Workspaces) | "Todos os workspaces", "Sem coleção" e cada coleção com a contagem; o menu (⋯) tem Renomear e Apagar; os cartões mostram as coleções e têm "Coleções…" |
+| Coleção de livros com capa (Acervo) | `BookCard` em `LazyVerticalGrid` com `GridCells.Adaptive(160.dp)` | Cartão com a capa em retrato (ou a inicial do título sobre `surfaceVariant` enquanto não há capa), título em até duas linhas, a situação em `danger` quando o livro não abre e o progresso em texto discreto; as ações ficam no `ActionMenu` "Mais"; o cartão de um livro que não abre fica esmaecido |
 | Faixa de filtro de uma lista de materiais | `FilterStrip` (Gerar itens) ou `TagFilter` (Biblioteca) | `SelectBox` de pasta e as tags como botões; a tag ativa é preenchida e leva ×; "Limpar filtro" aparece enquanto algo filtra |
 
 Regras de uso:
@@ -137,7 +138,7 @@ faixa por linha e por página. Junto ao fim da seleção fica uma barra flutuant
 caracteres e o intervalo de páginas (ou "área" no retângulo de Alt + arrastar) e as ações Copiar, Criar card do trecho,
 Gerar com o modelo, Recortar imagem e Fechar. Ela não cobre o fim da seleção, fica dentro da área das páginas e some
 com Esc ou ao clicar fora. Os gestos e teclas ficam num ícone "?" discreto na faixa de baixo, que os lista em grupos ao passar o mouse
-(`HelpHint`); a faixa só mostra a página.
+(`HelpHint`); a faixa só mostra a página. Num livro do Acervo a barra só tem Copiar e Fechar.
 
 ## Como o padrão é mantido
 

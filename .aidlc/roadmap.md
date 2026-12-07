@@ -272,3 +272,9 @@ Do lado do autor, antes da R4: `git push` para a primeira execução da CI (`.gi
 - **Entregue:** o formato do banco do workspace preparado para a sincronização contínua (BL-42, parte 1): identificador global, registro de mudanças, apagamento por marca, fatos de aprovação, desfazer por horário e aparelho, cópia antes de converter.
 - **Aprendido:** o filtro da marca tirou a cobertura de índices e só a medição contra o código anterior mostrou (M-44).
 - **Próxima:** BL-43 (backup do planejamento); depois a fusão e troca incremental do BL-42.
+
+## Retrospectiva da intent book-library (2026-12-07)
+
+- **Entregue:** o Acervo (BL-61, fase 1, desktop): catálogo dos PDFs de uma pasta do aparelho em `acervo.db`, varredura que só relê o que mudou, capa e título (Calibre quando houver), leitor só de leitura com estado por livro, e o PDF aberto direto do arquivo, sem carregar o arquivo inteiro na memória.
+- **Aprendido:** um PDF de centenas de MB abre e desenha a primeira página com 96 MB de heap quando o PDFBox lê do arquivo e não de um vetor de bytes; o teste com processo filho de heap limitado é o que prova isso.
+- **Próxima:** BL-62 (backup do `acervo.db`) e BL-63 (Acervo no Android e sincronização do catálogo).

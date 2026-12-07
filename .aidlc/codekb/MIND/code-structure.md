@@ -8,8 +8,10 @@ Status: draft · Confiança: alta
 | `data/src/commonMain` | SQLite sobre SQLDelight (`Sql*.kt`, `sqldelight/`), migrações |
 | `data/src/jvmShared` | arquivos, DOCX e XLSX, páginas web, backup `.zip`, chave do provedor, sincronização |
 | `data/src/desktopMain` | PDFBox (leitura e índice), Tesseract (OCR, com dados em `resources/tessdata`), mDNS, abrir arquivo original |
+| `core/.../core/acervo`, `core/.../core/reader/PdfReading.kt` | Acervo (catálogo de livros de uma pasta do aparelho): sessão do `acervo.db`, varredura (`AcervoScan`), serviço e leitor de livros; `PdfReading` é a leitura de PDF por caminho que materiais e livros compartilham |
 | `data/migrations/{app,workspace}` | SQL das migrações; uma migração publicada nunca é editada |
 | `ui/src/commonMain/.../ui/app` | telas e seus modelos |
+| `ui/.../app/Acervo*.kt`, `BookCard.kt`, `BookWindows.kt`, `ReaderSource.kt` | tela do Acervo, cartões, janelas de livros; `ReaderSource` separa material (`MaterialSource`) de livro (`BookSource`) no leitor |
 | `ui/src/commonMain/.../ui/controls` | controles próprios (botões, campos, seleção, menu de ações, tabela, painel lateral) |
 | `ui/src/commonMain/.../ui/theme` | paletas Dracula e Alucard, letra e medidas |
 | `desktopApp` | `Main.kt`, estado da janela, `SelfTest.kt` (autoteste do app empacotado) |
