@@ -32,6 +32,7 @@ data class BookFileRow(
     val size: Long,
     val modifiedMs: Long,
     val status: String,
+    val pages: Int?,
     val coverName: String?,
     val titleSource: String,
     val seenAt: String,

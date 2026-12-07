@@ -1,0 +1,88 @@
+/*
+ * Filename: acervo/BookModels.kt
+ * Created on: December 7, 2026
+ * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+ */
+
+package com.luk3rr.mind.core.acervo
+
+/** What is known about the file of a book (`book_file.status`). */
+object BookStatus {
+    /** Found by the scan and not read yet: its name, cover and page count are still to be made. */
+    const val NEW = "new"
+    const val OK = "ok"
+
+    /** The folder is there and the file is not. */
+    const val MISSING = "missing"
+
+    /** The PDF asks for a password. */
+    const val LOCKED = "locked"
+
+    /** The PDF cannot be read. */
+    const val BROKEN = "broken"
+}
+
+/** Where the name of a book came from, by priority: the Calibre file, the metadata of the PDF, the name of the file. */
+object TitleSource {
+    const val CALIBRE = "calibre"
+    const val PDF = "pdf"
+    const val FILE = "file"
+}
+
+/** A PDF seen in the folder: where it is (relative, with `/`), its size and when it was last changed. */
+data class FoundFile(val relPath: String, val size: Long, val modifiedMs: Long)
+
+/** What a walk of the folder found: the PDFs, and how many files of other book formats, by extension. */
+data class Listing(val pdfs: List<FoundFile>, val others: Map<String, Int>)
+
+/** A book as the screen shows it. */
+data class BookView(
+    val uid: String,
+    val title: String,
+    val relPath: String,
+    val format: String,
+    val status: String,
+    val size: Long,
+    val modifiedMs: Long,
+    val pages: Int?,
+    val coverReady: Boolean,
+    val titleSource: String,
+    /** The page the person is on, or `null` when the book was never opened. */
+    val page: Int?,
+    val openedAt: String?,
+) {
+    /** Whether the person is at the last page. */
+    val finished: Boolean get() = page != null && pages != null && page >= pages
+}
+
+/** The catalog, and whether it may be changed and whether its folder can be reached. */
+data class CatalogView(val books: List<BookView>, val canWrite: Boolean, val folderAvailable: Boolean)
+
+/** How far a scan is. */
+data class ScanProgress(val phase: ScanPhase, val done: Int, val total: Int)
+
+enum class ScanPhase { LISTING, COMPARING, READING }
+
+/** What a scan did. [folderUnavailable] is set when nothing was changed because the folder could not be trusted. */
+data class ScanReport(
+    val books: Int,
+    val added: List<String>,
+    val changed: List<String>,
+    val moved: List<String>,
+    val missing: List<String>,
+    val otherFormats: Map<String, Int>,
+    val folderUnavailable: Boolean = false,
+)
+
+/** What the reader is given to open a book. */
+data class OpenedBook(
+    val uid: String,
+    val path: String,
+    val title: String,
+    val page: Int,
+    val zoom: Double?,
+    val continuous: Boolean?,
+)
+
+/** What the screen shows about one book beyond its card. */
+data class BookDetails(val view: BookView, val contentHash: String?, val titleFrom: String)

@@ -34,12 +34,14 @@ CREATE TABLE `book_state` (
 	`opened_at` text
 );
 --> statement-breakpoint
--- What this device knows about the file of a book. `status` is `ok`, `missing`, `locked` or `broken`.
+-- What this device knows about the file of a book. `status` is `new` (to be read by the scan), `ok`, `missing`,
+-- `locked` or `broken`; `pages` is the page count, empty until the file was read.
 CREATE TABLE `book_file` (
 	`book_uid` text PRIMARY KEY NOT NULL,
 	`size` integer NOT NULL,
 	`modified_ms` integer NOT NULL,
 	`status` text NOT NULL,
+	`pages` integer,
 	`cover_name` text,
 	`title_source` text NOT NULL,
 	`seen_at` text NOT NULL

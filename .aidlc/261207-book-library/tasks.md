@@ -29,16 +29,16 @@ Plano de código (a aprovar): `data/migrations/acervo/0000_init.sql`; `data/buil
 - [x] T-2.4 Classificação de colunas: toda coluna viaja ou é local, num único lugar — covers FR-18 — test: `everyColumnIsClassified`
 - [x] T-2.5 A troca de workspaces e a de coleções não leem o `acervo.db` — covers NFR-6 — test
 
-### UNIT-3 Núcleo: varredura e regras   Status: pending
+### UNIT-3 Núcleo: varredura e regras   Status: verified (2026-12-07, exit 0)
 Plano de código (a aprovar): `core/.../acervo/` (`BookFiles` porta, `BookRules`, `BookTitle`, `AcervoScanner`, `AcervoService`, `AcervoModels`), `core/.../AcervoApi.kt` e `CoreApi.kt`; `data/.../desktopMain/DesktopBookFiles.kt` e `actual` do Android (sem acervo); testes em `core` (com portas falsas) e `data` (pastas reais temporárias).
-- [ ] T-3.1 Regras puras: nome (`titleOf`), capa, estado, classificação de arquivo (PDF, outro formato, oculto) — covers FR-3..FR-6 — test: tabelas de casos
-- [ ] T-3.2 Varredura: novo, igual, editado, sumido, movido, voltou, pasta fora do ar — covers FR-3, FR-4, FR-7..FR-10 — test: cenários com portas falsas e contagem de leituras
-- [ ] T-3.3 Trabalho pesado em fila (hash, capa, título, índice), cancelável, consistente — covers NFR-3, NFR-4 — test: cancelar no meio não perde nem corrompe
-- [ ] T-3.4 PDF protegido e corrompido não interrompem; etiquetas — covers FR-12 — test: PDFs de teste
-- [ ] T-3.5 Remover, zerar progresso, abrir (hash sob demanda, "editado na hora"), estado por livro — covers FR-9, FR-11, FR-15 — test: serviço
-- [ ] T-3.6 Desktop: lista recursiva sem ocultos, SHA-256 em fluxo, OPF, `cover.jpg`, cache de capas — covers FR-3, FR-5, FR-6, FR-17 — test: pasta real temporária; árvore igual antes e depois (FR-17)
-- [ ] T-3.7 Editar um PDF sintético (acrescentar índice) e reescanear: mantém uid e progresso, relê índice, capa e título; os não editados não são relidos — covers FR-7 — test: ponta a ponta com PDF real de PDFBox
-- [ ] T-3.8 5 000 PDFs fictícios: reescaneamento sem ler arquivo e rápido — covers NFR-2 — test: contagem e tempo
+- [x] T-3.1 Regras puras: nome (`titleOf`), capa, estado, classificação de arquivo (PDF, outro formato, oculto) — covers FR-3..FR-6 — test: tabelas de casos
+- [x] T-3.2 Varredura: novo, igual, editado, sumido, movido, voltou, pasta fora do ar — covers FR-3, FR-4, FR-7..FR-10 — test: cenários com portas falsas e contagem de leituras
+- [x] T-3.3 Trabalho pesado em fila (hash, capa, título, índice), cancelável, consistente — covers NFR-3, NFR-4 — test: cancelar no meio não perde nem corrompe
+- [x] T-3.4 PDF protegido e corrompido não interrompem; etiquetas — covers FR-12 — test: PDFs de teste
+- [x] T-3.5 Remover, zerar progresso, abrir (hash sob demanda, "editado na hora"), estado por livro — covers FR-9, FR-11, FR-15 — test: serviço
+- [x] T-3.6 Desktop: lista recursiva sem ocultos, SHA-256 em fluxo, OPF, `cover.jpg`, cache de capas — covers FR-3, FR-5, FR-6, FR-17 — test: pasta real temporária; árvore igual antes e depois (FR-17)
+- [x] T-3.7 Editar um PDF sintético (acrescentar índice) e reescanear: mantém uid e progresso, relê índice, capa e título; os não editados não são relidos — covers FR-7 — test: ponta a ponta com PDF real de PDFBox
+- [x] T-3.8 5 000 PDFs fictícios: reescaneamento sem ler arquivo e rápido — covers NFR-2 — test: contagem e tempo
 
 ### UNIT-4 Leitor de livros   Status: pending
 Plano de código (a aprovar): `ui/.../ReaderSource.kt` (interface, `MaterialSource`, `BookSource`), `ReaderModel.kt`, `ReaderSelection.kt`, `ReaderScreen.kt`, `SelectionBar.kt`, `ReaderPanel.kt`, `ReaderWindows.kt`, `ReadingMode.kt`; `ReaderTarget` ganha o livro.

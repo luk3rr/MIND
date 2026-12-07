@@ -40,7 +40,7 @@ internal fun SqlDriver.acervoRows(): AcervoRows {
         }
     }
     val files = rows(
-        "SELECT book_uid, size, modified_ms, status, cover_name, title_source, seen_at " +
+        "SELECT book_uid, size, modified_ms, status, pages, cover_name, title_source, seen_at " +
             "FROM book_file ORDER BY book_uid",
     ) {
         with(Columns(it)) {
@@ -49,6 +49,7 @@ internal fun SqlDriver.acervoRows(): AcervoRows {
                 size = checkNotNull(long()),
                 modifiedMs = checkNotNull(long()),
                 status = checkNotNull(text()),
+                pages = int(),
                 coverName = text(),
                 titleSource = checkNotNull(text()),
                 seenAt = checkNotNull(text()),
@@ -126,12 +127,14 @@ private class SqlAcervoWriter(private val driver: SqlDriver) : AcervoWriter {
     override fun saveFile(file: BookFileRow) {
         driver.run(
             "INSERT OR REPLACE INTO book_file " +
-                "(book_uid, size, modified_ms, status, cover_name, title_source, seen_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                "(book_uid, size, modified_ms, status, pages, cover_name, title_source, seen_at) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
             listOf(
                 file.bookUid,
                 file.size,
                 file.modifiedMs,
                 file.status,
+                file.pages,
                 file.coverName,
                 file.titleSource,
                 file.seenAt,

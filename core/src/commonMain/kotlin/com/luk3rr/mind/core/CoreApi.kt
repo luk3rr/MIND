@@ -139,6 +139,9 @@ interface CoreApi {
     /** The collections: named groups of workspaces, above the workspaces. */
     val collections: CollectionsApi get() = NoCollections
 
+    /** The catalog of books of a folder, above the workspaces. */
+    val acervo: AcervoApi get() = NoAcervo
+
     /** Mirrors `workspace:list`. */
     suspend fun listWorkspaces(): Result<WorkspaceList>
 
@@ -197,6 +200,8 @@ class DefaultCoreApi(
     private val pdfs: com.luk3rr.mind.core.reader.PdfDocuments? = null,
     /** Opens web pages in the browser of the system, when the platform can. */
     private val links: LinkOpener? = null,
+    /** Reads the folder of the book catalog, when the platform can. */
+    private val bookFiles: com.luk3rr.mind.core.acervo.BookFiles? = null,
     nowMs: Clock,
 ) : CoreApi,
     AutoCloseable {
@@ -233,6 +238,14 @@ class DefaultCoreApi(
             ),
             nowMs,
         ) { folder.claimed() && !writer.active() }
+    private val acervoSession =
+        com.luk3rr.mind.core.acervo.AcervoSession(
+            com.luk3rr.mind.core.acervo.AcervoDatabase(factory, dataDir, known.acervo, nowMs),
+            nowMs,
+        ) { folder.claimed() && !writer.active() }
+    override val acervo: AcervoApi = bookFiles?.let {
+        AcervoApiImpl(com.luk3rr.mind.core.acervo.AcervoService(acervoSession, it, pdfs, ids, nowMs))
+    } ?: NoAcervo
     private val identities = com.luk3rr.mind.core.planning.PlanningDevice(factory, dataDir, stores, registry, ids)
     private val collectionsService =
         com.luk3rr.mind.core.collections.CollectionsService(collectionsSession, identities, ids)
@@ -479,6 +492,7 @@ class DefaultCoreApi(
         jobs.close()
         planningSession.close()
         collectionsSession.close()
+        acervoSession.close()
         registry.close()
         stores.close()
         (extractor as? AutoCloseable)?.close()

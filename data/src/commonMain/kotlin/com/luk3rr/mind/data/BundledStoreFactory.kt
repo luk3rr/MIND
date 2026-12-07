@@ -63,6 +63,9 @@ internal expect fun systemOpener(): com.luk3rr.mind.core.library.FileOpener?
 /** Reads and draws PDF files, keeping what it makes for them under [dataDir]; `null` where the platform does not. */
 internal expect fun pdfDocuments(dataDir: String): com.luk3rr.mind.core.reader.PdfDocuments?
 
+/** Reads the folder of the book catalog and keeps its covers; `null` where the platform has no catalog of books. */
+internal expect fun bookFiles(dataDir: String): com.luk3rr.mind.core.acervo.BookFiles?
+
 /** The backups of the workspaces of a data folder, which the platform provides. */
 internal expect fun workspaceArchivesOf(dataDir: String): com.luk3rr.mind.core.backup.WorkspaceArchives
 

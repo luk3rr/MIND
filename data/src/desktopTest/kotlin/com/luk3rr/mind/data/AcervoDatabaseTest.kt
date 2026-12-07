@@ -25,7 +25,7 @@ private const val AT = "2026-12-07T10:00:00.000Z"
 private val CLASSIFIED = mapOf(
     "book" to ("uid, rel_path, format, title, content_hash, created_at, deleted_at" to "travels"),
     "book_state" to ("book_uid, page, zoom, continuous, opened_at" to "travels"),
-    "book_file" to ("book_uid, size, modified_ms, status, cover_name, title_source, seen_at" to "local"),
+    "book_file" to ("book_uid, size, modified_ms, status, pages, cover_name, title_source, seen_at" to "local"),
     "change" to ("entity, uid, seq, stamp, device" to "log"),
     "writer" to ("id, device, now_ms, last_stamp, last_seq" to "local"),
 )
@@ -82,12 +82,12 @@ class AcervoDatabaseTest {
             store.write(NOW) {
                 insertBook(BOOK)
                 saveState(BookStateRow("b1", 12, 1.5, true, AT))
-                saveFile(BookFileRow("b1", 100, 5, "ok", null, "file", AT))
+                saveFile(BookFileRow("b1", 100, 5, "ok", 9, null, "file", AT))
             }
             val rows = store.rows()
             assertEquals(listOf(BOOK), rows.books)
             assertEquals(listOf(BookStateRow("b1", 12, 1.5, true, AT)), rows.states)
-            assertEquals(listOf(BookFileRow("b1", 100, 5, "ok", null, "file", AT)), rows.files)
+            assertEquals(listOf(BookFileRow("b1", 100, 5, "ok", 9, null, "file", AT)), rows.files)
         }
         assertEquals(listOf("book|b1", "book_state|b1"), texts("SELECT entity, uid FROM change ORDER BY entity"))
     }
@@ -96,7 +96,7 @@ class AcervoDatabaseTest {
     fun theFilesOfThisDeviceNeverEnterTheLogOfChanges() = runBlocking {
         create()
         factory.openAcervo(dir, writable = true).use { store ->
-            store.write(NOW) { saveFile(BookFileRow("b1", 100, 5, "ok", null, "file", AT)) }
+            store.write(NOW) { saveFile(BookFileRow("b1", 100, 5, "ok", 9, null, "file", AT)) }
         }
         assertEquals(emptyList(), texts("SELECT entity FROM change"))
     }
@@ -108,7 +108,7 @@ class AcervoDatabaseTest {
             store.write(NOW) {
                 insertBook(BOOK)
                 saveState(BookStateRow("b1", 12, 1.5, true, AT))
-                saveFile(BookFileRow("b1", 100, 5, "ok", null, "file", AT))
+                saveFile(BookFileRow("b1", 100, 5, "ok", 9, null, "file", AT))
             }
             store.write(NOW + 1) { deleteBook("b1", AT) }
             val rows = store.rows()

@@ -27,3 +27,5 @@ internal actual fun webPages(): WebPages = JvmWebPages
 
 internal actual fun pdfDocuments(dataDir: String): com.luk3rr.mind.core.reader.PdfDocuments? =
     PdfBoxDocuments(TesseractOcr(File(dataDir, "tessdata")), OcrCache(File(dataDir, "cache/ocr")))
+
+internal actual fun bookFiles(dataDir: String): com.luk3rr.mind.core.acervo.BookFiles? = DesktopBookFiles(dataDir)
