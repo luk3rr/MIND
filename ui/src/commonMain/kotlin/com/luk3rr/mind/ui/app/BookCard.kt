@@ -64,6 +64,9 @@ internal class BookActions(
     val open: () -> Unit,
     val openWindow: () -> Unit,
     val details: () -> Unit,
+    val rename: () -> Unit,
+    val restoreName: () -> Unit,
+    val toggleHidden: () -> Unit,
     val reset: () -> Unit,
     val remove: () -> Unit,
 )
@@ -92,6 +95,24 @@ internal fun BookCard(
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
+            if (book.author.isNotEmpty()) {
+                Text(
+                    book.author,
+                    Modifier.testTag("book-author-${book.uid}"),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            if (book.hidden) {
+                Text(
+                    "Oculto",
+                    Modifier.testTag("book-hidden-${book.uid}"),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             bookStatusLabel(book.status)?.let { label ->
                 Text(
                     label,
@@ -117,6 +138,19 @@ private fun menuOf(book: BookView, readable: Boolean, canWrite: Boolean, actions
     MenuAction("Abrir", "book-open-${book.uid}", readable, run = actions.open),
     MenuAction("Abrir em janela", "book-window-${book.uid}", readable, run = actions.openWindow),
     MenuAction("Detalhes", "book-details-${book.uid}", run = actions.details),
+    MenuAction("Renomear…", "book-rename-${book.uid}", canWrite, run = actions.rename),
+    MenuAction(
+        "Voltar ao nome original",
+        "book-restore-${book.uid}",
+        canWrite && book.renamed,
+        run = actions.restoreName,
+    ),
+    MenuAction(
+        if (book.hidden) "Mostrar na biblioteca" else "Ocultar da biblioteca",
+        "book-hide-${book.uid}",
+        canWrite,
+        run = actions.toggleHidden,
+    ),
     MenuAction("Zerar progresso…", "book-reset-${book.uid}", canWrite && book.page != null, run = actions.reset),
     MenuAction("Remover do catálogo…", "book-remove-${book.uid}", canWrite, destructive = true, run = actions.remove),
 )

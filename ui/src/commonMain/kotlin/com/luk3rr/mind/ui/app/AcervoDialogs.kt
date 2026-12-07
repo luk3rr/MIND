@@ -10,6 +10,7 @@ package com.luk3rr.mind.ui.app
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -26,6 +27,7 @@ import com.luk3rr.mind.core.acervo.BookDetails
 import com.luk3rr.mind.core.acervo.BookView
 import com.luk3rr.mind.core.acervo.TitleSource
 import com.luk3rr.mind.ui.controls.Button
+import com.luk3rr.mind.ui.controls.OutlinedTextField
 import com.luk3rr.mind.ui.controls.TextButton
 import com.luk3rr.mind.ui.theme.Space
 import kotlinx.coroutines.launch
@@ -37,6 +39,8 @@ internal sealed interface BookAction {
     data class Reset(override val book: BookView) : BookAction
 
     data class Remove(override val book: BookView) : BookAction
+
+    data class Rename(override val book: BookView) : BookAction
 }
 
 /** The confirmation of an action over a book, which tells the person what it does and what it leaves alone. */
@@ -84,9 +88,52 @@ internal fun BookActionDialog(action: BookAction, model: AcervoModel, onClose: (
     )
 }
 
+/** Gives a book a name of the person's own; it stays through every scan until "Voltar ao nome original". */
+@Composable
+internal fun RenameDialog(book: BookView, model: AcervoModel, onClose: () -> Unit) {
+    val scope = rememberCoroutineScope()
+    var typed by remember { mutableStateOf(book.title) }
+    var problem: String? by remember { mutableStateOf(null) }
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text("Renomear livro") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
+                OutlinedTextField(
+                    typed,
+                    { typed = it },
+                    Modifier.fillMaxWidth().testTag("book-rename-field"),
+                    label = { Text("Nome") },
+                    singleLine = true,
+                )
+                Text(
+                    "O nome fica mesmo depois de reescanear ou editar o PDF. O arquivo não é renomeado.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                problem?.let {
+                    Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("book-error"))
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                {
+                    scope.launch {
+                        problem = model.rename(book, typed)
+                        if (problem == null) onClose()
+                    }
+                },
+                Modifier.testTag("book-rename-save"),
+            ) { Text("Salvar") }
+        },
+        dismissButton = { TextButton(onClose) { Text("Cancelar") } },
+    )
+}
+
 private fun titleSourceLabel(source: String) = when (source) {
     TitleSource.CALIBRE -> "metadados do Calibre"
     TitleSource.PDF -> "título do PDF"
+    TitleSource.CUSTOM -> "nome dado por você"
     else -> "nome do arquivo"
 }
 
@@ -100,6 +147,8 @@ internal fun BookDetailsDialog(details: BookDetails, onClose: () -> Unit) {
         text = {
             Column(Modifier.testTag("book-details"), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
                 Text(book.title, style = MaterialTheme.typography.titleMedium)
+                if (book.author.isNotEmpty()) Text("Autor: ${book.author}")
+                if (book.hidden) Text("Oculto da biblioteca")
                 Text("Arquivo: ${book.relPath}")
                 Text("Tamanho: ${bookSizeLabel(book.size)}")
                 book.pages?.let { Text("Páginas: $it") }

@@ -67,8 +67,10 @@ class AcervoScreenshots {
 
     private fun library() = ScriptedAcervo(
         (
-            LIBRARY + listOf(
-                book("d", "Introdução à Economia", page = 120, opened = "2026-12-04T10:00:00.000Z"),
+            LIBRARY.map { if (it.uid == "a") it.copy(author = "James Stewart") else it } + listOf(
+                book("d", "Introdução à Economia", page = 120, opened = "2026-12-04T10:00:00.000Z")
+                    .copy(author = "N. Autor Exemplo"),
+                book("h", "Livro oculto").copy(hidden = true),
                 book("e", "Física Básica", BookStatus.MISSING),
                 book("f", "Manual protegido", BookStatus.LOCKED),
                 book("g", "Arquivo quebrado", BookStatus.BROKEN),

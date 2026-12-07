@@ -31,6 +31,7 @@ import kotlinx.coroutines.launch
 
 private const val FOLDER_KEY = "acervo.folder"
 private const val ORDER_KEY = "acervo.order"
+private const val FILTER_KEY = "acervo.show"
 private const val REFRESH_WHILE_SCANNING_MS = 1_000L
 
 /** How the books of the Acervo are put in order. */
@@ -45,9 +46,36 @@ enum class BookOrder(val label: String, val key: String) {
     }
 }
 
-/** The books whose name has every word of [query] (ignoring case and accents), in the [order] chosen. */
-internal fun visibleBooks(all: List<BookView>, query: String, order: BookOrder): List<BookView> {
-    val found = sliceOf(all, query, 1, all.size.coerceAtLeast(1)) { it.title }.matched
+/** Which books the catalog shows: the visible ones (the default), the hidden ones or all of them. */
+enum class BookFilter(val label: String, val key: String) {
+    VISIBLE("Visíveis", "visible"),
+    HIDDEN("Ocultos", "hidden"),
+    ALL("Todos", "all"),
+    ;
+
+    fun accepts(book: BookView): Boolean = when (this) {
+        VISIBLE -> !book.hidden
+        HIDDEN -> book.hidden
+        ALL -> true
+    }
+
+    companion object {
+        fun of(key: String?): BookFilter = entries.firstOrNull { it.key == key } ?: VISIBLE
+    }
+}
+
+/**
+ * The books the [filter] lets through whose name or author has every word of [query] (ignoring case and accents), in
+ * the [order] chosen.
+ */
+internal fun visibleBooks(
+    all: List<BookView>,
+    query: String,
+    order: BookOrder,
+    filter: BookFilter = BookFilter.VISIBLE,
+): List<BookView> {
+    val shown = all.filter(filter::accepts)
+    val found = sliceOf(shown, query, 1, shown.size.coerceAtLeast(1)) { "${it.title} ${it.author}" }.matched
     val byName = compareBy<BookView> { plain(it.title) }.thenBy { it.relPath }
     return when (order) {
         BookOrder.NAME -> found.sortedWith(byName)
@@ -90,6 +118,8 @@ class AcervoModel(
     var query by mutableStateOf("")
     var order by mutableStateOf(BookOrder.of(memory?.preference(ORDER_KEY)))
         private set
+    var filter by mutableStateOf(BookFilter.of(memory?.preference(FILTER_KEY)))
+        private set
     var progress: ScanProgress? by mutableStateOf(null)
         private set
     var scanning by mutableStateOf(false)
@@ -116,6 +146,11 @@ class AcervoModel(
     fun orderBy(next: BookOrder) {
         order = next
         memory?.savePreference(ORDER_KEY, next.key)
+    }
+
+    fun show(next: BookFilter) {
+        filter = next
+        memory?.savePreference(FILTER_KEY, next.key)
     }
 
     /** Reads the catalog of the folder, without looking at the folder's files. */
@@ -254,6 +289,12 @@ class AcervoModel(
 
     /** Takes the book back to page 1; `null` when it worked, else what to tell the person. */
     suspend fun resetProgress(book: BookView): String? = change { it.resetProgress(book.uid) }
+
+    /** Gives the book the name the person typed; `null` goes back to the name of its files. `null` when it worked. */
+    suspend fun rename(book: BookView, title: String?): String? = change { it.rename(book.uid, title) }
+
+    /** Hides the book from the catalog, or shows it again; `null` when it worked. */
+    suspend fun setHidden(book: BookView, hidden: Boolean): String? = change { it.setHidden(book.uid, hidden) }
 
     /** Takes the book out of the catalog (its file stays where it is); `null` when it worked. */
     suspend fun remove(book: BookView): String? = change { it.remove(book.uid) }

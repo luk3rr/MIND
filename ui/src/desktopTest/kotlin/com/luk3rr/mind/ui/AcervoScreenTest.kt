@@ -17,6 +17,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -35,6 +36,7 @@ import com.luk3rr.mind.core.contract.EmptyOutput
 import com.luk3rr.mind.core.contract.PageSize
 import com.luk3rr.mind.core.contract.ReaderInfo
 import com.luk3rr.mind.core.contract.Result
+import com.luk3rr.mind.ui.app.BookFilter
 import com.luk3rr.mind.ui.app.BookOrder
 import com.luk3rr.mind.ui.app.LastPlace
 import com.luk3rr.mind.ui.app.MindApp
@@ -113,6 +115,18 @@ class ScriptedAcervo(
     override suspend fun details(uid: String): Result<com.luk3rr.mind.core.acervo.BookDetails> =
         Result.Ok(com.luk3rr.mind.core.acervo.BookDetails(books.first { it.uid == uid }, null, "file"))
 
+    override suspend fun rename(uid: String, title: String?): Result<EmptyOutput> {
+        calls += "rename:$uid:$title"
+        books.replaceAll { if (it.uid == uid) it.copy(title = title ?: "Original", renamed = title != null) else it }
+        return Result.Ok(EmptyOutput())
+    }
+
+    override suspend fun setHidden(uid: String, hidden: Boolean): Result<EmptyOutput> {
+        calls += "hide:$uid:$hidden"
+        books.replaceAll { if (it.uid == uid) it.copy(hidden = hidden) else it }
+        return Result.Ok(EmptyOutput())
+    }
+
     override suspend fun resetProgress(uid: String): Result<EmptyOutput> {
         calls += "reset:$uid"
         books.replaceAll { if (it.uid == uid) it.copy(page = null) else it }
@@ -176,6 +190,20 @@ class AcervoScreenTest {
         assertEquals(listOf("b", "a", "c"), visibleBooks(LIBRARY, "", BookOrder.NEWEST).map { it.uid })
         assertEquals(listOf("a"), visibleBooks(LIBRARY, "calculo", BookOrder.NAME).map { it.uid })
         assertEquals(emptyList(), visibleBooks(LIBRARY, "física", BookOrder.NAME))
+    }
+
+    @Test
+    fun theSearchFindsTheAuthorAndTheFilterChoosesBetweenVisibleHiddenAndAll() {
+        val books = listOf(
+            book("a", "Introdução").copy(author = "Gregório Mankiw"),
+            book("b", "Cálculo").copy(hidden = true, author = "James Stewart"),
+            book("c", "Física"),
+        )
+        assertEquals(listOf("a"), visibleBooks(books, "gregorio", BookOrder.NAME).map { it.uid })
+        assertEquals(emptyList(), visibleBooks(books, "stewart", BookOrder.NAME).map { it.uid })
+        assertEquals(listOf("b"), visibleBooks(books, "stewart", BookOrder.NAME, BookFilter.HIDDEN).map { it.uid })
+        assertEquals(listOf("c", "a"), visibleBooks(books, "", BookOrder.NAME).map { it.uid })
+        assertEquals(listOf("b", "c", "a"), visibleBooks(books, "", BookOrder.NAME, BookFilter.ALL).map { it.uid })
     }
 
     @Test
@@ -321,6 +349,8 @@ class AcervoScreenTest {
         onNodeWithTag("book-menu-a").performClick()
         onNodeWithTag("book-reset-a").assertIsNotEnabled()
         onNodeWithTag("book-remove-a").assertIsNotEnabled()
+        onNodeWithTag("book-rename-a").assertIsNotEnabled()
+        onNodeWithTag("book-hide-a").assertIsNotEnabled()
         onNodeWithTag("book-details-a").performClick()
         waitFor("book-details")
     }
@@ -372,5 +402,62 @@ class AcervoScreenTest {
         onNodeWithTag("acervo-top").performClick()
         waitFor("book-n1")
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag("acervo-top").fetchSemanticsNodes().isEmpty() }
+    }
+
+    @Test
+    fun aBookIsRenamedAndGivenBackItsOriginalName() = runComposeUiTest {
+        val acervo = ScriptedAcervo(LIBRARY.toMutableList())
+        start(acervo, Prefs().apply { chosen["acervo.folder"] = "/livros" })
+        onNodeWithTag("open-acervo").performClick()
+        waitFor("book-a")
+        onNodeWithTag("book-menu-a").performClick()
+        onNodeWithTag("book-restore-a").assertIsNotEnabled()
+        onNodeWithTag("book-rename-a").performClick()
+        onNodeWithTag("book-rename-field").performTextReplacement("Cálculo do Stewart")
+        onNodeWithTag("book-rename-save").performClick()
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Cálculo do Stewart").fetchSemanticsNodes().isNotEmpty() }
+        assertEquals("rename:a:Cálculo do Stewart", acervo.calls.last())
+        onNodeWithTag("book-menu-a").performClick()
+        onNodeWithTag("book-restore-a").performClick()
+        waitUntil(timeoutMillis = 5_000) { "rename:a:null" in acervo.calls }
+    }
+
+    @Test
+    fun aHiddenBookLeavesTheCatalogAndIsFoundWithTheFilterKeptOnTheDevice() = runComposeUiTest {
+        val memory = Prefs().apply { chosen["acervo.folder"] = "/livros" }
+        val acervo = ScriptedAcervo(
+            LIBRARY.map {
+                if (it.uid ==
+                    "a"
+                ) {
+                    it.copy(author = "James Stewart")
+                } else {
+                    it
+                }
+            }.toMutableList(),
+        )
+        start(acervo, memory)
+        onNodeWithTag("open-acervo").performClick()
+        waitFor("book-a")
+        onNodeWithTag("book-author-a", useUnmergedTree = true).assertExists()
+        onNodeWithTag("acervo-search").performTextReplacement("stewart")
+        waitForIdle()
+        onAllNodesWithTag("book-b").assertCountEquals(0)
+        onAllNodesWithTag("book-a").assertCountEquals(1)
+        onNodeWithTag("acervo-search").performTextReplacement("")
+        onNodeWithTag("book-menu-a").performClick()
+        onNodeWithTag("book-hide-a").performClick()
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag("book-a").fetchSemanticsNodes().isEmpty() }
+        onNodeWithText("3 livros em /livros · 1 oculto").assertIsDisplayed()
+        onNodeWithTag("acervo-show").performClick()
+        onNodeWithTag("acervo-show-hidden").performClick()
+        waitFor("book-a")
+        onAllNodesWithTag("book-b").assertCountEquals(0)
+        onNodeWithTag("book-hidden-a", useUnmergedTree = true).assertExists()
+        assertEquals("hidden", memory.chosen["acervo.show"])
+        onNodeWithTag("book-menu-a").performClick()
+        onNodeWithTag("book-hide-a").performClick()
+        waitUntil(timeoutMillis = 5_000) { "hide:a:false" in acervo.calls }
+        waitFor("acervo-no-match")
     }
 }

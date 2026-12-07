@@ -120,8 +120,10 @@ private fun summaryOf(model: AcervoModel): String {
     val ignored = model.report?.otherFormats.orEmpty().entries.sortedBy { it.key }
         .joinToString(", ") { "${it.value} ${it.key.uppercase()}" }
     val books = if (total == 1) "1 livro" else "$total livros"
+    val hidden = model.view?.books?.count { it.hidden } ?: 0
     return buildString {
         append("$books em ${model.root}")
+        if (hidden > 0) append(if (hidden == 1) " · 1 oculto" else " · $hidden ocultos")
         if (ignored.isNotEmpty()) append(" · outros formatos ignorados: $ignored")
     }
 }
@@ -143,12 +145,21 @@ private fun Catalog(model: AcervoModel) {
     if (!view.folderAvailable) FolderAway(model)
     model.progress?.let { Text(progressText(it), Modifier.testTag("acervo-progress")) }
     Controls(model, view.books.isNotEmpty())
-    val shown = remember(view.books, model.query, model.order) { visibleBooks(view.books, model.query, model.order) }
+    val shown = remember(view.books, model.query, model.order, model.filter) {
+        visibleBooks(view.books, model.query, model.order, model.filter)
+    }
     when {
         view.books.isEmpty() && !model.scanning -> EmptyCatalog()
 
         shown.isEmpty() && view.books.isNotEmpty() ->
-            Text("Nenhum livro com essas palavras.", Modifier.testTag("acervo-no-match"))
+            Text(
+                when {
+                    model.query.isNotBlank() -> "Nenhum livro com essas palavras."
+                    model.filter == BookFilter.HIDDEN -> "Nenhum livro oculto."
+                    else -> "Todos os livros estão ocultos. Escolha “Mostrar: Ocultos” para vê-los."
+                },
+                Modifier.testTag("acervo-no-match"),
+            )
 
         else -> Books(model, shown, view.canWrite)
     }
@@ -183,7 +194,6 @@ private fun FolderAway(model: AcervoModel) {
 @Composable
 private fun Controls(model: AcervoModel, any: Boolean) {
     if (!any) return
-    var menu by remember { mutableStateOf(false) }
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(Space.m),
         verticalArrangement = Arrangement.spacedBy(Space.s),
@@ -192,22 +202,38 @@ private fun Controls(model: AcervoModel, any: Boolean) {
             model.query,
             { model.query = it },
             Modifier.widthIn(min = 240.dp).testTag("acervo-search"),
-            placeholder = { Text("Buscar livro") },
+            placeholder = { Text("Buscar por título ou autor") },
             singleLine = true,
         )
-        Box {
-            SelectBox("Ordem", model.order.label, { menu = true }, Modifier.testTag("acervo-order"))
-            DropdownMenu(menu, { menu = false }) {
-                BookOrder.entries.forEach { choice ->
-                    DropdownMenuItem(
-                        { Text(choice.label) },
-                        {
-                            model.orderBy(choice)
-                            menu = false
-                        },
-                        Modifier.testTag("acervo-order-${choice.key}"),
-                    )
-                }
+        ChoiceBox("Ordem", "acervo-order", BookOrder.entries, model.order, { it.label }, { it.key }, model::orderBy)
+        ChoiceBox("Mostrar", "acervo-show", BookFilter.entries, model.filter, { it.label }, { it.key }, model::show)
+    }
+}
+
+/** A [SelectBox] with the list of its [choices] under it. */
+@Composable
+private fun <T> ChoiceBox(
+    title: String,
+    tag: String,
+    choices: List<T>,
+    current: T,
+    label: (T) -> String,
+    key: (T) -> String,
+    choose: (T) -> Unit,
+) {
+    var menu by remember { mutableStateOf(false) }
+    Box {
+        SelectBox(title, label(current), { menu = true }, Modifier.testTag(tag))
+        DropdownMenu(menu, { menu = false }) {
+            choices.forEach { choice ->
+                DropdownMenuItem(
+                    { Text(label(choice)) },
+                    {
+                        choose(choice)
+                        menu = false
+                    },
+                    Modifier.testTag("$tag-${key(choice)}"),
+                )
             }
         }
     }
@@ -237,6 +263,9 @@ private fun Books(model: AcervoModel, books: List<com.luk3rr.mind.core.acervo.Bo
                     open = { model.open(book) },
                     openWindow = { model.openWindow(book) },
                     details = { scope.launch { model.showDetails(book) } },
+                    rename = { action = BookAction.Rename(book) },
+                    restoreName = { scope.launch { model.rename(book, null) } },
+                    toggleHidden = { scope.launch { model.setHidden(book, !book.hidden) } },
                     reset = { action = BookAction.Reset(book) },
                     remove = { action = BookAction.Remove(book) },
                 )
@@ -252,5 +281,9 @@ private fun Books(model: AcervoModel, books: List<com.luk3rr.mind.core.acervo.Bo
             ) { Text("↑ Voltar ao topo") }
         }
     }
-    action?.let { BookActionDialog(it, model) { action = null } }
+    when (val chosen = action) {
+        null -> Unit
+        is BookAction.Rename -> RenameDialog(chosen.book, model) { action = null }
+        else -> BookActionDialog(chosen, model) { action = null }
+    }
 }

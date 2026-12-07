@@ -11,6 +11,6 @@ Verificação: `make quality && ./gradlew :core:desktopTest :data:desktopTest :u
 - [x] T-2.3 Ocultar e mostrar — FR-4
 - [x] T-2.4 Autor do Calibre e do PDF, inclusive para livros já catalogados — FR-5
 
-### UNIT-3 Tela   Status: pending
-- [ ] T-3.1 Renomear, ocultar, filtro Mostrar, autor no cartão e na busca, só leitura — FR-2, FR-4, FR-6, FR-7
-- [ ] T-3.2 Guia de estilo, codekb, backlog (BL-64)
+### UNIT-3 Tela   Status: verified
+- [x] T-3.1 Renomear, ocultar, filtro Mostrar, autor no cartão e na busca, só leitura — FR-2, FR-4, FR-6, FR-7
+- [x] T-3.2 Guia de estilo, codekb, backlog (BL-64)
