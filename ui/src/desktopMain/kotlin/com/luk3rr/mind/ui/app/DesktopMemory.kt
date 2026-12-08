@@ -31,36 +31,18 @@ fun placeWindow(saved: Rectangle?, screens: List<Rectangle>): Rectangle? {
 /** The size of a window that has no saved place. */
 fun defaultWindowSize(): Pair<Int, Int> = DEFAULT_WIDTH to DEFAULT_HEIGHT
 
-/**
- * What the desktop app remembers between runs, in a small file of its own. With a [pinnedFolder] (the folder was given
- * to the app when it started) only what was remembered about that folder counts. A file that cannot be read or
- * written only means the app starts as it did the first time.
- */
-class DesktopMemory(private val file: File, private val pinnedFolder: String? = null) : SessionMemory {
-    override fun load(): LastPlace? {
-        val saved = read()
-        val dir = saved.getProperty("folder")
-        if (dir == null || (pinnedFolder != null && dir != pinnedFolder)) return null
-        val section = Section.entries.firstOrNull { it.name == saved.getProperty("section") } ?: Section.HOJE
-        return LastPlace(dir, saved.getProperty("workspace")?.toIntOrNull(), section)
+/** What the desktop app remembers between runs, in a small file of its own, with the place of its window. */
+class DesktopMemory(private val file: File, pinnedFolder: String? = null) : StoredMemory(pinnedFolder) {
+    override fun read(): Map<String, String> = properties().let { saved ->
+        saved.stringPropertyNames().associateWith { saved.getProperty(it) }
     }
 
-    override fun save(place: LastPlace) = change {
-        setProperty("folder", place.dataDir)
-        setProperty("section", place.section.name)
-        val workspace = place.workspaceId
-        if (workspace == null) remove("workspace") else setProperty("workspace", workspace.toString())
-    }
-
-    // Preferences are of the device, whatever the folder that is open.
-    override fun preference(key: String): String? = read().getProperty(key)
-
-    override fun savePreference(key: String, value: String?) = change {
-        if (value == null) remove(key) else setProperty(key, value)
+    override fun write(values: Map<String, String?>) = change {
+        values.forEach { (key, value) -> if (value == null) remove(key) else setProperty(key, value) }
     }
 
     fun window(): SavedWindow {
-        val saved = read()
+        val saved = properties()
         val numbers = saved.getProperty("window").orEmpty().split(',').mapNotNull { it.toIntOrNull() }
         val bounds = numbers.takeIf { it.size == BOUNDS }?.let { Rectangle(it[0], it[1], it[2], it[BOUNDS - 1]) }
         return SavedWindow(bounds, saved.getProperty("maximized").toBoolean())
@@ -71,14 +53,14 @@ class DesktopMemory(private val file: File, private val pinnedFolder: String? = 
         setProperty("maximized", window.maximized.toString())
     }
 
-    private fun read(): Properties {
+    private fun properties(): Properties {
         val properties = Properties()
         runCatching { file.reader().use(properties::load) }
         return properties
     }
 
     private fun change(edit: Properties.() -> Unit) {
-        val properties = read().apply(edit)
+        val properties = properties().apply(edit)
         runCatching {
             file.absoluteFile.parentFile.mkdirs()
             file.writer().use { properties.store(it, null) }

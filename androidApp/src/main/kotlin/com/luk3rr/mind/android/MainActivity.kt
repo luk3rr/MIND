@@ -20,6 +20,7 @@ import com.luk3rr.mind.data.MindSync
 import com.luk3rr.mind.data.NsdDiscovery
 import com.luk3rr.mind.ui.App
 import com.luk3rr.mind.ui.AppTab
+import com.luk3rr.mind.ui.app.AndroidMemory
 import com.luk3rr.mind.ui.app.AppBrand
 import com.luk3rr.mind.ui.app.MindApp
 import com.luk3rr.mind.ui.app.PickedFile
@@ -165,6 +166,8 @@ class MainActivity : ComponentActivity() {
                     saveFile = ::saveFile,
                     saveBackup = ::saveBackup,
                     chooseBackup = ::chooseBackup,
+                    // Without it every run starts again at the choice of the data folder.
+                    memory = AndroidMemory(this),
                 )
             }
         }
