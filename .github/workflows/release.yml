@@ -4,6 +4,9 @@
 
 # Builds the installers of a version tag and attaches them to its GitHub Release. The names of the files do not carry
 # the version, so the "latest release" links of the README keep working.
+#
+# A manual run with no tag is a rehearsal: it builds everything and attaches nothing. A manual run with a tag builds
+# only the Android APK from the chosen branch and attaches it to that existing release, whose version must match.
 
 name: Release
 
@@ -11,6 +14,11 @@ on:
   push:
     tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing release to attach the APK to (e.g. v1.2.0); empty builds everything and attaches nothing"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -20,6 +28,7 @@ env:
 
 jobs:
   deb:
+    if: ${{ !inputs.tag }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -95,5 +104,57 @@ jobs:
       - name: Attach the installer to the GitHub Release
         if: startsWith(github.ref_name, 'v')
         run: gh release upload "$GITHUB_REF_NAME" MIND-Setup.msi --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  android:
+    # The release is created by the .deb job, which a manual run with a tag skips: the release exists already.
+    needs: deb
+    if: ${{ !cancelled() && (needs.deb.result == 'success' || (needs.deb.result == 'skipped' && inputs.tag != '')) }}
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.tag || (startsWith(github.ref, 'refs/tags/v') && github.ref_name || '') }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Install the Android platform the build needs
+        run: |
+          set +o pipefail
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0"
+      - name: The tag matches the version of the app
+        if: env.TAG != ''
+        run: test "v$(sed -n 's/^mind.version=//p' gradle.properties)" = "$TAG"
+      # Every APK is signed with the same release key, or Android refuses to install it over the previous one.
+      - name: Write the release key
+        run: |
+          test -n "$KEYSTORE_BASE64" || { echo "The secret MIND_ANDROID_KEYSTORE_BASE64 is missing"; exit 1; }
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/mind-release.p12"
+        env:
+          KEYSTORE_BASE64: ${{ secrets.MIND_ANDROID_KEYSTORE_BASE64 }}
+      - name: Build the signed APK
+        run: ./gradlew :androidApp:assembleRelease --console=plain
+        env:
+          MIND_ANDROID_KEYSTORE: ${{ runner.temp }}/mind-release.p12
+          MIND_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.MIND_ANDROID_KEYSTORE_PASSWORD }}
+          MIND_ANDROID_KEY_ALIAS: ${{ secrets.MIND_ANDROID_KEY_ALIAS }}
+      - name: Check the signature of the APK
+        run: |
+          rm -f "$RUNNER_TEMP/mind-release.p12"
+          apksigner="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner"
+          "$apksigner" verify --print-certs androidApp/build/outputs/apk/release/androidApp-release.apk | tee certs.txt
+          grep -q "certificate DN: CN=MIND" certs.txt
+          cp androidApp/build/outputs/apk/release/androidApp-release.apk "$GITHUB_WORKSPACE/MIND.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mind-android-apk
+          path: MIND.apk
+      - name: Attach the APK to the GitHub Release
+        if: env.TAG != ''
+        run: gh release upload "$TAG" MIND.apk --clobber
         env:
           GH_TOKEN: ${{ github.token }}

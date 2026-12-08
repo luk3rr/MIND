@@ -44,8 +44,8 @@ bem com o MIND](docs/guides/study-guide.md).
 
 ## Instalação
 
-O MIND é escrito em Kotlin (Compose Multiplatform) e roda no **Linux** (Debian, Ubuntu e derivados) e no
-**Windows** (64 bits). O app para Android ainda é compilado a partir do código.
+O MIND é escrito em Kotlin (Compose Multiplatform) e roda no **Linux** (Debian, Ubuntu e derivados), no
+**Windows** (64 bits) e no **Android** (11 ou mais novo, pensado para tablet).
 
 ### Linux
 
@@ -68,6 +68,22 @@ mexe nos seus dados em `~/.config/mind/`. Remover o pacote (`sudo apt remove min
 > O instalador ainda não é assinado digitalmente, então o Windows pode mostrar o aviso "O Windows
 > protegeu seu computador" (SmartScreen). Clique em **Mais informações** e depois em **Executar
 > assim mesmo**.
+
+### Android
+
+1. No aparelho, baixe o `MIND.apk` da [última release](https://github.com/luk3rr/MIND/releases/latest/download/MIND.apk).
+2. Abra o arquivo baixado. Na primeira vez o Android pede para permitir a instalação de apps desconhecidos pelo
+   navegador (ou pelo app de arquivos) que abriu o APK: permita e volte para instalar.
+3. Para atualizar, baixe o `MIND.apk` da nova release e instale por cima: os seus dados ficam.
+
+> [!IMPORTANT]
+> Se você instalou antes um APK compilado do código ou baixado do CI (versão de depuração), o Android recusa a
+> instalação por cima ("conflito com um pacote existente"), porque ele foi assinado com outra chave. Desinstale-o uma
+> vez antes de instalar o da release. Isso apaga os dados do app no aparelho: exporte antes um backup de cada
+> workspace (ou sincronize com o computador) e importe depois. Daí em diante as atualizações vão por cima.
+
+O APK não vem da Play Store, então o Play Protect pode avisar que o app é desconhecido; ele é assinado sempre com a
+mesma chave do projeto.
 
 ### Compilar do código
 

@@ -9,6 +9,18 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+// The APK carries the version of the app; Android only installs over an older versionCode, so 1.2.3 becomes 10203.
+val mindVersion = providers.gradleProperty("mind.version").get()
+val mindVersionCode =
+    mindVersion.split(".").map(String::toInt).let { (major, minor, patch) ->
+        require(minor < 100 && patch < 100) { "mind.version $mindVersion does not fit the versionCode scheme" }
+        major * 10_000 + minor * 100 + patch
+    }
+
+// The release key lives outside the repository (the release workflow writes it from the secrets). Without these
+// variables the release build comes out unsigned and the debug build keeps the debug key of the machine.
+val releaseKeystore = providers.environmentVariable("MIND_ANDROID_KEYSTORE").orNull
+
 android {
     namespace = "com.luk3rr.mind.android"
     compileSdk = 37
@@ -22,11 +34,31 @@ android {
         applicationId = "com.luk3rr.mind"
         minSdk = 30
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = mindVersionCode
+        versionName = mindVersion
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Each test runs in a fresh process: the ink library keeps native state that piles up on the emulator.
         testInstrumentationRunnerArguments["clearPackageData"] = "true"
+    }
+
+    signingConfigs {
+        if (releaseKeystore != null) {
+            create("release") {
+                storeFile = file(releaseKeystore)
+                storePassword = providers.environmentVariable("MIND_ANDROID_KEYSTORE_PASSWORD").get()
+                keyAlias = providers.environmentVariable("MIND_ANDROID_KEY_ALIAS").get()
+                // A PKCS12 keystore has one password for the store and the key.
+                keyPassword = providers.environmentVariable("MIND_ANDROID_KEY_PASSWORD").orNull ?: storePassword
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            // R8 stays off: the app is not shrunk, so reflection in the libraries cannot break in the release build.
+            isMinifyEnabled = false
+            signingConfig = signingConfigs.findByName("release")
+        }
     }
 
     testOptions {

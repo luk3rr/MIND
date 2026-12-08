@@ -20,6 +20,7 @@ import com.luk3rr.mind.data.MindSync
 import com.luk3rr.mind.data.NsdDiscovery
 import com.luk3rr.mind.ui.App
 import com.luk3rr.mind.ui.AppTab
+import com.luk3rr.mind.ui.app.AppBrand
 import com.luk3rr.mind.ui.app.MindApp
 import com.luk3rr.mind.ui.app.PickedFile
 import kotlinx.coroutines.CompletableDeferred
@@ -141,7 +142,9 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val tab = AppTab.entries.firstOrNull { it.name.equals(intent.getStringExtra("tab"), ignoreCase = true) }
         val dataDir = java.io.File(filesDir, "mind").absolutePath
-        val open = { dir: String -> MindSync.openCore(dir, System::currentTimeMillis) }
+        // The version of the installed APK, from mind.version: backups and the notice of new versions read it.
+        val version = packageManager.getPackageInfo(packageName, 0).versionName ?: "0.0.0"
+        val open = { dir: String -> MindSync.openCore(dir, System::currentTimeMillis, appVersion = version) }
         setContent {
             if (tab != null) {
                 App(tab, open, dataDir)
@@ -152,8 +155,9 @@ class MainActivity : ComponentActivity() {
                     System::currentTimeMillis,
                     MindCore::deviceTzOffset,
                     keyboardHints = false,
+                    brand = AppBrand(version = version),
                     openSync = { dir, core ->
-                        MindSync.open(dir, core, NsdDiscovery(this), Build.MODEL, System::currentTimeMillis, "kmp")
+                        MindSync.open(dir, core, NsdDiscovery(this), Build.MODEL, System::currentTimeMillis, version)
                     },
                     scanQr = ::scanQr,
                     pickImage = ::pickImage,

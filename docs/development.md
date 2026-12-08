@@ -62,6 +62,27 @@ dois instaladores como artefatos e instala, roda e remove o `.deb`. Antes disso,
 abrir janela importa os arquivos de exemplo (com OCR), desenha uma página, exporta um backup e pareia dois aparelhos
 pelo próprio computador: é o que mostra um módulo Java ou uma biblioteca que faltou no pacote.
 
+### APK do Android
+
+A release leva também o `MIND.apk` (`:androidApp:assembleRelease`, sem R8). O `versionName` é `mind.version` e o
+`versionCode` sai dela (`1.2.3` vira `10203`), porque o Android só instala por cima de um `versionCode` menor. A
+assinatura usa sempre a mesma chave, que fica fora do repositório; sem ela o Android recusa atualizar o app e a única
+saída seria desinstalar (perdendo os dados do aparelho). O build lê a chave destas variáveis de ambiente:
+
+| Variável                         | O que é                                                     |
+| -------------------------------- | ----------------------------------------------------------- |
+| `MIND_ANDROID_KEYSTORE`          | caminho do keystore PKCS12                                  |
+| `MIND_ANDROID_KEYSTORE_PASSWORD` | senha do keystore                                           |
+| `MIND_ANDROID_KEY_ALIAS`         | alias da chave                                              |
+| `MIND_ANDROID_KEY_PASSWORD`      | senha da chave (opcional; num PKCS12 é a mesma do keystore) |
+
+Sem `MIND_ANDROID_KEYSTORE`, `assembleRelease` gera `androidApp-release-unsigned.apk` e o `assembleDebug` segue com a
+chave de depuração da máquina (a do CI muda a cada execução). No GitHub, o `release.yml` monta o keystore a partir dos
+secrets `MIND_ANDROID_KEYSTORE_BASE64` (o arquivo em base64), `MIND_ANDROID_KEYSTORE_PASSWORD` e
+`MIND_ANDROID_KEY_ALIAS`, confere a assinatura com o `apksigner` e anexa o `MIND.apk`. Disparado à mão com o campo
+`tag` (por exemplo `v1.2.0`), ele gera só o APK, do ramo escolhido, e o anexa à release que já existe, desde que
+`mind.version` seja a mesma da tag.
+
 ## Aparência
 
 O app abre no tema escuro. Em Configurações, "Aparência" troca para o claro ou para o do sistema; a escolha vale para o aparelho.
