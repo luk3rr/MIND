@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Filename: ic_launcher.xml
+  Created on: December 8, 2026
+  Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+
+  The launcher icon: the brain of the desktop icon over its dark background (scripts/make-android-icon.py).
+-->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/ic_launcher_background" />
+    <foreground android:drawable="@mipmap/ic_launcher_foreground" />
+</adaptive-icon>
