@@ -49,7 +49,6 @@ private class SyncCommands(private val device: Device) {
         "SYNCID" -> "OK ${device.engine.syncIdOf(1)}"
         "INVITE" -> device.engine.offerPairing().let { "OK ${it.code} ${it.address}" }
         "PAIR" -> pair(words[1], words[2])
-        "LINK" -> link(words[1], words[2])
         "RENAME" -> rename(words[1], words[2])
         "SYNC" -> sync()
         "TOPICS" -> topics()
@@ -64,11 +63,6 @@ private class SyncCommands(private val device: Device) {
     private suspend fun pair(code: String, address: String): String {
         val where = PeerAddress(address.substringBeforeLast(':'), address.substringAfterLast(':').toInt())
         return "OK ${device.engine.pair(code, where).deviceId}"
-    }
-
-    private suspend fun link(deviceId: String, syncId: String): String {
-        device.engine.link(deviceId, syncId, true)
-        return "OK"
     }
 
     private suspend fun rename(from: String, to: String): String {

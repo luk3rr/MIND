@@ -18,7 +18,9 @@ import com.luk3rr.mind.core.contract.WorkspaceInfo
 import com.luk3rr.mind.core.contract.WorkspaceRenameInput
 import com.luk3rr.mind.core.store.WRITER_ACTIVE
 import com.luk3rr.mind.core.sync.COLLECTIONS_SYNC_ID
+import com.luk3rr.mind.core.sync.DataChanged
 import com.luk3rr.mind.core.sync.SyncApi
+import com.luk3rr.mind.core.sync.WORKSPACE_DELETED
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -137,9 +139,28 @@ class AppModel(
             api.dataChanged.collect { change ->
                 val open = (stage as? Stage.Inside)?.workspace?.id
                 if (change.syncId == COLLECTIONS_SYNC_ID) collections.refresh()
-                if (change.workspaceId == null || change.workspaceId == open) bump()
+                if (workspacesChanged(change, open)) {
+                    if (WORKSPACE_DELETED in change.entities) {
+                        backupNotice = "Um workspace foi apagado em outro aparelho e aqui também. " +
+                            "O backup dele ficou na pasta deleted-workspaces/ dos dados."
+                    }
+                    backToWorkspaces()
+                } else if (change.workspaceId == null || change.workspaceId == open) {
+                    bump()
+                }
             }
         }
+    }
+
+    /**
+     * Whether [change] adds a workspace to the list on screen or deletes one that is listed or [open]: the list is
+     * read again (and the deleted workspace left).
+     */
+    private fun workspacesChanged(change: DataChanged, open: Int?): Boolean {
+        val id = change.workspaceId ?: return false
+        val deleted = WORKSPACE_DELETED in change.entities
+        val listed = (stage as? Stage.Workspaces)?.list ?: return deleted && id == open
+        return deleted || listed.none { it.id == id }
     }
 
     /** At once when it has been quiet, and at most once per [REFRESH_GAP_MS] otherwise. */

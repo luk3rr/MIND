@@ -10,6 +10,7 @@ package com.luk3rr.mind.ui
 
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -19,14 +20,12 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import com.luk3rr.mind.core.sync.DeviceOutcome
 import com.luk3rr.mind.core.sync.DeviceView
 import com.luk3rr.mind.core.sync.LastExchange
-import com.luk3rr.mind.core.sync.LinkView
 import com.luk3rr.mind.core.sync.LiveState
 import com.luk3rr.mind.core.sync.NearbyView
 import com.luk3rr.mind.core.sync.PairedDevice
 import com.luk3rr.mind.core.sync.PairingInvite
 import com.luk3rr.mind.core.sync.PairingOffer
 import com.luk3rr.mind.core.sync.PeerAddress
-import com.luk3rr.mind.core.sync.RemoteView
 import com.luk3rr.mind.core.sync.SyncAction
 import com.luk3rr.mind.core.sync.SyncApi
 import com.luk3rr.mind.core.sync.SyncErrorCode
@@ -52,19 +51,12 @@ internal val OFFER = PairingOffer(
     "PC-sala",
     NOW + 120_000,
 )
-internal fun device(
-    online: Boolean = true,
-    linked: Boolean = false,
-    syncId: String? = "sync-1",
-    problem: SyncProblem? = null,
-) = DeviceView(
+internal fun device(online: Boolean = true, problem: SyncProblem? = null) = DeviceView(
     deviceId = "tablet",
     name = "Tablet-Lucas",
     online = online,
     lastSyncAtMs = NOW,
     problem = problem,
-    workspaces = listOf(LinkView(1, "Biologia", syncId, linked)),
-    available = listOf(RemoteView("sync-9", "Direito", false)),
 )
 
 internal fun status(
@@ -130,9 +122,6 @@ internal class ScriptedSync(initial: SyncStatus) : SyncApi {
         note("syncIdOf:$workspaceId")
         return "sync-new"
     }
-
-    override suspend fun link(deviceId: String, syncId: String, linked: Boolean) =
-        note("link:$deviceId:$syncId:$linked")
 
     override suspend fun syncNow(deviceId: String?): List<DeviceOutcome> {
         note("syncNow:$deviceId")
@@ -225,30 +214,14 @@ class SyncScreensTest {
     }
 
     @Test
-    fun aPairedDeviceShowsWhatGoesToItAndWhatItOffers() = runComposeUiTest {
+    fun aPairedDeviceSaysEverythingGoesToItWithNothingToChoose() = runComposeUiTest {
         val sync = ScriptedSync(status())
         open(sync)
         goToDevices()
         onNodeWithText("Tablet-Lucas").assertIsDisplayed()
-        onNodeWithTag("link-tablet-1").performScrollTo().performClick()
-        onNodeWithTag("receive-sync-9").performScrollTo().performClick()
-        waitForIdle()
-        assertEquals(
-            listOf("link:tablet:sync-1:true", "link:tablet:sync-9:true"),
-            sync.calls.filter {
-                it.startsWith("link")
-            },
-        )
-    }
-
-    @Test
-    fun aWorkspaceThatWasNeverSharedGetsItsIdFirst() = runComposeUiTest {
-        val sync = ScriptedSync(status(devices = listOf(device(syncId = null))))
-        open(sync)
-        goToDevices()
-        onNodeWithTag("link-tablet-1").performScrollTo().performClick()
-        waitForIdle()
-        assertTrue("syncIdOf:1" in sync.calls && "link:tablet:sync-new:true" in sync.calls)
+        onNodeWithTag("device-shares-all-tablet").performScrollTo().assertIsDisplayed()
+        assertTrue(onAllNodes(hasTestTag("link-tablet-1")).fetchSemanticsNodes().isEmpty())
+        assertTrue(onAllNodes(hasTestTag("receive-sync-9")).fetchSemanticsNodes().isEmpty())
     }
 
     @Test
@@ -323,7 +296,7 @@ class SyncScreensTest {
         onNodeWithTag("pair-confirm").performScrollTo().performClick()
         waitForIdle()
         assertTrue("pair:k7qd-m2px-9wtf:192.168.0.10:47653" in sync.calls)
-        onNodeWithText("Pareado com Tablet-Lucas. Escolha os workspaces que vão para ele.").assertIsDisplayed()
+        onNodeWithText("Pareado com Tablet-Lucas. Os workspaces vão e voltam sozinhos.").assertIsDisplayed()
     }
 
     @Test

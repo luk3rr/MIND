@@ -9,6 +9,7 @@ package com.luk3rr.mind.core.sync
 import com.luk3rr.mind.core.OpenWorkspaces
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.WorkspaceCreateInput
+import com.luk3rr.mind.core.contract.WorkspaceDeleteInput
 import com.luk3rr.mind.core.store.StoreFactory
 import com.luk3rr.mind.core.store.WorkspaceRow
 import com.luk3rr.mind.core.workspaces.WorkspaceRegistry
@@ -21,6 +22,8 @@ internal class CoreWorkspaceCatalog(
     private val dataDir: String,
     private val stores: OpenWorkspaces,
     private val registry: WorkspaceRegistry,
+    /** Keeps the backup of a workspace about to be deleted and answers where it is; throws when it cannot. */
+    private val keep: suspend (workspaceId: Int) -> String,
 ) : WorkspaceCatalog {
     private suspend fun rows(): List<WorkspaceRow> = factory.openApp(dataDir).use { it.workspaces() }
 
@@ -54,6 +57,13 @@ internal class CoreWorkspaceCatalog(
         } finally {
             store.close()
         }
+    }
+
+    override suspend fun delete(workspace: LocalWorkspace): String {
+        val backup = keep(workspace.id)
+        val deleted = registry.delete(WorkspaceDeleteInput(workspace.id))
+        if (deleted is Result.Fail) throw SyncException(SyncErrorCode.SYNC_OFF, deleted.error.message)
+        return backup
     }
 
     override suspend fun <T> closed(workspace: LocalWorkspace, block: suspend () -> T): T =

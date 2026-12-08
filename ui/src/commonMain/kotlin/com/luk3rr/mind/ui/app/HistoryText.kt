@@ -82,8 +82,14 @@ internal fun itemsText(entry: HistoryEntry): String {
     val counts = entry.items.kinds.joinToString { countText(it) }
     return when {
         entry.result == HistoryResult.FAILED -> "nada"
+
+        // A workspace deleted here because the other device deleted it: the line says where its backup is.
+        entry.reason != null -> entry.reason.orEmpty()
+
         entry.wholeCopy -> if (counts.isEmpty()) "cópia inteira" else "cópia inteira: $counts"
+
         counts.isEmpty() -> "nada aplicado"
+
         else -> counts
     }
 }

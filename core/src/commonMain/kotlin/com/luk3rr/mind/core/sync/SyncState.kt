@@ -23,8 +23,15 @@ data class PairedDevice(
 )
 
 /**
- * What this device remembers about synchronization: whether it is on, who it paired with and which workspaces go to
- * which device. It lives outside the databases that are exchanged and never travels in a snapshot.
+ * When each workspace of this device was first seen here, and when each one that is gone was deleted, by sync id
+ * (epoch milliseconds). A deletion made after a workspace appeared on a device removes it there too.
+ */
+data class WorkspacePresence(val seen: Map<String, Long> = emptyMap(), val deleted: Map<String, Long> = emptyMap())
+
+/**
+ * What this device remembers about synchronization: whether it is on, who it paired with, which workspaces it has
+ * seen and deleted. Every workspace goes to every paired device. It lives outside the databases that are exchanged
+ * and never travels in a snapshot.
  */
 interface SyncState {
     suspend fun enabled(): Boolean
@@ -42,15 +49,15 @@ interface SyncState {
 
     suspend fun forget(deviceId: String)
 
-    suspend fun isLinked(deviceId: String, syncId: String): Boolean
-
-    suspend fun setLinked(deviceId: String, syncId: String, linked: Boolean)
-
     /** The log of the copy of the workspace [syncId] that [deviceId] was last seen to have. */
     suspend fun setLog(deviceId: String, syncId: String, logId: String)
 
-    /** For every device the workspace goes to, the log of its copy; `null` while that device never showed it. */
+    /** For every paired device, the log of its copy of the workspace; `null` while that device never showed it. */
     suspend fun linkedLogs(syncId: String): List<String?>
+
+    suspend fun presence(): WorkspacePresence
+
+    suspend fun savePresence(presence: WorkspacePresence)
 }
 
 /** A workspace of this device, as the registry knows it. */
@@ -71,6 +78,12 @@ interface WorkspaceCatalog {
 
     /** Runs [block] with the workspace closed in this process, and opens it again afterwards if it was open. */
     suspend fun <T> closed(workspace: LocalWorkspace, block: suspend () -> T): T
+
+    /**
+     * Deletes the workspace, because another device deleted it, after keeping a backup of it that the person can
+     * import; answers where the backup is. When the backup cannot be made this throws and nothing is deleted.
+     */
+    suspend fun delete(workspace: LocalWorkspace): String
 }
 
 /**

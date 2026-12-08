@@ -23,7 +23,10 @@ import kotlin.test.assertTrue
 
 internal const val SYNC_ID = "sync-id-1"
 
-/** Two fake devices that paired and share the workspace "Study", which the second received from the first. */
+/**
+ * Two fake devices that paired and share the workspace "Study", which the second received from the first without
+ * anyone choosing it: every workspace goes to every paired device.
+ */
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class Pairing(private val scope: TestScope) {
     val world = World()
@@ -39,11 +42,8 @@ internal class Pairing(private val scope: TestScope) {
         a.engine.setEnabled(true)
         b.engine.setEnabled(true)
         b.engine.pair(a.engine.offerPairing().qrText)
-        a.engine.syncIdOf(wa.id)
         a.snapshots.workspaces.getValue(wa.folder).syncId = SYNC_ID
         logA().write("base", "v0")
-        a.engine.link(b.id, SYNC_ID, true)
-        b.engine.link(a.id, SYNC_ID, true)
         b.engine.syncNow()
         scope.runCurrent()
         wb = b.catalog.list().single()
@@ -224,7 +224,6 @@ class SyncEngineTest {
         assertEquals(listOf(pairing.logA().head().logId), pairing.logB().emptied.last())
 
         pairing.a.state.save(PairedDevice("dev-c", "Device c", "c".repeat(64)))
-        pairing.a.engine.link("dev-c", SYNC_ID, true)
         val before = pairing.logA().emptied.size
         pairing.logA().write("y", "again")
         pairing.b.engine.syncNow()
@@ -298,30 +297,74 @@ class SyncEngineTest {
     }
 
     @Test
-    fun `a workspace that is not turned on for a device is neither listed nor served`() = runTest {
-        val pairing = Pairing(this).paired()
-        pairing.a.engine.link(pairing.b.id, SYNC_ID, false)
-        pairing.logA().write("x", "secret")
-        val outcome = pairing.b.engine.syncNow().single()
-        assertTrue(outcome.workspaces.isEmpty())
-        assertNull(pairing.logB().content()["x"])
-    }
-
-    @Test
-    fun `a workspace the other device offers can be received as a new one`() = runTest {
+    fun `every workspace of a device reaches the other without anything being chosen`() = runTest {
         val pairing = Pairing(this).paired()
         val extra = pairing.a.catalog.add("Law")
         pairing.a.snapshots.workspaces.getValue(extra.folder).log.write("l", "law data")
-        val extraId = pairing.a.engine.syncIdOf(extra.id)
-        pairing.a.engine.link(pairing.b.id, extraId, true)
+        val mine = pairing.b.catalog.add("Math")
+        pairing.b.snapshots.workspaces.getValue(mine.folder).log.write("m", "math data")
         pairing.b.engine.syncNow()
-        val offered = pairing.b.engine.status.value.devices.single().available.single()
-        assertEquals("Law", offered.name)
-        assertFalse(offered.linked)
-        pairing.b.engine.link(pairing.a.id, extraId, true)
-        pairing.b.engine.syncNow()
+        runCurrent()
         val received = pairing.b.catalog.list().first { it.name == "Law" }
         assertEquals(mapOf("l" to "law data"), pairing.b.snapshots.workspaces.getValue(received.folder).log.content())
+        // The other device is asked to come and take what it lacks, and takes it.
+        val sent = pairing.a.catalog.list().first { it.name == "Math" }
+        assertEquals(mapOf("m" to "math data"), pairing.a.snapshots.workspaces.getValue(sent.folder).log.content())
+    }
+
+    @Test
+    fun `a workspace deleted on one device is deleted on the other, which keeps a backup of it first`() = runTest {
+        val pairing = Pairing(this).paired()
+        pairing.world.nowMs += 1
+        pairing.a.catalog.remove(pairing.wa)
+        val outcome = pairing.b.engine.syncNow().single()
+        runCurrent()
+        assertEquals(listOf("Study"), pairing.b.catalog.deleted)
+        assertEquals(listOf(SyncAction.DELETED), pairing.actionsOfB(outcome))
+        val line = pairing.b.engine.history().entries.first { it.syncId == SYNC_ID }
+        assertTrue(line.reason.orEmpty().contains("deleted-workspaces/Study.zip"), "$line")
+        assertTrue(pairing.a.catalog.list().none { it.name == "Study" }, "it does not come back")
+    }
+
+    @Test
+    fun `the device that deletes a workspace and starts the exchange deletes it on the other too`() = runTest {
+        val pairing = Pairing(this).paired()
+        pairing.world.nowMs += 1
+        pairing.b.catalog.remove(pairing.wb)
+        pairing.b.engine.syncNow()
+        runCurrent()
+        assertEquals(listOf("Study"), pairing.a.catalog.deleted)
+        assertTrue(pairing.b.catalog.list().isEmpty(), "it is not copied back")
+    }
+
+    @Test
+    fun `a workspace whose backup cannot be made stays, and does not come back where it was deleted`() = runTest {
+        val pairing = Pairing(this).paired()
+        pairing.world.nowMs += 1
+        pairing.a.catalog.remove(pairing.wa)
+        pairing.b.catalog.backupFails = true
+        pairing.b.engine.syncNow()
+        runCurrent()
+        assertEquals(listOf("Study"), pairing.b.catalog.list().map { it.name })
+        assertTrue(pairing.a.catalog.list().isEmpty())
+    }
+
+    @Test
+    fun `a deleted workspace brought back from a backup goes to the other device again`() = runTest {
+        val pairing = Pairing(this).paired()
+        pairing.world.nowMs += 1
+        pairing.a.catalog.remove(pairing.wa)
+        pairing.b.engine.syncNow()
+        pairing.world.nowMs += 1
+        val restored = pairing.a.catalog.add("Study")
+        pairing.a.snapshots.workspaces.getValue(restored.folder).apply {
+            syncId = SYNC_ID
+            log.write("back", "from the backup")
+        }
+        pairing.b.engine.syncNow()
+        runCurrent()
+        val again = pairing.b.catalog.list().single()
+        assertEquals("from the backup", pairing.b.snapshots.workspaces.getValue(again.folder).log.content()["back"])
     }
 
     @Test
@@ -367,11 +410,10 @@ class SyncEngineTest {
     }
 
     @Test
-    fun `forgetting a device removes it and what was linked to it`() = runTest {
+    fun `forgetting a device removes it`() = runTest {
         val pairing = Pairing(this).paired()
         pairing.b.engine.forget(pairing.a.id)
         assertTrue(pairing.b.state.paired().isEmpty())
-        assertFalse(pairing.b.state.isLinked(pairing.a.id, SYNC_ID))
         assertTrue(pairing.b.engine.syncNow().isEmpty())
     }
 

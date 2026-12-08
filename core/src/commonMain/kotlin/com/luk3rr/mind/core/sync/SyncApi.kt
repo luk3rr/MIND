@@ -26,6 +26,9 @@ enum class SyncAction {
 
     /** Something went wrong; nothing was changed. */
     FAILED,
+
+    /** The other device deleted the workspace, so it was deleted here too, after a backup of it was kept. */
+    DELETED,
 }
 
 data class WorkspaceOutcome(val syncId: String, val name: String, val action: SyncAction, val message: String? = null)
@@ -42,12 +45,6 @@ data class DeviceOutcome(
     val refusal: SyncErrorCode? = null,
 )
 
-/** A workspace of this device, and whether it goes to a given device. [syncId] is `null` until it is first linked. */
-data class LinkView(val workspaceId: Int, val name: String, val syncId: String?, val linked: Boolean)
-
-/** A workspace the other device offers that this one does not have. */
-data class RemoteView(val syncId: String, val name: String, val linked: Boolean)
-
 data class DeviceView(
     val deviceId: String,
     val name: String,
@@ -55,8 +52,6 @@ data class DeviceView(
     val lastSyncAtMs: Long?,
     /** Why the last exchange with this device failed; `null` when it worked. */
     val problem: SyncProblem?,
-    val workspaces: List<LinkView>,
-    val available: List<RemoteView>,
 )
 
 /** What the device that offers pairing shows: a code to type, where it listens and the QR code for cameras. */
@@ -116,8 +111,6 @@ interface SyncApi {
 
     /** The id that identifies a workspace on every device; the first time it is made. */
     suspend fun syncIdOf(workspaceId: Int): String
-
-    suspend fun link(deviceId: String, syncId: String, linked: Boolean)
 
     /** Exchanges with one device, or with every paired device when [deviceId] is `null`. */
     suspend fun syncNow(deviceId: String? = null): List<DeviceOutcome>

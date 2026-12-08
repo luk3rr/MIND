@@ -41,6 +41,9 @@ interface PeerClient {
 
     suspend fun workspaces(): List<WorkspaceEntry>
 
+    /** Tells the device the workspaces deleted here and answers the ones deleted there. */
+    suspend fun deletions(mine: Deletions): Deletions
+
     suspend fun changes(syncId: String, request: ChangesRequest): ChangeBatch
 
     suspend fun result(syncId: String, result: ExchangeResult)
@@ -66,6 +69,9 @@ interface SyncHandlers {
     suspend fun hello(caller: String): Hello
 
     suspend fun workspaces(caller: String): List<WorkspaceEntry>
+
+    /** Takes the workspaces [caller] deleted (deleting them here too) and answers the ones deleted here. */
+    suspend fun deletions(caller: String, theirs: Deletions): Deletions
 
     suspend fun changes(caller: String, syncId: String, request: ChangesRequest): ChangeBatch
 

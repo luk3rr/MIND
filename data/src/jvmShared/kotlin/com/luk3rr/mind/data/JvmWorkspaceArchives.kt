@@ -60,6 +60,9 @@ internal fun ZipOutputStream.putText(name: String, text: String) {
     closeEntry()
 }
 
+/** Where the backups of the workspaces deleted because another device deleted them stay, inside the data folder. */
+internal const val DELETED_WORKSPACES = "deleted-workspaces"
+
 /** The backups of the workspaces of a data folder, over the JVM. */
 internal class JvmWorkspaceArchives(private val dataDir: String) : WorkspaceArchives {
     override suspend fun write(folder: String, manifestJson: String, sink: ByteSink) = withContext(Dispatchers.IO) {
@@ -78,6 +81,32 @@ internal class JvmWorkspaceArchives(private val dataDir: String) : WorkspaceArch
             scratch.deleteRecursively()
         }
     }
+
+    override suspend fun keep(folder: String, manifestJson: String, name: String): String =
+        withContext(Dispatchers.IO) {
+            val kept = File(dataDir, DELETED_WORKSPACES)
+            createDirectories(kept.absolutePath)
+            val base = name.removeSuffix(".zip")
+            val target = generateSequence(1) { it + 1 }
+                .map { File(kept, if (it == 1) "$base.zip" else "$base-$it.zip") }
+                .first { !it.exists() }
+            val draft = File(kept, "${target.name}.part")
+            try {
+                draft.outputStream().use { out ->
+                    write(
+                        folder,
+                        manifestJson,
+                        object : ByteSink {
+                            override suspend fun write(bytes: ByteArray, length: Int) = out.write(bytes, 0, length)
+                        },
+                    )
+                }
+                renameFile(draft.absolutePath, target.absolutePath)
+            } finally {
+                draft.delete()
+            }
+            target.absolutePath
+        }
 
     override suspend fun stage(source: ByteSource): StagedArchive? = withContext(Dispatchers.IO) {
         val copy = Files.createTempFile("mind-backup-", ".zip").toFile()

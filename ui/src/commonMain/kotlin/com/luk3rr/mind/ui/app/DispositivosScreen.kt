@@ -205,24 +205,12 @@ private fun Device(
                 )
             }
             Text(
-                "O planejamento de estudos é trocado com todo aparelho pareado.",
+                "Todos os workspaces, o planejamento e as coleções são trocados com todo aparelho pareado. " +
+                    "Um workspace apagado num aparelho é apagado nos outros, que guardam antes um backup dele.",
+                Modifier.testTag("device-shares-all-${device.deviceId}"),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            device.workspaces.forEach { link ->
-                LabeledCheck(
-                    "Enviar e receber \"${link.name}\"",
-                    link.linked,
-                    "link-${device.deviceId}-${link.workspaceId}",
-                ) {
-                    scope.launch { model.link(device.deviceId, link.workspaceId, link.syncId, it) }
-                }
-            }
-            device.available.forEach { remote ->
-                LabeledCheck("Receber \"${remote.name}\" deste aparelho", remote.linked, "receive-${remote.syncId}") {
-                    scope.launch { model.link(device.deviceId, null, remote.syncId, it) }
-                }
-            }
             if (!device.online) AddressRow(device, model, scope)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(

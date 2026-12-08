@@ -13,6 +13,7 @@ import com.luk3rr.mind.core.backup.ByteSink
 import com.luk3rr.mind.core.backup.ByteSource
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.store.FOLDER_MARKER_FILE
+import com.luk3rr.mind.core.sync.DeviceOutcome
 import com.luk3rr.mind.core.sync.Direction
 import com.luk3rr.mind.core.sync.HistoryResult
 import com.luk3rr.mind.core.sync.PLANNING_NAME
@@ -107,7 +108,7 @@ class SyncIntegrationTest {
     private suspend fun pairedDevices(): Pair<Device, Device> {
         val aDir = fresh()
         val first = Device(aDir, "a", scope)
-        val syncId = first.engine.syncIdOf(1)
+        first.engine.syncIdOf(1)
         first.stop()
         val bDir = scratch("mind-device-b-").also {
             aDir.copyRecursively(it, true)
@@ -118,8 +119,6 @@ class SyncIntegrationTest {
         a.engine.setEnabled(true)
         b.engine.setEnabled(true)
         b.engine.pair(a.engine.offerPairing().qrText)
-        a.engine.link(b.identity.deviceId, syncId, true)
-        b.engine.link(a.identity.deviceId, syncId, true)
         return a to b
     }
 
@@ -130,6 +129,29 @@ class SyncIntegrationTest {
     private suspend fun Device.sync(from: Device): WorkspaceOutcome {
         val outcome = engine.syncNow(from.identity.deviceId).single()
         return checkNotNull(outcome.workspaces.singleOrNull()) { "$name from ${from.name}: $outcome" }
+    }
+
+    @Test
+    fun aWorkspaceDeletedOnOneDeviceIsDeletedOnTheOtherWithABackupThatImportsBack() = test {
+        val (a, b) = pairedDevices()
+        b.sync(a)
+        kotlinx.coroutines.delay(5)
+        a.core.workspaces.delete(com.luk3rr.mind.core.contract.WorkspaceDeleteInput(1)).data()
+        val outcome = b.engine.syncNow(a.identity.deviceId).single()
+        assertEquals(listOf(SyncAction.DELETED), outcome.workspaces.map { it.action }, "$outcome")
+        assertTrue((b.core as DefaultCoreApi).syncCatalog.list().isEmpty())
+        val kept = File(b.dir, "deleted-workspaces").listFiles().orEmpty().single()
+        assertTrue(kept.name.endsWith(".zip"), kept.name)
+        val restored = kept.inputStream().use { input ->
+            b.core.backup.import(object : com.luk3rr.mind.core.backup.ByteSource {
+                override suspend fun read(buffer: ByteArray) = input.read(buffer)
+
+                override fun close() = Unit
+            }).data()
+        }
+        assertTrue("Chemistry" in b.topicsOf(restored.id), "the backup has the data of the workspace")
+        a.stop()
+        b.stop()
     }
 
     @Test
@@ -204,12 +226,13 @@ class SyncIntegrationTest {
         c.engine.setEnabled(true)
         c.engine.pair(a.engine.offerPairing().qrText)
         val syncId = a.engine.syncIdOf(1)
-        a.engine.link(c.identity.deviceId, syncId, true)
-        c.engine.link(a.identity.deviceId, syncId, true)
-        assertEquals(SyncAction.PULLED, c.sync(a).action)
+        fun of(outcome: DeviceOutcome) = outcome.workspaces.single { it.syncId == syncId }.action
+        assertEquals(SyncAction.PULLED, of(c.engine.syncNow(a.identity.deviceId).single()))
         val received = (c.core as DefaultCoreApi).syncCatalog.list().last()
+        // The workspace c already had goes to a as well, without anyone choosing it.
+        eventually("a receives the workspace of c") { (a.core as DefaultCoreApi).syncCatalog.list().size == 2 }
         a.rename("Chemistry", "Chemistry after the copy")
-        assertEquals(SyncAction.PULLED, c.sync(a).action)
+        assertEquals(SyncAction.PULLED, of(c.engine.syncNow(a.identity.deviceId).single()))
         assertTrue("Chemistry after the copy" in c.topicsOf(received.id))
         a.stop()
         b.stop()
@@ -289,9 +312,7 @@ class SyncIntegrationTest {
         val c = Device(dir, "c", scope)
         c.engine.setEnabled(true)
         c.engine.pair(b.engine.offerPairing().qrText)
-        val syncId = a.engine.syncIdOf(1)
-        b.engine.link(c.identity.deviceId, syncId, true)
-        c.engine.link(b.identity.deviceId, syncId, true)
+        a.engine.syncIdOf(1)
         a.rename("Chemistry", "Chemistry from a")
         c.rename("Geology", "Geology from c")
         // a and c never meet: b carries what each one wrote.

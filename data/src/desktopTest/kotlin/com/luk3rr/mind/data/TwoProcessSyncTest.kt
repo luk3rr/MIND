@@ -99,9 +99,7 @@ class TwoProcessSyncTest {
             b.ask("ENABLE")
             val (code, address) = a.ask("INVITE").split(" ")
             b.ask("PAIR $code $address")
-            val syncId = a.ask("SYNCID")
-            a.ask("LINK ${b.deviceId} $syncId")
-            b.ask("LINK ${a.deviceId} $syncId")
+            a.ask("SYNCID")
 
             a.ask("RENAME Chemistry Chemistry_from_a")
             assertEquals("PULLED", b.ask("SYNC"))

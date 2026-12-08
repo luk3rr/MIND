@@ -12,6 +12,7 @@ import com.luk3rr.mind.core.IdSource
 import com.luk3rr.mind.core.sync.ByteSink
 import com.luk3rr.mind.core.sync.ChangeBatch
 import com.luk3rr.mind.core.sync.ChangesRequest
+import com.luk3rr.mind.core.sync.Deletions
 import com.luk3rr.mind.core.sync.ExchangeResult
 import com.luk3rr.mind.core.sync.Hello
 import com.luk3rr.mind.core.sync.LogHead
@@ -82,6 +83,11 @@ private class FakeHandlers(private val self: DeviceIdentity) : SyncHandlers {
 
     override suspend fun workspaces(caller: String) =
         listOf(WorkspaceEntry("w", "Study", "0012", LogHead("log", "writer", 3)))
+
+    override suspend fun deletions(caller: String, theirs: Deletions): Deletions {
+        calls += "deletions:$caller:${theirs.deleted}"
+        return Deletions(mapOf("gone-here" to 7L))
+    }
 
     override suspend fun changes(caller: String, syncId: String, request: ChangesRequest) =
         ChangeBatch("log", request.since, (request.since ?: 0) + 1, emptyList())
@@ -205,6 +211,17 @@ class TlsSyncTest {
         }
         assertEquals(SyncErrorCode.PAIR_REFUSED, error.code)
         assertTrue("pair" !in pair.handlers.calls)
+        pair.server.stop()
+    }
+
+    @Test
+    fun theDeletionsGoBothWaysOverTheChannel() = test {
+        val pair = Pair().start()
+        pair.handlers.window.open()
+        pair.client().pair { pair.request(SECRET, it) }
+        val theirs = pair.client().deletions(Deletions(mapOf("gone-there" to 5L)))
+        assertEquals(mapOf("gone-here" to 7L), theirs.deleted)
+        assertTrue("deletions:${pair.b.deviceId}:{gone-there=5}" in pair.handlers.calls)
         pair.server.stop()
     }
 

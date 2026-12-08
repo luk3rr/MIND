@@ -11,6 +11,7 @@ import com.luk3rr.mind.core.IdSource
 import com.luk3rr.mind.core.sync.ByteSink
 import com.luk3rr.mind.core.sync.ChangeBatch
 import com.luk3rr.mind.core.sync.ChangesRequest
+import com.luk3rr.mind.core.sync.Deletions
 import com.luk3rr.mind.core.sync.ExchangeResult
 import com.luk3rr.mind.core.sync.Hello
 import com.luk3rr.mind.core.sync.PROOF_CLIENT
@@ -57,6 +58,8 @@ private class Handlers(private val self: DeviceIdentity) : SyncHandlers {
     override suspend fun hello(caller: String) = Hello(1, self.deviceId, self.name, "device-test")
 
     override suspend fun workspaces(caller: String) = emptyList<WorkspaceEntry>()
+
+    override suspend fun deletions(caller: String, theirs: Deletions) = Deletions()
 
     override suspend fun createSnapshot(caller: String, syncId: String, request: SnapshotRequest): SnapshotManifest =
         error("not here")

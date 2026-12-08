@@ -26,8 +26,8 @@ private const val CODE_GROUP = 4
 private const val CODE_LENGTH = 12
 
 /**
- * Synchronization as the app uses it: turning it on and off, pairing, choosing what goes where and
- * exchanging. The port is open (and the device announced) only while it is on.
+ * Synchronization as the app uses it: turning it on and off, pairing and exchanging. Every workspace, the planning
+ * and the collections go to every paired device. The port is open (and the device announced) only while it is on.
  */
 @Suppress("TooManyFunctions")
 class SyncEngine(
@@ -55,7 +55,7 @@ class SyncEngine(
 ) : SyncApi {
     private val shared = SharedDatabases(planning, collections)
     private val gate = Mutex()
-    private val links = LocalLinks(state, snapshots, catalog)
+    private val links = LocalLinks(state, snapshots, catalog, ids, nowMs)
     private val seen = mutableMapOf<String, PeerAddress>()
     private val nearby = mutableMapOf<String, DiscoveredPeer>()
     private val lastAuto = mutableMapOf<String, Long>()
@@ -67,8 +67,9 @@ class SyncEngine(
     private var last: LastExchange? = null
     private val history = ExchangeHistory(kept, ids, nowMs)
     private val cleanup = Cleanup(state, catalog)
+    private val deletions = DeletionNotes(history) { changes.tryEmit(it) }
     private val runner =
-        SyncRunner(identity, state, snapshots, catalog, shared, links, connector, nowMs, { port }, history, cleanup) {
+        SyncRunner(snapshots, catalog, shared, links, connector, nowMs, { port }, history, cleanup, deletions) {
             changes.tryEmit(it)
         }
     private val host = SyncHost(
@@ -86,6 +87,7 @@ class SyncEngine(
         { scope.launch { refresh() } },
         history,
         cleanup,
+        deletions,
         { deviceId, syncId, log -> runner.peerLogs[deviceId to syncId] = log },
     )
 
@@ -113,6 +115,8 @@ class SyncEngine(
             scope.launch { discovery.find().collect { found(it) } }
             watching = scope.launch { writes.collect { wrote(it) } }
         }
+        // Notes the workspaces that are here now, so one deleted before the next exchange is known as deleted.
+        links.known()
         refresh()
     }
 
@@ -139,14 +143,10 @@ class SyncEngine(
         if (state.paused()) return
         live.reappeared(device.deviceId)
         val due = nowMs() - (lastAuto[device.deviceId] ?: Long.MIN_VALUE / 2) >= AUTO_SYNC_GAP_MS
-        if (due && (shared.all.any { it.exists() } || anyLinked(device.deviceId))) {
+        if (due && (shared.all.any { it.exists() } || links.known().isNotEmpty())) {
             lastAuto[device.deviceId] = nowMs()
             syncNow(device.deviceId)
         }
-    }
-
-    private suspend fun anyLinked(deviceId: String) = links.known().any {
-        state.isLinked(deviceId, checkNotNull(it.state.syncId))
     }
 
     private fun pullRequested(deviceId: String, address: PeerAddress) {
@@ -235,16 +235,9 @@ class SyncEngine(
         refresh()
     }
 
-    override suspend fun syncIdOf(workspaceId: Int): String {
-        val workspace = catalog.list().first { it.id == workspaceId }
-        val current = snapshots.stateOf(workspace.folder).syncId
-        return current ?: ids.newId().also { snapshots.enable(workspace.folder, it) }
-    }
-
-    override suspend fun link(deviceId: String, syncId: String, linked: Boolean) {
-        state.setLinked(deviceId, syncId, linked)
-        refresh()
-    }
+    override suspend fun syncIdOf(workspaceId: Int): String = links.known().first {
+        it.workspace.id == workspaceId
+    }.syncId
 
     override suspend fun syncNow(deviceId: String?): List<DeviceOutcome> = gate.withLock {
         val devices = state.paired().filter { deviceId == null || it.deviceId == deviceId }
@@ -383,29 +376,8 @@ class SyncEngine(
     }
 
     private suspend fun refresh() {
-        val local = catalog.list()
         val devices = state.paired().map { device ->
-            val rows = local.map { workspace ->
-                val syncId = snapshots.stateOf(workspace.folder).syncId
-                LinkView(
-                    workspace.id,
-                    workspace.name,
-                    syncId,
-                    syncId != null && state.isLinked(device.deviceId, syncId),
-                )
-            }
-            val offered = runner.offered[device.deviceId].orEmpty().map {
-                RemoteView(it.syncId, it.name, state.isLinked(device.deviceId, it.syncId))
-            }
-            DeviceView(
-                device.deviceId,
-                device.name,
-                device.deviceId in seen,
-                device.lastSyncAtMs,
-                device.problem,
-                rows,
-                offered,
-            )
+            DeviceView(device.deviceId, device.name, device.deviceId in seen, device.lastSyncAtMs, device.problem)
         }
         val paired = state.paired().map { it.deviceId }.toSet()
         val around = nearby.values.filter {
@@ -426,12 +398,12 @@ class SyncEngine(
         override fun visible(deviceId: String) = seen[deviceId]
 
         override suspend fun wants(device: PairedDevice, syncId: String) = shared.find(syncId)?.exists()
-            ?: (state.isLinked(device.deviceId, syncId) && links.known().any { it.state.syncId == syncId })
+            ?: links.known().any { it.syncId == syncId }
 
         override suspend fun pending(device: PairedDevice, syncId: String): Boolean {
             val head = runner.peerLogs[device.deviceId to syncId] ?: return true
             val target = shared.find(syncId)
-                ?: WorkspaceTarget(snapshots, catalog, links.find(device.deviceId, syncId).workspace, syncId)
+                ?: WorkspaceTarget(snapshots, catalog, links.find(syncId).workspace, syncId)
             return target.exchanging { it.pending(head) }
         }
 

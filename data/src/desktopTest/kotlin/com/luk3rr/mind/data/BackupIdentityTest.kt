@@ -116,10 +116,6 @@ class BackupIdentityTest {
         a.engine.setEnabled(true)
         b.engine.setEnabled(true)
         b.engine.pair(a.engine.offerPairing().qrText)
-        for (id in listOf(originalId, copyId)) {
-            a.engine.link(b.identity.deviceId, id, true)
-            b.engine.link(a.identity.deviceId, id, true)
-        }
         val outcome = b.engine.syncNow(a.identity.deviceId).single()
         assertEquals(2, outcome.workspaces.size, "two workspaces are exchanged: $outcome")
 

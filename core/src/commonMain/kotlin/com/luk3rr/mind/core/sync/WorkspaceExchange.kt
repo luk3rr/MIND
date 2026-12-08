@@ -55,6 +55,7 @@ internal class WorkspaceExchange(
     private val serverPort: () -> Int?,
     private val history: ExchangeHistory,
     private val cleanup: Cleanup,
+    private val links: LocalLinks,
     /** Told what an exchange changed here, so the open screens read it again. */
     private val changed: (DataChanged) -> Unit = {},
 ) {
@@ -76,7 +77,7 @@ internal class WorkspaceExchange(
             when {
                 sharedTarget != null -> merge(client, subject, sharedTarget, entry, progress)
 
-                mine == null -> firstCopy(client, subject, entry, progress)
+                mine == null -> links.receiving { firstCopy(client, subject, entry, progress) }
 
                 else -> {
                     val target = WorkspaceTarget(snapshots, catalog, mine, entry.syncId)

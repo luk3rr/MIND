@@ -24,6 +24,7 @@ internal class SyncHost(
     private val onPaired: () -> Unit,
     private val history: ExchangeHistory,
     private val cleanup: Cleanup,
+    private val deletions: DeletionNotes,
     /** Called with the log a device showed when it asked for changes, so the live notices know what it has. */
     private val heard: (deviceId: String, syncId: String, LogHead) -> Unit = { _, _, _ -> },
 ) : SyncHandlers {
@@ -35,8 +36,8 @@ internal class SyncHost(
     )
 
     /** What the device [caller] reads and confirms under [syncId]. */
-    private suspend fun served(caller: String, syncId: String): ExchangeTarget =
-        shared.find(syncId) ?: WorkspaceTarget(snapshots, catalog, links.find(caller, syncId).workspace, syncId)
+    private suspend fun served(syncId: String): ExchangeTarget =
+        shared.find(syncId) ?: WorkspaceTarget(snapshots, catalog, links.find(syncId).workspace, syncId)
 
     /** The planning and the collections as they are listed; left out while there is none or it cannot be written. */
     private suspend fun sharedEntries(): List<WorkspaceEntry> = shared.all.mapNotNull { target ->
@@ -66,15 +67,20 @@ internal class SyncHost(
     override suspend fun hello(caller: String) =
         Hello(SYNC_PROTOCOL, identity.deviceId, identity.name, appVersion, nowMs())
 
-    override suspend fun workspaces(caller: String): List<WorkspaceEntry> = links.linkedTo(caller).map {
+    override suspend fun workspaces(caller: String): List<WorkspaceEntry> = links.known().map {
         val head = catalog.exchanging(it.workspace) { log -> log.head() }
-        val state = snapshots.stateOf(it.workspace.folder)
-        WorkspaceEntry(checkNotNull(state.syncId), it.workspace.name, state.schemaRevision, head)
+        WorkspaceEntry(it.syncId, it.workspace.name, it.state.schemaRevision, head, it.sinceMs)
     } + sharedEntries()
+
+    override suspend fun deletions(caller: String, theirs: Deletions): Deletions {
+        val name = state.paired().firstOrNull { it.deviceId == caller }?.name ?: caller
+        deletions.told(caller, name, links.deleteAsThey(theirs.deleted))
+        return Deletions(links.deletedHere())
+    }
 
     override suspend fun changes(caller: String, syncId: String, request: ChangesRequest): ChangeBatch {
         requireSameClock(request.nowMs, nowMs())
-        val target = served(caller, syncId)
+        val target = served(syncId)
         heard(caller, syncId, request.reader)
         val batch = target.exchanging { log ->
             log.repairClock()
@@ -87,7 +93,7 @@ internal class SyncHost(
     }
 
     override suspend fun result(caller: String, syncId: String, result: ExchangeResult) {
-        val target = served(caller, syncId)
+        val target = served(syncId)
         if (result.applied) {
             target.exchanging { it.noteSeen(result.logId, result.upTo) }
             if (target is WorkspaceTarget) cleanup.after(caller, target.workspace, syncId, result.logId)
@@ -97,7 +103,7 @@ internal class SyncHost(
 
     override suspend fun createSnapshot(caller: String, syncId: String, request: SnapshotRequest): SnapshotManifest {
         requireSameClock(request.nowMs, nowMs())
-        val linked = links.find(caller, syncId)
+        val linked = links.find(syncId)
         catalog.exchanging(linked.workspace) {
             it.repairClock()
             it.head()
@@ -112,10 +118,10 @@ internal class SyncHost(
         snapshots.readSnapshot(snapshotId, sink)
 
     override suspend fun file(caller: String, syncId: String, hash: String, sink: ByteSink) =
-        snapshots.readFile(links.find(caller, syncId).workspace.folder, hash, sink)
+        snapshots.readFile(links.find(syncId).workspace.folder, hash, sink)
 
+    // Every workspace goes to every paired device, so the request may name one this device does not have yet.
     override suspend fun pullRequested(caller: String, syncId: String, request: PullRequest, remoteHost: String) {
-        if (!shared.isShared(syncId)) links.find(caller, syncId)
         if (request.port > 0) onPullRequested(caller, PeerAddress(remoteHost, request.port))
     }
 }

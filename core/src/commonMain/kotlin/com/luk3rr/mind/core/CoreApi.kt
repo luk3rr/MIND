@@ -388,18 +388,17 @@ class DefaultCoreApi(
             ),
         ),
     )
-    override val backup: BackupApi by lazy {
-        BackupApiImpl(
-            BackupService(
-                registry,
-                factory.workspaceArchives(dataDir),
-                known,
-                appVersion,
-                nowMs,
-                com.luk3rr.mind.core.planning.PlanningDevice(factory, dataDir, stores, registry, ids)::renewIfShared,
-            ),
+    private val backups: BackupService by lazy {
+        BackupService(
+            registry,
+            factory.workspaceArchives(dataDir),
+            known,
+            appVersion,
+            nowMs,
+            com.luk3rr.mind.core.planning.PlanningDevice(factory, dataDir, stores, registry, ids)::renewIfShared,
         )
     }
+    override val backup: BackupApi by lazy { BackupApiImpl(backups) }
     override val imports: ImportApi =
         ImportApiImpl(stores, ImportService(normalizer, nowMs, ids, formats, pictures))
 
@@ -411,7 +410,7 @@ class DefaultCoreApi(
         com.luk3rr.mind.core.sync.CoreCollectionsLog(collectionsSession, known.collections.lastOrNull().orEmpty())
 
     /** The workspaces as synchronization sees them; closing one here also closes the store the core keeps open. */
-    val syncCatalog: WorkspaceCatalog = CoreWorkspaceCatalog(factory, dataDir, stores, registry)
+    val syncCatalog: WorkspaceCatalog = CoreWorkspaceCatalog(factory, dataDir, stores, registry) { backups.keep(it) }
 
     /** What the stores of this core commit, for live synchronization. */
     val syncWrites: kotlinx.coroutines.flow.Flow<com.luk3rr.mind.core.sync.WriteSignal> = factory.writes

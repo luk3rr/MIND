@@ -10,8 +10,6 @@ import kotlinx.coroutines.CancellationException
 
 /** The client side of the exchange: compares with a device and moves data in the direction that is right. */
 internal class SyncRunner(
-    private val identity: Identity,
-    private val state: SyncState,
     snapshots: SnapshotStore,
     catalog: WorkspaceCatalog,
     private val shared: SharedDatabases,
@@ -21,12 +19,11 @@ internal class SyncRunner(
     private val serverPort: () -> Int?,
     history: ExchangeHistory,
     cleanup: Cleanup,
+    private val deletions: DeletionNotes,
     changed: (DataChanged) -> Unit,
 ) {
-    private val exchange = WorkspaceExchange(snapshots, catalog, shared, nowMs, serverPort, history, cleanup, changed)
-
-    /** What each device offers and this one does not have, as of the last exchange. */
-    val offered = mutableMapOf<String, List<WorkspaceEntry>>()
+    private val exchange =
+        WorkspaceExchange(snapshots, catalog, shared, nowMs, serverPort, history, cleanup, links, changed)
 
     /** The log each device showed for each database in the last exchange, by device and sync id. */
     val peerLogs = mutableMapOf<Pair<String, String>, LogHead>()
@@ -41,16 +38,29 @@ internal class SyncRunner(
             )
         }
         requireSameClock(hello.nowMs, nowMs())
+        // Deletions go first, both ways: a workspace deleted on one side is neither copied back nor exchanged.
+        val theirs = client.deletions(Deletions(links.deletedHere())).deleted
+        val deleted = deletions.told(device.deviceId, device.name, links.deleteAsThey(theirs))
         val remote = client.workspaces()
         remote.forEach { peerLogs[device.deviceId to it.syncId] = it.log }
-        val local = links.linkedTo(device.deviceId)
+        val local = links.known()
         val (listed, workspaces) = remote.partition { shared.isShared(it.syncId) }
-        offered[device.deviceId] = workspaces.filter { entry -> local.none { it.state.syncId == entry.syncId } }
-        val outcomes = workspaces.mapNotNull { entry -> outcomeFor(client, device, entry, local) } +
+        val outcomes = deleted + workspaces.mapNotNull { entry -> outcomeFor(client, device, entry, local) } +
             shared.all.mapNotNull {
                 sharedOutcome(client, device, it, listed.singleOrNull { e -> e.syncId == it.syncId })
-            }
+            } + offered(client, local.filter { mine -> remote.none { it.syncId == mine.syncId } })
         return DeviceOutcome(device.deviceId, device.name, outcomes)
+    }
+
+    /**
+     * The workspaces of this device the other one does not have: it is asked once to come and take them (it runs a
+     * whole exchange, which copies all of them).
+     */
+    private suspend fun offered(client: PeerClient, lacking: List<LinkedWorkspace>): List<WorkspaceOutcome> {
+        val port = serverPort() ?: return emptyList()
+        val first = lacking.firstOrNull() ?: return emptyList()
+        client.requestPull(first.syncId, port)
+        return lacking.map { WorkspaceOutcome(it.syncId, it.workspace.name, SyncAction.ASKED_PEER) }
     }
 
     /**
@@ -79,8 +89,8 @@ internal class SyncRunner(
         entry: WorkspaceEntry,
         local: List<LinkedWorkspace>,
     ): WorkspaceOutcome? {
-        val mine = local.firstOrNull { it.state.syncId == entry.syncId }?.workspace
-        val wanted = mine != null || state.isLinked(device.deviceId, entry.syncId)
+        val mine = local.firstOrNull { it.syncId == entry.syncId }?.workspace
+        val wanted = mine != null || links.wanted(entry.syncId, entry.sinceMs)
         return if (wanted) guarded(entry) { exchange.run(client, device, entry, mine) } else null
     }
 

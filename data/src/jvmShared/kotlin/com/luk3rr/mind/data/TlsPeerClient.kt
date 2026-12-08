@@ -9,6 +9,7 @@ package com.luk3rr.mind.data
 import com.luk3rr.mind.core.sync.ByteSink
 import com.luk3rr.mind.core.sync.ChangeBatch
 import com.luk3rr.mind.core.sync.ChangesRequest
+import com.luk3rr.mind.core.sync.Deletions
 import com.luk3rr.mind.core.sync.ExchangeResult
 import com.luk3rr.mind.core.sync.Hello
 import com.luk3rr.mind.core.sync.PairReply
@@ -61,6 +62,9 @@ class TlsPeerClient(
 
     override suspend fun workspaces(): List<WorkspaceEntry> =
         get("/v1/workspaces", ListSerializer(WorkspaceEntry.serializer()))
+
+    override suspend fun deletions(mine: Deletions): Deletions =
+        post("/v1/deletions", Deletions.serializer(), mine, Deletions.serializer())
 
     override suspend fun changes(syncId: String, request: ChangesRequest): ChangeBatch =
         post("/v1/workspaces/$syncId/changes", ChangesRequest.serializer(), request, ChangeBatch.serializer())

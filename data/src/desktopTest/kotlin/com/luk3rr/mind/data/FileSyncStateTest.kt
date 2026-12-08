@@ -9,6 +9,7 @@ package com.luk3rr.mind.data
 import com.luk3rr.mind.core.sync.PairedDevice
 import com.luk3rr.mind.core.sync.PeerAddress
 import com.luk3rr.mind.core.sync.SyncProblem
+import com.luk3rr.mind.core.sync.WorkspacePresence
 import kotlinx.coroutines.runBlocking
 import java.io.File
 import kotlin.test.Test
@@ -25,12 +26,24 @@ class FileSyncStateTest {
         val dir = scratchFolder("mind-state-")
         try {
             val state = FileSyncState(dir.path)
-            state.setLinked("tablet", "sync-1", true)
-            state.setLinked("phone", "sync-1", true)
+            state.save(PairedDevice("tablet", "Tablet", "t".repeat(64)))
+            state.save(PairedDevice("phone", "Phone", "p".repeat(64)))
             state.setLog("tablet", "sync-1", "log-t")
             assertEquals(setOf("log-t", null), FileSyncState(dir.path).linkedLogs("sync-1").toSet())
             state.forget("phone")
             assertEquals(listOf<String?>("log-t"), state.linkedLogs("sync-1"))
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun theWorkspacesSeenAndDeletedSurvive() = runBlocking {
+        val dir = scratchFolder("mind-state-")
+        try {
+            val presence = WorkspacePresence(seen = mapOf("sync-1" to 10L), deleted = mapOf("sync-2" to 20L))
+            FileSyncState(dir.path).savePresence(presence)
+            assertEquals(presence, FileSyncState(dir.path).presence())
         } finally {
             dir.deleteRecursively()
         }

@@ -94,6 +94,17 @@ internal class BackupService(
         return Result.Ok(EmptyOutput())
     }
 
+    /**
+     * Keeps the backup of a workspace about to be deleted in `deleted-workspaces/` of the data folder and answers
+     * where it is; it can be imported like any other backup. Throws when it cannot be kept.
+     */
+    suspend fun keep(workspaceId: Int): String {
+        val row = checkNotNull(registry.find(workspaceId)) { "there is no workspace $workspaceId" }
+        val files = checkNotNull(archives) { "this device does not write backups" }
+        val manifest = manifestText(appVersion, known.workspace.lastOrNull().orEmpty(), row.name, Iso.format(nowMs()))
+        return files.keep(row.folder, manifest, downloadName(row.name, nowMs()))
+    }
+
     suspend fun import(source: ByteSource): Result<WorkspaceInfo> {
         val files = archives ?: return fail(ErrorCode.OPEN_FAILED, "Este aparelho não lê backups.")
         val staged = files.stage(source) ?: return invalid(NOT_ZIP)

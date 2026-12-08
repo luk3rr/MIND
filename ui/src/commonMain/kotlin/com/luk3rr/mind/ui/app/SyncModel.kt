@@ -106,10 +106,17 @@ internal fun outcomeText(outcome: DeviceOutcome): String {
     val changed = outcome.workspaces.filter { it.action == SyncAction.PULLED }.map { it.name }
     val sent = outcome.workspaces.count { it.action == SyncAction.ASKED_PEER }
     val failed = outcome.workspaces.firstOrNull { it.action == SyncAction.FAILED }
+    val deleted = outcome.workspaces.filter { it.action == SyncAction.DELETED }.map { it.name }
     return when {
         failed != null -> "${failed.name}: ${failed.message ?: "falhou"}."
+
+        deleted.isNotEmpty() ->
+            "Apagado em ${outcome.name} e aqui também (com backup): ${deleted.joinToString()}."
+
         changed.isNotEmpty() -> "Recebido de ${outcome.name}: ${changed.joinToString()}."
+
         sent > 0 -> "${outcome.name} vai buscar as suas mudanças."
+
         else -> "Tudo igual com ${outcome.name}."
     }
 }
@@ -217,18 +224,12 @@ class SyncModel(val api: SyncApi) {
         val where = address.trim().takeIf { it.isNotEmpty() }?.let(::parseAddress)
         val device = api.pair(codeOrOffer.trim(), where)
         view = SyncView.Devices
-        "Pareado com ${device.name}. Escolha os workspaces que vão para ele."
+        "Pareado com ${device.name}. Os workspaces vão e voltam sozinhos."
     }
 
     suspend fun forget(deviceId: String) = attempt {
         api.forget(deviceId)
         "Aparelho esquecido."
-    }
-
-    suspend fun link(deviceId: String, workspaceId: Int?, syncId: String?, linked: Boolean) = attempt {
-        val id = syncId ?: api.syncIdOf(checkNotNull(workspaceId))
-        api.link(deviceId, id, linked)
-        null
     }
 
     suspend fun syncNow(deviceId: String?) = attempt {

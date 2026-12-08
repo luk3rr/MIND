@@ -10,7 +10,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 /** The protocol version spoken by this app (docs/sync-protocol.md, section 10). */
-const val SYNC_PROTOCOL = 3
+const val SYNC_PROTOCOL = 4
 
 /** The JSON of the protocol: fields the receiver does not know are ignored, so new ones can be added. */
 val SyncJson: Json = Json {
@@ -83,9 +83,23 @@ data class Hello(
     val nowMs: Long = 0,
 )
 
-/** One workspace turned on for the caller, in the `GET /v1/workspaces` answer. */
+/**
+ * One database in the `GET /v1/workspaces` answer: every workspace of the device, the planning and the collections.
+ * [sinceMs] is when the workspace appeared on that device (epoch milliseconds; `0` for the planning and the
+ * collections), which tells a deletion made elsewhere before it from one made after it.
+ */
 @Serializable
-data class WorkspaceEntry(val syncId: String, val name: String, val schemaRevision: String, val log: LogHead)
+data class WorkspaceEntry(
+    val syncId: String,
+    val name: String,
+    val schemaRevision: String,
+    val log: LogHead,
+    val sinceMs: Long = 0,
+)
+
+/** `POST /v1/deletions` body and answer: the workspaces deleted on a device, by sync id, with when (epoch ms). */
+@Serializable
+data class Deletions(val deleted: Map<String, Long> = emptyMap())
 
 /** An image file the data refers to, named `<hash>.<ext>`. */
 @Serializable

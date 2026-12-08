@@ -106,8 +106,8 @@ class SyncScreenshots {
         { DispositivosScreen(it, { 0 }) },
         status(
             devices = listOf(
-                device(linked = true),
-                device(online = false).copy(deviceId = "notebook", name = "Notebook", available = emptyList()),
+                device(),
+                device(online = false).copy(deviceId = "notebook", name = "Notebook"),
             ),
         ),
     )
@@ -133,7 +133,6 @@ class SyncScreenshots {
         status(
             devices = listOf(
                 device(
-                    linked = true,
                     problem = SyncProblem("Os relógios dos dois aparelhos diferem em mais de 5 minutos.", NOW),
                 ),
             ),
@@ -205,7 +204,6 @@ class SyncScreenshots {
         status(
             devices = listOf(
                 device(
-                    linked = true,
                     problem = SyncProblem("Biologia: outro programa está gravando neste workspace", NOW),
                 ),
             ),

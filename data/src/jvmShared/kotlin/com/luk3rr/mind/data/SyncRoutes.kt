@@ -9,6 +9,7 @@ package com.luk3rr.mind.data
 import com.luk3rr.mind.core.sync.ByteSink
 import com.luk3rr.mind.core.sync.ChangeBatch
 import com.luk3rr.mind.core.sync.ChangesRequest
+import com.luk3rr.mind.core.sync.Deletions
 import com.luk3rr.mind.core.sync.ExchangeResult
 import com.luk3rr.mind.core.sync.Hello
 import com.luk3rr.mind.core.sync.PairReply
@@ -101,6 +102,11 @@ internal class SyncRoutes(private val handlers: SyncHandlers) {
 
             "GET workspaces" ->
                 answer(out, ListSerializer(WorkspaceEntry.serializer()), blocking { handlers.workspaces(caller) })
+
+            "POST deletions" -> {
+                val theirs = SyncJson.decodeFromString(Deletions.serializer(), body.decodeToString())
+                answer(out, Deletions.serializer(), blocking { handlers.deletions(caller, theirs) })
+            }
 
             "POST workspaces/{}/changes" -> {
                 val wanted = SyncJson.decodeFromString(ChangesRequest.serializer(), body.decodeToString())

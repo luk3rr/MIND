@@ -11,13 +11,12 @@ import com.luk3rr.mind.core.sync.PeerAddress
 import com.luk3rr.mind.core.sync.SyncJson
 import com.luk3rr.mind.core.sync.SyncProblem
 import com.luk3rr.mind.core.sync.SyncState
+import com.luk3rr.mind.core.sync.WorkspacePresence
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
-import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
@@ -33,10 +32,17 @@ private class Snapshot(
     val enabled: Boolean = false,
     val paused: Boolean = false,
     val paired: List<PairedDevice> = emptyList(),
-    val links: Map<String, Set<String>> = emptyMap(),
     /** Per device, the log it was last seen to have for each workspace. */
     val logs: Map<String, Map<String, String>> = emptyMap(),
+    val presence: WorkspacePresence = WorkspacePresence(),
 )
+
+private fun readTimes(json: JsonObject?): Map<String, Long> =
+    json.orEmpty().mapNotNull { (id, at) -> at.jsonPrimitive.longOrNull?.let { id to it } }.toMap()
+
+private fun writeTimes(times: Map<String, Long>) = buildJsonObject {
+    times.toSortedMap().forEach { (id, at) -> put(id, at) }
+}
 
 private fun JsonObject.text(key: String) = this[key]?.jsonPrimitive?.contentOrNull
 
@@ -74,11 +80,13 @@ private fun parse(text: String?): Snapshot {
         enabled = root["enabled"]?.jsonPrimitive?.booleanOrNull ?: false,
         paused = root["paused"]?.jsonPrimitive?.booleanOrNull ?: false,
         paired = root["paired"]?.jsonArray.orEmpty().map { readDevice(it.jsonObject) },
-        links = root["links"]?.jsonObject.orEmpty()
-            .mapValues { (_, ids) -> ids.jsonArray.map { it.jsonPrimitive.content }.toSet() },
         logs = root["logs"]?.jsonObject.orEmpty().mapValues { (_, ids) ->
             ids.jsonObject.mapValues { (_, log) -> log.jsonPrimitive.content }
         },
+        presence = WorkspacePresence(
+            seen = readTimes(root["seen"]?.jsonObject),
+            deleted = readTimes(root["deleted"]?.jsonObject),
+        ),
     )
 }
 
@@ -87,14 +95,6 @@ private fun render(snapshot: Snapshot): String = buildJsonObject {
     put("paused", snapshot.paused)
     put("paired", JsonArray(snapshot.paired.map(::writeDevice)))
     put(
-        "links",
-        buildJsonObject {
-            snapshot.links.forEach { (device, ids) ->
-                put(device, buildJsonArray { ids.sorted().forEach { add(JsonPrimitive(it)) } })
-            }
-        },
-    )
-    put(
         "logs",
         buildJsonObject {
             snapshot.logs.forEach { (device, ids) ->
@@ -102,6 +102,8 @@ private fun render(snapshot: Snapshot): String = buildJsonObject {
             }
         },
     )
+    put("seen", writeTimes(snapshot.presence.seen))
+    put("deleted", writeTimes(snapshot.presence.deleted))
 }.toString()
 
 /**
@@ -125,9 +127,9 @@ class FileSyncState(dataDir: String) : SyncState {
         enabled: Boolean = this.enabled,
         paused: Boolean = this.paused,
         paired: List<PairedDevice> = this.paired,
-        links: Map<String, Set<String>> = this.links,
         logs: Map<String, Map<String, String>> = this.logs,
-    ) = Snapshot(enabled, paused, paired, links, logs)
+        presence: WorkspacePresence = this.presence,
+    ) = Snapshot(enabled, paused, paired, logs, presence)
 
     override suspend fun enabled() = reading { it.enabled }
 
@@ -145,16 +147,8 @@ class FileSyncState(dataDir: String) : SyncState {
     override suspend fun forget(deviceId: String) = changing {
         it.copy(
             paired = it.paired.filter { d -> d.deviceId != deviceId },
-            links = it.links - deviceId,
             logs = it.logs - deviceId,
         )
-    }
-
-    override suspend fun isLinked(deviceId: String, syncId: String) = reading { syncId in it.links[deviceId].orEmpty() }
-
-    override suspend fun setLinked(deviceId: String, syncId: String, linked: Boolean) = changing {
-        val current = it.links[deviceId].orEmpty()
-        it.copy(links = it.links + (deviceId to if (linked) current + syncId else current - syncId))
     }
 
     override suspend fun setLog(deviceId: String, syncId: String, logId: String) = changing {
@@ -162,6 +156,10 @@ class FileSyncState(dataDir: String) : SyncState {
     }
 
     override suspend fun linkedLogs(syncId: String) = reading { kept ->
-        kept.links.filterValues { syncId in it }.keys.map { kept.logs[it]?.get(syncId) }
+        kept.paired.map { kept.logs[it.deviceId]?.get(syncId) }
     }
+
+    override suspend fun presence() = reading { it.presence }
+
+    override suspend fun savePresence(presence: WorkspacePresence) = changing { it.copy(presence = presence) }
 }

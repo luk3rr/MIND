@@ -41,4 +41,10 @@ interface WorkspaceArchives {
 
     /** Copies [source] aside and opens it as a zip; `null` when it is not one. */
     suspend fun stage(source: ByteSource): StagedArchive?
+
+    /**
+     * Writes the same zip as `deleted-workspaces/<name>` of the data folder (numbered when the name is taken) and
+     * answers where it is. The file gets its name only once it is whole; when it cannot be made this throws.
+     */
+    suspend fun keep(folder: String, manifestJson: String, name: String): String
 }

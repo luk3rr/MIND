@@ -43,6 +43,12 @@ internal class ExchangeHistory(
         }
     }
 
+    /** The workspace of [subject] was deleted here because that device deleted it; [backup] is where its copy is. */
+    suspend fun deleted(subject: Subject, backup: String) = add(
+        entry(subject, Direction.RECEIVED, HistoryResult.DONE)
+            .copy(reason = "Apagado no outro aparelho e aqui também. Backup em $backup"),
+    )
+
     suspend fun failed(subject: Subject, reason: String) =
         add(entry(subject, Direction.RECEIVED, HistoryResult.FAILED).copy(reason = reason))
 

@@ -41,9 +41,6 @@ internal class Trio(private val scope: TestScope) {
         val made = a.catalog.add("Study")
         a.snapshots.workspaces.getValue(made.folder).syncId = LIVE_SYNC_ID
         log(a).write("base", "v0")
-        for ((one, other) in listOf(a to b, a to c, b to a, b to c, c to a, c to b)) {
-            one.engine.link(other.id, LIVE_SYNC_ID, true)
-        }
         b.engine.syncNow(a.id)
         c.engine.syncNow(a.id)
         scope.runCurrent()

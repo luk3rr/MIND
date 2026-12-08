@@ -200,10 +200,18 @@ class FakeSnapshots(private val writer: String, private val clock: () -> Long) :
 class FakeCatalog(private val snapshots: FakeSnapshots, private val writer: String, private val clock: () -> Long) :
     WorkspaceCatalog {
     private val all = mutableListOf<LocalWorkspace>()
+    private var made = 0
     val closedFolders = mutableListOf<String>()
 
+    /** The workspaces deleted because another device deleted them, by name. */
+    val deleted = mutableListOf<String>()
+
+    /** Set to make the backup taken before a deletion fail. */
+    var backupFails = false
+
     fun add(name: String): LocalWorkspace {
-        val workspace = LocalWorkspace(all.size + 1, name, "folder-${all.size + 1}")
+        made++
+        val workspace = LocalWorkspace(made, name, "folder-$made")
         all += workspace
         snapshots.workspaces[workspace.folder] = FakeWorkspace(null, FakeLog(writer, clock))
         return workspace
@@ -222,6 +230,19 @@ class FakeCatalog(private val snapshots: FakeSnapshots, private val writer: Stri
     override suspend fun <T> closed(workspace: LocalWorkspace, block: suspend () -> T): T {
         closedFolders += workspace.folder
         return block()
+    }
+
+    /** Deletes [workspace] the way the person does, without a backup. */
+    fun remove(workspace: LocalWorkspace) {
+        all.remove(workspace)
+        snapshots.workspaces.remove(workspace.folder)
+    }
+
+    override suspend fun delete(workspace: LocalWorkspace): String {
+        check(!backupFails) { "the disk is full" }
+        remove(workspace)
+        deleted += workspace.name
+        return "deleted-workspaces/${workspace.name}.zip"
     }
 }
 
@@ -268,7 +289,7 @@ class FakeCollections(writer: String, clock: () -> Long) : CollectionsLog {
 class MemoryState : SyncState {
     private var on = false
     private val devices = mutableMapOf<String, PairedDevice>()
-    private val links = mutableSetOf<Pair<String, String>>()
+    private var kept = WorkspacePresence()
 
     override suspend fun enabled() = on
 
@@ -292,10 +313,7 @@ class MemoryState : SyncState {
 
     override suspend fun forget(deviceId: String) {
         devices.remove(deviceId)
-        links.removeAll { it.first == deviceId }
     }
-
-    override suspend fun isLinked(deviceId: String, syncId: String) = deviceId to syncId in links
 
     private val logs = mutableMapOf<Pair<String, String>, String>()
 
@@ -303,11 +321,12 @@ class MemoryState : SyncState {
         logs[deviceId to syncId] = logId
     }
 
-    override suspend fun linkedLogs(syncId: String) =
-        paired().filter { isLinked(it.deviceId, syncId) }.map { logs[it.deviceId to syncId] }
+    override suspend fun linkedLogs(syncId: String) = paired().map { logs[it.deviceId to syncId] }
 
-    override suspend fun setLinked(deviceId: String, syncId: String, linked: Boolean) {
-        if (linked) links += deviceId to syncId else links -= deviceId to syncId
+    override suspend fun presence() = kept
+
+    override suspend fun savePresence(presence: WorkspacePresence) {
+        kept = presence
     }
 }
 
@@ -391,6 +410,8 @@ private class LoopClient(
     override suspend fun pair(build: (String) -> PairRequest) = handlers.pair(build(serverFingerprint), callerHost)
 
     override suspend fun workspaces() = handlers.workspaces(caller)
+
+    override suspend fun deletions(mine: Deletions) = handlers.deletions(caller, mine)
 
     override suspend fun changes(syncId: String, request: ChangesRequest) = handlers.changes(caller, syncId, request)
 

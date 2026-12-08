@@ -14,7 +14,7 @@ This document is the contract of the local-network synchronization between MIND 
 
 - **Device id**: a random UUID created once per installation.
 - **Certificate**: a self-signed certificate per device. The **fingerprint** is the SHA-256 of the DER certificate in lowercase hexadecimal (64 characters).
-- **Workspace sync id**: a UUID stored in the `meta` table of `workspace.db` under `sync.workspace_id`, created when synchronization is first turned on for the workspace. It identifies the workspace on every device; the integer id of `app.db` is local.
+- **Workspace sync id**: a UUID stored in the `meta` table of `workspace.db` under `sync.workspace_id`, created the first time the workspace takes part in synchronization (every workspace does, while synchronization is on). It identifies the workspace on every device; the integer id of `app.db` is local.
 
 ## 3. Changes, order and logs
 
@@ -94,7 +94,8 @@ All bodies are JSON (UTF-8) unless stated. Errors are `{ "code": "...", "message
 | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
 | `POST /v1/pair` `{ proof, deviceId, name, certFingerprint, port? }` | `{ deviceId, name, proof }`                                                             |
 | `GET /v1/hello`                                                     | `{ protocol: 3, deviceId, name, appVersion, nowMs }`                                    |
-| `GET /v1/workspaces`                                                | `[{ syncId, name, schemaRevision, log: <log head> }]`: those turned on for the caller, and `planning` and `collections` if there are any |
+| `GET /v1/workspaces`                                                | `[{ syncId, name, schemaRevision, log: <log head>, sinceMs }]`: every workspace of the device, and `planning` and `collections` if there are any; `sinceMs` is when the workspace appeared on that device (`0` for the planning and the collections) |
+| `POST /v1/deletions` `{ deleted: { <syncId>: <ms> } }`             | the same shape: the workspaces deleted on the receiver, after it applied the caller's (section 8) |
 | `POST /v1/workspaces/{syncId}/changes` `{ reader, since, nowMs }`   | a batch: the changes after `since`, or the whole content if `null`; `reader` asks       |
 | `POST /v1/workspaces/{syncId}/result` `{ logId, upTo, applied, message?, items? }` | `202`; whether the caller applied what it read up to `upTo`; `logId` is the caller's log |
 | `POST /v1/workspaces/{syncId}/snapshots` `{ nowMs }`                | manifest, see 7                                                                         |
@@ -102,7 +103,7 @@ All bodies are JSON (UTF-8) unless stated. Errors are `{ "code": "...", "message
 | `GET /v1/workspaces/{syncId}/files/{hash}`                          | the file bytes                                                                          |
 | `POST /v1/workspaces/{syncId}/pull-request` `{ port }`              | `202`; the receiver then runs an exchange with the caller                               |
 
-`reader` is the log head of who asks. A `pull-request` and a `result` for `planning` or `collections` need nothing turned on. Snapshots and files exist only for workspaces. A device that has no planning (or collections), or cannot write the one it has, leaves it out of the list.
+`reader` is the log head of who asks. A `pull-request` may name a workspace the receiver does not have yet: it only asks for an exchange. Snapshots and files exist only for workspaces. A device that has no planning (or collections), or cannot write the one it has, leaves it out of the list.
 
 Error codes: `PROTOCOL_VERSION`, `NOT_PAIRED`, `SYNC_OFF`, `PAIR_REFUSED`, `SCHEMA_NEWER`, `SCHEMA_DIFFERENT`, `CLOCK_SKEW`, `SAME_WRITER`, `EXCHANGE_INCOMPLETE`, `WRITER_ACTIVE`, `SNAPSHOT_GONE`, `HASH_MISMATCH`, `FOLDER_NOT_CLAIMED`, `OFFER_INVALID`, `OFFER_EXPIRED`.
 
@@ -126,7 +127,9 @@ The order of section 3 trusts the clocks, so they are checked, with a tolerance 
 
 ## 8. Exchange procedure
 
-The device that starts an exchange (by the button, or when a paired device shows up) calls `hello`, checks the protocol and the clock, calls `GET /v1/workspaces` and then, for each workspace turned on for both sides:
+The device that starts an exchange (by the button, or when a paired device shows up) calls `hello`, checks the protocol and the clock, then exchanges the **deletions**: it sends `POST /v1/deletions` with the workspaces deleted on it and the peer answers with its own, each side applying the other's first. A deletion stamped at or after the moment a workspace appeared on a device (its `sinceMs` there) deletes it on that device, which first keeps a backup of it in `deleted-workspaces/` of its data folder (a workspace whose backup fails stays); the deletions are kept and passed on, and a workspace back on a device after its deletion (a backup imported) drops it. Then it calls `GET /v1/workspaces` and, for each workspace (every workspace goes to every paired device, nothing is chosen):
+
+- **It does not have the workspace and deleted it after the peer had it since `sinceMs`**: nothing; the peer deletes it when it reads the deletion.
 
 - **It does not have the workspace**: it creates a snapshot, downloads it and its files, applies it (section 9) and sends `result` with the position the copy was born at.
 - **It has it**:
@@ -135,6 +138,8 @@ The device that starts an exchange (by the button, or when a paired device shows
   3. With a position, it calls `changes`.
   4. It fetches the image files the batch refers to and does not have, merges the batch (section 9) and, when the batch had anything, sends `result`.
   5. When it holds changes the peer is not known to have, or the whole content was compared, it sends `pull-request`; the peer then runs this procedure in the other direction. A device that has nothing to tell sends none, so the two do not loop.
+
+**A workspace of the device that the peer did not list** makes it send one `pull-request`; the peer then runs this procedure and copies it.
 
 **The planning and the collections** are exchanged with every paired device while synchronization is on, each on its own. When the peer lists `planning` (or `collections`), the same steps apply, except that there is never a snapshot: the whole content is `changes` with `since: null`, and a device without one makes it first. When the peer lists none and the device that starts has one, it only sends `pull-request`.
 
@@ -173,7 +178,7 @@ A version that lost a conflict is kept on the device that met it (the 100 newest
 
 ## 10. Versioning
 
-`protocol` is `3`; version 3 added the collections, which a device of version 2 does not list or ask for. A device does not exchange with one that answers another number in `hello`, and a request it cannot read is answered `PROTOCOL_VERSION`. New optional fields may be added to messages; receivers ignore fields they do not know. Version 1, which exchanged whole databases ordered by version vectors, is not spoken any more.
+`protocol` is `4`; version 4 sends every workspace to every paired device and added `POST /v1/deletions` and `sinceMs`; version 3 added the collections, which a device of version 2 does not list or ask for. A device does not exchange with one that answers another number in `hello`, and a request it cannot read is answered `PROTOCOL_VERSION`. New optional fields may be added to messages; receivers ignore fields they do not know. Version 1, which exchanged whole databases ordered by version vectors, is not spoken any more.
 
 ## 11. Test vectors
 
