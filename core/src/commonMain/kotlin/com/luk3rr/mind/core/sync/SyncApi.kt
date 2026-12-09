@@ -7,6 +7,7 @@
 package com.luk3rr.mind.core.sync
 
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.emptyFlow
 
@@ -75,6 +76,8 @@ data class SyncStatus(
 
 data class LastExchange(val deviceName: String, val atMs: Long, val workspaces: List<String>)
 
+private val NO_FILES: StateFlow<FilesStatus> = MutableStateFlow(FilesStatus())
+
 /** What the screens and the app use to synchronize. Failures of the protocol are [SyncException]s. */
 @Suppress("TooManyFunctions") // one function per thing the person can do
 interface SyncApi {
@@ -82,6 +85,18 @@ interface SyncApi {
 
     /** What each exchange changed in this device, so open screens read it again; it holds no content. */
     val dataChanged: Flow<DataChanged> get() = emptyFlow()
+
+    /**
+     * The originals of the materials that are not on this device yet: the one arriving and the ones waiting, each
+     * under [originalKey]. Files are fetched only while synchronization is on and not paused.
+     */
+    val files: StateFlow<FilesStatus> get() = NO_FILES
+
+    /**
+     * The person wants the original of a material here: it goes first, comes even when it is larger than the limit
+     * for files that come by themselves, and is tried again when it failed or no device had it.
+     */
+    suspend fun fetchOriginal(workspaceId: Int, materialId: Int) = Unit
 
     /** Brings the state of a previous run back (the server and the discovery start again if synchronization is on). */
     suspend fun start()

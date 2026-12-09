@@ -21,7 +21,7 @@ import kotlin.system.exitProcess
  * per line from the standard input and answers with one line (`OK ...` or `ERROR ...`); `QUIT` ends it.
  *
  *     ENABLE | DISABLE | SYNCID | INVITE | PAIR <code> <host:port> | LINK <device> <syncId> | RENAME <from> <to>
- *     | SYNC | TOPICS | QUIT
+ *     | SYNC | TOPICS | FILES | QUIT
  */
 fun main(args: Array<String>) {
     val device = Device(File(args[0]), args[1], CoroutineScope(SupervisorJob() + Dispatchers.Default))
@@ -52,6 +52,7 @@ private class SyncCommands(private val device: Device) {
         "RENAME" -> rename(words[1], words[2])
         "SYNC" -> sync()
         "TOPICS" -> topics()
+        "FILES" -> files()
         else -> "OK"
     }
 
@@ -76,6 +77,9 @@ private class SyncCommands(private val device: Device) {
         }
         return "OK ${outcome.joinToString(",")}"
     }
+
+    /** How many originals are still missing here, and whether one is arriving. */
+    private fun files(): String = device.engine.files.value.let { "OK ${it.files.size} ${it.active}" }
 
     private suspend fun topics(): String {
         check(device.core.openWorkspace(1) is Result.Ok)

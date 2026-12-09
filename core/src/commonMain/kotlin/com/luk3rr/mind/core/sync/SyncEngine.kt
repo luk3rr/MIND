@@ -10,6 +10,7 @@ import com.luk3rr.mind.core.IdSource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -55,11 +56,19 @@ class SyncEngine(
     collections: CollectionsLog = NoCollections,
     /** The original files of the materials, whose hash and size the rows carry. */
     originalFiles: OriginalFiles = NoOriginalFiles,
+    /** A file larger than this comes only when the person asks for it. */
+    autoFileLimit: Long = AUTO_FILE_LIMIT_BYTES,
+    /** What fetching an original must leave free on the disk. */
+    freeReserve: Long = FREE_RESERVE_BYTES,
 ) : SyncApi {
     private val shared = SharedDatabases(planning, collections)
     private val gate = Mutex()
     private val links = LocalLinks(state, snapshots, catalog, ids, nowMs)
     private val originals = Originals(catalog, originalFiles)
+    private val originalSync =
+        OriginalSync(catalog, originalFiles, FileTransfers(scope, autoFileLimit, freeReserve), ::readFile)
+    private val comparisons = Channel<List<String>>(Channel.CONFLATED)
+    private var comparing: Job? = null
     private val seen = mutableMapOf<String, PeerAddress>()
     private val nearby = mutableMapOf<String, DiscoveredPeer>()
     private val lastAuto = mutableMapOf<String, Long>()
@@ -102,6 +111,8 @@ class SyncEngine(
 
     override val dataChanged: Flow<DataChanged> = changes.asSharedFlow()
 
+    override val files: StateFlow<FilesStatus> = originalSync.status
+
     override suspend fun start() {
         if (state.enabled()) listen() else refresh()
     }
@@ -119,11 +130,47 @@ class SyncEngine(
             discovery.announce(checkNotNull(port), identity.deviceId, identity.name)
             scope.launch { discovery.find().collect { found(it) } }
             watching = scope.launch { writes.collect { wrote(it) } }
+            comparing = scope.launch { for (preferred in comparisons) compareOriginals(preferred) }
         }
         // Notes the workspaces that are here now, so one deleted before the next exchange is known as deleted.
         val known = links.known()
         refresh()
-        scope.launch { known.forEach { fillOriginals(it) } }
+        scope.launch {
+            known.forEach { fillOriginals(it) }
+            comparisons.trySend(emptyList())
+        }
+        if (!state.paused()) originalSync.transfers.resume()
+    }
+
+    /**
+     * Sets the queue of originals from what the workspaces lack, fetching first from the devices in [preferred] (the
+     * ones just exchanged with), then from the paired devices around, then from the others.
+     */
+    private suspend fun compareOriginals(preferred: List<String>) {
+        val paired = state.paired()
+        val ordered = paired.sortedBy { device ->
+            when (device.deviceId) {
+                in preferred -> 0
+                in seen -> 1
+                else -> 2
+            }
+        }
+        try {
+            originalSync.reconcile(links.known(), ordered.map { OriginalPeer(it.deviceId, it.name) })
+        } catch (cancel: CancellationException) {
+            throw cancel
+        } catch (@Suppress("TooGenericExceptionCaught", "SwallowedException") error: Exception) {
+            // The workspaces could not be listed now: the next exchange compares them again.
+        }
+    }
+
+    /** Reads the file [hash] of [syncId] from the paired device [deviceId], where it was last seen. */
+    private suspend fun readFile(deviceId: String, syncId: String, hash: String, from: Long, sink: ByteSink) {
+        val device = state.paired().firstOrNull { it.deviceId == deviceId }
+            ?: throw SyncException(SyncErrorCode.NOT_PAIRED, "The device is no longer paired.")
+        val address = seen[deviceId] ?: device.address
+            ?: throw SyncException(SyncErrorCode.SYNC_OFF, "Device not found on the network.")
+        connector.connect(address, device.fingerprint).file(syncId, hash, sink, from)
     }
 
     /** Gives the materials of a workspace the hash of their originals; the paired devices hear of rows that changed. */
@@ -142,6 +189,9 @@ class SyncEngine(
     private suspend fun stopListening() {
         watching?.cancel()
         watching = null
+        comparing?.cancel()
+        comparing = null
+        originalSync.transfers.clear()
         live.stop()
         discovery.stopAnnounce()
         server.stop()
@@ -190,7 +240,9 @@ class SyncEngine(
         state.setPaused(on)
         if (on) {
             live.stop()
+            originalSync.transfers.pause()
         } else if (state.enabled()) {
+            originalSync.transfers.resume()
             // Whatever a device told this one meanwhile was ignored: compare with the ones around right away.
             seen.keys.toList().forEach { deviceId -> scope.launch { syncNow(deviceId) } }
             live.resumed()
@@ -251,7 +303,15 @@ class SyncEngine(
         live.forget(deviceId)
         state.forget(deviceId)
         seen.remove(deviceId)
+        // The file arriving from that device stops (what came stays) and goes on from the others.
+        originalSync.transfers.pause()
+        compareOriginals(emptyList())
+        if (port != null && !state.paused()) originalSync.transfers.resume()
         refresh()
+    }
+
+    override suspend fun fetchOriginal(workspaceId: Int, materialId: Int) {
+        originalSync.transfers.ask(originalKey(workspaceId, materialId))
     }
 
     override suspend fun syncIdOf(workspaceId: Int): String = links.known().first {
@@ -263,6 +323,8 @@ class SyncEngine(
         val outcomes = devices.map { exchangeWith(it) }
         noteChanges(outcomes)
         passOn(outcomes)
+        val reached = outcomes.filter { it.problem == null }.map { it.deviceId }
+        if (reached.isNotEmpty() && port != null) comparisons.trySend(reached)
         refresh()
         outcomes
     }

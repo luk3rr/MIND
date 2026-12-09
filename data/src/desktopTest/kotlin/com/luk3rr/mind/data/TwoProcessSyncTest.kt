@@ -9,6 +9,7 @@
 package com.luk3rr.mind.data
 
 import com.luk3rr.mind.core.store.FOLDER_MARKER_FILE
+import com.luk3rr.mind.core.sync.AUTO_FILE_LIMIT_BYTES
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -28,16 +29,22 @@ import kotlin.test.assertTrue
 private const val ANSWER_WAIT_S = 60L
 private const val POLL_MS = 100L
 private const val POLLS = 100
+private const val ORIGINAL_MEGABYTES = 199
+private const val SMALL_HEAP_MEGABYTES = 128
+private const val ORIGINAL_LIMIT_S = 60L
 
 /** A device running as its own process (see `SyncProcess.kt`), driven line by line. */
-private class DeviceProcess(val dir: File, name: String) {
+private class DeviceProcess(val dir: File, name: String, heapMegabytes: Int? = null) {
     private val process: Process = ProcessBuilder(
-        File(System.getProperty("java.home"), "bin/java").path,
-        "-cp",
-        System.getProperty("java.class.path"),
-        "com.luk3rr.mind.data.SyncProcessKt",
-        dir.path,
-        name,
+        listOfNotNull(
+            File(System.getProperty("java.home"), "bin/java").path,
+            heapMegabytes?.let { "-Xmx${it}m" },
+            "-cp",
+            System.getProperty("java.class.path"),
+            "com.luk3rr.mind.data.SyncProcessKt",
+            dir.path,
+            name,
+        ),
     ).redirectError(File(dir, "process.err")).start()
     private val input = BufferedReader(InputStreamReader(process.inputStream))
     val deviceId: String = readLine().removePrefix("READY ")
@@ -124,4 +131,53 @@ class TwoProcessSyncTest {
             b.quit()
         }
     }
+
+    @Test
+    fun anOriginalOfTwoHundredMegabytesCrossesInAMinuteWithASmallerHeap() {
+        val (aDir, bDir) = twoFolders()
+        val path = File(aDir, "workspaces/$DEVICE_FOLDER/workspace.db")
+            .sqlTexts("SELECT stored_path FROM material WHERE deleted_at IS NULL ORDER BY id").first()
+        val original = File(aDir, "workspaces/$DEVICE_FOLDER/$path").also { it.parentFile.mkdirs() }
+        writeSyntheticPdf(original, pages = 2, junkMegabytes = ORIGINAL_MEGABYTES)
+        assertTrue(original.length() in 200_000_000L..AUTO_FILE_LIMIT_BYTES, original.length().toString())
+        val arrived = File(bDir, "workspaces/$DEVICE_FOLDER/$path")
+        // Neither process could hold the file in its memory.
+        val a = DeviceProcess(aDir, "a", SMALL_HEAP_MEGABYTES)
+        val b = DeviceProcess(bDir, "b", SMALL_HEAP_MEGABYTES)
+        try {
+            a.ask("ENABLE")
+            b.ask("ENABLE")
+            val (code, address) = a.ask("INVITE").split(" ")
+            b.ask("PAIR $code $address")
+            val started = System.nanoTime()
+            val until = started + TimeUnit.SECONDS.toNanos(ORIGINAL_LIMIT_S)
+            while (!(arrived.length() == original.length() && b.ask("FILES") == "0 false")) {
+                check(System.nanoTime() < until) { "the original did not arrive in time; b: ${b.ask("FILES")}" }
+                b.ask("SYNC")
+                Thread.sleep(POLL_MS)
+            }
+            val seconds = (System.nanoTime() - started) / 1e9
+            println("original of ${original.length()} bytes crossed in %.1f s".format(seconds))
+            assertEquals(sha256Of(original), sha256Of(arrived))
+            assertTrue(File(bDir, "workspaces/$DEVICE_FOLDER/files/.incoming").listFiles().orEmpty().isEmpty())
+        } finally {
+            a.quit()
+            b.quit()
+            aDir.deleteRecursively()
+            bDir.deleteRecursively()
+        }
+    }
+}
+
+private fun sha256Of(file: File): String {
+    val digest = java.security.MessageDigest.getInstance("SHA-256")
+    file.inputStream().use { input ->
+        val buffer = ByteArray(1 shl 16)
+        while (true) {
+            val read = input.read(buffer)
+            if (read < 0) break
+            digest.update(buffer, 0, read)
+        }
+    }
+    return digest.digest().joinToString("") { "%02x".format(it) }
 }

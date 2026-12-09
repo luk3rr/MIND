@@ -71,3 +71,27 @@ disco, caminhos recusados, remoção do caminho antigo só do arquivo, leitura a
 `FILE_MISSING` para hash desconhecido e para arquivo alterado depois do hash), `SyncVectorsTest` (`originalPaths`).
 
 Verificação: `make quality && ./gradlew :core:desktopTest :data:desktopTest :ui:desktopTest` → exit 0 (2026-12-08).
+
+### UNIT-3 — fila ligada à troca (verified 2026-12-08)
+
+- [x] T-3.1 `OriginalSync` (núcleo): compara cada workspace com a pasta e refaz a fila do grupo; original de material vivo que falta ou difere da linha (tamanho, ou hash pelo cache) vira trabalho; o de material apagado é removido (salvo se outro material vivo usa o mesmo caminho); `.part` sem trabalho é descartado; workspace que saiu esvazia o seu grupo
+- [x] T-3.2 `SyncEngine`: compara ao ligar (depois do preenchimento dos hashes) e depois de cada troca que alcançou algum aparelho, num job próprio fora do `gate` (canal conflado); fontes na ordem: aparelhos da troca, depois os vistos na rede, depois os outros pareados; leitura pelo endereço visto ou guardado
+- [x] T-3.3 Pausar pára a fila (o `.part` fica), retomar continua; desligar esvazia a fila; esquecer pára o download atual e refaz as fontes sem o aparelho
+- [x] T-3.4 `SyncApi.files` (`StateFlow<FilesStatus>`, chave `originalKey(workspaceId, materialId)`) e `fetchOriginal` (vai primeiro, vale acima do limite, refaz o que falhou ou esperava)
+
+**Desvio do plano:** `retryOriginal` não virou uma função à parte: `fetchOriginal` já recoloca na fila o que falhou ou
+esperava aparelho, então a tela usa a mesma chamada para "Baixar neste aparelho" e "Tentar de novo".
+
+Prova: `OriginalSyncTest` com aparelhos reais (TLS e bancos de verdade): os originais chegam; a exclusão em A apaga o
+arquivo em B; uma versão nova em A substitui a de B; pausado, B mostra o arquivo na fila sem buscar e busca ao
+retomar, sem `.part` sobrando; três aparelhos em cadeia (C só conhece B) recebem de B; desligar esvazia a fila.
+`TwoProcessSyncTest`: um PDF sintético de 208.667.603 bytes passou entre dois processos com heap de 128 MB (menor que o
+arquivo) em 1,1 s (NFR-1: até 60 s), com o SHA-256 conferido.
+
+Verificação: `make quality && ./gradlew :core:desktopTest :data:desktopTest :ui:desktopTest` → exit 0 (2026-12-08).
+
+**CI da UNIT-2 (run 48206053249):** no Windows, `OriginalHashTest` falhou duas vezes com "database is locked" (o teste
+lia o banco enquanto o aparelho gravava em segundo plano); o auxiliar `open` dos testes passou a esperar a trava e a
+tentar de novo. Na primeira execução falharam também `LargeWorkspaceTest` (Windows, 48,9 s contra o limite de 30 s) e
+`TwoProcessSyncTest` (Linux, a porta aceitou conexão depois de desligar); ambos passaram ao rodar de novo, sem mudança
+de código: instabilidade do runner, anotada aqui.
