@@ -181,4 +181,17 @@ class OriginalSyncTest {
         assertTrue(b.engine.files.value.files.isEmpty())
         paths.forEach { (_, path) -> assertFalse(bDir.original(path).exists()) }
     }
+
+    @Test
+    fun theLibraryTellsWhichOriginalsAreNotOnThisDevice() = runBlocking<Unit> {
+        val (aDir) = folders(0)
+        val paths = aDir.paths()
+        val (firstId, firstPath) = paths.first()
+        aDir.write(firstPath, "fictional original")
+        val a = start(aDir, "a")
+        check(a.core.openWorkspace(1) is Result.Ok)
+        val missing = a.core.library.missingOriginals(com.luk3rr.mind.core.contract.WorkspaceOnlyInput(1))
+        check(missing is Result.Ok)
+        assertEquals(paths.map { it.first }.filter { it != firstId }.sorted(), missing.data.materialIds.sorted())
+    }
 }

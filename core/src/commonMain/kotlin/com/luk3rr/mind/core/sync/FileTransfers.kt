@@ -62,6 +62,8 @@ class FileJob(
     val size: Long,
     val sources: List<FileSource>,
     val target: FileTarget,
+    /** Where the file belongs, as the person knows it (the name of the workspace). */
+    val place: String = "",
 )
 
 /** Where a file of the queue is. */
@@ -95,6 +97,7 @@ data class FileState(
     val done: Long = 0,
     val from: String? = null,
     val reason: String? = null,
+    val place: String = "",
 )
 
 /** The queue of files: each one that is not here yet, in the order they are fetched, and whether it is moving. */
@@ -153,7 +156,7 @@ class FileTransfers(
                 }
                 before?.let { replaced += it }
                 jobs[job.key] = job
-                states[job.key] = FileState(job.key, job.group, job.label, job.size, FileStage.QUEUED)
+                states[job.key] = job.state(FileStage.QUEUED)
             }
             publish()
         }
@@ -212,6 +215,9 @@ class FileTransfers(
         }
     }
 
+    private fun FileJob.state(stage: FileStage, done: Long = 0, from: String? = null, why: String? = null) =
+        FileState(key, group, label, size, stage, done, from, why, place)
+
     private fun FileState.queued() = copy(stage = FileStage.QUEUED, reason = null, from = null)
 
     private fun moveFirst(key: String) {
@@ -266,7 +272,7 @@ class FileTransfers(
     private suspend fun set(job: FileJob, stage: FileStage, done: Long = 0, from: String? = null, why: String? = null) {
         lock.withLock {
             if (jobs[job.key] !== job) return
-            states[job.key] = FileState(job.key, job.group, job.label, job.size, stage, done, from, why)
+            states[job.key] = job.state(stage, done, from, why)
             publish()
         }
     }
@@ -333,7 +339,7 @@ class FileTransfers(
         if (lock.tryLock()) {
             try {
                 if (jobs[job.key] === job) {
-                    states[job.key] = FileState(job.key, job.group, job.label, job.size, FileStage.FETCHING, done, from)
+                    states[job.key] = job.state(FileStage.FETCHING, done, from)
                     publish()
                 }
             } finally {

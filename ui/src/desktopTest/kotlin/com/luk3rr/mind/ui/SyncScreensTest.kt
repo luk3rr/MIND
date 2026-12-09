@@ -78,6 +78,12 @@ internal class ScriptedSync(initial: SyncStatus) : SyncApi {
 
     override val status: StateFlow<SyncStatus> = flow
 
+    /** The queue of originals, as the test sets it. */
+    val queue = MutableStateFlow(com.luk3rr.mind.core.sync.FilesStatus())
+    override val files: StateFlow<com.luk3rr.mind.core.sync.FilesStatus> = queue
+
+    override suspend fun fetchOriginal(workspaceId: Int, materialId: Int) = note("fetch:$workspaceId:$materialId")
+
     /** What the exchanges changed, as the test says. */
     val changes = kotlinx.coroutines.flow.MutableSharedFlow<com.luk3rr.mind.core.sync.DataChanged>(
         extraBufferCapacity = 8,

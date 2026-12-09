@@ -128,6 +128,10 @@ data class MaterialList(
     val tags: List<String> = emptyList(),
 )
 
+/** The materials of a workspace whose original file is not on this device (it may still be arriving). */
+@Serializable
+data class MissingOriginals(val materialIds: List<Int>)
+
 private const val MAX_IDS = 1000
 private const val MAX_TAGS_PER_CALL = 30
 

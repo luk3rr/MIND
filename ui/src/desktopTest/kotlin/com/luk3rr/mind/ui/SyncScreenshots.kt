@@ -18,8 +18,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toAwtImage
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
@@ -54,7 +55,8 @@ class SyncScreenshots {
     private fun androidx.compose.ui.test.ComposeUiTest.shoot(name: String) {
         val target = folder ?: return
         target.mkdirs()
-        ImageIO.write(onRoot().captureToImage().toAwtImage(), "png", File(target, "$name.png"))
+        // A dialog is a root of its own, drawn over the screen: the last root is what is on top.
+        ImageIO.write(onAllNodes(isRoot()).onLast().captureToImage().toAwtImage(), "png", File(target, "$name.png"))
     }
 
     private fun androidx.compose.ui.test.ComposeUiTest.screen(
@@ -246,6 +248,73 @@ class SyncScreenshots {
                 if (open != null) onNodeWithTag(open).performClick()
                 waitForIdle()
                 shoot("$name-$suffix")
+            }
+        }
+    }
+
+    private val arriving = com.luk3rr.mind.core.sync.FilesStatus(
+        true,
+        listOf(
+            queued(2, "Capítulo 3 — membrana celular", com.luk3rr.mind.core.sync.FileStage.FETCHING, done = 18L shl 20),
+            queued(4, "Lista de exercícios 2", com.luk3rr.mind.core.sync.FileStage.QUEUED, size = 2L shl 20),
+            queued(5, "Revolução Francesa", com.luk3rr.mind.core.sync.FileStage.QUEUED, size = 9L shl 20),
+            queued(6, "Atlas de histologia", com.luk3rr.mind.core.sync.FileStage.TOO_LARGE, size = 310L shl 20),
+        ),
+    )
+
+    @Test
+    fun devicesFilesArriving() = both(
+        "sync-20-arquivos-baixando",
+        { DispositivosScreen(it, { 0 }) },
+        status().copy(live = com.luk3rr.mind.core.sync.LiveState.LIVE),
+        prepare = { (it.api as ScriptedSync).queue.value = arriving },
+    )
+
+    @Test
+    fun devicesFilesPaused() = both(
+        "sync-21-arquivos-pausados",
+        { DispositivosScreen(it, { 0 }) },
+        status().copy(live = com.luk3rr.mind.core.sync.LiveState.PAUSED),
+        prepare = { (it.api as ScriptedSync).queue.value = arriving.copy(active = false) },
+    )
+
+    /** The library with the column of the originals, and the notice of a material whose original has not arrived. */
+    @Test
+    fun libraryOriginals() {
+        for ((suffix, dark, width) in listOf(
+            Triple("desktop-escuro", true, 1600),
+            Triple("tablet-claro", false, 1200),
+        )) {
+            for (dialog in listOf(false, true)) {
+                androidx.compose.ui.test.v2.runDesktopComposeUiTest(width, 800) {
+                    val sync = ScriptedSync(status())
+                    val library = library().also { it.missing = listOf(2, 3) }
+                    sync.queue.value = arriving.copy(
+                        files = arriving.files.map {
+                            when (it.key) {
+                                "1/4" -> it.copy(key = "1/3", label = "Arquivo corrompido")
+                                else -> it
+                            }
+                        },
+                    )
+                    val model = com.luk3rr.mind.ui.app.BibliotecaModel(
+                        ScriptedCore(ScriptedStudy(cards(1)), library = library),
+                        1,
+                        com.luk3rr.mind.ui.app.LibraryOriginals(sync, 1),
+                    )
+                    screen(dark, width) {
+                        androidx.compose.runtime.CompositionLocalProvider(
+                            com.luk3rr.mind.ui.app.LocalPdfReader provides { _: com.luk3rr.mind.ui.app.ReaderTarget ->
+                            },
+                        ) { com.luk3rr.mind.ui.app.BibliotecaScreen(model, canWrite = true) }
+                    }
+                    waitForIdle()
+                    if (dialog) {
+                        onNodeWithTag("read-2").performClick()
+                        waitForIdle()
+                    }
+                    shoot((if (dialog) "sync-23-ler-sem-original-" else "sync-22-biblioteca-originais-") + suffix)
+                }
             }
         }
     }

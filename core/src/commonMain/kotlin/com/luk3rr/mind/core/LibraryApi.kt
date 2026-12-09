@@ -17,6 +17,7 @@ import com.luk3rr.mind.core.contract.MaterialList
 import com.luk3rr.mind.core.contract.MaterialRenameInput
 import com.luk3rr.mind.core.contract.MaterialSubjectInput
 import com.luk3rr.mind.core.contract.MaterialView
+import com.luk3rr.mind.core.contract.MissingOriginals
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.SearchInput
 import com.luk3rr.mind.core.contract.SearchOutput
@@ -44,6 +45,10 @@ interface LibraryApi {
     /** Whether the original files can be opened on this device. */
     val opensOriginals: Boolean get() = false
 
+    /** The materials whose original file is not on this device, as when it has not arrived from another one yet. */
+    suspend fun missingOriginals(input: WorkspaceOnlyInput): Result<MissingOriginals> =
+        Result.Ok(MissingOriginals(emptyList()))
+
     /** Opens the original file of a material in the application of the system. */
     suspend fun openOriginal(input: MaterialIdInput): Result<EmptyOutput> =
         fail(ErrorCode.OPEN_FAILED, "Não é possível abrir arquivos neste aparelho.")
@@ -60,6 +65,8 @@ internal class LibraryApiImpl(
     override val opensOriginals: Boolean get() = originals.available
 
     override suspend fun openOriginal(input: MaterialIdInput) = originals.open(input)
+
+    override suspend fun missingOriginals(input: WorkspaceOnlyInput) = originals.missing(input.workspaceId)
 
     override suspend fun list(input: WorkspaceOnlyInput): Result<MaterialList> =
         stores.reading(input.workspaceId) { Result.Ok(library.list(it)) }

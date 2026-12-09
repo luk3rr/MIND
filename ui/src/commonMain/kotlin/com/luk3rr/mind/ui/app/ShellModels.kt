@@ -40,7 +40,7 @@ class ShellModels(
     val time = TimeModel(core, workspaceId, nowMs)
     val stats = StatsModel(core, workspaceId)
     val caderno = CadernoModel(core, workspaceId)
-    val biblioteca = BibliotecaModel(core, workspaceId)
+    val biblioteca = BibliotecaModel(core, workspaceId, sync?.let { LibraryOriginals(it.api, workspaceId) })
     val gerar = GerarModel(core, workspaceId)
     val chat = ChatModel(core, workspaceId)
     val revisao = RevisaoModel(core, workspaceId)

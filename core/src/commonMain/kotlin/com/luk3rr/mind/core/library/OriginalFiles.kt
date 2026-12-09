@@ -10,6 +10,7 @@ import com.luk3rr.mind.core.OpenWorkspaces
 import com.luk3rr.mind.core.contract.EmptyOutput
 import com.luk3rr.mind.core.contract.ErrorCode
 import com.luk3rr.mind.core.contract.MaterialIdInput
+import com.luk3rr.mind.core.contract.MissingOriginals
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.fail
 
@@ -35,6 +36,12 @@ internal class OriginalFiles(
             resolve(input.workspaceId, material.storedPath)?.let { Result.Ok(it) }
                 ?: fail(ErrorCode.FILE_MISSING, "O arquivo original não foi encontrado.")
         }
+    }
+
+    /** The materials of the workspace whose original is not on this device. */
+    suspend fun missing(workspaceId: Int): Result<MissingOriginals> = stores.reading(workspaceId) { store ->
+        val missing = store.materials().filter { resolve(workspaceId, it.storedPath) == null }
+        Result.Ok(MissingOriginals(missing.map { it.id }))
     }
 
     suspend fun open(input: MaterialIdInput): Result<EmptyOutput> = when (val found = find(input)) {

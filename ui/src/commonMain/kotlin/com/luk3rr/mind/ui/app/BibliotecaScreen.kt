@@ -23,6 +23,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -106,6 +107,22 @@ internal sealed interface MaterialAction {
 fun BibliotecaScreen(model: BibliotecaModel, canWrite: Boolean, pretests: LibraryPretests = LibraryPretests()) {
     val revision = LocalDataRevision.current
     LaunchedEffect(model, revision) { if (!model.loaded || revision > 0) model.load() }
+    model.originals?.let { originals ->
+        // A file that leaves the queue has arrived (or is no longer wanted): which originals are here is read again.
+        val keys = originals.files.collectAsState().value.files.map { it.key }.toSet()
+        LaunchedEffect(model, keys) { model.loadMissing() }
+    }
+    model.arriving?.let { material ->
+        val scope = rememberCoroutineScope()
+        val originals = model.originals
+        val files = originals?.files?.collectAsState()?.value
+        ArrivingDialog(
+            material.title,
+            if (originals != null && files != null) originals.stateOf(files, material.id) else null,
+            { scope.launch { model.fetchOriginal(material.id) } },
+            model::closeArriving,
+        )
+    }
     LaunchedEffect(model.working) {
         while (model.working) {
             delay(WORK_POLL_MS)

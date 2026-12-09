@@ -15,6 +15,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -43,6 +44,7 @@ private val ACTIONS_WIDTH = 200.dp
 private val CHECK_WIDTH = 44.dp
 private val FOLDER_WIDTH = 110.dp
 private val TAGS_WIDTH = 130.dp
+private val ORIGINAL_WIDTH = 150.dp
 
 /** What the rows of the table of materials need to act on them. */
 internal class MaterialHandlers(
@@ -57,13 +59,26 @@ internal class MaterialHandlers(
 @Composable
 internal fun MaterialsTable(materials: List<MaterialView>, handlers: MaterialHandlers) {
     val folders = handlers.model.narrowing.folders.associate { it.id to it.name }
-    val columns = listOf(
+    val originals = handlers.model.originals
+    val files = originals?.files?.collectAsState()?.value
+    val original = if (originals != null && files != null) {
+        TableColumn<MaterialView>("Original", ORIGINAL_WIDTH, primary = true) { material ->
+            val scope = rememberCoroutineScope()
+            OriginalCell(material.id, material.id !in handlers.model.missing, originals.stateOf(files, material.id)) {
+                scope.launch { handlers.model.fetchOriginal(material.id) }
+            }
+        }
+    } else {
+        null
+    }
+    val columns = listOfNotNull(
         TableColumn<MaterialView>("", CHECK_WIDTH, primary = true) { Mark(it, handlers) },
         TableColumn("Material", TITLE_WIDTH, grow = 1.2f, primary = true) { Title(it, handlers) },
         textColumn("Pasta", FOLDER_WIDTH) { folders[it.folderId] ?: MaterialFilterState.NO_FOLDER },
         TableColumn("Tags", TAGS_WIDTH) { Tags(it) },
         textColumn("Trechos", COUNT_WIDTH, numeric = true) { it.chunkCount.toString() },
         TableColumn("Situação", STATUS_WIDTH, primary = true) { Status(it) },
+        original,
         textColumn("Tipo", KIND_WIDTH) { kindLabel(it.kind) },
         textColumn("Importado", DATE_WIDTH) { it.createdAt.take(DATE_CHARS) },
         TableColumn("", ACTIONS_WIDTH, grow = 1f, primary = true) { Actions(it, handlers) },
@@ -136,7 +151,14 @@ private fun Actions(material: MaterialView, handlers: MaterialHandlers) {
     val scope = rememberCoroutineScope()
     val model = handlers.model
     val write = handlers.canWrite
-    val readers = readersOf(material)
+    val readers = readersOf(material).map { reader ->
+        // Without the original here, reading says why and puts it first in the queue.
+        if (material.id in model.missing && model.originals != null) {
+            MenuAction(reader.label, reader.tag) { scope.launch { model.openArriving(material) } }
+        } else {
+            reader
+        }
+    }
     val chunks = MenuAction("Ver trechos", "chunks-${material.id}", material.chunkCount > 0) {
         scope.launch { model.openChunks(material) }
     }

@@ -782,6 +782,7 @@ fun ComposeUiTest.show(
 }
 
 /** A small library that answers from lists and remembers what it was asked; its pages hold two chunks. */
+@Suppress("TooManyFunctions") // one function per channel of the library
 class ScriptedLibrary(
     val materials: MutableList<com.luk3rr.mind.core.contract.MaterialView> = mutableListOf(),
     val chunks: MutableMap<Int, MutableList<com.luk3rr.mind.core.contract.ChunkInfo>> = mutableMapOf(),
@@ -789,6 +790,12 @@ class ScriptedLibrary(
 ) : com.luk3rr.mind.core.LibraryApi {
     val calls = mutableListOf<String>()
     private val size = 2
+
+    /** The materials whose original is not on this device. */
+    var missing: List<Int> = emptyList()
+
+    override suspend fun missingOriginals(input: com.luk3rr.mind.core.contract.WorkspaceOnlyInput) =
+        Result.Ok(com.luk3rr.mind.core.contract.MissingOriginals(missing))
 
     /** The refusal of opening an original; with none, the file opens. */
     var openRefusal: String? = null

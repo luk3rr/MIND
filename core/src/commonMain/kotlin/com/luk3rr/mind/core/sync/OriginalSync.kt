@@ -79,6 +79,7 @@ internal class OriginalSync(
                     }
                 },
                 target = OriginalTarget(catalog, workspace, files, row.storedPath, hash, size),
+                place = workspace.name,
             )
         }
         val hashes = jobs.map { it.hash }.toSet()

@@ -33,6 +33,7 @@ import com.luk3rr.mind.core.contract.SearchHit
 import com.luk3rr.mind.core.contract.SearchInput
 import com.luk3rr.mind.core.contract.WorkspaceOnlyInput
 import com.luk3rr.mind.core.ingestion.MaterialFile
+import com.luk3rr.mind.core.sync.FileStage
 
 private const val MEGABYTE = 1024.0 * 1024.0
 private const val TENTH = 10
@@ -61,9 +62,48 @@ private fun Result.Fail.message(): String = error.fields?.joinToString(" ") { it
 
 private const val MATERIALS_PER_PAGE = 10
 
+/** The states in which opening a material puts its original first without asking (it would come by itself anyway). */
+private val AUTO_FIRST = setOf(FileStage.QUEUED, FileStage.WAITING, FileStage.FAILED)
+
 /** The library of a workspace: the materials, their chunks (with the roles) and the search. */
 @Suppress("TooManyFunctions") // one small function per thing the person can do in the library
-class BibliotecaModel(private val core: CoreApi, private val workspaceId: Int) {
+class BibliotecaModel(
+    private val core: CoreApi,
+    private val workspaceId: Int,
+    /** The originals that come from the paired devices; `null` where synchronization does not exist. */
+    val originals: LibraryOriginals? = null,
+) {
+    /** The materials whose original file is not on this device. */
+    var missing: Set<Int> by mutableStateOf(emptySet())
+        private set
+
+    /** The material whose original the person tried to open before it arrived. */
+    var arriving: MaterialView? by mutableStateOf(null)
+        private set
+
+    /** Reads again which originals are not here (one arrived, or the list changed). */
+    suspend fun loadMissing() {
+        (core.library.missingOriginals(WorkspaceOnlyInput(workspaceId)) as? Result.Ok)?.let {
+            missing = it.data.materialIds.toSet()
+        }
+    }
+
+    /** The person wants the original of [id] here: it goes first in the queue. */
+    suspend fun fetchOriginal(id: Int) {
+        originals?.fetch(id)
+    }
+
+    /** Tells the person why [material] does not open yet, and puts its original first in the queue. */
+    suspend fun openArriving(material: MaterialView) {
+        arriving = material
+        val state = originals?.let { it.stateOf(it.files.value, material.id) }
+        if (state != null && state.stage in AUTO_FIRST) fetchOriginal(material.id)
+    }
+
+    fun closeArriving() {
+        arriving = null
+    }
+
     var materials: List<MaterialView> by mutableStateOf(emptyList())
         private set
     var loaded by mutableStateOf(false)
@@ -298,6 +338,7 @@ class BibliotecaModel(private val core: CoreApi, private val workspaceId: Int) {
 
             is Result.Fail -> error = result.error.message
         }
+        loadMissing()
         loaded = true
     }
 

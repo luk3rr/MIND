@@ -95,3 +95,24 @@ lia o banco enquanto o aparelho gravava em segundo plano); o auxiliar `open` dos
 tentar de novo. Na primeira execução falharam também `LargeWorkspaceTest` (Windows, 48,9 s contra o limite de 30 s) e
 `TwoProcessSyncTest` (Linux, a porta aceitou conexão depois de desligar); ambos passaram ao rodar de novo, sem mudança
 de código: instabilidade do runner, anotada aqui.
+
+**CI da UNIT-3 (run 48209937550):** verde nos três jobs.
+
+### UNIT-4 — telas (verified 2026-12-08)
+
+- [x] T-4.1 Dispositivos: painel "Arquivos dos materiais" com o estado (em dia, baixando, na fila, pausado), o arquivo atual com workspace, bytes, aparelho e barra de progresso, o total da fila em arquivos e MB, os três próximos e "… e mais N", e notas para sem espaço, acima de 200 MB e sem aparelho
+- [x] T-4.2 Biblioteca: coluna "Original" (principal, fica visível na tabela estreita) com "✓ Aqui", baixando (%), na fila, acima de 200 MB, sem espaço, esperando aparelho, falhou e "Não está aqui"; "Baixar neste aparelho" e "Tentar de novo" chamam `fetchOriginal`; a coluna lê de novo os originais presentes quando um arquivo sai da fila
+- [x] T-4.3 Ler sem o original abre o aviso "O PDF ainda está chegando" com o estado e a barra; na fila, esperando ou com falha, o material passa à frente sem pergunta; acima do limite ou sem espaço, o aviso oferece "Baixar neste aparelho"
+- [x] T-4.4 Núcleo: `LibraryApi.missingOriginals` (materiais vivos cujo arquivo não está aqui) e o nome do workspace no estado da fila (`FileState.place`)
+
+**Desvios do mockup:** o painel diz "N na fila · X MB" em vez de "Baixando 3 de 12" (a fila não guarda quantos já
+chegaram na leva) e, em dia, "Todos os originais que cabem neste aparelho estão aqui." sem a contagem de arquivos e MB.
+Na coluna, o arquivo chegando mostra a porcentagem (os bytes ficam no painel e no aviso), para caber numa linha.
+
+Prova: `OriginalsScreensTest` (coluna com cada estado e o pedido de um arquivo grande; Ler sem original mostra o aviso,
+põe à frente e não abre o leitor, Ler com original abre; um arquivo que chega vira "✓ Aqui"; painel em dia, baixando com
+o atual e os próximos, notas e pausado), `OriginalSyncTest.theLibraryTellsWhichOriginalsAreNotOnThisDevice` (banco
+real). Capturas `sync-20` a `sync-23` (painel baixando e pausado, coluna, aviso) no tema escuro e claro e na janela
+estreita, conferidas a olho; `scripts/check-ui-style.sh` dentro de `make quality`.
+
+Verificação: `make quality && ./gradlew :core:desktopTest :data:desktopTest :ui:desktopTest` → exit 0 (2026-12-08).

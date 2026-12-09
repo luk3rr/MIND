@@ -75,6 +75,8 @@ fun DispositivosScreen(model: SyncModel, tzOffset: (Long) -> Int, workspaceId: I
             Disabled(model, scope)
         } else {
             LiveRow(status.live, model, scope)
+            val files by model.api.files.collectAsState()
+            FilesPanel(files, status.live)
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text("Aparelhos pareados", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
                 Button(
