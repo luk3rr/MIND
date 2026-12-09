@@ -7,6 +7,7 @@
 package com.luk3rr.mind.data
 
 import androidx.sqlite.SQLiteConnection
+import androidx.sqlite.SQLiteException
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.sqlite.execSQL
 import com.luk3rr.mind.core.store.CardScheduleRow
@@ -59,11 +60,29 @@ internal val FICTIONAL_ROWS = listOf(
     "INSERT INTO meta (key, value) VALUES ('reader.lastPage.99', '3')",
 )
 
-internal fun <T> open(database: File, block: (SQLiteConnection) -> T): T =
-    BundledSQLiteDriver().open(database.absolutePath).use { connection ->
-        connection.execSQL("PRAGMA foreign_keys = ON")
-        block(connection)
+/** How long a test waits for a database that a running device is writing in the background. */
+private const val BUSY_WAIT_MS = 10_000
+private const val LOCKED_RETRY_MS = 50L
+
+/**
+ * Opens [database] and runs [block] over it. A device running in the background may hold the database for a moment
+ * (Windows also reports a WAL recovery in progress as locked), so a locked database is tried again for a while.
+ */
+internal fun <T> open(database: File, block: (SQLiteConnection) -> T): T {
+    val until = System.currentTimeMillis() + BUSY_WAIT_MS
+    while (true) {
+        try {
+            return BundledSQLiteDriver().open(database.absolutePath).use { connection ->
+                connection.execSQL("PRAGMA busy_timeout = $BUSY_WAIT_MS")
+                connection.execSQL("PRAGMA foreign_keys = ON")
+                block(connection)
+            }
+        } catch (error: SQLiteException) {
+            if ("locked" !in error.message.orEmpty() || System.currentTimeMillis() > until) throw error
+            Thread.sleep(LOCKED_RETRY_MS)
+        }
     }
+}
 
 internal fun SQLiteConnection.sqlTexts(sql: String): List<String> = prepare(sql).use { statement ->
     buildList {
