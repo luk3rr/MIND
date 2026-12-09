@@ -7,6 +7,7 @@
 package com.luk3rr.mind.ui.app
 
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.luk3rr.mind.core.CoreApi
@@ -41,6 +42,9 @@ sealed interface Stage {
 
 /** What the planning is while no folder is open. */
 private object NoPlanningYet : PlanningApi
+
+/** How many sections the back button remembers. */
+private const val TRAIL_LIMIT = 32
 
 private const val NOT_CLAIMED_HINT = "O MIND ainda não grava nesta pasta: por enquanto ele só lê."
 
@@ -216,9 +220,28 @@ class AppModel(
     var section by mutableStateOf(Section.HOJE)
         private set
 
+    /** The sections visited before the one showing, oldest first: the back button walks them again. */
+    private val trail = mutableStateListOf<Section>()
+
+    /** Whether the back button has a section to go back to. */
+    val hasPreviousSection: Boolean get() = trail.isNotEmpty() || section != Section.HOJE
+
     fun goTo(entry: Section) {
+        if (entry != section) {
+            trail.remove(entry)
+            trail.add(section)
+            if (trail.size > TRAIL_LIMIT) trail.removeAt(0)
+        }
         section = entry
         remember()
+    }
+
+    /** Goes back to the section seen before, or to Today when the way back is empty; `false` when already there. */
+    fun previousSection(): Boolean {
+        if (!hasPreviousSection) return false
+        section = trail.removeLastOrNull() ?: Section.HOJE
+        remember()
+        return true
     }
 
     private fun show(next: Stage) {
@@ -266,6 +289,7 @@ class AppModel(
         readOnly = onlyReads
         writerActive = locked
         section = Section.HOJE
+        trail.clear()
         show(Stage.Inside(workspace))
     }
 

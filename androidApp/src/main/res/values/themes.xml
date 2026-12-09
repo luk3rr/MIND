@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Filename: themes.xml
+  Created on: December 8, 2026
+  Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+-->
+<resources>
+    <!-- Until the first frame of the app the window shows the background of its dark theme, not a white screen. -->
+    <style name="Theme.Mind" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/ic_launcher_background</item>
+    </style>
+</resources>

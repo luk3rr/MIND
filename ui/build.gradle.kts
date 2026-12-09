@@ -36,7 +36,13 @@ kotlin {
         }
         // The QR code of the pairing offer is drawn from the modules zxing computes (Apache-2.0).
         named("desktopMain") { dependencies { implementation(libs.zxing.core) } }
-        named("androidMain") { dependencies { implementation(libs.zxing.core) } }
+        named("androidMain") {
+            dependencies {
+                implementation(libs.zxing.core)
+                // The back button of the system and the look of its bars.
+                implementation(libs.androidx.activity.compose)
+            }
+        }
         named("desktopTest") {
             dependencies {
                 implementation(compose.desktop.currentOs)

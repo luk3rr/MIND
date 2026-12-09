@@ -7,10 +7,14 @@
 package com.luk3rr.mind.ui.app
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -56,10 +60,11 @@ fun MindApp(
     memory: SessionMemory? = null,
     quickSwitch: QuickSwitch? = null,
     brand: AppBrand = AppBrand(),
+    /** Where a desktop window sends the Esc nothing else used, to step back like the back button of Android. */
+    backKey: BackKey? = null,
 ) {
     val model = remember { AppModel(openCore, defaultDataDir, openSync, memory) }
     LaunchedEffect(model) { model.resume() }
-    val scope = rememberCoroutineScope()
     val appearance = remember { Appearance(memory) }
     // The core exists once a folder is open; the stage is what tells that it changed.
     val notices = updateModel(model.core.takeIf { model.stage != Stage.Folder }, updates)
@@ -75,28 +80,74 @@ fun MindApp(
         LocalQuickSwitch provides quickSwitch,
         LocalAppearance provides appearance,
         LocalBrand provides brand,
+        LocalBackKey provides backKey,
     ) {
-        MindTheme(appearance.dark(), appearance.textSize.scale) {
+        val dark = appearance.dark()
+        SystemBarsLook(dark)
+        MindTheme(dark, appearance.textSize.scale) {
             Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                when (val stage = model.stage) {
-                    Stage.Folder -> FolderScreen(model) { scope.launch { model.openFolder() } }
-
-                    is Stage.Workspaces ->
-                        if (model.syncOpen && model.sync != null) {
-                            SyncStandalone(model, tzOffset, scanQr) { scope.launch { model.backToWorkspaces() } }
-                        } else if (model.acervoOpen) {
-                            AcervoScreen(model.acervo, keyboardHints, model::closeAcervo)
-                        } else {
-                            WorkspacesScreen(model, stage) { workspace -> scope.launch { model.open(workspace) } }
-                            if (model.askingToClaim) {
-                                ClaimDialog(true, { scope.launch { model.claim() } }, model::cancelClaim)
-                            }
-                        }
-
-                    is Stage.Inside -> MindShell(model, stage.workspace, nowMs, tzOffset, keyboardHints, scanQr)
+                // The app is drawn behind the bars of the system (Android 15 and later); its content stays clear of
+                // them, of the camera cutout and of the keyboard.
+                Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+                    Stages(model, tzOffset, keyboardHints, nowMs, scanQr)
                 }
                 BookWindows(model.acervo, keyboardHints)
             }
+        }
+    }
+}
+
+/** The screen of the stage the app is in: the data folder, the list of workspaces or a workspace. */
+@Composable
+private fun Stages(
+    model: AppModel,
+    tzOffset: (Long) -> Int,
+    keyboardHints: Boolean,
+    nowMs: () -> Long,
+    scanQr: (suspend () -> String?)?,
+) {
+    val scope = rememberCoroutineScope()
+    if (model.stage is Stage.Workspaces) WorkspacesBack(model)
+    when (val stage = model.stage) {
+        Stage.Folder -> FolderScreen(model) { scope.launch { model.openFolder() } }
+
+        is Stage.Workspaces ->
+            if (model.syncOpen && model.sync != null) {
+                SyncStandalone(model, tzOffset, scanQr) { scope.launch { model.backToWorkspaces() } }
+            } else if (model.acervoOpen) {
+                AcervoScreen(model.acervo, keyboardHints, model::closeAcervo)
+            } else {
+                WorkspacesScreen(model, stage) { workspace -> scope.launch { model.open(workspace) } }
+                if (model.askingToClaim) {
+                    ClaimDialog(true, { scope.launch { model.claim() } }, model::cancelClaim)
+                }
+            }
+
+        is Stage.Inside -> MindShell(model, stage.workspace, nowMs, tzOffset, keyboardHints, scanQr)
+    }
+}
+
+/**
+ * Back over the list of workspaces closes the screen open over it (a sub-screen of the devices, the devices, the
+ * catalog of books); on the list itself the system keeps the button and the app closes.
+ */
+@Composable
+private fun WorkspacesBack(model: AppModel) {
+    val scope = rememberCoroutineScope()
+    val sync = model.sync
+    val devices = model.syncOpen && sync != null
+    BackStep(enabled = devices || model.acervoOpen) {
+        when {
+            devices && sync.view != SyncView.Devices -> sync.back()
+
+            devices -> {
+                model.closeDevices()
+                scope.launch { model.backToWorkspaces() }
+            }
+
+            model.acervo.reading != null -> model.acervo.closeReading()
+
+            else -> model.closeAcervo()
         }
     }
 }

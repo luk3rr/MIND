@@ -31,6 +31,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.ui.theme.Space
@@ -78,10 +84,16 @@ fun OutlinedTextField(
         else -> colors.outline
     }
     val around = Around(label, placeholder, suffix, trailingIcon, supportingText)
+    val focus = LocalFocusManager.current
     BasicTextField(
         value,
         onValueChange,
-        modifier.width(DEFAULT_WIDTH),
+        // Esc leaves the field; only a second Esc steps back out of the screen.
+        modifier.width(DEFAULT_WIDTH).onKeyEvent { event ->
+            val leave = event.key == Key.Escape && event.type == KeyEventType.KeyDown
+            if (leave) focus.clearFocus()
+            leave
+        },
         enabled = enabled,
         textStyle = MaterialTheme.typography.bodyMedium.copy(color = colors.onSurface),
         keyboardOptions = keyboardOptions,

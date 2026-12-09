@@ -58,6 +58,20 @@ fun MindShell(
         models.closeSubScreens()
         model.goTo(next)
     }
+    // Back closes what is open over the screen, then walks the sections again, then leaves for the workspaces.
+    BackStep(enabled = true) {
+        val close = models.closerOfSubScreen(model.acervo)
+        when {
+            close != null -> close()
+
+            model.hasPreviousSection -> {
+                models.closeSubScreens()
+                model.previousSection()
+            }
+
+            else -> scope.launch { model.backToWorkspaces() }
+        }
+    }
     val screen = ShellScreen(model, workspace, models, sections, section, choose, keyboardHints)
     val content: @Composable (Modifier, Boolean) -> Unit = { modifier, wide ->
         ShellContent(screen, pictures, modifier, wide) {

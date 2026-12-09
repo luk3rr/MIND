@@ -22,6 +22,7 @@ import com.luk3rr.mind.data.MindSync
 import com.luk3rr.mind.ui.App
 import com.luk3rr.mind.ui.AppTab
 import com.luk3rr.mind.ui.app.AppBrand
+import com.luk3rr.mind.ui.app.BackKey
 import com.luk3rr.mind.ui.app.DesktopMemory
 import com.luk3rr.mind.ui.app.MindApp
 import com.luk3rr.mind.ui.app.QuickSwitch
@@ -98,6 +99,7 @@ private fun sessionMemory(): DesktopMemory =
 private fun window() = application {
     val memory = remember { sessionMemory() }
     val quickSwitch = remember { QuickSwitch() }
+    val backKey = remember { BackKey() }
     val icon = remember { appIcon() }
     Window(
         onCloseRequest = ::exitApplication,
@@ -105,6 +107,7 @@ private fun window() = application {
         icon = icon?.let(::BitmapPainter),
         state = rememberMainWindowState(memory),
         onPreviewKeyEvent = quickSwitch::onKey,
+        onKeyEvent = backKey::onKey,
     ) {
         val open = { dir: String ->
             MindSync.openCore(dir, System::currentTimeMillis, appVersion = appVersion())
@@ -130,6 +133,7 @@ private fun window() = application {
                 updates = updateNotices(),
                 memory = memory,
                 quickSwitch = quickSwitch,
+                backKey = backKey,
                 brand = AppBrand(icon, appVersion()),
                 readerWindow = ReaderWindowHost { title, raise, onClose, content ->
                     ReaderWindow(title, raise, onClose, content)
