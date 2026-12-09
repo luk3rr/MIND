@@ -180,14 +180,14 @@ internal class SelectionDriver(
         val layout = model.layoutOf(spot.page)
         if (latest !== texting || layout == null) return
         val place = placeAt(layout, spot.page, spot.x, spot.y) ?: return
-        selection.select(
-            when {
-                texting.shift && texting.clicks == 1 -> TextSelection(base.start, place)
-                place >= base.end -> TextSelection(base.start, place)
-                place < base.start -> TextSelection(base.end, place)
-                else -> base
-            },
-        )
+        val chosen = when {
+            texting.shift && texting.clicks == 1 -> TextSelection(base.start, place)
+            place >= base.end -> TextSelection(base.start, place)
+            place < base.start -> TextSelection(base.end, place)
+            else -> base
+        }
+        // A move that waited and changes nothing must not throw away the passage already read.
+        if (chosen != selection.text) selection.select(chosen)
     }
 
     private fun draw(drawing: Drawing) {

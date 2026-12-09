@@ -89,4 +89,6 @@ dependencies {
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.compose.ui.test.junit4)
+    // The reader test adds a material to the database of the app with the SQLite the app itself uses.
+    androidTestImplementation(libs.androidx.sqlite.bundled)
 }

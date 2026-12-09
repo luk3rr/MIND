@@ -98,6 +98,11 @@ private fun OpenPdf(model: ReaderModel, novo: NovoItemModel, controls: PdfContro
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val overlay = !hasRoomForSidePanel(maxWidth)
         val open = model.side.shown ?: !overlay
+        // The back button of Android closes the panel over the pages, then lets the selection go, then the reader.
+        val covering = overlay && open
+        SystemBack(enabled = covering || model.selection.hasSomething) {
+            if (covering) model.side.shown = false else model.selection.clear()
+        }
         Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(Space.s)) {
             val toolbar = ToolbarState(open, controls.shown, controls.search, controls.keyboardHints, controls.reader)
             ReaderToolbar(model, toolbar, scope)
