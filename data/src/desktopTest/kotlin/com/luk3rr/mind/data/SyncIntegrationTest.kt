@@ -255,7 +255,10 @@ class SyncIntegrationTest {
         File(a.dir, "sync/history.json").writeText("not a history")
         assertFailsWith<Exception> { a.engine.history() }
         a.rename("Geology", "Geology from a")
-        assertEquals(SyncAction.PULLED, b.sync(a).action)
+        // The broken history does not stop the exchange. The pull that a asks of b in the background may bring the
+        // change before this round (BL-46), so what counts is that it arrived, not which round brought it.
+        assertTrue(b.sync(a).action in setOf(SyncAction.PULLED, SyncAction.NOTHING))
+        assertTrue("Geology from a" in b.topics())
         eventually("the history starts again") { a.engine.history().entries.isNotEmpty() }
         a.stop()
         b.stop()
