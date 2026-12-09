@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -40,8 +39,12 @@ import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerType
@@ -107,6 +110,9 @@ internal class ViewSpot {
     /** The last jump that was carried out, so a way of reading that starts later does not repeat it. */
     var applied: PageJump? = null
 
+    /** The point of the area that a pinch held, which the next change of zoom keeps in place. */
+    var anchor: Offset? = null
+
     /** Scrolls the pages by this many dp, smoothly, and tells how many pixels they moved; `null` before they exist. */
     var scroll: (suspend (Float) -> Float)? = null
 }
@@ -138,17 +144,60 @@ internal fun ReaderPages(model: ReaderModel, info: ReaderInfo, shown: ShownZoom,
     val density = LocalDensity.current.density
     val doubleClick = LocalViewConfiguration.current.doubleTapTimeoutMillis
     val driver = remember(model, density) { SelectionDriver(model, scope, density, doubleClick) }
+    val touch = remember(driver) { ReaderTouch(model, driver, density) }
     BoxWithConstraints(
-        modifier.zoomWithTheWheel(model, shown).selectWithThePointer(driver).onGloballyPositioned {
-            model.geometry.origin = it.positionInWindow()
-            model.geometry.areaWidth = it.size.width.toFloat()
-            model.geometry.areaHeight = it.size.height.toFloat()
-        }.testTag("reader-area"),
+        modifier.clipToBounds().touchThePages(touch).zoomWithTheWheel(model, shown).selectWithThePointer(driver)
+            .onGloballyPositioned {
+                model.geometry.origin = it.positionInWindow()
+                model.geometry.areaWidth = it.size.width.toFloat()
+                model.geometry.areaHeight = it.size.height.toFloat()
+            }.testTag("reader-area"),
     ) {
         val layout = Layout(info, maxWidth, maxHeight, model.zoom)
         val zoom = layout.zoomOf(model.page)
-        LaunchedEffect(zoom) { shown.value = zoom }
-        if (model.continuous) ContinuousPages(model, layout, zoom) else SinglePage(model, layout, zoom)
+        LaunchedEffect(zoom) {
+            shown.value = zoom
+            touch.shown = zoom
+            model.spot.anchor = null
+        }
+        touch.turnsPages = !model.continuous && layout.widest <= layout.width
+        Box(Modifier.fillMaxSize().previewOf(touch.pinch)) {
+            if (model.continuous) ContinuousPages(model, layout, zoom) else SinglePage(model, layout, zoom)
+        }
+        SelectionHandles(model)
+    }
+}
+
+/** The pages as a pinch holds them, before they are drawn at the new zoom. */
+private fun Modifier.previewOf(pinch: Pinch?) = graphicsLayer {
+    if (pinch != null) {
+        scaleX = pinch.factor
+        scaleY = pinch.factor
+        transformOrigin = TransformOrigin(pinch.at.x / size.width, pinch.at.y / size.height)
+    }
+}
+
+/** Fingers and the pen, seen before the pages scroll; the mouse is left to the other handlers. */
+private fun Modifier.touchThePages(touch: ReaderTouch) = pointerInput(touch) {
+    awaitEachGesture {
+        val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+        with(touch) { handle(down) }
+    }
+}
+
+/** The sideways scroll of the pages, which keeps the point held by a pinch where it was. */
+@Composable
+private fun sideways(model: ReaderModel, layout: Layout, zoom: Float): ScrollState {
+    val density = LocalDensity.current.density
+    val track = remember { ZoomTrack(model.zoom, zoom, ScrollState(0)) }
+    return track.state(model.zoom, zoom) { old, ratio ->
+        val area = layout.width.value * density
+        val page = layout.info.pages[model.page - 1].width.toFloat() * zoom * density
+        val before = ((area - page / ratio) / 2).coerceAtLeast(0f)
+        val after = ((area - page) / 2).coerceAtLeast(0f)
+        val held = model.spot.anchor?.x ?: 0f
+        val offset = Snapshot.withoutReadObservation { old.value }
+        ScrollState(((offset + held - before) * ratio + after - held).roundToInt().coerceAtLeast(0))
     }
 }
 
@@ -173,7 +222,9 @@ private fun SinglePage(model: ReaderModel, layout: Layout, zoom: Float) {
     val density = LocalDensity.current.density
     val track = remember { ZoomTrack(model.zoom, zoom, ScrollState(spot.offset)) }
     val scroll: ScrollState = track.state(model.zoom, zoom) { old, ratio ->
-        ScrollState((Snapshot.withoutReadObservation { old.value } * ratio).roundToInt())
+        val held = spot.anchor?.y ?: 0f
+        val offset = Snapshot.withoutReadObservation { old.value }
+        ScrollState(((offset + held) * ratio - held).roundToInt().coerceAtLeast(0))
     }
     LaunchedEffect(model.jump) {
         val jump = model.jump
@@ -193,7 +244,8 @@ private fun SinglePage(model: ReaderModel, layout: Layout, zoom: Float) {
         spot.scroll = { dp -> scroll.scrollBy(dp * density) }
         onDispose { spot.scroll = null }
     }
-    Column(Modifier.fillMaxSize().verticalScroll(scroll).horizontalScroll(rememberScrollState())) {
+    val across = sideways(model, layout, zoom)
+    Column(Modifier.fillMaxSize().verticalScroll(scroll).horizontalScroll(across)) {
         Box(Modifier.width(maxOf(layout.width, layout.widest)), contentAlignment = Alignment.TopCenter) {
             PageView(model, layout.info.pages[model.page - 1], model.page, layout.zoomOf(model.page))
         }
@@ -211,7 +263,8 @@ private fun ContinuousPages(model: ReaderModel, layout: Layout, zoom: Float) {
         val (index, offset) = Snapshot.withoutReadObservation {
             old.firstVisibleItemIndex to old.firstVisibleItemScrollOffset
         }
-        val scaled = index to (offset * ratio).roundToInt()
+        val held = spot.anchor?.y ?: 0f
+        val scaled = index to ((offset + held) * ratio - held).roundToInt()
         rest.at = scaled
         LazyListState(scaled.first, scaled.second)
     }
@@ -240,7 +293,8 @@ private fun ContinuousPages(model: ReaderModel, layout: Layout, zoom: Float) {
             }
         }
     }
-    Box(Modifier.fillMaxSize().horizontalScroll(rememberScrollState())) {
+    val across = sideways(model, layout, zoom)
+    Box(Modifier.fillMaxSize().horizontalScroll(across)) {
         LazyColumn(
             Modifier.width(maxOf(layout.width, layout.widest)).fillMaxHeight().testTag("reader-scroll"),
             state = list,
@@ -333,13 +387,14 @@ private fun SelectionMarks(model: ReaderModel, size: PageSize, number: Int, zoom
 
 /**
  * A drag over the pages selects text, a double or triple click a word or a line, and Alt with a drag draws an area; the
- * mouse only (a finger keeps scrolling the pages). The pointer is followed from the whole area, so the selection can
- * cross from one page to another.
+ * mouse only (fingers and the pen are handled by [ReaderTouch]). The pointer is followed from the whole area, so the
+ * selection can cross from one page to another.
  */
 private fun Modifier.selectWithThePointer(driver: SelectionDriver) = pointerInput(driver) {
     awaitEachGesture {
         val down = awaitFirstDown()
         if (down.type != PointerType.Mouse || !currentEvent.buttons.isPrimaryPressed) return@awaitEachGesture
+        driver.byMouse()
         val keys = currentEvent.keyboardModifiers
         down.consume()
         driver.press(down.position.x, down.position.y, down.uptimeMillis, keys.isAltPressed, keys.isShiftPressed)

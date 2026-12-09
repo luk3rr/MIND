@@ -110,6 +110,9 @@ class ReaderModel(
     /** Where the pages are on screen, for the pointer. */
     internal val geometry = PageGeometry()
 
+    /** Whether the selection was made with a finger or the pen: it has grips then. */
+    internal var touchSelection by mutableStateOf(false)
+
     /** What is marked on the pages. */
     val selection = ReaderSelection(core, workspaceId, target.materialId)
 

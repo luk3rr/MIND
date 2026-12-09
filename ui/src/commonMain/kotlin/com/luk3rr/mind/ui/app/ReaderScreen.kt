@@ -113,7 +113,7 @@ private fun OpenPdf(model: ReaderModel, novo: NovoItemModel, controls: PdfContro
             ) {
                 Box(Modifier.fillMaxSize()) {
                     ReaderPages(model, info, controls.shown, Modifier.fillMaxSize())
-                    SelectionOverlay(model, novo, controls.canWrite)
+                    SelectionOverlay(model, novo, controls.canWrite, controls.keyboardHints)
                 }
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.s)) {

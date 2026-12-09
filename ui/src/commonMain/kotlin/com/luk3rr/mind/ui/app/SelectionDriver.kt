@@ -7,6 +7,7 @@
 package com.luk3rr.mind.ui.app
 
 import androidx.compose.runtime.withFrameNanos
+import com.luk3rr.mind.core.contract.PageLayout
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -35,6 +36,7 @@ private const val MOST_CLICKS = 3
  * or triple click a word or a line, a click with shift extends the selection, and a drag with Alt draws the area to
  * cut. The lines of a page are read when the pointer first touches it, so a step may wait for them.
  */
+@Suppress("TooManyFunctions") // one function for each thing a pointer can start or do to a selection
 internal class SelectionDriver(
     private val model: ReaderModel,
     private val scope: CoroutineScope,
@@ -69,6 +71,11 @@ internal class SelectionDriver(
     private val counter = ClickCounter(doubleClick)
     private var turnedAt: TimeSource.Monotonic.ValueTimeMark? = null
 
+    /** The selection that begins now is of the mouse: it has no grips. */
+    fun byMouse() {
+        model.touchSelection = false
+    }
+
     /** The pointer went down at ([x], [y]) of the area at [time] (milliseconds). */
     fun press(x: Float, y: Float, time: Long, alt: Boolean, shift: Boolean) {
         val spot = geometry.locate(x, y) ?: return
@@ -85,6 +92,45 @@ internal class SelectionDriver(
             latest = texting
             scope.launch { begin(texting) }
         }
+        startEdgeScroll()
+    }
+
+    /** A finger held at ([x], [y]): the word there is selected, or an area is drawn where there is no text. */
+    fun hold(x: Float, y: Float) {
+        val spot = geometry.locate(x, y) ?: return
+        pointerX = x
+        pointerY = y
+        selection.withoutText = null
+        val held = Texting(spot, shift = false, clicks = 2)
+        gesture = held
+        latest = held
+        scope.launch {
+            val layout = model.layoutOf(spot.page)
+            if (latest !== held || layout == null) return@launch
+            if (isOverText(layout, spot.x, spot.y)) {
+                begin(held)
+            } else if (gesture === held) {
+                selection.select(null)
+                selection.withoutText = spot.page.takeIf { layout.lines.isEmpty() }
+                gesture = Drawing(spot.page, spot)
+                latest = gesture
+            }
+        }
+        startEdgeScroll()
+    }
+
+    /** Takes the start or the end of the selection to move it: the other end stays where it is. */
+    fun grab(start: Boolean, x: Float, y: Float) {
+        val chosen = selection.text ?: return
+        val fixed = if (start) chosen.end else chosen.start
+        val moving = if (start) chosen.start else chosen.end
+        val held = Texting(PageSpot(moving.page, 0.0, 0.0), shift = false, clicks = 1)
+        held.base = TextSelection(fixed, fixed)
+        held.anchor = fixed
+        gesture = held
+        latest = held
+        pointerX = x
+        pointerY = y
         startEdgeScroll()
     }
 
@@ -154,6 +200,7 @@ internal class SelectionDriver(
             to.x / size.width,
             to.y / size.height,
         )
+        if (area != null) selection.withoutText = null
         selection.drawing = area?.let { PickedArea(drawing.page, it) }
     }
 
@@ -224,6 +271,15 @@ internal class SelectionDriver(
         }
     }
 }
+
+/** Whether a point of a page, in points, is on one of its lines, with a little room around it. */
+private fun isOverText(layout: PageLayout, x: Double, y: Double) = layout.lines.any {
+    y in it.y - TEXT_REACH..it.y + it.height + TEXT_REACH &&
+        x in it.edges.first() - TEXT_REACH..it.edges.last() + TEXT_REACH
+}
+
+/** How far from a line, in points, a held finger still means its text. */
+private const val TEXT_REACH = 4.0
 
 /** Counts the clicks that come one after another at the same place. */
 private class ClickCounter(private val within: Long) {

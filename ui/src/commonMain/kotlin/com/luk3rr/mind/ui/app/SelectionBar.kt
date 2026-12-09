@@ -44,6 +44,7 @@ import kotlin.math.roundToInt
 
 private val BAR_WIDTH = 420.dp
 private val BAR_GAP = 8.dp
+private val GRIP_ROOM = 24.dp
 
 /** A page that is a picture is read for a few seconds: the notice shows only when it takes longer than this. */
 private const val SHOW_READING_AFTER_MS = 400L
@@ -79,15 +80,20 @@ private fun anchorOf(model: ReaderModel): Pair<Float, Float>? = textAnchor(model
 
 /** The notices over the pages ("reading the page", "no text here") and the bar of what can be done with a selection. */
 @Composable
-internal fun SelectionOverlay(model: ReaderModel, novo: NovoItemModel, canWrite: Boolean) {
+internal fun SelectionOverlay(
+    model: ReaderModel,
+    novo: NovoItemModel,
+    canWrite: Boolean,
+    keyboardHints: Boolean = true,
+) {
     Box(Modifier.fillMaxSize()) {
-        ReadingNotices(model)
+        ReadingNotices(model, keyboardHints)
         SelectionBar(model, novo, canWrite)
     }
 }
 
 @Composable
-private fun BoxScope.ReadingNotices(model: ReaderModel) {
+private fun BoxScope.ReadingNotices(model: ReaderModel, keyboardHints: Boolean) {
     val waiting = model.waitingFor
     var late by remember { mutableStateOf(false) }
     LaunchedEffect(waiting) {
@@ -108,12 +114,17 @@ private fun BoxScope.ReadingNotices(model: ReaderModel) {
     model.selection.withoutText?.let {
         Card(Modifier.align(Alignment.TopCenter).padding(top = 40.dp)) {
             Text(
-                "Esta página não tem texto selecionável. Alt + arrastar marca uma área para recortar.",
+                "Esta página não tem texto selecionável. " +
+                    (if (keyboardHints) "Alt + arrastar" else "Segurar e arrastar") + " marca uma área para recortar.",
                 Modifier.padding(horizontal = 12.dp, vertical = 6.dp).testTag("reader-no-text"),
             )
         }
     }
 }
+
+/** Below the grips of a selection made by touch, which must stay within reach. */
+private fun gapBelow(model: ReaderModel, density: Float): Float =
+    (if (model.touchSelection) BAR_GAP.value + GRIP_ROOM.value else BAR_GAP.value) * density
 
 /** What can be done with the text selected or the area drawn: a bar just below where the selection ends. */
 @Composable
@@ -129,7 +140,7 @@ private fun SelectionBar(model: ReaderModel, novo: NovoItemModel, canWrite: Bool
     val geometry = model.geometry
     val gap = BAR_GAP.value * density
     val x = ((anchor?.first ?: 0f)).coerceIn(gap, maxOf(gap, geometry.areaWidth - size.width - gap))
-    val y = (anchor?.second?.plus(gap) ?: (geometry.areaHeight - size.height - gap))
+    val y = (anchor?.second?.plus(gapBelow(model, density)) ?: (geometry.areaHeight - size.height - gap))
         .coerceIn(gap, maxOf(gap, geometry.areaHeight - size.height - gap))
     Box(Modifier.fillMaxSize()) {
         Card(
