@@ -34,8 +34,8 @@ interface SnapshotStore {
     /** Streams a snapshot made by [create]; `SNAPSHOT_GONE` when it is unknown or has expired. */
     suspend fun readSnapshot(snapshotId: String, sink: ByteSink)
 
-    /** Streams an image file of the workspace. */
-    suspend fun readFile(folder: String, hash: String, sink: ByteSink)
+    /** Streams an image file of the workspace from its byte [from] on; `FILE_MISSING` when it is not here. */
+    suspend fun readFile(folder: String, hash: String, sink: ByteSink, from: Long = 0)
 
     /** Which of [files] this workspace does not have. */
     suspend fun missingFiles(folder: String, files: List<ManifestFile>): List<ManifestFile>

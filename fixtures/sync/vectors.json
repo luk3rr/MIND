@@ -1,7 +1,7 @@
 {
   "format": "mind-sync-vectors",
-  "version": 3,
-  "protocol": 4,
+  "version": 4,
+  "protocol": 5,
   "sharedSyncIds": [
     "planning",
     "collections"
@@ -117,8 +117,23 @@
     "HASH_MISMATCH",
     "FOLDER_NOT_CLAIMED",
     "OFFER_INVALID",
-    "OFFER_EXPIRED"
+    "OFFER_EXPIRED",
+    "FILE_MISSING"
   ],
+  "originalPaths": {
+    "valid": ["files/0a1b2c3d/Capítulo 3.pdf", "files/notes.md", "files/a_b-c/page.html"],
+    "invalid": [
+      "files/images/6212b4da.png",
+      "files/images",
+      "files/.incoming/abc.part",
+      "files/a/../b.pdf",
+      "../files/a/b.pdf",
+      "/files/a/b.pdf",
+      "files/a/b/c.pdf",
+      "files/a\\b.pdf",
+      "workspace.db"
+    ]
+  },
   "pairingProofs": [
     {
       "secret": "K7QDM2PX9WTF",

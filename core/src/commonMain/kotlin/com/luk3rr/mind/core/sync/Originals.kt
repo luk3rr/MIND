@@ -41,6 +41,33 @@ interface OriginalFiles {
 
     /** The SHA-256 of the original at [storedPath], in lowercase hexadecimal, read in pieces. */
     suspend fun hash(folder: String, storedPath: String): String
+
+    /** Streams the original at [storedPath] from its byte [from] on; `FILE_MISSING` when it is not there. */
+    suspend fun read(folder: String, storedPath: String, from: Long, sink: ByteSink): Unit =
+        throw SyncException(SyncErrorCode.FILE_MISSING, "The file is not here.")
+
+    /** Removes what [originalRemoval] names for [storedPath]; nothing for a path that is not an original's. */
+    suspend fun remove(folder: String, storedPath: String) = Unit
+
+    /** The bytes free on the disk of the workspace folder. */
+    suspend fun free(folder: String): Long = 0
+
+    /** How many bytes of the download of the file [hash] are already in the folder of arrivals. */
+    suspend fun partLength(folder: String, hash: String): Long = 0
+
+    /** Opens the download of the file [hash] to add bytes at its end. */
+    suspend fun appendPart(folder: String, hash: String): Incoming = error("no original files here")
+
+    /**
+     * Checks the download of [hash] (its size must be [size] and its SHA-256 [hash]) and moves it to [storedPath] in
+     * one step, replacing what is there; `false`, and the download is gone, when it does not match.
+     */
+    suspend fun finishPart(folder: String, hash: String, size: Long, storedPath: String): Boolean = false
+
+    suspend fun discardPart(folder: String, hash: String) = Unit
+
+    /** The hashes of the downloads in the folder of arrivals. */
+    suspend fun parts(folder: String): List<String> = emptyList()
 }
 
 /** The originals of a device without files, as in tests of the exchange of rows only. */
@@ -81,4 +108,35 @@ internal class Originals(private val catalog: WorkspaceCatalog, private val file
         catalog.exchanging(workspace) { it.cacheOriginal(CachedOriginal(storedPath, hash, stat.size, stat.modifiedMs)) }
         return hash
     }
+}
+
+/**
+ * Where the original of a material arrives: a download named by its hash in the workspace folder, checked and moved
+ * to the place the row names, after which the cache of this device knows its hash.
+ */
+internal class OriginalTarget(
+    private val catalog: WorkspaceCatalog,
+    private val workspace: LocalWorkspace,
+    private val files: OriginalFiles,
+    private val storedPath: String,
+    private val hash: String,
+    private val size: Long,
+) : FileTarget {
+    override suspend fun partLength() = files.partLength(workspace.folder, hash)
+
+    override suspend fun append() = files.appendPart(workspace.folder, hash)
+
+    override suspend fun finish(): Boolean {
+        if (!files.finishPart(workspace.folder, hash, size, storedPath)) return false
+        files.stat(workspace.folder, storedPath)?.let { stat ->
+            catalog.exchanging(workspace) {
+                it.cacheOriginal(CachedOriginal(storedPath, hash, stat.size, stat.modifiedMs))
+            }
+        }
+        return true
+    }
+
+    override suspend fun discard() = files.discardPart(workspace.folder, hash)
+
+    override suspend fun free() = files.free(workspace.folder)
 }

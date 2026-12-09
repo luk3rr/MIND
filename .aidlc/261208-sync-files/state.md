@@ -7,7 +7,7 @@
 - Switches: collaborators=off reviewers=off plan_approval=on walking_skeleton=off autonomy=gated iteration=unit-major
 - Verification command: `make quality && ./gradlew :core:desktopTest :data:desktopTest :ui:desktopTest` por unit; `make check` no fim (aprovado 2026-12-08)
 - Language: chat=pt-BR files=pt-BR
-- Current: phase=construction stage=3.5 Code generation (UNIT-2)   Updated: 2026-12-08
+- Current: phase=construction stage=3.5 Code generation (UNIT-3)   Updated: 2026-12-08
 - Base: origin/main 7d6a8b1 (1.2.1)
 
 ## Route
@@ -33,7 +33,7 @@ Legend: [x] done · [>] current · [ ] pending · [S] skipped (reason) · [!] ne
 | Unit | Depends on | Status | Verified |
 |---|---|---|---|
 | UNIT-1 | - | verified (falta CI) | 2026-12-08 |
-| UNIT-2 | UNIT-1 | pending | |
+| UNIT-2 | UNIT-1 | verified (falta CI) | 2026-12-08 |
 | UNIT-3 | UNIT-2 | pending | |
 | UNIT-4 | UNIT-3 | pending | |
 | UNIT-5 | UNIT-4 | pending | |

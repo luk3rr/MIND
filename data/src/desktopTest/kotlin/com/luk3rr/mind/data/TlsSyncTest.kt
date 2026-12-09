@@ -105,7 +105,7 @@ private class FakeHandlers(private val self: DeviceIdentity) : SyncHandlers {
         repeat(3) { sink.write(chunk, 0, chunk.size) }
     }
 
-    override suspend fun file(caller: String, syncId: String, hash: String, sink: ByteSink) = Unit
+    override suspend fun file(caller: String, syncId: String, hash: String, sink: ByteSink, from: Long) = Unit
 
     override suspend fun pullRequested(caller: String, syncId: String, request: PullRequest, remoteHost: String) {
         calls += "pull:$caller:$syncId:${request.port}:$remoteHost"

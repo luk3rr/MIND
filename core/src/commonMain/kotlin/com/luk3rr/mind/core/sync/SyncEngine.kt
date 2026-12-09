@@ -93,6 +93,7 @@ class SyncEngine(
         cleanup,
         deletions,
         { deviceId, syncId, log -> runner.peerLogs[deviceId to syncId] = log },
+        originalFiles,
     )
 
     private val live = LiveSync(scope, state, LiveNotices(), onStatus = { scope.launch { refresh() } })

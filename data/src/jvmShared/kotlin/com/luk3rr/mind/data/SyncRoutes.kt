@@ -36,7 +36,7 @@ private const val HASH_PART = 3
 
 private fun statusFor(code: SyncErrorCode) = when (code) {
     SyncErrorCode.NOT_PAIRED, SyncErrorCode.PAIR_REFUSED, SyncErrorCode.SYNC_OFF -> STATUS_FORBIDDEN
-    SyncErrorCode.SNAPSHOT_GONE -> STATUS_NOT_FOUND
+    SyncErrorCode.SNAPSHOT_GONE, SyncErrorCode.FILE_MISSING -> STATUS_NOT_FOUND
     else -> STATUS_BAD_REQUEST
 }
 
@@ -81,20 +81,29 @@ internal class SyncRoutes(private val handlers: SyncHandlers) {
             pair(request, peer, output)
         } else {
             val device = peer.caller ?: throw SyncException(SyncErrorCode.NOT_PAIRED, "This device is not paired.")
-            val parts = request.path.trim('/').split('/')
+            val path = request.path.substringBefore('?')
+            val query = request.path.substringAfter('?', "")
+            val parts = path.trim('/').split('/')
             if (parts.firstOrNull() != "v1") throw SyncException(SyncErrorCode.PROTOCOL_VERSION, "Unknown route.")
-            authorized(request.method, parts.drop(1), request.body, device to peer.host, output)
+            authorized(Request(request.method, parts.drop(1), query, request.body), device to peer.host, output)
         }
     }
 
-    private fun authorized(
-        method: String,
-        parts: List<String>,
-        body: ByteArray,
-        from: Pair<String, String>,
-        out: OutputStream,
-    ) {
+    /** A request past the pairing: its method, the parts of its path after `v1`, its query and its body. */
+    private class Request(val method: String, val parts: List<String>, val query: String, val body: ByteArray)
+
+    /** The byte a file is read from (`?from=N`), 0 when the query does not say. */
+    private fun startOf(query: String): Long {
+        val given = query.split('&').firstOrNull { it.startsWith("from=") }?.removePrefix("from=") ?: return 0
+        return given.toLongOrNull()?.takeIf { it >= 0 }
+            ?: throw SyncException(SyncErrorCode.PROTOCOL_VERSION, "The start of the file is not a number.")
+    }
+
+    private fun authorized(request: Request, from: Pair<String, String>, out: OutputStream) {
         val (caller, remoteHost) = from
+        val method = request.method
+        val parts = request.parts
+        val body = request.body
         val route = method + " " + parts.mapIndexed { i, part -> if (i == ID_PART) "{}" else part }
             .joinToString("/")
         when (route) {
@@ -128,7 +137,9 @@ internal class SyncRoutes(private val handlers: SyncHandlers) {
             "GET snapshots/{}" -> stream(out) { sink -> handlers.download(caller, parts[ID_PART], sink) }
 
             "GET workspaces/{}/files/${parts.getOrNull(HASH_PART)}" ->
-                stream(out) { sink -> handlers.file(caller, parts[ID_PART], parts[HASH_PART], sink) }
+                stream(out) { sink ->
+                    handlers.file(caller, parts[ID_PART], parts[HASH_PART], sink, startOf(request.query))
+                }
 
             "POST workspaces/{}/pull-request" -> {
                 val pull = SyncJson.decodeFromString(PullRequest.serializer(), body.decodeToString())

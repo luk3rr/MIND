@@ -10,7 +10,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 /** The protocol version spoken by this app (docs/sync-protocol.md, section 10). */
-const val SYNC_PROTOCOL = 4
+const val SYNC_PROTOCOL = 5
 
 /** The JSON of the protocol: fields the receiver does not know are ignored, so new ones can be added. */
 val SyncJson: Json = Json {
@@ -44,6 +44,9 @@ enum class SyncErrorCode {
     FOLDER_NOT_CLAIMED,
     OFFER_INVALID,
     OFFER_EXPIRED,
+
+    /** The device does not have the file asked for (or not in the version asked for). */
+    FILE_MISSING,
 
     /** Not part of the wire: the device cannot offer pairing yet (sync is off or it has no network). */
     SYNC_SETUP,

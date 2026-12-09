@@ -56,3 +56,18 @@ e ajustes em `FolderConversionTest`, `FrozenFormat`, `SyncDevice`, `TombstoneTes
 Verificação: `make quality && ./gradlew :core:desktopTest :data:desktopTest :ui:desktopTest` → exit 0 (2026-12-08).
 M-44: lista de materiais com 5 mil extras 2,67–2,68 s antes e 2,65–2,70 s depois; conversão do workspace grande 1,14 s
 antes e 1,15 s depois (três execuções cada).
+
+### UNIT-2 — transferência com retomada (verified 2026-12-08)
+
+- [x] T-2.1 Protocolo 5 e `FILE_MISSING` (404); `GET .../files/{hash}?from=N` serve, a partir do byte `N`, o original de um material vivo com esse hash (só se o arquivo daqui for a versão da linha, pelo cache) ou a imagem
+- [x] T-2.2 `FileTransfers` (núcleo, genérica): um por vez, fontes em ordem, retomada pelo tamanho do `.part`, limite de 200 MB salvo pedido, reserva de 1 GB, estados (na fila, chegando, acima do limite, sem espaço, esperando aparelho, falhou), prioridade, pausa, refazer a fila por grupo
+- [x] T-2.3 `OriginalTarget` (núcleo) e `FileOriginalFiles` (dados): `.part` em `files/.incoming/<hash>.part`, conferência de tamanho e SHA-256, troca atômica, remoção segura, espaço livre
+- [x] T-2.4 Contrato `docs/sync-protocol.md` (versão 5, seção dos originais) e vetores (`protocol` 5, `FILE_MISSING`, `originalPaths`)
+
+Prova: `FileTransfersTest` (40 sementes de quedas em pontos sorteados entre dois aparelhos, nenhum byte pedido duas
+vezes do mesmo início; aparelho sem o arquivo pulado; sem nenhum, espera; bytes errados descartados; acima do limite
+só a pedido; sem espaço; saída da fila descarta o `.part`; pausa e prioridade), `OriginalTransferTest` (partes no
+disco, caminhos recusados, remoção do caminho antigo só do arquivo, leitura a partir de um byte sobre TLS real,
+`FILE_MISSING` para hash desconhecido e para arquivo alterado depois do hash), `SyncVectorsTest` (`originalPaths`).
+
+Verificação: `make quality && ./gradlew :core:desktopTest :data:desktopTest :ui:desktopTest` → exit 0 (2026-12-08).

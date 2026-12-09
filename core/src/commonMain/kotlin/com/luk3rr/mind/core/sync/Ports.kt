@@ -52,7 +52,11 @@ interface PeerClient {
 
     suspend fun download(snapshotId: String, sink: ByteSink)
 
-    suspend fun file(syncId: String, hash: String, sink: ByteSink)
+    /**
+     * Streams the file of the workspace [syncId] whose SHA-256 is [hash] (a picture or the original of a material),
+     * from its byte [from] on; `FILE_MISSING` when the device does not have it.
+     */
+    suspend fun file(syncId: String, hash: String, sink: ByteSink, from: Long = 0)
 
     /** Asks the device to fetch the changes of [syncId]; [port] is where this device listens, `0` if it does not. */
     suspend fun requestPull(syncId: String, port: Int)
@@ -81,7 +85,7 @@ interface SyncHandlers {
 
     suspend fun download(caller: String, snapshotId: String, sink: ByteSink)
 
-    suspend fun file(caller: String, syncId: String, hash: String, sink: ByteSink)
+    suspend fun file(caller: String, syncId: String, hash: String, sink: ByteSink, from: Long = 0)
 
     suspend fun pullRequested(caller: String, syncId: String, request: PullRequest, remoteHost: String)
 }

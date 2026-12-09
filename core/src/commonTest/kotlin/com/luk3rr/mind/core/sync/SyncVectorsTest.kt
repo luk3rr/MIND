@@ -68,4 +68,13 @@ class SyncVectorsTest {
         assertEquals(codes.toSet(), (SyncErrorCode.entries - SyncErrorCode.SYNC_SETUP).map { it.name }.toSet())
         assertTrue(codes.isNotEmpty())
     }
+
+    @Test
+    fun `only the paths of the vectors that have the shape of an original are written or deleted`() {
+        val paths = vectors.getValue("originalPaths").jsonObject
+        val valid = paths.getValue("valid").jsonArray.map { it.jsonPrimitive.content }
+        val invalid = paths.getValue("invalid").jsonArray.map { it.jsonPrimitive.content }
+        valid.forEach { assertTrue(isOriginalPath(it), it) }
+        invalid.forEach { assertTrue(!isOriginalPath(it), it) }
+    }
 }

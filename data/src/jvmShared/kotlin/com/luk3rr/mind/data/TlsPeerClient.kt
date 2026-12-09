@@ -80,8 +80,9 @@ class TlsPeerClient(
         withContext(Dispatchers.IO) { exchange("GET", "/v1/snapshots/$snapshotId", sink) { null } }
     }
 
-    override suspend fun file(syncId: String, hash: String, sink: ByteSink) {
-        withContext(Dispatchers.IO) { exchange("GET", "/v1/workspaces/$syncId/files/$hash", sink) { null } }
+    override suspend fun file(syncId: String, hash: String, sink: ByteSink, from: Long) {
+        val path = "/v1/workspaces/$syncId/files/$hash" + if (from > 0) "?from=$from" else ""
+        withContext(Dispatchers.IO) { exchange("GET", path, sink) { null } }
     }
 
     override suspend fun requestPull(syncId: String, port: Int) {

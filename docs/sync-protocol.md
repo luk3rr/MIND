@@ -1,13 +1,12 @@
-# MIND LAN sync protocol, version 3
+# MIND LAN sync protocol, version 5
 
 This document is the contract of the local-network synchronization between MIND devices. It is neutral: any implementation that follows the rules and passes the test vectors in `fixtures/sync/vectors.json` interoperates. The vectors are a static JSON file, written once and independent of any implementation; the Kotlin tests read them as they are.
 
 ## 1. Scope and goals
 
 - Two or more devices that belong to the same person exchange the study data of a workspace, their study planning and their collections of workspaces, over the local network, with both apps open.
-- What is exchanged is the **rows that changed** in a workspace database, merged one by one; a whole copy of the database (a **snapshot**) goes to a device that does not have the workspace yet. Image files go with them, identified by hash.
+- What is exchanged is the **rows that changed** in a workspace database, merged one by one; a whole copy of the database (a **snapshot**) goes to a device that does not have the workspace yet. Image files go with them, identified by hash, and the original files of the materials follow in the background (section 7).
 - Never exchanged: the AI provider key, the consent record, the device settings, the cost ledger and the model prices. They live in the device-local `app.db` and in the system secret store; of the databases, only `workspace.db`, `planning.db` and `collections.db` are read.
-- The original files of the materials are not exchanged.
 - No cloud, no accounts. The protocol is only offered while the user has turned synchronization on.
 
 ## 2. Identities
@@ -93,19 +92,19 @@ All bodies are JSON (UTF-8) unless stated. Errors are `{ "code": "...", "message
 | Request                                                             | Response                                                                                |
 | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
 | `POST /v1/pair` `{ proof, deviceId, name, certFingerprint, port? }` | `{ deviceId, name, proof }`                                                             |
-| `GET /v1/hello`                                                     | `{ protocol: 3, deviceId, name, appVersion, nowMs }`                                    |
+| `GET /v1/hello`                                                     | `{ protocol: 5, deviceId, name, appVersion, nowMs }`                                    |
 | `GET /v1/workspaces`                                                | `[{ syncId, name, schemaRevision, log: <log head>, sinceMs }]`: every workspace of the device, and `planning` and `collections` if there are any; `sinceMs` is when the workspace appeared on that device (`0` for the planning and the collections) |
 | `POST /v1/deletions` `{ deleted: { <syncId>: <ms> } }`             | the same shape: the workspaces deleted on the receiver, after it applied the caller's (section 8) |
 | `POST /v1/workspaces/{syncId}/changes` `{ reader, since, nowMs }`   | a batch: the changes after `since`, or the whole content if `null`; `reader` asks       |
 | `POST /v1/workspaces/{syncId}/result` `{ logId, upTo, applied, message?, items? }` | `202`; whether the caller applied what it read up to `upTo`; `logId` is the caller's log |
 | `POST /v1/workspaces/{syncId}/snapshots` `{ nowMs }`                | manifest, see 7                                                                         |
 | `GET /v1/snapshots/{snapshotId}`                                    | the database bytes (`application/octet-stream`)                                         |
-| `GET /v1/workspaces/{syncId}/files/{hash}`                          | the file bytes                                                                          |
+| `GET /v1/workspaces/{syncId}/files/{hash}?from=N`                   | the bytes of the picture or original with that hash, from byte `N` (0 when absent) to the end; `FILE_MISSING` (404) when the device does not have it |
 | `POST /v1/workspaces/{syncId}/pull-request` `{ port }`              | `202`; the receiver then runs an exchange with the caller                               |
 
 `reader` is the log head of who asks. A `pull-request` may name a workspace the receiver does not have yet: it only asks for an exchange. Snapshots and files exist only for workspaces. A device that has no planning (or collections), or cannot write the one it has, leaves it out of the list.
 
-Error codes: `PROTOCOL_VERSION`, `NOT_PAIRED`, `SYNC_OFF`, `PAIR_REFUSED`, `SCHEMA_NEWER`, `SCHEMA_DIFFERENT`, `CLOCK_SKEW`, `SAME_WRITER`, `EXCHANGE_INCOMPLETE`, `WRITER_ACTIVE`, `SNAPSHOT_GONE`, `HASH_MISMATCH`, `FOLDER_NOT_CLAIMED`, `OFFER_INVALID`, `OFFER_EXPIRED`.
+Error codes: `PROTOCOL_VERSION`, `NOT_PAIRED`, `SYNC_OFF`, `PAIR_REFUSED`, `SCHEMA_NEWER`, `SCHEMA_DIFFERENT`, `CLOCK_SKEW`, `SAME_WRITER`, `EXCHANGE_INCOMPLETE`, `WRITER_ACTIVE`, `SNAPSHOT_GONE`, `HASH_MISMATCH`, `FOLDER_NOT_CLAIMED`, `OFFER_INVALID`, `OFFER_EXPIRED`, `FILE_MISSING`.
 
 A batch answered to `changes` leaves out the changes written by `reader.writer`. A request for the changes after `since` also tells the answering device that the reader has everything up to there. `port` is where the caller's own server listens; the receiver combines it with the address the request came from to connect back. In `pair` it is optional (absent when the caller's server is not running); in `pull-request` it is required and `0` means "unknown", in which case the receiver does nothing.
 
@@ -124,6 +123,14 @@ The order of section 3 trusts the clocks, so they are checked, with a tolerance 
 - The snapshot is a consistent copy of `workspace.db` taken while the app keeps running (`VACUUM INTO` a temporary file). It is kept for 5 minutes under a `snapshotId` and then discarded.
 - The manifest: `{ snapshotId, syncId, name, schemaRevision, writer, dbSize, dbSha256, files: [{ hash, ext, size }] }`. `writer` is the writer of the database the copy was taken from; `dbSha256` is the SHA-256 of the database bytes in lowercase hexadecimal. `files` lists the files in `files/images/` that the database references, named `<hash>.<ext>`.
 - Image files are fetched only when missing locally and verified against their hash before they are stored.
+
+### Original files of the materials
+
+- A material row carries `file_sha256` (the SHA-256 of its original, lowercase hexadecimal) and `file_size` (bytes), both empty until the device that has the file computes them; then they are a change like any other. A device keeps, for itself only, the hash it computed of each of its originals, by path, size and modification time.
+- `stored_path` names the place of the original inside the workspace folder. A device writes or deletes there only when the path has the shape `files/<folder>/<name>` (the folder of letters, digits, `_` and `-`, up to 64) or `files/<name>`, never `files/images`, `files/.incoming`, `.` or `..`, and no other separator (the vectors `originalPaths`).
+- After an exchange of a workspace, a device lists the live materials with a hash whose original is not there, has another size or another hash, and fetches them one at a time with `files/{hash}`, from the device of the exchange first and then from the other paired devices it sees. The bytes go to `files/.incoming/<hash>.part`; when a connection falls, the next request asks `from` the length already there, of any device. When the part has the size and the hash of the row it replaces the file at `stored_path` in one step; otherwise it is thrown away.
+- A device answers `files/{hash}` with the original of a live material of that hash only while its own file is known to be that version (its hash was computed or checked there and size and date did not change); otherwise with the picture of that hash, or `FILE_MISSING`.
+- A file larger than 200 MB is fetched only when the person asks for it; none is fetched when it would leave less than 1 GB free. Deleting a material deletes its original on every device once the deletion is applied.
 
 ## 8. Exchange procedure
 
@@ -178,8 +185,8 @@ A version that lost a conflict is kept on the device that met it (the 100 newest
 
 ## 10. Versioning
 
-`protocol` is `4`; version 4 sends every workspace to every paired device and added `POST /v1/deletions` and `sinceMs`; version 3 added the collections, which a device of version 2 does not list or ask for. A device does not exchange with one that answers another number in `hello`, and a request it cannot read is answered `PROTOCOL_VERSION`. New optional fields may be added to messages; receivers ignore fields they do not know. Version 1, which exchanged whole databases ordered by version vectors, is not spoken any more.
+`protocol` is `5`; version 5 adds the original files of the materials (`file_sha256`, `file_size`, `from` and `FILE_MISSING`); version 4 sends every workspace to every paired device and added `POST /v1/deletions` and `sinceMs`; version 3 added the collections, which a device of version 2 does not list or ask for. A device does not exchange with one that answers another number in `hello`, and a request it cannot read is answered `PROTOCOL_VERSION`. New optional fields may be added to messages; receivers ignore fields they do not know. Version 1, which exchanged whole databases ordered by version vectors, is not spoken any more.
 
 ## 11. Test vectors
 
-`fixtures/sync/vectors.json` holds: `sha256` (snapshot hashing), `pairingProofs` (the client and server proofs for a secret and two fingerprints), `offers` (valid pairing offers with their exact text), `invalidOffers` (with the expected error) and `errorCodes`. The file is static: change it only together with this document and bump the protocol version when a rule changes. The rules of section 3 are proven by tests over real databases, not by these vectors.
+`fixtures/sync/vectors.json` holds: `sha256` (snapshot hashing), `pairingProofs` (the client and server proofs for a secret and two fingerprints), `offers` (valid pairing offers with their exact text), `invalidOffers` (with the expected error), `errorCodes` and `originalPaths` (paths that may and may not be written as the place of an original). The file is static: change it only together with this document and bump the protocol version when a rule changes. The rules of section 3 are proven by tests over real databases, not by these vectors.

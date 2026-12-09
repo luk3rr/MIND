@@ -176,7 +176,7 @@ class FakeSnapshots(private val writer: String, private val clock: () -> Long) :
         sink.write(bytes, 0, bytes.size)
     }
 
-    override suspend fun readFile(folder: String, hash: String, sink: ByteSink) = Unit
+    override suspend fun readFile(folder: String, hash: String, sink: ByteSink, from: Long) = Unit
 
     override suspend fun missingFiles(folder: String, files: List<ManifestFile>) = emptyList<ManifestFile>()
 
@@ -422,7 +422,8 @@ private class LoopClient(
 
     override suspend fun download(snapshotId: String, sink: ByteSink) = handlers.download(caller, snapshotId, sink)
 
-    override suspend fun file(syncId: String, hash: String, sink: ByteSink) = handlers.file(caller, syncId, hash, sink)
+    override suspend fun file(syncId: String, hash: String, sink: ByteSink, from: Long) =
+        handlers.file(caller, syncId, hash, sink, from)
 
     override suspend fun requestPull(syncId: String, port: Int) {
         pulls += caller to syncId

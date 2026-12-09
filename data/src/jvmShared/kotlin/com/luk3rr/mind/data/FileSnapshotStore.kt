@@ -27,7 +27,7 @@ private const val SNAPSHOT_LIFETIME_MS = 5 * 60_000L
 
 private class Held(val file: File, val createdAtMs: Long)
 
-private fun sendFile(file: File, sink: ByteSink) = file.copyTo(sink)
+private fun sendFile(file: File, sink: ByteSink, from: Long = 0) = file.copyTo(sink, from)
 
 /**
  * The snapshots of the workspaces in a data folder, over plain files and the bundled SQLite. [onStep] lets a test
@@ -98,11 +98,11 @@ class FileSnapshotStore(
         sendFile(snapshot.file, sink)
     }
 
-    override suspend fun readFile(folder: String, hash: String, sink: ByteSink) {
+    override suspend fun readFile(folder: String, hash: String, sink: ByteSink, from: Long) {
         val name = imagesDir(workspaceDir(folder)).listFiles().orEmpty().firstOrNull { it.name.startsWith("$hash.") }
         val valid = name != null && imageName(hash, name.extension) == name.name
-        if (!valid) throw SyncException(SyncErrorCode.SNAPSHOT_GONE, "The file is not here.")
-        sendFile(name, sink)
+        if (!valid) throw SyncException(SyncErrorCode.FILE_MISSING, "The file is not here.")
+        sendFile(name, sink, from)
     }
 
     override suspend fun missingFiles(folder: String, files: List<ManifestFile>): List<ManifestFile> =

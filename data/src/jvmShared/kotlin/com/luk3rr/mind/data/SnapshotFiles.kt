@@ -58,9 +58,11 @@ internal fun listImages(workspaceDir: File): List<ManifestFile> =
         IMAGE_NAME.matchEntire(file.name)?.let { ManifestFile(it.groupValues[1], it.groupValues[2], file.length()) }
     }
 
-/** Sends the bytes of a file to a sink, in chunks. */
-internal fun File.copyTo(sink: ByteSink) {
-    inputStream().use { input ->
+/** Sends the bytes of a file to a sink, in chunks, from its byte [from] on. */
+internal fun File.copyTo(sink: ByteSink, from: Long = 0) {
+    if (from > length()) throw SyncException(SyncErrorCode.FILE_MISSING, "The file is shorter than that.")
+    java.io.FileInputStream(this).use { input ->
+        input.channel.position(from)
         val buffer = ByteArray(CHUNK)
         while (true) {
             val read = input.read(buffer)

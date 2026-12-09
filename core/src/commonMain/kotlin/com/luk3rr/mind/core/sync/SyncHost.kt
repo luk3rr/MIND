@@ -27,6 +27,7 @@ internal class SyncHost(
     private val deletions: DeletionNotes,
     /** Called with the log a device showed when it asked for changes, so the live notices know what it has. */
     private val heard: (deviceId: String, syncId: String, LogHead) -> Unit = { _, _, _ -> },
+    private val originals: OriginalFiles = NoOriginalFiles,
 ) : SyncHandlers {
     private suspend fun subject(caller: String, target: ExchangeTarget) = Subject(
         caller,
@@ -117,8 +118,25 @@ internal class SyncHost(
     override suspend fun download(caller: String, snapshotId: String, sink: ByteSink) =
         snapshots.readSnapshot(snapshotId, sink)
 
-    override suspend fun file(caller: String, syncId: String, hash: String, sink: ByteSink) =
-        snapshots.readFile(links.find(syncId).workspace.folder, hash, sink)
+    /**
+     * The original of a live material with that hash, when the file here is known to be that version (its hash was
+     * computed or checked here and it did not change since), else a picture.
+     */
+    override suspend fun file(caller: String, syncId: String, hash: String, sink: ByteSink, from: Long) {
+        val workspace = links.known().firstOrNull { it.syncId == syncId }?.workspace
+            ?: throw SyncException(SyncErrorCode.FILE_MISSING, "This workspace is not on this device.")
+        val (row, cache) = catalog.exchanging(workspace) { log ->
+            log.originals().firstOrNull { !it.deleted && it.sha256 == hash } to log.cachedOriginals()
+        }
+        if (row != null) {
+            val stat = originals.stat(workspace.folder, row.storedPath)
+            val known = cache[row.storedPath]
+            val same = stat != null && known != null && known.sha256 == hash && known.size == stat.size &&
+                known.modifiedMs == stat.modifiedMs
+            if (same) return originals.read(workspace.folder, row.storedPath, from, sink)
+        }
+        snapshots.readFile(workspace.folder, hash, sink, from)
+    }
 
     // Every workspace goes to every paired device, so the request may name one this device does not have yet.
     override suspend fun pullRequested(caller: String, syncId: String, request: PullRequest, remoteHost: String) {

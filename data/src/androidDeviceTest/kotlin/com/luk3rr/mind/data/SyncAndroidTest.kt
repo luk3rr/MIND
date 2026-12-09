@@ -71,7 +71,7 @@ private class Handlers(private val self: DeviceIdentity) : SyncHandlers {
 
     override suspend fun download(caller: String, snapshotId: String, sink: ByteSink) = Unit
 
-    override suspend fun file(caller: String, syncId: String, hash: String, sink: ByteSink) = Unit
+    override suspend fun file(caller: String, syncId: String, hash: String, sink: ByteSink, from: Long) = Unit
 
     override suspend fun pullRequested(caller: String, syncId: String, request: PullRequest, remoteHost: String) = Unit
 }
