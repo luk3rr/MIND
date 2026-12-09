@@ -1,0 +1,58 @@
+# Tarefas — sync-files
+
+## 2.9 Delivery plan
+
+### Comando de verificação
+
+```
+make quality && ./gradlew :core:desktopTest :data:desktopTest :ui:desktopTest
+```
+
+No fim (3.6) roda também `make check` e o CI da `main`. Todo teste usa pastas temporárias com dados fictícios e as
+apaga (M-21, M-43). Cada unit termina com o comando verde, commit explicado e autorizado pelo dono, `git fetch` e
+rebase na `origin/main`, push na `main` (assinado) e CI verde antes do código seguinte (outro worker mexe no
+`androidApp`: um push com código por vez).
+
+### Bolts
+
+| Bolt | Units | Pronto quando |
+|---|---|---|
+| B-1 | UNIT-1, UNIT-2 | Um arquivo passa entre dois aparelhos simulados com queda e retomada, hash conferido |
+| B-2 | UNIT-3 | Originais chegam sozinhos depois da troca, com dois e três aparelhos, e 200 MB entre dois processos |
+| B-3 | UNIT-4, UNIT-5 | Telas prontas, prova no AVD, `make check` e CI verdes |
+
+## Plano de código
+
+| Unit | Arquivos principais | Como é provada |
+|---|---|---|
+| UNIT-1 | `data/migrations/workspace/0014_material_original.sql`; `data/.../exchange/EntityRules.kt`; `core/.../ingestion/MaterialImportService.kt`, `SqlMaterialImportWriter.kt`, `core/.../store/MaterialImportStore.kt` | `data`: importação grava hash e tamanho; preenchimento dos existentes grava uma mudança e não relê arquivo inalterado (cache); linha viaja com as colunas; comparação de leituras no workspace grande |
+| UNIT-2 | `core/.../sync/SyncMessages.kt` (5, `FILE_MISSING`), `Ports.kt` (`file(..., from)`), `FileTransfers.kt` (novo), `OriginalStore` (porta); `data/.../SyncRoutes.kt`, `TlsPeerClient.kt`, `HttpWire.kt`, `FileSnapshotStore.kt`, `FileOriginalStore.kt` (novo); `docs/sync-protocol.md`, `fixtures/sync/vectors.json` | `core`: `FileTransfersTest` com fontes simuladas: queda em pontos sorteados (semente fixa) e retomada, troca de fonte, hash errado, sem espaço, acima do limite, manual, cancelamento; `data`: rota com `from` sobre TLS real, caminho malicioso recusado |
+| UNIT-3 | `core/.../sync/SyncEngine.kt`, `SyncApi.kt` (`files`, `fetchOriginal`, `retryOriginal`); `FileOriginalStore.reconcile` | `data`: `SyncDevice` com dois e três aparelhos e bancos reais: PDF importado em A abre em B e C; exclusão apaga; hash novo substitui; pausa pára e retoma; teste de dois processos com 200 MB (memória limitada, tempo registrado) |
+| UNIT-4 | `ui/.../app/DispositivosScreen.kt`, `MaterialsTable.kt`, `BibliotecaModel.kt`, `BibliotecaScreen.kt`, aviso ao Ler | `ui`: estados do painel e da coluna, botões, aviso; capturas dos dois temas; `scripts/check-ui-style.sh` |
+| UNIT-5 | `docs/`, `.aidlc/codekb/MIND/`, `.aidlc/backlog.md` | AVD `tablet` pareado com o PC (pasta temporária): PDF fictício chega e abre; `make check`; CI |
+
+## Construction
+
+### UNIT-1 — hash na linha (verified 2026-12-08)
+
+- [x] T-1.1 Migração `workspace/0014_material_original.sql`: `material.file_sha256`, `material.file_size` (no gatilho de mudança) e a tabela local `original_local`; `.sq` atualizados
+- [x] T-1.2 Regras da linha (`EntityRules`): as duas colunas viajam
+- [x] T-1.3 `ChangeLog` ganha `originals`, `setOriginal`, `cachedOriginals`, `cacheOriginal` (SQL em `exchange/MaterialOriginals.kt`)
+- [x] T-1.4 `Originals.fill` (núcleo): hash e tamanho dos materiais vivos sem hash cujo arquivo está aqui, lido uma vez (cache por tamanho e data); `isOriginalPath` e `originalRemoval` (ADR-7)
+- [x] T-1.5 `SyncEngine` preenche ao ligar e a cada gravação no workspace, e avisa os pares; `FileOriginalFiles` (JVM e Android)
+- [x] T-1.6 `deleteMaterialFolder` passa a usar `originalRemoval`
+
+**Desvio do plano:** o hash não é gravado na importação, e sim pelo preenchimento (logo depois da gravação), porque a
+página da web só tem arquivo depois do download; o resultado para o par é o mesmo (a mudança sai junta, dentro da
+espera de 2 s do aviso ao vivo). **Achado e correção:** materiais de versões antigas guardam o original direto em
+`files/<nome>`; apagar um deles removia a pasta `files/` inteira (todos os originais e as imagens). Agora só o arquivo
+é removido (teste em `OriginalsTest`).
+
+Arquivos: `data/migrations/workspace/0014_material_original.sql`, `data/.../workspace/Material.sq`, `OriginalLocal.sq`,
+`data/.../exchange/{EntityRules,RowExchange,MaterialOriginals}.kt`, `data/.../{BundledStoreFactory,MindSync,FileOriginalFiles}.kt`,
+`core/.../sync/{ChangeLog,Originals,SyncEngine}.kt`; testes `core/.../OriginalsTest.kt`, `data/.../OriginalHashTest.kt`
+e ajustes em `FolderConversionTest`, `FrozenFormat`, `SyncDevice`, `TombstoneTest`.
+
+Verificação: `make quality && ./gradlew :core:desktopTest :data:desktopTest :ui:desktopTest` → exit 0 (2026-12-08).
+M-44: lista de materiais com 5 mil extras 2,67–2,68 s antes e 2,65–2,70 s depois; conversão do workspace grande 1,14 s
+antes e 1,15 s depois (três execuções cada).
