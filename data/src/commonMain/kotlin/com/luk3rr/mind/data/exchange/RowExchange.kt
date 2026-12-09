@@ -9,12 +9,14 @@ package com.luk3rr.mind.data.exchange
 import app.cash.sqldelight.TransacterImpl
 import app.cash.sqldelight.db.SqlDriver
 import com.luk3rr.mind.core.sync.CLOCK_TOLERANCE_MS
+import com.luk3rr.mind.core.sync.CachedOriginal
 import com.luk3rr.mind.core.sync.ChangeBatch
 import com.luk3rr.mind.core.sync.ChangeLog
 import com.luk3rr.mind.core.sync.LogHead
 import com.luk3rr.mind.core.sync.LogPosition
 import com.luk3rr.mind.core.sync.LostRow
 import com.luk3rr.mind.core.sync.Merged
+import com.luk3rr.mind.core.sync.OriginalRow
 import com.luk3rr.mind.core.sync.Restoration
 import com.luk3rr.mind.core.sync.RestoreRefusal
 import com.luk3rr.mind.core.sync.RowChange
@@ -230,6 +232,26 @@ internal class RowExchange(
                 "WHERE last_stamp > ?",
             listOf(limit),
         )
+    }
+
+    private val hasMaterials = "material" in tables
+
+    override fun originals(): List<OriginalRow> = if (hasMaterials) {
+        transaction {
+            driver.originalRows()
+        }
+    } else {
+        emptyList()
+    }
+
+    override fun setOriginal(uid: String, storedPath: String, sha256: String, size: Long): Boolean =
+        hasMaterials && transaction { driver.setOriginal(uid, storedPath, sha256, size) }
+
+    override fun cachedOriginals(): Map<String, CachedOriginal> =
+        if (hasMaterials) transaction { driver.cachedOriginals() } else emptyMap()
+
+    override fun cacheOriginal(original: CachedOriginal) {
+        if (hasMaterials) transaction { driver.cacheOriginal(original) }
     }
 }
 

@@ -80,6 +80,7 @@ object MindSync {
             localHost = ::localNetworkHost,
             writes = core.syncWrites,
             collections = core.syncCollections,
+            originalFiles = FileOriginalFiles(dataDir),
         )
     }
 }

@@ -1,0 +1,11 @@
+-- Filename: OriginalLocal.sq
+-- Created on: December 8, 2026
+-- Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+
+-- The hash already computed of each original file of this device; never exchanged.
+CREATE TABLE original_local (
+  stored_path TEXT PRIMARY KEY NOT NULL,
+  sha256 TEXT NOT NULL,
+  size INTEGER NOT NULL,
+  modified_ms INTEGER NOT NULL
+);

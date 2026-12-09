@@ -183,8 +183,8 @@ class TombstoneTest {
         }.first { File(it, "settings.gradle.kts").isFile }
         val direct = Regex("(?<!DELETE )\\b(FROM|JOIN)\\s+(${VIEWED.joinToString("|")})\\b")
         // The views themselves, the planning, which keeps its marks in a database of its own, and what in the
-        // exchange has to see the rows that are gone.
-        val exempt = setOf("Views.sq", "SqlPlanningStore.kt", "NameJoins.kt", "DeletedText.kt")
+        // exchange has to see the rows that are gone (the originals of deleted materials are removed everywhere).
+        val exempt = setOf("Views.sq", "SqlPlanningStore.kt", "NameJoins.kt", "DeletedText.kt", "MaterialOriginals.kt")
         val offending = File(root, "data/src").walk()
             .filter { it.extension in setOf("kt", "sq") && "Test" !in it.path && it.name !in exempt }
             .flatMap { file ->

@@ -57,7 +57,25 @@ sealed interface Restoration {
     data class Refused(val why: RestoreRefusal, val about: String? = null) : Restoration
 }
 
+/**
+ * The original file a material names: [storedPath] inside the workspace folder, and the SHA-256 and size the row
+ * carries (`null` until the device that has the file computes them). [deleted] when the material was deleted.
+ */
+data class OriginalRow(
+    val uid: String,
+    val materialId: Int,
+    val title: String,
+    val storedPath: String,
+    val sha256: String?,
+    val size: Long?,
+    val deleted: Boolean,
+)
+
+/** The hash already computed of an original file of this device, valid while its size and date stay the same. */
+data class CachedOriginal(val storedPath: String, val sha256: String, val size: Long, val modifiedMs: Long)
+
 /** The log of changes of one database, as it is exchanged with other devices. Every operation is atomic. */
+@Suppress("TooManyFunctions") // one function per operation of the log, and the originals its materials name
 interface ChangeLog {
     fun head(): LogHead
 
@@ -104,6 +122,21 @@ interface ChangeLog {
      * rows stay. It is not a change: each device does it for itself.
      */
     fun empty(peerLogs: List<String>)
+
+    /** The original files the materials of this database name; none for a database without materials. */
+    fun originals(): List<OriginalRow> = emptyList()
+
+    /**
+     * Records the hash and size of the original of the material [uid] as a change of this device, only while the row
+     * is live and still names [storedPath]; answers whether the row changed.
+     */
+    fun setOriginal(uid: String, storedPath: String, sha256: String, size: Long): Boolean = false
+
+    /** The hashes this device already computed of its original files, by stored path. */
+    fun cachedOriginals(): Map<String, CachedOriginal> = emptyMap()
+
+    /** Keeps the hash of an original file of this device; it is never exchanged. */
+    fun cacheOriginal(original: CachedOriginal) = Unit
 }
 
 /** An open database whose changes can be exchanged while the app keeps using it. */

@@ -25,7 +25,7 @@ class FolderConversionTest {
         root.deleteRecursively()
     }
 
-    private val before = GeneratedMigrations.workspace.filter { it.id != LAST }
+    private val before = GeneratedMigrations.workspace.takeWhile { it.id != LAST }
 
     /** A fictional workspace made by the previous revision, with a row of every synced table. */
     private fun previous(name: String): File {
@@ -37,7 +37,8 @@ class FolderConversionTest {
     }
 
     private fun File.rows(): Map<String, List<String>> = ALL_SYNCED.associateWith { table ->
-        val columns = sqlTexts("SELECT name FROM pragma_table_info('$table')").filterNot { it == "folder_id" }
+        val columns = sqlTexts("SELECT name FROM pragma_table_info('$table')")
+            .filterNot { it in setOf("folder_id", "file_sha256", "file_size") }
         sqlTexts("SELECT ${columns.joinToString()} FROM $table ORDER BY 1")
     }
 
@@ -54,7 +55,7 @@ class FolderConversionTest {
         assertEquals(listOf("0"), database.sqlTexts("SELECT count(*) FROM material_tag"))
         assertEquals(listOf("ok"), database.sqlTexts("PRAGMA integrity_check"))
         assertEquals(emptyList(), database.sqlTexts("PRAGMA foreign_key_check"))
-        assertEquals(LAST, database.sqlTexts("SELECT max(id) FROM _migrations").single())
+        assertTrue(LAST in database.sqlTexts("SELECT id FROM _migrations"))
     }
 
     @Test

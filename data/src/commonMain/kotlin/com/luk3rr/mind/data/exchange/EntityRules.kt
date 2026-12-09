@@ -77,7 +77,8 @@ internal val WORKSPACE_RULES: List<EntityRules> = listOf(
         text("title", "kind", "filename", "stored_path", "status") + whole("page_count", "char_count") +
             real("ocr_confidence") +
             text("error_code", "error_detail", "source_url", "created_at", "subject_user", "subject_inferred") +
-            text("analyzed_at", "deleted_at") + ref("folder_id", "material_folder"),
+            text("analyzed_at", "deleted_at") + ref("folder_id", "material_folder") + text("file_sha256") +
+            whole("file_size"),
         listOf("id", "job_id", "analysis_job_id"),
         deleteWins = true,
     ),

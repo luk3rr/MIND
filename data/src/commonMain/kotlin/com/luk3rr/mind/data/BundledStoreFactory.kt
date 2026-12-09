@@ -23,6 +23,7 @@ import com.luk3rr.mind.core.store.WRITER_LOCK_FILE
 import com.luk3rr.mind.core.store.WorkspaceStore
 import com.luk3rr.mind.core.store.WritableWorkspaceStore
 import com.luk3rr.mind.core.sync.WriteSignal
+import com.luk3rr.mind.core.sync.originalRemoval
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -226,9 +227,9 @@ class BundledStoreFactory(
         deleteRecursively("$dataDir/workspaces/$folder")
 
     override suspend fun deleteMaterialFolder(dataDir: String, folder: String, storedPath: String) {
-        val inside = storedPath.substringBeforeLast('/', "")
-        // Only a folder of its own inside the workspace folder; never the workspace folder itself or anything above it.
-        if (inside.isNotEmpty() && ".." !in inside.split('/')) deleteRecursively("$dataDir/workspaces/$folder/$inside")
+        // Only the folder of its own inside `files/` (or the file alone, for the older paths right in `files/`); never
+        // `files/` itself, the pictures or anything above them.
+        originalRemoval(storedPath)?.let { deleteRecursively("$dataDir/workspaces/$folder/$it") }
     }
 
     override suspend fun originalFile(dataDir: String, folder: String, storedPath: String) =

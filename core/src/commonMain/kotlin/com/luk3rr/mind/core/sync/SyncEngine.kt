@@ -7,6 +7,7 @@
 package com.luk3rr.mind.core.sync
 
 import com.luk3rr.mind.core.IdSource
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
@@ -52,10 +53,13 @@ class SyncEngine(
     private val writes: Flow<WriteSignal> = emptyFlow(),
     /** The collections of workspaces, which go to every paired device like the planning. */
     collections: CollectionsLog = NoCollections,
+    /** The original files of the materials, whose hash and size the rows carry. */
+    originalFiles: OriginalFiles = NoOriginalFiles,
 ) : SyncApi {
     private val shared = SharedDatabases(planning, collections)
     private val gate = Mutex()
     private val links = LocalLinks(state, snapshots, catalog, ids, nowMs)
+    private val originals = Originals(catalog, originalFiles)
     private val seen = mutableMapOf<String, PeerAddress>()
     private val nearby = mutableMapOf<String, DiscoveredPeer>()
     private val lastAuto = mutableMapOf<String, Long>()
@@ -116,8 +120,22 @@ class SyncEngine(
             watching = scope.launch { writes.collect { wrote(it) } }
         }
         // Notes the workspaces that are here now, so one deleted before the next exchange is known as deleted.
-        links.known()
+        val known = links.known()
         refresh()
+        scope.launch { known.forEach { fillOriginals(it) } }
+    }
+
+    /** Gives the materials of a workspace the hash of their originals; the paired devices hear of rows that changed. */
+    private suspend fun fillOriginals(linked: LinkedWorkspace) {
+        val changed = try {
+            originals.fill(linked.workspace)
+        } catch (cancel: CancellationException) {
+            throw cancel
+        } catch (@Suppress("TooGenericExceptionCaught", "SwallowedException") error: Exception) {
+            // A file that cannot be read now is read again on the next write or the next time sync starts.
+            0
+        }
+        if (changed > 0) live.changed(linked.syncId)
     }
 
     private suspend fun stopListening() {
@@ -157,8 +175,8 @@ class SyncEngine(
     /** Something was written here: the databases it touched are told to the paired devices after a short wait. */
     private suspend fun wrote(signal: WriteSignal) {
         val syncId = when (signal) {
-            is WriteSignal.Workspace ->
-                links.known().firstOrNull { it.workspace.folder == signal.folder }?.state?.syncId
+            is WriteSignal.Workspace -> links.known().firstOrNull { it.workspace.folder == signal.folder }
+                ?.also { fillOriginals(it) }?.state?.syncId
 
             WriteSignal.Planning -> PLANNING_SYNC_ID.takeIf { shared.find(PLANNING_SYNC_ID)?.exists() == true }
 
