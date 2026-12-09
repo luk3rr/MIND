@@ -116,3 +116,15 @@ real). Capturas `sync-20` a `sync-23` (painel baixando e pausado, coluna, aviso)
 estreita, conferidas a olho; `scripts/check-ui-style.sh` dentro de `make quality`.
 
 Verificação: `make quality && ./gradlew :core:desktopTest :data:desktopTest :ui:desktopTest` → exit 0 (2026-12-08).
+
+### UNIT-5 — prova no AVD e fechamento (verified 2026-12-08)
+
+- [x] T-5.1 Prova no AVD `tablet`: PC de teste (`SyncProcess`, pasta fictícia, PDF sintético de 5 MB) pareado pelo código com o app no emulador; o workspace e os três originais chegaram, SHA-256 igual ao do PC, painel "Em dia" e coluna "Original" com "✓ Aqui" (detalhes e o que não foi provado em `construction/build-and-test.md`)
+- [x] T-5.2 `make check` → exit 0 (2026-12-08)
+- [x] T-5.3 codekb (`data-model.md`, `api.md`), BL-42 (parte 4 feita) e backlog novo: BL-73 ("Remover deste aparelho"), BL-74 (Acervo com a mesma fila), BL-75 (testes instáveis do CI)
+- [x] T-5.4 `construction/build-and-test.md` e `verification/phase-check-construction.md`
+
+**Achado no `make check`:** `SyncIntegrationTest.theHistoryOfBothDevices…` falhou uma vez sob carga (esperava PULLED,
+veio NOTHING) e passou três vezes isolado. É a corrida já descrita no BL-46: o puxão que A pede a B em segundo plano pode
+trazer a mudança antes da rodada do teste. O teste passou a conferir que a mudança chegou, aceitando PULLED ou NOTHING
+naquela rodada.

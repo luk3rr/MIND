@@ -1,13 +1,13 @@
 # AI-DLC State — sync-files
 
 - Intent: 261208-sync-files
-- Status: IN PROGRESS
+- Status: COMPLETE
 - Profile: custom (D-1, 2026-12-08)   Depth: Standard   Tests: Standard
 - Project type: brownfield   Repos: MIND
 - Switches: collaborators=off reviewers=off plan_approval=on walking_skeleton=off autonomy=gated iteration=unit-major
 - Verification command: `make quality && ./gradlew :core:desktopTest :data:desktopTest :ui:desktopTest` por unit; `make check` no fim (aprovado 2026-12-08)
 - Language: chat=pt-BR files=pt-BR
-- Current: phase=construction stage=3.5 Code generation (UNIT-5)   Updated: 2026-12-08
+- Current: phase=construction stage=3.6 Build and test (concluído)   Updated: 2026-12-08
 - Base: origin/main 7d6a8b1 (1.2.1)
 
 ## Route
@@ -25,8 +25,8 @@ Legend: [x] done · [>] current · [ ] pending · [S] skipped (reason) · [!] ne
 - [x] 2.9 Delivery planning
 
 ### Construction
-- [>] 3.5 Code generation
-- [ ] 3.6 Build and test
+- [x] 3.5 Code generation
+- [x] 3.6 Build and test
 
 ## Units
 
@@ -35,8 +35,8 @@ Legend: [x] done · [>] current · [ ] pending · [S] skipped (reason) · [!] ne
 | UNIT-1 | - | verified (CI verde) | 2026-12-08 |
 | UNIT-2 | UNIT-1 | verified (CI verde) | 2026-12-08 |
 | UNIT-3 | UNIT-2 | verified (CI verde) | 2026-12-08 |
-| UNIT-4 | UNIT-3 | verified (falta CI) | 2026-12-08 |
-| UNIT-5 | UNIT-4 | pending | |
+| UNIT-4 | UNIT-3 | verified (CI verde) | 2026-12-08 |
+| UNIT-5 | UNIT-4 | verified | 2026-12-08 |
 
 ## Open assumptions
 
