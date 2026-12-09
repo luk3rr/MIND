@@ -307,7 +307,7 @@ class SyncIntegrationTest {
     fun threeDevicesPassChangesAlong() = test {
         val (a, b) = pairedDevices()
         val dir = scratch("mind-device-c-")
-        a.dir.copyRecursively(dir, true)
+        a.dir.copyRunningFolder(dir)
         forgetWhoItWas(dir)
         val c = Device(dir, "c", scope)
         c.engine.setEnabled(true)

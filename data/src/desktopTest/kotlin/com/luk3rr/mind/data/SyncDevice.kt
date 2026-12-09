@@ -90,3 +90,18 @@ internal class Device(val dir: File, val name: String, private val scope: Corout
         (core as DefaultCoreApi).close()
     }
 }
+
+/**
+ * Copies the data folder of a device that is running. The side files of SQLite (`-shm`, `-wal`) come and go as the
+ * device opens and closes a database in the background; one that vanishes during the copy was folded into the
+ * database or is built again on open, so it is left out (Windows reports it as a missing source).
+ */
+internal fun File.copyRunningFolder(target: File) {
+    copyRecursively(target, true) { file, error ->
+        if (error is NoSuchFileException && (file.name.endsWith("-shm") || file.name.endsWith("-wal"))) {
+            OnErrorAction.SKIP
+        } else {
+            throw error
+        }
+    }
+}
