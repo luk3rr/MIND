@@ -14,5 +14,5 @@ Verificação por unit: `make quality && ./gradlew :core:desktopTest :data:deskt
 - [x] T-2.4 Testes de interface dos gestos
 
 ## UNIT-3 Fechamento
-- [ ] T-3.1 Voltar e textos sem teclado
-- [ ] T-3.2 `LICENSES.md`, backlog e prova no AVD (inclui arquivo grande)
+- [x] T-3.1 Voltar e textos sem teclado
+- [x] T-3.2 `LICENSES.md`, backlog e prova no AVD (inclui arquivo grande)
