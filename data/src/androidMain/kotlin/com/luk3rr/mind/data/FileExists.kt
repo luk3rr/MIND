@@ -103,8 +103,8 @@ private const val MS_PER_MINUTE = 60_000
 // The app is used on the computer; handing a file to another app on Android needs a provider that is not here.
 internal actual fun systemOpener(): com.luk3rr.mind.core.library.FileOpener? = null
 
-// PDFBox needs the desktop Java; the tablet reader waits for its own engine.
-internal actual fun pdfDocuments(dataDir: String): com.luk3rr.mind.core.reader.PdfDocuments? = null
+// PDFBox needs the desktop Java, so Android reads PDF files with PDFium.
+internal actual fun pdfDocuments(dataDir: String): com.luk3rr.mind.core.reader.PdfDocuments? = PdfiumDocuments()
 
 internal actual fun bookFiles(dataDir: String): com.luk3rr.mind.core.acervo.BookFiles? = null
 

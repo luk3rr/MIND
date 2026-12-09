@@ -6,7 +6,8 @@ licenças. Os instaladores levam este arquivo, o `LICENSE`, o `NOTICE` e os text
 
 Verificado em 2026-12-05 com `make licenses` sobre o `runtimeClasspath` do `desktopApp` (194 artefatos) e abrindo o
 `.deb` gerado. Os plugins de build (Spotless, detekt, Kover, relatório de licenças) não entram no aplicativo. O app
-Android não é distribuído e não tem relatório próprio: verificar antes de publicar um APK.
+Android é publicado nas releases (`MIND.apk`) e ainda não tem relatório próprio; o que só ele leva para ler PDF está em
+[Só no Android](#só-no-android).
 
 ## Bibliotecas (JVM)
 
@@ -34,6 +35,16 @@ Android não é distribuído e não tem relatório próprio: verificar antes de 
 | `libgomp` (GCC), distribuída junto da Leptonica                                             | GPL-3.0 com a [GCC Runtime Library Exception](https://www.gnu.org/licenses/gcc-exception-3.1.html) |
 | Dados de língua `por` e `eng` do Tesseract (`4.0.0_best_int`)                               | Apache-2.0                                                           |
 | Fontes KaTeX (dentro de `latex-fonts-katex`)                                                | [SIL OFL 1.1](licenses/OFL-1.1.txt)                                  |
+
+## Só no Android
+
+| Componente                                                                                  | Licença                                                              |
+| ------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| PdfiumAndroidKt 2.0.3 (`io.legere:pdfiumandroid`)                                           | Apache-2.0                                                           |
+| PDFium (<https://pdfium.googlesource.com/pdfium>), biblioteca nativa levada pelo binding    | Apache-2.0 e BSD de 3 cláusulas                                      |
+| Embutidas no PDFium: FreeType, libjpeg-turbo, libpng, OpenJPEG, Little CMS, zlib            | FreeType License, IJG e BSD, libpng, BSD de 2, MIT, zlib             |
+
+Portions of this software are copyright © The FreeType Project (<https://freetype.org>). All rights reserved.
 
 This software is based in part on the work of the Independent JPEG Group.
 

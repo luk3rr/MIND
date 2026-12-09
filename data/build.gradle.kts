@@ -105,7 +105,7 @@ kotlin {
         named("desktopMain") {
             dependsOn(jvmShared)
             // Finding paired devices on the local network (multicast DNS) on the desktop; Android has its own.
-            // PDF text and pages (decision M-26); Android reads no PDF for now (decision M-27).
+            // PDF text and pages (decision M-26); Android has its own engine (PDFium).
             dependencies {
                 implementation(libs.jmdns)
                 implementation(libs.pdfbox)
@@ -118,7 +118,14 @@ kotlin {
                 }
             }
         }
-        named("androidMain") { dependsOn(jvmShared) }
+        named("androidMain") {
+            dependsOn(jvmShared)
+            dependencies {
+                // PDF pages, text and table of contents on Android. Guava only serves the page cache of the
+                // binding, which is not used here.
+                implementation(libs.pdfiumandroid.get().toString()) { exclude(group = "com.google.guava") }
+            }
+        }
         commonMain {
             kotlin.srcDir(generateMigrations.map { generatedMigrations })
             dependencies {

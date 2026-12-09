@@ -1,0 +1,125 @@
+<!doctype html>
+<!--
+Filename: android-reader.html
+Created on: December 9, 2026
+-->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MIND: leitor no Android</title>
+<style>
+#m,.frame{--bg:#282A36;--panel:#21222C;--frame:#191A21;--raised:#343746;--line:#44475A;--text:#F8F8F2;--muted:#A7ABBE;--accent:#BD93F9;--on:#21222C;--warn:#FFB86C;--danger:#FF5555}
+#m.light,.frame.light{--bg:#FFFBEB;--panel:#F5F0DC;--frame:#EBE6D1;--raised:#FFFFFF;--line:#D9D4C0;--text:#1F1F1F;--muted:#5F5A45;--accent:#644AC9;--on:#FFFFFF;--warn:#A34D14;--danger:#CB3A2A}
+*{box-sizing:border-box}
+body{margin:0;padding:8px;font:13px/1.4 Inter,system-ui,sans-serif;background:var(--background,#fff);color:var(--foreground,#171717)}
+.pick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;align-items:center}
+.pick button{font:inherit;color:inherit;background:none;border:1px solid var(--border,#ccc);border-radius:6px;padding:5px 10px;cursor:pointer}
+.pick button.on{background:var(--primary,#333);color:var(--primary-foreground,#fff)}
+.pick .sep{width:12px}
+.say{margin:0 0 8px;max-width:90ch}
+#m,.frame{background:var(--bg);color:var(--text);border:6px solid #000;border-radius:18px;overflow:hidden;margin:0 auto;width:100%;max-width:960px;height:600px;display:flex;flex-direction:column;position:relative}
+#m.port,.frame.port{max-width:400px;height:680px}
+.sys{height:22px;flex:none;display:flex;justify-content:space-between;padding:3px 12px;font-size:11px;color:var(--muted)}
+.nav{height:28px;flex:none;display:flex;justify-content:center;gap:70px;align-items:center;color:var(--muted)}
+.row{flex:1;display:flex;min-height:0}
+.menu{width:150px;flex:none;background:var(--frame);border-right:1px solid var(--line);padding:10px 6px;display:flex;flex-direction:column;gap:4px}
+.menu div{padding:8px;border-left:3px solid transparent;font-weight:600}
+.menu div.on{background:var(--raised);border-left-color:var(--accent)}
+.main{flex:1;min-width:0;display:flex;flex-direction:column;padding:6px 10px;gap:6px}
+.bar{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+.g{display:flex;gap:4px;align-items:center}
+.b{border:1px solid var(--line);background:var(--raised);border-radius:4px;min-height:34px;min-width:34px;padding:0 9px;display:inline-grid;place-items:center;white-space:nowrap}
+.b.t{background:none;border-color:transparent;color:var(--accent)}
+.b.p{background:var(--accent);color:var(--on);border-color:var(--accent);font-weight:600}
+.f{border:1px solid var(--line);background:var(--panel);border-radius:4px;min-height:34px;padding:0 8px;display:inline-flex;align-items:center;color:var(--muted)}
+.title{font-size:17px;font-weight:600;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.body{flex:1;min-height:0;display:flex;gap:8px;position:relative}
+.side{width:200px;flex:none;background:var(--panel);border:1px solid var(--line);border-radius:6px;display:flex;flex-direction:column;overflow:hidden}
+.tabs{display:flex;background:var(--frame)}
+.tabs div{flex:1;text-align:center;padding:8px;color:var(--muted);font-weight:600}
+.tabs div.on{background:var(--panel);color:var(--text)}
+.side .it{padding:8px 10px;display:flex;justify-content:space-between;gap:6px}
+.side .it.on{background:var(--raised);box-shadow:inset 3px 0 var(--accent)}
+.area{flex:1;min-width:0;overflow:hidden;position:relative;display:flex;flex-direction:column;align-items:center;gap:12px}
+.page{background:#fff;color:#222;width:92%;flex:none;padding:26px 34px;font:13px/1.75 Georgia,serif;min-height:500px;position:relative}
+.page h3{margin:0 0 8px;font-size:17px}
+.hit{background:#ffe27a}.cur{background:#ff9f43}.sel{background:#a9c7ff}
+.h{display:inline-block;position:relative;width:0}
+.h:after{content:"";position:absolute;width:16px;height:16px;border-radius:50% 0 50% 50%;background:#644AC9;top:6px;left:-16px;transform:rotate(0)}
+.h.e:after{left:0;border-radius:0 50% 50% 50%}
+.float{position:absolute;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;box-shadow:0 6px 20px #0007;font:13px Inter,system-ui,sans-serif;display:flex;flex-direction:column;gap:6px;z-index:3}
+.foot{color:var(--muted);font-size:12.5px}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
+.dlg{position:absolute;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;z-index:5}
+.dlg>div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;width:420px;max-width:92%;display:flex;flex-direction:column;gap:10px}
+table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left}th{color:var(--muted);font-weight:600}
+</style>
+</head>
+<body>
+<div class="pick" id="states"></div>
+<div class="pick" id="opts"></div>
+<p class="say" id="say"></p>
+<div id="m"></div>
+<div id="cmpbox"></div>
+<script>
+const S={cmp:"Comparar A e B",lib:"Biblioteca",read:"Leitura contínua",page:"Por página",select:"Seleção",search:"Busca",arrive:"Original não chegou",error:"Não abre"};
+const SAY={
+cmp:"A e B no mesmo tablet deitado, com o painel aberto. A diferença é só o menu do app à esquerda.",
+lib:"Em Biblioteca, “Ler” aparece nos PDFs, como no PC. Sem o original aqui, o mesmo botão mostra o estado e põe o arquivo na frente da fila.",
+read:"Pinça dá zoom (50% a 300%), dois toques voltam a ajustar à largura, o dedo rola. O leitor lembra página, zoom e modo. O voltar do Android fecha o painel sobreposto, depois a seleção, depois o leitor.",
+page:"Deslizar para o lado vira a página quando ela está ajustada à largura; com zoom, o arrasto move a página.",
+select:"Toque longo seleciona a palavra e as alças ajustam; a caneta arrasta e seleciona direto. A barra é a mesma do PC.",
+search:"O botão Buscar do teclado procura; as setas andam entre as ocorrências.",
+arrive:"Mesmo diálogo que o app já tem para o original que ainda não chegou.",
+error:"PDF protegido por senha ou corrompido: a mensagem fica no lugar das páginas."};
+let st="cmp",full=false,light=false,port=false,panel=true;
+const lines=(n)=>Array.from({length:n},()=>"Texto fictício de exemplo sobre grafos: um caminho mínimo liga dois vértices com o menor custo somado.").join(" ");
+function page(extra,num){return `<div class="page"><h3>${num===13?"3.2 Algoritmo de Dijkstra":"3.1 Caminhos mínimos"}</h3>${extra||lines(5)}<div style="text-align:center;margin-top:14px;color:#888">${num}</div></div>`}
+function draw(){
+ const box=document.getElementById("cmpbox");box.innerHTML="";document.getElementById("m").style.display="";
+ if(st==="cmp"){
+  const keep=[full,port,panel];port=false;panel=true;const m=document.getElementById("m");
+  [["A: com o menu do app (como no PC)",false],["B: tela cheia, sem o menu do app",true]].forEach(([label,f])=>{full=f;st="read";render();st="cmp";
+   const h=document.createElement("h3");h.textContent=label;const c=m.cloneNode(true);c.removeAttribute("id");c.classList.add("frame");box.append(h,c);});
+  [full,port,panel]=keep;m.style.display="none";chrome();return;
+ }
+ render();chrome();
+}
+function render(){
+ const m=document.getElementById("m");m.className=(light?"light ":"")+(port?"port":"");
+ let inner="";
+ const menu=(port||(full&&st!=="lib"&&st!=="arrive"))?"":`<div class="menu">${["Hoje","Estudar","Biblioteca","Itens","Plano","Progresso"].map(x=>`<div class="${x==="Biblioteca"?"on":""}">${x}</div>`).join("")}</div>`;
+ if(st==="lib"||st==="arrive"){
+  inner=`<div class="title">Biblioteca</div><table><tr><th>Material</th>${port?"":"<th>Original</th>"}<th></th></tr>
+  <tr><td>Grafos — notas de aula</td>${port?"":"<td>neste aparelho</td>"}<td><span class="b p">Ler</span> <span class="b t">⋯</span></td></tr>
+  <tr><td>Redes de computadores</td>${port?"":'<td style="color:var(--warn)">chegando · 40%</td>'}<td><span class="b">Ler</span> <span class="b t">⋯</span></td></tr></table>`;
+  if(st==="arrive") inner+=`<div class="dlg"><div><b>Redes de computadores</b><span>O arquivo original ainda não chegou neste aparelho.</span><span style="color:var(--warn)">Recebendo do computador pareado · 40% de 86 MB</span><div class="g" style="justify-content:flex-end"><span class="b t">Fechar</span><span class="b p">Baixar agora</span></div></div></div>`;
+ } else {
+  const head=`<div class="g"><span class="b t">‹ Voltar</span><div class="title">Grafos — notas de aula</div></div>`;
+  if(st==="error") inner=head+`<div class="center" style="color:var(--danger)">O PDF está protegido por senha.</div>`;
+  else{
+   const open=panel&&!port;
+   const bar=`<div class="bar"><span class="b">${open?"Ocultar painel":"Painel"}</span><div class="g"><span class="b">‹</span><span class="f">12</span>de 48<span class="b">›</span></div><div class="g"><span class="b">−</span>100%<span class="b">+</span>${port?"":'<span class="b">Ajustar à largura</span>'}</div><span class="b">Rolagem: ${st==="page"?"por página":"contínua"} ▾</span><div class="g"><span class="f" style="width:${port?140:170}px">${st==="search"?'<span style="color:var(--text)">caminho</span>':"Buscar no PDF"}</span><span class="b">Buscar</span>${st==="search"?'2 de 9<span class="b">‹</span><span class="b">›</span>':""}</div></div>`;
+   const side=open?`<div class="side"><div class="tabs"><div class="on">Índice</div><div>Páginas</div></div>${[["Introdução",1],["Representações",5],["Caminhos mínimos",11],["Dijkstra",13],["Árvores geradoras",21]].map((x,i)=>`<div class="it ${i===2?"on":""}">${x[0]}<span style="color:var(--muted)">${x[1]}</span></div>`).join("")}</div>`:"";
+   let area;
+   if(st==="select") area=page(lines(1)+` <span class="h"></span><span class="sel">Um caminho mínimo liga dois vértices com o menor custo somado entre todos os caminhos possíveis.</span><span class="h e"></span> `+lines(3),12)+`<div class="float" style="left:${port?10:90}px;top:${port?250:200}px;max-width:${port?330:430}px"><span style="color:var(--muted)">94 caracteres · p. 12</span><div class="bar" style="gap:4px"><span class="b">Copiar</span><span class="b">Criar card do trecho</span><span class="b">Gerar com o modelo</span><span class="b">Recortar imagem</span><span class="b t">Fechar</span></div></div>`;
+   else if(st==="search") area=page(lines(1)+' Um <span class="hit">caminho</span> mínimo. '+lines(1)+' O <span class="cur">caminho</span> escolhido tem menor custo. '+lines(2),12);
+   else if(st==="page") area=page(lines(7),12)+`<div class="float" style="bottom:12px;flex-direction:row">⟵ deslize para virar ⟶</div>`;
+   else area=page("",12)+page("",13);
+   inner=head+bar+`<div class="body">${side}<div class="area">${area}</div></div><div class="foot">Página 12 de 48</div>`;
+  }
+ }
+ m.innerHTML=`<div class="sys"><span>14:20</span><span>82%</span></div><div class="row">${menu}<div class="main">${inner}</div></div><div class="nav"><span>⦀</span><span>◯</span><span>‹</span></div>`;
+}
+function chrome(){
+ document.getElementById("say").textContent=SAY[st];
+ document.getElementById("states").innerHTML=Object.entries(S).map(([k,v])=>`<button class="${k===st?"on":""}" data-s="${k}">${v}</button>`).join("");
+ const o=(k,on,v)=>`<button class="${on?"on":""}" data-o="${k}">${v}</button>`;
+ document.getElementById("opts").innerHTML=o("a",!full,"A: com o menu (como no PC)")+o("b",full,"B: tela cheia")+'<span class="sep"></span>'+o("light",light,"Tema claro")+o("port",port,"Em pé")+o("panel",panel,"Painel");
+}
+document.addEventListener("click",e=>{const d=e.target.dataset;if(d.s)st=d.s;else if(d.o){if(d.o==="a")full=false;else if(d.o==="b")full=true;else if(d.o==="light")light=!light;else if(d.o==="port")port=!port;else panel=!panel}else return;draw()});
+draw();
+</script>
+</body>
+</html>
