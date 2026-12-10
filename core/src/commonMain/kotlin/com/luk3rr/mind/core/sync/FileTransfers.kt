@@ -64,6 +64,8 @@ class FileJob(
     val target: FileTarget,
     /** Where the file belongs, as the person knows it (the name of the workspace). */
     val place: String = "",
+    /** Whether the file comes whatever its size, because the person already asked for it. */
+    val unlimited: Boolean = false,
 )
 
 /** Where a file of the queue is. */
@@ -278,7 +280,7 @@ class FileTransfers(
     }
 
     private suspend fun fetch(job: FileJob) {
-        val manual = lock.withLock { job.key in asked }
+        val manual = job.unlimited || lock.withLock { job.key in asked }
         if (job.size > autoLimit && !manual) return set(job, FileStage.TOO_LARGE)
         var have = job.target.partLength()
         if (have > job.size) {

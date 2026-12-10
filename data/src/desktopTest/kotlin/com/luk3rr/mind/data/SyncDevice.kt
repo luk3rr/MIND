@@ -28,10 +28,17 @@ internal val DEVICE_KNOWN = KnownMigrations(
     app = GeneratedMigrations.app.map { it.id },
     workspace = GeneratedMigrations.workspace.map { it.id },
     planning = GeneratedMigrations.planning.map { it.id },
+    acervo = GeneratedMigrations.acervo.map { it.id },
 )
 
 /** One device: its own data folder, its own identity, a real TLS server and the engine over them. */
-internal class Device(val dir: File, val name: String, private val scope: CoroutineScope) {
+internal class Device(
+    val dir: File,
+    val name: String,
+    private val scope: CoroutineScope,
+    /** The folder of books of the device, when the test keeps a catalog on it. */
+    bookFiles: com.luk3rr.mind.core.acervo.BookFiles? = null,
+) {
     val identity = DeviceIdentity.loadOrCreate(
         dir.path,
         name,
@@ -40,7 +47,14 @@ internal class Device(val dir: File, val name: String, private val scope: Corout
         },
     ) { DEVICE_NOW }
     val state = FileSyncState(dir.path)
-    val core: CoreApi = DefaultCoreApi(BundledStoreFactory { DEVICE_NOW }, dir.path, DEVICE_KNOWN) { DEVICE_NOW }
+    private val factory = BundledStoreFactory { DEVICE_NOW }
+    val core: CoreApi = DefaultCoreApi(
+        factory,
+        dir.path,
+        DEVICE_KNOWN,
+        pdfs = bookFiles?.let { PdfBoxDocuments() },
+        bookFiles = bookFiles,
+    ) { DEVICE_NOW }
     val snapshots = FileSnapshotStore(dir.path, DEVICE_KNOWN, { DEVICE_NOW })
     val server = TlsSyncServer(identity, { fingerprint ->
         runBlocking { state.paired().firstOrNull { it.fingerprint == fingerprint }?.deviceId }
@@ -70,6 +84,8 @@ internal class Device(val dir: File, val name: String, private val scope: Corout
         nowMs = { DEVICE_NOW },
         appVersion = "test",
         localHost = { "127.0.0.1" },
+        writes = core.syncWrites,
+        acervo = core.syncAcervo,
     )
 
     suspend fun topics(): List<String> = topicsOf(1)

@@ -21,6 +21,9 @@ import kotlinx.coroutines.CancellationException
 private const val COVER_WIDTH = 360.0
 private const val MIN_SCALE = 0.05
 
+/** What this device is called while synchronization did not say. */
+private const val UNNAMED = "Este aparelho"
+
 /** A book with its file on this device. */
 internal class Held(val book: BookRow, val file: BookFileRow) {
     val path get() = pathOf(book, file)
@@ -46,7 +49,7 @@ internal class AcervoFill(
     private val files: BookFiles,
     private val pdfs: PdfDocuments?,
 ) {
-    var deviceName: String = "Este aparelho"
+    var deviceName: String = UNNAMED
 
     private suspend fun rows(): AcervoRows? = (session.read() as? Result.Ok)?.data?.first
 
@@ -143,8 +146,10 @@ internal class AcervoFill(
         val mine = rows.copies.filter { it.device == rows.device }.associateBy { it.bookUid }
         return rows.books.filter { !it.deleted }.mapNotNull { book ->
             val here = book.uid in held
-            val noted = mine[book.uid]?.let { !it.deleted } == true
-            (book.uid to here).takeIf { here != noted }
+            val note = mine[book.uid]?.takeIf { !it.deleted }
+            // A note made before the device had a name is written again with it.
+            val renamed = here && note != null && deviceName != UNNAMED && note.deviceName != deviceName
+            (book.uid to here).takeIf { here != (note != null) || renamed }
         }
     }
 

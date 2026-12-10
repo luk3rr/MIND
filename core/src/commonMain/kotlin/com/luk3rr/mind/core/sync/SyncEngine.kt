@@ -32,8 +32,9 @@ private const val CODE_LENGTH = 12
 internal const val SEARCH_EVERY_MS = 60_000L
 
 /**
- * Synchronization as the app uses it: turning it on and off, pairing and exchanging. Every workspace, the planning
- * and the collections go to every paired device. The port is open (and the device announced) only while it is on.
+ * Synchronization as the app uses it: turning it on and off, pairing and exchanging. Every workspace, the planning,
+ * the collections and the catalog of books go to every paired device. The port is open (and the device announced)
+ * only while it is on.
  */
 @Suppress("TooManyFunctions")
 class SyncEngine(
@@ -66,15 +67,25 @@ class SyncEngine(
     freeReserve: Long = FREE_RESERVE_BYTES,
     /** The port the devices listen on when it is free, tried when the stored one does not answer. */
     private val defaultPort: Int? = null,
+    /** The catalog of books, whose rows go to every paired device and whose files come when asked for. */
+    acervo: AcervoLog = NoAcervoLog,
 ) : SyncApi {
-    private val shared = SharedDatabases(planning, collections)
+    private val shared = SharedDatabases(planning, collections, acervo)
     private val gate = Mutex()
     private val links = LocalLinks(state, snapshots, catalog, ids, nowMs)
     private val originals = Originals(catalog, originalFiles)
     private val originalSync =
         OriginalSync(catalog, originalFiles, FileTransfers(scope, autoFileLimit, freeReserve), ::readFile)
+    private val bookSync = AcervoSync(
+        acervo,
+        originalSync.transfers,
+        { deviceId, hash, from, sink -> readFile(deviceId, ACERVO_SYNC_ID, hash, from, sink) },
+        { changes.tryEmit(DataChanged(ACERVO_SYNC_ID, null, setOf("book"), null)) },
+    )
     private val comparisons = Channel<List<String>>(Channel.CONFLATED)
     private var comparing: Job? = null
+    private val bookWrites = Channel<Unit>(Channel.CONFLATED)
+    private var comparingBooks: Job? = null
     private val finder = PeerFinder(discovery, defaultPort)
     private val seen = finder.seen
     private var searching: Job? = null
@@ -122,6 +133,10 @@ class SyncEngine(
 
     override val files: StateFlow<FilesStatus> = originalSync.status
 
+    init {
+        acervo.named(identity.name)
+    }
+
     override suspend fun start() {
         if (state.enabled()) listen() else refresh()
     }
@@ -140,6 +155,7 @@ class SyncEngine(
             scope.launch { discovery.find().collect { found(it) } }
             watching = scope.launch { writes.collect { wrote(it) } }
             comparing = scope.launch { for (preferred in comparisons) compareOriginals(preferred) }
+            comparingBooks = scope.launch { for (written in bookWrites) compareBooks(emptyList()) }
             searching = scope.launch { searchForMissing() }
         }
         // Notes the workspaces that are here now, so one deleted before the next exchange is known as deleted.
@@ -153,26 +169,38 @@ class SyncEngine(
     }
 
     /**
-     * Sets the queue of originals from what the workspaces lack, fetching first from the devices in [preferred] (the
-     * ones just exchanged with), then from the paired devices around, then from the others.
+     * Sets the queue of files from what the workspaces and the catalog of books lack, fetching first from the devices
+     * in [preferred] (the ones just exchanged with), then from the paired devices around, then from the others.
      */
     private suspend fun compareOriginals(preferred: List<String>) {
-        val paired = state.paired()
-        val ordered = paired.sortedBy { device ->
-            when (device.deviceId) {
-                in preferred -> 0
-                in seen -> 1
-                else -> 2
-            }
-        }
+        val ordered = filePeers(preferred)
         try {
-            originalSync.reconcile(links.known(), ordered.map { OriginalPeer(it.deviceId, it.name) })
+            originalSync.reconcile(links.known(), ordered)
         } catch (cancel: CancellationException) {
             throw cancel
         } catch (@Suppress("TooGenericExceptionCaught", "SwallowedException") error: Exception) {
             // The workspaces could not be listed now: the next exchange compares them again.
         }
+        compareBooks(preferred)
     }
+
+    private suspend fun compareBooks(preferred: List<String>) {
+        try {
+            bookSync.reconcile(filePeers(preferred))
+        } catch (cancel: CancellationException) {
+            throw cancel
+        } catch (@Suppress("TooGenericExceptionCaught", "SwallowedException") error: Exception) {
+            // The catalog could not be read now: the next exchange or write compares it again.
+        }
+    }
+
+    private suspend fun filePeers(preferred: List<String>): List<OriginalPeer> = state.paired().sortedBy { device ->
+        when (device.deviceId) {
+            in preferred -> 0
+            in seen -> 1
+            else -> 2
+        }
+    }.map { OriginalPeer(it.deviceId, it.name) }
 
     /** Reads the file [hash] of [syncId] from the paired device [deviceId], where it was last seen. */
     private suspend fun readFile(deviceId: String, syncId: String, hash: String, from: Long, sink: ByteSink) {
@@ -201,6 +229,8 @@ class SyncEngine(
         watching = null
         comparing?.cancel()
         comparing = null
+        comparingBooks?.cancel()
+        comparingBooks = null
         searching?.cancel()
         searching = null
         originalSync.transfers.clear()
@@ -275,7 +305,11 @@ class SyncEngine(
 
             WriteSignal.Collections -> COLLECTIONS_SYNC_ID.takeIf { shared.find(COLLECTIONS_SYNC_ID)?.exists() == true }
 
-            WriteSignal.Acervo -> null
+            WriteSignal.Acervo -> {
+                // A book asked for, added or removed here changes what has to be fetched.
+                bookWrites.trySend(Unit)
+                ACERVO_SYNC_ID.takeIf { shared.books.exists() }
+            }
         }
         syncId?.let(live::changed)
     }

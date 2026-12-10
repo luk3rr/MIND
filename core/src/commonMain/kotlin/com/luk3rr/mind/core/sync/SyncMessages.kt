@@ -10,7 +10,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 /** The protocol version spoken by this app (docs/sync-protocol.md, section 10). */
-const val SYNC_PROTOCOL = 5
+const val SYNC_PROTOCOL = 6
 
 /** The JSON of the protocol: fields the receiver does not know are ignored, so new ones can be added. */
 val SyncJson: Json = Json {

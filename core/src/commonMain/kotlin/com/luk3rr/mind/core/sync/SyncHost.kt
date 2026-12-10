@@ -41,7 +41,7 @@ internal class SyncHost(
     private suspend fun served(syncId: String): ExchangeTarget =
         shared.find(syncId) ?: WorkspaceTarget(snapshots, catalog, links.find(syncId).workspace, syncId)
 
-    /** The planning and the collections as they are listed; left out while there is none or it cannot be written. */
+    /** The shared databases as they are listed; left out while there is none or it cannot be written. */
     private suspend fun sharedEntries(): List<WorkspaceEntry> = shared.all.mapNotNull { target ->
         if (target.exists()) {
             try {
@@ -127,6 +127,7 @@ internal class SyncHost(
      * computed or checked here and it did not change since), else a picture.
      */
     override suspend fun file(caller: String, syncId: String, hash: String, sink: ByteSink, from: Long) {
+        if (syncId == ACERVO_SYNC_ID) return shared.books.serve(hash, from, sink)
         val workspace = links.known().firstOrNull { it.syncId == syncId }?.workspace
             ?: throw SyncException(SyncErrorCode.FILE_MISSING, "This workspace is not on this device.")
         val (row, cache) = catalog.exchanging(workspace) { log ->

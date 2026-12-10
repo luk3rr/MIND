@@ -243,8 +243,9 @@ class DefaultCoreApi(
             com.luk3rr.mind.core.acervo.AcervoDatabase(factory, dataDir, known.acervo, nowMs),
             nowMs,
         ) { folder.claimed() && !writer.active() }
-    override val acervo: AcervoApi = bookFiles?.let {
-        val service = com.luk3rr.mind.core.acervo.AcervoService(acervoSession, it, pdfs, ids, nowMs)
+    private val acervoService =
+        bookFiles?.let { com.luk3rr.mind.core.acervo.AcervoService(acervoSession, it, pdfs, ids, nowMs) }
+    override val acervo: AcervoApi = acervoService?.let { service ->
         val reader = pdfs?.let { documents ->
             BookReaderApiImpl(
                 com.luk3rr.mind.core.acervo.BookReader(
@@ -254,7 +255,7 @@ class DefaultCoreApi(
                 ),
             )
         } ?: NoBookReader
-        AcervoApiImpl(service, reader, it.fixedRoot)
+        AcervoApiImpl(service, reader, bookFiles?.fixedRoot)
     } ?: NoAcervo
     private val identities = com.luk3rr.mind.core.planning.PlanningDevice(factory, dataDir, stores, registry, ids)
     private val collectionsService =
@@ -408,6 +409,17 @@ class DefaultCoreApi(
     /** The collections of workspaces as synchronization sees them. */
     val syncCollections: com.luk3rr.mind.core.sync.CollectionsLog =
         com.luk3rr.mind.core.sync.CoreCollectionsLog(collectionsSession, known.collections.lastOrNull().orEmpty())
+
+    /** The catalog of books as synchronization sees it. */
+    val syncAcervo: com.luk3rr.mind.core.sync.AcervoLog =
+        acervoService?.let { service ->
+            com.luk3rr.mind.core.acervo.CoreAcervoLog(
+                acervoSession,
+                service,
+                checkNotNull(bookFiles),
+                known.acervo.lastOrNull().orEmpty(),
+            )
+        } ?: com.luk3rr.mind.core.sync.NoAcervoLog
 
     /** The workspaces as synchronization sees them; closing one here also closes the store the core keeps open. */
     val syncCatalog: WorkspaceCatalog = CoreWorkspaceCatalog(factory, dataDir, stores, registry) { backups.keep(it) }

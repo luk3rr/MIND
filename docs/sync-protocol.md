@@ -1,12 +1,12 @@
-# MIND LAN sync protocol, version 5
+# MIND LAN sync protocol, version 6
 
 This document is the contract of the local-network synchronization between MIND devices. It is neutral: any implementation that follows the rules and passes the test vectors in `fixtures/sync/vectors.json` interoperates. The vectors are a static JSON file, written once and independent of any implementation; the Kotlin tests read them as they are.
 
 ## 1. Scope and goals
 
-- Two or more devices that belong to the same person exchange the study data of a workspace, their study planning and their collections of workspaces, over the local network, with both apps open.
+- Two or more devices that belong to the same person exchange the study data of a workspace, their study planning, their collections of workspaces and their catalog of books, over the local network, with both apps open.
 - What is exchanged is the **rows that changed** in a workspace database, merged one by one; a whole copy of the database (a **snapshot**) goes to a device that does not have the workspace yet. Image files go with them, identified by hash, and the original files of the materials follow in the background (section 7).
-- Never exchanged: the AI provider key, the consent record, the device settings, the cost ledger and the model prices. They live in the device-local `app.db` and in the system secret store; of the databases, only `workspace.db`, `planning.db` and `collections.db` are read.
+- Never exchanged: the AI provider key, the consent record, the device settings, the cost ledger and the model prices. They live in the device-local `app.db` and in the system secret store; of the databases, only `workspace.db`, `planning.db`, `collections.db` and `acervo.db` are read.
 - No cloud, no accounts. The protocol is only offered while the user has turned synchronization on.
 
 ## 2. Identities
@@ -38,12 +38,16 @@ The collections of workspaces (`collections.db`) are one database per data folde
 
 At most one live collection has a given name, compared without case. When two meet, they are joined as the topics are (see below): the one with the greater uid is marked deleted with `merged_into` set to the smaller. What was put in a joined collection counts as put in the one that stayed; the rows of `collection_workspace` are not rewritten, they are read through `merged_into` (so no device records a change for it, and a workspace put in both is listed once).
 
+### The catalog of books
+
+The catalog of books (`acervo.db`) is one database per data folder, like the planning. Its synced tables are `book`, `book_state` (where the person is in a book, keyed by the uid of the book) and `book_copy` (which device has the file: the uid of the book and the writer of the device joined by a colon, with `device_name` and `deleted_at`). The columns of a book that travel describe it (names, author, `content_hash`, `size`, `pages`, `cover_hash`, `cover_ext`); what a device knows about its own file and the books it asked for (`book_file`, `book_wish`) never travel. It goes to **every paired device**, under the sync id `acervo`, with its own schema revision, and follows the rules of this section. For `book`, deletion wins. A version that loses is not kept.
+
 ### Which version stays
 
 Two versions of a row are compared the same way on every device, and the greater one stays:
 
 1. For topics, folders and collections, a version that was joined into another row (`merged_into` set) is above one that was not; of two joins, the one into the smaller uid is greater.
-2. For `topic`, `material_folder`, `material`, `review_log`, `study_session` and `chat_message`, in the planning for `subject`, `lane`, `task` and `marker`, and in the collections for `collection`, a deleted version is above any live one: deletion wins.
+2. For `topic`, `material_folder`, `material`, `review_log`, `study_session` and `chat_message`, in the planning for `subject`, `lane`, `task` and `marker`, in the collections for `collection` and in the catalog of books for `book`, a deleted version is above any live one: deletion wins.
 3. Then the greater `stamp`, then the greater `device`, then the greater content (the columns by name, written as `name=value` and joined by U+0000).
 
 The order is total, so devices that received the same versions in any order hold the same rows. A version that loses to one that did not see it is kept on the device that merges (never for `card_state`, which follows from the reviews).
@@ -96,8 +100,8 @@ All bodies are JSON (UTF-8) unless stated. Errors are `{ "code": "...", "message
 | Request                                                             | Response                                                                                |
 | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
 | `POST /v1/pair` `{ proof, deviceId, name, certFingerprint, port? }` | `{ deviceId, name, proof }`                                                             |
-| `GET /v1/hello`                                                     | `{ protocol: 5, deviceId, name, appVersion, nowMs }`                                    |
-| `GET /v1/workspaces`                                                | `[{ syncId, name, schemaRevision, log: <log head>, sinceMs }]`: every workspace of the device, and `planning` and `collections` if there are any; `sinceMs` is when the workspace appeared on that device (`0` for the planning and the collections) |
+| `GET /v1/hello`                                                     | `{ protocol: 6, deviceId, name, appVersion, nowMs }`                                    |
+| `GET /v1/workspaces`                                                | `[{ syncId, name, schemaRevision, log: <log head>, sinceMs }]`: every workspace of the device, and `planning`, `collections` and `acervo` if there are any; `sinceMs` is when the workspace appeared on that device (`0` for the three) |
 | `POST /v1/deletions` `{ deleted: { <syncId>: <ms> } }`             | the same shape: the workspaces deleted on the receiver, after it applied the caller's (section 8) |
 | `POST /v1/workspaces/{syncId}/changes` `{ reader, since, nowMs }`   | a batch: the changes after `since`, or the whole content if `null`; `reader` asks       |
 | `POST /v1/workspaces/{syncId}/result` `{ logId, upTo, applied, message?, items? }` | `202`; whether the caller applied what it read up to `upTo`; `logId` is the caller's log |
@@ -106,7 +110,7 @@ All bodies are JSON (UTF-8) unless stated. Errors are `{ "code": "...", "message
 | `GET /v1/workspaces/{syncId}/files/{hash}?from=N`                   | the bytes of the picture or original with that hash, from byte `N` (0 when absent) to the end; `FILE_MISSING` (404) when the device does not have it |
 | `POST /v1/workspaces/{syncId}/pull-request` `{ port }`              | `202`; the receiver then runs an exchange with the caller                               |
 
-`reader` is the log head of who asks. A `pull-request` may name a workspace the receiver does not have yet: it only asks for an exchange. Snapshots and files exist only for workspaces. A device that has no planning (or collections), or cannot write the one it has, leaves it out of the list.
+`reader` is the log head of who asks. A `pull-request` may name a workspace the receiver does not have yet: it only asks for an exchange. Snapshots exist only for workspaces, and files for workspaces and for the catalog of books. A device that has no planning (or collections, or catalog), or cannot write the one it has, leaves it out of the list.
 
 Error codes: `PROTOCOL_VERSION`, `NOT_PAIRED`, `SYNC_OFF`, `PAIR_REFUSED`, `SCHEMA_NEWER`, `SCHEMA_DIFFERENT`, `CLOCK_SKEW`, `SAME_WRITER`, `EXCHANGE_INCOMPLETE`, `WRITER_ACTIVE`, `SNAPSHOT_GONE`, `HASH_MISMATCH`, `FOLDER_NOT_CLAIMED`, `OFFER_INVALID`, `OFFER_EXPIRED`, `FILE_MISSING`.
 
@@ -136,6 +140,13 @@ The order of section 3 trusts the clocks, so they are checked, with a tolerance 
 - A device answers `files/{hash}` with the original of a live material of that hash only while its own file is known to be that version (its hash was computed or checked there and size and date did not change); otherwise with the picture of that hash, or `FILE_MISSING`.
 - A file larger than 200 MB is fetched only when the person asks for it; none is fetched when it would leave less than 1 GB free. Deleting a material deletes its original on every device once the deletion is applied.
 
+### Books and covers
+
+- `files/{hash}` under the sync id `acervo` answers with the file of a book of that content, only while the file is the one the device last read (size and date did not change); otherwise with the picture of a cover of that hash, or `FILE_MISSING`.
+- A device fetches the covers it lacks after an exchange; it keeps one only when its hash matches.
+- A book file comes **only when the person asked for it**, whatever its size, and the request is kept until it arrives or is cancelled. The download goes to a part that is resumed with `from`, from any paired device, and becomes a new file only when its size and hash match; none is fetched when it would leave less than 1 GB free.
+- A device only ever deletes a book file that the app itself made (downloaded or added), and only while it is unchanged.
+
 ## 8. Exchange procedure
 
 The device that starts an exchange (by the button, or when a paired device shows up) calls `hello`, checks the protocol and the clock, then exchanges the **deletions**: it sends `POST /v1/deletions` with the workspaces deleted on it and the peer answers with its own, each side applying the other's first. A deletion stamped at or after the moment a workspace appeared on a device (its `sinceMs` there) deletes it on that device, which first keeps a backup of it in `deleted-workspaces/` of its data folder (a workspace whose backup fails stays); the deletions are kept and passed on, and a workspace back on a device after its deletion (a backup imported) drops it. Then it calls `GET /v1/workspaces` and, for each workspace (every workspace goes to every paired device, nothing is chosen):
@@ -152,7 +163,7 @@ The device that starts an exchange (by the button, or when a paired device shows
 
 **A workspace of the device that the peer did not list** makes it send one `pull-request`; the peer then runs this procedure and copies it.
 
-**The planning and the collections** are exchanged with every paired device while synchronization is on, each on its own. When the peer lists `planning` (or `collections`), the same steps apply, except that there is never a snapshot: the whole content is `changes` with `since: null`, and a device without one makes it first. When the peer lists none and the device that starts has one, it only sends `pull-request`.
+**The planning, the collections and the catalog of books** are exchanged with every paired device while synchronization is on, each on its own. When the peer lists `planning` (or `collections`, or `acervo`), the same steps apply, except that there is never a snapshot: the whole content is `changes` with `since: null`, and a device without one makes it first. When the peer lists none and the device that starts has one, it only sends `pull-request`.
 
 Exchanges with more than two devices need nothing else: a change keeps its stamp and writer wherever it goes and takes a new `seq` there, so it is passed on, and is not sent back to who wrote it.
 
@@ -162,7 +173,7 @@ Exchanges with more than two devices need nothing else: a change keeps its stamp
 
 A batch is applied in one transaction, through the same connection and lock as the app's own writes, and either whole or not at all:
 
-1. When a row of the batch differs from one the database already has, a copy of the database is first kept in `sync-backups/` (inside the workspace, or in the data folder for the planning and the collections; the 5 newest of each stay). Without the copy nothing is applied.
+1. When a row of the batch differs from one the database already has, a copy of the database is first kept in `sync-backups/` (inside the workspace, or in the data folder for the planning, the collections and the catalog; the 5 newest of each stay). Without the copy nothing is applied.
 2. The stamp of this database moves up to the greatest stamp received.
 3. Rows are written following section 3, topics first. A row that points at a row not yet there waits for it. If some row can never be written, nothing is applied (`EXCHANGE_INCOMPLETE`), the reader sends `result` with `applied: false` and the next exchange with that peer compares the whole content.
 4. `received` for the peer's log becomes `upTo`. A row applied is recorded in this log with a new `seq` and the stamp and writer it came with.
@@ -189,7 +200,7 @@ A version that lost a conflict is kept on the device that met it (the 100 newest
 
 ## 10. Versioning
 
-`protocol` is `5`; version 5 adds the original files of the materials (`file_sha256`, `file_size`, `from` and `FILE_MISSING`); version 4 sends every workspace to every paired device and added `POST /v1/deletions` and `sinceMs`; version 3 added the collections, which a device of version 2 does not list or ask for. A device does not exchange with one that answers another number in `hello`, and a request it cannot read is answered `PROTOCOL_VERSION`. New optional fields may be added to messages; receivers ignore fields they do not know. Version 1, which exchanged whole databases ordered by version vectors, is not spoken any more.
+`protocol` is `6`; version 6 adds the catalog of books (the sync id `acervo`, its rows, covers and files); version 5 added the original files of the materials (`file_sha256`, `file_size`, `from` and `FILE_MISSING`); version 4 sends every workspace to every paired device and added `POST /v1/deletions` and `sinceMs`; version 3 added the collections, which a device of version 2 does not list or ask for. A device does not exchange with one that answers another number in `hello`, and a request it cannot read is answered `PROTOCOL_VERSION`. New optional fields may be added to messages; receivers ignore fields they do not know. Version 1, which exchanged whole databases ordered by version vectors, is not spoken any more.
 
 ## 11. Test vectors
 

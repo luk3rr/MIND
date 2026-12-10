@@ -15,9 +15,9 @@ no AVD `tablet`; `make check` no fim. Um commit atômico por unit, cada um autor
 - [x] T-2.4 Testes com PDFs e pastas fictícios
 
 ## UNIT-3 — sincronização e fila
-- [ ] T-3.1 Banco compartilhado `acervo`, aviso ao vivo, protocolo 6, vetores e `docs/sync-protocol.md`
-- [ ] T-3.2 `files/{hash}` de livro e capa; `AcervoSync.reconcile`; fila
-- [ ] T-3.3 Testes com dois e três aparelhos: pedido com o outro desligado, queda e retomada, remoções, junção
+- [x] T-3.1 Banco compartilhado `acervo`, aviso ao vivo, protocolo 6, vetores e `docs/sync-protocol.md`
+- [x] T-3.2 `files/{hash}` de livro e capa; `AcervoSync.reconcile`; fila
+- [x] T-3.3 Testes com dois e três aparelhos: pedido com o outro desligado, queda e retomada, remoções, junção
 
 ## UNIT-4 — telas e Android
 - [ ] T-4.1 Cartões, estados, menu, diálogos, filtro, PC e tablet; Dispositivos

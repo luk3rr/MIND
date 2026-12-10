@@ -14,6 +14,10 @@ import com.luk3rr.mind.core.fsrs.Iso
 import com.luk3rr.mind.core.planning.Refused
 import com.luk3rr.mind.core.store.AcervoRows
 import com.luk3rr.mind.core.store.AcervoWriter
+import com.luk3rr.mind.core.sync.ChangeLog
+import com.luk3rr.mind.core.sync.ExchangingStore
+import com.luk3rr.mind.core.sync.SyncErrorCode
+import com.luk3rr.mind.core.sync.SyncException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -48,6 +52,20 @@ internal class AcervoSession(
             val now = Iso.format(instant)
             database.createIfMissing()
             Result.Ok(database.store(canWrite = true).write(instant) { block(now) })
+        }
+    }
+
+    /**
+     * Runs [block] over the log of changes of the catalog, made first when there is none; no other action of the
+     * catalog runs meanwhile.
+     */
+    suspend fun <T> exchanging(block: (ChangeLog) -> T): T = lock.withLock {
+        if (!writable()) throw SyncException(SyncErrorCode.FOLDER_NOT_CLAIMED, NOT_WRITABLE)
+        try {
+            database.createIfMissing()
+            (database.store(canWrite = true) as ExchangingStore).exchanging(block)
+        } catch (@Suppress("SwallowedException") refused: Refused) {
+            throw SyncException(SyncErrorCode.SCHEMA_NEWER, refused.failure.error.message)
         }
     }
 
