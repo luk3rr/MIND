@@ -108,6 +108,14 @@ class ScriptedAcervo(
         return Result.Ok(com.luk3rr.mind.core.acervo.AddedBook("new", known = false))
     }
 
+    /** The zoom saved of each book, in the order it was saved. */
+    val zooms = mutableListOf<Double?>()
+
+    override suspend fun saveState(uid: String, page: Int, zoom: Double?, continuous: Boolean?): Result<EmptyOutput> {
+        zooms += zoom
+        return Result.Ok(EmptyOutput())
+    }
+
     override val reader = object : BookReaderApi {
         override suspend fun info(root: String, uid: String): Result<BookReaderInfo> {
             calls += "info:$uid"

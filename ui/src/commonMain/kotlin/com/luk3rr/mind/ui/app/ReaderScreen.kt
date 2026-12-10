@@ -160,7 +160,7 @@ fun ReaderScreen(
     }
     val shortcuts = remember(model) { ReaderKeys(model, search, scope, { shown.value }) { copy() } }
     LaunchedEffect(model) { model.load() }
-    LaunchedEffect(model, model.page, model.total) {
+    LaunchedEffect(model, model.page, model.total, model.zoom, model.continuous) {
         if (model.total > 0) {
             model.interact()
             delay(SAVE_AFTER_MS)

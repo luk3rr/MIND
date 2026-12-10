@@ -169,6 +169,19 @@ class PdfTabsTest {
     }
 
     @Test
+    fun theZoomOfABookIsSavedWhileItIsStillOnScreen() = runComposeUiTest {
+        openLibrary(width = 500, books = true)
+        click("back-to-workspaces")
+        click("open-acervo")
+        waitUntil(timeoutMillis = 5_000) { count("book-a") == 1 }
+        click("book-a")
+        waitUntil(timeoutMillis = 5_000) { acervo.zooms.isNotEmpty() }
+        click("reader-zoom-in")
+        // The app may be killed without ever leaving the reader.
+        waitUntil(timeoutMillis = 5_000) { acervo.zooms.last() != null }
+    }
+
+    @Test
     fun theListComesBackInTheNextRunWithPageAndZoomAndNothingOnScreen() {
         val memory = Prefs()
         runComposeUiTest {
