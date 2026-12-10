@@ -28,9 +28,9 @@ internal class SyncRunner(
     /** The log each device showed for each database in the last exchange, by device and sync id. */
     val peerLogs = mutableMapOf<Pair<String, String>, LogHead>()
 
-    suspend fun exchange(device: PairedDevice, address: PeerAddress): DeviceOutcome {
+    /** Exchanges with [device] at [address], where it just answered [hello]. */
+    suspend fun exchange(device: PairedDevice, address: PeerAddress, hello: Hello): DeviceOutcome {
         val client = connector.connect(address, device.fingerprint)
-        val hello = client.hello()
         if (hello.protocol != SYNC_PROTOCOL || hello.deviceId != device.deviceId) {
             throw SyncException(
                 SyncErrorCode.PROTOCOL_VERSION,

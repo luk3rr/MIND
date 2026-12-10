@@ -59,6 +59,15 @@ class NsdDiscovery(context: Context) : Discovery {
         search = searchListener().also { nsd.discoverServices(ANDROID_SERVICE_TYPE, NsdManager.PROTOCOL_DNS_SD, it) }
     }
 
+    /** A search that is already running does not report again what it found, so it is started over. */
+    @Synchronized
+    override fun search() {
+        if (registration == null) return
+        search?.let { runCatching { nsd.stopServiceDiscovery(it) } }
+        waiting.clear()
+        search = searchListener().also { nsd.discoverServices(ANDROID_SERVICE_TYPE, NsdManager.PROTOCOL_DNS_SD, it) }
+    }
+
     override fun stopAnnounce() {
         registration?.let { runCatching { nsd.unregisterService(it) } }
         search?.let { runCatching { nsd.stopServiceDiscovery(it) } }

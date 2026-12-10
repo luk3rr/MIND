@@ -360,22 +360,24 @@ class FakeIdentity(override val deviceId: String, override val name: String, ove
 
 class FakeServer(
     private val world: World,
-    private val host: String,
+    private val host: () -> String,
     private val port: Int,
     private val fingerprint: String,
 ) : SyncServer {
     var running = false
         private set
+    private var listening: PeerAddress? = null
 
     override suspend fun start(handlers: SyncHandlers): Int {
         running = true
-        world.servers[PeerAddress(host, port)] = handlers to fingerprint
+        listening = PeerAddress(host(), port)
+        world.servers[PeerAddress(host(), port)] = handlers to fingerprint
         return port
     }
 
     override fun stop() {
         running = false
-        world.servers.remove(PeerAddress(host, port))
+        world.servers.remove(listening)
     }
 }
 
@@ -391,6 +393,11 @@ class FakeDiscovery : Discovery {
         announced = null
     }
 
+    /** What answers when the network is searched again; nothing unless a test says so. */
+    var onSearch: () -> Unit = {}
+
+    override fun search() = onSearch()
+
     override fun find(): Flow<DiscoveredPeer> = flow.asSharedFlow()
 }
 
@@ -403,19 +410,24 @@ private class LoopClient(
     private val pulls: MutableList<Pair<String, String>>,
     private val protocols: Map<String, Int> = emptyMap(),
 ) : PeerClient {
-    override suspend fun hello() = handlers.hello(caller).let { hello ->
+    private suspend fun contact(exchange: Boolean) = handlers.contacted(caller, callerHost, exchange)
+
+    override suspend fun hello() = handlers.hello(caller).also { contact(false) }.let { hello ->
         protocols[hello.deviceId]?.let { hello.copy(protocol = it) } ?: hello
     }
 
     override suspend fun pair(build: (String) -> PairRequest) = handlers.pair(build(serverFingerprint), callerHost)
 
-    override suspend fun workspaces() = handlers.workspaces(caller)
+    override suspend fun workspaces() = handlers.workspaces(caller).also { contact(true) }
 
     override suspend fun deletions(mine: Deletions) = handlers.deletions(caller, mine)
 
     override suspend fun changes(syncId: String, request: ChangesRequest) = handlers.changes(caller, syncId, request)
 
-    override suspend fun result(syncId: String, result: ExchangeResult) = handlers.result(caller, syncId, result)
+    override suspend fun result(syncId: String, result: ExchangeResult) {
+        contact(true)
+        handlers.result(caller, syncId, result)
+    }
 
     override suspend fun createSnapshot(syncId: String, request: SnapshotRequest) =
         handlers.createSnapshot(caller, syncId, request)
@@ -450,7 +462,9 @@ class MemoryHistory : HistoryStore {
 class Node(val name: String, val world: World, scope: CoroutineScope, index: Int, ids: IdSource) {
     val id = "dev-$name"
     val fingerprint = name.repeat(64).take(64)
-    val host = "10.0.0.$index"
+
+    /** Where this device is on the network; it takes effect on the next start of the server. */
+    var host = "10.0.0.$index"
 
     /** How far the clock of this device is from the one of the world. */
     var skewMs = 0L
@@ -472,7 +486,7 @@ class Node(val name: String, val world: World, scope: CoroutineScope, index: Int
 
     /** What this device writes in its databases, as the stores say it. */
     val writes = MutableSharedFlow<WriteSignal>(extraBufferCapacity = 16)
-    val server = FakeServer(world, host, 4000 + index, fingerprint)
+    val server = FakeServer(world, { host }, 4000 + index, fingerprint)
     private var secrets = 0
     val engine = SyncEngine(
         identity = FakeIdentity(id, "Device $name", fingerprint),
@@ -487,7 +501,10 @@ class Node(val name: String, val world: World, scope: CoroutineScope, index: Int
             val wrongCertificate = target != null && expected != null && target.second != expected
             if (world.unreachable || target == null || wrongCertificate) {
                 if (world.unreachable) world.refused++
-                throw IllegalStateException("cannot connect to $address")
+                throw PeerUnreachableException(
+                    Unreachable.NO_ANSWER,
+                    IllegalStateException("cannot connect to $address"),
+                )
             }
             // a device in the middle shows another certificate: the proof then cannot match
             LoopClient(target.first, id, host, world.impostor ?: target.second, world.pulls, world.protocols)

@@ -22,6 +22,7 @@ import com.luk3rr.mind.core.sync.PairReply
 import com.luk3rr.mind.core.sync.PairRequest
 import com.luk3rr.mind.core.sync.PairingWindow
 import com.luk3rr.mind.core.sync.PeerAddress
+import com.luk3rr.mind.core.sync.PeerUnreachableException
 import com.luk3rr.mind.core.sync.PullRequest
 import com.luk3rr.mind.core.sync.SYNC_PROTOCOL
 import com.luk3rr.mind.core.sync.SnapshotManifest
@@ -33,7 +34,6 @@ import com.luk3rr.mind.core.sync.WorkspaceEntry
 import com.luk3rr.mind.core.sync.sameText
 import kotlinx.coroutines.runBlocking
 import java.io.File
-import java.io.IOException
 import java.net.ConnectException
 import java.net.Socket
 import java.util.concurrent.CopyOnWriteArrayList
@@ -75,6 +75,8 @@ private class FakeHandlers(private val self: DeviceIdentity) : SyncHandlers {
             HmacPairingProofs.proof(secret, self.fingerprint, request.certFingerprint, PROOF_SERVER),
         )
     }
+
+    override suspend fun contacted(caller: String, remoteHost: String, exchange: Boolean) = Unit
 
     override suspend fun hello(caller: String): Hello {
         calls += "hello:$caller"
@@ -240,7 +242,7 @@ class TlsSyncTest {
     fun aClientDoesNotTalkToACertificateItDidNotPin() = test {
         val pair = Pair().start()
         val impostor = identity("impostor")
-        assertFailsWith<IOException> { pair.client(expected = impostor.fingerprint).hello() }
+        assertFailsWith<PeerUnreachableException> { pair.client(expected = impostor.fingerprint).hello() }
         assertTrue(pair.handlers.calls.isEmpty())
         pair.server.stop()
     }

@@ -55,4 +55,25 @@ class DiscoveryTest {
             b.stopAnnounce()
         }
     }
+
+    @Test
+    fun theDefaultDiscoveryAnnouncesOnTheLocalNetwork() = runBlocking {
+        val local = localNetworkHost()
+        assumeTrue("no local network address: multicast cannot be tested here", local != null)
+        val onTheLan = JmdnsDiscovery(InetAddress.getByName(local))
+        val asTheApp = JmdnsDiscovery()
+        try {
+            val seen = async(start = CoroutineStart.UNDISPATCHED) {
+                withTimeoutOrNull(WAIT_MS) { onTheLan.find().first { it.deviceId == "device-app" } }
+            }
+            onTheLan.announce(41_003, "device-lan", "Device LAN")
+            asTheApp.announce(41_004, "device-app", "Device App")
+            val found = seen.await()
+            assertNotNull(found, "not announced where the local network can hear it")
+            assertEquals(local, found.address.host)
+        } finally {
+            onTheLan.stopAnnounce()
+            asTheApp.stopAnnounce()
+        }
+    }
 }

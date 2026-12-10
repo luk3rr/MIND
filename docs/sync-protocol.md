@@ -85,6 +85,10 @@ HTTPS over TCP with TLS 1.3. Both sides present a certificate. A connection is a
 
 The transport is behind an interface in the app; replacing it does not change the messages below.
 
+### Finding a paired device again
+
+An address is only where a device was last: the router may give it another one at any time. A device listens on 47653 when that port is free and announces itself over multicast DNS (`_mind-sync._tcp`) on its real local networks, never on a VPN, container or virtual machine interface. To reach a paired device, the one that starts tries where it saw it announce itself, the address it last reached it at and that host on 47653; when none answers it searches the network again, and it keeps searching while a paired device is not visible. The address of a request from a paired device replaces the stored host (the stored port is kept), and an exchange that device asked for counts as one here too. Each screen of devices shows the device's own address and port, which can be typed on the other one when multicast does not get through.
+
 ## 6. Messages
 
 All bodies are JSON (UTF-8) unless stated. Errors are `{ "code": "...", "message": "..." }`. A **log head** is `{ logId, writer, lastSeq, born? }`, with `born` as `{ logId, seq }`.

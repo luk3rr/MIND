@@ -55,6 +55,8 @@ private class Handlers(private val self: DeviceIdentity) : SyncHandlers {
         )
     }
 
+    override suspend fun contacted(caller: String, remoteHost: String, exchange: Boolean) = Unit
+
     override suspend fun hello(caller: String) = Hello(1, self.deviceId, self.name, "device-test")
 
     override suspend fun workspaces(caller: String) = emptyList<WorkspaceEntry>()

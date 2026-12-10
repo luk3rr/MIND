@@ -11,6 +11,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,6 +27,9 @@ private const val CHANGE_BUFFER = 16
 private const val OTHER_DEVICE = "outro aparelho"
 private const val CODE_GROUP = 4
 private const val CODE_LENGTH = 12
+
+/** How often the network is searched while some paired device is not visible. */
+internal const val SEARCH_EVERY_MS = 60_000L
 
 /**
  * Synchronization as the app uses it: turning it on and off, pairing and exchanging. Every workspace, the planning
@@ -60,6 +64,8 @@ class SyncEngine(
     autoFileLimit: Long = AUTO_FILE_LIMIT_BYTES,
     /** What fetching an original must leave free on the disk. */
     freeReserve: Long = FREE_RESERVE_BYTES,
+    /** The port the devices listen on when it is free, tried when the stored one does not answer. */
+    private val defaultPort: Int? = null,
 ) : SyncApi {
     private val shared = SharedDatabases(planning, collections)
     private val gate = Mutex()
@@ -69,7 +75,9 @@ class SyncEngine(
         OriginalSync(catalog, originalFiles, FileTransfers(scope, autoFileLimit, freeReserve), ::readFile)
     private val comparisons = Channel<List<String>>(Channel.CONFLATED)
     private var comparing: Job? = null
-    private val seen = mutableMapOf<String, PeerAddress>()
+    private val finder = PeerFinder(discovery, defaultPort)
+    private val seen = finder.seen
+    private var searching: Job? = null
     private val nearby = mutableMapOf<String, DiscoveredPeer>()
     private val lastAuto = mutableMapOf<String, Long>()
     private val mutableStatus =
@@ -103,6 +111,7 @@ class SyncEngine(
         deletions,
         { deviceId, syncId, log -> runner.peerLogs[deviceId to syncId] = log },
         originalFiles,
+        ::contacted,
     )
 
     private val live = LiveSync(scope, state, LiveNotices(), onStatus = { scope.launch { refresh() } })
@@ -131,6 +140,7 @@ class SyncEngine(
             scope.launch { discovery.find().collect { found(it) } }
             watching = scope.launch { writes.collect { wrote(it) } }
             comparing = scope.launch { for (preferred in comparisons) compareOriginals(preferred) }
+            searching = scope.launch { searchForMissing() }
         }
         // Notes the workspaces that are here now, so one deleted before the next exchange is known as deleted.
         val known = links.known()
@@ -191,6 +201,8 @@ class SyncEngine(
         watching = null
         comparing?.cancel()
         comparing = null
+        searching?.cancel()
+        searching = null
         originalSync.transfers.clear()
         live.stop()
         discovery.stopAnnounce()
@@ -207,14 +219,44 @@ class SyncEngine(
             refresh()
             return
         }
-        seen[device.deviceId] = peer.address
+        finder.sighted(peer)
         refresh()
         if (state.paused()) return
         live.reappeared(device.deviceId)
         val due = nowMs() - (lastAuto[device.deviceId] ?: Long.MIN_VALUE / 2) >= AUTO_SYNC_GAP_MS
         if (due && (shared.all.any { it.exists() } || links.known().isNotEmpty())) {
             lastAuto[device.deviceId] = nowMs()
-            syncNow(device.deviceId)
+            // On its own: a running exchange may be waiting to hear from this same search.
+            scope.launch { syncNow(device.deviceId) }
+        }
+    }
+
+    private suspend fun searchForMissing() {
+        while (true) {
+            delay(SEARCH_EVERY_MS)
+            if (!state.paused() && state.paired().any { it.deviceId !in seen }) discovery.search()
+        }
+    }
+
+    /**
+     * A paired device reached this one, which tells where it is now even when this one cannot find it. An exchange it
+     * asked for counts here too.
+     */
+    private suspend fun contacted(deviceId: String, remoteHost: String, exchange: Boolean) {
+        val device = state.paired().firstOrNull { it.deviceId == deviceId } ?: return
+        // The request does not say where the device listens: the port last known for it is kept.
+        val listening = seen[deviceId]?.port ?: device.address?.port ?: defaultPort
+        val address = listening?.let { PeerAddress(remoteHost, it) } ?: device.address
+        // A device that was visible elsewhere moved; one that was not stays out of the live notices until found.
+        if (address != null && deviceId in seen) seen[deviceId] = address
+        val updated = if (exchange) {
+            device.copy(address = address, lastSyncAtMs = nowMs(), problem = null)
+        } else {
+            device.copy(address = address)
+        }
+        if (updated != device) {
+            state.save(updated)
+            refresh()
         }
     }
 
@@ -330,24 +372,41 @@ class SyncEngine(
     }
 
     private suspend fun exchangeWith(device: PairedDevice): DeviceOutcome {
-        val address = seen[device.deviceId] ?: device.address
-        val outcome = if (address == null) {
-            DeviceOutcome(device.deviceId, device.name, emptyList(), "Device not found on the network.")
-        } else {
-            try {
-                runner.exchange(device, address)
-            } catch (error: SyncException) {
-                DeviceOutcome(device.deviceId, device.name, emptyList(), error.message, error.code)
-            } catch (@Suppress("TooGenericExceptionCaught") error: Exception) {
-                DeviceOutcome(device.deviceId, device.name, emptyList(), error.message ?: "Could not reach the device.")
+        var address: PeerAddress? = null
+        val outcome = try {
+            var hello: Hello? = null
+            val reached = finder.reach(device, searching = port != null) {
+                hello = connector.connect(it, device.fingerprint).hello()
             }
+            address = reached
+            runner.exchange(device, reached, checkNotNull(hello))
+        } catch (error: SyncException) {
+            unexchanged(device, refusalText(error), error.code)
+        } catch (error: PeerUnreachableException) {
+            unexchanged(device, unreachableText(error.why))
+        } catch (cancel: CancellationException) {
+            throw cancel
+        } catch (@Suppress("TooGenericExceptionCaught", "SwallowedException") error: Exception) {
+            unexchanged(device, "A conexão com o aparelho foi interrompida. Tente de novo.")
         }
         if (outcome.problem != null) history.failed(Subject(device.deviceId, device.name), unreached(outcome))
         remember(device, address, outcome)
         return outcome
     }
 
-    /** Why no workspace was exchanged with a device, in words for the person. */
+    private fun unexchanged(device: PairedDevice, problem: String, refusal: SyncErrorCode? = null) =
+        DeviceOutcome(device.deviceId, device.name, emptyList(), problem, refusal)
+
+    private fun refusalText(error: SyncException) = when (error.code) {
+        SyncErrorCode.NOT_PAIRED ->
+            "O outro aparelho não reconhece mais este. Esqueça um no outro e pareie de novo."
+
+        SyncErrorCode.SYNC_OFF -> "A sincronização está desligada no outro aparelho. Ligue-a lá."
+
+        else -> error.message.orEmpty()
+    }
+
+    /** Why no workspace was exchanged with a device, in words for the history. */
     private fun unreached(outcome: DeviceOutcome): String {
         val why = outcome.problem?.takeIf { outcome.refusal in EXPLAINED_REFUSALS }
             ?: "Não foi possível conectar ao aparelho"
@@ -458,7 +517,9 @@ class SyncEngine(
 
     private suspend fun refresh() {
         val devices = state.paired().map { device ->
-            DeviceView(device.deviceId, device.name, device.deviceId in seen, device.lastSyncAtMs, device.problem)
+            val online = device.deviceId in seen
+            val address = seen[device.deviceId] ?: device.address
+            DeviceView(device.deviceId, device.name, online, device.lastSyncAtMs, device.problem, address)
         }
         val paired = state.paired().map { it.deviceId }.toSet()
         val around = nearby.values.filter {
@@ -471,7 +532,9 @@ class SyncEngine(
             devices.any { it.problem != null || it.deviceId in live.failing() } -> LiveState.FAILING
             else -> LiveState.LIVE
         }
-        mutableStatus.value = SyncStatus(state.enabled(), identity.name, port, devices, around, last, liveState)
+        val own = port?.let { listening -> localHost()?.let { PeerAddress(it, listening) } }
+        mutableStatus.value =
+            SyncStatus(state.enabled(), identity.name, port, devices, around, last, liveState, own)
     }
 
     /** What [LiveSync] needs to know and do about the paired devices. */

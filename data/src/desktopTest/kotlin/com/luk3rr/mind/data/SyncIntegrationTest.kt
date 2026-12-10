@@ -138,8 +138,9 @@ class SyncIntegrationTest {
         kotlinx.coroutines.delay(5)
         a.core.workspaces.delete(com.luk3rr.mind.core.contract.WorkspaceDeleteInput(1)).data()
         val outcome = b.engine.syncNow(a.identity.deviceId).single()
-        assertEquals(listOf(SyncAction.DELETED), outcome.workspaces.map { it.action }, "$outcome")
-        assertTrue((b.core as DefaultCoreApi).syncCatalog.list().isEmpty())
+        assertEquals(null, outcome.problem, "$outcome")
+        // The exchange b asked for first left a one to do on its side, which may bring the deletion before this one.
+        eventually("b deleted the workspace") { (b.core as DefaultCoreApi).syncCatalog.list().isEmpty() }
         val kept = File(b.dir, "deleted-workspaces").listFiles().orEmpty().single()
         assertTrue(kept.name.endsWith(".zip"), kept.name)
         val restored = kept.inputStream().use { input ->
@@ -390,7 +391,9 @@ class SyncIntegrationTest {
         val stranger = Device(fresh(), "c", scope)
         stranger.engine.setEnabled(true)
         val strangerPort = checkNotNull(stranger.engine.status.value.port)
-        assertFailsWith<java.io.IOException> { b.engine.setAddress(a.identity.deviceId, "127.0.0.1", strangerPort) }
+        assertFailsWith<com.luk3rr.mind.core.sync.PeerUnreachableException> {
+            b.engine.setAddress(a.identity.deviceId, "127.0.0.1", strangerPort)
+        }
         assertEquals(port, b.state.paired().single().address?.port)
         stranger.stop()
         a.stop()

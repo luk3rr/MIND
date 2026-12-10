@@ -28,6 +28,7 @@ internal class SyncHost(
     /** Called with the log a device showed when it asked for changes, so the live notices know what it has. */
     private val heard: (deviceId: String, syncId: String, LogHead) -> Unit = { _, _, _ -> },
     private val originals: OriginalFiles = NoOriginalFiles,
+    private val onContact: suspend (deviceId: String, remoteHost: String, exchange: Boolean) -> Unit = { _, _, _ -> },
 ) : SyncHandlers {
     private suspend fun subject(caller: String, target: ExchangeTarget) = Subject(
         caller,
@@ -64,6 +65,9 @@ internal class SyncHost(
         val proof = proofs.proof(secret, identity.fingerprint, request.certFingerprint, PROOF_SERVER)
         return PairReply(identity.deviceId, identity.name, proof)
     }
+
+    override suspend fun contacted(caller: String, remoteHost: String, exchange: Boolean) =
+        onContact(caller, remoteHost, exchange)
 
     override suspend fun hello(caller: String) =
         Hello(SYNC_PROTOCOL, identity.deviceId, identity.name, appVersion, nowMs())

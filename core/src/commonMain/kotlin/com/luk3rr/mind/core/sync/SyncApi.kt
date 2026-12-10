@@ -53,6 +53,8 @@ data class DeviceView(
     val lastSyncAtMs: Long?,
     /** Why the last exchange with this device failed; `null` when it worked. */
     val problem: SyncProblem?,
+    /** Where the device is, or was last reached; `null` when this device never knew. */
+    val address: PeerAddress? = null,
 )
 
 /** What the device that offers pairing shows: a code to type, where it listens and the QR code for cameras. */
@@ -72,6 +74,8 @@ data class SyncStatus(
     val lastExchange: LastExchange?,
     /** Whether the exchange happens by itself, and why not when it does not. */
     val live: LiveState = LiveState.OFF,
+    /** Where this device listens, for the person to type on another one; `null` when closed or off the network. */
+    val address: PeerAddress? = null,
 )
 
 data class LastExchange(val deviceName: String, val atMs: Long, val workspaces: List<String>)

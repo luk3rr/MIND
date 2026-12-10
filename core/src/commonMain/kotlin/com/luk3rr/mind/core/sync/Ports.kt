@@ -70,6 +70,12 @@ interface SyncHandlers {
     /** [remoteHost] is the address the request came from. */
     suspend fun pair(request: PairRequest, remoteHost: String): PairReply
 
+    /**
+     * The paired device [caller] is asking something from [remoteHost]; [exchange] says that this request is part of
+     * an exchange of data, not only a greeting or a notice.
+     */
+    suspend fun contacted(caller: String, remoteHost: String, exchange: Boolean)
+
     suspend fun hello(caller: String): Hello
 
     suspend fun workspaces(caller: String): List<WorkspaceEntry>
@@ -112,6 +118,9 @@ interface Discovery {
     fun announce(port: Int, deviceId: String, name: String)
 
     fun stopAnnounce()
+
+    /** Looks for the devices again; the ones that answer come out of [find], even if they were already there. */
+    fun search() = Unit
 
     /** The devices that announce themselves, as they appear. */
     fun find(): Flow<DiscoveredPeer>

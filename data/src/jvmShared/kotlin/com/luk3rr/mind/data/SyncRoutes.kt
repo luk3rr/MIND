@@ -34,6 +34,9 @@ private const val BYTES = "application/octet-stream"
 private const val ID_PART = 1
 private const val HASH_PART = 3
 
+/** The routes whose use means that the other device is exchanging data with this one. */
+private val EXCHANGE_ROUTES = setOf("GET workspaces", "POST workspaces/{}/result")
+
 private fun statusFor(code: SyncErrorCode) = when (code) {
     SyncErrorCode.NOT_PAIRED, SyncErrorCode.PAIR_REFUSED, SyncErrorCode.SYNC_OFF -> STATUS_FORBIDDEN
     SyncErrorCode.SNAPSHOT_GONE, SyncErrorCode.FILE_MISSING -> STATUS_NOT_FOUND
@@ -106,6 +109,7 @@ internal class SyncRoutes(private val handlers: SyncHandlers) {
         val body = request.body
         val route = method + " " + parts.mapIndexed { i, part -> if (i == ID_PART) "{}" else part }
             .joinToString("/")
+        blocking { handlers.contacted(caller, remoteHost, route in EXCHANGE_ROUTES) }
         when (route) {
             "GET hello" -> answer(out, Hello.serializer(), blocking { handlers.hello(caller) })
 

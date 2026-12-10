@@ -81,6 +81,7 @@ object MindSync {
             writes = core.syncWrites,
             collections = core.syncCollections,
             originalFiles = FileOriginalFiles(dataDir),
+            defaultPort = DEFAULT_SYNC_PORT,
         )
     }
 }

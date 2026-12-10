@@ -16,12 +16,14 @@ import com.luk3rr.mind.core.sync.PairReply
 import com.luk3rr.mind.core.sync.PairRequest
 import com.luk3rr.mind.core.sync.PeerAddress
 import com.luk3rr.mind.core.sync.PeerClient
+import com.luk3rr.mind.core.sync.PeerUnreachableException
 import com.luk3rr.mind.core.sync.PullRequest
 import com.luk3rr.mind.core.sync.SnapshotManifest
 import com.luk3rr.mind.core.sync.SnapshotRequest
 import com.luk3rr.mind.core.sync.SyncError
 import com.luk3rr.mind.core.sync.SyncException
 import com.luk3rr.mind.core.sync.SyncJson
+import com.luk3rr.mind.core.sync.Unreachable
 import com.luk3rr.mind.core.sync.WorkspaceEntry
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -29,7 +31,9 @@ import kotlinx.serialization.KSerializer
 import kotlinx.serialization.builtins.ListSerializer
 import java.io.ByteArrayOutputStream
 import java.io.IOException
+import java.net.ConnectException
 import java.net.InetSocketAddress
+import javax.net.ssl.SSLException
 import javax.net.ssl.SSLSocket
 
 private const val CONNECT_TIMEOUT_MS = 5_000
@@ -38,7 +42,8 @@ private const val READ_TIMEOUT_MS = 30_000
 /**
  * The client of the LAN sync towards one device. It connects only if the certificate of [address] has the fingerprint
  * [expectedFingerprint] (the one pinned when pairing) and it shows its own certificate. Failures of the protocol are
- * [SyncException]s; a network failure is an [IOException].
+ * [SyncException]s; a connection that cannot be opened is a [PeerUnreachableException] and one that drops later an
+ * [IOException].
  */
 @Suppress("TooManyFunctions") // one function per route of the protocol
 class TlsPeerClient(
@@ -115,8 +120,7 @@ class TlsPeerClient(
             socket.enabledProtocols = arrayOf(TLS_PROTOCOL)
             socket.soTimeout = READ_TIMEOUT_MS
             socket.tcpNoDelay = true
-            socket.connect(InetSocketAddress(address.host, address.port), CONNECT_TIMEOUT_MS)
-            socket.startHandshake()
+            open(socket)
             lastProtocol = socket.session.protocol
             val server = fingerprintOf(socket.session.peerCertificates.first() as java.security.cert.X509Certificate)
             writeRequest(socket.outputStream, method, path, body(server))
@@ -131,6 +135,26 @@ class TlsPeerClient(
             if (status >= STATUS_BAD_REQUEST) throw failureOf(status, collected.toByteArray())
             return collected.toByteArray()
         }
+    }
+
+    /** Connects and proves who is on each end; any failure here means that nothing was asked yet. */
+    private fun open(socket: SSLSocket) {
+        try {
+            socket.connect(InetSocketAddress(address.host, address.port), CONNECT_TIMEOUT_MS)
+            socket.startHandshake()
+        } catch (error: IOException) {
+            throw PeerUnreachableException(whyNot(error), error)
+        }
+    }
+
+    private fun whyNot(error: IOException) = when {
+        error is SSLException -> Unreachable.UNVERIFIED
+
+        // The same type says "refused" (nothing listens there) and "no route" on some systems.
+        error is ConnectException && error.message.orEmpty().contains("refused", ignoreCase = true) ->
+            Unreachable.NOT_LISTENING
+
+        else -> Unreachable.NO_ANSWER
     }
 
     private fun failureOf(status: Int, body: ByteArray): Exception = try {

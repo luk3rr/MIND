@@ -442,7 +442,7 @@ class SyncEngineTest {
         val pairing = Pairing(this).paired()
         pairing.b.engine.setAddress(pairing.a.id, pairing.a.host, 4001)
         assertEquals(PeerAddress(pairing.a.host, 4001), pairing.b.state.paired().single().address)
-        assertFailsWith<IllegalStateException> { pairing.b.engine.setAddress(pairing.a.id, "10.9.9.9", 1) }
+        assertFailsWith<PeerUnreachableException> { pairing.b.engine.setAddress(pairing.a.id, "10.9.9.9", 1) }
     }
 
     @Test
