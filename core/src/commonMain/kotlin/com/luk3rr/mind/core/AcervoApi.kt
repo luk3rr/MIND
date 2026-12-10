@@ -64,6 +64,9 @@ interface AcervoApi {
     /** Tells the folder of the books on this device, for what happens with no screen open (downloads, uploads). */
     fun useFolder(root: String?) = Unit
 
+    /** The bytes free on the disk of the folder of the books; `null` while there is no folder. */
+    suspend fun freeSpace(): Long? = null
+
     /** Adds a PDF of this device: [write] gives its bytes, which are copied to the folder of the books. */
     suspend fun add(name: String, write: suspend (ByteSink) -> Unit): Result<AddedBook> = unavailable()
 
@@ -145,6 +148,8 @@ internal class AcervoApiImpl(
     override fun useFolder(root: String?) {
         service.folder = fixed ?: root
     }
+
+    override suspend fun freeSpace() = service.freeSpace()
 
     override suspend fun add(name: String, write: suspend (ByteSink) -> Unit) =
         service.copies.add(service.folder, name, write)

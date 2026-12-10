@@ -20,9 +20,9 @@ no AVD `tablet`; `make check` no fim. Um commit atômico por unit, cada um autor
 - [x] T-3.3 Testes com dois e três aparelhos: pedido com o outro desligado, queda e retomada, remoções, junção
 
 ## UNIT-4 — telas e Android
-- [ ] T-4.1 Cartões, estados, menu, diálogos, filtro, PC e tablet; Dispositivos
-- [ ] T-4.2 Android: entrada no menu, "Adicionar PDF", tela acesa, leitor do livro
-- [ ] T-4.3 Testes de interface e capturas nos dois temas; `check-ui-style`
+- [x] T-4.1 Cartões, estados, menu, diálogos, filtro, PC e tablet; Dispositivos
+- [x] T-4.2 Android: entrada no menu, "Adicionar PDF", tela acesa, leitor do livro
+- [x] T-4.3 Testes de interface e capturas nos dois temas; `check-ui-style`
 
 ## UNIT-5 — provas e fechamento
 - [ ] T-5.1 AVD `tablet` contra o PC (dados fictícios), com um livro grande sintético

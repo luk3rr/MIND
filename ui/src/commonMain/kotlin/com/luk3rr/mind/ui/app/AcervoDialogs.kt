@@ -41,6 +41,10 @@ internal sealed interface BookAction {
     data class Remove(override val book: BookView) : BookAction
 
     data class Rename(override val book: BookView) : BookAction
+
+    data class Fetch(override val book: BookView) : BookAction
+
+    data class RemoveCopy(override val book: BookView) : BookAction
 }
 
 /** The confirmation of an action over a book, which tells the person what it does and what it leaves alone. */
@@ -51,8 +55,9 @@ internal fun BookActionDialog(action: BookAction, model: AcervoModel, onClose: (
     val removing = action is BookAction.Remove
     val title = if (removing) "Remover do catálogo" else "Zerar progresso"
     val note = if (removing) {
-        "“${action.book.title}” sai do catálogo e o MIND esquece em que página você estava. O arquivo PDF não é " +
-            "tocado: se estiver na pasta, volta ao catálogo no próximo reescaneamento."
+        "“${action.book.title}” sai do Acervo em todos os aparelhos, com o progresso. As cópias que o MIND guardou " +
+            "são apagadas; arquivos seus na pasta do Acervo não são tocados e voltam ao catálogo no próximo " +
+            "reescaneamento."
     } else {
         "“${action.book.title}” volta à página 1, com o zoom e o modo de leitura de quando foi aberto pela " +
             "primeira vez."
@@ -149,7 +154,9 @@ internal fun BookDetailsDialog(details: BookDetails, onClose: () -> Unit) {
                 Text(book.title, style = MaterialTheme.typography.titleMedium)
                 if (book.author.isNotEmpty()) Text("Autor: ${book.author}")
                 if (book.hidden) Text("Oculto da biblioteca")
-                Text("Arquivo: ${book.relPath}")
+                if (book.here) Text("Arquivo: ${book.relPath}")
+                val holders = listOfNotNull("este aparelho".takeIf { book.here }) + book.elsewhere
+                Text("Arquivo em: " + holders.joinToString(", ").ifEmpty { "nenhum aparelho" })
                 Text("Tamanho: ${bookSizeLabel(book.size)}")
                 book.pages?.let { Text("Páginas: $it") }
                 Text("Nome vindo de: ${titleSourceLabel(book.titleSource)}")
@@ -163,10 +170,12 @@ internal fun BookDetailsDialog(details: BookDetails, onClose: () -> Unit) {
 
 private const val KILOBYTE = 1024L
 private const val MEGABYTE = KILOBYTE * KILOBYTE
+private const val GIGABYTE = MEGABYTE * KILOBYTE
 private const val TENTH = 10L
 
 /** A size in the unit that reads best. */
 internal fun bookSizeLabel(bytes: Long): String = when {
+    bytes >= GIGABYTE -> (bytes * TENTH / GIGABYTE).let { "${it / TENTH},${it % TENTH} GB" }
     bytes >= MEGABYTE -> (bytes * TENTH / MEGABYTE).let { "${it / TENTH},${it % TENTH} MB" }
     bytes >= KILOBYTE -> "${bytes / KILOBYTE} KB"
     else -> "$bytes B"

@@ -179,12 +179,12 @@ internal fun FilesPanel(files: FilesStatus, live: LiveState) {
     val noDevice = queue.count { it.stage == FileStage.WAITING || it.stage == FileStage.FAILED }
     Card(Modifier.fillMaxWidth().testTag("files-panel")) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Arquivos dos materiais", style = MaterialTheme.typography.titleMedium)
+            Text("Arquivos", style = MaterialTheme.typography.titleMedium)
             val total = megabytes(waiting.sumOf { it.size })
             when {
                 queue.isEmpty() -> {
                     Pill("✓ Em dia", palette.success, Modifier.testTag("files-state"))
-                    Text("Todos os originais que cabem neste aparelho estão aqui.")
+                    Text("Nada a baixar: o que cabe e foi pedido está neste aparelho.")
                 }
 
                 live == LiveState.PAUSED && waiting.isNotEmpty() -> {

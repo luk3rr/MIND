@@ -76,7 +76,11 @@ fun MindShell(
     val content: @Composable (Modifier, Boolean) -> Unit = { modifier, wide ->
         ShellContent(screen, pictures, modifier, wide) {
             if (section == Section.ACERVO) {
-                AcervoScreen(model.acervo, keyboardHints)
+                AcervoScreen(
+                    model.acervo,
+                    keyboardHints,
+                    onDevices = { model.goTo(Section.DISPOSITIVOS) }.takeIf { model.sync != null },
+                )
             } else {
                 SectionContent(section, model::goTo, models, !model.readOnly, tzOffset, keyboardHints, scanQr, scope) {
                     scope.launch { model.openLinked(it, workspace.id) }

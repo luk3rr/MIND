@@ -21,12 +21,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.CoreApi
+import com.luk3rr.mind.core.sync.ACERVO_FILES
 import com.luk3rr.mind.core.sync.SyncApi
 import com.luk3rr.mind.ui.controls.Button
 import com.luk3rr.mind.ui.controls.OutlinedTextField
@@ -54,6 +56,7 @@ fun MindApp(
     pickFile: FileChooser? = null,
     saveFile: FileSaver? = null,
     chooseFolder: FolderChooser? = null,
+    pickBook: BookPicker? = null,
     saveBackup: BackupSaver? = null,
     chooseBackup: BackupChooser? = null,
     readerWindow: ReaderWindowHost? = null,
@@ -77,6 +80,7 @@ fun MindApp(
         LocalFileChooser provides pickFile,
         LocalFileSaver provides saveFile,
         LocalFolderChooser provides chooseFolder,
+        LocalBookPicker provides pickBook,
         LocalBackupSaver provides saveBackup,
         LocalBackupChooser provides chooseBackup,
         LocalReaderWindows provides readerWindow,
@@ -87,6 +91,9 @@ fun MindApp(
     ) {
         val dark = appearance.dark()
         SystemBarsLook(dark)
+        // A book that was asked for goes on arriving only while the tablet is awake.
+        val arriving = model.sync?.api?.files?.collectAsState()
+        KeepScreenOn(arriving?.value?.current?.group == ACERVO_FILES)
         MindTheme(dark, appearance.textSize.scale) {
             Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                 // The app is drawn behind the bars of the system (Android 15 and later); its content stays clear of
@@ -118,7 +125,12 @@ private fun Stages(
             if (model.syncOpen && model.sync != null) {
                 SyncStandalone(model, tzOffset, scanQr) { scope.launch { model.backToWorkspaces() } }
             } else if (model.acervoOpen) {
-                AcervoScreen(model.acervo, keyboardHints, model::closeAcervo)
+                AcervoScreen(
+                    model.acervo,
+                    keyboardHints,
+                    model::closeAcervo,
+                    model::openDevices.takeIf { model.sync != null },
+                )
             } else {
                 WorkspacesScreen(model, stage) { workspace -> scope.launch { model.open(workspace) } }
                 if (model.askingToClaim) {

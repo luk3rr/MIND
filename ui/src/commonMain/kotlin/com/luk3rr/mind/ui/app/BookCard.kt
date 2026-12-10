@@ -33,6 +33,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import com.luk3rr.mind.core.acervo.BookStatus
 import com.luk3rr.mind.core.acervo.BookView
+import com.luk3rr.mind.core.sync.FileState
 import com.luk3rr.mind.ui.controls.ActionMenu
 import com.luk3rr.mind.ui.controls.Card
 import com.luk3rr.mind.ui.controls.MenuAction
@@ -69,6 +70,9 @@ internal class BookActions(
     val toggleHidden: () -> Unit,
     val reset: () -> Unit,
     val remove: () -> Unit,
+    val fetch: () -> Unit,
+    val cancel: () -> Unit,
+    val removeCopy: () -> Unit,
 )
 
 @Composable
@@ -77,14 +81,22 @@ internal fun BookCard(
     model: AcervoModel,
     canWrite: Boolean,
     actions: BookActions,
+    transfer: FileState? = null,
     modifier: Modifier = Modifier,
 ) {
     val reachable = model.view?.folderAvailable != false
-    val readable = book.status != BookStatus.MISSING && reachable
-    val dimmed = !readable
+    val readable = book.here && reachable
+    // A book of another device is not a problem: only one whose file should be here and cannot be read is faded.
+    val dimmed = book.status == BookStatus.MISSING || (book.here && !reachable)
+    // Touching a book that is elsewhere offers to fetch it.
+    val fetchable = !book.here && !book.wished && book.elsewhere.isNotEmpty() && canWrite
     Card(modifier.alpha(if (dimmed) GONE_ALPHA else 1f).testTag("book-${book.uid}")) {
         Column(
-            Modifier.clickable(enabled = readable, role = Role.Button, onClick = actions.open).padding(Space.m),
+            Modifier.clickable(
+                enabled = readable || fetchable,
+                role = Role.Button,
+                onClick = if (readable) actions.open else actions.fetch,
+            ).padding(Space.m),
             verticalArrangement = Arrangement.spacedBy(Space.s),
         ) {
             Cover(book, model)
@@ -95,16 +107,7 @@ internal fun BookCard(
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            if (book.author.isNotEmpty()) {
-                Text(
-                    book.author,
-                    Modifier.testTag("book-author-${book.uid}"),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
+            if (book.author.isNotEmpty()) Author(book)
             if (book.hidden) {
                 Text(
                     "Oculto",
@@ -127,33 +130,58 @@ internal fun BookCard(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            CopyState(book, model, transfer, actions.fetch)
         }
         Row(Modifier.fillMaxWidth().padding(horizontal = Space.s), horizontalArrangement = Arrangement.End) {
-            ActionMenu(menuOf(book, readable, canWrite, actions), "book-menu-${book.uid}")
+            ActionMenu(menuOf(book, readable, model.fixed, canWrite, actions), "book-menu-${book.uid}")
         }
     }
 }
 
-private fun menuOf(book: BookView, readable: Boolean, canWrite: Boolean, actions: BookActions) = listOf(
-    MenuAction("Abrir", "book-open-${book.uid}", readable, run = actions.open),
-    MenuAction("Abrir em janela", "book-window-${book.uid}", readable, run = actions.openWindow),
-    MenuAction("Detalhes", "book-details-${book.uid}", run = actions.details),
-    MenuAction("Renomear…", "book-rename-${book.uid}", canWrite, run = actions.rename),
-    MenuAction(
-        "Voltar ao nome original",
-        "book-restore-${book.uid}",
-        canWrite && book.renamed,
-        run = actions.restoreName,
-    ),
-    MenuAction(
-        if (book.hidden) "Mostrar na biblioteca" else "Ocultar da biblioteca",
-        "book-hide-${book.uid}",
-        canWrite,
-        run = actions.toggleHidden,
-    ),
-    MenuAction("Zerar progresso…", "book-reset-${book.uid}", canWrite && book.page != null, run = actions.reset),
-    MenuAction("Remover do catálogo…", "book-remove-${book.uid}", canWrite, destructive = true, run = actions.remove),
-)
+private fun menuOf(book: BookView, readable: Boolean, fixed: Boolean, canWrite: Boolean, actions: BookActions) =
+    listOfNotNull(
+        MenuAction("Abrir", "book-open-${book.uid}", readable, run = actions.open),
+        MenuAction("Abrir em janela", "book-window-${book.uid}", readable, run = actions.openWindow)
+            .takeUnless { fixed },
+        MenuAction("Detalhes", "book-details-${book.uid}", run = actions.details),
+        MenuAction("Renomear…", "book-rename-${book.uid}", canWrite, run = actions.rename),
+        MenuAction(
+            "Voltar ao nome original",
+            "book-restore-${book.uid}",
+            canWrite && book.renamed,
+            run = actions.restoreName,
+        ),
+        MenuAction(
+            if (book.hidden) "Mostrar na biblioteca" else "Ocultar da biblioteca",
+            "book-hide-${book.uid}",
+            canWrite,
+            run = actions.toggleHidden,
+        ),
+        MenuAction("Cancelar pedido", "book-unask-${book.uid}", canWrite, run = actions.cancel)
+            .takeIf { book.wished },
+        MenuAction("Remover deste aparelho…", "book-drop-${book.uid}", canWrite, run = actions.removeCopy)
+            .takeIf { book.managed },
+        MenuAction("Zerar progresso…", "book-reset-${book.uid}", canWrite && book.page != null, run = actions.reset),
+        MenuAction(
+            "Remover do catálogo…",
+            "book-remove-${book.uid}",
+            canWrite,
+            destructive = true,
+            run = actions.remove,
+        ),
+    )
+
+@Composable
+private fun Author(book: BookView) {
+    Text(
+        book.author,
+        Modifier.testTag("book-author-${book.uid}"),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+    )
+}
 
 /** The cover of a book, drawn in the background; a plain block with its first letter while there is none. */
 @Composable

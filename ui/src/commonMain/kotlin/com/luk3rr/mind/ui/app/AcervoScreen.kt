@@ -26,6 +26,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,6 +39,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.acervo.ScanPhase
 import com.luk3rr.mind.core.acervo.ScanProgress
+import com.luk3rr.mind.core.sync.bookKey
+import com.luk3rr.mind.ui.controls.Button
 import com.luk3rr.mind.ui.controls.Card
 import com.luk3rr.mind.ui.controls.GridScrollbar
 import com.luk3rr.mind.ui.controls.OutlinedButton
@@ -58,7 +61,12 @@ private val SCROLLBAR_ROOM = 14.dp
  * asked and opens a book in the reader. [onBack] leaves it when it does not sit inside a workspace's menu.
  */
 @Composable
-fun AcervoScreen(model: AcervoModel, keyboardHints: Boolean, onBack: (() -> Unit)? = null) {
+fun AcervoScreen(
+    model: AcervoModel,
+    keyboardHints: Boolean,
+    onBack: (() -> Unit)? = null,
+    onDevices: (() -> Unit)? = null,
+) {
     LaunchedEffect(model, model.root) { model.load() }
     val reading = model.reading
     if (reading != null) {
@@ -73,13 +81,16 @@ fun AcervoScreen(model: AcervoModel, keyboardHints: Boolean, onBack: (() -> Unit
             onNewWindow = {
                 model.openWindow(reading.book)
                 model.closeReading()
-            },
+            }.takeUnless { model.fixed },
         )
     } else {
         Column(Modifier.fillMaxSize().padding(Space.xl), verticalArrangement = Arrangement.spacedBy(Space.m)) {
             Header(model, onBack)
             model.problem?.let { Notice(it, MaterialTheme.colorScheme.error, Modifier.testTag("acervo-error")) }
-            if (model.root == null) FolderChoice(model) else Catalog(model)
+            Additions(model)
+            // Without a folder, the books other devices told about are listed all the same.
+            val empty = model.view?.books.isNullOrEmpty()
+            if (model.root == null && empty) FolderChoice(model) else Catalog(model, onDevices)
         }
     }
     model.details?.let { BookDetailsDialog(it, model::closeDetails) }
@@ -97,7 +108,15 @@ private fun Header(model: AcervoModel, onBack: (() -> Unit)?) {
             Modifier.weight(1f),
             style = MaterialTheme.typography.headlineMedium,
         )
-        if (model.root != null) {
+        val picker = LocalBookPicker.current
+        if (model.fixed && picker != null) {
+            Button(
+                { model.copies.add(picker) },
+                Modifier.heightIn(min = TOUCH_TARGET).testTag("acervo-add"),
+                enabled = model.copies.adding == null && model.view?.canWrite != false,
+            ) { Text("Adicionar PDF") }
+        }
+        if (model.root != null && !model.fixed) {
             if (model.scanning) {
                 OutlinedButton(model::cancelScan, Modifier.testTag("acervo-cancel")) { Text("Cancelar leitura") }
             } else {
@@ -109,9 +128,23 @@ private fun Header(model: AcervoModel, onBack: (() -> Unit)?) {
                 ) { Text("Reescanear") }
             }
             TextButton({ asking = true }, Modifier.testTag("acervo-change-folder")) { Text("Mudar pasta") }
+        } else if (!model.fixed && model.view?.books?.isNotEmpty() == true) {
+            TextButton({ asking = true }, Modifier.testTag("acervo-change-folder")) { Text("Escolher pasta") }
         }
     }
     if (asking) ChangeFolderDialog(model) { asking = false }
+}
+
+/** What is being added now, and what the last addition did. */
+@Composable
+private fun Additions(model: AcervoModel) {
+    model.copies.adding?.let { Text("Copiando “$it”…", Modifier.testTag("acervo-adding")) }
+    model.copies.notice?.let { notice ->
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(notice, Modifier.weight(1f).testTag("acervo-notice"))
+            TextButton(model.copies::dismissNotice, Modifier.testTag("acervo-notice-close")) { Text("Fechar") }
+        }
+    }
 }
 
 /** The sentence under the title: how many books, from which folder and what was left out. */
@@ -122,7 +155,17 @@ private fun summaryOf(model: AcervoModel): String {
     val books = if (total == 1) "1 livro" else "$total livros"
     val hidden = model.view?.books?.count { it.hidden } ?: 0
     return buildString {
-        append("$books em ${model.root}")
+        when {
+            model.fixed -> {
+                val here = model.view?.books.orEmpty().filter { it.here }
+                append("$books · ${here.size} neste aparelho (${bookSizeLabel(here.sumOf { it.size })})")
+                model.free?.let { append(" · ${bookSizeLabel(it)} livres") }
+            }
+
+            model.root == null -> append("$books · escolha a pasta do Acervo para baixar")
+
+            else -> append("$books em ${model.root}")
+        }
         if (hidden > 0) append(if (hidden == 1) " · 1 oculto" else " · $hidden ocultos")
         if (ignored.isNotEmpty()) append(" · outros formatos ignorados: $ignored")
     }
@@ -135,27 +178,28 @@ private fun progressText(progress: ScanProgress) = when (progress.phase) {
 }
 
 @Composable
-private fun Catalog(model: AcervoModel) {
+private fun Catalog(model: AcervoModel, onDevices: (() -> Unit)?) {
     val view = model.view
     if (view == null) {
         Text("Carregando o catálogo…")
         return
     }
     Text(summaryOf(model), Modifier.testTag("acervo-summary"), color = MaterialTheme.colorScheme.onSurfaceVariant)
-    if (!view.folderAvailable) FolderAway(model)
+    if (model.root != null && !view.folderAvailable) FolderAway(model)
     model.progress?.let { Text(progressText(it), Modifier.testTag("acervo-progress")) }
     Controls(model, view.books.isNotEmpty())
     val shown = remember(view.books, model.query, model.order, model.filter) {
         visibleBooks(view.books, model.query, model.order, model.filter)
     }
     when {
-        view.books.isEmpty() && !model.scanning -> EmptyCatalog()
+        view.books.isEmpty() && !model.scanning -> EmptyCatalog(model.fixed, onDevices)
 
         shown.isEmpty() && view.books.isNotEmpty() ->
             Text(
                 when {
                     model.query.isNotBlank() -> "Nenhum livro com essas palavras."
                     model.filter == BookFilter.HIDDEN -> "Nenhum livro oculto."
+                    model.filter == BookFilter.HERE -> "Nenhum livro neste aparelho ainda."
                     else -> "Todos os livros estão ocultos. Escolha “Mostrar: Ocultos” para vê-los."
                 },
                 Modifier.testTag("acervo-no-match"),
@@ -166,12 +210,22 @@ private fun Catalog(model: AcervoModel) {
 }
 
 @Composable
-private fun EmptyCatalog() {
+private fun EmptyCatalog(fixed: Boolean, onDevices: (() -> Unit)?) {
     Card(Modifier.fillMaxWidth().testTag("acervo-empty")) {
-        Text(
-            "Não há PDFs nesta pasta (ou nas pastas dentro dela). Use “Reescanear” depois de colocar livros nela.",
-            Modifier.padding(Space.m),
-        )
+        Column(Modifier.padding(Space.m), verticalArrangement = Arrangement.spacedBy(Space.s)) {
+            if (fixed) {
+                Text(
+                    "Nenhum livro ainda. Os livros dos aparelhos pareados aparecem aqui depois da sincronização, e " +
+                        "“Adicionar PDF” põe no Acervo um livro deste aparelho.",
+                )
+                onDevices?.let { OutlinedButton(it, Modifier.testTag("acervo-devices")) { Text("Dispositivos") } }
+            } else {
+                Text(
+                    "Não há PDFs nesta pasta (ou nas pastas dentro dela). Use “Reescanear” depois de colocar " +
+                        "livros nela.",
+                )
+            }
+        }
     }
 }
 
@@ -243,6 +297,8 @@ private fun <T> ChoiceBox(
 private fun Books(model: AcervoModel, books: List<com.luk3rr.mind.core.acervo.BookView>, canWrite: Boolean) {
     var action: BookAction? by remember { mutableStateOf(null) }
     val scope = rememberCoroutineScope()
+    val queue = model.queue?.collectAsState()
+    val transfers = queue?.value?.files.orEmpty().associateBy { it.key }
     val grid = model.grid
     val away by remember(grid) {
         derivedStateOf {
@@ -268,8 +324,11 @@ private fun Books(model: AcervoModel, books: List<com.luk3rr.mind.core.acervo.Bo
                     toggleHidden = { scope.launch { model.setHidden(book, !book.hidden) } },
                     reset = { action = BookAction.Reset(book) },
                     remove = { action = BookAction.Remove(book) },
+                    fetch = { action = BookAction.Fetch(book) },
+                    cancel = { scope.launch { model.copies.cancel(book) } },
+                    removeCopy = { action = BookAction.RemoveCopy(book) },
                 )
-                BookCard(book, model, canWrite, actions)
+                BookCard(book, model, canWrite, actions, transfers[bookKey(book.uid)])
             }
         }
         GridScrollbar(grid, Modifier.align(Alignment.CenterEnd).fillMaxHeight().testTag("acervo-scrollbar"))
@@ -284,6 +343,8 @@ private fun Books(model: AcervoModel, books: List<com.luk3rr.mind.core.acervo.Bo
     when (val chosen = action) {
         null -> Unit
         is BookAction.Rename -> RenameDialog(chosen.book, model) { action = null }
+        is BookAction.Fetch -> FetchDialog(chosen.book, model) { action = null }
+        is BookAction.RemoveCopy -> RemoveCopyDialog(chosen.book, model) { action = null }
         else -> BookActionDialog(chosen, model) { action = null }
     }
 }

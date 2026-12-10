@@ -52,7 +52,7 @@ class AcervoScreenshots {
                     }
                 }
             }
-            if (chosen) {
+            if (chosen || acervo.fixed != null) {
                 waitUntil(timeoutMillis = 5_000) { model.view != null }
                 waitUntil(timeoutMillis = 5_000) { acervo.books.isEmpty() || model.view?.books?.isNotEmpty() == true }
             }
@@ -87,6 +87,18 @@ class AcervoScreenshots {
             shoot("acervo-4-vazio-$suffix", dark, ScriptedAcervo())
             val many = (1..60).map { book("n$it", "Livro $it") }.toMutableList()
             shoot("acervo-5-rolado-$suffix", dark, ScriptedAcervo(many), scroll = 30)
+            val tablet = ScriptedAcervo(
+                mutableListOf(
+                    book("a", "Cálculo Vol. 1", page = 10).copy(managed = true, elsewhere = listOf("PC")),
+                    remoteBook("r", "Princípios de Química"),
+                    remoteBook("w", "Álgebra Linear").copy(wished = true),
+                    remoteBook("n", "Cálculo Vol. 2").copy(elsewhere = emptyList()),
+                ),
+            ).apply {
+                fixed = "/livros"
+                withCover += listOf("a", "r")
+            }
+            shoot("acervo-6-tablet-$suffix", dark, tablet, chosen = false)
         }
     }
 }

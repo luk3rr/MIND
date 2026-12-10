@@ -21,12 +21,14 @@ import com.luk3rr.mind.core.acervo.ScanReport
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.listing.plain
 import com.luk3rr.mind.core.listing.sliceOf
+import com.luk3rr.mind.core.sync.FilesStatus
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
 private const val FOLDER_KEY = "acervo.folder"
@@ -49,12 +51,14 @@ enum class BookOrder(val label: String, val key: String) {
 /** Which books the catalog shows: the visible ones (the default), the hidden ones or all of them. */
 enum class BookFilter(val label: String, val key: String) {
     VISIBLE("Visíveis", "visible"),
+    HERE("Neste aparelho", "here"),
     HIDDEN("Ocultos", "hidden"),
     ALL("Todos", "all"),
     ;
 
     fun accepts(book: BookView): Boolean = when (this) {
         VISIBLE -> !book.hidden
+        HERE -> !book.hidden && book.here
         HIDDEN -> book.hidden
         ALL -> true
     }
@@ -104,13 +108,29 @@ class AcervoModel(
     /** How the person scrolls PDFs in general, which a book that was never opened starts from. */
     private val scrolling: () -> Boolean = { false },
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+    /** The queue of the files arriving from other devices, once synchronization is on. */
+    private val transfers: () -> StateFlow<FilesStatus>? = { null },
 ) {
     /** Whether this device keeps a catalog of books. */
     val available: Boolean get() = core()?.acervo?.available == true
 
+    private var chosen: String? by mutableStateOf(memory?.preference(FOLDER_KEY)?.takeIf { it.isNotBlank() })
+
+    /** Whether the folder of the books is the platform's and not the person's to choose (the tablet). */
+    val fixed: Boolean get() = core()?.acervo?.fixedFolder != null
+
     /** The folder of the books, kept on this device only. */
-    var root: String? by mutableStateOf(memory?.preference(FOLDER_KEY)?.takeIf { it.isNotBlank() })
+    val root: String? get() = core()?.acervo?.fixedFolder ?: chosen
+
+    /** The bytes free where the books are, as of the last time the catalog was read. */
+    var free: Long? by mutableStateOf(null)
         private set
+
+    /** The files arriving, while synchronization is on. */
+    val queue: StateFlow<FilesStatus>? get() = transfers()
+
+    /** What adding and fetching copies of books do. */
+    val copies = BookCopiesModel({ core()?.acervo }, ::load, scope)
     var view: CatalogView? by mutableStateOf(null)
         private set
     var problem: String? by mutableStateOf(null)
@@ -153,6 +173,16 @@ class AcervoModel(
         memory?.savePreference(FILTER_KEY, next.key)
     }
 
+    /** Tells the core the folder of this device, so what arrives with no screen open has a place to go. */
+    fun attach() {
+        api?.useFolder(root)
+    }
+
+    /** The catalog changed on its own: another device or a download. */
+    fun refresh() {
+        scope.launch { load() }
+    }
+
     /** Reads the catalog of the folder, without looking at the folder's files. */
     suspend fun load() {
         val acervo = api ?: return
@@ -164,6 +194,7 @@ class AcervoModel(
 
             is Result.Fail -> problem = result.error.message
         }
+        free = acervo.freeSpace()
     }
 
     /** Uses [path] as the folder of the books when it can be reached, then looks at it. */
@@ -178,7 +209,8 @@ class AcervoModel(
             else -> (result as? Result.Fail)?.error?.message ?: "Esta pasta não foi encontrada."
         }
         if (reached != null) {
-            root = typed
+            chosen = typed
+            acervo.useFolder(typed)
             memory?.savePreference(FOLDER_KEY, typed)
             view = reached
             report = null

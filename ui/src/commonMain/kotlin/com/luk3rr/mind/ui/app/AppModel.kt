@@ -18,6 +18,7 @@ import com.luk3rr.mind.core.contract.WorkspaceDeleteInput
 import com.luk3rr.mind.core.contract.WorkspaceInfo
 import com.luk3rr.mind.core.contract.WorkspaceRenameInput
 import com.luk3rr.mind.core.store.WRITER_ACTIVE
+import com.luk3rr.mind.core.sync.ACERVO_SYNC_ID
 import com.luk3rr.mind.core.sync.COLLECTIONS_SYNC_ID
 import com.luk3rr.mind.core.sync.DataChanged
 import com.luk3rr.mind.core.sync.SyncApi
@@ -97,7 +98,7 @@ class AppModel(
     val readingMode = ReadingMode(memory)
 
     /** The books of the device, above the workspaces; the same screen inside and outside a workspace. */
-    val acervo = AcervoModel({ core }, memory, { readingMode.continuous })
+    val acervo = AcervoModel({ core }, memory, { readingMode.continuous }, transfers = { sync?.api?.files })
 
     /** True while the Acervo is open over the list of workspaces (no workspace needed). */
     var acervoOpen by mutableStateOf(false)
@@ -142,6 +143,10 @@ class AppModel(
         watching = background.launch {
             api.dataChanged.collect { change ->
                 val open = (stage as? Stage.Inside)?.workspace?.id
+                if (change.syncId == ACERVO_SYNC_ID) {
+                    acervo.refresh()
+                    return@collect
+                }
                 if (change.syncId == COLLECTIONS_SYNC_ID) collections.refresh()
                 if (workspacesChanged(change, open)) {
                     if (WORKSPACE_DELETED in change.entities) {
@@ -189,6 +194,7 @@ class AppModel(
         cancelClaim()
         val api = openCore(dataDir)
         core = api
+        acervo.attach()
         planning = PlanningModel(api.planning) {
             (api.listWorkspaces() as? Result.Ok)?.data?.workspaces.orEmpty()
         }

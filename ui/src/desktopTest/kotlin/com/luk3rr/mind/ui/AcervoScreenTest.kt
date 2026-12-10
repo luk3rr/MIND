@@ -57,6 +57,7 @@ internal fun book(
 ) = BookView(uid, title, "$title.pdf", "pdf", status, 1_000, modified, 200, false, "file", page, opened)
 
 /** A catalog that answers from a list and remembers what it was asked. */
+@Suppress("TooManyFunctions") // one function per call of the catalog
 class ScriptedAcervo(
     var books: MutableList<BookView> = mutableListOf(),
     var canWrite: Boolean = true,
@@ -71,6 +72,41 @@ class ScriptedAcervo(
     val withCover = mutableSetOf<String>()
 
     override val available = true
+
+    /** The folder of a device that does not let the person choose one (the tablet). */
+    var fixed: String? = null
+    override val fixedFolder: String? get() = fixed
+
+    override suspend fun freeSpace(): Long = 18L * 1024 * 1024 * 1024
+
+    override suspend fun ask(uid: String): Result<EmptyOutput> {
+        calls += "ask:$uid"
+        books.replaceAll { if (it.uid == uid) it.copy(wished = true) else it }
+        return Result.Ok(EmptyOutput())
+    }
+
+    override suspend fun cancel(uid: String): Result<EmptyOutput> {
+        calls += "cancel:$uid"
+        books.replaceAll { if (it.uid == uid) it.copy(wished = false) else it }
+        return Result.Ok(EmptyOutput())
+    }
+
+    override suspend fun removeCopy(uid: String): Result<EmptyOutput> {
+        calls += "drop:$uid"
+        books.replaceAll {
+            if (it.uid == uid) it.copy(here = false, managed = false, status = BookStatus.REMOTE) else it
+        }
+        return Result.Ok(EmptyOutput())
+    }
+
+    override suspend fun add(
+        name: String,
+        write: suspend (com.luk3rr.mind.core.sync.ByteSink) -> Unit,
+    ): Result<com.luk3rr.mind.core.acervo.AddedBook> {
+        calls += "add:$name"
+        books.add(book("new", name.removeSuffix(".pdf")).copy(managed = true))
+        return Result.Ok(com.luk3rr.mind.core.acervo.AddedBook("new", known = false))
+    }
 
     override val reader = object : BookReaderApi {
         override suspend fun info(root: String, uid: String): Result<BookReaderInfo> {
@@ -88,7 +124,8 @@ class ScriptedAcervo(
     override suspend fun load(root: String?): Result<CatalogView> {
         val here = root != null && (root in folders) && reachable
         val shown = books.map { it.copy(coverReady = it.uid in withCover) }
-        return Result.Ok(CatalogView(if (root == null) emptyList() else shown, canWrite, here))
+        // Without a folder only what the other devices told about is listed.
+        return Result.Ok(CatalogView(if (root == null) shown.filter { !it.here } else shown, canWrite, here))
     }
 
     override suspend fun cover(uid: String): Result<ByteArray?> {

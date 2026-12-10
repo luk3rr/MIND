@@ -24,10 +24,13 @@ import com.luk3rr.mind.ui.AppTab
 import com.luk3rr.mind.ui.app.AndroidMemory
 import com.luk3rr.mind.ui.app.AppBrand
 import com.luk3rr.mind.ui.app.MindApp
+import com.luk3rr.mind.ui.app.PickedBook
 import com.luk3rr.mind.ui.app.PickedFile
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+
+private const val COPY_BUFFER = 64 * 1024
 
 class MainActivity : ComponentActivity() {
     private var scanning: CompletableDeferred<String?>? = null
@@ -77,14 +80,41 @@ class MainActivity : ComponentActivity() {
         chooser.launch("*/*")
         val uri = answer.await() ?: return null
         return withContext(Dispatchers.IO) {
-            val name = contentResolver.query(uri, null, null, null, null)?.use { cursor ->
-                val column = cursor.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
-                if (cursor.moveToFirst() && column >= 0) cursor.getString(column) else null
-            } ?: uri.lastPathSegment.orEmpty()
+            val name = displayName(uri)
             contentResolver.openInputStream(uri)?.use { PickedFile(name, it.readBytes()) }
                 ?.takeIf { it.name.substringAfterLast('.', "").lowercase() in extensions }
         }
     }
+
+    /** Opens the file chooser for a PDF; its bytes are streamed later, since a book may have hundreds of MB. */
+    private suspend fun pickBook(): PickedBook? {
+        val answer = CompletableDeferred<android.net.Uri?>()
+        choosing = answer
+        chooser.launch("application/pdf")
+        val uri = answer.await() ?: return null
+        val name = withContext(Dispatchers.IO) { displayName(uri) }
+        // The chooser only offers PDFs; some providers give a name without the extension.
+        val pdf = if (name.endsWith(".pdf", ignoreCase = true)) name else "$name.pdf"
+        return PickedBook(pdf) { sink ->
+            withContext(Dispatchers.IO) {
+                val input = contentResolver.openInputStream(uri) ?: throw java.io.IOException("cannot open $pdf")
+                input.use {
+                    val buffer = ByteArray(COPY_BUFFER)
+                    while (true) {
+                        val read = it.read(buffer)
+                        if (read < 0) break
+                        sink.write(buffer, 0, read)
+                    }
+                }
+            }
+        }
+    }
+
+    private fun displayName(uri: android.net.Uri): String =
+        contentResolver.query(uri, null, null, null, null)?.use { cursor ->
+            val column = cursor.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
+            if (cursor.moveToFirst() && column >= 0) cursor.getString(column) else null
+        } ?: uri.lastPathSegment.orEmpty()
 
     private var saving: CompletableDeferred<android.net.Uri?>? = null
     private val saver = registerForActivityResult(ActivityResultContracts.CreateDocument("*/*")) { uri ->
@@ -166,6 +196,7 @@ class MainActivity : ComponentActivity() {
                     scanQr = ::scanQr,
                     pickImage = ::pickImage,
                     pickFile = ::pickFile,
+                    pickBook = ::pickBook,
                     saveFile = ::saveFile,
                     saveBackup = ::saveBackup,
                     chooseBackup = ::chooseBackup,

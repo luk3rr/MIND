@@ -60,6 +60,8 @@ internal class AcervoService(
             fill.deviceName = name
         }
 
+    suspend fun freeSpace(): Long? = folder?.takeIf { files.accessible(it) }?.let { files.free(it) }
+
     private suspend fun view(book: BookRow, rows: AcervoRows): BookView {
         val file = rows.files.firstOrNull { it.bookUid == book.uid }
         val state = rows.states.firstOrNull { it.bookUid == book.uid }
