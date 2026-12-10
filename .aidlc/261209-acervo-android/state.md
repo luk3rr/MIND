@@ -22,5 +22,5 @@ Legend: [x] done · [>] current · [ ] pending · [S] skipped (reason) · [!] ne
 - [x] 2.6 Domain design
 - [x] 2.7 Units of work
 - [x] 2.9 Delivery planning
-- [>] 3.5 Code generation
-- [ ] 3.6 Build and test
+- [x] 3.5 Code generation
+- [>] 3.6 Build and test

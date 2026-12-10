@@ -10,6 +10,8 @@ Status: draft · Confiança: alta
 | `data/src/desktopMain` | PDFBox (leitura e índice), Tesseract (OCR, com dados em `resources/tessdata`), mDNS, abrir arquivo original |
 | `data/src/androidMain` | PDFium (`PdfiumDocuments`, o leitor no Android), descoberta na rede do Android |
 | `core/.../core/acervo`, `core/.../core/reader/PdfReading.kt` | Acervo (catálogo de livros de uma pasta do aparelho): sessão do `acervo.db`, varredura (`AcervoScan`), serviço e leitor de livros; `PdfReading` é a leitura de PDF por caminho que materiais e livros compartilham |
+| `core/.../core/acervo/CoreAcervoLog.kt`, `core/.../core/sync/AcervoSync.kt` | o catálogo como a sincronização o vê; capas e fila dos livros pedidos |
+| `data/.../FolderBookFiles.kt` (`jvmShared`) | a pasta de livros no desktop e no Android |
 | `data/migrations/{app,workspace}` | SQL das migrações; uma migração publicada nunca é editada |
 | `ui/src/commonMain/.../ui/app` | telas e seus modelos |
 | `ui/.../app/Acervo*.kt`, `BookCard.kt`, `BookWindows.kt`, `ReaderSource.kt` | tela do Acervo, cartões, janelas de livros; `ReaderSource` separa material (`MaterialSource`) de livro (`BookSource`) no leitor |

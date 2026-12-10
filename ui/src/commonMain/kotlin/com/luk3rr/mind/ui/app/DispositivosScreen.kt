@@ -218,7 +218,7 @@ private fun Device(
                 )
             }
             Text(
-                "Todos os workspaces, o planejamento e as coleções são trocados com todo aparelho pareado. " +
+                "Todos os workspaces, o planejamento, as coleções e o Acervo são trocados com todo aparelho pareado. " +
                     "Um workspace apagado num aparelho é apagado nos outros, que guardam antes um backup dele.",
                 Modifier.testTag("device-shares-all-${device.deviceId}"),
                 style = MaterialTheme.typography.bodySmall,
