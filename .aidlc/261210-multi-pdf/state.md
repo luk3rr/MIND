@@ -7,7 +7,7 @@
 - Switches: collaborators=off reviewers=off plan_approval=on walking_skeleton=off autonomy=gated iteration=unit-major
 - Verification command: `make quality && ./gradlew :core:desktopTest :data:desktopTest :ui:desktopTest` por unit; AVD `tablet`; `make check` no fim
 - Language: chat=pt-BR files=pt-BR
-- Current: concluída; CI verde em bcb4bed (execução 48668636587); release a decidir pelo dono   Updated: 2026-12-10
+- Current: concluída; release v1.6.0 publicada em 2026-12-10 (CI 48670353951, release 48671218783)   Updated: 2026-12-10
 - Base: origin/main 513c817 (1.5.0)
 
 ## Route
