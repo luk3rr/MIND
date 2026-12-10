@@ -16,7 +16,13 @@ private val NOT_THE_LAN_NAMES =
 
 /** Windows names its interfaces `eth3` or `net1`; only the description tells the virtual ones. */
 private val NOT_THE_LAN_DESCRIPTIONS =
-    Regex("virtualbox|vmware|hyper-v|vethernet|hamachi|wireguard|tailscale|zerotier|vpn|tap-", RegexOption.IGNORE_CASE)
+    Regex("virtualbox|vmware|hamachi|wireguard|tailscale|zerotier|vpn|tap-", RegexOption.IGNORE_CASE)
+
+/**
+ * A virtual switch of Hyper-V: it may be internal to the computer or carry its real network, so it is kept and used
+ * after the others. The card of a Hyper-V virtual machine has another description and is a normal one.
+ */
+private val SWITCH_DESCRIPTION = Regex("hyper-v virtual|vethernet", RegexOption.IGNORE_CASE)
 
 /** What matters of a network interface to choose where to look for other devices. */
 internal data class Nic(
@@ -52,6 +58,7 @@ internal fun lanAddresses(nics: List<Nic> = systemNics()): List<Inet4Address> = 
     .filterNot {
         NOT_THE_LAN_NAMES.containsMatchIn(it.name) || NOT_THE_LAN_DESCRIPTIONS.containsMatchIn(it.description)
     }
+    .sortedBy { SWITCH_DESCRIPTION.containsMatchIn(it.description) }
     .flatMap { it.addresses }
     .filterIsInstance<Inet4Address>()
     .filter { it.isSiteLocalAddress }

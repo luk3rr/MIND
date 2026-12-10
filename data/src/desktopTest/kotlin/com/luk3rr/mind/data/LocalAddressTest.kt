@@ -42,6 +42,15 @@ class LocalAddressTest {
     }
 
     @Test
+    fun theAdaptersOfHyperVAreUsedAfterTheOthers() {
+        // The card of a virtual machine, and the one that carries the network of a host with an external switch.
+        val guest = nic("eth0", "10.1.0.4", description = "Microsoft Hyper-V Network Adapter")
+        val switch = nic("eth7", "172.22.0.1", description = "Hyper-V Virtual Ethernet Adapter")
+        assertEquals(listOf("10.1.0.4"), chosen(guest))
+        assertEquals(listOf("192.168.1.9", "172.22.0.1"), chosen(switch, nic("wlan0", "192.168.1.9")))
+    }
+
+    @Test
     fun withNoLocalNetworkThereIsNoAddress() {
         assertEquals(emptyList(), chosen(nic("ham0", "25.41.145.173"), nic("enp1s0", "8.8.8.8")))
     }
