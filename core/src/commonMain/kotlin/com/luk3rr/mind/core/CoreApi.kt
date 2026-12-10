@@ -254,7 +254,7 @@ class DefaultCoreApi(
                 ),
             )
         } ?: NoBookReader
-        AcervoApiImpl(service, reader)
+        AcervoApiImpl(service, reader, it.fixedRoot)
     } ?: NoAcervo
     private val identities = com.luk3rr.mind.core.planning.PlanningDevice(factory, dataDir, stores, registry, ids)
     private val collectionsService =

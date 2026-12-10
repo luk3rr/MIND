@@ -106,7 +106,9 @@ internal actual fun systemOpener(): com.luk3rr.mind.core.library.FileOpener? = n
 // PDFBox needs the desktop Java, so Android reads PDF files with PDFium.
 internal actual fun pdfDocuments(dataDir: String): com.luk3rr.mind.core.reader.PdfDocuments? = PdfiumDocuments()
 
-internal actual fun bookFiles(dataDir: String): com.luk3rr.mind.core.acervo.BookFiles? = null
+// The books live in the private data folder: reading a folder of the person would need a new permission.
+internal actual fun bookFiles(dataDir: String): com.luk3rr.mind.core.acervo.BookFiles? =
+    FolderBookFiles(dataDir, fixedRoot = "$dataDir/books", receivedFolder = "")
 
 // Android installs updates by hand from the APK; it does not look for them.
 internal actual fun linkOpener(): com.luk3rr.mind.core.LinkOpener? = null

@@ -1,5 +1,5 @@
 /*
- * Filename: DesktopBookFiles.kt
+ * Filename: FolderBookFiles.kt
  * Created on: December 7, 2026
  * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
  */
@@ -12,9 +12,14 @@ import com.luk3rr.mind.core.acervo.Listing
 import com.luk3rr.mind.core.acervo.OTHER_BOOK_FORMATS_NAMES
 import com.luk3rr.mind.core.acervo.extensionOf
 import com.luk3rr.mind.core.acervo.isHiddenName
+import com.luk3rr.mind.core.sync.ByteSink
+import com.luk3rr.mind.core.sync.Incoming
+import com.luk3rr.mind.core.sync.SyncErrorCode
+import com.luk3rr.mind.core.sync.SyncException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.FileOutputStream
 import java.io.IOException
 import java.nio.file.FileVisitResult
 import java.nio.file.Files
@@ -23,7 +28,6 @@ import java.nio.file.SimpleFileVisitor
 import java.nio.file.attribute.BasicFileAttributes
 import java.security.MessageDigest
 
-private const val HASH_BUFFER = 1 shl 20
 private const val MAX_OPF_BYTES = 2L shl 20
 private const val MAX_COVER_BYTES = 20L shl 20
 private val OPF_TITLE =
@@ -35,18 +39,52 @@ private val OPF_CREATOR =
 private fun unescaped(text: String) = text.replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"")
     .replace("&apos;", "'").replace("&amp;", "&")
 
+private val HASH_NAME = Regex("^[0-9a-f]{64}$")
+private const val PART = ".part"
+private const val INCOMING = ".incoming"
+private const val MAX_NAME = 120
+private val UNSAFE_NAME = Regex("[\\\\/:*?\"<>|\\p{Cntrl}]")
+
+/** A name a file can have on every platform, taken from [name], without folders and without `.pdf`. */
+private fun safeStem(name: String): String {
+    val base = name.trim().substringAfterLast('/').substringAfterLast('\\')
+    val stem = if (extensionOf(base) == "pdf") base.dropLast(".pdf".length) else base
+    return stem.replace(UNSAFE_NAME, " ").trim().trimStart('.').take(MAX_NAME).trim().ifEmpty { "livro" }
+}
+
+/** A download or a new file that grows at its end; closing it keeps what arrived. */
+private class Growing(private val file: File) : Incoming {
+    private var output: FileOutputStream? = null
+
+    private fun stream() = output ?: FileOutputStream(file, true).also { output = it }
+
+    override fun write(bytes: ByteArray, offset: Int, length: Int) = stream().write(bytes, offset, length)
+
+    override fun close() {
+        output?.close()
+        output = null
+    }
+}
+
 /**
- * The book folder on a desktop: it lists the PDFs without opening them, follows no link to a folder and enters no
- * hidden one, and reads nothing else but the Calibre files beside a book. Covers are kept under `cache/acervo` of the
- * data folder; they are made again when missing.
+ * The folder of the books of a device: it lists the PDFs without opening them, follows no link to a folder and enters
+ * no hidden one, and reads nothing else but the Calibre files beside a book. What arrives from another device or is
+ * added goes to [receivedFolder] under it, as a new file; nothing that was there is ever written over. Covers are
+ * kept under `cache/acervo` of the data folder; they are made again when missing.
  */
 @Suppress("TooManyFunctions") // one function for each thing the port asks of the folder
-internal class DesktopBookFiles(dataDir: String) : BookFiles {
+internal class FolderBookFiles(
+    dataDir: String,
+    /** The folder of a device that does not let the person choose one. */
+    override val fixedRoot: String? = null,
+    override val receivedFolder: String = "MIND",
+) : BookFiles {
     private val covers = File(dataDir, "cache/acervo")
 
     private fun file(root: String, relPath: String) = File(root, relPath)
 
     override suspend fun accessible(root: String) = withContext(Dispatchers.IO) {
+        if (root == fixedRoot) File(root).mkdirs()
         File(root).let { it.isDirectory && it.canRead() }
     }
 
@@ -100,17 +138,84 @@ internal class DesktopBookFiles(dataDir: String) : BookFiles {
         file(root, relPath).takeIf { it.isFile }?.let { FoundFile(relPath, it.length(), it.lastModified()) }
     }
 
-    override suspend fun hash(root: String, relPath: String): String = withContext(Dispatchers.IO) {
-        val digest = MessageDigest.getInstance("SHA-256")
-        file(root, relPath).inputStream().use { input ->
-            val buffer = ByteArray(HASH_BUFFER)
-            while (true) {
-                val read = input.read(buffer)
-                if (read < 0) break
-                digest.update(buffer, 0, read)
+    override suspend fun hash(root: String, relPath: String): String =
+        withContext(Dispatchers.IO) { sha256Hex(file(root, relPath)) }
+
+    override fun digest(bytes: ByteArray): String =
+        MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+
+    private fun arrivals(root: String) = File(File(root, receivedFolder), INCOMING)
+
+    private fun partOf(root: String, hash: String): File {
+        if (!HASH_NAME.matches(hash)) {
+            throw SyncException(SyncErrorCode.HASH_MISMATCH, "Invalid file name in the exchange.")
+        }
+        return File(arrivals(root), hash + PART)
+    }
+
+    /** Moves [source] to a name of the folder of arrivals that no file has, made from [name]. */
+    private fun keep(root: String, source: File, name: String): FoundFile {
+        val folder = File(root, receivedFolder).apply { mkdirs() }
+        val stem = safeStem(name)
+        val target = generateSequence(1) { it + 1 }
+            .map { File(folder, if (it == 1) "$stem.pdf" else "$stem ($it).pdf") }
+            .first { !it.exists() }
+        // Without replacing: a file that appeared under the name meanwhile is the person's and stays.
+        Files.move(source.toPath(), target.toPath())
+        val relPath = listOf(receivedFolder, target.name).filter { it.isNotEmpty() }.joinToString("/")
+        return FoundFile(relPath, target.length(), target.lastModified())
+    }
+
+    override suspend fun partLength(root: String, hash: String): Long =
+        withContext(Dispatchers.IO) { partOf(root, hash).length() }
+
+    override suspend fun appendPart(root: String, hash: String): Incoming = withContext(Dispatchers.IO) {
+        partOf(root, hash).also { it.parentFile?.mkdirs() }.let(::Growing)
+    }
+
+    override suspend fun finishPart(root: String, hash: String, size: Long, name: String): FoundFile? =
+        withContext(Dispatchers.IO) {
+            val part = partOf(root, hash)
+            if (part.length() == size && sha256Hex(part) == hash) {
+                keep(root, part, name)
+            } else {
+                part.delete()
+                null
             }
         }
-        digest.digest().joinToString("") { "%02x".format(it) }
+
+    override suspend fun discardPart(root: String, hash: String) {
+        withContext(Dispatchers.IO) { partOf(root, hash).delete() }
+    }
+
+    override suspend fun parts(root: String): List<String> = withContext(Dispatchers.IO) {
+        arrivals(root).listFiles().orEmpty().map { it.name }.filter { it.endsWith(PART) }
+            .map { it.removeSuffix(PART) }.filter { HASH_NAME.matches(it) }
+    }
+
+    override suspend fun import(root: String, name: String, write: suspend (ByteSink) -> Unit): FoundFile =
+        withContext(Dispatchers.IO) {
+            val draft = File.createTempFile("import-", PART, arrivals(root).apply { mkdirs() })
+            try {
+                Growing(draft).use { write(it) }
+                keep(root, draft, name)
+            } finally {
+                draft.delete()
+            }
+        }
+
+    override suspend fun free(root: String): Long = withContext(Dispatchers.IO) {
+        generateSequence(File(root)) { it.parentFile }.firstOrNull { it.exists() }?.usableSpace ?: 0
+    }
+
+    override suspend fun read(root: String, relPath: String, from: Long, sink: ByteSink) = withContext(Dispatchers.IO) {
+        val file = file(root, relPath)
+        if (!file.isFile) throw SyncException(SyncErrorCode.FILE_MISSING, "The file is not here.")
+        file.copyTo(sink, from)
+    }
+
+    override suspend fun delete(root: String, relPath: String) {
+        withContext(Dispatchers.IO) { file(root, relPath).delete() }
     }
 
     /** The text of `metadata.opf` beside a book, when there is one of a sane size. */

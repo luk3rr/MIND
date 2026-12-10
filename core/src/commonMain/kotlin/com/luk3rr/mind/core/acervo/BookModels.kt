@@ -14,6 +14,9 @@ object BookStatus {
     const val NEW = "new"
     const val OK = "ok"
 
+    /** The catalog has the book and this device never had its file. */
+    const val REMOTE = "remote"
+
     /** The folder is there and the file is not. */
     const val MISSING = "missing"
 
@@ -60,6 +63,14 @@ data class BookView(
     val hidden: Boolean = false,
     /** Whether [title] is a name the person gave. */
     val renamed: Boolean = false,
+    /** Whether the file is on this device. */
+    val here: Boolean = true,
+    /** Whether the app made the file here (downloaded or added), so it can be removed from this device. */
+    val managed: Boolean = false,
+    /** The names of the other devices that have the file. */
+    val elsewhere: List<String> = emptyList(),
+    /** Whether this device asked for the file and does not have it yet. */
+    val wished: Boolean = false,
 ) {
     /** Whether the person is at the last page. */
     val finished: Boolean get() = page != null && pages != null && page >= pages

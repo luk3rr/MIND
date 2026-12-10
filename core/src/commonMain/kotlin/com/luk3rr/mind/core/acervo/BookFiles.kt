@@ -6,11 +6,22 @@
 
 package com.luk3rr.mind.core.acervo
 
+import com.luk3rr.mind.core.sync.ByteSink
+import com.luk3rr.mind.core.sync.Incoming
+
 /**
- * The files of the catalog on a platform. It only reads the folder of the books and only writes the cache of covers,
- * which can be deleted at any time.
+ * The files of the catalog on a platform. In the folder of the books it only makes new files, for what arrives from
+ * another device or is added, and removes those; the files that were there are only read. The cache of covers can be
+ * deleted at any time.
  */
+@Suppress("TooManyFunctions") // one function for each thing asked of the folder
 interface BookFiles {
+    /** The folder of a device that does not let the person choose one; `null` where the person chooses. */
+    val fixedRoot: String? get() = null
+
+    /** Where new files go, under the folder; empty for the folder itself. */
+    val receivedFolder: String get() = ""
+
     /** Whether the folder can be read. */
     suspend fun accessible(root: String): Boolean
 
@@ -42,6 +53,37 @@ interface BookFiles {
     suspend fun hasCover(name: String): Boolean
 
     suspend fun deleteCover(name: String)
+
+    /** The SHA-256 of [bytes], in lowercase hexadecimal. */
+    fun digest(bytes: ByteArray): String
+
+    /** How many bytes of the download of the file [hash] are already here. */
+    suspend fun partLength(root: String, hash: String): Long
+
+    /** Opens the download of the file [hash] to add bytes at its end. */
+    suspend fun appendPart(root: String, hash: String): Incoming
+
+    /**
+     * Checks the download of [hash] (its size must be [size] and its SHA-256 [hash]) and gives it a name made from
+     * [name] that no file has; `null`, and the download is gone, when it does not match.
+     */
+    suspend fun finishPart(root: String, hash: String, size: Long, name: String): FoundFile?
+
+    suspend fun discardPart(root: String, hash: String)
+
+    /** The hashes of the downloads that are not finished. */
+    suspend fun parts(root: String): List<String>
+
+    /** Makes a new file from what [write] gives, under a name made from [name] that no file has. */
+    suspend fun import(root: String, name: String, write: suspend (ByteSink) -> Unit): FoundFile
+
+    /** The bytes free on the disk of the folder. */
+    suspend fun free(root: String): Long
+
+    /** Streams a file from its byte [from] on; `FILE_MISSING` when it is not there. */
+    suspend fun read(root: String, relPath: String, from: Long, sink: ByteSink)
+
+    suspend fun delete(root: String, relPath: String)
 }
 
 /** The extensions of the book formats that are not read yet, so a scan can say they were seen. */

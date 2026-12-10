@@ -4,15 +4,15 @@ Verification command: `make quality && ./gradlew :core:desktopTest :data:desktop
 no AVD `tablet`; `make check` no fim. Um commit atômico por unit, cada um autorizado pelo dono.
 
 ## UNIT-1 — banco e troca
-- [ ] T-1.1 Migração `acervo/0002_sync.sql` e linhas/DAO novas (NFR-4)
-- [ ] T-1.2 `ACERVO_RULES`, `ExchangingStore` no `SqlAcervoStore`, cópia antes da troca
-- [ ] T-1.3 Testes: migração com dados, classificação de colunas, fusão aleatória, leitura num catálogo grande
+- [x] T-1.1 Migração `acervo/0002_sync.sql` e linhas/DAO novas (NFR-4)
+- [x] T-1.2 `ACERVO_RULES`, `ExchangingStore` no `SqlAcervoStore`, cópia antes da troca
+- [x] T-1.3 Testes: migração com dados, classificação de colunas, fusão aleatória, leitura num catálogo grande
 
 ## UNIT-2 — regras do catálogo
-- [ ] T-2.1 `BookFiles` em `jvmShared`: importar em partes, `.incoming`, nome livre, apagar cópia do app
-- [ ] T-2.2 Varredura e abertura pelo caminho local; cópias; anexar por hash
-- [ ] T-2.3 Adicionar, pedir/cancelar, remover deste aparelho, remover do catálogo, hashes e capas em segundo plano
-- [ ] T-2.4 Testes com PDFs e pastas fictícios
+- [x] T-2.1 `BookFiles` em `jvmShared`: importar em partes, `.incoming`, nome livre, apagar cópia do app
+- [x] T-2.2 Varredura e abertura pelo caminho local; cópias; anexar por hash
+- [x] T-2.3 Adicionar, pedir/cancelar, remover deste aparelho, remover do catálogo, hashes e capas em segundo plano
+- [x] T-2.4 Testes com PDFs e pastas fictícios
 
 ## UNIT-3 — sincronização e fila
 - [ ] T-3.1 Banco compartilhado `acervo`, aviso ao vivo, protocolo 6, vetores e `docs/sync-protocol.md`

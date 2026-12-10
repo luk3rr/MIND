@@ -7,6 +7,7 @@
 package com.luk3rr.mind.core
 
 import com.luk3rr.mind.core.acervo.AcervoService
+import com.luk3rr.mind.core.acervo.AddedBook
 import com.luk3rr.mind.core.acervo.BookDetails
 import com.luk3rr.mind.core.acervo.BookReader
 import com.luk3rr.mind.core.acervo.BookReaderInfo
@@ -23,6 +24,7 @@ import com.luk3rr.mind.core.contract.ReaderOutline
 import com.luk3rr.mind.core.contract.ReaderSearch
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.fail
+import com.luk3rr.mind.core.sync.ByteSink
 
 /** The reader of the books of the catalog; every call names the folder and the book. */
 interface BookReaderApi {
@@ -48,12 +50,30 @@ interface BookReaderApi {
  * The catalog of books of a folder the person chose (the Acervo), above the workspaces. The folder is given with each
  * call, because it belongs to the device, not to the catalog.
  */
+@Suppress("TooManyFunctions") // one function per thing the person can do with the catalog
 interface AcervoApi {
     /** Whether this device can keep a catalog of books. */
     val available: Boolean get() = false
 
     /** The reader of the books. */
     val reader: BookReaderApi get() = NoBookReader
+
+    /** The folder of the books of a device that does not let the person choose one; `null` where they choose. */
+    val fixedFolder: String? get() = null
+
+    /** Tells the folder of the books on this device, for what happens with no screen open (downloads, uploads). */
+    fun useFolder(root: String?) = Unit
+
+    /** Adds a PDF of this device: [write] gives its bytes, which are copied to the folder of the books. */
+    suspend fun add(name: String, write: suspend (ByteSink) -> Unit): Result<AddedBook> = unavailable()
+
+    /** Asks for the file of a book of another device; kept until it arrives or [cancel]. */
+    suspend fun ask(uid: String): Result<EmptyOutput> = unavailable()
+
+    suspend fun cancel(uid: String): Result<EmptyOutput> = unavailable()
+
+    /** Deletes the copy the app keeps on this device; the book stays in the catalog. */
+    suspend fun removeCopy(uid: String): Result<EmptyOutput> = unavailable()
 
     /** The books of the catalog, whether it may be changed and whether [root] can be reached; never scans. */
     suspend fun load(root: String?): Result<CatalogView> = unavailable()
@@ -112,8 +132,28 @@ internal class BookReaderApiImpl(private val reader: BookReader) : BookReaderApi
     override suspend fun release(root: String, uid: String) = reader.release(root, uid)
 }
 
-internal class AcervoApiImpl(private val service: AcervoService, override val reader: BookReaderApi) : AcervoApi {
+@Suppress("TooManyFunctions") // one function per function of the interface
+internal class AcervoApiImpl(
+    private val service: AcervoService,
+    override val reader: BookReaderApi,
+    private val fixed: String?,
+) : AcervoApi {
     override val available: Boolean get() = true
+
+    override val fixedFolder: String? get() = fixed
+
+    override fun useFolder(root: String?) {
+        service.folder = fixed ?: root
+    }
+
+    override suspend fun add(name: String, write: suspend (ByteSink) -> Unit) =
+        service.copies.add(service.folder, name, write)
+
+    override suspend fun ask(uid: String) = service.copies.wish(uid, service.folder)
+
+    override suspend fun cancel(uid: String) = service.copies.cancel(uid)
+
+    override suspend fun removeCopy(uid: String) = service.copies.removeCopy(service.folder, uid)
 
     override suspend fun load(root: String?) = service.load(root)
 

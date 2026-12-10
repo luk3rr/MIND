@@ -14,6 +14,8 @@ import com.luk3rr.mind.core.ingestion.ExtractionException
 import com.luk3rr.mind.core.reader.Glyph
 import com.luk3rr.mind.core.reader.PdfDocuments
 import com.luk3rr.mind.core.reader.PixelArea
+import com.luk3rr.mind.core.sync.ByteSink
+import com.luk3rr.mind.core.sync.Incoming
 import kotlinx.coroutines.yield
 
 internal const val ROOT = "/books"
@@ -69,6 +71,72 @@ internal class FakeBookFiles : BookFiles {
 
     override suspend fun deleteCover(name: String) {
         cache.remove(name)
+    }
+
+    var fixed: String? = null
+    override val fixedRoot: String? get() = fixed
+    override var receivedFolder: String = "MIND"
+    val downloads = mutableMapOf<String, String>()
+    var freeBytes = Long.MAX_VALUE
+
+    override fun digest(bytes: ByteArray) = "digest:" + bytes.decodeToString()
+
+    private fun pathFor(name: String): String {
+        val stem = name.removeSuffix(".pdf")
+        val folder = if (receivedFolder.isEmpty()) "" else "$receivedFolder/"
+        return generateSequence(1) { it + 1 }
+            .map { folder + if (it == 1) "$stem.pdf" else "$stem ($it).pdf" }
+            .first { it !in disk }
+    }
+
+    private fun keep(name: String, content: String): FoundFile {
+        val path = pathFor(name)
+        put(path, content.length.toLong(), 2_000, content)
+        return FoundFile(path, content.length.toLong(), 2_000)
+    }
+
+    override suspend fun partLength(root: String, hash: String) = downloads[hash]?.length?.toLong() ?: 0
+
+    override suspend fun appendPart(root: String, hash: String) = object : Incoming {
+        override fun write(bytes: ByteArray, offset: Int, length: Int) {
+            downloads[hash] = downloads[hash].orEmpty() + bytes.decodeToString(offset, offset + length)
+        }
+
+        override fun close() = Unit
+    }
+
+    override suspend fun finishPart(root: String, hash: String, size: Long, name: String): FoundFile? {
+        val content = downloads.remove(hash) ?: return null
+        return if (content.length.toLong() == size && "sha:$content" == hash) keep(name, content) else null
+    }
+
+    override suspend fun discardPart(root: String, hash: String) {
+        downloads.remove(hash)
+    }
+
+    override suspend fun parts(root: String) = downloads.keys.toList()
+
+    override suspend fun import(root: String, name: String, write: suspend (ByteSink) -> Unit): FoundFile {
+        var content = ""
+        write(
+            object : ByteSink {
+                override fun write(bytes: ByteArray, offset: Int, length: Int) {
+                    content += bytes.decodeToString(offset, offset + length)
+                }
+            },
+        )
+        return keep(name, content)
+    }
+
+    override suspend fun free(root: String) = freeBytes
+
+    override suspend fun read(root: String, relPath: String, from: Long, sink: ByteSink) {
+        val bytes = checkNotNull(disk[relPath]).content.encodeToByteArray()
+        sink.write(bytes, from.toInt(), bytes.size - from.toInt())
+    }
+
+    override suspend fun delete(root: String, relPath: String) {
+        disk.remove(relPath)
     }
 }
 

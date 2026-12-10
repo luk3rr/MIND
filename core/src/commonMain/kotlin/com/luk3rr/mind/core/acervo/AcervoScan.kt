@@ -21,7 +21,12 @@ internal class ScanPlan(
     val missing: List<String>,
 )
 
-private class Known(val book: BookRow, val file: BookFileRow?)
+/** Where the file of a book is on this device: the path kept for the device, else the one the book came with. */
+internal fun pathOf(book: BookRow, file: BookFileRow?): String = file?.relPath?.ifEmpty { null } ?: book.relPath
+
+private class Known(val book: BookRow, val file: BookFileRow) {
+    val path get() = pathOf(book, file)
+}
 
 private fun fileRow(uid: String, found: FoundFile, status: String, previous: BookFileRow?, now: String) = BookFileRow(
     bookUid = uid,
@@ -32,6 +37,9 @@ private fun fileRow(uid: String, found: FoundFile, status: String, previous: Boo
     coverName = previous?.coverName,
     titleSource = previous?.titleSource ?: TitleSource.FILE,
     seenAt = now,
+    relPath = found.relPath,
+    hash = previous?.hash,
+    managed = previous?.managed == true,
 )
 
 /** The actions and the names of the books a scan touched, collected while it compares. */
@@ -44,7 +52,9 @@ private class Collector {
 }
 
 /**
- * Compares what a folder holds with the catalog, reading nothing from the books: a file with the size and date it had
+ * Compares what a folder holds with the books that have a file on this device (the others of the catalog are on other
+ * devices, and a new file with the content of one of them becomes its file), reading nothing from the books it knows:
+ * a file with the size and date it had
  * is the same file; one with others was edited (it keeps its identity and its progress, and its name, cover and page
  * count are made again); one that is gone and has a twin of the same content elsewhere was moved; one that is gone
  * stays in the catalog as missing. A file is only read to tell a move, and only when its size is that of a book that
@@ -53,14 +63,16 @@ private class Collector {
 internal class AcervoScan(private val files: BookFiles, private val ids: IdSource) {
     suspend fun plan(root: String, rows: AcervoRows, listing: Listing): ScanPlan {
         val fileOf = rows.files.associateBy { it.bookUid }
-        val known = rows.books.filter { !it.deleted }.map { Known(it, fileOf[it.uid]) }
+        val live = rows.books.filter { !it.deleted }
+        val known = live.mapNotNull { book -> fileOf[book.uid]?.let { Known(book, it) } }
         val present = listing.pdfs.associateBy { it.relPath }
-        val byPath = known.associateBy { it.book.relPath }
+        val byPath = known.associateBy { it.path }
         val out = Collector()
         samePaths(present, byPath, out)
-        val lost = known.filter { it.book.relPath !in present }.toMutableList()
+        val lost = known.filter { it.path !in present }.toMutableList()
         val unmatched = findMoves(root, listing.pdfs.filter { it.relPath !in byPath }, lost, out)
-        addNew(unmatched, out)
+        val elsewhere = live.filter { it.uid !in fileOf }.toMutableList()
+        addNew(attach(root, unmatched, elsewhere, out), out)
         markMissing(lost, out)
         return ScanPlan(out.actions, out.added, out.changed, out.moved, out.missing)
     }
@@ -72,11 +84,14 @@ internal class AcervoScan(private val files: BookFiles, private val ids: IdSourc
             val file = match.file
             val row = match.book
             when {
-                file == null || file.size != found.size || file.modifiedMs != found.modifiedMs -> {
+                file.size != found.size || file.modifiedMs != found.modifiedMs -> {
                     out.changed += row.uid
                     out.actions += { now ->
                         updateBook(row.uid, row.relPath, row.title, null)
-                        saveFile(fileRow(row.uid, found, BookStatus.NEW, file, now))
+                        describeBook(row.uid, null, null, null, null)
+                        // A file that was edited is the person's: the app does not delete it any more.
+                        val edited = fileRow(row.uid, found, BookStatus.NEW, file, now)
+                        saveFile(edited.copy(hash = null, managed = false))
                     }
                 }
 
@@ -103,13 +118,32 @@ internal class AcervoScan(private val files: BookFiles, private val ids: IdSourc
                 lost.remove(twin)
                 out.moved += twin.book.uid
                 val row = twin.book
-                out.actions += { now ->
-                    updateBook(row.uid, found.relPath, row.title, row.contentHash)
-                    saveFile(fileRow(row.uid, found, BookStatus.OK, twin.file, now))
-                }
+                out.actions += { now -> saveFile(fileRow(row.uid, found, BookStatus.OK, twin.file, now)) }
             }
         }
         return unmatched
+    }
+
+    /**
+     * Gives the new files that hold a book of another device to that book; the rest are returned. A file is only read
+     * when its size is that of a book without a file here.
+     */
+    private suspend fun attach(
+        root: String,
+        found: List<FoundFile>,
+        elsewhere: MutableList<BookRow>,
+        out: Collector,
+    ): List<FoundFile> = found.filter { file ->
+        val sized = elsewhere.filter { it.size == file.size && it.contentHash != null }
+        val hash = if (sized.isEmpty()) null else files.hash(root, file.relPath)
+        val book = sized.firstOrNull { it.contentHash == hash }
+        if (book != null) {
+            elsewhere.remove(book)
+            out.actions += { now ->
+                saveFile(fileRow(book.uid, file, BookStatus.NEW, null, now).copy(hash = hash))
+            }
+        }
+        book == null
     }
 
     private fun addNew(found: List<FoundFile>, out: Collector) {
@@ -124,18 +158,15 @@ internal class AcervoScan(private val files: BookFiles, private val ids: IdSourc
     }
 
     private fun markMissing(lost: List<Known>, out: Collector) {
-        for (book in lost.filter { it.file?.status != BookStatus.MISSING }) {
+        for (book in lost.filter { it.file.status != BookStatus.MISSING }) {
             out.missing += book.book.uid
-            out.actions += { now ->
-                val none = BookFileRow(book.book.uid, 0, 0, BookStatus.MISSING, null, null, TitleSource.FILE, now)
-                saveFile((book.file ?: none).copy(status = BookStatus.MISSING, seenAt = now))
-            }
+            out.actions += { now -> saveFile(book.file.copy(status = BookStatus.MISSING, seenAt = now)) }
         }
     }
 
     /** Whether [found] is the file of [lost] under another path. */
     private suspend fun twinOf(lost: Known, found: FoundFile, root: String): Boolean {
-        val file = lost.file ?: return false
+        val file = lost.file
         if (file.size != found.size) return false
         val hash = lost.book.contentHash ?: return file.modifiedMs == found.modifiedMs
         return files.hash(root, found.relPath) == hash
