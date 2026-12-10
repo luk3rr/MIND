@@ -24,6 +24,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
@@ -35,6 +36,8 @@ import com.luk3rr.mind.ui.controls.OutlinedTextField
 import com.luk3rr.mind.ui.controls.TextButton
 import com.luk3rr.mind.ui.theme.MindTheme
 import com.luk3rr.mind.ui.theme.Space
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 
 /** Test tag of the title of the screen that is showing. */
@@ -67,14 +70,20 @@ fun MindApp(
     brand: AppBrand = AppBrand(),
     /** Where a desktop window sends the Esc nothing else used, to step back like the back button of Android. */
     backKey: BackKey? = null,
+    /** Where a desktop window sends the keys of the open PDFs (Ctrl+Tab, Ctrl+W). */
+    pdfKeys: PdfKeys? = null,
 ) {
     val model = remember { AppModel(openCore, defaultDataDir, openSync, memory) }
     LaunchedEffect(model) { model.resume() }
+    LaunchedEffect(model) {
+        snapshotFlow { model.pdfsToRemember() }.filterNotNull().collect(model::rememberPdfs)
+    }
     // A screen that goes away closes its port and leaves the network, or the next one cannot listen where it did.
     DisposableEffect(model) { onDispose { model.close() } }
     val appearance = remember { Appearance(memory) }
     // Choosing a tab may change the workspace, so it runs above the screens.
     val rootScope = rememberCoroutineScope()
+    if (pdfKeys != null) AttachPdfKeys(pdfKeys, model, rootScope)
     // The core exists once a folder is open; the stage is what tells that it changed.
     val notices = updateModel(model.core.takeIf { model.stage != Stage.Folder }, updates)
     androidx.compose.runtime.CompositionLocalProvider(
@@ -107,6 +116,27 @@ fun MindApp(
                 }
                 BookWindows(model.acervo, keyboardHints)
             }
+        }
+    }
+}
+
+/** Makes the keys of the window act on the open PDFs while the app is on screen. */
+@Composable
+private fun AttachPdfKeys(keys: PdfKeys, model: AppModel, scope: CoroutineScope) {
+    DisposableEffect(keys, model, scope) {
+        keys.step = { by ->
+            val any = model.pdfs.tabs.isNotEmpty()
+            if (any) scope.launch { model.stepPdf(by) }
+            any
+        }
+        keys.close = {
+            val shown = model.pdfs.visible
+            if (shown != null) scope.launch { model.closePdf(shown) }
+            shown != null
+        }
+        onDispose {
+            keys.step = null
+            keys.close = null
         }
     }
 }

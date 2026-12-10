@@ -753,6 +753,7 @@ fun ComposeUiTest.show(
     updates: com.luk3rr.mind.ui.app.UpdateNotices? = null,
     memory: com.luk3rr.mind.ui.app.SessionMemory? = null,
     backKey: com.luk3rr.mind.ui.app.BackKey? = null,
+    pdfKeys: com.luk3rr.mind.ui.app.PdfKeys? = null,
 ) {
     setContent {
         Box(Modifier.width(width.dp).fillMaxHeight()) {
@@ -773,6 +774,7 @@ fun ComposeUiTest.show(
                 updates = updates,
                 memory = memory,
                 backKey = backKey,
+                pdfKeys = pdfKeys,
             )
         }
     }

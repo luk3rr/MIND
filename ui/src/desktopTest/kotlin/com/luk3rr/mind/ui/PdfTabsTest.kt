@@ -6,6 +6,10 @@
 
 package com.luk3rr.mind.ui
 
+import androidx.compose.ui.InternalComposeUiApi
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsSelected
@@ -17,24 +21,34 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.v2.runComposeUiTest
 import com.luk3rr.mind.ui.app.BackKey
+import com.luk3rr.mind.ui.app.PdfKeys
 import com.luk3rr.mind.ui.app.Section
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 /** Several PDFs open at once: the tabs, the list at the top right corner and what each one keeps. */
-@OptIn(ExperimentalTestApi::class)
+@Suppress("TooManyFunctions") // one function per thing checked, and the steps they share
+@OptIn(ExperimentalTestApi::class, InternalComposeUiApi::class)
 class PdfTabsTest {
     private val reader = ScriptedReader()
     private val acervo = ScriptedAcervo(mutableListOf(book("a", "Cálculo")))
 
-    private fun ComposeUiTest.openLibrary(width: Int = 1000, backKey: BackKey? = null, books: Boolean = false) {
+    private fun ComposeUiTest.openLibrary(
+        width: Int = 1000,
+        backKey: BackKey? = null,
+        books: Boolean = false,
+        memory: Prefs = Prefs(),
+        keys: PdfKeys? = null,
+    ) {
         val core = if (books) {
             ScriptedCore(ScriptedStudy(cards(1)), library = library(), reader = reader, acervo = acervo)
         } else {
             ScriptedCore(ScriptedStudy(cards(1)), library = library(), reader = reader)
         }
-        val memory = Prefs().apply { chosen["acervo.folder"] = "/livros" }
-        show(core, width = width, memory = memory, backKey = backKey)
+        memory.chosen["acervo.folder"] = "/livros"
+        show(core, width = width, memory = memory, backKey = backKey, pdfKeys = keys)
         goTo(Section.BIBLIOTECA)
         waitForIdle()
     }
@@ -153,4 +167,64 @@ class PdfTabsTest {
         // Inside the workspace of the material, in the library.
         assertEquals(1, count("read-1"))
     }
+
+    @Test
+    fun theListComesBackInTheNextRunWithPageAndZoomAndNothingOnScreen() {
+        val memory = Prefs()
+        runComposeUiTest {
+            openLibrary(memory = memory)
+            read(1)
+            click("reader-next")
+            click("reader-zoom-in")
+            click("reader-back")
+        }
+        val zoomed = reader.drawn.last { it.first == 2 }.second
+        // What the database remembers of a material is only its page.
+        reader.lastPage = 2
+        reader.opened.clear()
+        runComposeUiTest {
+            openLibrary(memory = memory)
+            assertEquals(0, count("reader"))
+            assertEquals(emptyList(), reader.opened)
+            onNodeWithTag("pdfs-open").assertTextContains("Abertos (1)")
+            click("pdfs-open")
+            click("pdfs-item-0")
+            onPage(2)
+            assertEquals(zoomed, reader.drawn.last { it.first == 2 }.second)
+        }
+    }
+
+    @Test
+    fun aListThatCannotBeReadIsIgnored() = runComposeUiTest {
+        openLibrary(memory = Prefs().apply { chosen["openPdfs#/data"] = "{ broken" })
+        assertEquals(0, count("pdfs-open"))
+    }
+
+    @Test
+    fun theKeysGoBetweenThePdfsAndCloseTheOneOnScreen() = runComposeUiTest {
+        val keys = PdfKeys()
+        openLibrary(keys = keys)
+        assertFalse(keys.onKey(ctrl(Key.Tab)))
+        read(1)
+        click("reader-back")
+        read(2)
+        assertTrue(runOnIdle { keys.onKey(ctrl(Key.Tab)) })
+        waitForIdle()
+        onNodeWithTag("pdf-tab-0").assertIsSelected()
+        runOnIdle { keys.onKey(ctrl(Key.Tab, shift = true)) }
+        waitForIdle()
+        onNodeWithTag("pdf-tab-1").assertIsSelected()
+        assertTrue(runOnIdle { keys.onKey(ctrl(Key.W)) })
+        waitForIdle()
+        onNodeWithTag("pdfs-open").assertTextContains("Abertos (1)")
+        click("reader-back")
+        assertFalse(runOnIdle { keys.onKey(ctrl(Key.W)) })
+        runOnIdle { keys.onKey(ctrl(Key.Tab)) }
+        waitForIdle()
+        assertEquals(1, count("reader"))
+        assertFalse(keys.onKey(KeyEvent(Key.W, KeyEventType.KeyDown)))
+    }
+
+    private fun ctrl(key: Key, shift: Boolean = false) =
+        KeyEvent(key, KeyEventType.KeyDown, isCtrlPressed = true, isShiftPressed = shift)
 }

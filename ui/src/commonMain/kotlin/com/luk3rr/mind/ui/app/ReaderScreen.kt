@@ -62,6 +62,10 @@ private val READER_HELP = listOf(
         "Navegação",
         listOf("← → ou h l" to "página anterior e seguinte", "j k" to "rolar", "gg G" to "início e fim do documento"),
     ),
+    HelpGroup(
+        "PDFs abertos",
+        listOf("Ctrl+Tab e Ctrl+Shift+Tab" to "próximo e anterior", "Ctrl+W" to "fechar"),
+    ),
     HelpGroup("Busca", listOf("/" to "buscar no PDF", "n N" to "próxima e anterior ocorrência")),
     HelpGroup(
         "Zoom",

@@ -10,6 +10,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.add
+import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.floatOrNull
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.putJsonArray
 
 /** What tells one open PDF from another: opening the same one again goes to its tab. */
 sealed interface PdfKey {
@@ -28,6 +38,9 @@ class OpenPdf(
     val origin: String,
     private val firstTitle: String,
 ) {
+    /** Where the PDF was left in an earlier run, until its document answers again. */
+    internal var left = LeftAt()
+
     /** `null` until the PDF is shown for the first time. */
     var session: PdfSession? by mutableStateOf(null)
 
@@ -35,9 +48,21 @@ class OpenPdf(
     private val read: ReaderModel? get() = session?.model?.takeIf { it.info != null }
 
     val title: String get() = read?.info?.title ?: firstTitle
-    val page: Int? get() = read?.page
-    val total: Int? get() = read?.total
+    val page: Int? get() = read?.page ?: left.page
+    val total: Int? get() = read?.total ?: left.total
+
+    /** The chosen zoom; `null` fits the width. */
+    val zoom: Float? get() = read.let { if (it != null) it.zoom else left.zoom }
+    val continuous: Boolean? get() = read?.continuous ?: left.continuous
 }
+
+/** The place of a PDF in the document, as it is remembered between runs. */
+data class LeftAt(
+    val page: Int? = null,
+    val total: Int? = null,
+    val zoom: Float? = null,
+    val continuous: Boolean? = null,
+)
 
 /**
  * The PDFs the person has open, from books and materials alike, and which one is on screen. Only the one on screen is
@@ -89,9 +114,64 @@ class OpenPdfs {
         return tabs[(at + by).mod(tabs.size)]
     }
 
+    /** The list as it is remembered on this device; the documents themselves are not part of it. */
+    fun encode(): String = buildJsonObject {
+        current?.let { put(CURRENT, JsonPrimitive(tabs.indexOf(it))) }
+        putJsonArray(TABS) { tabs.forEach { add(encodeTab(it)) } }
+    }.toString()
+
+    /** Brings back a list that [encode] wrote, with nothing on screen; text it cannot read gives an empty list. */
+    fun restore(text: String) {
+        clear()
+        val root = runCatching { Json.parseToJsonElement(text) as? JsonObject }.getOrNull() ?: return
+        val saved = root[TABS] as? JsonArray ?: return
+        saved.forEach { element -> (element as? JsonObject)?.let(::decodeTab)?.let(tabs::add) }
+        current = (root[CURRENT] as? JsonPrimitive)?.intOrNull?.let(tabs::getOrNull)
+    }
+
     fun clear() {
         tabs.clear()
         current = null
         showing = false
     }
+}
+
+private const val CURRENT = "current"
+private const val TABS = "tabs"
+
+private fun encodeTab(pdf: OpenPdf): JsonObject = buildJsonObject {
+    when (val key = pdf.key) {
+        is PdfKey.Book -> put("book", JsonPrimitive(key.uid))
+
+        is PdfKey.Material -> {
+            put("workspace", JsonPrimitive(key.workspaceId))
+            put("material", JsonPrimitive(key.materialId))
+        }
+    }
+    put("origin", JsonPrimitive(pdf.origin))
+    put("title", JsonPrimitive(pdf.title))
+    pdf.page?.let { put("page", JsonPrimitive(it)) }
+    pdf.total?.let { put("total", JsonPrimitive(it)) }
+    pdf.zoom?.let { put("zoom", JsonPrimitive(it)) }
+    pdf.continuous?.let { put("continuous", JsonPrimitive(it)) }
+}
+
+private fun decodeTab(saved: JsonObject): OpenPdf? {
+    fun value(name: String) = saved[name] as? JsonPrimitive
+    val book = value("book")?.content
+    val workspace = value("workspace")?.intOrNull
+    val material = value("material")?.intOrNull
+    val key = when {
+        book != null -> PdfKey.Book(book)
+        workspace != null && material != null -> PdfKey.Material(workspace, material)
+        else -> return null
+    }
+    val pdf = OpenPdf(key, value("origin")?.content.orEmpty(), value("title")?.content.orEmpty())
+    pdf.left = LeftAt(
+        value("page")?.intOrNull,
+        value("total")?.intOrNull,
+        value("zoom")?.floatOrNull,
+        value("continuous")?.booleanOrNull,
+    )
+    return pdf
 }

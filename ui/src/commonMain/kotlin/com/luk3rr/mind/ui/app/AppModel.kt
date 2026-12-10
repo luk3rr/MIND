@@ -33,6 +33,8 @@ import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeSource
 
+private const val OPEN_PDFS = "openPdfs"
+
 /** Where the person is: choosing a data folder, choosing a workspace, or inside one. */
 sealed interface Stage {
     data object Folder : Stage
@@ -109,6 +111,16 @@ class AppModel(
         acervo.detached = { uid -> pdfs.find(PdfKey.Book(uid))?.let { dropPdf(it) } }
     }
 
+    /** The folder whose list of open PDFs is loaded, under which it is remembered. */
+    private var pdfsOf: String? by mutableStateOf(null)
+
+    /** What to remember of the open PDFs, as the name of the preference and its text. */
+    fun pdfsToRemember(): Pair<String, String>? = pdfsOf?.let { "$OPEN_PDFS#$it" to pdfs.encode() }
+
+    fun rememberPdfs(entry: Pair<String, String>) {
+        memory?.savePreference(entry.first, entry.second)
+    }
+
     /** The id of the workspace the person is inside, if any. */
     private val openWorkspaceId: Int? get() = (stage as? Stage.Inside)?.workspace?.id
 
@@ -135,14 +147,13 @@ class AppModel(
             is PdfKey.Book -> acervo.sessionOf(key.uid)
 
             is PdfKey.Material -> {
-                val left = pdf.session?.model
-                val mode = ReadingMode(initial = left?.continuous ?: readingMode.continuous, general = readingMode)
+                val mode = ReadingMode(initial = pdf.continuous ?: readingMode.continuous, general = readingMode)
                 val model = ReaderModel(
                     api,
                     key.workspaceId,
                     asked ?: ReaderTarget(key.materialId),
                     mode,
-                    leftZoom = left?.zoom,
+                    leftZoom = pdf.zoom,
                 )
                 PdfSession(model, NovoItemModel(api, key.workspaceId))
             }
@@ -161,6 +172,12 @@ class AppModel(
             goTo(Section.BIBLIOTECA)
         }
         showHere(pdf)
+    }
+
+    /** The tab [by] places away; with the reader out of sight, brings back the one that was there. */
+    suspend fun stepPdf(by: Int) {
+        val next = if (pdfs.visible == null) pdfs.current ?: pdfs.tabs.firstOrNull() else pdfs.after(by)
+        next?.let { selectPdf(it) }
     }
 
     /** Puts the reader out of sight; the tabs stay. */
@@ -303,10 +320,13 @@ class AppModel(
         }
         emptyDir = dataDir.takeIf { api.dataFolder.isEmpty() }
         if (emptyDir != null) return
+        pdfs.restore(memory?.preference("$OPEN_PDFS#$dataDir").orEmpty())
+        pdfsOf = dataDir
         startSync(api)
         when (val result = api.listWorkspaces()) {
             is Result.Ok -> {
                 collections.refresh()
+                forgetPdfsOfGoneWorkspaces(result.data.workspaces)
                 show(Stage.Workspaces(result.data.workspaces))
             }
 
@@ -540,6 +560,7 @@ class AppModel(
     fun close() {
         watching?.cancel()
         watching = null
+        pdfsOf = null
         pdfs.clear()
         syncOpen = false
         sync?.api?.let { api -> background.launch { api.stop() } }

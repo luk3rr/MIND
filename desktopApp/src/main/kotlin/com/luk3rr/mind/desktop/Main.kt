@@ -12,6 +12,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.graphics.toComposeImageBitmap
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isMetaPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
@@ -25,6 +32,7 @@ import com.luk3rr.mind.ui.app.AppBrand
 import com.luk3rr.mind.ui.app.BackKey
 import com.luk3rr.mind.ui.app.DesktopMemory
 import com.luk3rr.mind.ui.app.MindApp
+import com.luk3rr.mind.ui.app.PdfKeys
 import com.luk3rr.mind.ui.app.QuickSwitch
 import com.luk3rr.mind.ui.app.ReaderWindowHost
 import com.luk3rr.mind.ui.app.UpdateNotices
@@ -71,7 +79,14 @@ private fun updateNotices(): UpdateNotices {
 @Composable
 private fun ReaderWindow(title: String, raise: Int, onClose: () -> Unit, content: @Composable () -> Unit) {
     val state = rememberWindowState(width = 900.dp, height = 1000.dp)
-    Window(onCloseRequest = onClose, title = title, state = state) {
+    // Ctrl+W closes this window as it closes a tab in the main one.
+    val keys = { event: KeyEvent ->
+        val close = event.type == KeyEventType.KeyDown && event.key == Key.W &&
+            (event.isCtrlPressed || event.isMetaPressed)
+        if (close) onClose()
+        close
+    }
+    Window(onCloseRequest = onClose, title = title, state = state, onPreviewKeyEvent = keys) {
         LaunchedEffect(raise) {
             state.isMinimized = false
             window.toFront()
@@ -100,13 +115,14 @@ private fun window() = application {
     val memory = remember { sessionMemory() }
     val quickSwitch = remember { QuickSwitch() }
     val backKey = remember { BackKey() }
+    val pdfKeys = remember { PdfKeys() }
     val icon = remember { appIcon() }
     Window(
         onCloseRequest = ::exitApplication,
         title = "MIND",
         icon = icon?.let(::BitmapPainter),
         state = rememberMainWindowState(memory),
-        onPreviewKeyEvent = quickSwitch::onKey,
+        onPreviewKeyEvent = { quickSwitch.onKey(it) || pdfKeys.onKey(it) },
         onKeyEvent = backKey::onKey,
     ) {
         val open = { dir: String ->
@@ -134,6 +150,7 @@ private fun window() = application {
                 memory = memory,
                 quickSwitch = quickSwitch,
                 backKey = backKey,
+                pdfKeys = pdfKeys,
                 brand = AppBrand(icon, appVersion()),
                 readerWindow = ReaderWindowHost { title, raise, onClose, content ->
                     ReaderWindow(title, raise, onClose, content)
