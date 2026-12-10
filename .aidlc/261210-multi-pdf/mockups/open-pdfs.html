@@ -1,0 +1,111 @@
+<!doctype html>
+<!--
+  Filename: open-pdfs.html
+  Created on: December 10, 2026
+  Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+-->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MIND · PDFs abertos</title>
+<style>
+.app{--bg:#282A36;--panel:#21222C;--frame:#191A21;--raised:#343746;--line:#44475A;--text:#F8F8F2;--mut:#A7ABBE;--acc:#BD93F9;--warn:#FFB86C;--page:#F4F4F0}
+.app.light{--bg:#FFFBEB;--panel:#F5F0DC;--frame:#EBE6D1;--raised:#FFFFFF;--line:#D9D4C0;--text:#1F1F1F;--mut:#5F5A45;--acc:#644AC9;--warn:#A34D14;--page:#FFFFFF}
+body{margin:0;padding:12px;font:13.5px system-ui,sans-serif;background:var(--background,#fff);color:var(--foreground,#171717)}
+.pick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.pick button{font:inherit;padding:5px 10px;border-radius:6px;border:1px solid var(--border,#ccc);background:var(--secondary,#f2f2f2);color:var(--secondary-foreground,#171717);cursor:pointer}
+.pick button.on{background:var(--primary,#171717);color:var(--primary-foreground,#fff)}
+#note{margin:0 0 10px;color:var(--muted-foreground,#555);min-height:2.6em}
+.app{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;overflow:hidden;position:relative}
+.app.narrow{max-width:390px}
+.row{display:flex}
+.side{width:128px;flex:none;background:var(--frame);border-right:1px solid var(--line);padding:10px 0}
+.side div{padding:6px 12px;color:var(--mut)}
+.side div.on{background:var(--raised);color:var(--text);border-left:3px solid var(--acc);padding-left:9px}
+.main{flex:1;min-width:0}
+.head{display:flex;align-items:flex-end;gap:6px;background:var(--frame);padding:6px 8px 0;border-bottom:1px solid var(--line)}
+.back{color:var(--acc);padding:7px 4px;white-space:nowrap}
+.tabs{display:flex;flex:1;min-width:0;gap:2px;overflow:hidden;align-items:flex-end}
+.tab{display:flex;align-items:center;gap:6px;min-width:0;max-width:190px;flex:0 1 190px;padding:6px 8px;border-radius:6px 6px 0 0;color:var(--mut);background:var(--panel);cursor:pointer}
+.tab.on{background:var(--bg);color:var(--text)}
+.tab span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex:1}
+.x{color:var(--mut);border:0;background:none;font:inherit;cursor:pointer;padding:0 3px}
+.grow{flex:1;min-width:0;padding:7px 4px;font-weight:600;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.btn{white-space:nowrap;border:1px solid var(--line);background:var(--raised);border-radius:4px;padding:4px 9px;margin-bottom:3px;cursor:pointer}
+.btn.on{border-color:var(--acc)}
+.tools{display:flex;flex-wrap:wrap;gap:14px;padding:8px 10px;color:var(--mut)}
+.tools b{font-weight:400;border:1px solid var(--line);border-radius:4px;padding:3px 8px;background:var(--panel);color:var(--text)}
+.pages{display:flex;gap:10px;padding:0 10px 10px;height:250px}
+.thumbs{width:74px;flex:none;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px;color:var(--mut);font-size:12px}
+.thumbs div{padding:4px 6px}
+.thumbs div.on{background:var(--raised);color:var(--text);border-radius:4px}
+.sheet{flex:1;background:var(--page);color:#222;border-radius:2px;padding:18px 24px;overflow:hidden;font-family:Georgia,serif}
+.sheet i{display:block;height:7px;background:#d4d4ce;margin:9px 0;border-radius:2px}
+.status{background:var(--frame);border-top:1px solid var(--line);padding:5px 10px;color:var(--mut);font-size:12.5px;display:flex;justify-content:space-between}
+.pop{position:absolute;right:8px;top:40px;width:min(330px,calc(100% - 16px));background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px #0007;padding:6px;z-index:2}
+.pop h4{margin:4px 8px 6px;font-size:12px;color:var(--mut);text-transform:uppercase;font-weight:600}
+.item{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:4px;cursor:pointer}
+.item.on{background:var(--raised)}
+.item .t{flex:1;min-width:0}
+.item .t div{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.item small{color:var(--mut)}
+.pop .foot{border-top:1px solid var(--line);margin-top:4px;padding:8px;color:var(--acc)}
+.toprow{display:flex;gap:2px;align-items:flex-end;background:var(--frame);padding:6px 8px 0;border-bottom:1px solid var(--line)}
+.toprow .tab{flex:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:12px;padding:14px;min-height:250px;align-content:start}
+.book{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px}
+.book div{height:96px;background:var(--raised);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:30px;color:var(--mut)}
+.book p{margin:6px 0 0}
+.book small{color:var(--mut)}
+.touch .tab{padding:13px 8px}.touch .btn{padding:12px 12px}.touch .back{padding:13px 4px}.touch .grow{padding:13px 4px}.touch .item{padding:13px 8px}.touch .x{padding:0 8px;font-size:18px}
+</style>
+</head>
+<body>
+<div class="pick" id="states"></div>
+<div class="pick"><button id="theme">Tema claro / escuro</button></div>
+<p id="note"></p>
+<div class="app" id="app"></div>
+<script>
+const all=[['Cálculo — volume 1','Acervo',212,640],['Redes de computadores','Acervo',37,910],['Aula 3 — Grafos','Material · Algoritmos',5,28],['Prova 2025','Material · Redes',2,9],['Álgebra linear','Acervo',101,520],['Notas de revisão','Material · Cálculo',1,12],['Sistemas operacionais','Acervo',44,760],['Lista 4','Material · Algoritmos',3,6]];
+const S={
+ pc:['PC · leitor','As abas ficam na linha do cabeçalho, no lugar do título: a página não perde altura. Clique numa aba para trocar, no × para fechar. Ctrl+Tab troca, Ctrl+W fecha. "‹ Voltar" volta à lista sem fechar nada.'],
+ list:['Lista de abertos','O botão "Abertos (n)" fica sempre no canto superior direito: mostra todos, de onde vêm, e a página em que cada um parou.'],
+ out:['Fora do leitor','Em qualquer tela do app, o botão continua no mesmo canto: um clique volta direto ao PDF.'],
+ many:['Muitos abertos','Sem espaço, as abas deslizam de lado (a atual fica sempre visível); a lista mostra todas.'],
+ tab:['Tablet deitado','Mesma disposição, com alvos de toque maiores. Sem atalhos de teclado.'],
+ narrow:['Tablet em pé','Sem largura para abas, ficam só o título e o botão "Abertos (n)". Toque nele para ver a lista.']};
+let state='pc',open=all.slice(0,3),cur=1,pop=false;
+const $=s=>document.querySelector(s);
+function setState(k){state=k;open=all.slice(0,k==='many'?8:3);cur=k==='many'?6:1;pop=k==='list'||k==='narrow';render()}
+const btn=()=>`<span class="btn ${pop?'on':''}" data-pop>Abertos (${open.length}) ▾</span>`;
+function list(){if(!pop)return'';return`<div class="pop"><h4>PDFs abertos</h4>${open.map((p,i)=>`<div class="item ${i===cur&&state!=='out'?'on':''}" data-go="${i}"><div class="t"><div>${p[0]}</div><small>${p[1]} · pág. ${p[2]} de ${p[3]}</small></div><button class="x" data-close="${i}" aria-label="Fechar ${p[0]}">×</button></div>`).join('')||'<div class="item"><small>Nada aberto. Abra um livro ou um material.</small></div>'}<div class="foot">Fechar todos</div></div>`}
+function reader(kind){
+ const p=open[cur]||['—','',0,0];
+ const tabs=`<div class="tabs">${open.map((t,i)=>({t,i})).filter(o=>state!=='many'||o.i>=3&&o.i<=6).map(o=>`<div class="tab ${o.i===cur?'on':''}" data-go="${o.i}"><span>${o.t[0]}</span><button class="x" data-close="${o.i}" aria-label="Fechar">×</button></div>`).join('')}</div>`;
+ const head=`<div class="head"><span class="back">‹ Voltar</span>${kind==='narrow'?`<span class="grow">${p[0]}</span>`:(state==='many'?'<span class="back">‹</span>':'')+tabs+(state==='many'?'<span class="back">›</span>':'')}${btn()}<span class="btn" title="Nova janela · Abrir no sistema">⋯</span></div>`;
+ const tools=`<div class="tools"><span>▤</span><span>‹ <b>${p[2]}</b> de ${p[3]} ›</span><span>− <b>100%</b> +</span>${kind==='narrow'?'':'<span><b>Contínuo ▾</b></span><span><b>Buscar no PDF</b></span>'}</div>`;
+ const page=`<div class="pages">${kind==='narrow'?'':`<div class="thumbs"><div>Páginas · Índice</div>${[-1,0,1,2].map(d=>`<div class="${d===0?'on':''}">${Math.max(1,p[2]+d)}</div>`).join('')}</div>`}<div class="sheet"><b>${p[0]}</b><i></i><i style="width:92%"></i><i style="width:96%"></i><i style="width:60%"></i><i></i><i style="width:88%"></i><i style="width:75%"></i></div></div>`;
+ return head+tools+page}
+function outside(){return`<div class="toprow"><div class="tab on"><span>Acervo</span></div><span class="grow"></span>${btn()}</div><div class="grid">${['Álgebra linear','Cálculo — volume 1','Redes de computadores','Sistemas operacionais'].map(n=>`<div class="book"><div>${n[0]}</div><p>${n}</p><small>12% lido</small></div>`).join('')}</div>`}
+function render(){
+ $('#states').innerHTML=Object.entries(S).map(([k,v])=>`<button class="${k===state?'on':''}" data-state="${k}">${v[0]}</button>`).join('');
+ $('#note').textContent=S[state][1];
+ const narrow=state==='narrow',touch=narrow||state==='tab';
+ const body=state==='out'?outside():reader(narrow?'narrow':'wide');
+ const side=narrow?'':`<div class="side">${['Hoje','Plano','Acervo','Estudar','Biblioteca'].map((s,i)=>`<div class="${i===(state==='out'?2:4)?'on':''}">${s}</div>`).join('')}</div>`;
+ const bottom=narrow?'<div class="status" style="justify-content:space-around"><span>Hoje</span><span>Plano</span><span>Acervo</span><span>Estudar</span><span>Mais</span></div>':touch?'':'<div class="status"><span>v1.6.0</span><span>Ir para… (Ctrl+S)</span></div>';
+ const app=$('#app');app.classList.toggle('narrow',narrow);app.classList.toggle('touch',touch);
+ app.innerHTML=`<div class="row">${side}<div class="main">${body}</div></div>${bottom}${list()}`}
+document.addEventListener('click',e=>{
+ const c=e.target.closest('[data-state],[data-close],[data-go],[data-pop],#theme');if(!c)return;
+ if(c.id==='theme'){$('#app').classList.toggle('light');return}
+ if(c.dataset.state){setState(c.dataset.state);return}
+ if(c.dataset.close!==undefined){const i=+c.dataset.close;open=open.filter((_,j)=>j!==i);if(cur>i||cur>=open.length)cur=Math.max(0,cur-1)}
+ else if(c.dataset.go!==undefined){cur=+c.dataset.go;pop=false;if(state==='out')state='pc'}
+ else pop=!pop;
+ render()});
+setState('pc');
+</script>
+</body>
+</html>
