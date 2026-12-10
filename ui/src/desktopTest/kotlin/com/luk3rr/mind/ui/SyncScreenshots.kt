@@ -30,6 +30,8 @@ import com.luk3rr.mind.core.sync.LastExchange
 import com.luk3rr.mind.core.sync.NearbyView
 import com.luk3rr.mind.core.sync.PeerAddress
 import com.luk3rr.mind.core.sync.SyncProblem
+import com.luk3rr.mind.core.sync.Unreachable
+import com.luk3rr.mind.core.sync.unreachableText
 import com.luk3rr.mind.ui.app.DispositivosScreen
 import com.luk3rr.mind.ui.app.HistoryScreen
 import com.luk3rr.mind.ui.app.LostScreen
@@ -139,6 +141,18 @@ class SyncScreenshots {
                 ),
             ),
         ).copy(live = com.luk3rr.mind.core.sync.LiveState.FAILING),
+    )
+
+    @Test
+    fun devicesNotFound() = both(
+        "sync-14-nao-encontrado",
+        { DispositivosScreen(it, { 0 }) },
+        status(
+            devices = listOf(
+                device(online = false, problem = SyncProblem(unreachableText(Unreachable.NO_ANSWER), NOW))
+                    .copy(address = PeerAddress("192.168.0.13", 47653)),
+            ),
+        ).copy(address = PeerAddress("192.168.0.2", 47653), live = com.luk3rr.mind.core.sync.LiveState.NO_PEER),
     )
 
     @Test

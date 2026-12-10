@@ -15,6 +15,7 @@ import com.luk3rr.mind.core.sync.LostList
 import com.luk3rr.mind.core.sync.LostVersion
 import com.luk3rr.mind.core.sync.PairingInvite
 import com.luk3rr.mind.core.sync.PeerAddress
+import com.luk3rr.mind.core.sync.PeerUnreachableException
 import com.luk3rr.mind.core.sync.Restoration
 import com.luk3rr.mind.core.sync.RestoreRefusal
 import com.luk3rr.mind.core.sync.SyncAction
@@ -23,6 +24,7 @@ import com.luk3rr.mind.core.sync.SyncErrorCode
 import com.luk3rr.mind.core.sync.SyncException
 import com.luk3rr.mind.core.sync.SyncHistory
 import com.luk3rr.mind.core.sync.SyncStatus
+import com.luk3rr.mind.core.sync.unreachableText
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.StateFlow
 
@@ -56,7 +58,10 @@ sealed interface LostState {
 }
 
 /** What a failure of synchronization says to the person, in plain words. */
-internal fun syncMessage(error: Throwable): String = when ((error as? SyncException)?.code) {
+internal fun syncMessage(error: Throwable): String =
+    if (error is PeerUnreachableException) unreachableText(error.why) else refusedMessage(error)
+
+private fun refusedMessage(error: Throwable): String = when ((error as? SyncException)?.code) {
     SyncErrorCode.OFFER_INVALID ->
         "O código ou o endereço não é válido. O código tem 12 letras e números; o endereço é assim: 192.168.0.10:47653."
 

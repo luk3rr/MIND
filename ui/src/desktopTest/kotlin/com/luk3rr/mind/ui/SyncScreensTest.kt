@@ -10,6 +10,7 @@ package com.luk3rr.mind.ui
 
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -97,7 +98,9 @@ internal class ScriptedSync(initial: SyncStatus) : SyncApi {
 
     override suspend fun start() = note("start")
 
-    override suspend fun stop() = note("stop")
+    override suspend fun stop() {
+        calls += "stop"
+    }
 
     override suspend fun setEnabled(on: Boolean) {
         note("enabled:$on")
@@ -403,5 +406,15 @@ class SyncScreensTest {
         onNodeWithTag("sync-now-tablet").performScrollTo().performClick()
         waitForIdle()
         onNodeWithText("Tablet-Lucas: $why.").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun theScreenShowsWhereThisDeviceIsAndWhereTheOtherOneWasLastReached() = runComposeUiTest {
+        val known = device(online = false).copy(address = PeerAddress("192.168.0.13", 47653))
+        open(ScriptedSync(status(devices = listOf(known)).copy(address = PeerAddress("192.168.0.2", 47653))))
+        goToDevices()
+        onNodeWithText("Endereço deste aparelho: IP 192.168.0.2 · porta 47653").assertIsDisplayed()
+        onNodeWithTag("address-host-tablet").assertTextContains("192.168.0.13")
+        onNodeWithTag("address-port-tablet").assertTextContains("47653")
     }
 }

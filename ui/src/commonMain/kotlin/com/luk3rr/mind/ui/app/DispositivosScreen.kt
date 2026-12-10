@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
@@ -34,6 +35,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.sync.DeviceView
 import com.luk3rr.mind.core.sync.LiveState
+import com.luk3rr.mind.core.sync.PeerAddress
 import com.luk3rr.mind.ui.controls.Button
 import com.luk3rr.mind.ui.controls.Card
 import com.luk3rr.mind.ui.controls.OutlinedButton
@@ -68,6 +70,7 @@ fun DispositivosScreen(model: SyncModel, tzOffset: (Long) -> Int, workspaceId: I
             "Este aparelho: ${status.deviceName}. A porta de rede só fica aberta enquanto a sincronização está ligada.",
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        if (status.enabled) OwnAddress(status.address)
         model.message?.let {
             Notice(it, if (model.failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
         }
@@ -92,6 +95,14 @@ fun DispositivosScreen(model: SyncModel, tzOffset: (Long) -> Int, workspaceId: I
             status.devices.forEach { Device(it, model, tzOffset, scope) }
         }
     }
+}
+
+/** What to type on another device when it does not find this one by itself. */
+@Composable
+private fun OwnAddress(address: PeerAddress?) {
+    val text = address?.let { "Endereço deste aparelho: IP ${it.host} · porta ${it.port}" }
+        ?: "Este aparelho não está numa rede local agora: conecte-o a um Wi-Fi ou cabo."
+    SelectionContainer { Text(text, Modifier.testTag("sync-own-address")) }
 }
 
 /** The title with what is switched or opened from here; in a narrow window they go to a line of their own. */
@@ -261,8 +272,14 @@ internal fun LabeledCheck(label: String, checked: Boolean, tag: String, onChange
 
 @Composable
 private fun AddressRow(device: DeviceView, model: SyncModel, scope: kotlinx.coroutines.CoroutineScope) {
-    var host by remember(device.deviceId) { mutableStateOf("") }
-    var port by remember(device.deviceId) { mutableStateOf("") }
+    // Starts with what is known, so the person sees what was tried and corrects only what changed.
+    var host by remember(device.deviceId, device.address) { mutableStateOf(device.address?.host.orEmpty()) }
+    var port by remember(device.deviceId, device.address) { mutableStateOf(device.address?.port?.toString().orEmpty()) }
+    Text(
+        "Se ele não aparecer sozinho, digite o IP e a porta que a tela Dispositivos dele mostra.",
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
         OutlinedTextField(
             host,
