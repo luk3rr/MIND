@@ -26,4 +26,4 @@ no AVD `tablet`; `make check` no fim. Um commit atômico por unit, cada um autor
 
 ## UNIT-5 — provas e fechamento
 - [x] T-5.1 AVD `tablet` contra o PC (dados fictícios), com um livro grande sintético
-- [ ] T-5.2 codekb, backlog, `make check`, CI, proposta de release
+- [x] T-5.2 codekb, backlog, `make check`, CI, proposta de release

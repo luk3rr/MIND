@@ -1,13 +1,13 @@
 # AI-DLC State — acervo-android
 
 - Intent: 261209-acervo-android
-- Status: IN_PROGRESS
+- Status: COMPLETE
 - Profile: custom (como na intent sync-files)   Depth: Standard   Tests: Standard
 - Project type: brownfield   Repos: MIND
 - Switches: collaborators=off reviewers=off plan_approval=on walking_skeleton=off autonomy=gated iteration=unit-major
 - Verification command: `make quality && ./gradlew :core:desktopTest :data:desktopTest :ui:desktopTest` por unit; testes no AVD `tablet`; `make check` no fim
 - Language: chat=pt-BR files=pt-BR
-- Current: phase=construction stage=3.6 UNIT-5   Updated: 2026-12-10
+- Current: concluída; release a decidir pelo dono   Updated: 2026-12-10
 - Base: origin/main 16d03aa (1.4.1)
 
 ## Route
@@ -23,4 +23,4 @@ Legend: [x] done · [>] current · [ ] pending · [S] skipped (reason) · [!] ne
 - [x] 2.7 Units of work
 - [x] 2.9 Delivery planning
 - [x] 3.5 Code generation
-- [>] 3.6 Build and test
+- [x] 3.6 Build and test
