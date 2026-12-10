@@ -77,8 +77,11 @@ class ReaderWindowTest {
         onNodeWithTag("read-1").performScrollTo()
         click("read-1")
         click("reader-next")
+        click("reader-more")
         click("reader-new-window")
-        assertEquals(2, count("reader"))
+        // The PDF left the tabs for the window: only the window shows a reader.
+        assertEquals(1, count("reader"))
+        assertEquals(0, count("pdfs-open"))
         assertEquals("Apostila", windows.title)
     }
 

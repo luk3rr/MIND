@@ -48,7 +48,7 @@ class AcervoScreenshots {
             setContent {
                 MindTheme(darkTheme = dark) {
                     Surface(Modifier.width(1000.dp).height(760.dp), color = MaterialTheme.colorScheme.background) {
-                        Box(Modifier.fillMaxSize()) { AcervoScreen(model, true, onBack = {}) }
+                        Box(Modifier.fillMaxSize()) { AcervoScreen(model, onBack = {}) }
                     }
                 }
             }

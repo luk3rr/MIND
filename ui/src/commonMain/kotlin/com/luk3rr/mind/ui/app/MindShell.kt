@@ -42,9 +42,15 @@ fun MindShell(
     // The models live outside the layout, so resizing the window (side menu or bottom menu) keeps the session.
     val sync = model.sync
     val models = remember(workspace.id, sync) {
-        ShellModels(core, workspace.id, nowMs, sync, model.planning, model.readingMode) { screen ->
-            model.filterStore(workspace.id, screen)
-        }
+        ShellModels(
+            core,
+            workspace.id,
+            nowMs,
+            sync,
+            model.planning,
+            model.readingMode,
+            { screen -> model.filterStore(workspace.id, screen) },
+        ) { target -> model.openMaterial(workspace, target) }
     }
     val sections = Section.entries.filter {
         (it != Section.DISPOSITIVOS || sync != null) && (it != Section.ACERVO || model.acervo.available)
@@ -58,27 +64,13 @@ fun MindShell(
         models.closeSubScreens()
         model.goTo(next)
     }
-    // Back closes what is open over the screen, then walks the sections again, then leaves for the workspaces.
-    BackStep(enabled = true) {
-        val close = models.closerOfSubScreen(model.acervo)
-        when {
-            close != null -> close()
-
-            model.hasPreviousSection -> {
-                models.closeSubScreens()
-                model.previousSection()
-            }
-
-            else -> scope.launch { model.backToWorkspaces() }
-        }
-    }
+    ShellBack(model, models)
     val screen = ShellScreen(model, workspace, models, sections, section, choose, keyboardHints)
     val content: @Composable (Modifier, Boolean) -> Unit = { modifier, wide ->
         ShellContent(screen, pictures, modifier, wide) {
             if (section == Section.ACERVO) {
                 AcervoScreen(
                     model.acervo,
-                    keyboardHints,
                     onDevices = { model.goTo(Section.DISPOSITIVOS) }.takeIf { model.sync != null },
                 )
             } else {
@@ -95,6 +87,27 @@ fun MindShell(
     DetachedReaders(models.windows, pictures, !model.readOnly, keyboardHints)
     if (model.askingToClaim) {
         ClaimDialog(model.claimToUpdate != null, { scope.launch { model.claim() } }, model::cancelClaim)
+    }
+}
+
+/** Back closes what is open over the screen, then walks the sections again, then leaves for the workspaces. */
+@Composable
+private fun ShellBack(model: AppModel, models: ShellModels) {
+    val scope = rememberCoroutineScope()
+    BackStep(enabled = true) {
+        val close = models.closerOfSubScreen()
+        when {
+            model.pdfs.visible != null -> model.hidePdf()
+
+            close != null -> close()
+
+            model.hasPreviousSection -> {
+                models.closeSubScreens()
+                model.previousSection()
+            }
+
+            else -> scope.launch { model.backToWorkspaces() }
+        }
     }
 }
 

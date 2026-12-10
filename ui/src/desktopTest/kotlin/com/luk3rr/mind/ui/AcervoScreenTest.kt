@@ -393,7 +393,7 @@ class AcervoScreenTest {
     }
 
     @Test
-    fun aBookOpensInTheReaderAndBackReturnsToTheCatalogAndLetsTheFileGo() = runComposeUiTest {
+    fun aBookStaysOpenAfterBackAndItsFileIsLetGoWhenItIsClosed() = runComposeUiTest {
         val acervo = ScriptedAcervo(LIBRARY.toMutableList())
         start(acervo, Prefs().apply { chosen["acervo.folder"] = "/livros" })
         onNodeWithTag("open-acervo").performClick()
@@ -404,6 +404,9 @@ class AcervoScreenTest {
         waitUntil(timeoutMillis = 5_000) { "info:a" in acervo.calls }
         onNodeWithTag("reader-back").performClick()
         waitFor("book-a")
+        assertEquals(false, "release:a" in acervo.calls)
+        onNodeWithTag("pdfs-open").performClick()
+        onNodeWithTag("pdfs-close-0").performClick()
         waitUntil(timeoutMillis = 5_000) { "release:a" in acervo.calls }
     }
 

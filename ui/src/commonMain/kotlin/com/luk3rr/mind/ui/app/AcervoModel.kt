@@ -97,10 +97,7 @@ internal fun visibleBooks(
 /** What stands between the folder chosen and the catalog being shown. */
 internal fun refusedFolder(path: String): String? = if (path.isBlank()) "Informe a pasta dos livros." else null
 
-/** A book open in the reader of the Acervo, with the state of its own. */
-class BookReading(val book: BookView, val model: ReaderModel, val novo: NovoItemModel)
-
-/** The screen of the Acervo: the folder, the catalog of books, the scan and the book being read. */
+/** The screen of the Acervo: the folder, the catalog of books and the scan. */
 @Suppress("TooManyFunctions") // a state holder: one small function per thing the person can do
 class AcervoModel(
     private val core: () -> CoreApi?,
@@ -147,8 +144,6 @@ class AcervoModel(
 
     /** What the last scan found, with the formats that are not read. */
     var report: ScanReport? by mutableStateOf(null)
-        private set
-    var reading: BookReading? by mutableStateOf(null)
         private set
     var details: BookDetails? by mutableStateOf(null)
         private set
@@ -269,30 +264,26 @@ class AcervoModel(
         return bytes?.let(::decodePicture).also { covers[key] = it }
     }
 
-    private fun readerOf(book: BookView, folder: String, api: CoreApi): ReaderModel = ReaderModel(
+    private fun readerOf(uid: String, folder: String, api: CoreApi): ReaderModel = ReaderModel(
         api,
         0,
         ReaderTarget(0),
         ReadingMode(initial = scrolling()),
-        BookSource(api, folder, book.uid),
+        BookSource(api, folder, uid),
     )
 
-    /** Opens a book in the reader of the app; the file is only read when the reader asks for its pages. */
-    fun open(book: BookView) {
-        val folder = root ?: return
-        val api = core() ?: return
-        reading = BookReading(book, readerOf(book, folder, api), NovoItemModel(api, 0))
+    /** The reading of a book, for its tab; `null` while the folder of the books is not known. */
+    fun sessionOf(uid: String): PdfSession? {
+        val folder = root ?: return null
+        val api = core() ?: return null
+        return PdfSession(readerOf(uid, folder, api), NovoItemModel(api, 0))
     }
 
-    /** Back from the book, to the catalog that now shows where the person stopped. */
-    fun closeReading() {
-        val open = reading ?: return
-        reading = null
-        scope.launch {
-            open.model.close()
-            load()
-        }
-    }
+    /** Opens a book in the reader of the app; set by the app, which keeps the tabs of the open PDFs. */
+    var open: (BookView) -> Unit = {}
+
+    /** Called when a book goes to a window of its own, so that its tab goes away. */
+    var detached: (String) -> Unit = {}
 
     /** Opens a book in a window of its own, or brings its window to the front. */
     fun openWindow(book: BookView) {
@@ -302,13 +293,38 @@ class AcervoModel(
         if (shown != null) {
             shown.raised += 1
         } else {
-            windows.add(DetachedBook(book, readerOf(book, folder, api), NovoItemModel(api, 0)))
+            windows.add(DetachedBook(book, readerOf(book.uid, folder, api), NovoItemModel(api, 0)))
         }
+        detached(book.uid)
     }
 
     fun closeWindow(window: DetachedBook) {
         windows.remove(window)
-        scope.launch { window.model.close() }
+        release(window.model)
+    }
+
+    /** Lets the file of a book go once nothing shows it, then reads the catalog with where the person stopped. */
+    fun release(model: ReaderModel) {
+        scope.launch {
+            model.close()
+            load()
+        }
+    }
+
+    /** Remembers where the person is in a book that leaves the screen. */
+    fun keep(model: ReaderModel) {
+        if (view?.canWrite != true) return
+        scope.launch {
+            model.savePosition()
+            load()
+        }
+    }
+
+    /** The window of a book, when it has one, comes to the front; `false` when it has none. */
+    fun raiseWindow(uid: String): Boolean {
+        val shown = windows.firstOrNull { it.book.uid == uid } ?: return false
+        shown.raised += 1
+        return true
     }
 
     suspend fun showDetails(book: BookView) {
@@ -341,7 +357,6 @@ class AcervoModel(
     /** The person left the screen: what is running for it stops, the books in windows stay open. */
     fun leave() {
         cancelScan()
-        closeReading()
     }
 }
 

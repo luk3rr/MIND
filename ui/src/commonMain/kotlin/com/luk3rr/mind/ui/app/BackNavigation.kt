@@ -62,9 +62,7 @@ internal fun BackStep(enabled: Boolean, onBack: () -> Unit) {
  * Closes what is open over the screen of a section, the most recent first; `null` when nothing is open. Choosing a
  * section in the menu closes all of them at once ([ShellModels.closeSubScreens]).
  */
-internal fun ShellModels.closerOfSubScreen(acervo: AcervoModel): (() -> Unit)? = when {
-    reader != null -> ::closeReader
-    acervo.reading != null -> acervo::closeReading
+internal fun ShellModels.closerOfSubScreen(): (() -> Unit)? = when {
     setup.step != null -> setup::close
     pendente != null -> ::closePending
     pretest != null -> ::closePretest

@@ -19,7 +19,12 @@ private const val BY_PAGE = "page"
  * the person, not of a file, so every reader (and every window) shares it, and it is kept in [memory] where there is
  * one.
  */
-class ReadingMode(private val memory: SessionMemory? = null, initial: Boolean? = null) {
+class ReadingMode(
+    private val memory: SessionMemory? = null,
+    initial: Boolean? = null,
+    /** The choice for every PDF, when this one is of a single tab: it follows what is chosen here. */
+    private val general: ReadingMode? = null,
+) {
     var continuous by mutableStateOf(initial ?: (memory?.preference(SCROLL) == CONTINUOUS))
         private set
 
@@ -30,6 +35,7 @@ class ReadingMode(private val memory: SessionMemory? = null, initial: Boolean? =
 
     fun choose(continuous: Boolean) {
         this.continuous = continuous
+        general?.choose(continuous)
         memory?.savePreference(SCROLL, if (continuous) CONTINUOUS else BY_PAGE)
     }
 }

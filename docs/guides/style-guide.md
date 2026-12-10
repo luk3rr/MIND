@@ -111,6 +111,9 @@ Regras de uso:
   elevada e marcada com um traço na cor de destaque.
 - **Abas:** no topo, como as de um editor; a atual tem a cor da tela.
 - **Barra de status:** versão, provedor, cronômetro, tema e "Ir para".
+- **PDFs abertos:** dentro do leitor, o cabeçalho é uma faixa na cor `frame` com "‹ Voltar", as abas dos PDFs
+  (iguais às de um editor; abaixo de 600 dp só o título), o botão "Abertos (n)" e o menu "Mais" do PDF. Fora do leitor,
+  enquanto houver PDF aberto, "Abertos (n)" fica no canto superior direito de toda tela (`PdfMenu`, `SectionRow`).
 - **Abaixo de 840 dp:** abas embaixo no lugar do menu, sem barra de status.
 
 ## PC e Android

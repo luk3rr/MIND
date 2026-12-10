@@ -54,27 +54,21 @@ internal fun ShellContent(
 ) {
     val model = screen.model
     val models = screen.models
-    val reader = models.reader
+    val pdf = model.pdfs.visible
     val setup = models.setup.step != null
     ReaderEntries(pictures, models) {
         Column(modifier) {
-            if (reader == null && !setup) {
+            if (pdf == null && !setup) {
                 if (MenuEntry.of(screen.section) == MenuEntry.PLANO) PlanHeader(screen)
-                SectionTabs(screen.sections, screen.section, screen.choose)
+                SectionRow { SectionTabs(screen.sections, screen.section, screen.choose) }
             }
             Column(
                 Modifier.weight(1f).fillMaxWidth().padding(horizontal = Space.l, vertical = Space.m),
                 verticalArrangement = Arrangement.spacedBy(Space.s),
             ) {
                 Banners(model)
-                if (reader != null) {
-                    ReaderScreen(
-                        reader,
-                        models.novoItem,
-                        !model.readOnly,
-                        screen.keyboardHints,
-                        onBack = models::closeReader,
-                    )
+                if (pdf != null) {
+                    PdfScreen(model, pdf, screen.keyboardHints)
                 } else if (setup) {
                     SetupScreen(models.configuracoes, models.setup) {
                         models.setup.close()

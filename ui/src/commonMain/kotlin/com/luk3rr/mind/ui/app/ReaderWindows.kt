@@ -80,6 +80,8 @@ class ReaderWindows(
 
     val anyFocused get() = open.any { it.focused }
 
+    fun has(materialId: Int) = open.any { it.materialId == materialId }
+
     fun show(target: ReaderTarget) {
         open.firstOrNull { it.materialId == target.materialId }?.show(target)
             ?: open.add(DetachedReader(core, workspaceId, target, reading))

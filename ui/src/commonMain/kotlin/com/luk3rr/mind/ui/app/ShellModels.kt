@@ -33,6 +33,8 @@ class ShellModels(
     private val reading: ReadingMode = ReadingMode(),
     /** The filter of a study queue of this workspace, by the name of the screen. */
     filters: (String) -> FilterStore = { FilterStore() },
+    /** Opens a material of this workspace in a tab of the reader. */
+    private val openTab: (ReaderTarget) -> Unit = {},
 ) {
     val today = TodayModel(core, workspaceId)
     val study = StudyRunModel(core, workspaceId, nowMs, filters("cards"))
@@ -68,23 +70,15 @@ class ShellModels(
     /** The rounds left in the middle, by material, so they can be continued. */
     private val unfinished = mutableStateMapOf<Int, PretestModel>()
 
-    /** The reader of a PDF, while it is open over a section. */
-    var reader: ReaderModel? by mutableStateOf(null)
-        private set
-
     /** The readers that are open in windows of their own. */
     val windows = ReaderWindows(core, workspaceId, reading)
 
     /** Whether this device can show PDF files. */
     val readsPdf: Boolean get() = core.reader.available
 
+    /** Opens a material in a tab, or brings its window forward when it has one. */
     fun openReader(target: ReaderTarget) {
-        reader = ReaderModel(core, workspaceId, target, reading)
-    }
-
-    fun closeReader() {
-        if (reader != null) novoItem.close()
-        reader = null
+        if (windows.has(target.materialId)) windows.show(target) else openTab(target)
     }
 
     fun openPending() {
@@ -107,7 +101,6 @@ class ShellModels(
     fun closeSubScreens() {
         pendente = null
         setup.close()
-        closeReader()
         planning.closeBoard()
         sync?.back()
         biblioteca.back()

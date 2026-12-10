@@ -267,6 +267,7 @@ class ReaderScreenTest {
         reader.failure = "O PDF está protegido por senha."
         read()
         onNodeWithText("O PDF está protegido por senha.").assertIsDisplayed()
+        click("reader-more")
         click("reader-original")
         assertEquals("original:${library.materials[0].id}", library.calls.last())
     }

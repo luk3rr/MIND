@@ -34,6 +34,7 @@ import com.luk3rr.mind.ui.controls.Button
 import com.luk3rr.mind.ui.controls.OutlinedTextField
 import com.luk3rr.mind.ui.controls.TextButton
 import com.luk3rr.mind.ui.theme.MindTheme
+import com.luk3rr.mind.ui.theme.Space
 import kotlinx.coroutines.launch
 
 /** Test tag of the title of the screen that is showing. */
@@ -72,6 +73,8 @@ fun MindApp(
     // A screen that goes away closes its port and leaves the network, or the next one cannot listen where it did.
     DisposableEffect(model) { onDispose { model.close() } }
     val appearance = remember { Appearance(memory) }
+    // Choosing a tab may change the workspace, so it runs above the screens.
+    val rootScope = rememberCoroutineScope()
     // The core exists once a folder is open; the stage is what tells that it changed.
     val notices = updateModel(model.core.takeIf { model.stage != Stage.Folder }, updates)
     androidx.compose.runtime.CompositionLocalProvider(
@@ -88,6 +91,7 @@ fun MindApp(
         LocalAppearance provides appearance,
         LocalBrand provides brand,
         LocalBackKey provides backKey,
+        LocalPdfActions provides remember(model, rootScope) { PdfActions(model, rootScope) },
     ) {
         val dark = appearance.dark()
         SystemBarsLook(dark)
@@ -121,13 +125,15 @@ private fun Stages(
     when (val stage = model.stage) {
         Stage.Folder -> FolderScreen(model) { scope.launch { model.openFolder() } }
 
-        is Stage.Workspaces ->
+        is Stage.Workspaces -> model.pdfs.visible?.let {
+            PdfScreen(model, it, keyboardHints, Modifier.padding(Space.l))
+        } ?: Column {
+            SectionRow {}
             if (model.syncOpen && model.sync != null) {
                 SyncStandalone(model, tzOffset, scanQr) { scope.launch { model.backToWorkspaces() } }
             } else if (model.acervoOpen) {
                 AcervoScreen(
                     model.acervo,
-                    keyboardHints,
                     model::closeAcervo,
                     model::openDevices.takeIf { model.sync != null },
                 )
@@ -137,6 +143,7 @@ private fun Stages(
                     ClaimDialog(true, { scope.launch { model.claim() } }, model::cancelClaim)
                 }
             }
+        }
 
         is Stage.Inside -> MindShell(model, stage.workspace, nowMs, tzOffset, keyboardHints, scanQr)
     }
@@ -151,16 +158,17 @@ private fun WorkspacesBack(model: AppModel) {
     val scope = rememberCoroutineScope()
     val sync = model.sync
     val devices = model.syncOpen && sync != null
-    BackStep(enabled = devices || model.acervoOpen) {
+    val reading = model.pdfs.visible != null
+    BackStep(enabled = reading || devices || model.acervoOpen) {
         when {
+            reading -> model.hidePdf()
+
             devices && sync.view != SyncView.Devices -> sync.back()
 
             devices -> {
                 model.closeDevices()
                 scope.launch { model.backToWorkspaces() }
             }
-
-            model.acervo.reading != null -> model.acervo.closeReading()
 
             else -> model.closeAcervo()
         }

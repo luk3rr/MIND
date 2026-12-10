@@ -12,6 +12,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.luk3rr.mind.core.CoreApi
 import com.luk3rr.mind.core.PlanningApi
+import com.luk3rr.mind.core.acervo.BookView
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.WorkspaceCreateInput
 import com.luk3rr.mind.core.contract.WorkspaceDeleteInput
@@ -99,6 +100,108 @@ class AppModel(
 
     /** The books of the device, above the workspaces; the same screen inside and outside a workspace. */
     val acervo = AcervoModel({ core }, memory, { readingMode.continuous }, transfers = { sync?.api?.files })
+
+    /** The PDFs open in the reader, from books and materials of any workspace. */
+    val pdfs = OpenPdfs()
+
+    init {
+        acervo.open = ::openBook
+        acervo.detached = { uid -> pdfs.find(PdfKey.Book(uid))?.let { dropPdf(it) } }
+    }
+
+    /** The id of the workspace the person is inside, if any. */
+    private val openWorkspaceId: Int? get() = (stage as? Stage.Inside)?.workspace?.id
+
+    private fun openBook(book: BookView) {
+        if (acervo.raiseWindow(book.uid)) return
+        showHere(pdfs.tab(PdfKey.Book(book.uid), "Acervo", book.title))
+    }
+
+    /** Opens a material of the open workspace [workspace] in a tab; a page asked for is read anew. */
+    fun openMaterial(workspace: WorkspaceInfo, target: ReaderTarget) {
+        val key = PdfKey.Material(workspace.id, target.materialId)
+        showHere(pdfs.tab(key, workspace.name, "PDF"), target.takeIf { it.page != null })
+    }
+
+    private fun showHere(pdf: OpenPdf, asked: ReaderTarget? = null) {
+        if (pdfs.visible !== pdf || asked != null) leavePdf()
+        if (pdf.session == null || asked != null) pdf.session = sessionOf(pdf, asked) ?: return
+        pdfs.show(pdf)
+    }
+
+    private fun sessionOf(pdf: OpenPdf, asked: ReaderTarget?): PdfSession? {
+        val api = core ?: return null
+        return when (val key = pdf.key) {
+            is PdfKey.Book -> acervo.sessionOf(key.uid)
+
+            is PdfKey.Material -> {
+                val left = pdf.session?.model
+                val mode = ReadingMode(initial = left?.continuous ?: readingMode.continuous, general = readingMode)
+                val model = ReaderModel(
+                    api,
+                    key.workspaceId,
+                    asked ?: ReaderTarget(key.materialId),
+                    mode,
+                    leftZoom = left?.zoom,
+                )
+                PdfSession(model, NovoItemModel(api, key.workspaceId))
+            }
+        }
+    }
+
+    /** Shows a tab, entering the workspace of its material when the person is somewhere else. */
+    suspend fun selectPdf(pdf: OpenPdf) {
+        val key = pdf.key
+        if (key is PdfKey.Material && openWorkspaceId != key.workspaceId) {
+            val listed = (core?.listWorkspaces() as? Result.Ok)?.data?.workspaces ?: return
+            val workspace = listed.firstOrNull { it.id == key.workspaceId } ?: return dropPdf(pdf)
+            open(workspace)
+            // It did not open: it is asking to be claimed first.
+            if (openWorkspaceId != key.workspaceId) return
+            goTo(Section.BIBLIOTECA)
+        }
+        showHere(pdf)
+    }
+
+    /** Puts the reader out of sight; the tabs stay. */
+    fun hidePdf() {
+        leavePdf()
+        pdfs.hide()
+    }
+
+    /** Remembers where the person was in the PDF that is leaving the screen. */
+    private fun leavePdf() {
+        val pdf = pdfs.visible ?: return
+        val session = pdf.session ?: return
+        session.novo.close()
+        when {
+            pdf.key is PdfKey.Book -> acervo.keep(session.model)
+            !readOnly -> background.launch { session.model.savePosition() }
+        }
+    }
+
+    suspend fun closePdf(pdf: OpenPdf) {
+        if (pdfs.visible === pdf) leavePdf()
+        val session = pdf.session
+        if (pdf.key is PdfKey.Book && session != null) acervo.release(session.model)
+        pdfs.remove(pdf)?.let { selectPdf(it) }
+    }
+
+    suspend fun closeAllPdfs() {
+        hidePdf()
+        pdfs.tabs.toList().forEach { closePdf(it) }
+    }
+
+    /** Takes a tab out without touching its file, which something else shows now. */
+    private fun dropPdf(pdf: OpenPdf) {
+        val next = pdfs.remove(pdf) ?: return
+        if (next.key is PdfKey.Book) showHere(next) else pdfs.hide()
+    }
+
+    /** The PDF went to a window of its own. */
+    suspend fun movedToWindow(pdf: OpenPdf) {
+        pdfs.remove(pdf)?.let { selectPdf(it) }
+    }
 
     /** True while the Acervo is open over the list of workspaces (no workspace needed). */
     var acervoOpen by mutableStateOf(false)
@@ -233,6 +336,7 @@ class AppModel(
     val hasPreviousSection: Boolean get() = trail.isNotEmpty() || section != Section.HOJE
 
     fun goTo(entry: Section) {
+        hidePdf()
         if (entry != section) {
             trail.remove(entry)
             trail.add(section)
@@ -245,6 +349,7 @@ class AppModel(
     /** Goes back to the section seen before, or to Today when the way back is empty; `false` when already there. */
     fun previousSection(): Boolean {
         if (!hasPreviousSection) return false
+        hidePdf()
         section = trail.removeLastOrNull() ?: Section.HOJE
         remember()
         return true
@@ -291,6 +396,7 @@ class AppModel(
     }
 
     private fun enter(workspace: WorkspaceInfo, onlyReads: Boolean, locked: Boolean) {
+        hidePdf()
         error = null
         readOnly = onlyReads
         writerActive = locked
@@ -345,11 +451,19 @@ class AppModel(
         when (val result = api.listWorkspaces()) {
             is Result.Ok -> {
                 collections.refresh()
+                if (stage is Stage.Inside) hidePdf()
+                forgetPdfsOfGoneWorkspaces(result.data.workspaces)
                 show(Stage.Workspaces(result.data.workspaces))
             }
 
             is Result.Fail -> error = result.error.message
         }
+    }
+
+    private fun forgetPdfsOfGoneWorkspaces(listed: List<WorkspaceInfo>) {
+        val ids = listed.map { it.id }.toSet()
+        pdfs.tabs.filter { (it.key as? PdfKey.Material)?.workspaceId?.let { id -> id !in ids } == true }
+            .forEach { pdfs.remove(it) }
     }
 
     /** Makes a workspace; the message explains why it was refused, `null` when it was made. */
@@ -426,6 +540,7 @@ class AppModel(
     fun close() {
         watching?.cancel()
         watching = null
+        pdfs.clear()
         syncOpen = false
         sync?.api?.let { api -> background.launch { api.stop() } }
         sync = null

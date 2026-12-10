@@ -48,6 +48,8 @@ class ReaderModel(
     val target: ReaderTarget,
     private val reading: ReadingMode = ReadingMode(),
     private val source: ReaderSource = MaterialSource(core, workspaceId, target.materialId),
+    /** The zoom to open at when the source keeps none of its own. */
+    private val leftZoom: Float? = null,
 ) {
     var info: ReaderInfo? by mutableStateOf(null)
         private set
@@ -173,7 +175,7 @@ class ReaderModel(
                 cited = locate()
                 outline = (source.outline() as? Result.Ok)?.data?.entries.orEmpty()
                 source.savedContinuous?.let(reading::restore)
-                zoom = source.savedZoom?.coerceIn(MIN_ZOOM, MAX_ZOOM)
+                zoom = (source.savedZoom ?: leftZoom)?.coerceIn(MIN_ZOOM, MAX_ZOOM)
                 page = first
                 spot.page = first
                 jump = PageJump(first, cited.minOfOrNull { it.y })

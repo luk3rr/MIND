@@ -143,10 +143,8 @@ fun ReaderScreen(
     canWrite: Boolean,
     keyboardHints: Boolean,
     modifier: Modifier = Modifier,
-    /** Leaves the reader; `null` in a window of its own. */
-    onBack: (() -> Unit)? = null,
-    /** Opens the document in a window of its own, when it is not what the shell does for materials. */
-    onNewWindow: (() -> Unit)? = null,
+    /** What goes over the document inside the app (the tabs); a window of its own shows the title. */
+    header: (@Composable () -> Unit)? = null,
 ) {
     val scope = rememberCoroutineScope()
     val keys = remember { FocusRequester() }
@@ -172,7 +170,7 @@ fun ReaderScreen(
             .onKeyEvent { shortcuts.handle(it) }.takeFocusOnPress(keys).focusable().testTag("reader"),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Header(model, scope, onBack, onNewWindow)
+        if (header != null) header() else Header(model, scope)
         val info = model.info
         when {
             model.failure != null -> Notice(checkNotNull(model.failure), MaterialTheme.colorScheme.error)
@@ -197,20 +195,9 @@ private fun Modifier.takeFocusOnPress(keys: FocusRequester) = pointerInput(keys)
 }
 
 @Composable
-private fun Header(model: ReaderModel, scope: CoroutineScope, onBack: (() -> Unit)?, onNewWindow: (() -> Unit)?) {
+private fun Header(model: ReaderModel, scope: CoroutineScope) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        onBack?.let {
-            TextButton(it, Modifier.heightIn(min = TOUCH_TARGET).testTag("reader-back")) { Text("‹ Voltar") }
-        }
         Text(model.info?.title ?: "Ler", Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, maxLines = 1)
-        val window = LocalPdfWindow.current
-        val detach = onNewWindow ?: window?.let { open -> { open(ReaderTarget(model.target.materialId, model.page)) } }
-        if (onBack != null && detach != null) {
-            TextButton(
-                detach,
-                Modifier.heightIn(min = TOUCH_TARGET).testTag("reader-new-window"),
-            ) { Text("Nova janela") }
-        }
         if (model.opensOriginals) {
             TextButton(
                 { scope.launch { model.openOriginal() } },

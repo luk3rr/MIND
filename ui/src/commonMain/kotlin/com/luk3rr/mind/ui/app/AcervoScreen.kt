@@ -58,40 +58,18 @@ private val SCROLLBAR_ROOM = 14.dp
 
 /**
  * The Acervo: the books of a folder of the device, above the workspaces. It shows the catalog, reads it again when
- * asked and opens a book in the reader. [onBack] leaves it when it does not sit inside a workspace's menu.
+ * asked and opens a book in a tab of the reader. [onBack] leaves it when it does not sit inside a workspace's menu.
  */
 @Composable
-fun AcervoScreen(
-    model: AcervoModel,
-    keyboardHints: Boolean,
-    onBack: (() -> Unit)? = null,
-    onDevices: (() -> Unit)? = null,
-) {
+fun AcervoScreen(model: AcervoModel, onBack: (() -> Unit)? = null, onDevices: (() -> Unit)? = null) {
     LaunchedEffect(model, model.root) { model.load() }
-    val reading = model.reading
-    if (reading != null) {
-        val canWrite = model.view?.canWrite == true
-        ReaderScreen(
-            reading.model,
-            reading.novo,
-            canWrite,
-            keyboardHints,
-            Modifier.padding(Space.l),
-            onBack = model::closeReading,
-            onNewWindow = {
-                model.openWindow(reading.book)
-                model.closeReading()
-            }.takeUnless { model.fixed },
-        )
-    } else {
-        Column(Modifier.fillMaxSize().padding(Space.xl), verticalArrangement = Arrangement.spacedBy(Space.m)) {
-            Header(model, onBack)
-            model.problem?.let { Notice(it, MaterialTheme.colorScheme.error, Modifier.testTag("acervo-error")) }
-            Additions(model)
-            // Without a folder, the books other devices told about are listed all the same.
-            val empty = model.view?.books.isNullOrEmpty()
-            if (model.root == null && empty) FolderChoice(model) else Catalog(model, onDevices)
-        }
+    Column(Modifier.fillMaxSize().padding(Space.xl), verticalArrangement = Arrangement.spacedBy(Space.m)) {
+        Header(model, onBack)
+        model.problem?.let { Notice(it, MaterialTheme.colorScheme.error, Modifier.testTag("acervo-error")) }
+        Additions(model)
+        // Without a folder, the books other devices told about are listed all the same.
+        val empty = model.view?.books.isNullOrEmpty()
+        if (model.root == null && empty) FolderChoice(model) else Catalog(model, onDevices)
     }
     model.details?.let { BookDetailsDialog(it, model::closeDetails) }
 }
