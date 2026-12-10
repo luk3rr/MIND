@@ -14,4 +14,4 @@ Verification command: `make quality && ./gradlew :core:desktopTest :data:desktop
 
 ## UNIT-3 — provas e fechamento
 - [x] T-3.1 AVD `tablet`: vários PDFs fictícios, um perto de 285 MB, memória medida, app reaberto (NFR-1)
-- [ ] T-3.2 codekb, backlog, `make check`, push, CI, proposta de release
+- [x] T-3.2 codekb, backlog, `make check`, push, CI, proposta de release
