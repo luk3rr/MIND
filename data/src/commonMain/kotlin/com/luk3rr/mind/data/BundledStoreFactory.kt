@@ -322,7 +322,12 @@ class BundledStoreFactory(
     override suspend fun openAcervo(dataDir: String, writable: Boolean): AcervoStore {
         val path = acervoFile(dataDir)
         if (!writable) return SqlAcervoStore(readOnlyDriver(path))
-        return SqlAcervoStore(writableDriver(path), ChangeWriter(writerId(dataDir), nowMs))
+        return SqlAcervoStore(
+            writableDriver(path),
+            writer = ChangeWriter(writerId(dataDir), nowMs),
+            keepCopy = { keepCopyBeforeExchange(dataDir, it, "acervo") },
+            onWritten = { written.tryEmit(WriteSignal.Acervo) },
+        )
     }
 
     override suspend fun migrateAcervo(dataDir: String, appliedAt: String) =

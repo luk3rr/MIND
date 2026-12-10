@@ -206,3 +206,31 @@ internal val COLLECTIONS_RULES: List<EntityRules> = listOf(
     EntityRules("collection", OWN, text("name", "created_at", "deleted_at", "merged_into"), deleteWins = true),
     EntityRules("collection_workspace", OWN, text("collection_uid", "workspace_uid", "created_at", "deleted_at")),
 )
+
+/**
+ * The tables of `acervo.db`. A book that was taken out of the catalog stays out whatever is written to it elsewhere;
+ * where the person is in a book and which devices have its file follow the greater stamp. Nothing lost is kept:
+ * none of it can be brought back on a screen.
+ */
+internal val ACERVO_RULES: List<EntityRules> = listOf(
+    EntityRules(
+        "book",
+        OWN,
+        text("rel_path", "format", "title", "content_hash", "created_at", "deleted_at", "custom_title") +
+            whole("hidden") + text("author") + whole("size", "pages") + text("cover_hash", "cover_ext"),
+        deleteWins = true,
+        keepsLosers = false,
+    ),
+    EntityRules(
+        "book_state",
+        Identity.Own("book_uid"),
+        whole("page") + real("zoom") + whole("continuous") + text("opened_at"),
+        keepsLosers = false,
+    ),
+    EntityRules(
+        "book_copy",
+        OWN,
+        text("book_uid", "device", "device_name", "created_at", "deleted_at"),
+        keepsLosers = false,
+    ),
+)

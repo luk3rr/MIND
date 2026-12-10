@@ -9,6 +9,7 @@ package com.luk3rr.mind.data
 import com.luk3rr.mind.core.store.BookFileRow
 import com.luk3rr.mind.core.store.BookRow
 import com.luk3rr.mind.core.store.BookStateRow
+import com.luk3rr.mind.data.exchange.ACERVO_RULES
 import kotlinx.coroutines.runBlocking
 import java.io.File
 import kotlin.test.AfterTest
@@ -24,12 +25,21 @@ private const val AT = "2026-12-07T10:00:00.000Z"
 /** What travels to other devices and what is a fact about the files of this one, for every column of `acervo.db`. */
 private val CLASSIFIED = mapOf(
     "book" to (
-        "uid, rel_path, format, title, content_hash, created_at, deleted_at, custom_title, hidden, author" to "travels"
+        "uid, rel_path, format, title, content_hash, created_at, deleted_at, custom_title, hidden, author, size, " +
+            "pages, cover_hash, cover_ext" to "travels"
         ),
     "book_state" to ("book_uid, page, zoom, continuous, opened_at" to "travels"),
-    "book_file" to ("book_uid, size, modified_ms, status, pages, cover_name, title_source, seen_at" to "local"),
+    "book_copy" to ("uid, book_uid, device, device_name, created_at, deleted_at" to "travels"),
+    "book_file" to (
+        "book_uid, size, modified_ms, status, pages, cover_name, title_source, seen_at, rel_path, hash, managed"
+            to "local"
+        ),
+    "book_wish" to ("book_uid, asked_at" to "local"),
     "change" to ("entity, uid, seq, stamp, device" to "log"),
     "writer" to ("id, device, now_ms, last_stamp, last_seq" to "local"),
+    "sync_log" to ("id, log_id, owner, born_log, born_seq" to "log"),
+    "sync_peer" to ("log_id, received, seen" to "log"),
+    "sync_discarded" to ("id, entity, uid, values_json, stamp, device, replaced_at" to "log"),
 )
 
 private val BOOK = BookRow("b1", "autores/livro.pdf", "pdf", "Um livro", null, AT, deleted = false)
@@ -61,7 +71,7 @@ class AcervoDatabaseTest {
         create()
         assertTrue(factory.acervoExists(dir))
         assertEquals(
-            listOf("0000_init.sql", "0001_book_extras.sql"),
+            listOf("0000_init.sql", "0001_book_extras.sql", "0002_sync.sql"),
             factory.openAcervo(dir, writable = false).use { it.appliedMigrations() },
         )
         assertFalse(File(root, "acervo.db.new").exists())
@@ -70,6 +80,14 @@ class AcervoDatabaseTest {
     @Test
     fun everyColumnIsClassifiedAsTravellingOrLocal() = runBlocking {
         create()
+        val travelling = CLASSIFIED.filterValues { it.second == "travels" }
+        for (rules in ACERVO_RULES) {
+            val key = if (rules.table == "book_state") "book_uid" else "uid"
+            val sent = listOf(key) + rules.columns.map { it.name }.filter { it != key }
+            val columns = travelling.getValue(rules.table).first.split(", ")
+            assertEquals(columns.sorted(), sent.sorted(), rules.table)
+        }
+        assertEquals(travelling.keys, ACERVO_RULES.map { it.table }.toSet())
         for ((table, classified) in CLASSIFIED) {
             val (columns, _) = classified
             val real = texts("SELECT name FROM pragma_table_info('$table') ORDER BY cid")
@@ -111,7 +129,7 @@ class AcervoDatabaseTest {
         }
         factory.migrateAcervo(dir, AT)
         factory.openAcervo(dir, writable = true).use { store ->
-            assertEquals(listOf("0000_init.sql", "0001_book_extras.sql"), store.appliedMigrations())
+            assertEquals(3, store.appliedMigrations().size)
             assertEquals(BOOK, store.rows().books.single())
             assertEquals(42, store.rows().states.single().page)
             store.write(NOW) {
@@ -180,14 +198,31 @@ class AcervoDatabaseTest {
     }
 
     @Test
-    fun noWorkspaceOrCollectionExchangeReadsTheCatalog() {
-        val sources =
-            listOf(
-                "../core/src/commonMain/kotlin/com/luk3rr/mind/core/sync",
-                "src/commonMain/kotlin/com/luk3rr/mind/data/exchange",
+    fun whatThisDeviceKnewAboutItsFilesKeepsItsPathWhenTheCatalogStartsToTravel() = runBlocking {
+        val path = File(root, "acervo.db").absolutePath
+        File(path).createNewFile()
+        migrateDatabase(path, GeneratedMigrations.acervo.take(2), AT)
+        writableDriver(path).use { driver ->
+            driver.run(
+                "INSERT INTO book (uid, rel_path, format, title, created_at, hidden) VALUES (?, ?, ?, ?, ?, 1)",
+                listOf("b1", "autores/livro.pdf", "pdf", "Um livro", AT),
             )
-        val files = sources.flatMap { File(it).walkTopDown().filter { f -> f.extension == "kt" }.toList() }
-        assertTrue(files.isNotEmpty())
-        files.forEach { assertFalse("acervo" in it.readText().lowercase(), it.path) }
+            driver.run("INSERT INTO book_state (book_uid, page, opened_at) VALUES ('b1', 42, ?)", listOf(AT))
+            driver.run(
+                "INSERT INTO book_file (book_uid, size, modified_ms, status, pages, cover_name, title_source, " +
+                    "seen_at) VALUES ('b1', 100, 5, 'ok', 9, 'c.png', 'file', ?)",
+                listOf(AT),
+            )
+        }
+        factory.migrateAcervo(dir, AT)
+        factory.openAcervo(dir, writable = false).use { store ->
+            val rows = store.rows()
+            assertEquals("autores/livro.pdf", rows.files.single().relPath)
+            assertEquals(false, rows.files.single().managed)
+            assertEquals(100L, rows.books.single().size)
+            assertEquals(9, rows.books.single().pages)
+            assertTrue(rows.books.single().hidden)
+            assertEquals(42, rows.states.single().page)
+        }
     }
 }

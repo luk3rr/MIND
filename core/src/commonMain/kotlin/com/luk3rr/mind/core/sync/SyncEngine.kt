@@ -274,6 +274,8 @@ class SyncEngine(
             WriteSignal.Planning -> PLANNING_SYNC_ID.takeIf { shared.find(PLANNING_SYNC_ID)?.exists() == true }
 
             WriteSignal.Collections -> COLLECTIONS_SYNC_ID.takeIf { shared.find(COLLECTIONS_SYNC_ID)?.exists() == true }
+
+            WriteSignal.Acervo -> null
         }
         syncId?.let(live::changed)
     }

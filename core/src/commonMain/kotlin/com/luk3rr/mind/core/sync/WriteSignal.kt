@@ -16,4 +16,7 @@ sealed interface WriteSignal {
 
     /** The collections of workspaces. */
     data object Collections : WriteSignal
+
+    /** The catalog of books. */
+    data object Acervo : WriteSignal
 }

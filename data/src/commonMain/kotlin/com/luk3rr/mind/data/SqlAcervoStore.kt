@@ -11,63 +11,105 @@ import app.cash.sqldelight.db.SqlDriver
 import com.luk3rr.mind.core.store.AcervoRows
 import com.luk3rr.mind.core.store.AcervoStore
 import com.luk3rr.mind.core.store.AcervoWriter
+import com.luk3rr.mind.core.store.BookCopyRow
 import com.luk3rr.mind.core.store.BookFileRow
 import com.luk3rr.mind.core.store.BookRow
 import com.luk3rr.mind.core.store.BookStateRow
+import com.luk3rr.mind.core.sync.ChangeLog
+import com.luk3rr.mind.core.sync.ExchangingStore
+import com.luk3rr.mind.data.exchange.ACERVO_RULES
+import com.luk3rr.mind.data.exchange.RowExchange
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-/** What `acervo.db` holds. */
-internal fun SqlDriver.acervoRows(): AcervoRows {
-    val books = rows(
-        "SELECT uid, rel_path, format, title, content_hash, created_at, deleted_at, custom_title, hidden, author " +
-            "FROM book ORDER BY uid",
-    ) {
-        with(Columns(it)) {
-            BookRow(
-                uid = checkNotNull(text()),
-                relPath = checkNotNull(text()),
-                format = checkNotNull(text()),
-                title = checkNotNull(text()),
-                contentHash = text(),
-                createdAt = checkNotNull(text()),
-                deleted = text() != null,
-                customTitle = text(),
-                hidden = int() == 1,
-                author = text(),
-            )
-        }
+private fun SqlDriver.writerDevice(): String =
+    rows("SELECT device FROM writer") { checkNotNull(Columns(it).text()) }.first()
+
+private fun SqlDriver.bookRows(): List<BookRow> = rows(
+    "SELECT uid, rel_path, format, title, content_hash, created_at, deleted_at, custom_title, hidden, author, " +
+        "size, pages, cover_hash, cover_ext FROM book ORDER BY uid",
+) {
+    with(Columns(it)) {
+        BookRow(
+            uid = checkNotNull(text()),
+            relPath = checkNotNull(text()),
+            format = checkNotNull(text()),
+            title = checkNotNull(text()),
+            contentHash = text(),
+            createdAt = checkNotNull(text()),
+            deleted = text() != null,
+            customTitle = text(),
+            hidden = int() == 1,
+            author = text(),
+            size = long(),
+            pages = int(),
+            coverHash = text(),
+            coverExt = text(),
+        )
     }
-    val states = rows("SELECT book_uid, page, zoom, continuous, opened_at FROM book_state ORDER BY book_uid") {
+}
+
+private fun SqlDriver.stateRows(): List<BookStateRow> =
+    rows("SELECT book_uid, page, zoom, continuous, opened_at FROM book_state ORDER BY book_uid") {
         with(Columns(it)) {
             BookStateRow(checkNotNull(text()), checkNotNull(int()), real(), int()?.let { flag -> flag != 0 }, text())
         }
     }
-    val files = rows(
-        "SELECT book_uid, size, modified_ms, status, pages, cover_name, title_source, seen_at " +
-            "FROM book_file ORDER BY book_uid",
-    ) {
+
+private fun SqlDriver.fileRows(): List<BookFileRow> = rows(
+    "SELECT book_uid, size, modified_ms, status, pages, cover_name, title_source, seen_at, rel_path, hash, " +
+        "managed FROM book_file ORDER BY book_uid",
+) {
+    with(Columns(it)) {
+        BookFileRow(
+            bookUid = checkNotNull(text()),
+            size = checkNotNull(long()),
+            modifiedMs = checkNotNull(long()),
+            status = checkNotNull(text()),
+            pages = int(),
+            coverName = text(),
+            titleSource = checkNotNull(text()),
+            seenAt = checkNotNull(text()),
+            relPath = checkNotNull(text()),
+            hash = text(),
+            managed = int() == 1,
+        )
+    }
+}
+
+private fun SqlDriver.copyRows(): List<BookCopyRow> =
+    rows("SELECT book_uid, device, device_name, created_at, deleted_at FROM book_copy ORDER BY uid") {
         with(Columns(it)) {
-            BookFileRow(
-                bookUid = checkNotNull(text()),
-                size = checkNotNull(long()),
-                modifiedMs = checkNotNull(long()),
-                status = checkNotNull(text()),
-                pages = int(),
-                coverName = text(),
-                titleSource = checkNotNull(text()),
-                seenAt = checkNotNull(text()),
+            BookCopyRow(
+                checkNotNull(text()),
+                checkNotNull(text()),
+                checkNotNull(text()),
+                checkNotNull(text()),
+                text() != null,
             )
         }
     }
-    return AcervoRows(books, states, files)
+
+/** What `acervo.db` holds. */
+internal fun SqlDriver.acervoRows(): AcervoRows {
+    val wishes = rows("SELECT book_uid FROM book_wish") { checkNotNull(Columns(it).text()) }.toSet()
+    return AcervoRows(bookRows(), stateRows(), fileRows(), copyRows(), wishes, writerDevice())
 }
 
 /**
  * `acervo.db` over one connection. Rows that travel are only inserted and updated: the database refuses to remove
  * them, and its triggers note every change.
  */
-internal class SqlAcervoStore(private val driver: SqlDriver, private val writer: ChangeWriter? = null) : AcervoStore {
+internal class SqlAcervoStore(
+    private val driver: SqlDriver,
+    /** Who and when the changes of this connection are; a read-only connection has none and cannot exchange. */
+    private val writer: ChangeWriter? = null,
+    /** Keeps a copy of the database before an exchange replaces something, under a name made from the time given. */
+    private val keepCopy: (String) -> Unit = {},
+    /** Told after each write that was committed. */
+    private val onWritten: () -> Unit = {},
+) : AcervoStore,
+    ExchangingStore {
     private val lock = Mutex()
     private val transacter = object : TransacterImpl(driver) {}
 
@@ -80,12 +122,18 @@ internal class SqlAcervoStore(private val driver: SqlDriver, private val writer:
             driver.run("UPDATE writer SET now_ms = ?", listOf(nowMs))
             writer?.let { driver.run("UPDATE writer SET device = ?", listOf(it.device)) }
             SqlAcervoWriter(driver).block()
-        }
+        }.also { onWritten() }
+    }
+
+    override suspend fun <T> exchanging(block: (ChangeLog) -> T): T = lock.withLock {
+        val who = checkNotNull(writer) { "an exchange needs to know who writes" }
+        block(RowExchange(driver, ACERVO_RULES, who, keepCopy))
     }
 
     override fun close() = driver.close()
 }
 
+@Suppress("TooManyFunctions") // one function per write of the port
 private class SqlAcervoWriter(private val driver: SqlDriver) : AcervoWriter {
     override fun rows() = driver.acervoRows()
 
@@ -143,8 +191,8 @@ private class SqlAcervoWriter(private val driver: SqlDriver) : AcervoWriter {
     override fun saveFile(file: BookFileRow) {
         driver.run(
             "INSERT OR REPLACE INTO book_file " +
-                "(book_uid, size, modified_ms, status, pages, cover_name, title_source, seen_at) " +
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                "(book_uid, size, modified_ms, status, pages, cover_name, title_source, seen_at, rel_path, hash, " +
+                "managed) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             listOf(
                 file.bookUid,
                 file.size,
@@ -154,7 +202,51 @@ private class SqlAcervoWriter(private val driver: SqlDriver) : AcervoWriter {
                 file.coverName,
                 file.titleSource,
                 file.seenAt,
+                file.relPath,
+                file.hash,
+                if (file.managed) 1 else 0,
             ),
         )
     }
+
+    override fun removeFile(uid: String) {
+        driver.run("DELETE FROM book_file WHERE book_uid = ?", listOf(uid))
+    }
+
+    override fun describeBook(uid: String, size: Long?, pages: Int?, coverHash: String?, coverExt: String?) {
+        // Only a change is written, so a book that stayed the same does not travel again.
+        driver.run(
+            "UPDATE book SET size = ?, pages = ?, cover_hash = ?, cover_ext = ? WHERE uid = ? AND " +
+                "(size IS NOT ? OR pages IS NOT ? OR cover_hash IS NOT ? OR cover_ext IS NOT ?)",
+            listOf(size, pages, coverHash, coverExt, uid, size, pages, coverHash, coverExt),
+        )
+    }
+
+    override fun saveCopy(copy: BookCopyRow) {
+        driver.run(
+            "INSERT INTO book_copy (uid, book_uid, device, device_name, created_at, deleted_at) " +
+                "VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (uid) DO UPDATE SET device_name = excluded.device_name, " +
+                "deleted_at = excluded.deleted_at " +
+                "WHERE device_name IS NOT excluded.device_name OR " +
+                "(deleted_at IS NULL) != (excluded.deleted_at IS NULL)",
+            listOf(
+                "${copy.bookUid}:${copy.device}",
+                copy.bookUid,
+                copy.device,
+                copy.deviceName,
+                copy.createdAt,
+                if (copy.deleted) copy.createdAt else null,
+            ),
+        )
+    }
+
+    override fun saveWish(uid: String, askedAt: String?) {
+        if (askedAt == null) {
+            driver.run("DELETE FROM book_wish WHERE book_uid = ?", listOf(uid))
+        } else {
+            driver.run("INSERT OR IGNORE INTO book_wish (book_uid, asked_at) VALUES (?, ?)", listOf(uid, askedAt))
+        }
+    }
+
+    override fun device(): String = driver.writerDevice()
 }

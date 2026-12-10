@@ -10,6 +10,7 @@ import com.luk3rr.mind.core.planning.MemoryPlanning
 import com.luk3rr.mind.core.store.AcervoRows
 import com.luk3rr.mind.core.store.AcervoStore
 import com.luk3rr.mind.core.store.AcervoWriter
+import com.luk3rr.mind.core.store.BookCopyRow
 import com.luk3rr.mind.core.store.BookFileRow
 import com.luk3rr.mind.core.store.BookRow
 import com.luk3rr.mind.core.store.BookStateRow
@@ -28,7 +29,7 @@ internal class MemoryAcervo(val planning: MemoryPlanning = MemoryPlanning()) : S
     override suspend fun acervoExists(dataDir: String) = rows != null
 
     override suspend fun createAcervo(dataDir: String, appliedAt: String) {
-        rows = AcervoRows()
+        rows = AcervoRows(device = "this-device")
     }
 
     override suspend fun migrateAcervo(dataDir: String, appliedAt: String) {
@@ -101,5 +102,20 @@ internal class MemoryAcervo(val planning: MemoryPlanning = MemoryPlanning()) : S
         override fun saveFile(file: BookFileRow) = change {
             copy(files = files.filterNot { it.bookUid == file.bookUid } + file)
         }
+
+        override fun removeFile(uid: String) = change { copy(files = files.filterNot { it.bookUid == uid }) }
+
+        override fun describeBook(uid: String, size: Long?, pages: Int?, coverHash: String?, coverExt: String?) =
+            edit(uid) { copy(size = size, pages = pages, coverHash = coverHash, coverExt = coverExt) }
+
+        override fun saveCopy(copy: BookCopyRow) = change {
+            copy(copies = copies.filterNot { it.bookUid == copy.bookUid && it.device == copy.device } + copy)
+        }
+
+        override fun saveWish(uid: String, askedAt: String?) = change {
+            copy(wishes = if (askedAt == null) wishes - uid else wishes + uid)
+        }
+
+        override fun device() = rows().device
     }
 }

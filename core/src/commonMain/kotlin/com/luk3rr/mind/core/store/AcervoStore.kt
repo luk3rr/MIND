@@ -20,6 +20,12 @@ data class BookRow(
     val hidden: Boolean = false,
     /** Who wrote the book; `null` until the files were read for it, empty when they give no one. */
     val author: String? = null,
+    /** The size of the file in bytes and its pages, so a device without it can show the book and ask for it. */
+    val size: Long? = null,
+    val pages: Int? = null,
+    /** The SHA-256 and extension of the picture of the cover, which the other devices fetch. */
+    val coverHash: String? = null,
+    val coverExt: String? = null,
 )
 
 /** Where the person is in a book; a null [zoom] fits the page to the width, a null [continuous] follows the app. */
@@ -41,6 +47,21 @@ data class BookFileRow(
     val coverName: String?,
     val titleSource: String,
     val seenAt: String,
+    /** Where the file is under the folder of the books of this device, with `/`. */
+    val relPath: String = "",
+    /** The SHA-256 of the file as it was last read here, valid while [size] and [modifiedMs] stay. */
+    val hash: String? = null,
+    /** Whether the app made the file (downloaded or added): only such a file is ever deleted. */
+    val managed: Boolean = false,
+)
+
+/** A device that has the file of a book; [deleted] once the file left it. */
+data class BookCopyRow(
+    val bookUid: String,
+    val device: String,
+    val deviceName: String,
+    val createdAt: String,
+    val deleted: Boolean = false,
 )
 
 /** Everything `acervo.db` holds. */
@@ -48,9 +69,15 @@ data class AcervoRows(
     val books: List<BookRow> = emptyList(),
     val states: List<BookStateRow> = emptyList(),
     val files: List<BookFileRow> = emptyList(),
+    val copies: List<BookCopyRow> = emptyList(),
+    /** The books this device asked for and does not have yet, by uid; local. */
+    val wishes: Set<String> = emptySet(),
+    /** Who this data folder writes as; empty while the database was never written. */
+    val device: String = "",
 )
 
 /** The reads and writes a use case of the catalog makes inside one transaction. */
+@Suppress("TooManyFunctions") // one function per write of the catalog
 interface AcervoWriter {
     /** What the database holds, as this transaction sees it. */
     fun rows(): AcervoRows
@@ -80,6 +107,21 @@ interface AcervoWriter {
 
     /** Writes what is known about the file of a book, replacing what was there. */
     fun saveFile(file: BookFileRow)
+
+    /** Forgets what is known about the file of a book on this device. */
+    fun removeFile(uid: String)
+
+    /** Writes what the other devices need to show and fetch a book. */
+    fun describeBook(uid: String, size: Long?, pages: Int?, coverHash: String?, coverExt: String?)
+
+    /** Writes whether a device has the file of a book, replacing what was there for the two of them. */
+    fun saveCopy(copy: BookCopyRow)
+
+    /** Keeps that this device asked for a book, or forgets it with `null`. */
+    fun saveWish(uid: String, askedAt: String?)
+
+    /** Who this data folder writes as. */
+    fun device(): String
 }
 
 /** The book catalog database, `acervo.db`. */
