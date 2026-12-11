@@ -182,3 +182,13 @@ sqldelight {
         }
     }
 }
+
+// The SonarCloud plugin does not find `jvmShared`, a source set of this project, so the sources are listed here.
+sonar {
+    properties {
+        property(
+            "sonar.sources",
+            listOf("commonMain", "jvmShared", "desktopMain", "androidMain").map { file("src/$it/kotlin") },
+        )
+    }
+}
