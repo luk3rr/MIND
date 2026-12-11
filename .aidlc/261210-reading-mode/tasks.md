@@ -12,4 +12,4 @@ Verification command: `make quality && ./gradlew :core:desktopTest :data:desktop
 
 ## UNIT-3 — provas e fechamento
 - [x] T-3.1 Testes de interface, capturas nos dois temas, guia de estilo
-- [ ] T-3.2 AVD `tablet`, backlog, `make check`, push, CI, proposta de release
+- [x] T-3.2 AVD `tablet`, backlog, `make check`, push, CI, proposta de release

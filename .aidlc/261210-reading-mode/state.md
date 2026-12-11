@@ -1,13 +1,13 @@
 # AI-DLC State — reading-mode
 
 - Intent: 261210-reading-mode
-- Status: IN PROGRESS
+- Status: COMPLETE
 - Profile: custom (como na intent multi-pdf)   Depth: Standard   Tests: Standard
 - Project type: brownfield   Repos: MIND
 - Switches: collaborators=off reviewers=off plan_approval=on walking_skeleton=off autonomy=gated iteration=unit-major
 - Verification command: `make quality && ./gradlew :core:desktopTest :data:desktopTest :ui:desktopTest`; AVD `tablet`; `make check` no fim
 - Language: chat=pt-BR files=pt-BR
-- Current: provas feitas (desktop e AVD `tablet`); falta commit, push, CI e release   Updated: 2026-12-10
+- Current: concluída; na main (a907d93, 733426b) com CI 48680841582 verde nos três jobs; release a decidir   Updated: 2026-12-10
 - Base: origin/main 7a090da (1.6.0)
 
 ## Route
@@ -23,4 +23,4 @@ Legend: [x] done · [>] current · [ ] pending · [S] skipped (reason) · [!] ne
 - [x] 2.7 Units of work
 - [x] 2.9 Delivery planning
 - [x] 3.5 Code generation
-- [>] 3.6 Build and test
+- [x] 3.6 Build and test
