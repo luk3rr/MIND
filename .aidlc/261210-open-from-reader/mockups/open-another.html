@@ -1,0 +1,143 @@
+<!doctype html>
+<!--
+  Filename: open-another.html
+  Created on: December 10, 2026
+  Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+-->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MIND · Abrir outro PDF</title>
+<style>
+.app{--bg:#282A36;--panel:#21222C;--frame:#191A21;--raised:#343746;--line:#44475A;--text:#F8F8F2;--mut:#A7ABBE;--acc:#BD93F9;--warn:#FFB86C;--page:#F4F4F0}
+.app.light{--bg:#FFFBEB;--panel:#F5F0DC;--frame:#EBE6D1;--raised:#FFFFFF;--line:#D9D4C0;--text:#1F1F1F;--mut:#5F5A45;--acc:#644AC9;--warn:#A34D14;--page:#FFFFFF}
+body{margin:0;padding:12px;font:13.5px system-ui,sans-serif;background:var(--background,#fff);color:var(--foreground,#171717)}
+.pick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.pick button{font:inherit;padding:5px 10px;border-radius:6px;border:1px solid var(--border,#ccc);background:var(--secondary,#f2f2f2);color:var(--secondary-foreground,#171717);cursor:pointer}
+.pick button.on{background:var(--primary,#171717);color:var(--primary-foreground,#fff)}
+#note{margin:0 0 10px;color:var(--muted-foreground,#555);min-height:2.6em}
+.app{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;overflow:hidden;position:relative}
+.app.narrow{max-width:390px}
+.row{display:flex}
+.side{width:128px;flex:none;background:var(--frame);border-right:1px solid var(--line);padding:10px 0}
+.side div{padding:6px 12px;color:var(--mut)}
+.side div.on{background:var(--raised);color:var(--text);border-left:3px solid var(--acc);padding-left:9px}
+.main{flex:1;min-width:0}
+.head{display:flex;align-items:flex-end;gap:6px;background:var(--frame);padding:6px 8px 0;border-bottom:1px solid var(--line)}
+.back{color:var(--acc);padding:7px 4px;white-space:nowrap}
+.tabs{display:flex;flex:1;min-width:0;gap:2px;overflow:hidden;align-items:flex-end}
+.tab{display:flex;align-items:center;gap:6px;min-width:0;max-width:190px;flex:0 1 190px;padding:6px 8px;border-radius:6px 6px 0 0;color:var(--mut);background:var(--panel);cursor:pointer}
+.tab.on{background:var(--bg);color:var(--text)}
+.tab span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex:1}
+.x{color:var(--mut);border:0;background:none;font:inherit;cursor:pointer;padding:0 3px}
+.grow{flex:1;min-width:0;padding:7px 4px;font-weight:600;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.btn{white-space:nowrap;border:1px solid var(--line);background:var(--raised);border-radius:4px;padding:4px 9px;margin-bottom:3px;cursor:pointer}
+.btn.on{border-color:var(--acc)}
+.tools{display:flex;flex-wrap:wrap;gap:14px;padding:8px 10px;color:var(--mut)}
+.tools b{font-weight:400;border:1px solid var(--line);border-radius:4px;padding:3px 8px;background:var(--panel);color:var(--text)}
+.pages{display:flex;gap:10px;padding:0 10px 10px;height:250px}
+.thumbs{width:74px;flex:none;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px;color:var(--mut);font-size:12px}
+.thumbs div{padding:4px 6px}
+.thumbs div.on{background:var(--raised);color:var(--text);border-radius:4px}
+.sheet{flex:1;background:var(--page);color:#222;border-radius:2px;padding:18px 24px;overflow:hidden;font-family:Georgia,serif}
+.sheet i{display:block;height:7px;background:#d4d4ce;margin:9px 0;border-radius:2px}
+.status{background:var(--frame);border-top:1px solid var(--line);padding:5px 10px;color:var(--mut);font-size:12.5px;display:flex;justify-content:space-between}
+.pop{position:absolute;right:8px;top:40px;width:min(330px,calc(100% - 16px));background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px #0007;padding:6px;z-index:2}
+.pop h4{margin:4px 8px 6px;font-size:12px;color:var(--mut);text-transform:uppercase;font-weight:600}
+.item{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:4px;cursor:pointer}
+.item.on{background:var(--raised)}
+.item .t{flex:1;min-width:0}
+.item .t div{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.item small{color:var(--mut)}
+.pop .foot{border-top:1px solid var(--line);margin-top:4px;padding:8px;color:var(--acc)}
+.toprow{display:flex;gap:2px;align-items:flex-end;background:var(--frame);padding:6px 8px 0;border-bottom:1px solid var(--line)}
+.toprow .tab{flex:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:12px;padding:14px;min-height:250px;align-content:start}
+.book{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px}
+.book div{height:96px;background:var(--raised);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:30px;color:var(--mut)}
+.book p{margin:6px 0 0}
+.book small{color:var(--mut)}
+.touch .tab{padding:13px 8px}.touch .btn{padding:12px 12px}.touch .back{padding:13px 4px}.touch .grow{padding:13px 4px}.touch .item{padding:13px 8px}.touch .x{padding:0 8px;font-size:18px}
+
+.plus{white-space:nowrap;border:0;background:none;color:var(--acc);font:inherit;font-size:19px;line-height:1;padding:7px 10px;cursor:pointer;border-radius:6px 6px 0 0}
+.plus:hover{background:var(--panel)}
+.tabs{flex:0 1 auto}
+.spacer{flex:1}
+.veil{position:absolute;inset:0;background:#0009;display:flex;justify-content:center;align-items:flex-start;padding:22px 10px;z-index:3}
+.dlg{width:min(430px,100%);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;box-shadow:0 10px 30px #0008}
+.dlg h3{margin:0 0 8px;font-size:14.5px}
+.dlg input{box-sizing:border-box;width:100%;font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:6px 8px}
+.dlg .results{max-height:290px;overflow:auto;margin-top:6px}
+.dlg h4{margin:8px 6px 3px;font-size:12px;color:var(--mut);text-transform:uppercase}
+.dlg .item.hi{background:var(--raised)}
+.mark{font-size:11.5px;border:1px solid var(--line);border-radius:10px;padding:1px 7px;color:var(--mut)}
+.dlg .end{text-align:right;color:var(--acc);padding:8px 4px 0;cursor:pointer}
+.app{min-height:480px}
+.float{margin:10px auto;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;align-items:center;background:var(--frame);border:1px solid var(--line);border-radius:8px;padding:6px 10px;width:fit-content;max-width:94%}
+.read{padding:8px 12px 12px;position:relative}
+.read .sheet{height:300px}
+.touch .plus{padding:13px 14px}
+.touch .dlg input{padding:13px 8px}
+</style>
+</head>
+<body>
+<div class="pick" id="states"></div>
+<div class="pick" id="opts"></div>
+<div class="pick"><button id="theme">Tema claro / escuro</button></div>
+<p id="note"></p>
+<div class="app" id="app"></div>
+<script>
+const open0=[['Cálculo — volume 1','Acervo',212,640]];
+const many=[['Redes de computadores','Acervo'],['Aula 3 — Grafos','Algoritmos'],['Prova 2025','Redes'],['Álgebra linear','Acervo'],['Notas de revisão','Cálculo'],['Sistemas operacionais','Acervo']];
+const recent=[['Redes de computadores','Acervo · pág. 37 de 910'],['Lista 4','Algoritmos · material'],['Álgebra linear','Acervo · pág. 101 de 520']];
+const books=[['Compiladores','Acervo · M. Prado'],['Estruturas de dados','Acervo · L. Nunes'],['Probabilidade','Acervo · R. Sales'],['Sistemas operacionais','Acervo · pág. 44 de 760']];
+const mats=[['Aula 3 — Grafos','Algoritmos · material'],['Prova 2025','Algoritmos · material']];
+const S={
+ one:['PC · um PDF','O "+" fica logo depois da última aba, como num navegador. Clique nele (ou Ctrl+T) para ver o seletor.'],
+ many:['Muitas abas','As abas deslizam e o "+" fica parado no fim da faixa, sempre visível.'],
+ pick:['Seletor','Busca por nome e autor, sem diferenciar acentos. Setas escolhem, Enter abre, Esc fecha. Abrir um que já está aberto vai para a aba dele.'],
+ empty:['Seletor sem resultado','Busca que não acha nada. Sem nenhum PDF no Acervo nem no workspace, a mensagem diz para adicionar um.'],
+ tab:['Tablet deitado','Mesmo "+", com alvo de toque maior. Sem atalhos nem dicas de teclado.'],
+ narrow:['Tela estreita','Abaixo de 600 dp não há abas: o "+" fica ao lado do título, antes de "Abertos".'],
+ read:['Modo leitura','A barra flutuante já tem "Abertos (n)": o menu dele ganha "+ Abrir outro PDF" no topo. Isso vale também fora do leitor.']};
+let state='one',order='recent',q='';
+const $=s=>document.querySelector(s);
+const plain=s=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
+function setState(k){state=k;q=k==='empty'?'quimica':'';render()}
+const n=()=>state==='many'?7:1;
+const tab=(t,on)=>`<div class="tab ${on?'on':''}"><span>${t}</span><button class="x">×</button></div>`;
+function head(){
+ const narrow=state==='narrow';
+ const tabs=state==='many'?many.slice(1,5).map(t=>tab(t[0],false)).join('')+tab('Cálculo — volume 1',true):tab('Cálculo — volume 1',true);
+ return `<div class="head"><span class="back">‹ Voltar</span>${narrow?'<span class="grow">Cálculo — volume 1</span>':`<div class="tabs">${tabs}</div>`}<button class="plus" data-pick title="Abrir outro PDF (Ctrl+T)" aria-label="Abrir outro PDF">+</button>${narrow?'':'<span class="spacer"></span>'}<span class="btn">${narrow?'Leitura':'Modo leitura'}</span><span class="btn">Abertos (${n()}) ▾</span><span class="btn">⋯</span></div>`}
+const sheet=`<div class="sheet"><b>Cálculo — volume 1</b><i></i><i style="width:92%"></i><i style="width:96%"></i><i style="width:60%"></i><i></i><i style="width:88%"></i><i style="width:75%"></i><i></i><i style="width:80%"></i></div>`;
+function body(){return `<div class="tools"><span>▤</span><span>‹ <b>212</b> de 640 ›</span><span>− <b>100%</b> +</span></div><div class="pages">${sheet}</div>`}
+function groups(){
+ if(order==='recent')return [['Recentes',recent],['Livros do Acervo',books],['Materiais de Algoritmos',mats]];
+ const all=[...books,recent[0],recent[2]].sort((a,b)=>a[0].localeCompare(b[0]));
+ return [['Materiais de Algoritmos',[...mats,recent[1]]],['Livros do Acervo',all]]}
+function picker(){
+ const found=groups().map(g=>[g[0],g[1].filter(i=>plain(i[0]+' '+i[1]).includes(plain(q)))]).filter(g=>g[1].length);
+ let k=0;
+ const list=found.length?found.map(g=>`<h4>${g[0]}</h4>`+g[1].map(i=>`<div class="item ${k++===0?'hi':''}"><div class="t"><div>${i[0]}</div><small>${i[1]}</small></div>${i[0]==='Sistemas operacionais'?'<span class="mark">aberto</span>':''}</div>`).join('')).join(''):'<div class="item"><small>Nenhum PDF com esse nome.</small></div>';
+ return `<div class="veil"><div class="dlg"><h3>Abrir outro PDF</h3><input id="q" placeholder="Buscar por título ou autor" value="${q}"><div class="results">${list}</div><div class="end" data-shut>Fechar</div></div></div>`}
+function read(){return `<div class="read"><div class="float"><span class="btn">‹ Sair do modo leitura</span><span><span class="btn">212</span> de 640</span><span class="btn on">Abertos (1) ▾</span><span class="btn">Foco: desligado</span></div><div class="pop" style="position:static;margin:0 auto 8px"><div class="item" data-pick style="color:var(--acc)">+ Abrir outro PDF</div><div class="item on"><div class="t"><div>Cálculo — volume 1</div><small>Acervo · pág. 212 de 640</small></div><button class="x">×</button></div><div class="foot">Fechar todos</div></div>${sheet}</div>`}
+function render(){
+ const app=$('#app');
+ app.className='app'+(app.classList.contains('light')?' light':'')+(state==='tab'?' touch':'')+(state==='narrow'?' narrow':'');
+ const picking=state==='pick'||state==='empty';
+ app.innerHTML=state==='read'?read():head()+body()+(picking?picker():'');
+ $('#states').innerHTML=Object.keys(S).map(k=>`<button class="${k===state?'on':''}" data-s="${k}">${S[k][0]}</button>`).join('');
+ $('#opts').innerHTML=picking?`<button class="${order==='recent'?'on':''}" data-o="recent">Opção A: recentes primeiro</button><button class="${order==='az'?'on':''}" data-o="az">Opção B: só A–Z por origem</button>`:'';
+ $('#note').textContent=S[state][1];
+ const i=$('#q');if(i){i.oninput=()=>{q=i.value;render();const j=$('#q');j.focus();j.setSelectionRange(q.length,q.length)}}
+}
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-s],[data-o],[data-pick],[data-shut],#theme');if(!t)return;
+ if(t.id==='theme'){$('#app').classList.toggle('light');return}
+ if(t.dataset.s)setState(t.dataset.s);else if(t.dataset.o){order=t.dataset.o;render()}else if(t.hasAttribute('data-pick'))setState('pick');else setState('one')});
+render();
+</script>
+</body>
+</html>
