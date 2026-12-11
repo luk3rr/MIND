@@ -72,6 +72,22 @@ class ReaderWindowTest {
     }
 
     @Test
+    fun aWindowOfItsOwnHasItsOwnReadingMode() = runComposeUiTest {
+        openLibrary()
+        onNodeWithTag("read-window-1").performScrollTo()
+        click("read-window-1")
+        click("reading-enter")
+        assertEquals(0, count("reader-panel"))
+        assertEquals(1, count("reading-page"))
+        windows.close?.invoke()
+        waitForIdle()
+        // The reader inside the app is not touched by what the window did.
+        onNodeWithTag("read-1").performScrollTo()
+        click("read-1")
+        assertEquals(1, count("reader-panel"))
+    }
+
+    @Test
     fun theReaderInsideTheAppCanAlsoOpenItsPageInAWindow() = runComposeUiTest {
         openLibrary()
         onNodeWithTag("read-1").performScrollTo()

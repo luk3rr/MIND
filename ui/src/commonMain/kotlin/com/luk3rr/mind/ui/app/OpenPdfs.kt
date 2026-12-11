@@ -77,6 +77,9 @@ class OpenPdfs {
 
     private var showing by mutableStateOf(false)
 
+    /** The reading mode of the reader inside the app, which ends when the reader goes out of sight. */
+    val view = ReadingView()
+
     /** The PDF the reader is showing; `null` while the app shows its own screens. */
     val visible: OpenPdf? get() = current.takeIf { showing }
 
@@ -87,11 +90,13 @@ class OpenPdfs {
         find(key) ?: OpenPdf(key, origin, title).also(tabs::add)
 
     fun show(pdf: OpenPdf) {
+        if (pdf !== current) view.hideControls()
         current = pdf
         showing = true
     }
 
     fun hide() {
+        view.leave()
         showing = false
     }
 
@@ -103,7 +108,7 @@ class OpenPdfs {
         tabs.removeAt(at)
         if (current !== pdf) return null
         current = tabs.getOrNull(at.coerceAtMost(tabs.lastIndex))
-        if (current == null) showing = false
+        if (current == null) hide()
         return current.takeIf { shown }
     }
 
@@ -132,9 +137,12 @@ class OpenPdfs {
     fun clear() {
         tabs.clear()
         current = null
-        showing = false
+        hide()
     }
 }
+
+/** Whether the reader on screen is in the reading mode, with nothing of the app around it. */
+internal val AppModel.readsBare: Boolean get() = pdfs.visible != null && pdfs.view.reading
 
 private const val CURRENT = "current"
 private const val TABS = "tabs"

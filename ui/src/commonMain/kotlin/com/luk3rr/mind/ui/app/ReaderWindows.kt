@@ -105,13 +105,21 @@ internal fun DetachedReaders(windows: ReaderWindows, pictures: PictureLoader, ca
     val host = LocalReaderWindows.current ?: return
     windows.open.forEach { reader ->
         key(reader.materialId) {
+            val view = remember { ReadingView() }
             val title = reader.model.info?.title ?: "MIND · Leitor"
             host.Open(title, reader.raised, { windows.close(reader) }) {
                 Watched(reader)
-                CompositionLocalProvider(LocalPictures provides pictures, LocalPdfReader provides null) {
+                ImmersiveScreen(view.focus)
+                CompositionLocalProvider(
+                    LocalPictures provides pictures,
+                    LocalPdfReader provides null,
+                    LocalBackKey provides null,
+                    LocalPdfActions provides null,
+                ) {
                     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                         key(reader.model) {
-                            ReaderScreen(reader.model, reader.novo, canWrite, hints, modifier = Modifier.padding(16.dp))
+                            val padding = if (view.reading) 0.dp else 16.dp
+                            ReaderScreen(reader.model, reader.novo, canWrite, hints, Modifier.padding(padding), view)
                         }
                     }
                 }

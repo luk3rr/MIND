@@ -104,6 +104,7 @@ fun MindApp(
     ) {
         val dark = appearance.dark()
         SystemBarsLook(dark)
+        ImmersiveScreen(model.pdfs.view.focus)
         // A book that was asked for goes on arriving only while the tablet is awake.
         val arriving = model.sync?.api?.files?.collectAsState()
         KeepScreenOn(arriving?.value?.current?.group == ACERVO_FILES)
@@ -156,7 +157,7 @@ private fun Stages(
         Stage.Folder -> FolderScreen(model) { scope.launch { model.openFolder() } }
 
         is Stage.Workspaces -> model.pdfs.visible?.let {
-            PdfScreen(model, it, keyboardHints, Modifier.padding(Space.l))
+            PdfScreen(model, it, keyboardHints, Modifier.padding(if (model.readsBare) 0.dp else Space.l))
         } ?: Column {
             SectionRow {}
             if (model.syncOpen && model.sync != null) {

@@ -33,7 +33,18 @@ internal expect fun SystemBarsLook(dark: Boolean)
  * as the back button of Android. The window hands its leftover keys to [onKey].
  */
 class BackKey {
-    internal var step: (() -> Unit)? = null
+    private val steps = mutableListOf<() -> Unit>()
+
+    /** What Esc does now: the step added last, so what is on top steps back first. */
+    internal val step: (() -> Unit)? get() = steps.lastOrNull()
+
+    internal fun add(step: () -> Unit) {
+        steps.add(step)
+    }
+
+    internal fun remove(step: () -> Unit) {
+        steps.remove(step)
+    }
 
     fun onKey(event: KeyEvent): Boolean {
         if (event.key != Key.Escape || event.type != KeyEventType.KeyDown) return false
@@ -53,8 +64,8 @@ internal fun BackStep(enabled: Boolean, onBack: () -> Unit) {
     val current by rememberUpdatedState(onBack)
     DisposableEffect(keys, enabled) {
         val step = { current() }
-        if (enabled) keys.step = step
-        onDispose { if (keys.step === step) keys.step = null }
+        if (enabled) keys.add(step)
+        onDispose { keys.remove(step) }
     }
 }
 

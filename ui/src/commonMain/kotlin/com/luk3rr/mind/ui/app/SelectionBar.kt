@@ -85,15 +85,17 @@ internal fun SelectionOverlay(
     novo: NovoItemModel,
     canWrite: Boolean,
     keyboardHints: Boolean = true,
+    /** Off in the reading mode, where every tap that asks for the floating bar would bring the notice too. */
+    tellsWithoutText: Boolean = true,
 ) {
     Box(Modifier.fillMaxSize()) {
-        ReadingNotices(model, keyboardHints)
+        ReadingNotices(model, keyboardHints, tellsWithoutText)
         SelectionBar(model, novo, canWrite)
     }
 }
 
 @Composable
-private fun BoxScope.ReadingNotices(model: ReaderModel, keyboardHints: Boolean) {
+private fun BoxScope.ReadingNotices(model: ReaderModel, keyboardHints: Boolean, tellsWithoutText: Boolean) {
     val waiting = model.waitingFor
     var late by remember { mutableStateOf(false) }
     LaunchedEffect(waiting) {
@@ -111,7 +113,7 @@ private fun BoxScope.ReadingNotices(model: ReaderModel, keyboardHints: Boolean) 
             )
         }
     }
-    model.selection.withoutText?.let {
+    model.selection.withoutText?.takeIf { tellsWithoutText }?.let {
         Card(Modifier.align(Alignment.TopCenter).padding(top = 40.dp)) {
             Text(
                 "Esta página não tem texto selecionável. " +

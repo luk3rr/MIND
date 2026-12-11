@@ -33,6 +33,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.snapshots.Snapshot
@@ -139,14 +140,23 @@ private class Rest(var at: Pair<Int, Int>)
 
 /** The pages of the document: one at a time, or all of them one after the other. */
 @Composable
-internal fun ReaderPages(model: ReaderModel, info: ReaderInfo, shown: ShownZoom, modifier: Modifier) {
+internal fun ReaderPages(
+    model: ReaderModel,
+    info: ReaderInfo,
+    shown: ShownZoom,
+    modifier: Modifier,
+    /** A tap, or a click that did not drag, over pages with nothing selected. */
+    onTap: () -> Unit,
+) {
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current.density
     val doubleClick = LocalViewConfiguration.current.doubleTapTimeoutMillis
     val driver = remember(model, density) { SelectionDriver(model, scope, density, doubleClick) }
-    val touch = remember(driver) { ReaderTouch(model, driver, density) }
+    val tapped by rememberUpdatedState(onTap)
+    val touch = remember(driver) { ReaderTouch(model, driver, density) { tapped() } }
     BoxWithConstraints(
-        modifier.clipToBounds().touchThePages(touch).zoomWithTheWheel(model, shown).selectWithThePointer(driver)
+        modifier.clipToBounds().touchThePages(touch).zoomWithTheWheel(model, shown)
+            .selectWithThePointer(model, driver) { tapped() }
             .onGloballyPositioned {
                 model.geometry.origin = it.positionInWindow()
                 model.geometry.areaWidth = it.size.width.toFloat()
@@ -390,18 +400,24 @@ private fun SelectionMarks(model: ReaderModel, size: PageSize, number: Int, zoom
  * mouse only (fingers and the pen are handled by [ReaderTouch]). The pointer is followed from the whole area, so the
  * selection can cross from one page to another.
  */
-private fun Modifier.selectWithThePointer(driver: SelectionDriver) = pointerInput(driver) {
-    awaitEachGesture {
-        val down = awaitFirstDown()
-        if (down.type != PointerType.Mouse || !currentEvent.buttons.isPrimaryPressed) return@awaitEachGesture
-        driver.byMouse()
-        val keys = currentEvent.keyboardModifiers
-        down.consume()
-        driver.press(down.position.x, down.position.y, down.uptimeMillis, keys.isAltPressed, keys.isShiftPressed)
-        drag(down.id) { change ->
-            change.consume()
-            driver.move(change.position.x, change.position.y)
+private fun Modifier.selectWithThePointer(model: ReaderModel, driver: SelectionDriver, clicked: () -> Unit) =
+    pointerInput(driver) {
+        awaitEachGesture {
+            val down = awaitFirstDown()
+            if (down.type != PointerType.Mouse || !currentEvent.buttons.isPrimaryPressed) return@awaitEachGesture
+            driver.byMouse()
+            val keys = currentEvent.keyboardModifiers
+            val plain = !model.selection.hasMarked && !keys.isAltPressed && !keys.isShiftPressed
+            var dragged = false
+            down.consume()
+            driver.press(down.position.x, down.position.y, down.uptimeMillis, keys.isAltPressed, keys.isShiftPressed)
+            drag(down.id) { change ->
+                change.consume()
+                dragged = dragged || (change.position - down.position).getDistance() > viewConfiguration.touchSlop
+                driver.move(change.position.x, change.position.y)
+            }
+            driver.release()
+            // The second click of a double one has chosen a word: that is not a tap.
+            if (plain && !dragged && !model.selection.hasMarked) clicked()
         }
-        driver.release()
     }
-}

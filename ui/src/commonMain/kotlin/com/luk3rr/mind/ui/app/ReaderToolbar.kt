@@ -150,7 +150,7 @@ private fun leaveOrSkip(event: KeyEvent, model: ReaderModel, reader: FocusReques
 }
 
 @Composable
-private fun PageField(model: ReaderModel) {
+internal fun PageField(model: ReaderModel) {
     // What is being typed, until the person goes there; otherwise the field follows the page.
     var typed: String? by remember(model.page) { mutableStateOf(null) }
     OutlinedTextField(

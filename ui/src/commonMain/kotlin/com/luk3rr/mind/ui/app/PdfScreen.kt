@@ -20,6 +20,8 @@ internal fun PdfScreen(model: AppModel, pdf: OpenPdf, keyboardHints: Boolean, mo
     if (book) LaunchedEffect(model.acervo) { if (model.acervo.view == null) model.acervo.load() }
     val canWrite = if (book) model.acervo.view?.canWrite == true else !model.readOnly
     key(session) {
-        ReaderScreen(session.model, session.novo, canWrite, keyboardHints, modifier) { PdfHeader(model, pdf) }
+        ReaderScreen(session.model, session.novo, canWrite, keyboardHints, modifier, model.pdfs.view) {
+            PdfHeader(model, pdf)
+        }
     }
 }

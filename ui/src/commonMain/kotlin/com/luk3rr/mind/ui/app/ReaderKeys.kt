@@ -53,6 +53,7 @@ internal class ReaderKeys(
     private val search: FocusRequester,
     private val scope: CoroutineScope,
     private val zoom: () -> Float,
+    private val view: ReadingView,
     private val copy: () -> Unit = {},
 ) {
     private var firstG: TimeSource.Monotonic.ValueTimeMark? = null
@@ -75,7 +76,7 @@ internal class ReaderKeys(
     }
 
     private fun ctrlShortcut(key: Key): (() -> Unit)? = zoomShortcut(key) ?: when {
-        key == Key.F -> { -> search.requestFocus() }
+        key == Key.F -> ::goToSearch
 
         // Ctrl+C copies the text selected, unless a field of the reader is being typed in and has its own copy.
         key == Key.C && !model.typing && model.selection.passage != null -> copy
@@ -87,13 +88,30 @@ internal class ReaderKeys(
         // Esc lets go of the selection and the area, unless it is leaving a field.
         event.key == Key.Escape && !model.typing && model.selection.hasSomething -> model.selection::clear
 
+        // Then it leaves the reading mode.
+        event.key == Key.Escape && !model.typing && view.reading -> view::leave
+
         else -> vimShortcut(event)
     }
 
     /** Takes the person to the search for the `/` key, which must not be written into it. */
     private fun focusSearchBySlash(): () -> Unit = {
-        model.slashPending = true
-        search.requestFocus()
+        // Out of the reading mode the field only appears later, after the character was already dropped.
+        model.slashPending = !view.reading
+        goToSearch()
+    }
+
+    /** Focuses the search; the reading mode has no search field, so it is left first. */
+    private fun goToSearch() {
+        if (!view.reading) {
+            search.requestFocus()
+            return
+        }
+        view.leave()
+        scope.launch {
+            withFrameNanos {}
+            search.requestFocus()
+        }
     }
 
     private fun zoomShortcut(key: Key): (() -> Unit)? = when (key) {
@@ -115,6 +133,7 @@ internal class ReaderKeys(
         if (event.key == Key.Slash || event.utf16CodePoint == '/'.code) return focusSearchBySlash()
         val shift = event.isShiftPressed
         return when (event.key) {
+            Key.F -> readingModeShortcut(view, model.info != null, shift)
             Key.G -> if (shift) { -> model.goTo(model.total, toEnd = true) } else ::startOrFinishG
             Key.N -> { -> model.moveHit(if (shift) -1 else 1) }
             else -> if (shift) null else plainLetter(event.key)
@@ -141,6 +160,13 @@ internal class ReaderKeys(
 
     /** Lets go of the held key (also when the reader loses the focus): the scrolling stops. */
     fun release() = scrolling.release()
+}
+
+/** F and Shift+F: the reading mode is entered only over a document that opened, and always left. */
+private fun readingModeShortcut(view: ReadingView, opened: Boolean, shift: Boolean): (() -> Unit)? = when {
+    !view.reading && !opened -> null
+    shift -> view::toggleFocus
+    else -> view::toggle
 }
 
 /** The scrolling that a held j or k does, one frame at a time. */

@@ -7,6 +7,7 @@
 package com.luk3rr.mind.desktop
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.ImageBitmap
@@ -31,6 +32,7 @@ import com.luk3rr.mind.ui.AppTab
 import com.luk3rr.mind.ui.app.AppBrand
 import com.luk3rr.mind.ui.app.BackKey
 import com.luk3rr.mind.ui.app.DesktopMemory
+import com.luk3rr.mind.ui.app.LocalWindowFullscreen
 import com.luk3rr.mind.ui.app.MindApp
 import com.luk3rr.mind.ui.app.PdfKeys
 import com.luk3rr.mind.ui.app.QuickSwitch
@@ -86,13 +88,14 @@ private fun ReaderWindow(title: String, raise: Int, onClose: () -> Unit, content
         if (close) onClose()
         close
     }
+    val fullscreen = rememberFullscreen(state)
     Window(onCloseRequest = onClose, title = title, state = state, onPreviewKeyEvent = keys) {
         LaunchedEffect(raise) {
             state.isMinimized = false
             window.toFront()
             window.requestFocus()
         }
-        content()
+        CompositionLocalProvider(LocalWindowFullscreen provides fullscreen, content = content)
     }
 }
 
@@ -117,11 +120,13 @@ private fun window() = application {
     val backKey = remember { BackKey() }
     val pdfKeys = remember { PdfKeys() }
     val icon = remember { appIcon() }
+    val state = rememberMainWindowState(memory)
+    val fullscreen = rememberFullscreen(state)
     Window(
         onCloseRequest = ::exitApplication,
         title = "MIND",
         icon = icon?.let(::BitmapPainter),
-        state = rememberMainWindowState(memory),
+        state = state,
         onPreviewKeyEvent = { quickSwitch.onKey(it) || pdfKeys.onKey(it) },
         onKeyEvent = backKey::onKey,
     ) {
@@ -132,30 +137,39 @@ private fun window() = application {
         if (diagnostic != null) {
             App(diagnostic, open, defaultDataDir())
         } else {
-            MindApp(
-                open,
-                defaultDataDir(),
-                System::currentTimeMillis,
-                MindCore::deviceTzOffset,
-                openSync = { dir, core ->
-                    MindSync.open(dir, core, JmdnsDiscovery(), deviceName(), System::currentTimeMillis, appVersion())
-                },
-                pickImage = ::pickImageFile,
-                pickFile = ::pickFileDialog,
-                saveFile = ::saveFileDialog,
-                chooseFolder = ::pickFolderDialog,
-                saveBackup = ::saveBackupDialog,
-                chooseBackup = ::chooseBackupDialog,
-                updates = updateNotices(),
-                memory = memory,
-                quickSwitch = quickSwitch,
-                backKey = backKey,
-                pdfKeys = pdfKeys,
-                brand = AppBrand(icon, appVersion()),
-                readerWindow = ReaderWindowHost { title, raise, onClose, content ->
-                    ReaderWindow(title, raise, onClose, content)
-                },
-            )
+            CompositionLocalProvider(LocalWindowFullscreen provides fullscreen) {
+                MindApp(
+                    open,
+                    defaultDataDir(),
+                    System::currentTimeMillis,
+                    MindCore::deviceTzOffset,
+                    openSync = { dir, core ->
+                        MindSync.open(
+                            dir,
+                            core,
+                            JmdnsDiscovery(),
+                            deviceName(),
+                            System::currentTimeMillis,
+                            appVersion(),
+                        )
+                    },
+                    pickImage = ::pickImageFile,
+                    pickFile = ::pickFileDialog,
+                    saveFile = ::saveFileDialog,
+                    chooseFolder = ::pickFolderDialog,
+                    saveBackup = ::saveBackupDialog,
+                    chooseBackup = ::chooseBackupDialog,
+                    updates = updateNotices(),
+                    memory = memory,
+                    quickSwitch = quickSwitch,
+                    backKey = backKey,
+                    pdfKeys = pdfKeys,
+                    brand = AppBrand(icon, appVersion()),
+                    readerWindow = ReaderWindowHost { title, raise, onClose, content ->
+                        ReaderWindow(title, raise, onClose, content)
+                    },
+                )
+            }
         }
     }
 }

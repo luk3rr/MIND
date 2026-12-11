@@ -59,23 +59,29 @@ internal fun ShellFrame(
     chrome: ShellChrome,
     /** The entries of the menu this device has: the Acervo is left out where there is no catalog of books. */
     entries: List<MenuEntry> = MenuEntry.entries,
+    /** Nothing around the content: the reading mode. */
+    bare: Boolean = false,
     content: @Composable (Modifier, Boolean) -> Unit,
 ) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         if (maxWidth >= WIDE_LAYOUT) {
             Column(Modifier.fillMaxSize()) {
                 Row(Modifier.weight(1f)) {
-                    SideMenu(selected, onSelect, chrome.switcher, entries)
-                    VerticalDivider()
+                    if (!bare) {
+                        SideMenu(selected, onSelect, chrome.switcher, entries)
+                        VerticalDivider()
+                    }
                     content(Modifier.weight(1f), true)
                 }
-                HorizontalDivider()
-                chrome.statusBar()
+                if (!bare) {
+                    HorizontalDivider()
+                    chrome.statusBar()
+                }
             }
         } else {
             Column(Modifier.fillMaxSize()) {
                 content(Modifier.weight(1f), false)
-                BottomMenu(selected, onSelect, entries)
+                if (!bare) BottomMenu(selected, onSelect, entries)
             }
         }
     }

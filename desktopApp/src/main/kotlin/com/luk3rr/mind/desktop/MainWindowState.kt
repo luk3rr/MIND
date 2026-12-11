@@ -29,6 +29,8 @@ private const val SETTLE_MS = 500L
 
 /** The place of the window now; while it is not floating, the last floating place is kept. */
 private fun WindowState.saved(before: SavedWindow): SavedWindow {
+    // The full screen of the focus mode is of the moment, not how the person left the window.
+    if (placement == WindowPlacement.Fullscreen) return before
     val at = position
     val bounds = if (placement == WindowPlacement.Floating && at is WindowPosition.Absolute) {
         Rectangle(
@@ -41,6 +43,20 @@ private fun WindowState.saved(before: SavedWindow): SavedWindow {
         before.bounds
     }
     return SavedWindow(bounds, placement == WindowPlacement.Maximized)
+}
+
+/** Puts the window in full screen and takes it back to how it was before. */
+@Composable
+internal fun rememberFullscreen(state: WindowState): (Boolean) -> Unit = remember(state) {
+    var before = state.placement
+    { on: Boolean ->
+        if (on) {
+            before = state.placement
+            state.placement = WindowPlacement.Fullscreen
+        } else {
+            state.placement = before
+        }
+    }
 }
 
 /** The state of the main window, opened as it was left and remembered as the person changes it. */

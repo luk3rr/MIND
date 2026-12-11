@@ -24,6 +24,8 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pinch
 import androidx.compose.ui.test.swipe
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.sqlite.execSQL
 import androidx.test.platform.app.InstrumentationRegistry
@@ -228,5 +230,58 @@ class PdfReaderTest {
         rule.onNodeWithTag("read-2").performClick()
         rule.waitForIdle()
         picture("missing")
+    }
+
+    /** Whether the status and the navigation bars of the system are on screen. */
+    private fun systemBarsShown(): Boolean = rule.runOnUiThread {
+        // One bar at a time: a mask that has the caption bar, which this window does not, is never visible.
+        val insets = ViewCompat.getRootWindowInsets(rule.activity.window.decorView)!!
+        insets.isVisible(WindowInsetsCompat.Type.statusBars()) ||
+            insets.isVisible(WindowInsetsCompat.Type.navigationBars())
+    }
+
+    private fun height(tag: String) = rule.onNodeWithTag(tag).fetchSemanticsNode().size.height
+
+    private fun tapPages() {
+        // Longer than a double tap apart from the one before.
+        SystemClock.sleep(600)
+        rule.onNodeWithTag("reader-area").performTouchInput { click(center) }
+        rule.waitForIdle()
+    }
+
+    @Test
+    fun theReadingModeLeavesOnlyThePagesAndTheFocusModeTakesTheBarsOfTheSystem() {
+        libraryWithMaterials()
+        rule.onNodeWithTag("read-1").performClick()
+        waitFor("reader-image-1")
+        val withControls = height("reader-area")
+
+        rule.onNodeWithTag("reading-enter").performClick()
+        waitFor("reading-page")
+        assertTrue(gone("reader-panel") && gone("reader-back") && gone("menu-BIBLIOTECA"))
+        assertTrue("the pages grew", height("reader-area") > withControls)
+        assertTrue("the reading mode keeps the bars of the system", systemBarsShown())
+        picture("reading")
+
+        tapPages()
+        waitFor("reading-bar")
+        picture("reading-bar")
+        rule.onNodeWithTag("reading-focus").performClick()
+        rule.waitUntil(WAIT_MS) { !systemBarsShown() }
+        picture("focus")
+
+        // Selecting text still works, and back lets the selection go before it leaves the mode.
+        rule.onNodeWithTag("reader-page-1").performTouchInput { longClick(inPage(1, 80f, 75f)) }
+        waitFor("selection-panel")
+        picture("focus-selection")
+        pressBack()
+        assertTrue(gone("selection-panel") && !gone("reading-page"))
+
+        // Back leaves both modes at once, with the reader still open; the next one closes it.
+        pressBack()
+        rule.waitUntil(WAIT_MS) { systemBarsShown() }
+        assertTrue(gone("reading-page") && !gone("reader-back"))
+        pressBack()
+        waitFor("read-1")
     }
 }

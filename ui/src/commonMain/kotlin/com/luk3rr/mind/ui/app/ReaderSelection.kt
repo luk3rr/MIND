@@ -60,6 +60,9 @@ class ReaderSelection(private val core: CoreApi, private val workspaceId: Int, p
     /** Whether there is text, an area or a picture to let go of. */
     val hasSomething: Boolean get() = text != null || picked != null || picture != null
 
+    /** Like [hasSomething], leaving out the empty selection that a click makes for an instant. */
+    val hasMarked: Boolean get() = text?.isEmpty == false || picked != null || picture != null
+
     /** Chooses text, or clears the choice with `null`; the area and the picture of an earlier choice go away. */
     internal fun select(selection: TextSelection?) {
         clear()

@@ -175,6 +175,7 @@ internal fun PdfHeader(model: AppModel, pdf: OpenPdf) {
                     overflow = TextOverflow.Ellipsis,
                 )
             }
+            ReadingButton(model.pdfs.view, enabled = pdf.session?.model?.info != null, short = !tabs)
             PdfMenu()
             PdfMore(model, pdf)
         }

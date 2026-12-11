@@ -89,6 +89,8 @@ internal class ReaderTouch(
     private val model: ReaderModel,
     private val driver: SelectionDriver,
     private val density: Float,
+    /** A tap, or a touch of the pen that did not move, over pages with nothing selected. */
+    private val tapped: () -> Unit,
 ) {
     var pinch: Pinch? by mutableStateOf(null)
         private set
@@ -99,12 +101,22 @@ internal class ReaderTouch(
 
     private var lastTap: Pair<Long, Offset>? = null
 
+    /** Whether the last tap was told, so that a second one that fits the width takes it back. */
+    private var told = false
+
     suspend fun AwaitPointerEventScope.pen(down: PointerInputChange) {
         down.consume()
         model.touchSelection = true
+        val plain = !model.selection.hasMarked
+        var moved = false
         driver.press(down.position.x, down.position.y, down.uptimeMillis, alt = false, shift = false)
-        follow(down.id) { driver.move(it.x, it.y) }
+        follow(down.id) {
+            moved = moved || (it - down.position).getDistance() > viewConfiguration.touchSlop
+            driver.move(it.x, it.y)
+        }
         driver.release()
+        // The second tap of a double one has chosen a word: that is not a tap.
+        if (plain && !moved && !model.selection.hasMarked) tapped()
     }
 
     suspend fun AwaitPointerEventScope.finger(down: PointerInputChange) {
@@ -205,10 +217,13 @@ internal class ReaderTouch(
             (up.position - before.second).getDistance() <= HANDLE_REACH.value * density
         if (again) {
             lastTap = null
+            if (told) tapped()
+            told = false
             model.fit()
         } else {
             lastTap = up.uptimeMillis to up.position
-            model.selection.clear()
+            told = !model.selection.hasSomething
+            if (told) tapped() else model.selection.clear()
         }
     }
 

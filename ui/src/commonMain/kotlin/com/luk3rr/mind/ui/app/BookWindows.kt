@@ -15,6 +15,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -27,14 +28,22 @@ internal fun BookWindows(acervo: AcervoModel, keyboardHints: Boolean) {
     val canWrite = acervo.view?.canWrite == true
     acervo.windows.toList().forEach { window ->
         key(window.book.uid) {
+            val view = remember { ReadingView() }
             val title = window.model.info?.title ?: window.book.title
             host.Open(title, window.raised, { acervo.closeWindow(window) }) {
                 val focus = LocalWindowInfo.current
                 LaunchedEffect(focus, window) { snapshotFlow { focus.isWindowFocused }.collect { window.focused = it } }
                 DisposableEffect(window) { onDispose { window.focused = false } }
-                CompositionLocalProvider(LocalPdfReader provides null, LocalPdfWindow provides null) {
+                ImmersiveScreen(view.focus)
+                CompositionLocalProvider(
+                    LocalPdfReader provides null,
+                    LocalPdfWindow provides null,
+                    LocalBackKey provides null,
+                    LocalPdfActions provides null,
+                ) {
                     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                        ReaderScreen(window.model, window.novo, canWrite, keyboardHints, Modifier.padding(16.dp))
+                        val padding = Modifier.padding(if (view.reading) 0.dp else 16.dp)
+                        ReaderScreen(window.model, window.novo, canWrite, keyboardHints, padding, view)
                     }
                 }
             }

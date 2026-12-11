@@ -81,7 +81,8 @@ fun MindShell(
         }
     }
     CompositionLocalProvider(LocalDataRevision provides model.revision) {
-        ShellFrame(section, choose, chromeOf(model, workspace, core, models), menuOf(sections), content)
+        val chrome = chromeOf(model, workspace, core, models)
+        ShellFrame(section, choose, chrome, menuOf(sections), model.readsBare, content)
     }
     QuickSwitcher(inMenuOrder(sections), choose)
     DetachedReaders(models.windows, pictures, !model.readOnly, keyboardHints)

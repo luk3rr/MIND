@@ -115,6 +115,11 @@ Regras de uso:
   (iguais às de um editor; abaixo de 600 dp só o título), o botão "Abertos (n)" e o menu "Mais" do PDF. Fora do leitor,
   enquanto houver PDF aberto, "Abertos (n)" fica no canto superior direito de toda tela (`PdfMenu`, `SectionRow`).
 - **Abaixo de 840 dp:** abas embaixo no lugar do menu, sem barra de status.
+- **Modo leitura:** o botão "Modo leitura" do leitor (ou F no PC) tira tudo o que é do app e deixa as páginas, com
+  uma etiqueta "página / total" no canto de baixo. Tocar ou clicar nas páginas sem arrastar mostra uma barra flutuante
+  na cor `frame` com "‹ Sair do modo leitura", a página, "Abertos (n)" e "Foco". O **modo foco** é o modo leitura com a
+  tela toda (sem as barras do Android; janela em tela cheia no PC). Esc e o voltar do Android saem dos dois antes de
+  fechar o leitor. Nada disso é lembrado.
 
 ## PC e Android
 

@@ -66,6 +66,10 @@ private val READER_HELP = listOf(
         "PDFs abertos",
         listOf("Ctrl+Tab e Ctrl+Shift+Tab" to "próximo e anterior", "Ctrl+W" to "fechar"),
     ),
+    HelpGroup(
+        "Modo leitura",
+        listOf("F" to "ligar e desligar", "Shift+F" to "modo foco (tela cheia)", "Esc" to "sair"),
+    ),
     HelpGroup("Busca", listOf("/" to "buscar no PDF", "n N" to "próxima e anterior ocorrência")),
     HelpGroup(
         "Zoom",
@@ -92,6 +96,7 @@ private class PdfControls(
     val shown: ShownZoom,
     val search: FocusRequester,
     val reader: FocusRequester,
+    val view: ReadingView,
 )
 
 /** The open document: the toolbar, what was marked, the side panel with the pages beside it and where the person is. */
@@ -99,9 +104,13 @@ private class PdfControls(
 private fun OpenPdf(model: ReaderModel, novo: NovoItemModel, controls: PdfControls, modifier: Modifier) {
     val info = model.info ?: return
     val scope = rememberCoroutineScope()
+    val view = controls.view
+    val reading = view.reading
+    // Selecting something puts the floating bar of the reading mode out of the way.
+    LaunchedEffect(model.selection.hasMarked) { if (model.selection.hasMarked) view.hideControls() }
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val overlay = !hasRoomForSidePanel(maxWidth)
-        val open = model.side.shown ?: !overlay
+        val open = !reading && (model.side.shown ?: !overlay)
         // The back button of Android closes the panel over the pages, then lets the selection go, then the reader.
         val covering = overlay && open
         SystemBack(enabled = covering || model.selection.hasSomething) {
@@ -109,10 +118,8 @@ private fun OpenPdf(model: ReaderModel, novo: NovoItemModel, controls: PdfContro
         }
         Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(Space.s)) {
             val toolbar = ToolbarState(open, controls.shown, controls.search, controls.keyboardHints, controls.reader)
-            ReaderToolbar(model, toolbar, scope)
-            model.error?.let { Notice(it, MaterialTheme.colorScheme.error) }
-            novo.created?.let { Text(it, Modifier.testTag("reader-created")) }
-            if (model.selection.attached) Text("Imagem anexada ao item.", Modifier.testTag("reader-attached"))
+            if (!reading) ReaderToolbar(model, toolbar, scope)
+            Outcomes(model, novo)
             SidePanelLayout(
                 open,
                 overlay,
@@ -121,21 +128,36 @@ private fun OpenPdf(model: ReaderModel, novo: NovoItemModel, controls: PdfContro
                 Modifier.weight(1f).fillMaxWidth(),
             ) {
                 Box(Modifier.fillMaxSize()) {
-                    ReaderPages(model, info, controls.shown, Modifier.fillMaxSize())
-                    SelectionOverlay(model, novo, controls.canWrite, controls.keyboardHints)
+                    ReaderPages(model, info, controls.shown, Modifier.fillMaxSize()) {
+                        if (view.reading) view.toggleControls()
+                    }
+                    SelectionOverlay(model, novo, controls.canWrite, controls.keyboardHints, !reading)
+                    if (reading) ReadingOverlay(model, view)
                 }
             }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.s)) {
-                Text(
-                    "Página ${model.page} de ${model.total}",
-                    Modifier.testTag("reader-position"),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                if (controls.keyboardHints) {
-                    HelpHint("Atalhos e gestos do leitor", READER_HELP, Modifier.testTag("reader-help"))
-                }
-            }
+            if (!reading) Position(model, controls.keyboardHints)
         }
+    }
+}
+
+/** What came of the last thing done: an error, the item made or the picture attached. */
+@Composable
+private fun Outcomes(model: ReaderModel, novo: NovoItemModel) {
+    model.error?.let { Notice(it, MaterialTheme.colorScheme.error) }
+    novo.created?.let { Text(it, Modifier.testTag("reader-created")) }
+    if (model.selection.attached) Text("Imagem anexada ao item.", Modifier.testTag("reader-attached"))
+}
+
+/** The strip under the pages: where the person is and, on a desktop, the help of the keys. */
+@Composable
+private fun Position(model: ReaderModel, keyboardHints: Boolean) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+        Text(
+            "Página ${model.page} de ${model.total}",
+            Modifier.testTag("reader-position"),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (keyboardHints) HelpHint("Atalhos e gestos do leitor", READER_HELP, Modifier.testTag("reader-help"))
     }
 }
 
@@ -147,6 +169,8 @@ fun ReaderScreen(
     canWrite: Boolean,
     keyboardHints: Boolean,
     modifier: Modifier = Modifier,
+    /** Whether the controls are around the pages; a window of its own has a state of its own. */
+    view: ReadingView = remember { ReadingView() },
     /** What goes over the document inside the app (the tabs); a window of its own shows the title. */
     header: (@Composable () -> Unit)? = null,
 ) {
@@ -158,7 +182,7 @@ fun ReaderScreen(
     val copy: () -> Unit = {
         model.selection.passage?.let { scope.launch { clipboard.setClipEntry(textClip(it.text)) } }
     }
-    val shortcuts = remember(model) { ReaderKeys(model, search, scope, { shown.value }) { copy() } }
+    val shortcuts = remember(model, view) { ReaderKeys(model, search, scope, { shown.value }, view) { copy() } }
     LaunchedEffect(model) { model.load() }
     LaunchedEffect(model, model.page, model.total, model.zoom, model.continuous) {
         if (model.total > 0) {
@@ -168,18 +192,33 @@ fun ReaderScreen(
         }
     }
     // The keys of the reader keep working after the way of reading or the panel changes.
-    LaunchedEffect(model.info, model.continuous, model.side.shown) { if (model.info != null) keys.requestFocus() }
+    LaunchedEffect(model.info, model.continuous, model.side.shown, view.reading) {
+        // Leaving the reading mode to search leaves the focus on the field.
+        if (model.info != null && !model.typing) keys.requestFocus()
+    }
+    // Esc and the back button of Android leave the reading mode before they close the reader.
+    BackStep(enabled = view.reading) { view.leave() }
     Column(
         modifier.fillMaxSize().focusRequester(keys).onFocusChanged { if (!it.hasFocus) shortcuts.release() }
             .onKeyEvent { shortcuts.handle(it) }.takeFocusOnPress(keys).focusable().testTag("reader"),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        if (header != null) header() else Header(model, scope)
+        // A PDF that does not open keeps its header, which is the way out of it.
+        if (!view.reading || model.failure != null) {
+            if (header != null) header() else Header(model, view, scope)
+        }
         val info = model.info
         when {
             model.failure != null -> Notice(checkNotNull(model.failure), MaterialTheme.colorScheme.error)
+
             info == null -> Text("Abrindo o PDF…")
-            else -> OpenPdf(model, novo, PdfControls(canWrite, keyboardHints, shown, search, keys), Modifier.weight(1f))
+
+            else -> OpenPdf(
+                model,
+                novo,
+                PdfControls(canWrite, keyboardHints, shown, search, keys, view),
+                Modifier.weight(1f),
+            )
         }
     }
     ReaderDialogs(model, novo, scope)
@@ -199,9 +238,10 @@ private fun Modifier.takeFocusOnPress(keys: FocusRequester) = pointerInput(keys)
 }
 
 @Composable
-private fun Header(model: ReaderModel, scope: CoroutineScope) {
+private fun Header(model: ReaderModel, view: ReadingView, scope: CoroutineScope) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(model.info?.title ?: "Ler", Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, maxLines = 1)
+        ReadingButton(view, enabled = model.info != null)
         if (model.opensOriginals) {
             TextButton(
                 { scope.launch { model.openOriginal() } },

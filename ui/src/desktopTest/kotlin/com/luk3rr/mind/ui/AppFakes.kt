@@ -9,6 +9,7 @@ package com.luk3rr.mind.ui
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -132,6 +133,7 @@ import com.luk3rr.mind.core.contract.fail
 import com.luk3rr.mind.core.study.Rating
 import com.luk3rr.mind.core.study.ReviewOutcome
 import com.luk3rr.mind.core.sync.SyncApi
+import com.luk3rr.mind.ui.app.LocalWindowFullscreen
 import com.luk3rr.mind.ui.app.MenuEntry
 import com.luk3rr.mind.ui.app.MindApp
 import com.luk3rr.mind.ui.app.Section
@@ -754,28 +756,31 @@ fun ComposeUiTest.show(
     memory: com.luk3rr.mind.ui.app.SessionMemory? = null,
     backKey: com.luk3rr.mind.ui.app.BackKey? = null,
     pdfKeys: com.luk3rr.mind.ui.app.PdfKeys? = null,
+    fullscreen: ((Boolean) -> Unit)? = null,
 ) {
     setContent {
-        Box(Modifier.width(width.dp).fillMaxHeight()) {
-            MindApp(
-                { core },
-                "/data",
-                { NOW },
-                { 0 },
-                keyboardHints,
-                openSync = sync?.let { api -> { _: String, _: CoreApi -> api } },
-                scanQr = scanQr,
-                pickFile = pickFile,
-                saveFile = saveFile,
-                saveBackup = saveBackup,
-                chooseBackup = chooseBackup,
-                readerWindow = readerWindow,
-                quickSwitch = quickSwitch,
-                updates = updates,
-                memory = memory,
-                backKey = backKey,
-                pdfKeys = pdfKeys,
-            )
+        CompositionLocalProvider(LocalWindowFullscreen provides fullscreen) {
+            Box(Modifier.width(width.dp).fillMaxHeight()) {
+                MindApp(
+                    { core },
+                    "/data",
+                    { NOW },
+                    { 0 },
+                    keyboardHints,
+                    openSync = sync?.let { api -> { _: String, _: CoreApi -> api } },
+                    scanQr = scanQr,
+                    pickFile = pickFile,
+                    saveFile = saveFile,
+                    saveBackup = saveBackup,
+                    chooseBackup = chooseBackup,
+                    readerWindow = readerWindow,
+                    quickSwitch = quickSwitch,
+                    updates = updates,
+                    memory = memory,
+                    backKey = backKey,
+                    pdfKeys = pdfKeys,
+                )
+            }
         }
     }
     onNodeWithText("Abrir").performClick()
