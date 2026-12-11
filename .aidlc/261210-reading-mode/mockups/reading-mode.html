@@ -1,0 +1,88 @@
+<!doctype html>
+<!--
+  Filename: reading-mode.html
+  Created on: December 10, 2026
+  Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+-->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MIND · Modo leitura</title>
+<style>
+body{margin:0;padding:12px;font:13.5px system-ui,sans-serif;background:var(--background,#fff);color:var(--foreground,#171717)}
+.pick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;align-items:center}
+.pick button{font:inherit;padding:5px 10px;border-radius:6px;border:1px solid var(--border,#ccc);background:var(--secondary,#f2f2f2);color:var(--secondary-foreground,#171717);cursor:pointer}
+.pick button.on{background:var(--primary,#171717);color:var(--primary-foreground,#fff)}
+#note{margin:0 0 10px;color:var(--muted-foreground,#555);min-height:2.8em}
+.app{--bg:#282A36;--panel:#21222C;--frame:#191A21;--raised:#343746;--line:#44475A;--text:#F8F8F2;--mut:#A7ABBE;--acc:#BD93F9;--page:#F4F4F0;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;overflow:hidden;position:relative;height:430px;display:flex;flex-direction:column;user-select:none}
+.app.light{--bg:#FFFBEB;--panel:#F5F0DC;--frame:#EBE6D1;--raised:#FFFFFF;--line:#D9D4C0;--text:#1F1F1F;--mut:#5F5A45;--acc:#644AC9;--page:#FFFFFF}
+.app.tab{max-width:640px;border-radius:18px;border:8px solid #111}
+.sys{display:flex;justify-content:space-between;padding:2px 10px;font-size:11px;color:var(--mut)}
+.sys.bottom{justify-content:center;gap:48px}
+.row{display:flex;flex:1;min-height:0}
+.side{width:118px;flex:none;background:var(--frame);border-right:1px solid var(--line);padding:10px 0}
+.side div{padding:6px 12px;color:var(--mut)}
+.side div.on{background:var(--raised);color:var(--text);border-left:3px solid var(--acc);padding-left:9px}
+.main{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
+.head{display:flex;align-items:center;gap:6px;background:var(--frame);padding:6px 8px;border-bottom:1px solid var(--line)}
+.acc{color:var(--acc);white-space:nowrap;cursor:pointer}
+.tname{padding:4px 8px;background:var(--bg);border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.sp{flex:1}
+.btn{white-space:nowrap;border:1px solid var(--line);background:var(--raised);color:var(--text);border-radius:4px;padding:4px 9px;cursor:pointer;font:inherit}
+.btn.hi{border-color:var(--acc);color:var(--acc)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;padding:6px 10px;align-items:center}
+.pages{flex:1;min-height:0;display:flex;gap:8px;padding:0 10px 8px}
+.thumbs{width:60px;flex:none;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px;color:var(--mut);font-size:12px}
+.sheet{flex:1;background:var(--page);color:#222;border-radius:2px;padding:16px 26px;overflow:hidden;font-family:Georgia,serif;cursor:text}
+.sheet h3{margin:0 0 6px;font-size:15px}
+.sheet i{display:block;height:7px;background:#d4d4ce;margin:10px 0;border-radius:2px}
+.status{background:var(--frame);border-top:1px solid var(--line);padding:4px 10px;color:var(--mut);font-size:12px;display:flex;justify-content:space-between}
+.full .pages{padding:0}.full .sheet{border-radius:0;padding:22px 12%}
+.pill{position:absolute;right:10px;bottom:10px;background:#000b;color:#fff;border-radius:999px;padding:3px 10px;font-size:12px}
+.exit{position:absolute;right:10px;top:10px;background:#0006;color:#fff;border:0;border-radius:999px;width:34px;height:34px;font-size:15px;cursor:pointer}
+.line{position:absolute;left:0;bottom:0;height:3px;width:34%;background:var(--acc)}
+.float{position:absolute;left:10px;right:10px;top:10px;display:flex;gap:8px;align-items:center;background:var(--frame);border:1px solid var(--line);border-radius:8px;padding:6px 8px;box-shadow:0 8px 24px #0007}
+.tab .btn{padding:11px 13px}.tab .acc{padding:11px 4px}.tab .exit{width:48px;height:48px;font-size:20px}
+</style>
+</head>
+<body>
+<div class="pick" id="states"></div>
+<div class="pick" id="opts"></div>
+<p id="note"></p>
+<div class="app" id="app"></div>
+<script>
+const S={
+ pc0:['PC · como é hoje (com o botão novo)','Hoje a página divide a tela com o menu lateral, as abas, a barra de ferramentas e a barra de status. O que muda aqui é só o botão "⛶ Modo leitura" no cabeçalho.'],
+ pc:['PC · modo leitura','Fica só a página. Clique no botão "✕" (ou Esc, ou F) para sair. Toque na página para mostrar/esconder a barra flutuante com "Sair", "Abertos (n)" e a página. j/k, setas, zoom, seleção de texto e Ctrl+Tab continuam.'],
+ tab0:['Tablet · como é hoje','Com o botão "⛶ Modo leitura" no cabeçalho. As barras do Android aparecem em cima e embaixo.'],
+ tab:['Tablet · modo leitura','Imersivo: sem as barras do Android (deslizar da borda as mostra por instantes). Toque na página: aparece a barra flutuante; toque de novo: some. Dedo, caneta, pinça e virar página continuam. O botão voltar sai do modo antes de fechar o leitor.']};
+const O={ind:[['pill','Número da página'],['line','Barra de progresso'],['none','Nada']],
+ exit:[['x','Botão ✕ discreto sempre visível'],['tap','Só pela barra flutuante']]};
+let state='pc',ind='pill',exit='x',bar=false,light=false;
+const $=s=>document.querySelector(s);
+const sheet=()=>'<div class="sheet" id="sheet"><h3>3.2 Árvores geradoras mínimas</h3>'+[96,100,92,98,70,100,95,88,99,93,60,97,100,85,94,91].map(w=>`<i style="width:${w}%"></i>`).join('')+'</div>';
+function reader(tab){return `${tab?'<div class="sys"><span>14:32</span><span>▮ 78%</span></div>':''}<div class="row">
+<div class="side"><div class="on">Biblioteca</div><div>Hoje</div><div>Plano</div><div>Acervo</div></div>
+<div class="main"><div class="head"><span class="acc">‹ Voltar</span><span class="tname">Grafos — aula 3 ×</span><span class="tname">Cálculo ×</span><span class="sp"></span><button class="btn hi" id="enter">⛶ Modo leitura</button><button class="btn">Abertos (2)</button></div>
+<div class="tools"><button class="btn">Painel</button><button class="btn">‹ 12 de 154 ›</button><button class="btn">− 100% +</button><button class="btn">Rolagem: contínua</button><button class="btn">Buscar no PDF</button></div>
+<div class="pages"><div class="thumbs">11<br>12<br>13</div>${sheet()}</div></div></div>
+${tab?'<div class="sys bottom"><span>◁</span><span>○</span><span>▢</span></div>':'<div class="status"><span>MIND 1.6.0</span><span>Ir para · Tema</span></div>'}`}
+function full(){return `<div class="main full"><div class="pages">${sheet()}</div>
+${ind==='pill'?'<div class="pill">12 / 154</div>':''}${ind==='line'?'<div class="line"></div>':''}
+${bar?'<div class="float"><button class="btn" id="out">‹ Sair do modo leitura</button><span class="sp"></span><span>12 / 154</span><button class="btn">Abertos (2) ▾</button></div>':(exit==='x'?'<button class="exit" id="out" title="Sair do modo leitura">✕</button>':'')}</div>`}
+function pick(el,list,cur,set,label){const d=document.createElement('span');d.textContent=label;el.append(d);list.forEach(([k,t])=>{const b=document.createElement('button');b.textContent=t;b.className=k===cur?'on':'';b.onclick=()=>{set(k);render()};el.append(b)})}
+function render(){
+ const tab=state.startsWith('tab'),mode=!state.endsWith('0'),s=$('#states'),o=$('#opts');s.innerHTML='';o.innerHTML='';
+ pick(s,Object.entries(S).map(([k,v])=>[k,v[0]]),state,k=>{state=k;bar=false},'');
+ const t=document.createElement('button');t.textContent='Tema claro / escuro';t.onclick=()=>{light=!light;render()};s.append(t);
+ if(mode){pick(o,O.ind,ind,k=>ind=k,'Fica visível:');pick(o,O.exit,exit,k=>exit=k,'· Saída:')}
+ $('#note').textContent=S[state][1];
+ const a=$('#app');a.className='app'+(tab?' tab':'')+(light?' light':'');a.innerHTML=mode?full():reader(tab);
+ if(mode){$('#sheet').onclick=()=>{bar=!bar;render()};const x=$('#out');if(x)x.onclick=()=>{state=tab?'tab0':'pc0';bar=false;render()}}
+ else $('#enter').onclick=()=>{state=tab?'tab':'pc';bar=false;render()};
+}
+render();
+</script>
+</body>
+</html>
