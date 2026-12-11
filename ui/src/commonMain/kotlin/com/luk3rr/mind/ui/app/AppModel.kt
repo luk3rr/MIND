@@ -124,7 +124,7 @@ class AppModel(
     /** The id of the workspace the person is inside, if any. */
     private val openWorkspaceId: Int? get() = (stage as? Stage.Inside)?.workspace?.id
 
-    private fun openBook(book: BookView) {
+    internal fun openBook(book: BookView) {
         if (acervo.raiseWindow(book.uid)) return
         showHere(pdfs.tab(PdfKey.Book(book.uid), "Acervo", book.title))
     }

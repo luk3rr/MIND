@@ -57,6 +57,7 @@ internal fun ShellContent(
     val pdf = model.pdfs.visible
     val setup = models.setup.step != null
     ReaderEntries(pictures, models) {
+        PdfPickerHost(model, screen.workspace, screen.keyboardHints)
         val bare = model.readsBare
         Column(modifier) {
             if (pdf == null && !setup) {

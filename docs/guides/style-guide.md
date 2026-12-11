@@ -112,7 +112,9 @@ Regras de uso:
 - **Abas:** no topo, como as de um editor; a atual tem a cor da tela.
 - **Barra de status:** versão, provedor, cronômetro, tema e "Ir para".
 - **PDFs abertos:** dentro do leitor, o cabeçalho é uma faixa na cor `frame` com "‹ Voltar", as abas dos PDFs
-  (iguais às de um editor; abaixo de 600 dp só o título), o botão "Abertos (n)" e o menu "Mais" do PDF. Fora do leitor,
+  (iguais às de um editor; abaixo de 600 dp só o título), um "+" logo depois delas (fica à vista quando as abas deslizam), o botão
+  "Abertos (n)" e o menu "Mais" do PDF. O "+" (Ctrl+T no PC) e o item "+ Abrir outro PDF" no topo de "Abertos"
+  abrem o seletor (`PdfPickerHost`): diálogo com busca e lista em grupos (Recentes, materiais, livros). Fora do leitor,
   enquanto houver PDF aberto, "Abertos (n)" fica no canto superior direito de toda tela (`PdfMenu`, `SectionRow`).
 - **Abaixo de 840 dp:** abas embaixo no lugar do menu, sem barra de status.
 - **Modo leitura:** o botão "Modo leitura" do leitor (ou F no PC) tira tudo o que é do app e deixa as páginas, com

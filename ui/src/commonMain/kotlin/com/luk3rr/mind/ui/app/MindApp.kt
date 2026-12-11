@@ -135,8 +135,14 @@ private fun AttachPdfKeys(keys: PdfKeys, model: AppModel, scope: CoroutineScope)
             if (shown != null) scope.launch { model.closePdf(shown) }
             shown != null
         }
+        keys.another = {
+            val any = model.pdfs.tabs.isNotEmpty()
+            if (any) model.pdfs.picking = true
+            any
+        }
         onDispose {
             keys.step = null
+            keys.another = null
             keys.close = null
         }
     }
@@ -156,27 +162,43 @@ private fun Stages(
     when (val stage = model.stage) {
         Stage.Folder -> FolderScreen(model) { scope.launch { model.openFolder() } }
 
-        is Stage.Workspaces -> model.pdfs.visible?.let {
-            PdfScreen(model, it, keyboardHints, Modifier.padding(if (model.readsBare) 0.dp else Space.l))
-        } ?: Column {
-            SectionRow {}
-            if (model.syncOpen && model.sync != null) {
-                SyncStandalone(model, tzOffset, scanQr) { scope.launch { model.backToWorkspaces() } }
-            } else if (model.acervoOpen) {
-                AcervoScreen(
-                    model.acervo,
-                    model::closeAcervo,
-                    model::openDevices.takeIf { model.sync != null },
-                )
-            } else {
-                WorkspacesScreen(model, stage) { workspace -> scope.launch { model.open(workspace) } }
-                if (model.askingToClaim) {
-                    ClaimDialog(true, { scope.launch { model.claim() } }, model::cancelClaim)
-                }
-            }
+        is Stage.Workspaces -> {
+            PdfPickerHost(model, null, keyboardHints)
+            WorkspacesStage(model, stage, tzOffset, keyboardHints, scanQr)
         }
 
         is Stage.Inside -> MindShell(model, stage.workspace, nowMs, tzOffset, keyboardHints, scanQr)
+    }
+}
+
+/** What is on the screen while no workspace is open: the reader, or the list and what covers it. */
+@Composable
+private fun WorkspacesStage(
+    model: AppModel,
+    stage: Stage.Workspaces,
+    tzOffset: (Long) -> Int,
+    keyboardHints: Boolean,
+    scanQr: (suspend () -> String?)?,
+) {
+    val scope = rememberCoroutineScope()
+    model.pdfs.visible?.let {
+        PdfScreen(model, it, keyboardHints, Modifier.padding(if (model.readsBare) 0.dp else Space.l))
+    } ?: Column {
+        SectionRow {}
+        if (model.syncOpen && model.sync != null) {
+            SyncStandalone(model, tzOffset, scanQr) { scope.launch { model.backToWorkspaces() } }
+        } else if (model.acervoOpen) {
+            AcervoScreen(
+                model.acervo,
+                model::closeAcervo,
+                model::openDevices.takeIf { model.sync != null },
+            )
+        } else {
+            WorkspacesScreen(model, stage) { workspace -> scope.launch { model.open(workspace) } }
+            if (model.askingToClaim) {
+                ClaimDialog(true, { scope.launch { model.claim() } }, model::cancelClaim)
+            }
+        }
     }
 }
 

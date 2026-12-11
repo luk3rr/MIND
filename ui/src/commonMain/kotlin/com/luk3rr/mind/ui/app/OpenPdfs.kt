@@ -71,6 +71,12 @@ data class LeftAt(
 class OpenPdfs {
     val tabs = mutableStateListOf<OpenPdf>()
 
+    /** Whether the picker of another PDF was asked for. */
+    var picking by mutableStateOf(false)
+
+    /** The PDFs last shown on this device, most recent first, closed ones included. */
+    val recent = mutableStateListOf<PdfKey>()
+
     /** The tab last shown, which stays chosen while the reader is out of sight. */
     var current: OpenPdf? by mutableStateOf(null)
         private set
@@ -93,6 +99,11 @@ class OpenPdfs {
         if (pdf !== current) view.hideControls()
         current = pdf
         showing = true
+        if (recent.firstOrNull() != pdf.key) {
+            recent.remove(pdf.key)
+            recent.add(0, pdf.key)
+            if (recent.size > RECENT_KEPT) recent.removeAt(recent.lastIndex)
+        }
     }
 
     fun hide() {
@@ -123,6 +134,7 @@ class OpenPdfs {
     fun encode(): String = buildJsonObject {
         current?.let { put(CURRENT, JsonPrimitive(tabs.indexOf(it))) }
         putJsonArray(TABS) { tabs.forEach { add(encodeTab(it)) } }
+        putJsonArray(RECENT) { recent.forEach { add(JsonObject(encodeKey(it))) } }
     }.toString()
 
     /** Brings back a list that [encode] wrote, with nothing on screen; text it cannot read gives an empty list. */
@@ -132,10 +144,15 @@ class OpenPdfs {
         val saved = root[TABS] as? JsonArray ?: return
         saved.forEach { element -> (element as? JsonObject)?.let(::decodeTab)?.let(tabs::add) }
         current = (root[CURRENT] as? JsonPrimitive)?.intOrNull?.let(tabs::getOrNull)
+        (root[RECENT] as? JsonArray)?.forEach { element ->
+            (element as? JsonObject)?.let(::decodeKey)?.let(recent::add)
+        }
     }
 
     fun clear() {
         tabs.clear()
+        recent.clear()
+        picking = false
         current = null
         hide()
     }
@@ -146,16 +163,30 @@ internal val AppModel.readsBare: Boolean get() = pdfs.visible != null && pdfs.vi
 
 private const val CURRENT = "current"
 private const val TABS = "tabs"
+private const val RECENT = "recent"
+private const val RECENT_KEPT = 20
+
+private fun encodeKey(key: PdfKey): Map<String, JsonPrimitive> = when (key) {
+    is PdfKey.Book -> mapOf("book" to JsonPrimitive(key.uid))
+
+    is PdfKey.Material ->
+        mapOf("workspace" to JsonPrimitive(key.workspaceId), "material" to JsonPrimitive(key.materialId))
+}
+
+private fun decodeKey(saved: JsonObject): PdfKey? {
+    fun value(name: String) = saved[name] as? JsonPrimitive
+    val book = value("book")?.content
+    val workspace = value("workspace")?.intOrNull
+    val material = value("material")?.intOrNull
+    return when {
+        book != null -> PdfKey.Book(book)
+        workspace != null && material != null -> PdfKey.Material(workspace, material)
+        else -> null
+    }
+}
 
 private fun encodeTab(pdf: OpenPdf): JsonObject = buildJsonObject {
-    when (val key = pdf.key) {
-        is PdfKey.Book -> put("book", JsonPrimitive(key.uid))
-
-        is PdfKey.Material -> {
-            put("workspace", JsonPrimitive(key.workspaceId))
-            put("material", JsonPrimitive(key.materialId))
-        }
-    }
+    encodeKey(pdf.key).forEach { (name, value) -> put(name, value) }
     put("origin", JsonPrimitive(pdf.origin))
     put("title", JsonPrimitive(pdf.title))
     pdf.page?.let { put("page", JsonPrimitive(it)) }
@@ -166,14 +197,7 @@ private fun encodeTab(pdf: OpenPdf): JsonObject = buildJsonObject {
 
 private fun decodeTab(saved: JsonObject): OpenPdf? {
     fun value(name: String) = saved[name] as? JsonPrimitive
-    val book = value("book")?.content
-    val workspace = value("workspace")?.intOrNull
-    val material = value("material")?.intOrNull
-    val key = when {
-        book != null -> PdfKey.Book(book)
-        workspace != null && material != null -> PdfKey.Material(workspace, material)
-        else -> return null
-    }
+    val key = decodeKey(saved) ?: return null
     val pdf = OpenPdf(key, value("origin")?.content.orEmpty(), value("title")?.content.orEmpty())
     pdf.left = LeftAt(
         value("page")?.intOrNull,

@@ -57,6 +57,9 @@ import kotlinx.coroutines.launch
 
 /** Below this width the header of the reader has no room for tabs: only the title and the list. */
 private val TABS_WIDTH = 600.dp
+
+/** Below this width the way back is only its sign, which leaves the title some room. */
+private val BACK_WIDTH = 440.dp
 private val TAB_WIDTH = 190.dp
 private val TAB_SHAPE = RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp)
 
@@ -74,6 +77,10 @@ internal class PdfActions(private val model: AppModel, private val scope: Corout
 
     fun closeAll() {
         scope.launch { model.closeAllPdfs() }
+    }
+
+    fun pickAnother() {
+        pdfs.picking = true
     }
 
     fun movedToWindow(pdf: OpenPdf) {
@@ -97,6 +104,15 @@ internal fun PdfMenu() {
     Box {
         OutlinedButton({ open = true }, Modifier.testTag("pdfs-open")) { Text("Abertos (${tabs.size})") }
         DropdownMenu(open, { open = false }) {
+            DropdownMenuItem(
+                { Text("+ Abrir outro PDF", color = MaterialTheme.colorScheme.primary) },
+                {
+                    open = false
+                    actions.pickAnother()
+                },
+                Modifier.testTag("pdfs-add"),
+            )
+            HorizontalDivider()
             val muted = MaterialTheme.colorScheme.onSurfaceVariant
             tabs.toList().forEachIndexed { at, pdf ->
                 val shown = actions.pdfs.visible === pdf
@@ -156,30 +172,48 @@ internal fun SectionRow(content: @Composable () -> Unit) {
 internal fun PdfHeader(model: AppModel, pdf: OpenPdf) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val tabs = maxWidth >= TABS_WIDTH
+        val back = if (maxWidth >= BACK_WIDTH) "‹ Voltar" else "‹"
         Row(
             Modifier.fillMaxWidth().background(LocalPalette.current.frame).padding(horizontal = Space.xs),
             horizontalArrangement = Arrangement.spacedBy(Space.s),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             TextButton(model::hidePdf, Modifier.heightIn(min = TOUCH_TARGET).testTag("reader-back")) {
-                Text("‹ Voltar")
+                Text(back)
             }
-            if (tabs) {
-                PdfTabs(Modifier.weight(1f).align(Alignment.Bottom))
-            } else {
-                Text(
-                    pdf.title,
-                    Modifier.weight(1f).testTag("pdf-title"),
-                    style = MaterialTheme.typography.titleSmall,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+            // The button of another PDF goes right after what names the open ones, and stays in sight when they slide.
+            Row(
+                Modifier.weight(1f).align(if (tabs) Alignment.Bottom else Alignment.CenterVertically),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (tabs) {
+                    PdfTabs(Modifier.weight(1f, fill = false))
+                } else {
+                    Text(
+                        pdf.title,
+                        Modifier.weight(1f, fill = false).testTag("pdf-title"),
+                        style = MaterialTheme.typography.titleSmall,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                AnotherPdfButton()
             }
             ReadingButton(model.pdfs.view, enabled = pdf.session?.model?.info != null, short = !tabs)
             PdfMenu()
             PdfMore(model, pdf)
         }
     }
+}
+
+@Composable
+private fun AnotherPdfButton() {
+    val actions = LocalPdfActions.current ?: return
+    TextButton(
+        actions::pickAnother,
+        Modifier.heightIn(min = TOUCH_TARGET).widthIn(min = TOUCH_TARGET).testTag("pdf-add")
+            .semantics { contentDescription = "Abrir outro PDF" },
+    ) { Text("+", style = MaterialTheme.typography.titleLarge) }
 }
 
 /** What is done with the PDF on screen besides reading it. */

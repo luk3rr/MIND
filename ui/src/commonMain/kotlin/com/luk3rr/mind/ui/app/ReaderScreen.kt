@@ -64,7 +64,11 @@ private val READER_HELP = listOf(
     ),
     HelpGroup(
         "PDFs abertos",
-        listOf("Ctrl+Tab e Ctrl+Shift+Tab" to "próximo e anterior", "Ctrl+W" to "fechar"),
+        listOf(
+            "Ctrl+T" to "abrir outro",
+            "Ctrl+Tab e Ctrl+Shift+Tab" to "próximo e anterior",
+            "Ctrl+W" to "fechar",
+        ),
     ),
     HelpGroup(
         "Modo leitura",
@@ -191,10 +195,12 @@ fun ReaderScreen(
             if (canWrite) model.savePosition()
         }
     }
+    // The picker of another PDF takes the focus, which comes back when it is dismissed.
+    val picking = LocalPdfActions.current?.pdfs?.picking == true
     // The keys of the reader keep working after the way of reading or the panel changes.
-    LaunchedEffect(model.info, model.continuous, model.side.shown, view.reading) {
+    LaunchedEffect(model.info, model.continuous, model.side.shown, view.reading, picking) {
         // Leaving the reading mode to search leaves the focus on the field.
-        if (model.info != null && !model.typing) keys.requestFocus()
+        if (model.info != null && !model.typing && !picking) keys.requestFocus()
     }
     // Esc and the back button of Android leave the reading mode before they close the reader.
     BackStep(enabled = view.reading) { view.leave() }

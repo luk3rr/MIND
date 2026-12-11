@@ -88,7 +88,7 @@ class PdfReaderTest {
         document.close()
     }
 
-    /** A new workspace with two PDF materials: one whose original is here and one whose original never arrived. */
+    /** A new workspace with three PDF materials: the second one has an original that never arrived. */
     private fun libraryWithMaterials() {
         rule.onNodeWithText("Abrir").performClick()
         waitFor("folder-start")
@@ -104,10 +104,15 @@ class PdfReaderTest {
         val data = File(instrumentation.targetContext.filesDir, "mind")
         val workspace = File(data, "workspaces").listFiles()!!.single { File(it, "workspace.db").isFile }
         write(File(workspace, "files/a/grafos.pdf"))
+        write(File(workspace, "files/c/arvores.pdf"))
         // The same SQLite the app has the file open with: two copies of the library in one process corrupt it.
         val database = BundledSQLiteDriver().open(File(workspace, "workspace.db").path)
         try {
-            listOf("Grafos" to "files/a/grafos.pdf", "Redes" to "files/b/redes.pdf").forEach { (title, path) ->
+            listOf(
+                "Grafos" to "files/a/grafos.pdf",
+                "Redes" to "files/b/redes.pdf",
+                "Arvores" to "files/c/arvores.pdf",
+            ).forEach { (title, path) ->
                 database.execSQL(
                     "INSERT INTO material (title, kind, filename, stored_path, status, page_count, created_at) " +
                         "VALUES ('$title', 'pdf', '${path.substringAfterLast('/')}', '$path', 'ready', $PAGES, " +
@@ -247,6 +252,40 @@ class PdfReaderTest {
         SystemClock.sleep(600)
         rule.onNodeWithTag("reader-area").performTouchInput { click(center) }
         rule.waitForIdle()
+    }
+
+    @Test
+    fun anotherPdfIsOpenedFromTheReaderAndFromTheReadingMode() {
+        libraryWithMaterials()
+        rule.onNodeWithTag("read-1").performClick()
+        waitFor("reader-image-1")
+
+        rule.onNodeWithTag("pdf-add").performClick()
+        waitFor("picker-material-3")
+        // The original that never arrived is not offered.
+        assertTrue(gone("picker-material-2"))
+        picture("picker")
+        rule.onNodeWithTag("picker-query").performTextInput("ARVORE")
+        rule.waitForIdle()
+        assertTrue(gone("picker-material-1"))
+        rule.onNodeWithTag("picker-material-3").performClick()
+        waitFor("pdf-tab-1")
+        waitFor("reader-image-1")
+        picture("two-tabs")
+
+        // In the reading mode, from the list of the floating bar.
+        rule.onNodeWithTag("reading-enter").performClick()
+        waitFor("reading-page")
+        tapPages()
+        waitFor("reading-bar")
+        rule.onNodeWithTag("pdfs-open").performClick()
+        waitFor("pdfs-add")
+        picture("menu-add")
+        rule.onNodeWithTag("pdfs-add").performClick()
+        waitFor("picker-material-1")
+        rule.onNodeWithTag("picker-material-1").performClick()
+        rule.waitUntil(WAIT_MS) { gone("picker-query") }
+        assertTrue("the reading mode goes on", !gone("reading-page"))
     }
 
     @Test
