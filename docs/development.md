@@ -181,4 +181,5 @@ mudar de propósito o comportamento do app.
 - Todo arquivo `.kt` e `.kts` começa com o cabeçalho `Filename`, `Created on` e `Author`
   (verificado por `scripts/check-headers.sh`).
 - Cobertura mínima de 80% de linhas no `core` (Kover).
+- O CI envia a análise e a cobertura ao SonarCloud (projeto `luk3rr_MIND`); a análise automática do site fica desligada.
 - Dependências novas precisam de licença compatível com AGPL-3.0.

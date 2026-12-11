@@ -48,8 +48,14 @@ jobs:
   linux:
     name: Linux (lint, tests, coverage)
     runs-on: ubuntu-latest
+    env:
+      # False in a pull request from a fork, which does not get the secrets: the analysis is skipped there.
+      HAS_SONAR_TOKEN: ${{ secrets.SONAR_TOKEN != '' }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          # SonarCloud tells new code from old by the history of each line.
+          fetch-depth: 0
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -66,7 +72,7 @@ jobs:
       - name: Style guide
         run: scripts/check-ui-style.sh
       - name: Spotless, detekt, tests and coverage
-        run: ./gradlew spotlessCheck detekt allTests koverVerify --console=plain
+        run: ./gradlew spotlessCheck detekt allTests koverVerify koverXmlReport --console=plain
       - name: Desktop build
         run: ./gradlew :desktopApp:build --console=plain
       # The packaged app carries a trimmed Java runtime: what it lacks only shows when the packaged app runs.
@@ -96,6 +102,13 @@ jobs:
           sudo apt-get remove -y mind
           test ! -e /opt/mind/bin/mind
           test -f "$HOME/.config/mind/keep.txt"
+      # Uses the coverage of the tests above, which do not run again. The quality gate is not awaited: it never fails
+      # this job.
+      - name: SonarCloud analysis
+        if: env.HAS_SONAR_TOKEN == 'true'
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: ./gradlew sonar --console=plain
 
   windows:
     name: Windows (desktop tests and build)

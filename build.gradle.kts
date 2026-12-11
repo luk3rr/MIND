@@ -18,6 +18,7 @@ plugins {
     alias(libs.plugins.spotless)
     alias(libs.plugins.detekt)
     alias(libs.plugins.kover)
+    alias(libs.plugins.sonarqube)
 }
 
 // The unused import rule is off by default in ktlint and is only honoured when set here.
@@ -48,24 +49,39 @@ detekt {
     )
 }
 
+// The coverage report of the whole app, which goes to SonarCloud. It has no minimum here: the one of the shared core
+// is in `core/build.gradle.kts`.
 dependencies {
     kover(project(":core"))
+    kover(project(":data"))
+    kover(project(":ui"))
+    kover(project(":desktopApp"))
 }
 
 kover {
     reports {
         filters {
             excludes {
-                // The data classes of the contract: their generated members (copy, equals, getters)
-                // are noise. The parity tests decode every field of them from the frozen payloads.
+                // Same as in `core`: generated members of the data classes of the contract are noise.
                 annotatedBy("kotlinx.serialization.Serializable")
             }
         }
-        verify {
-            rule("Minimum line coverage of the shared core") {
-                minBound(80)
-            }
-        }
+    }
+}
+
+// SonarCloud finds the sources and tests of each module by itself. The CI runs `sonar` after the tests, which are the
+// ones that write the coverage report.
+sonar {
+    properties {
+        property("sonar.organization", "luk3rr")
+        property("sonar.projectKey", "luk3rr_MIND")
+        property("sonar.host.url", "https://sonarcloud.io")
+        // "Previous version" as the New Code definition compares against the version before this one.
+        property("sonar.projectVersion", providers.gradleProperty("mind.version").get())
+        property(
+            "sonar.coverage.jacoco.xmlReportPaths",
+            layout.buildDirectory.file("reports/kover/report.xml").get().asFile.path,
+        )
     }
 }
 

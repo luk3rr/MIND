@@ -11,6 +11,23 @@ plugins {
     alias(libs.plugins.kover)
 }
 
+kover {
+    reports {
+        filters {
+            excludes {
+                // The data classes of the contract: their generated members (copy, equals, getters)
+                // are noise. The parity tests decode every field of them from the frozen payloads.
+                annotatedBy("kotlinx.serialization.Serializable")
+            }
+        }
+        verify {
+            rule("Minimum line coverage of the shared core") {
+                minBound(80)
+            }
+        }
+    }
+}
+
 // The reference data frozen from the app MIND was rewritten from (fixtures/parity).
 val parityResources = layout.buildDirectory.dir("parity-resources")
 val syncParityFixtures by tasks.registering(Sync::class) {

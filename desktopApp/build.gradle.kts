@@ -11,6 +11,7 @@ plugins {
     alias(libs.plugins.compose.multiplatform)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.license.report)
+    alias(libs.plugins.kover)
 }
 
 kotlin {
