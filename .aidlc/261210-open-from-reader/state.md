@@ -1,13 +1,13 @@
 # AI-DLC State — open-from-reader
 
 - Intent: 261210-open-from-reader
-- Status: IN_PROGRESS
+- Status: COMPLETE
 - Profile: custom (curta)   Depth: Minimal   Tests: Standard
 - Project type: brownfield   Repos: MIND
 - Switches: collaborators=off reviewers=off plan_approval=on walking_skeleton=off autonomy=gated iteration=unit-major
 - Verification command: `make quality && ./gradlew :core:desktopTest :data:desktopTest :ui:desktopTest`; AVD `tablet`; `make check` no fim
 - Language: chat=pt-BR files=pt-BR
-- Current: phase=construction stage=3.6 (código pronto, aguardando autorização do commit)   Updated: 2026-12-10
+- Current: concluída em 2026-12-10; na `main` (65460bc), CI 48689776874 verde nos três jobs; release v1.8.0 proposta; o dono preferiu não publicar agora   Updated: 2026-12-10
 - Base: origin/main db87723 (1.7.0)
 
 ## Route
@@ -18,4 +18,6 @@
 - [x] 2.3 Requirements
 - [x] 2.9 Delivery planning
 - [x] 3.5 Code generation
-- [>] 3.6 Build and test (quality, testes desktop e AVD verdes; falta `make check` e CI)
+- [x] 3.6 Build and test
+
+Não provado: livro do Acervo aberto pelo seletor no Android (só no desktop), PC em tela real e tablet real.
