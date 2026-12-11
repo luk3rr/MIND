@@ -7,3 +7,4 @@
 - Sem exclusões de cobertura: o código só de Android (cerca de 2% das linhas) conta como não coberto.
 - `sonar.projectVersion` = `mind.version`.
 - CI: passo no fim do job Linux, `fetch-depth: 0`, condicionado a `HAS_SONAR_TOKEN`.
+- `data/build.gradle.kts` lista os fontes à mão: o plugin não encontra o source set próprio `jvmShared`.
