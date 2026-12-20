@@ -65,3 +65,26 @@ internal fun PlanningWriter.saveTags(taskUid: String, wanted: Map<String, String
         saveTag(TagRow(taskUid, key, title, deleted = true), at)
     }
 }
+
+/**
+ * Writes a new task that is a copy of [old]: its details, markers and tags come along. [parentUid] is the parent of the
+ * copy, when it has one.
+ */
+internal fun PlanningWriter.copyTask(
+    old: TaskRow,
+    uid: String,
+    laneUid: String,
+    rank: String,
+    parentUid: String?,
+    at: String,
+    subjectUid: String = old.subjectUid,
+) {
+    val rows = rows()
+    val notes = old.notes.copy(parentUid = parentUid)
+    insertTask(
+        old.copy(uid = uid, subjectUid = subjectUid, laneUid = laneUid, rank = rank, deleted = false, notes = notes),
+        at,
+    )
+    rows.marks.filter { it.taskUid == old.uid && !it.deleted }.forEach { saveMark(uid, it.markerUid, true, at) }
+    rows.tags.filter { it.taskUid == old.uid && !it.deleted }.forEach { saveTag(TagRow(uid, it.key, it.title), at) }
+}

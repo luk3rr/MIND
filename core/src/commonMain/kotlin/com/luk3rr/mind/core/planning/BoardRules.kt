@@ -103,3 +103,7 @@ internal object BoardRules {
     fun movedLane(rows: PlanRows, lane: LaneRow, up: Boolean): Map<String, String> =
         Ranks.moved(lanes(rows, lane.subjectUid).map { it.uid to it.rank }, lane.uid, up)
 }
+
+/** The tasks of a lane in their order, with the ones whose lane is [laneUid] only. */
+internal fun PlanRows.laneTasks(laneUid: String): List<TaskRow> =
+    tasks.filter { !it.deleted && it.laneUid == laneUid }.sortedWith(TASK_ORDER)

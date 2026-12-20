@@ -24,18 +24,20 @@ import kotlin.test.assertTrue
 
 private const val NOW = 1_700_000_000_000L
 
+private const val OTHER_CARD = """{"kind":"card","subtype":"qa","front":"Outra?","back":"Sim"}"""
 private const val CARD = """{"kind":"card","subtype":"qa","front":"Capital da França?","back":"Paris"}"""
 
 class McpServerTest {
     private val log = mutableListOf<McpLogEntry>()
     private var readOnly = false
     private var writes = 0
+    private var clock = NOW
 
     private val workspace = MemoryWorkspace()
 
     private suspend fun server(): McpServer {
         val core = openCore(workspace)
-        return McpServer(McpToolbox(core), "1.0.0", { readOnly }, { log += it }, { NOW }) { writes++ }
+        return McpServer(McpToolbox(core), "1.0.0", { readOnly }, { log += it }, { clock }) { writes++ }
     }
 
     private suspend fun McpServer.ask(method: String, params: String = "{}"): JsonObject =
@@ -57,12 +59,19 @@ class McpServerTest {
                 "list_workspaces", "list_items", "get_card", "list_topics", "list_materials", "material_chunks",
                 "search_library", "study_today", "study_summary", "study_next", "review_runs", "review_list",
                 "notebook_errors", "study_plan", "create_item", "study_rate", "notebook_make_card",
-                "create_plan_subject", "import_material_url", "import_material_text",
+                "create_plan_subject", "import_material_url", "import_material_text", "server_info",
+                "list_plan_subjects", "list_plan_tasks", "get_plan_task", "rename_plan_subject", "archive_plan_subject",
+                "restore_plan_subject", "create_plan_lane", "create_plan_task", "create_plan_tasks", "update_plan_task",
+                "move_plan_task", "reorder_plan_tasks", "complete_plan_task", "archive_plan_task", "restore_plan_task",
             ),
             names,
         )
-        val forbidden = listOf("delete", "remove", "sync", "backup", "restore", "generate", "key", "setting", "pair")
+        val forbidden = listOf("delete", "remove", "sync", "backup", "generate", "key", "setting", "pair")
         assertTrue(names.none { name -> forbidden.any { it in name } })
+        assertEquals(
+            setOf("restore_plan_task", "restore_plan_subject"),
+            names.filter { "restore" in it }.toSet(),
+        )
     }
 
     @Test
@@ -159,5 +168,83 @@ class McpServerTest {
         readOnly = true
         server.call("create_item", """{"workspaceId":1,"draft":$CARD}""")
         assertEquals(1, writes)
+    }
+
+    @Test
+    fun aDryRunSaysWhatWouldChangeAndChangesNothing() = runTest {
+        val server = server()
+        val dry = server.call("create_item", """{"workspaceId":1,"draft":$CARD,"dryRun":true}""")
+        assertFalse(dry.isError(), dry.text())
+        assertTrue(Json.parseToJsonElement(dry.text()).jsonObject["dryRun"]!!.jsonPrimitive.boolean)
+        assertTrue(workspace.authored.isEmpty())
+        assertEquals(0, writes)
+        assertEquals("ok (dry run)", log.last().outcome)
+        val bad = server.call("create_item", """{"workspaceId":1,"draft":{"kind":"card"},"dryRun":true}""")
+        assertTrue(bad.isError())
+        assertTrue(server.call("create_item", """{"workspaceId":1,"draft":$CARD,"dryRun":"yes"}""").isError())
+    }
+
+    @Test
+    fun everyWritingToolTakesDryRunAndAKeyAndCanPreview() = runTest {
+        val writing = server().visibleTools().filter { it.writes }
+        assertTrue(writing.isNotEmpty())
+        writing.forEach { tool ->
+            val properties = tool.schema["properties"]!!.jsonObject
+            assertTrue("dryRun" in properties && "idempotencyKey" in properties, tool.name)
+            assertTrue(tool.preview != null, tool.name)
+        }
+        val reading = server().visibleTools().filter { !it.writes }
+        assertTrue(reading.none { "dryRun" in it.schema["properties"]!!.jsonObject })
+    }
+
+    @Test
+    fun theSameKeyWithTheSameCallWritesOnceAndAnswersTheFirstAnswerAgain() = runTest {
+        val server = server()
+        val call = """{"workspaceId":1,"draft":$CARD,"idempotencyKey":"k1"}"""
+        val first = server.call("create_item", call)
+        val second = server.call("create_item", call)
+        assertFalse(second.isError(), second.text())
+        assertEquals(first.text(), second.text())
+        assertEquals(1, workspace.authored.size)
+        assertEquals(1, writes)
+        assertTrue(second["_meta"]!!.jsonObject["replayed"]!!.jsonPrimitive.boolean)
+        val other = server.call(
+            "create_item",
+            """{"workspaceId":1,"draft":$OTHER_CARD,"idempotencyKey":"k1"}""",
+        )
+        assertTrue(other.isError())
+        assertEquals(1, workspace.authored.size)
+    }
+
+    @Test
+    fun aKeyIsForgottenAfterTenMinutes() = runTest {
+        val server = server()
+        val call = """{"workspaceId":1,"draft":$CARD,"idempotencyKey":"k2"}"""
+        server.call("create_item", call)
+        clock += 11 * 60 * 1000L
+        server.call("create_item", call)
+        assertEquals(2, workspace.authored.size)
+    }
+
+    @Test
+    fun aRefusedCallSaysWhichArgumentIsWrong() = runTest {
+        val unknown = server().call("list_items", """{"workspaceId":1,"extra":true}""")
+        assertTrue("extra" in unknown.text(), unknown.text())
+        val missing = server().call("get_card", """{"workspaceId":1}""")
+        assertTrue("itemId" in missing.text(), missing.text())
+    }
+
+    @Test
+    fun serverInfoTellsTheVersionsAndWhatTheServerMayDo() = runTest {
+        val server = server()
+        val info = Json.parseToJsonElement(server.call("server_info", "{}").text()).jsonObject
+        assertEquals("1.0.0", info["appVersion"]!!.jsonPrimitive.content)
+        assertTrue(info["writeToolsEnabled"]!!.jsonPrimitive.boolean)
+        assertTrue("create_item" in info["writeTools"]!!.jsonArray.map { it.jsonPrimitive.content })
+        assertTrue("planning" in info["schemas"]!!.jsonObject)
+        readOnly = true
+        val locked = Json.parseToJsonElement(server.call("server_info", "{}").text()).jsonObject
+        assertFalse(locked["writeToolsEnabled"]!!.jsonPrimitive.boolean)
+        assertTrue(locked["writeTools"]!!.jsonArray.isEmpty())
     }
 }

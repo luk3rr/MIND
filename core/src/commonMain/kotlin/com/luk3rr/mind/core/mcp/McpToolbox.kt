@@ -15,10 +15,14 @@ import kotlinx.serialization.json.JsonElement
  * settings of the provider (decision M-25). A new tool is a new line in one of the lists and one in the test of the
  * list.
  */
-class McpToolbox(core: CoreApi) {
+class McpToolbox(private val core: CoreApi) {
     private val kit = McpToolKit(core)
 
-    val tools: List<McpTool> = kit.readTools() + kit.studyTools() + kit.writeTools()
+    val tools: List<McpTool> =
+        kit.readTools() + kit.studyTools() + kit.planReadTools() + kit.writeTools() + kit.planWriteTools()
+
+    /** The versions of the databases, for `server_info`. */
+    fun schemaVersions(): Map<String, String> = core.schemaVersions
 
     /** The text the client gets for a call: the answer as JSON, cut when it would flood the model. */
     fun render(element: JsonElement): String = kit.render(element)

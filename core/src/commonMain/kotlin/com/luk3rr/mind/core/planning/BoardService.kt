@@ -10,11 +10,17 @@ import com.luk3rr.mind.core.BoardApi
 import com.luk3rr.mind.core.IdSource
 import com.luk3rr.mind.core.contract.ErrorCode
 import com.luk3rr.mind.core.contract.Result
+import com.luk3rr.mind.core.contract.fail
 import com.luk3rr.mind.core.store.PlanningWriter
 
 private const val NO_LANE = "Esta raia não existe mais."
 private const val NO_TASK = "Esta tarefa não existe mais."
 private const val LAST_LANE = "O assunto precisa de ao menos uma raia."
+private const val ANCHOR_LANE = "A tarefa de referência não está na raia pedida."
+private const val ANCHOR_SELF = "Uma tarefa não pode ser posta antes ou depois de si mesma."
+private const val BAD_ORDER = "Informe cada tarefa uma só vez."
+private const val NOT_IN_LANE = "Alguma tarefa não está nesta raia."
+private const val NOT_ARCHIVED = "Esta tarefa não está arquivada."
 private const val NO_DESTINATION = "Escolha para qual raia vão as tarefas."
 
 /** The use cases of the lanes and tasks of a subject. */
@@ -130,4 +136,139 @@ internal class BoardService(private val session: PlanningSession, private val id
 
     private fun PlanningWriter.requireTask(taskUid: String): TaskRow =
         BoardRules.task(rows(), taskUid) ?: refuse(ErrorCode.VALIDATION_ERROR, NO_TASK)
+
+    override suspend fun addTasks(drafts: List<TaskDraft>, place: TaskPlace): Result<TasksAdded> {
+        if (drafts.isEmpty() || drafts.size > MAX_TASKS_AT_ONCE) {
+            return fail(ErrorCode.VALIDATION_ERROR, "Informe de 1 a $MAX_TASKS_AT_ONCE tarefas.")
+        }
+        val details = when (val checked = checkedBatch(drafts)) {
+            is Result.Fail -> return checked
+            is Result.Ok -> checked.data
+        }
+        val uids = drafts.map { ids.newId() }
+        return session.changing { now ->
+            drafts.forEach {
+                requireLaneOf(it)
+                requireParent(it, null)
+            }
+            val anchor = place.anchorUid?.let {
+                BoardRules.task(rows(), it)?.laneUid
+                    ?: refuse(ErrorCode.VALIDATION_ERROR, ANCHOR_LANE)
+            }
+            if (anchor != null && drafts.any { it.laneUid != anchor }) refuse(ErrorCode.VALIDATION_ERROR, ANCHOR_LANE)
+            insertBatch(drafts, details, uids, place, now)
+        }.let { answer ->
+            when (answer) {
+                is Result.Fail -> answer
+                is Result.Ok -> Result.Ok(TasksAdded(answer.data, uids), answer.warnings)
+            }
+        }
+    }
+
+    /** The titles and details of a batch, or the first thing wrong in it. */
+    private fun checkedBatch(drafts: List<TaskDraft>): Result<List<Pair<String, CheckedTask>>> {
+        val checked = drafts.mapIndexed { index, draft ->
+            val title = session.checkedTitle(draft.title, "à tarefa", "tasks[$index].title")
+            val details = checked(draft)
+            when {
+                title is Result.Fail -> title
+                details is Result.Fail -> details
+                else -> Result.Ok((title as Result.Ok).data to (details as Result.Ok).data)
+            }
+        }
+        return checked.firstOrNull { it is Result.Fail }
+            ?.let { it as Result.Fail }
+            ?: Result.Ok(checked.map { (it as Result.Ok).data })
+    }
+
+    override suspend fun placeTask(taskUid: String, laneUid: String?, place: TaskPlace): Result<PlanView> =
+        session.changing {
+            val task = requireTask(taskUid)
+            val lane = laneUid ?: shownLane(task) ?: task.laneUid
+            requireLaneOf(TaskDraft(task.subjectUid, lane, task.title))
+            if (place.anchorUid == taskUid) refuse(ErrorCode.VALIDATION_ERROR, ANCHOR_SELF)
+            val others = inOrder(lane).filter { it.uid != taskUid }
+            val rank = TaskRanks.slots(others, place, 1)?.single() ?: refuse(ErrorCode.VALIDATION_ERROR, ANCHOR_LANE)
+            saveTaskPlace(taskUid, task.subjectUid, lane, rank)
+        }
+
+    override suspend fun reorderTasks(laneUid: String, taskUids: List<String>): Result<PlanView> = session.changing {
+        val lane = requireLane(laneUid)
+        if (taskUids.isEmpty() || taskUids.toSet().size != taskUids.size) refuse(ErrorCode.VALIDATION_ERROR, BAD_ORDER)
+        val order = inOrder(laneUid)
+        val byUid = order.associateBy { it.uid }
+        if (taskUids.any { it !in byUid }) refuse(ErrorCode.VALIDATION_ERROR, NOT_IN_LANE)
+        val places = order.filter { it.uid in taskUids }.map { it.rank }
+        taskUids.forEachIndexed { at, uid ->
+            if (byUid.getValue(uid).rank != places[at]) saveTaskPlace(uid, lane.subjectUid, laneUid, places[at])
+        }
+    }
+
+    override suspend fun archiveTask(taskUid: String): Result<PlanView> = session.changing { now ->
+        requireTask(taskUid)
+        rows().tasks.filter { !it.deleted && it.notes.parentUid == taskUid }.forEach { deleteTask(it.uid, now) }
+        deleteTask(taskUid, now)
+    }
+
+    override suspend fun restoreTask(taskUid: String): Result<Restored> {
+        val uid = ids.newId()
+        val children = mutableMapOf<String, String>()
+        return session.changing { now ->
+            val rows = rows()
+            val old =
+                rows.tasks.firstOrNull { it.uid == taskUid && it.deleted }
+                    ?: refuse(ErrorCode.VALIDATION_ERROR, NOT_ARCHIVED)
+            requireSubject(old.subjectUid)
+            val parent = old.notes.parentUid?.takeIf { BoardRules.task(rows, it) != null }
+            val lane = restoreLane(old)
+            copyTask(old, uid, lane, BoardRules.lastTaskRank(rows(), lane), parent, now)
+            rows.tasks.filter { it.deleted && it.notes.parentUid == taskUid }.forEach { child ->
+                val own = ids.newId().also { children[child.uid] = it }
+                val childLane = restoreLane(child)
+                copyTask(child, own, childLane, BoardRules.lastTaskRank(rows(), childLane), uid, now)
+            }
+        }.let { answer ->
+            when (answer) {
+                is Result.Fail -> answer
+                is Result.Ok -> Result.Ok(Restored(answer.data, uid), answer.warnings)
+            }
+        }
+    }
+
+    /** The lane a copy of an archived task goes to: its own while it is there, else the first of its board. */
+    private fun PlanningWriter.restoreLane(old: TaskRow): String =
+        BoardRules.lane(rows(), old.laneUid)?.uid ?: BoardRules.lanes(rows(), old.subjectUid).first().uid
+
+    /** The tasks of a lane in order; when two share a rank (two devices placed them), all are numbered again first. */
+    private fun PlanningWriter.inOrder(laneUid: String): List<TaskRow> {
+        val tasks = rows().laneTasks(laneUid)
+        if (tasks.zipWithNext().all { (a, b) -> a.rank < b.rank }) return tasks
+        var rank: String? = null
+        return tasks.map { task ->
+            val next = Ranks.between(rank, null).also { rank = it }
+            saveTaskPlace(task.uid, task.subjectUid, laneUid, next)
+            task.copy(rank = next)
+        }
+    }
+
+    /** Writes the tasks of a batch, lane by lane, in the order given, at [place]. */
+    private fun PlanningWriter.insertBatch(
+        drafts: List<TaskDraft>,
+        details: List<Pair<String, CheckedTask>>,
+        uids: List<String>,
+        place: TaskPlace,
+        now: String,
+    ) {
+        drafts.indices.groupBy { drafts[it].laneUid }.forEach { (laneUid, indexes) ->
+            val ranks = TaskRanks.slots(inOrder(laneUid), place, indexes.size)
+                ?: refuse(ErrorCode.VALIDATION_ERROR, ANCHOR_LANE)
+            indexes.forEachIndexed { at, index ->
+                val (title, task) = details[index]
+                val draft = drafts[index]
+                insertTask(TaskRow(uids[index], draft.subjectUid, laneUid, title, ranks[at], notes = task.notes), now)
+                saveMarks(uids[index], task.markers, now)
+                saveTags(uids[index], task.tags, now)
+            }
+        }
+    }
 }

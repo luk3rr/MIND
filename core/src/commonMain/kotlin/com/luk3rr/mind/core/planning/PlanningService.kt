@@ -11,6 +11,7 @@ import com.luk3rr.mind.core.contract.ErrorCode
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.store.PlanningWriter
 
+private const val NOT_DELETED = "Este assunto não está arquivado."
 private const val NOT_QUEUED = "Este assunto não está mais na fila."
 private const val EMPTY_QUEUE = "A fila não tem assuntos."
 
@@ -74,6 +75,43 @@ internal class PlanningService(private val session: PlanningSession, private val
         requireSubject(subjectUid)
         moveOn(subjectUid)
         deleteSubject(subjectUid, now)
+    }
+
+    /** Brings back a deleted subject as a copy at the end of the queue, with its lanes, tasks, markers and tags. */
+    suspend fun restoreSubject(subjectUid: String): Result<Restored> {
+        val uid = ids.newId()
+        return session.changing { now ->
+            val rows = rows()
+            val old = rows.subjects.firstOrNull { it.uid == subjectUid && it.deleted }
+                ?: refuse(ErrorCode.VALIDATION_ERROR, NOT_DELETED)
+            insertSubject(uid, old.title, QueueRules.lastRank(rows), now)
+            old.workspaceUid?.let { saveWorkspace(uid, it) }
+            val lanes = BoardRules.lanes(rows, subjectUid).associate { lane ->
+                lane.uid to LaneRow(ids.newId(), uid, lane.title, lane.state, lane.rank)
+            }
+            lanes.values.forEach { insertLane(it, now) }
+            val first = lanes.values.first().uid
+            val tasks = rows.tasks.filter { !it.deleted && it.subjectUid == subjectUid }
+            val copies = tasks.associate { it.uid to ids.newId() }
+            tasks.forEach { task ->
+                val parent = task.notes.parentUid?.let { copies[it] }
+                copyTask(
+                    task,
+                    copies.getValue(task.uid),
+                    lanes[task.laneUid]?.uid ?: first,
+                    task.rank,
+                    parent,
+                    now,
+                    uid,
+                )
+            }
+            if (QueueRules.current(rows) == null) saveCurrent(uid)
+        }.let { answer ->
+            when (answer) {
+                is Result.Fail -> answer
+                is Result.Ok -> Result.Ok(Restored(answer.data, uid), answer.warnings)
+            }
+        }
     }
 
     /** Links a subject to a workspace of this device, or to none. */

@@ -9,7 +9,10 @@ package com.luk3rr.mind.core
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.planning.LaneState
 import com.luk3rr.mind.core.planning.PlanView
+import com.luk3rr.mind.core.planning.Restored
 import com.luk3rr.mind.core.planning.TaskDraft
+import com.luk3rr.mind.core.planning.TaskPlace
+import com.luk3rr.mind.core.planning.TasksAdded
 
 /** The board of a subject: its lanes and tasks. Every change answers the planning after it. */
 @Suppress("TooManyFunctions") // one function per thing the person can do with a board
@@ -36,4 +39,28 @@ interface BoardApi {
     suspend fun moveTask(taskUid: String, laneUid: String): Result<PlanView> = unavailable()
 
     suspend fun deleteTask(taskUid: String): Result<PlanView> = unavailable()
+
+    /**
+     * Adds tasks all or none, in the order given, at [place] of their lane (all in the lane of the task the place
+     * points to, when it points to one). At most `MAX_TASKS_AT_ONCE`.
+     */
+    suspend fun addTasks(drafts: List<TaskDraft>, place: TaskPlace = TaskPlace.End): Result<TasksAdded> = unavailable()
+
+    /** Puts a task at [place] of [laneUid], or of its own lane when that is `null`. */
+    suspend fun placeTask(taskUid: String, laneUid: String?, place: TaskPlace): Result<PlanView> = unavailable()
+
+    /**
+     * Gives the tasks of a lane the order of [taskUids]: they take, in that order, the places the same tasks had, and
+     * the other tasks of the lane stay where they are.
+     */
+    suspend fun reorderTasks(laneUid: String, taskUids: List<String>): Result<PlanView> = unavailable()
+
+    /** Deletes a task and its subtasks (as the planning deletes: the rows stay, marked). */
+    suspend fun archiveTask(taskUid: String): Result<PlanView> = unavailable()
+
+    /**
+     * Brings an archived task back as a new one at the end of its lane, with its markers, tags and archived subtasks.
+     * It is a copy because a deletion wins over any change when devices exchange their data.
+     */
+    suspend fun restoreTask(taskUid: String): Result<Restored> = unavailable()
 }

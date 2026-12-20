@@ -32,12 +32,6 @@ internal fun McpToolKit.writeTools(): List<McpTool> = listOf(
         schemaOf(WORKSPACE, Arg("questionId", INT, "The question")),
         writes = true,
     ) { core.notebook.makeCard(it) },
-    tool<SubjectNew, com.luk3rr.mind.core.planning.PlanView>(
-        "create_plan_subject",
-        "Add a subject to the study plan.",
-        schemaOf(Arg("title", STR, "Its name")),
-        writes = true,
-    ) { core.planning.createSubject(it.title) },
     tool<UrlImport, com.luk3rr.mind.core.contract.MaterialView>(
         "import_material_url",
         "Import a web page as a study material. Its reading goes on in the background.",
@@ -67,13 +61,27 @@ private fun McpToolKit.create(): McpTool = McpTool(
         Arg("topic", STR, "Its topic", false),
     ),
     writes = true,
+    preview = { args ->
+        if ("origin" in args || "source" in args) {
+            invalid("origin and source are set by the server")
+        } else {
+            val withOrigin = JsonObject(args + ("origin" to JsonPrimitive(AuthoredOrigin.MANUAL.name.lowercase())))
+            when (val input = decodeInput<CreateItemInput>(withOrigin)) {
+                is Result.Fail -> input
+                is Result.Ok -> opened(input.data.workspaceId) { Result.Ok(wouldWrite("create_item", args)) }
+            }
+        }
+    },
 ) { args ->
     if ("origin" in args || "source" in args) return@McpTool invalid("origin and source are set by the server")
     val withOrigin = JsonObject(args + ("origin" to JsonPrimitive(AuthoredOrigin.MANUAL.name.lowercase())))
-    val input = decodeInput<CreateItemInput>(withOrigin) ?: return@McpTool invalid()
-    opened(input.workspaceId) {
-        core.authoring.create(input).map {
-            json.encodeToJsonElement(com.luk3rr.mind.core.contract.CreatedItem.serializer(), it)
+    when (val input = decodeInput<CreateItemInput>(withOrigin)) {
+        is Result.Fail -> input
+
+        is Result.Ok -> opened(input.data.workspaceId) {
+            core.authoring.create(input.data).map {
+                json.encodeToJsonElement(com.luk3rr.mind.core.contract.CreatedItem.serializer(), it)
+            }
         }
     }
 }

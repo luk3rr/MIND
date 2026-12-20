@@ -7,7 +7,6 @@
 package com.luk3rr.mind.core.mcp
 
 import com.luk3rr.mind.core.CoreApi
-import com.luk3rr.mind.core.contract.Contract
 import com.luk3rr.mind.core.contract.ErrorCode
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.fail
@@ -22,13 +21,23 @@ import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.serializer
 
 internal const val MAX_ANSWER_CHARS = 60_000
+internal const val MAX_REASON = 200
 internal const val MAX_IMPORT_TEXT = 2_000_000
 internal const val INT = "integer"
 internal const val STR = "string"
 internal const val OBJ = "object"
+internal const val BOOL = "boolean"
+internal const val ARR = "array"
 
 /** The type and the meaning of one argument of a tool, as the client shows them to the model. */
-internal class Arg(val name: String, val type: String, val about: String, val required: Boolean = true)
+internal class Arg(
+    val name: String,
+    val type: String,
+    val about: String,
+    val required: Boolean = true,
+    /** More of the schema of the argument, such as the type of the items of a list. */
+    val more: JsonObject = JsonObject(emptyMap()),
+)
 
 internal fun schemaOf(vararg args: Arg): JsonObject = buildJsonObject {
     put("type", "object")
@@ -38,10 +47,12 @@ internal fun schemaOf(vararg args: Arg): JsonObject = buildJsonObject {
             args.forEach { arg ->
                 put(
                     arg.name,
-                    buildJsonObject {
-                        put("type", arg.type)
-                        put("description", arg.about)
-                    },
+                    JsonObject(
+                        buildJsonObject {
+                            put("type", arg.type)
+                            put("description", arg.about)
+                        } + arg.more,
+                    ),
                 )
             }
         },
@@ -55,6 +66,13 @@ internal val WORKSPACE = Arg("workspaceId", INT, "The workspace (see list_worksp
 /** What the tools of the MCP server share: the core they act on and the way they read arguments and write answers. */
 internal class McpToolKit(val core: CoreApi) {
     val json = Json { encodeDefaults = true }
+
+    /** Unknown keys and loose types are refused, as everywhere in the contract. */
+    val strict = Json {
+        ignoreUnknownKeys = false
+        isLenient = false
+        explicitNulls = true
+    }
 
     /** A tool with no arguments. */
     inline fun <reified O : Any> plain(
@@ -73,13 +91,47 @@ internal class McpToolKit(val core: CoreApi) {
         schema: JsonObject,
         writes: Boolean = false,
         crossinline call: suspend (I) -> Result<O>,
-    ): McpTool = McpTool(name, description, schema, writes) { args ->
-        val input = decodeInput<I>(args) ?: return@McpTool invalid()
-        opened(workspaceOf(args)) { call(input).map { json.encodeToJsonElement(serializer<O>(), it) } }
+    ): McpTool = McpTool(
+        name,
+        description,
+        schema,
+        writes,
+        preview = if (writes) {
+            { args ->
+                when (val input = decodeInput<I>(args)) {
+                    is Result.Fail -> input
+                    is Result.Ok -> opened(workspaceOf(args)) { Result.Ok(wouldWrite(name, args)) }
+                }
+            }
+        } else {
+            null
+        },
+    ) { args ->
+        when (val input = decodeInput<I>(args)) {
+            is Result.Fail -> input
+
+            is Result.Ok -> opened(workspaceOf(args)) {
+                call(input.data).map { json.encodeToJsonElement(serializer<O>(), it) }
+            }
+        }
     }
 
-    inline fun <reified T> decodeInput(args: JsonObject): T? =
-        (Contract.decode(serializer<T>(), args.toString()) as? Result.Ok)?.data
+    /** What a dry run of a tool without a finer description answers: the call as it would be made. */
+    fun wouldWrite(tool: String, args: JsonObject): JsonElement = buildJsonObject {
+        put("dryRun", true)
+        put("tool", tool)
+        put("wouldApply", args)
+    }
+
+    /** The arguments of a call as the [T] of the contract, or the reason they were refused. */
+    inline fun <reified T> decodeInput(args: JsonObject): Result<T> = decodeArguments(serializer<T>(), args)
+
+    fun <T> decodeArguments(strategy: kotlinx.serialization.DeserializationStrategy<T>, args: JsonObject): Result<T> =
+        try {
+            Result.Ok(strict.decodeFromJsonElement(strategy, args))
+        } catch (failure: IllegalArgumentException) {
+            invalid("Invalid arguments: ${failure.message?.lineSequence()?.firstOrNull().orEmpty().take(MAX_REASON)}")
+        }
 
     fun workspaceOf(args: JsonObject): Int? = (args["workspaceId"] as? JsonPrimitive)?.intOrNull
 

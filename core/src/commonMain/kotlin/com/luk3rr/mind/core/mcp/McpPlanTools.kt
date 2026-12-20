@@ -1,0 +1,307 @@
+/*
+ * Filename: McpPlanTools.kt
+ * Created on: December 20, 2026
+ * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+ */
+
+package com.luk3rr.mind.core.mcp
+
+import com.luk3rr.mind.core.contract.Result
+import com.luk3rr.mind.core.planning.PlanningDryRun
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+
+/** A tool of the planning: it has no workspace; a write of it runs its dry run inside an undone transaction. */
+private fun McpToolKit.planTool(
+    name: String,
+    description: String,
+    schema: JsonObject,
+    writes: Boolean,
+    call: suspend (JsonObject) -> Result<JsonElement>,
+): McpTool = McpTool(
+    name,
+    description,
+    schema,
+    writes,
+    preview = if (writes) {
+        { args ->
+            withContext(PlanningDryRun()) { call(args) }.map { wouldReturn ->
+                buildJsonObject {
+                    put("dryRun", true)
+                    put("tool", name)
+                    put("wouldReturn", wouldReturn)
+                    put("note", "Nothing was saved; identifiers shown for new things are not kept.")
+                }
+            }
+        }
+    } else {
+        null
+    },
+    run = call,
+)
+
+internal fun McpToolKit.planReadTools(): List<McpTool> = listOf(
+    planTool(
+        "study_plan",
+        "The study plan: the subjects of the queue in order (uid, title, whether it is the current one, days since " +
+            "it was seen) and which one is current and next. Use list_plan_subjects for the boards.",
+        schemaOf(),
+        writes = false,
+    ) { loaded { plan -> Result.Ok(queueJson(plan)) } },
+    planTool(
+        "list_plan_subjects",
+        "The subjects of the plan that are not deleted, each with its columns (uid, name, state todo|doing|done, " +
+            "number of tasks), and the markers there are.",
+        schemaOf(),
+        writes = false,
+    ) { loaded { plan -> Result.Ok(subjectsJson(plan)) } },
+    planTool(
+        "list_plan_tasks",
+        "Tasks of the plan with title, full description, column, subject, markers, tags, due date, parent and " +
+            "position. Every filter is optional and they all must hold. Newest answers are cut at 'limit'.",
+        schemaOf(
+            *SUBJECT_ARGS,
+            Arg("lane", STR, "Column name", false),
+            Arg("state", STR, "Column state: todo, doing or done", false),
+            Arg("marker", STR, "Only tasks with this marker", false),
+            Arg("tag", STR, "Only tasks with this tag", false),
+            Arg("dueFrom", STR, "Due on or after this day (yyyy-mm-dd)", false),
+            Arg("dueTo", STR, "Due on or before this day (yyyy-mm-dd)", false),
+            Arg("includeSubtasks", BOOL, "Default true; false lists only top level tasks", false),
+            Arg("parentUid", STR, "Only the subtasks of this task", false),
+            Arg("limit", INT, "Most tasks to answer (default $DEFAULT_LIMIT, up to $MAX_LIMIT)", false),
+            Arg("offset", INT, "Tasks to skip", false),
+        ),
+        writes = false,
+    ) { args -> decode<PlanTaskQuery>(args) { query -> loaded { plan -> tasksJson(plan, query) } } },
+    planTool(
+        "get_plan_task",
+        "One task of the plan with its subtasks.",
+        schemaOf(Arg("taskUid", STR, "The task")),
+        writes = false,
+    ) { args ->
+        decode<PlanTaskRef>(args) { ref ->
+            loaded { plan ->
+                val task = plan.findTask(ref.taskUid) ?: return@loaded noTask()
+                Result.Ok(
+                    JsonObject(
+                        plan.taskJson(task) + (
+                            "subtasks" to JsonArray(
+                                plan.subtasksOf(task).map {
+                                    plan.taskJson(it)
+                                },
+                            )
+                            ),
+                    ),
+                )
+            }
+        }
+    },
+)
+
+internal fun McpToolKit.planWriteTools(): List<McpTool> =
+    planSubjectTools() + planLaneTools() + planCreateTools() + planChangeTools() + planArchiveTools()
+
+private fun McpToolKit.planSubjectTools(): List<McpTool> = listOf(
+    planTool(
+        "create_plan_subject",
+        "Add a subject to the study plan, at the end of the queue, with the columns A fazer, Fazendo and Feito. " +
+            "Answers the subject created.",
+        schemaOf(Arg("title", STR, "Its name")),
+        writes = true,
+    ) { args ->
+        decode<SubjectNew>(args) { input ->
+            changed(core.planning.createSubject(input.title)) { plan ->
+                Result.Ok(subjectJson(plan, plan.queue.last()))
+            }
+        }
+    },
+    planTool(
+        "rename_plan_subject",
+        "Rename a subject of the plan.",
+        schemaOf(Arg("subjectUid", STR, "The subject"), Arg("title", STR, "Its new name")),
+        writes = true,
+    ) { args ->
+        decode<PlanSubjectRename>(args) { input ->
+            changed(core.planning.renameSubject(input.subjectUid, input.title)) { plan ->
+                plan.subject(input.subjectUid)?.let { Result.Ok(subjectJson(plan, it)) } ?: noSubject()
+            }
+        }
+    },
+)
+
+private fun McpToolKit.planLaneTools(): List<McpTool> = listOf(
+    planTool(
+        "archive_plan_subject",
+        "Archive a subject of the plan: it is marked as deleted, never removed. Its tasks stay with it. Bring it " +
+            "back with restore_plan_subject, using the uid answered here.",
+        schemaOf(Arg("subjectUid", STR, "The subject")),
+        writes = true,
+    ) { args ->
+        decode<PlanSubjectRef>(args) { input ->
+            changed(core.planning.deleteSubject(input.subjectUid)) {
+                Result.Ok(buildJsonObject { put("archivedSubjectUid", input.subjectUid) })
+            }
+        }
+    },
+    planTool(
+        "restore_plan_subject",
+        "Bring an archived subject back, as a copy with a new uid at the end of the queue (its columns, tasks, " +
+            "markers and tags come along; the archived one stays archived, so that other devices agree).",
+        schemaOf(Arg("subjectUid", STR, "The archived subject")),
+        writes = true,
+    ) { args ->
+        decode<PlanSubjectRef>(args) { input ->
+            val restored = core.planning.restoreSubject(input.subjectUid)
+            changed(restored.map { it.plan }) { plan ->
+                val uid = (restored as Result.Ok).data.uid
+                plan.subject(uid)?.let { Result.Ok(subjectJson(plan, it)) } ?: noSubject()
+            }
+        }
+    },
+    planTool(
+        "create_plan_lane",
+        "Add a column to the board of a subject, at the end. 'state' is what the column means: todo, doing or done.",
+        schemaOf(
+            Arg("title", STR, "Its name"),
+            Arg("state", STR, "todo, doing or done"),
+            *SUBJECT_ARGS,
+        ),
+        writes = true,
+    ) { args ->
+        decode<PlanLaneNew>(args) { input ->
+            val state = laneState(input.state) ?: return@decode invalid("state must be todo, doing or done.")
+            withSubject(input.subjectUid, input.subject) { subject ->
+                changed(core.planning.addLane(subject.uid, input.title, state)) { plan ->
+                    plan.subject(subject.uid)?.let { Result.Ok(subjectJson(plan, it)) } ?: noSubject()
+                }
+            }
+        }
+    },
+)
+
+private fun McpToolKit.planCreateTools(): List<McpTool> = listOf(
+    planTool(
+        "create_plan_task",
+        "Create a task on the board of a subject. The column is chosen by name ('lane') or by state, default the " +
+            "first todo column. 'markers' are names (Teoria, Questões). parentUid makes it a subtask. Answers the " +
+            "task created, with its uid.",
+        schemaOf(
+            Arg("title", STR, "The title"),
+            *SUBJECT_ARGS,
+            Arg("lane", STR, "Column name (default: the first todo column)", false),
+            Arg("state", STR, "Column state todo, doing or done, when no name is given", false),
+            *TASK_FIELDS,
+            Arg("parentUid", STR, "The task it is a subtask of (one level only)", false),
+            *PLACE_ARGS,
+        ),
+        writes = true,
+    ) { args -> decode<NewPlanTask>(args) { createTask(it) } },
+    planTool(
+        "create_plan_tasks",
+        "Create several tasks at once, all or none, in the order given (up to 50). 'tasks' is a list of objects with " +
+            "title and optionally description, dueDate, markers, tags, parentUid, lane and state; the top level " +
+            "lane, state, subject and place apply to the whole batch. Answers the tasks created, in order.",
+        schemaOf(
+            Arg("tasks", ARR, "The tasks, in order", true, LIST_OF_OBJECTS),
+            *SUBJECT_ARGS,
+            Arg("lane", STR, "Column name for the tasks that do not name one", false),
+            Arg("state", STR, "Column state for the tasks that do not name a column", false),
+            *PLACE_ARGS,
+        ),
+        writes = true,
+    ) { args -> decode<NewPlanTasks>(args) { createTasks(it) } },
+)
+
+private fun McpToolKit.planChangeTools(): List<McpTool> = listOf(
+    planTool(
+        "update_plan_task",
+        "Change a task: only the fields you give change. dueDate '' clears the date; markers and tags, when given, " +
+            "are the whole new list. Answers the task as it is now.",
+        schemaOf(
+            Arg("taskUid", STR, "The task"),
+            Arg("title", STR, "The new title", false),
+            *TASK_FIELDS,
+        ),
+        writes = true,
+    ) { args -> decode<PlanTaskChange>(args) { updateTask(it) } },
+    planTool(
+        "move_plan_task",
+        "Move a task to another column (by name or state) and/or to another place in its column. Without a column " +
+            "it stays in its own; moving to another column without a place puts it at the end.",
+        schemaOf(
+            Arg("taskUid", STR, "The task"),
+            Arg("lane", STR, "Column name", false),
+            Arg("state", STR, "Column state todo, doing or done", false),
+            *PLACE_ARGS,
+        ),
+        writes = true,
+    ) { args -> decode<PlanTaskMove>(args) { moveTask(it) } },
+    planTool(
+        "reorder_plan_tasks",
+        "Give tasks of one column a new order: they take, in the order given, the places the same tasks had, and " +
+            "the others stay where they are. Answers the tasks of the column in order.",
+        schemaOf(
+            Arg("taskUids", ARR, "The tasks, in the new order", true, LIST_OF_TEXT),
+            Arg("laneUid", STR, "The column (default: the one of the first task)", false),
+        ),
+        writes = true,
+    ) { args -> decode<PlanReorder>(args) { reorder(it) } },
+    planTool(
+        "complete_plan_task",
+        "Move a task to the end of the first done column of its subject.",
+        schemaOf(Arg("taskUid", STR, "The task")),
+        writes = true,
+    ) { args -> decode<PlanTaskRef>(args) { complete(it) } },
+)
+
+private fun McpToolKit.planArchiveTools(): List<McpTool> = listOf(
+    planTool(
+        "archive_plan_task",
+        "Archive a task and its subtasks: they are marked as deleted, never removed. Answers their uids; " +
+            "restore_plan_task takes the uid of the task.",
+        schemaOf(Arg("taskUid", STR, "The task")),
+        writes = true,
+    ) { args ->
+        decode<PlanTaskRef>(args) { ref ->
+            loaded { plan ->
+                val task = plan.findTask(ref.taskUid) ?: return@loaded noTask()
+                val subtasks = plan.subtasksOf(task).map { it.uid }
+                changed(core.planning.archiveTask(ref.taskUid)) {
+                    Result.Ok(
+                        buildJsonObject {
+                            put("archivedTaskUid", ref.taskUid)
+                            put("archivedSubtaskUids", JsonArray(subtasks.map { JsonPrimitive(it) }))
+                        },
+                    )
+                }
+            }
+        }
+    },
+    planTool(
+        "restore_plan_task",
+        "Bring an archived task back, as a copy with a new uid at the end of its column (markers, tags and archived " +
+            "subtasks come along; the archived one stays archived, so that other devices agree). Answers the copy.",
+        schemaOf(Arg("taskUid", STR, "The archived task")),
+        writes = true,
+    ) { args ->
+        decode<PlanTaskRef>(args) { ref ->
+            val restored = core.planning.restoreTask(ref.taskUid)
+            changed(restored.map { it.plan }) { plan ->
+                val uid = (restored as Result.Ok).data.uid
+                val task = plan.findTask(uid) ?: return@changed noTask()
+                Result.Ok(
+                    JsonObject(
+                        plan.taskJson(task) + ("restoredFrom" to JsonPrimitive(ref.taskUid)) +
+                            ("subtasks" to JsonArray(plan.subtasksOf(task).map { plan.taskJson(it) })),
+                    ),
+                )
+            }
+        }
+    },
+)

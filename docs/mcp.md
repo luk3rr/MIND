@@ -27,20 +27,100 @@ computador (nunca sincroniza).
 - **Somente leitura** (opção na tela): as ferramentas que alteram dados somem da lista e são recusadas.
 - O **registro das chamadas** (hora, ferramenta, workspace e resultado, sem o conteúdo nem o token) aparece na tela e
   fica em `mind-mcp.log`, ao lado das configurações do app (`mind-mcp.properties`, com permissão só do seu usuário).
-- A lista de ferramentas é fechada. Nenhuma ferramenta apaga dados, sincroniza, faz ou restaura backup, gera itens com
+- A lista de ferramentas é fechada. Nenhuma ferramenta apaga dados de verdade (arquivar só marca), sincroniza, faz ou restaura backup, gera itens com
   o modelo (gasta dinheiro), abre arquivos pelo caminho nem lê a chave do provedor.
 
 ## Ferramentas
 
+Toda ferramenta de workspace recebe o `workspaceId` (veja `list_workspaces`). As do **Plano** não têm workspace: o
+planejamento é um só, acima dos workspaces. O que a IA muda aparece na janela do app na hora, também no quadro do Plano.
+Nenhuma ferramenta apaga de verdade: "arquivar" marca a linha como apagada, como o app faz.
+
+### Controles de toda escrita
+
+Toda ferramenta que escreve aceita dois argumentos a mais:
+
+- `dryRun: true`: confere a chamada com as regras reais e diz o que mudaria (`{"dryRun":true,"wouldReturn":...}`), sem
+  gravar nada e sem avisar a janela. Os uids que aparecem em coisas novas não são guardados.
+- `idempotencyKey`: um texto de 1 a 128 caracteres, à escolha de quem chama. Repetir a mesma chamada com a mesma chave em
+  até 10 minutos devolve a primeira resposta (com `_meta.replayed: true`) sem gravar de novo; a mesma chave com outra
+  chamada é erro. A memória das chaves fica no app e zera ao reiniciar.
+
+As escritas devolvem o objeto criado ou alterado (uid, coluna, posição) e os erros dizem o campo e o motivo, por exemplo
+`VALIDATION_ERROR: Unknown marker 'Nada'. Markers: Teoria, Questões.`
+
+### Servidor
+
+| Ferramenta | Argumentos | O que faz |
+|---|---|---|
+| `server_info` | nenhum | Versão do app e dos bancos (`schemas`), protocolo, `readOnly`, `writeToolsEnabled` e as listas `tools` e `writeTools` do que está ligado agora |
+
+### Plano (leitura)
+
+| Ferramenta | Argumentos | O que devolve |
+|---|---|---|
+| `study_plan` | nenhum | Os assuntos da fila em ordem (`order`, `uid`, `title`, `current`, `daysSinceSeen`), o `current` e o `next` |
+| `list_plan_subjects` | nenhum | Assuntos não apagados com as colunas (`uid`, `name`, `state` todo/doing/done, `taskCount`) e os nomes dos marcadores |
+| `list_plan_tasks` | todos opcionais: `subjectUid` ou `subject` (título), `lane` (nome), `state`, `marker`, `tag`, `dueFrom`, `dueTo` (yyyy-mm-dd), `includeSubtasks` (padrão true), `parentUid`, `limit` (padrão 100, até 300), `offset` | `total` e `tasks` com `uid`, `title`, `description` completa, `subject`, `lane`, `state`, `position` (1 é o topo da coluna), `markers`, `tags`, `dueDate`, `overdue`, `parentUid`, `subtasks` |
+| `get_plan_task` | `taskUid` | Uma tarefa com as `subtasks` |
+
+### Plano (escrita)
+
+| Ferramenta | Argumentos | O que faz |
+|---|---|---|
+| `create_plan_subject` | `title` | Cria o assunto no fim da fila, com A fazer, Fazendo e Feito; devolve o assunto |
+| `rename_plan_subject` | `subjectUid`, `title` | Renomeia |
+| `archive_plan_subject` | `subjectUid` | Arquiva o assunto (suas tarefas ficam com ele) |
+| `restore_plan_subject` | `subjectUid` | Volta com o assunto arquivado **como cópia**, com uid novo (ver abaixo) |
+| `create_plan_lane` | `title`, `state` (todo, doing, done), `subjectUid` ou `subject` | Cria uma coluna no fim do quadro |
+| `create_plan_task` | `title`, `subjectUid` ou `subject`; opcionais: `lane` (nome) ou `state`, `description` (markdown, várias linhas), `dueDate`, `markers` (nomes), `tags`, `parentUid`, e um de `position` (`start`/`end`), `afterTaskUid`, `beforeTaskUid` | Cria a tarefa (padrão: primeira coluna todo, no fim) e devolve `{"task": ...}` com o uid |
+| `create_plan_tasks` | `tasks` (lista de objetos com `title` e opcionais `description`, `dueDate`, `markers`, `tags`, `parentUid`, `lane`, `state`), `subjectUid` ou `subject`, `lane`/`state` para o lote e o mesmo local (`position`, `afterTaskUid`, `beforeTaskUid`) | Cria de 1 a 50 tarefas, **tudo ou nada**, na ordem dada; devolve `{"tasks": [...]}` na mesma ordem |
+| `update_plan_task` | `taskUid`; opcionais `title`, `description`, `dueDate` (`""` limpa), `markers`, `tags` (listas inteiras novas) | Muda só o que foi dado |
+| `move_plan_task` | `taskUid`; `lane` ou `state`, e/ou `position`, `afterTaskUid` ou `beforeTaskUid` | Muda de coluna (vai ao fim se não houver posição) e/ou de lugar na coluna |
+| `reorder_plan_tasks` | `taskUids` (lista), `laneUid` (opcional, padrão a coluna da primeira) | As tarefas listadas tomam, na ordem dada, os lugares que já ocupavam; as outras da coluna não se mexem |
+| `complete_plan_task` | `taskUid` | Leva ao fim da primeira coluna done do assunto |
+| `archive_plan_task` | `taskUid` | Arquiva a tarefa e as subtarefas; devolve os uids arquivados |
+| `restore_plan_task` | `taskUid` | Volta com a tarefa arquivada **como cópia** com uid novo (marcadores, etiquetas e subtarefas arquivadas vêm junto) |
+
+**Restaurar é por cópia.** Na sincronização entre aparelhos o que foi apagado fica apagado, então limpar a marca de
+apagado seria desfeito na troca seguinte. `restore_plan_*` cria uma cópia (uid novo, no fim da coluna ou da fila) e
+devolve o uid novo (`restoredFrom` diz o antigo); o arquivado continua arquivado. Guarde o uid devolvido por
+`archive_plan_*` se quiser restaurar depois: o arquivado não aparece nas listas.
+
+Os marcadores (Teoria, Questões) são os do app; um nome desconhecido é erro. As colunas se escolhem pelo nome (sem
+diferenciar maiúsculas) ou pelo estado.
+
+### Estudo (por workspace)
+
 Leitura: `list_workspaces`, `list_items`, `get_card`, `list_topics`, `list_materials`, `material_chunks`,
-`search_library`, `study_today`, `study_summary`, `study_next`, `review_runs`, `review_list`, `notebook_errors`,
-`study_plan`.
+`search_library`, `study_today`, `study_summary`, `study_next`, `review_runs`, `review_list`, `notebook_errors`.
 
 Escrita: `create_item` (card ou questão, sempre com origem `manual`), `study_rate` (nota de um card), `notebook_make_card`,
-`create_plan_subject`, `import_material_url`, `import_material_text`.
+`import_material_url`, `import_material_text`.
 
-Toda ferramenta de workspace recebe o `workspaceId` (veja `list_workspaces`). O que a IA muda aparece na janela do app na
-hora.
+### Exemplos
+
+Criar de uma vez três tarefas com marcador, na coluna Fazendo, no começo dela:
+
+```json
+{"name": "create_plan_tasks", "arguments": {
+  "subject": "Português", "state": "doing", "position": "start", "idempotencyKey": "aula-12",
+  "tasks": [
+    {"title": "Ler o capítulo 3", "markers": ["Teoria"], "dueDate": "2026-12-30"},
+    {"title": "Questões de interpretação", "markers": ["Questões"], "description": "Lista 1\nLista 2"},
+    {"title": "Revisar anotações", "tags": ["revisao"]}
+  ]}}
+```
+
+Ver o efeito de arquivar sem arquivar: `{"name": "archive_plan_task", "arguments": {"taskUid": "...", "dryRun": true}}`.
+
+Pelo cliente de linha de comando do MCP Inspector:
+
+```sh
+npx @modelcontextprotocol/inspector --cli http://127.0.0.1:47654/mcp --transport http \
+  --header "Authorization: Bearer <token>" --method tools/call --tool-name move_plan_task \
+  --tool-arg taskUid=<uid> --tool-arg state=done
+```
 
 ## Protocolo
 

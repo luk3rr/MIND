@@ -15,6 +15,7 @@ import com.luk3rr.mind.core.planning.BoardService
 import com.luk3rr.mind.core.planning.DetailService
 import com.luk3rr.mind.core.planning.PlanView
 import com.luk3rr.mind.core.planning.PlanningService
+import com.luk3rr.mind.core.planning.Restored
 
 private const val UNAVAILABLE = "O planejamento não está disponível aqui."
 
@@ -52,6 +53,9 @@ interface PlanningApi :
 
     /** Deletes a subject with its lanes and tasks. */
     suspend fun deleteSubject(subjectUid: String): Result<PlanView> = unavailable()
+
+    /** Brings a deleted subject back as a new one at the end of the queue, with its lanes and tasks (a copy). */
+    suspend fun restoreSubject(subjectUid: String): Result<Restored> = unavailable()
 
     /** Links a subject to a workspace of this device; `null` removes the link. */
     suspend fun linkWorkspace(subjectUid: String, workspaceId: Int?): Result<PlanView> = unavailable()
@@ -92,6 +96,8 @@ internal class PlanningApiImpl(
     override suspend fun returnSubject(subjectUid: String) = service.returnSubject(subjectUid)
 
     override suspend fun deleteSubject(subjectUid: String) = service.deleteSubject(subjectUid)
+
+    override suspend fun restoreSubject(subjectUid: String) = service.restoreSubject(subjectUid)
 
     override suspend fun linkWorkspace(subjectUid: String, workspaceId: Int?) =
         service.linkWorkspace(subjectUid, workspaceId)

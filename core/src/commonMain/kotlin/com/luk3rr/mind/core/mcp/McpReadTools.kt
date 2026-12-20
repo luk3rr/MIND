@@ -101,9 +101,4 @@ internal fun McpToolKit.studyTools(): List<McpTool> = listOf(
         "The notebook of mistakes: questions answered wrongly.",
         schemaOf(WORKSPACE, Arg("topicId", INT, "Only this topic", false)),
     ) { core.notebook.list(it) },
-    plain<com.luk3rr.mind.core.planning.PlanView>(
-        "study_plan",
-        "The study plan: the subjects in order and the current one.",
-        schemaOf(),
-    ) { core.planning.load() },
 )

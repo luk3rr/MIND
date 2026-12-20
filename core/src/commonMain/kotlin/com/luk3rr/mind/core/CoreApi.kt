@@ -136,6 +136,9 @@ interface CoreApi {
     /** The study planning, above the workspaces. */
     val planning: PlanningApi get() = NoPlanning
 
+    /** The newest migration each database of the data folder knows, by database (app, workspace, planning...). */
+    val schemaVersions: Map<String, String> get() = emptyMap()
+
     /** The collections: named groups of workspaces, above the workspaces. */
     val collections: CollectionsApi get() = NoCollections
 
@@ -371,6 +374,14 @@ class DefaultCoreApi(
             com.luk3rr.mind.core.planning.PlanningDevice(factory, dataDir, stores, registry, ids),
             collectionsService::refs,
         ) { folder.claimed() && !writer.active() }
+    override val schemaVersions: Map<String, String> = mapOf(
+        "app" to known.app.lastOrNull().orEmpty(),
+        "workspace" to known.workspace.lastOrNull().orEmpty(),
+        "planning" to known.planning.lastOrNull().orEmpty(),
+        "collections" to known.collections.lastOrNull().orEmpty(),
+        "acervo" to known.acervo.lastOrNull().orEmpty(),
+    )
+
     override val planning: PlanningApi = PlanningApiImpl(
         com.luk3rr.mind.core.planning.PlanningService(planningSession, ids),
         com.luk3rr.mind.core.planning.BoardService(planningSession, ids),

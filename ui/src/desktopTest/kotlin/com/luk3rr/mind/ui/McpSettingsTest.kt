@@ -11,6 +11,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -55,6 +56,7 @@ private class FakeMcp(initial: McpState = McpState(token = "tok-1")) : McpContro
 }
 
 @OptIn(ExperimentalTestApi::class)
+@Suppress("TooManyFunctions") // one test per behaviour
 class McpSettingsTest {
     private fun core() = ScriptedCore(ScriptedStudy(cards(1)))
 
@@ -146,5 +148,18 @@ class McpSettingsTest {
         open(mcp)
         assertNotNull(mcp.attached.lastOrNull())
         assertNull(mcp.attached.firstOrNull())
+    }
+
+    @Test
+    fun thePlanBoardReadsAgainWhenAnAiClientChangesThePlanning() = runComposeUiTest {
+        val planning = ScriptedPlanning("Álgebra" to null)
+        val mcp = FakeMcp()
+        show(ScriptedCore(ScriptedStudy(cards(1)), planning = planning), mcp = mcp)
+        goTo(Section.PLANO)
+        waitForIdle()
+        assertTrue(onAllNodesWithText("Geometria").fetchSemanticsNodes().isEmpty())
+        planning.createSubject("Geometria")
+        mcp.writes.tryEmit(Unit)
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Geometria").fetchSemanticsNodes().isNotEmpty() }
     }
 }

@@ -20,13 +20,27 @@ import com.luk3rr.mind.core.sync.ExchangingStore
 import com.luk3rr.mind.core.sync.SyncErrorCode
 import com.luk3rr.mind.core.sync.SyncException
 import com.luk3rr.mind.core.text.trimJs
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 internal const val MAX_PLAN_TITLE = 120
 
 private const val NOT_WRITABLE = "O planejamento está somente para leitura: nada foi alterado."
+private const val NO_PLANNING_TO_CHECK = "Não há planejamento ainda: não dá para simular uma alteração nele."
 private const val NO_SUBJECT = "Este assunto não existe mais."
+
+/**
+ * In the context of a call, makes every change of the planning in it run and answer as usual but be undone: the
+ * transaction is rolled back, so the rules that checked it are the real ones and nothing is kept (not even the log of
+ * changes the other devices read).
+ */
+class PlanningDryRun : kotlin.coroutines.AbstractCoroutineContextElement(Key) {
+    companion object Key : kotlin.coroutines.CoroutineContext.Key<PlanningDryRun>
+}
+
+/** Thrown inside the transaction of a dry run to undo it, carrying what the planning would be. */
+private class Undone(val rows: PlanRows) : RuntimeException()
 
 /** Refuses a change to a subject that is not there. */
 internal fun PlanningWriter.requireSubject(subjectUid: String) {
@@ -61,13 +75,20 @@ internal class PlanningSession(
     /** Runs one action in one transaction and answers the planning as it is after it. */
     suspend fun changing(block: PlanningWriter.(now: String) -> Unit): Result<PlanView> = lock.withLock {
         if (!writable()) return@withLock fail(ErrorCode.VALIDATION_ERROR, NOT_WRITABLE)
+        val dry = currentCoroutineContext()[PlanningDryRun] != null
+        if (dry && !database.exists()) return@withLock fail(ErrorCode.VALIDATION_ERROR, NO_PLANNING_TO_CHECK)
         guarded("Não foi possível gravar o planejamento") {
             val instant = nowMs()
             val now = Iso.format(instant)
             database.createIfMissing()
-            val rows = database.store(canWrite = true).write(instant) {
-                block(now)
-                rows()
+            val rows = try {
+                database.store(canWrite = true).write(instant) {
+                    block(now)
+                    if (dry) throw Undone(rows())
+                    rows()
+                }
+            } catch (undone: Undone) {
+                undone.rows
             }
             Result.Ok(view(rows, writable = true))
         }
@@ -111,14 +132,21 @@ internal class PlanningSession(
     }
 
     /** Runs [action] with the name trimmed, once it is one that may be given [to] something. */
-    suspend fun titled(raw: String, to: String, action: suspend (String) -> Result<PlanView>): Result<PlanView> {
+    suspend fun titled(raw: String, to: String, action: suspend (String) -> Result<PlanView>): Result<PlanView> =
+        when (val title = checkedTitle(raw, to)) {
+            is Result.Fail -> title
+            is Result.Ok -> action(title.data)
+        }
+
+    /** The name trimmed, or why it may not be given [to] something. */
+    fun checkedTitle(raw: String, to: String, field: String = "title"): Result<String> {
         val title = trimJs(raw)
         val problem = when {
             title.isEmpty() -> "Dê um nome $to."
             title.length > MAX_PLAN_TITLE -> "Use até $MAX_PLAN_TITLE caracteres."
-            else -> return action(title)
+            else -> return Result.Ok(title)
         }
-        return fail(ErrorCode.VALIDATION_ERROR, problem, listOf(FieldError("title", problem)))
+        return fail(ErrorCode.VALIDATION_ERROR, problem, listOf(FieldError(field, problem)))
     }
 
     private suspend fun view(rows: PlanRows, writable: Boolean): PlanView {
