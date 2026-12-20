@@ -22,6 +22,15 @@ suspend fun pickFileDialog(extensions: List<String>): PickedFile? = withContext(
     File(dialog.directory, name).takeIf { it.isFile }?.let { PickedFile(name, it.readBytes()) }
 }
 
+/** Opens the file chooser of the system for several files at once; the bytes are read when each one's turn comes. */
+suspend fun pickFilesDialog(extensions: List<String>): List<PickedItem> = withContext(Dispatchers.IO) {
+    val dialog = FileDialog(null as Frame?, "Escolher arquivos", FileDialog.LOAD)
+    dialog.isMultipleMode = true
+    dialog.setFilenameFilter { _, name -> name.substringAfterLast('.', "").lowercase() in extensions }
+    dialog.isVisible = true
+    dialog.files.filter { it.isFile }.map(::pickedItem)
+}
+
 /** Asks where to save a file and writes the bytes there; `false` when the person gave up. */
 suspend fun saveFileDialog(suggestedName: String, bytes: ByteArray): Boolean = withContext(Dispatchers.IO) {
     val dialog = FileDialog(null as Frame?, "Salvar arquivo", FileDialog.SAVE)

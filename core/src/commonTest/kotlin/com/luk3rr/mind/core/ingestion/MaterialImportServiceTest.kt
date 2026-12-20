@@ -152,6 +152,20 @@ class MaterialImportServiceTest {
     private fun file(name: String, text: String) = MaterialFile(name, text.encodeToByteArray())
 
     @Test
+    fun theStoredNameOfAFileIsTheOneTheMaterialIsListedWith() = runTest {
+        val (api, _) = core(ImportedRows())
+        val name = "C:\\pasta\\Aula 1.MD"
+        val queued = (
+            api.materials.importFiles(
+                1,
+                listOf(file(name, "# T\ntexto")),
+            ) as Result.Ok
+            ).data.materials.single()
+        assertEquals(queued.filename, api.materials.storedName(name))
+        api.close()
+    }
+
+    @Test
     fun aMarkdownFileIsStoredQueuedAndThenReadInTheBackground() = runTest {
         val rows = ImportedRows()
         val (api, factory) = core(rows)

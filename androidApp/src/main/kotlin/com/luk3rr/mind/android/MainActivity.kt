@@ -26,6 +26,7 @@ import com.luk3rr.mind.ui.app.AppBrand
 import com.luk3rr.mind.ui.app.MindApp
 import com.luk3rr.mind.ui.app.PickedBook
 import com.luk3rr.mind.ui.app.PickedFile
+import com.luk3rr.mind.ui.app.PickedItem
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -83,6 +84,31 @@ class MainActivity : ComponentActivity() {
             val name = displayName(uri)
             contentResolver.openInputStream(uri)?.use { PickedFile(name, it.readBytes()) }
                 ?.takeIf { it.name.substringAfterLast('.', "").lowercase() in extensions }
+        }
+    }
+
+    private var choosingMany: CompletableDeferred<List<android.net.Uri>>? = null
+    private val manyChooser = registerForActivityResult(ActivityResultContracts.GetMultipleContents()) { uris ->
+        choosingMany?.complete(uris)
+        choosingMany = null
+    }
+
+    /** Opens the file chooser of the device for several files; each one is read when its turn comes. */
+    @Suppress("UnusedParameter") // every file is offered; the ones the app cannot read are refused with a message
+    private suspend fun pickFiles(extensions: List<String>): List<PickedItem> {
+        val answer = CompletableDeferred<List<android.net.Uri>>()
+        choosingMany = answer
+        manyChooser.launch("*/*")
+        val uris = answer.await()
+        return withContext(Dispatchers.IO) {
+            uris.map { uri ->
+                PickedItem(displayName(uri)) {
+                    withContext(Dispatchers.IO) {
+                        contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                            ?: throw java.io.IOException("cannot open $uri")
+                    }
+                }
+            }
         }
     }
 
@@ -196,6 +222,7 @@ class MainActivity : ComponentActivity() {
                     scanQr = ::scanQr,
                     pickImage = ::pickImage,
                     pickFile = ::pickFile,
+                    pickFiles = ::pickFiles,
                     pickBook = ::pickBook,
                     saveFile = ::saveFile,
                     saveBackup = ::saveBackup,

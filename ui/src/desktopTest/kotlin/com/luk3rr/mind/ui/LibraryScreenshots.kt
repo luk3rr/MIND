@@ -56,7 +56,7 @@ class LibraryScreenshots {
             setContent {
                 MindTheme(darkTheme = dark) {
                     androidx.compose.runtime.CompositionLocalProvider(
-                        com.luk3rr.mind.ui.app.LocalFileChooser provides { null },
+                        com.luk3rr.mind.ui.app.LocalMultiFileChooser provides { emptyList() },
                     ) {
                         Surface(
                             Modifier.width(width.dp).height(900.dp),

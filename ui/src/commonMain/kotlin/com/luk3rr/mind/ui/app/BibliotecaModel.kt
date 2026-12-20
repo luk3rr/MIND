@@ -65,6 +65,12 @@ private const val MATERIALS_PER_PAGE = 10
 /** The states in which opening a material puts its original first without asking (it would come by itself anyway). */
 private val AUTO_FIRST = setOf(FileStage.QUEUED, FileStage.WAITING, FileStage.FAILED)
 
+/** Files waiting for the decision about the [repeated] names that are already in the library. */
+class PendingAdd(val items: List<PickedItem>, val repeated: List<String>, val truncated: Boolean)
+
+/** What the person decides about the files that are already in the library. */
+enum class RepeatedChoice { ADD_ALL, SKIP, CANCEL }
+
 /** The library of a workspace: the materials, their chunks (with the roles) and the search. */
 @Suppress("TooManyFunctions") // one small function per thing the person can do in the library
 class BibliotecaModel(
@@ -283,19 +289,108 @@ class BibliotecaModel(
         if (refusal != null) error = refusal
     }
 
-    /** Adds a file as a material; it is read in the background and shows up as importing. */
-    suspend fun addFile(file: PickedFile) {
-        when (val result = core.materials.importFiles(workspaceId, listOf(MaterialFile(file.name, file.bytes)))) {
+    /** The files that failed in the last addition, each as "name — reason". */
+    var addFailures: List<String> by mutableStateOf(emptyList())
+        private set
+
+    /** Whether files are being added, one after the other. */
+    var adding by mutableStateOf(false)
+        private set
+
+    /** The addition that waits for the person to say what to do with the files the library already has. */
+    var pendingAdd: PendingAdd? by mutableStateOf(null)
+        private set
+
+    /** Adds one file as a material; it is read in the background and shows up as importing. */
+    suspend fun addFile(file: PickedFile) = addFiles(listOf(PickedItem(file.name) { file.bytes }))
+
+    /**
+     * Adds files as materials, one at a time, so only one is in memory. Files whose name is already in the library (or
+     * repeats inside the choice) are asked about first; the others go in and the failures are listed at the end.
+     */
+    suspend fun addFiles(items: List<PickedItem>, truncated: Boolean = false) {
+        if (items.isEmpty() || adding || pendingAdd != null) return
+        val repeated = repeatedAmong(items)
+        if (repeated.isEmpty()) {
+            addAll(items, 0, truncated)
+        } else {
+            pendingAdd = PendingAdd(items, repeated.map { it.name }, truncated)
+        }
+    }
+
+    /** What to do with the files that are already in the library: the choice of the person at the dialog. */
+    suspend fun decide(choice: RepeatedChoice) {
+        val pending = pendingAdd ?: return
+        pendingAdd = null
+        when (choice) {
+            RepeatedChoice.CANCEL -> Unit
+
+            RepeatedChoice.ADD_ALL -> addAll(pending.items, 0, pending.truncated)
+
+            RepeatedChoice.SKIP -> {
+                val skipped = repeatedAmong(pending.items).toSet()
+                addAll(pending.items.filterNot { it in skipped }, skipped.size, pending.truncated)
+            }
+        }
+    }
+
+    /** The items whose name is in the library already, or came earlier in the same choice. */
+    private fun repeatedAmong(items: List<PickedItem>): List<PickedItem> {
+        val known = materials.mapTo(mutableSetOf()) { it.filename.lowercase() }
+        return items.filterNot { known.add(core.materials.storedName(it.name).lowercase()) }
+    }
+
+    private suspend fun addAll(items: List<PickedItem>, skipped: Int, truncated: Boolean) {
+        adding = true
+        error = null
+        addFailures = emptyList()
+        val failures = mutableListOf<String>()
+        var added = 0
+        try {
+            for ((index, item) in items.withIndex()) {
+                addNotice = "Adicionando ${index + 1} de ${items.size}…"
+                if (addOne(item, failures)) added++
+            }
+        } finally {
+            adding = false
+        }
+        addFailures = failures
+        addNotice = summary(items.size, added, skipped, truncated, items.singleOrNull()?.name)
+    }
+
+    private suspend fun addOne(item: PickedItem, failures: MutableList<String>): Boolean {
+        val bytes = runCatching { item.read() }.getOrNull()
+        if (bytes == null) {
+            failures += "${item.name} — não foi possível ler o arquivo."
+            return false
+        }
+        val result = core.materials.importFiles(workspaceId, listOf(MaterialFile(item.name, bytes)))
+        var done = false
+        when (result) {
             is Result.Ok -> {
-                addNotice = result.data.errors.firstOrNull()?.message
-                    ?: "\"${file.name}\" foi adicionado e está sendo lido."
-                error = null
+                result.data.errors.forEach { failures += "${it.file} — ${it.message}" }
                 intoChosenFolder(result.data.materials.map { it.id })
-                load()
+                done = result.data.materials.isNotEmpty()
             }
 
-            is Result.Fail -> error = result.error.message
+            is Result.Fail -> failures += "${item.name} — ${result.error.message}"
         }
+        load()
+        return done
+    }
+
+    private fun summary(total: Int, added: Int, skipped: Int, truncated: Boolean, only: String?): String? {
+        val parts = buildList {
+            when {
+                added == 1 && total == 1 && only != null -> add("\"$only\" foi adicionado e está sendo lido.")
+                added == 1 -> add("1 arquivo adicionado e sendo lido.")
+                added > 1 -> add("$added arquivos adicionados e sendo lidos.")
+            }
+            if (skipped == 1) add("1 pulado por já existir.")
+            if (skipped > 1) add("$skipped pulados por já existirem.")
+            if (truncated) add("A pasta tem mais de $MAX_DROPPED_FILES arquivos; o resto foi ignorado.")
+        }
+        return parts.joinToString(" ").ifEmpty { null }
     }
 
     /** What the last cleaning of pictures did, to tell the person. */

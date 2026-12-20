@@ -14,12 +14,16 @@ import com.luk3rr.mind.core.contract.MaterialView
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.ingestion.MaterialFile
 import com.luk3rr.mind.core.ingestion.MaterialImportService
+import com.luk3rr.mind.core.ingestion.sanitizeFilename
 import com.luk3rr.mind.core.jobs.JobRunner
 
 /** `material:import` and `material:analyze`: the work on materials that goes on in the background. */
 interface MaterialImportApi {
     /** The extensions of the files that can be added here. */
     val extensions: List<String> get() = listOf("md", "markdown", "txt")
+
+    /** The name a material gets from the name of a file, as the library lists it in `MaterialView.filename`. */
+    fun storedName(raw: String): String = raw
 
     /** Whether web pages can be added here. */
     val readsWebPages: Boolean get() = false
@@ -43,6 +47,8 @@ internal class MaterialImportApiImpl(
     private val jobs: JobRunner,
 ) : MaterialImportApi {
     override val extensions get() = imports.extensions
+
+    override fun storedName(raw: String) = sanitizeFilename(raw)
 
     override val readsWebPages get() = imports.readsWebPages
 

@@ -8,7 +8,9 @@
 
 package com.luk3rr.mind.ui.app
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
@@ -50,6 +53,7 @@ import kotlin.math.roundToInt
 
 private const val PERCENT = 100
 private const val WORK_POLL_MS = 500L
+private const val REPEATED_SHOWN = 8
 
 /** "PDF, Word, Markdown ou texto": the kinds of file that can be added. */
 private fun addable(extensions: List<String>): String {
@@ -141,7 +145,16 @@ fun BibliotecaScreen(model: BibliotecaModel, canWrite: Boolean, pretests: Librar
 private fun Materials(model: BibliotecaModel, canWrite: Boolean, pretests: LibraryPretests) {
     var folderAction: FolderAction? by remember { mutableStateOf(null) }
     var drawer by remember { mutableStateOf(false) }
-    BoxWithConstraints(Modifier.fillMaxSize()) {
+    var dropping by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val dropTarget = if (canWrite) {
+        Modifier.droppedFileTree(model.extensions, { dropping = it }) { dropped ->
+            scope.launch { model.addFiles(dropped.items, dropped.truncated) }
+        }
+    } else {
+        Modifier
+    }
+    BoxWithConstraints(Modifier.fillMaxSize().then(dropTarget)) {
         val overlay = !hasRoomForSidePanel(maxWidth)
         SidePanelLayout(
             open = !overlay || drawer,
@@ -152,8 +165,26 @@ private fun Materials(model: BibliotecaModel, canWrite: Boolean, pretests: Libra
         ) {
             MaterialList(model, canWrite, pretests, if (overlay) ({ drawer = true }) else null) { folderAction = it }
         }
+        if (dropping) DropHint()
     }
     folderAction?.let { FolderDialog(it, model) { folderAction = null } }
+}
+
+/** Tells, while files are held over the library, that they can be let go to be added. */
+@Composable
+private fun DropHint() {
+    Box(
+        Modifier.fillMaxSize().padding(8.dp)
+            .border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(10.dp))
+            .testTag("library-drop"),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            "Solte para adicionar",
+            color = MaterialTheme.colorScheme.primary,
+            style = MaterialTheme.typography.titleLarge,
+        )
+    }
 }
 
 /** What the list says when no material shows: no material at all, an empty folder or a filter that finds none. */
@@ -202,6 +233,7 @@ private fun MaterialList(
         )
         model.error?.let { Notice(it, MaterialTheme.colorScheme.error) }
         model.addNotice?.let { Notice(it, MaterialTheme.colorScheme.primary, Modifier.testTag("library-add-notice")) }
+        AddFailures(model.addFailures)
         SearchBox(model, scope)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             openFolders?.let {
@@ -239,16 +271,64 @@ private fun MaterialList(
         if (canWrite) ImagesCard(model, scope)
     }
     action?.let { MaterialDialog(it, model) { action = null } }
+    model.pendingAdd?.let { RepeatedDialog(it, model, scope) }
+}
+
+/** The files the last addition could not take, each with its reason. */
+@Composable
+private fun AddFailures(failures: List<String>) {
+    if (failures.isEmpty()) return
+    val title =
+        if (failures.size > 1) "${failures.size} arquivos não foram adicionados:" else "Um arquivo não foi adicionado:"
+    val text = (listOf(title) + failures).joinToString("\n")
+    Notice(text, MaterialTheme.colorScheme.error, Modifier.testTag("library-add-failures"))
 }
 
 @Composable
 private fun AddFile(model: BibliotecaModel, canWrite: Boolean, scope: CoroutineScope) {
-    val chooser = LocalFileChooser.current
+    val chooser = LocalMultiFileChooser.current
     if (!canWrite || chooser == null) return
     OutlinedButton(
-        { scope.launch { chooser(model.extensions)?.let { model.addFile(it) } } },
+        { scope.launch { model.addFiles(chooser(model.extensions)) } },
         Modifier.heightIn(min = TOUCH_TARGET).testTag("library-add"),
-    ) { Text("Adicionar arquivo (${addable(model.extensions)})") }
+        enabled = !model.adding,
+    ) { Text("Adicionar arquivos (${addable(model.extensions)})") }
+}
+
+/** Asks what to do with the files that are already in the library, before any of them is added. */
+@Composable
+private fun RepeatedDialog(pending: PendingAdd, model: BibliotecaModel, scope: CoroutineScope) {
+    val many = pending.repeated.size > 1
+    AlertDialog(
+        onDismissRequest = { scope.launch { model.decide(RepeatedChoice.CANCEL) } },
+        title = {
+            val count = pending.repeated.size
+            Text(if (many) "$count arquivos já estão na Biblioteca" else "Um arquivo já está na Biblioteca")
+        },
+        text = {
+            Column(Modifier.testTag("repeated-dialog"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("Importar de novo cria outro material com o mesmo nome.")
+                pending.repeated.take(REPEATED_SHOWN).forEach { Text("• $it") }
+                if (pending.repeated.size > REPEATED_SHOWN) Text("e mais ${pending.repeated.size - REPEATED_SHOWN}…")
+            }
+        },
+        confirmButton = {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TextButton(
+                    { scope.launch { model.decide(RepeatedChoice.CANCEL) } },
+                    Modifier.heightIn(min = TOUCH_TARGET).testTag("repeated-cancel"),
+                ) { Text("Cancelar") }
+                OutlinedButton(
+                    { scope.launch { model.decide(RepeatedChoice.SKIP) } },
+                    Modifier.heightIn(min = TOUCH_TARGET).testTag("repeated-skip"),
+                ) { Text("Pular repetidos") }
+                Button(
+                    { scope.launch { model.decide(RepeatedChoice.ADD_ALL) } },
+                    Modifier.heightIn(min = TOUCH_TARGET).testTag("repeated-add"),
+                ) { Text("Importar mesmo assim") }
+            }
+        },
+    )
 }
 
 @Composable

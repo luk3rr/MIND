@@ -26,7 +26,7 @@ import com.luk3rr.mind.core.contract.SearchHit
 import com.luk3rr.mind.core.contract.SubjectInfo
 import com.luk3rr.mind.core.contract.SubjectSource
 import com.luk3rr.mind.ui.app.BibliotecaModel
-import com.luk3rr.mind.ui.app.PickedFile
+import com.luk3rr.mind.ui.app.PickedItem
 import com.luk3rr.mind.ui.app.Section
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -122,10 +122,10 @@ class LibraryScreensTest {
         val materials = ScriptedMaterials(library)
         show(
             ScriptedCore(ScriptedStudy(cards(1)), library = library, materials = materials),
-            pickFile = { PickedFile("Aula 1.md", "# T\ntexto".encodeToByteArray()) },
+            pickFiles = { listOf(PickedItem("Aula 1.md") { "# T\ntexto".encodeToByteArray() }) },
         )
         goTo(Section.BIBLIOTECA)
-        onNodeWithText("Adicionar arquivo (PDF, Word, Markdown ou texto)").assertIsDisplayed()
+        onNodeWithText("Adicionar arquivos (PDF, Word, Markdown ou texto)").assertIsDisplayed()
         onNodeWithTag("library-add").performClick()
         waitForIdle()
         assertEquals(listOf("Aula 1.md"), materials.files)
@@ -134,7 +134,7 @@ class LibraryScreensTest {
         materials.refusal = "Formato '.exe' não suportado."
         onNodeWithTag("library-add").performClick()
         waitForIdle()
-        onNodeWithTag("library-add-notice").assertTextContains("não suportado", substring = true)
+        onNodeWithTag("library-add-failures").assertTextContains("não suportado", substring = true)
     }
 
     @Test

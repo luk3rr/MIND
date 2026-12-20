@@ -15,7 +15,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import com.luk3rr.mind.core.contract.FolderView
-import com.luk3rr.mind.ui.app.PickedFile
+import com.luk3rr.mind.ui.app.PickedItem
 import com.luk3rr.mind.ui.app.Section
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -164,7 +164,7 @@ class LibraryFoldersTest {
     fun aFileAddedWhileAFolderIsChosenGoesIntoIt() = runComposeUiTest {
         val library = folderLibrary()
         val core = ScriptedCore(ScriptedStudy(cards(1)), library = library, materials = ScriptedMaterials(library))
-        show(core, pickFile = { PickedFile("Aula 1.md", "# T\ntexto".encodeToByteArray()) })
+        show(core, pickFiles = { listOf(PickedItem("Aula 1.md") { "# T\ntexto".encodeToByteArray() }) })
         goTo(Section.BIBLIOTECA)
         onNodeWithTag("folder-10").performClick()
         onNodeWithTag("library-add").performClick()

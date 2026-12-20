@@ -40,6 +40,7 @@ import com.luk3rr.mind.ui.app.ReaderWindowHost
 import com.luk3rr.mind.ui.app.UpdateNotices
 import com.luk3rr.mind.ui.app.chooseBackupDialog
 import com.luk3rr.mind.ui.app.pickFileDialog
+import com.luk3rr.mind.ui.app.pickFilesDialog
 import com.luk3rr.mind.ui.app.pickFolderDialog
 import com.luk3rr.mind.ui.app.pickImageFile
 import com.luk3rr.mind.ui.app.saveBackupDialog
@@ -155,6 +156,7 @@ private fun window() = application {
                     },
                     pickImage = ::pickImageFile,
                     pickFile = ::pickFileDialog,
+                    pickFiles = ::pickFilesDialog,
                     saveFile = ::saveFileDialog,
                     chooseFolder = ::pickFolderDialog,
                     saveBackup = ::saveBackupDialog,
