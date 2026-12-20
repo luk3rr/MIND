@@ -1,0 +1,72 @@
+<!doctype html>
+<!--
+  Filename: multi-import.html
+  Created on: December 20, 2026
+  Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+-->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MIND · Adicionar vários arquivos</title>
+<style>
+body{margin:0;padding:12px;font:13.5px system-ui,sans-serif;background:#fff;color:#171717}
+.pick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.pick button{font:inherit;padding:5px 10px;border-radius:6px;border:1px solid #ccc;background:#f2f2f2;cursor:pointer}
+.pick button.on{background:#171717;color:#fff}
+#note{margin:0 0 10px;color:#555;min-height:2.6em}
+.app{--bg:#282A36;--panel:#21222C;--frame:#191A21;--raised:#343746;--line:#44475A;--text:#F8F8F2;--mut:#A7ABBE;--acc:#BD93F9;--err:#FF5555;--ok:#50FA7B;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;position:relative;min-height:460px;overflow:hidden;padding:14px}
+.app.light{--bg:#FFFBEB;--panel:#F5F0DC;--frame:#EBE6D1;--raised:#FFFFFF;--line:#D9D4C0;--text:#1F1F1F;--mut:#5F5A45;--acc:#644AC9;--err:#B3261E;--ok:#1B7A3A}
+.app.touch{max-width:760px}.touch .b{padding:13px 14px}
+h2{margin:0 0 10px;font-size:22px;font-weight:500}
+.bar{display:flex;gap:8px;margin:10px 0}
+.b{border:1px solid var(--line);background:var(--raised);border-radius:6px;padding:6px 12px;cursor:pointer}
+.b.pri{border-color:var(--acc);color:var(--acc)}
+.notice{border:1px solid var(--acc);color:var(--acc);border-radius:6px;padding:8px 10px;margin:8px 0;background:var(--panel)}
+.notice.err{border-color:var(--err);color:var(--err)}
+.notice ul{margin:6px 0 0;padding-left:18px;color:var(--text)}
+.notice li small{color:var(--mut)}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line)}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-weight:500;font-size:12px}
+.st{font-size:12px;border:1px solid var(--line);border-radius:10px;padding:1px 8px;color:var(--mut)}
+.st.run{color:var(--acc);border-color:var(--acc)}
+.veil{position:absolute;inset:0;background:#0009;display:flex;justify-content:center;align-items:flex-start;padding:60px 10px;z-index:3}
+.dlg{width:min(460px,100%);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;box-shadow:0 10px 30px #0008}
+.dlg h3{margin:0 0 8px;font-size:15px}.dlg p{margin:0 0 8px;color:var(--mut)}
+.dlg ul{margin:0 0 12px;padding-left:18px;max-height:150px;overflow:auto}
+.dlg .end{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.drop{position:absolute;inset:8px;border:2px dashed var(--acc);border-radius:10px;background:#0007;display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--acc);z-index:3;text-align:center}
+</style></head>
+<body>
+<div class="pick" id="states"></div>
+<div class="pick"><button id="theme">Tema claro / escuro</button></div>
+<p id="note"></p>
+<div class="app" id="app"></div>
+<script>
+const S={
+ add:['PC · botão','"Adicionar arquivos" abre o seletor do sistema com seleção múltipla. Também dá para arrastar arquivos ou uma pasta para a janela.'],
+ run:['Importando','Cada arquivo entra na lista como "importando" assim que é guardado; o aviso mostra o andamento.'],
+ dup:['Repetidos','Um só diálogo lista os nomes que já existem (ou aparecem duas vezes na escolha). Nada é importado até decidir.'],
+ done:['Resumo com falhas','Os bons entram; o aviso lista os que falharam e o motivo, e quantos foram pulados.'],
+ drag:['Soltando (PC)','Enquanto se arrasta sobre a Biblioteca, uma área tracejada pede para soltar.'],
+ tablet:['Tablet','Mesmo botão, alvos de toque maiores; sem arrastar nem dicas de teclado.']};
+let state='add';
+const $=s=>document.querySelector(s);
+const rows=(n)=>[['Aula 1 — Grafos.pdf','pdf','lido'],['Aula 2 — Árvores.pdf','pdf','lido'],['Resumo prova.docx','docx',n>0?'importando':'lido'],['Lista 4.pdf','pdf',n>1?'importando':'lido'],['notas.md','texto','importando']].slice(0,3+n);
+function table(n){return `<table><tr><th>Título</th><th>Tipo</th><th>Estado</th></tr>${rows(n).map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td><span class="st ${r[2]==='importando'?'run':''}">${r[2]}</span></td></tr>`).join('')}</table>`}
+function render(){
+ $('#states').innerHTML=Object.entries(S).map(([k,v])=>`<button class="${k===state?'on':''}" data-k="${k}">${v[0]}</button>`).join('');
+ $('#note').textContent=S[state][1];
+ $('#app').classList.toggle('touch',state==='tablet');
+ let notice='',extra='',n=0;
+ if(state==='run'){notice='<div class="notice">Adicionando 3 de 8…</div>';n=2}
+ if(state==='dup'){extra=`<div class="veil"><div class="dlg"><h3>2 arquivos já estão na Biblioteca</h3><p>Importar de novo cria outro material com o mesmo nome.</p><ul><li>Aula 1 — Grafos.pdf</li><li>Lista 4.pdf</li></ul><div class="end"><span class="b">Cancelar</span><span class="b">Pular repetidos</span><span class="b pri">Importar mesmo assim</span></div></div></div>`}
+ if(state==='done'){notice=`<div class="notice">6 arquivos adicionados e sendo lidos; 1 pulado por já existir.</div><div class="notice err">2 arquivos não foram adicionados:<ul><li>apresentação.pptx <small>— Formato '.pptx' não suportado. Use PDF, Word (.docx), Markdown ou texto.</small></li><li>Livro inteiro.pdf <small>— O arquivo passa do limite de 200 MB.</small></li></ul></div>`;n=2}
+ if(state==='drag'){extra='<div class="drop">Solte para adicionar<br><small>PDF, Word, Markdown e texto; pastas incluem as subpastas</small></div>'}
+ $('#app').innerHTML=`<h2>Biblioteca</h2>${notice}<div class="bar"><span class="b">Adicionar arquivos (pdf, docx, md, txt)</span><span class="b">Adicionar página da web</span></div>${table(n)}${extra}`;
+ document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{state=b.dataset.k;render()});
+}
+$('#theme').onclick=()=>$('#app').classList.toggle('light');
+render();
+</script></body></html>
