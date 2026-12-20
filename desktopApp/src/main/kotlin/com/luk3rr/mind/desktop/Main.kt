@@ -54,6 +54,8 @@ private fun diagnosticTab(): AppTab? =
     AppTab.entries.firstOrNull { it.name.equals(System.getProperty("mind.tab"), ignoreCase = true) }
 
 private fun configBase(): String {
+    // `MIND_CONFIG_DIR` keeps a throwaway run (`make run-dev`) from touching what the real app remembers.
+    System.getenv("MIND_CONFIG_DIR")?.let { return it }
     val windows = System.getProperty("os.name").startsWith("Windows")
     return if (windows) {
         System.getenv("APPDATA") ?: System.getProperty("user.home")

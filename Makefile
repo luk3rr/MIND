@@ -7,7 +7,7 @@ GRADLE := ./gradlew
 ADB ?= adb
 DEB_DIR := desktopApp/build/compose/binaries/main/deb
 
-.PHONY: help install-hooks run fmt quality check test package install-deb android device-test licenses clean
+.PHONY: help install-hooks run run-dev fmt quality check test package install-deb android device-test licenses clean
 
 help: ## Show the available commands
 	@grep -E '^[a-zA-Z_-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  \033[35m%-14s\033[0m %s\n", $$1, $$2}'
@@ -16,8 +16,16 @@ install-hooks: ## Enable the git pre-commit hook (headers, style, format, detekt
 	git config core.hooksPath .githooks
 	chmod +x .githooks/pre-commit
 
-run: ## Run the desktop app
+run: ## Run the desktop app with your own data (the same folder as the installed app)
 	$(GRADLE) :desktopApp:run
+
+DEV_DIR ?= build/dev-run
+
+run-dev: ## Run the desktop app on a new, empty data folder (build/dev-run), leaving your data alone
+	rm -rf $(DEV_DIR)
+	mkdir -p $(DEV_DIR)/data $(DEV_DIR)/config
+	MIND_DATA_DIR=$(abspath $(DEV_DIR))/data MIND_CONFIG_DIR=$(abspath $(DEV_DIR))/config MIND_UPDATE_CHECK=0 \
+		$(GRADLE) :desktopApp:run
 
 fmt: ## Format the Kotlin files with Spotless
 	$(GRADLE) spotlessApply

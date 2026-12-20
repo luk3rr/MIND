@@ -25,7 +25,8 @@ Da raiz do repositório, pelo `Makefile` (`make help` lista todos):
 
 | Comando              | O que faz                                                              |
 | -------------------- | ---------------------------------------------------------------------- |
-| `make run`           | abre a janela desktop                                                  |
+| `make run`           | abre a janela desktop com os seus dados (`~/.config/mind`)             |
+| `make run-dev`       | abre uma janela com pasta de dados nova e vazia (`build/dev-run`)      |
 | `make quality`       | conta os problemas de código (formato, imports, detekt e compilador)   |
 | `make check`         | cabeçalhos, Spotless, detekt, testes, cobertura e os builds            |
 | `make test`          | só os testes                                                           |
@@ -95,7 +96,8 @@ Ctrl+S (⌘S) abre "Ir para": digite parte do nome da seção, escolha com as se
 
 No desktop, o app reabre a janela como foi deixada e volta à pasta de dados, ao workspace e à seção da última vez. Isso
 fica em `mind-session.properties`, na pasta de configuração do usuário (fora da pasta de dados); apagar o arquivo
-faz o app abrir como na primeira vez. Com `MIND_DATA_DIR`, só vale o que foi lembrado daquela pasta.
+faz o app abrir como na primeira vez. Com `MIND_DATA_DIR`, só vale o que foi lembrado daquela pasta. `MIND_CONFIG_DIR` troca a pasta de configuração
+(onde fica esse arquivo); o `make run-dev` a usa para não mexer no que o app instalado lembra.
 
 ## Pasta de dados e segurança
 
