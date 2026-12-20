@@ -22,6 +22,7 @@ cards e as questões, a revisão espaçada e o registro do que você errou. A in
 - **Planejar** com um ciclo de estudos e quadros de tarefas.
 - **Estudar** com cards e questões, repetição espaçada, caderno de erros e estatísticas.
 - **Gerar com IA** cards e questões que citam a fonte, além de revisar textos e conversar sobre o material.
+- **Conectar uma IA** de sua confiança ao app por um servidor MCP local, no desktop (veja [docs/mcp.md](docs/mcp.md)).
 - **Sincronizar** múltiplos aparelhos para que eles compartilhem os seus materiais e permita que você estude a partir de qualquer um deles.
 
 ### Seus materiais ficam apenas nos seus aparelhos

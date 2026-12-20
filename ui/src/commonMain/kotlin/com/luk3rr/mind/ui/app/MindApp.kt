@@ -73,6 +73,8 @@ fun MindApp(
     backKey: BackKey? = null,
     /** Where a desktop window sends the keys of the open PDFs (Ctrl+Tab, Ctrl+W). */
     pdfKeys: PdfKeys? = null,
+    /** The MCP server of the desktop app; `null` where the app has none. */
+    mcp: com.luk3rr.mind.core.mcp.McpControl? = null,
 ) {
     val model = remember { AppModel(openCore, defaultDataDir, openSync, memory) }
     LaunchedEffect(model) { model.resume() }
@@ -87,8 +89,18 @@ fun MindApp(
     if (pdfKeys != null) AttachPdfKeys(pdfKeys, model, rootScope)
     // The core exists once a folder is open; the stage is what tells that it changed.
     val notices = updateModel(model.core.takeIf { model.stage != Stage.Folder }, updates)
+    // The tools of the MCP server act on the core of the folder that is open, and stop when none is.
+    if (mcp != null) {
+        val openCore = model.core.takeIf { model.stage != Stage.Folder }
+        LaunchedEffect(mcp, model) { mcp.changes.collect { model.dataChangedOutside() } }
+        DisposableEffect(mcp, openCore) {
+            mcp.attach(openCore)
+            onDispose { mcp.attach(null) }
+        }
+    }
     androidx.compose.runtime.CompositionLocalProvider(
         LocalUpdates provides notices,
+        LocalMcp provides mcp,
         LocalImagePicker provides pickImage,
         LocalFileChooser provides pickFile,
         LocalMultiFileChooser provides pickFiles,

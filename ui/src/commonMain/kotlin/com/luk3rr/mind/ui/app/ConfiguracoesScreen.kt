@@ -41,7 +41,7 @@ private const val DATE_CHARS = 10
 
 /** The settings of the model provider: the key, the models, the consent to send excerpts and what each month cost. */
 @Composable
-fun ConfiguracoesScreen(model: ConfiguracoesModel, canWrite: Boolean) {
+fun ConfiguracoesScreen(model: ConfiguracoesModel, canWrite: Boolean, tzOffset: (Long) -> Int = { 0 }) {
     LaunchedEffect(model) { if (model.view == null) model.load() }
     val scope = rememberCoroutineScope()
     Column(
@@ -63,6 +63,7 @@ fun ConfiguracoesScreen(model: ConfiguracoesModel, canWrite: Boolean) {
         }
         AppearanceCard()
         LocalUpdates.current?.let { UpdateCard(it, canWrite) }
+        LocalMcp.current?.let { McpCard(it, tzOffset) }
     }
 }
 

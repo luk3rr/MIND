@@ -133,9 +133,7 @@ private fun window() = application {
         onPreviewKeyEvent = { quickSwitch.onKey(it) || pdfKeys.onKey(it) },
         onKeyEvent = backKey::onKey,
     ) {
-        val open = { dir: String ->
-            MindSync.openCore(dir, System::currentTimeMillis, appVersion = appVersion())
-        }
+        val open = ::openDesktopCore
         val diagnostic = diagnosticTab()
         if (diagnostic != null) {
             App(diagnostic, open, defaultDataDir())
@@ -168,6 +166,7 @@ private fun window() = application {
                     quickSwitch = quickSwitch,
                     backKey = backKey,
                     pdfKeys = pdfKeys,
+                    mcp = rememberMcpHost("${configBase()}/mind-mcp", appVersion()),
                     brand = AppBrand(icon, appVersion()),
                     readerWindow = ReaderWindowHost { title, raise, onClose, content ->
                         ReaderWindow(title, raise, onClose, content)

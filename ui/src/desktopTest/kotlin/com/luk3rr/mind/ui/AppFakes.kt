@@ -758,6 +758,7 @@ fun ComposeUiTest.show(
     backKey: com.luk3rr.mind.ui.app.BackKey? = null,
     pdfKeys: com.luk3rr.mind.ui.app.PdfKeys? = null,
     fullscreen: ((Boolean) -> Unit)? = null,
+    mcp: com.luk3rr.mind.core.mcp.McpControl? = null,
 ) {
     setContent {
         CompositionLocalProvider(LocalWindowFullscreen provides fullscreen) {
@@ -781,6 +782,7 @@ fun ComposeUiTest.show(
                     memory = memory,
                     backKey = backKey,
                     pdfKeys = pdfKeys,
+                    mcp = mcp,
                 )
             }
         }

@@ -292,6 +292,9 @@ class AppModel(
         return deleted || listed.none { it.id == id }
     }
 
+    /** Something outside the screens (an AI client of the MCP server) changed the data: the screens read it again. */
+    suspend fun dataChangedOutside() = bump()
+
     /** At once when it has been quiet, and at most once per [REFRESH_GAP_MS] otherwise. */
     private suspend fun bump() {
         val wait = REFRESH_GAP_MS - lastBump.elapsedNow().inWholeMilliseconds

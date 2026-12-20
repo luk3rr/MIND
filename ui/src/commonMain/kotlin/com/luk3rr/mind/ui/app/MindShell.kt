@@ -186,7 +186,7 @@ private fun SettingsSections(
     scanQr: (suspend () -> String?)?,
 ) {
     if (section == Section.CONFIGURACOES) {
-        ConfiguracoesScreen(models.configuracoes, canWrite)
+        ConfiguracoesScreen(models.configuracoes, canWrite, tzOffset)
     } else {
         models.sync?.let { SyncContent(it, tzOffset, scanQr, models.workspaceId) }
     }
