@@ -1,0 +1,73 @@
+<!doctype html>
+<!--
+  Filename: mcp-settings.html
+  Created on: December 20, 2026
+  Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+-->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MIND · Configurações · Servidor MCP</title>
+<style>
+body{margin:0;padding:12px;font:13.5px system-ui,sans-serif;background:#fff;color:#171717}
+.pick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.pick button{font:inherit;padding:5px 10px;border-radius:6px;border:1px solid #ccc;background:#f2f2f2;cursor:pointer}
+.pick button.on{background:#171717;color:#fff}
+#note{margin:0 0 10px;color:#555;min-height:2.6em}
+.app{--bg:#282A36;--panel:#21222C;--raised:#343746;--line:#44475A;--text:#F8F8F2;--mut:#A7ABBE;--acc:#BD93F9;--err:#FF5555;--ok:#50FA7B;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:16px;max-width:860px;position:relative}
+.app.light{--bg:#FFFBEB;--panel:#F5F0DC;--raised:#FFFFFF;--line:#D9D4C0;--text:#1F1F1F;--mut:#5F5A45;--acc:#644AC9;--err:#B3261E;--ok:#1B7A3A}
+h2{margin:0 0 10px;font-size:22px;font-weight:500}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.card h3{margin:0;font-size:16px;font-weight:500}
+.mut{color:var(--mut)}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.sw{width:38px;height:22px;border-radius:11px;background:var(--line);position:relative;display:inline-block}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:8px;background:var(--text)}
+.sw.on{background:var(--acc)}.sw.on::after{left:19px}
+.b{border:1px solid var(--line);background:var(--raised);border-radius:6px;padding:6px 12px;cursor:pointer}
+.field{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 10px;font-family:ui-monospace,monospace;word-break:break-all}
+.notice{border:1px solid var(--err);color:var(--err);border-radius:6px;padding:8px 10px}
+table{width:100%;border-collapse:collapse;border:1px solid var(--line)}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-weight:500;font-size:12px}
+.ok{color:var(--ok)}.bad{color:var(--err)}
+</style></head>
+<body>
+<div class="pick" id="states"></div>
+<div class="pick"><button id="theme">Tema claro / escuro</button></div>
+<p id="note"></p>
+<div class="app" id="app"></div>
+<script>
+const S={
+ off:['Desligado','Padrão: nada escuta em porta nenhuma. A chave de ligar fica nas Configurações, só no PC.'],
+ on:['Ligado','Mostra o endereço (só 127.0.0.1), o token e um trecho pronto para colar na configuração do cliente de IA.'],
+ ro:['Somente leitura','As ferramentas de escrita somem da lista do cliente e as chamadas são recusadas.'],
+ log:['Registro','Cada chamada vira uma linha (hora, ferramenta, workspace, resultado), sem o conteúdo nem o token.'],
+ err:['Porta ocupada','Se a porta de sempre estiver ocupada o app escolhe outra e o endereço muda; se nada abrir, avisa.'],
+ closed:['Sem pasta aberta','Com nenhuma pasta de dados aberta o servidor não escuta, mesmo ligado.']};
+let state='off';const $=s=>document.querySelector(s);
+const log=`<table><tr><th>Hora</th><th>Ferramenta</th><th>Workspace</th><th>Resultado</th></tr>
+<tr><td>14:32:10</td><td>create_item</td><td>1</td><td class="ok">ok</td></tr>
+<tr><td>14:32:04</td><td>search_library</td><td>1</td><td class="ok">ok</td></tr>
+<tr><td>14:31:58</td><td>create_item</td><td>1</td><td class="bad">recusada: modo somente leitura</td></tr>
+<tr><td>14:31:40</td><td>list_workspaces</td><td>—</td><td class="ok">ok</td></tr></table><div class="row"><span class="b">Limpar registro</span></div>`;
+function render(){
+ $('#states').innerHTML=Object.entries(S).map(([k,v])=>`<button class="${k===state?'on':''}" data-k="${k}">${v[0]}</button>`).join('');
+ $('#note').textContent=S[state][1];
+ const on=state!=='off'&&state!=='closed', ro=state==='ro';
+ let body=`<div class="row"><span class="sw ${on?'on':''}"></span><span>${on?'Servidor ligado':'Servidor desligado'}</span></div>`;
+ if(state==='closed')body=`<div class="row"><span class="sw on"></span><span>Ligado, mas sem pasta aberta</span></div><div class="mut">O servidor começa quando uma pasta de dados for aberta.</div>`;
+ if(state==='err')body+=`<div class="notice">Não foi possível abrir a porta: Address already in use.</div>`;
+ else if(on)body+=`<div class="mut">Endereço (só neste computador)</div><div class="field">http://127.0.0.1:47654/mcp</div>
+ <div class="mut">Token (envie em <code>Authorization: Bearer</code>)</div><div class="field">3f9a…c41e</div>
+ <div class="row"><span class="b">Copiar endereço</span><span class="b">Copiar token</span><span class="b">Gerar outro token</span></div>
+ <div class="row"><span class="sw ${ro?'on':''}"></span><span>Somente leitura (as IAs não criam nem alteram nada)</span></div>`;
+ const logCard=(on||state==='log')?`<div class="card"><h3>Registro das chamadas</h3>${state==='log'||on?log:''}</div>`:'';
+ $('#app').innerHTML=`<h2>Configurações</h2><div style="display:flex;flex-direction:column;gap:12px"><div class="card"><h3>Servidor MCP (para IAs)</h3>
+ <div class="mut">Deixa uma IA de sua confiança consultar e alterar os seus estudos por este app. Nunca apaga, sincroniza nem lê a chave do provedor. Só funciona com o app aberto.</div>${body}</div>${state==='off'?'':logCard}</div>`;
+ document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{state=b.dataset.k;render()});
+}
+$('#theme').onclick=()=>$('#app').classList.toggle('light');
+render();
+</script></body></html>
