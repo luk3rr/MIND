@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>MIND: virar o card</title>
+<style>
+.app{--bg:#282A36;--panel:#21222C;--raised:#343746;--line:#44475A;--text:#F8F8F2;--muted:#A7ABBE;--accent:#BD93F9;
+  background:var(--bg);color:var(--text);padding:16px;border-radius:8px;font:13.5px/1.45 system-ui,sans-serif}
+.app.light{--bg:#FFFBEB;--panel:#F5F0DC;--raised:#FFFFFF;--line:#D9D4C0;--text:#1F1F1F;--muted:#5F5A45;--accent:#644AC9}
+.opts{display:flex;flex-wrap:wrap;gap:8px 16px;font:13px system-ui,sans-serif;margin-bottom:12px;color:var(--foreground,#888)}
+.opts select{background:var(--card,#fff);color:var(--card-foreground,#111);border:1px solid var(--border,#ccc);border-radius:4px;padding:3px}
+.stage{perspective:1600px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px;box-sizing:border-box;overflow:hidden}
+.muted{color:var(--muted)} .q{font-size:16px;margin:10px 0} hr{border:0;border-top:1px solid var(--line)}
+.pic{height:90px;border:1px dashed var(--line);border-radius:4px;display:flex;align-items:center;justify-content:center;color:var(--muted);margin:8px 0}
+.row{display:flex;gap:8px;margin-top:12px;align-items:center}
+button{border-radius:4px;border:1px solid var(--line);background:var(--raised);color:var(--text);padding:6px 14px;font:inherit;cursor:pointer}
+button.main{background:var(--accent);color:var(--bg);border:0}
+.rate button{flex:1;border:0;color:#1b1b1b}
+h3{margin:0 0 12px;font-size:20px}
+</style>
+</head>
+<body>
+<div class="opts">
+  <label>Eixo <select id="axis"><option value="Y">Horizontal, como página (recomendado)</option><option value="-Y">Horizontal, sentido contrário</option><option value="X">Vertical, de baixo para cima</option></select></label>
+  <label>Duração <select id="dur"><option value="250">250 ms</option><option value="350" selected>350 ms (recomendado)</option><option value="500">500 ms</option><option value="900">900 ms (para ver devagar)</option></select></label>
+  <label>Verso <select id="face"><option value="repeat">Pergunta discreta + resposta (recomendado)</option><option value="only">Só a resposta</option></select></label>
+  <label>Próximo card <select id="next"><option value="cut">Troca direta (recomendado)</option><option value="slide">Novo card desliza e aparece</option><option value="back">Desvira</option></select></label>
+  <label>Tema <select id="theme"><option value="">Dracula</option><option value="light">Alucard</option></select></label>
+</div>
+<div class="app" id="app" tabindex="0">
+  <h3>Estudar <span class="muted" style="font-size:13.5px;font-weight:400">12 restantes</span></h3>
+  <div class="stage"><div class="card" id="card"></div></div>
+  <div id="actions"></div>
+  <div class="row"><button>Desfazer</button><span class="muted">Espaço mostra a resposta; 1 a 4 avaliam; Ctrl+Z desfaz</span></div>
+</div>
+<script>
+const cards=[
+ {q:"O que a segunda lei da termodinâmica diz sobre um sistema isolado?",a:"A entropia de um sistema isolado nunca diminui: ela aumenta nos processos irreversíveis e fica constante nos reversíveis.",pic:true},
+ {q:"Qual é a complexidade média da busca em uma tabela hash?",a:"O(1), supondo uma boa função de espalhamento e fator de carga limitado."},
+ {q:"O que é uma chave estrangeira?",a:"Um atributo que referencia a chave primária de outra relação e garante a integridade referencial."}];
+let i=0,shown=false,busy=null;
+const $=id=>document.getElementById(id),card=$("card");
+const head='<div class="muted">8 novos · 1 aprendendo · 3 revisões · Exemplo</div>';
+function content(){const c=cards[i];
+ if(!shown)return head+`<div class="q">${c.q}</div>`;
+ const top=$("face").value==="repeat"?`<div class="muted" style="margin:10px 0">${c.q}</div><hr>`:"";
+ return head+top+`<div class="q">${c.a}</div>`+(c.pic?'<div class="pic">imagem do verso</div>':'')+'<div class="muted">Fonte: Apostila de exemplo · página 12</div><div class="row"><button>Ver no PDF</button></div>';}
+function actions(){$("actions").innerHTML=shown
+ ?'<div class="row rate">'+[["Errei","#FF5555","10 min"],["Difícil","#FFB86C","1 d"],["Bom","#50FA7B","3 d"],["Fácil","#8BE9FD","7 d"]].map(n=>`<button style="background:${n[1]}" onclick="rate()">${n[0]}<br><small>${n[2]}</small></button>`).join("")+'</div>'
+ :'<div class="row"><button class="main" onclick="reveal()">Mostrar resposta</button></div>';}
+const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function flip(){const d=still?0:+$("dur").value,v=$("axis").value,ax=v.replace("-",""),s=v[0]==="-"?-1:1,h0=card.offsetHeight;
+ card.innerHTML=content();const h1=card.offsetHeight,html=card.innerHTML;
+ const old=busy; if(old)old.cancel();
+ shown=!shown;const prev=content();shown=!shown;card.innerHTML=prev;
+ busy=card.animate([{transform:`rotate${ax}(0deg)`,height:h0+"px"},{transform:`rotate${ax}(${90*s}deg)`,height:(h0+h1)/2+"px"}],{duration:d/2,easing:"ease-in"});
+ busy.onfinish=()=>{card.innerHTML=html;busy=card.animate([{transform:`rotate${ax}(${-90*s}deg)`,height:(h0+h1)/2+"px"},{transform:`rotate${ax}(0deg)`,height:h1+"px"}],{duration:d/2,easing:"ease-out"});};}
+function reveal(){if(shown)return;shown=true;flip();actions();}
+function rate(){if(!shown)return;if(busy)busy.cancel();const m=$("next").value;i=(i+1)%cards.length;shown=false;actions();
+ if(m==="back")return flip();
+ card.innerHTML=content();
+ if(m==="slide"&&!still)busy=card.animate([{transform:"translateX(40px)",opacity:0},{transform:"none",opacity:1}],{duration:200,easing:"ease-out"});}
+function reset(){if(busy)busy.cancel();shown=false;card.innerHTML=content();actions();}
+addEventListener("keydown",e=>{if(e.target.tagName==="SELECT")return;if(e.code==="Space"){e.preventDefault();reveal();}else if("1234".includes(e.key))rate();});
+$("theme").onchange=e=>$("app").className="app "+e.target.value;
+for(const k of ["axis","dur","face","next"])$(k).onchange=reset;
+reset();
+</script>
+</body>
+</html>
