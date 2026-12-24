@@ -65,6 +65,10 @@ class StudyRunModel(
         private set
     var rated by mutableIntStateOf(0)
         private set
+
+    /** Counts the cards put on the screen, so that the screen knows another one has taken the place of the last. */
+    var turn by mutableIntStateOf(0)
+        private set
     private var shownAt = nowMs()
     private val startedAt = nowMs()
     private var pending: Rating? = null
@@ -92,7 +96,10 @@ class StudyRunModel(
             is Result.Ok -> {
                 counts = result.data.counts
                 val card = result.data.card
-                if (keep == null) queue.shown(result.data.mixKey)
+                if (keep == null) {
+                    queue.shown(result.data.mixKey)
+                    turn += 1
+                }
                 shownAt = nowMs()
                 state =
                     if (card != null) {
@@ -143,6 +150,7 @@ class StudyRunModel(
                 counts = result.data.counts
                 result.data.card?.let {
                     shownAt = nowMs()
+                    turn += 1
                     state = StudyState.Question(it)
                 }
             }

@@ -17,9 +17,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -109,12 +111,13 @@ fun EstudarScreen(
 
             is StudyState.Failed -> Text(state.message, color = MaterialTheme.colorScheme.error)
 
-            is StudyState.Question -> Card(state.card, model, revealed = false, keyboardHints, scope)
-
-            is StudyState.Answer -> {
-                Card(state.card, model, revealed = true, keyboardHints, scope)
-                if (canWrite) {
-                    ItemActions(model.fix, state.card.itemId, { model.next(it.id) }, { model.next() })
+            // One place in the screen for both sides of a card, or the card could not turn from one to the other.
+            is StudyState.Question, is StudyState.Answer -> {
+                val revealed = state is StudyState.Answer
+                val card = (state as? StudyState.Answer)?.card ?: (state as StudyState.Question).card
+                Card(card, model, revealed, keyboardHints, scope)
+                if (revealed && canWrite) {
+                    ItemActions(model.fix, card.itemId, { model.next(it.id) }, { model.next() })
                 }
             }
 
@@ -185,6 +188,31 @@ private fun CardSource(card: CardView) {
     SeeInPdf(pdfTarget(card.pdfSource), "see-pdf-card")
 }
 
+/** The question side. */
+@Composable
+private fun CardFront(heading: String?, card: CardView) {
+    heading?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+    CardMarkdown(card.front.joinToString("") { it.text })
+    Pictures(card.images, "front")
+}
+
+/** The answer side, with the question again, quieter, so it can be checked against the answer. */
+@Composable
+private fun CardBack(heading: String?, card: CardView) {
+    heading?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+    val colors = MaterialTheme.colorScheme
+    MaterialTheme(colorScheme = colors.copy(onSurface = colors.onSurfaceVariant)) {
+        CompositionLocalProvider(LocalContentColor provides colors.onSurfaceVariant) {
+            CardMarkdown(card.front.joinToString("") { it.text })
+        }
+    }
+    Pictures(card.images, "front")
+    androidx.compose.material3.HorizontalDivider()
+    CardMarkdown(card.back.joinToString("") { it.text })
+    Pictures(card.images, "back")
+    CardSource(card)
+}
+
 @Composable
 private fun Card(
     card: CardView,
@@ -193,28 +221,22 @@ private fun Card(
     keyboardHints: Boolean,
     scope: kotlinx.coroutines.CoroutineScope,
 ) {
-    val counts = model.counts
-    androidx.compose.material3.Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (counts != null) {
-                Text(
-                    listOfNotNull(
-                        "${counts.newAvailable} novos · ${counts.learning} aprendendo · ${counts.review} revisões",
-                        "Novo".takeIf { card.isNew },
-                        card.topic,
-                    ).joinToString(" · "),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            CardMarkdown(card.front.joinToString("") { it.text })
-            Pictures(card.images, "front")
-            if (revealed) {
-                androidx.compose.material3.HorizontalDivider()
-                CardMarkdown(card.back.joinToString("") { it.text })
-                Pictures(card.images, "back")
-                CardSource(card)
-            }
+    val heading =
+        model.counts?.let { counts ->
+            listOfNotNull(
+                "${counts.newAvailable} novos · ${counts.learning} aprendendo · ${counts.review} revisões",
+                "Novo".takeIf { card.isNew },
+                card.topic,
+            ).joinToString(" · ")
         }
+    val animated = LocalAppearance.current?.cardAnimations != false
+    SlidingIn(model.turn, animated) {
+        FlippingCard(
+            revealed,
+            animated,
+            front = { CardFront(heading, card) },
+            back = { CardBack(heading, card) },
+        )
     }
     if (revealed) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

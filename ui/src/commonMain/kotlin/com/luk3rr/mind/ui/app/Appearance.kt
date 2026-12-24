@@ -10,17 +10,20 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
@@ -48,6 +51,8 @@ private const val THEME = "theme"
 private const val TEXT_SIZE = "text-size"
 private const val MENU = "menu"
 private const val COLLAPSED = "collapsed"
+private const val CARD_ANIMATION = "card-animation"
+private const val OFF = "off"
 
 /** How the app looks on this device, kept in [memory] where there is one. */
 class Appearance(private val memory: SessionMemory?) {
@@ -59,6 +64,15 @@ class Appearance(private val memory: SessionMemory?) {
     /** Whether the side menu shows only the icons. */
     var menuCollapsed by mutableStateOf(memory?.preference(MENU) == COLLAPSED)
         private set
+
+    /** Whether the card of the Study screen turns over and the next one slides in. */
+    var cardAnimations by mutableStateOf(memory?.preference(CARD_ANIMATION) != OFF)
+        private set
+
+    fun animateCards(animate: Boolean) {
+        cardAnimations = animate
+        memory?.savePreference(CARD_ANIMATION, if (animate) null else OFF)
+    }
 
     fun choose(next: ThemeChoice) {
         theme = next
@@ -119,6 +133,14 @@ internal fun AppearanceCard() {
                         Modifier.heightIn(min = TOUCH_TARGET).testTag("text-size-${size.name}"),
                     )
                 }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Animações do card", style = MaterialTheme.typography.titleSmall)
+                Switch(
+                    appearance.cardAnimations,
+                    { appearance.animateCards(it) },
+                    Modifier.testTag("card-animations"),
+                )
             }
         }
     }

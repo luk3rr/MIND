@@ -59,6 +59,14 @@ Definidos em `theme/Sizes.kt`.
 - **Espaços:** `xs` 4, `s` 6, `m` 12, `l` 16, `xl` 24.
 - **Altura de controle:** 30 no PC e 48 no Android (`controls/TOUCH_TARGET`). Nenhuma tela fixa outra.
 
+## Movimento
+
+- O app quase não anima; um movimento só entra quando conta o que aconteceu.
+- **Card do Estudar:** ao revelar, gira como uma página em torno do eixo vertical (350 ms) e mostra o verso, sem espelhar;
+  o card seguinte entra deslizando do lado (200 ms).
+- A animação nunca atrasa uma ação: o estado muda na hora, e botões e atalhos valem desde o primeiro quadro.
+- "Animações do card", em Aparência, desliga as duas; no Android, "remover animações" do sistema também.
+
 ## Componentes
 
 Todos em `com.luk3rr.mind.ui.controls`, com os mesmos nomes e parâmetros dos do Material que substituem.
