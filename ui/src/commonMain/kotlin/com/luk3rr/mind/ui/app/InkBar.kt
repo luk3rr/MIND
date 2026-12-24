@@ -72,11 +72,14 @@ private val TOOLS = listOf(
 
 /**
  * The floating bar of the drawing, at the right of the pages: its tools while writing. In the reading mode, which has
- * no toolbar, it also has the button that starts and ends the writing, and only that one while not writing.
+ * no toolbar, it also has the button that starts and ends the writing, and only that one while not writing; then it
+ * comes and goes with the bar at the top.
  */
 @Composable
-internal fun BoxScope.InkBar(ink: InkState, page: Int, reading: Boolean) {
-    if (!ink.allowed || (!ink.writing && !reading)) return
+internal fun BoxScope.InkBar(ink: InkState, page: Int, view: ReadingView) {
+    val reading = view.reading
+    val wanted = ink.writing || (reading && view.controls)
+    if (!ink.allowed || !wanted) return
     var styling by remember { mutableStateOf(false) }
     Row(
         Modifier.align(Alignment.CenterEnd).padding(Space.s),

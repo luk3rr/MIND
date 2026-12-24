@@ -18,3 +18,6 @@ Verificação: `make quality` a cada unidade; `make check` no fim; prova no app 
 ### UNIT-3 — Sincronização e prova
 - [x] T-3.1 Regras de troca, protocolo 7, atualização ao vivo no leitor, testes de fusão com sementes fixas (M-42)
 - [x] T-3.2 Guia de estilo, `docs/sync-protocol.md`, prova no pacote e no emulador, backlog
+
+### Ajuste pós-entrega (2026-12-24)
+- [x] T-4.1 No modo leitura em Navegar, o botão de escrever segue a barra do topo (FR-1 emendado); teste de interface

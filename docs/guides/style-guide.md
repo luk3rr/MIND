@@ -164,7 +164,8 @@ O leitor abre em **Navegar**: dedo e caneta rolam e selecionam segurando; o mous
 (tecla A), preenchido enquanto a escrita está ligada, entra na **escrita**: caneta e mouse desenham, o dedo só rola e dá
 zoom. Os botões da anotação ficam numa barra flutuante vertical, na cor `frame`, à direita das páginas (quebra em mais
 colunas quando não cabe na altura); no modo leitura ela tem também o botão de ligar e desligar a escrita, e só ele com a
-escrita desligada. A ferramenta em uso é preenchida com `accent`; os ícones são desenhados (`InkIcon`), porque muitas
+escrita desligada. Com a escrita desligada, esse botão aparece e some junto com a barra flutuante do modo leitura; com ela
+ligada, a barra de anotação fica sempre à vista. A ferramenta em uso é preenchida com `accent`; os ícones são desenhados (`InkIcon`), porque muitas
 fontes não têm os caracteres. O painel de cor e traço abre ao lado da barra. O botão da caneta, a ponta de borracha e o
 botão direito do mouse apagam enquanto pressionados. As cores de tinta (`theme/InkColors`) são conteúdo da página: não
 mudam com o tema.

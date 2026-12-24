@@ -120,7 +120,7 @@ function draw(){
     write:'Escrita: caneta e mouse usam a ferramenta; o dedo rola e dá zoom. Botão da S Pen ou botão direito do mouse segurado apaga. Esc ou o mesmo botão voltam a Navegar.',
     style:'Cor, espessura, opacidade e brilho são guardados por grupo: caneta, marca-texto e formas.',
     sel:'Selecionar: tocar num traço ou arrastar uma área; arrastar o centro move, as alças redimensionam, Delete apaga.',
-    reading:'Modo leitura: a barra flutuante ao lado continua disponível (um botão ✎ liga e desliga a escrita; aqui ela está ligada).'
+    reading:'Modo leitura: a barra flutuante ao lado (aqui com a escrita ligada) fica à vista durante a escrita; com ela desligada, o botão ✎ aparece e some junto com o menu do topo.'
   }[state];
   document.querySelectorAll('[data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===state));
   document.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===variant));

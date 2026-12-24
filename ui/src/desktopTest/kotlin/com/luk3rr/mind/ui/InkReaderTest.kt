@@ -18,11 +18,13 @@ import androidx.compose.ui.scene.ComposeScenePointer
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SkikoComposeUiTest
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.v2.runComposeUiTest
 import com.luk3rr.mind.core.ink.InkKind
@@ -146,10 +148,35 @@ class InkReaderTest {
         assertEquals(0, count("ink-bar"))
     }
 
+    private fun ComposeUiTest.tapOnPage() {
+        // Far enough from the last tap for this one not to be the second of a double tap.
+        mainClock.advanceTimeBy(500)
+        onNodeWithTag("reader-area").performTouchInput { click(center) }
+        waitForIdle()
+    }
+
     @Test
-    fun theReadingModeKeepsTheWayToWrite() = runComposeUiTest {
+    fun inTheReadingModeTheWayToWriteComesAndGoesWithTheBarAtTheTop() = runComposeUiTest {
         open()
         tap("reading-enter")
+        assertEquals(0, count("ink-bar"))
+        tapOnPage()
+        assertEquals(1, count("reading-bar"))
+        assertEquals(1, count("ink-write"))
+        tapOnPage()
+        assertEquals(0, count("reading-bar"))
+        assertEquals(0, count("ink-bar"))
+
+        tapOnPage()
+        tap("ink-write")
+        // While writing the tools stay, whatever happens to the bar at the top.
+        tapOnPage()
+        assertEquals(0, count("reading-bar"))
+        assertEquals(1, count("ink-pen"))
+        tap("ink-write")
+        assertEquals(0, count("ink-bar"))
+
+        tapOnPage()
         tap("ink-write")
         assertEquals(1, count("ink-pen"))
         drag(PointerType.Stylus, on(100f, 100f), on(300f, 100f))

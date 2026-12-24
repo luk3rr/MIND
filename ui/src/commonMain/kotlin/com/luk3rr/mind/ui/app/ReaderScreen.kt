@@ -147,7 +147,7 @@ private fun OpenPdf(model: ReaderModel, novo: NovoItemModel, controls: PdfContro
                     }
                     SelectionOverlay(model, novo, controls.canWrite, controls.keyboardHints, !reading)
                     if (reading) ReadingOverlay(model, view)
-                    InkBar(model.ink, model.page, reading)
+                    InkBar(model.ink, model.page, view)
                 }
             }
             if (!reading) Position(model, controls.keyboardHints)

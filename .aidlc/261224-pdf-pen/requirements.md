@@ -26,7 +26,7 @@ Fora (backlog ao fechar a intent): exportar o PDF ou a página anotada; apagar s
 
 ### Modos
 
-- FR-1: o leitor tem os modos **Navegar** (padrão ao abrir) e **Escrita**, trocados por um controle sempre visível, também no modo leitura; no computador, também pela tecla `A`, e `Esc` sai da escrita.
+- FR-1: o leitor tem os modos **Navegar** (padrão ao abrir) e **Escrita**, trocados por um controle sempre visível, também no modo leitura; no computador, também pela tecla `A`, e `Esc` sai da escrita. **Emenda (dono, 2026-12-24):** no modo leitura em Navegar, o botão flutuante de escrever aparece e some junto com a barra do topo (toque nas páginas); em Escrita a barra de anotação continua sempre visível.
 - FR-2: em Navegar, a caneta se comporta como o dedo: arrastar rola ou vira a página, um toque não desenha, segurar parado seleciona texto (ou área) e arrasta a seleção; o mouse continua como hoje.
 - FR-3: em Escrita, a caneta e o mouse (botão esquerdo) usam a ferramenta escolhida; o dedo continua rolando e dando zoom e nunca desenha; a roda do mouse continua rolando e `Ctrl`+roda dando zoom. Toque da palma com a caneta encostada é ignorado.
 
