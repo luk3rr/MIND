@@ -133,6 +133,9 @@ interface CoreApi {
     /** The reader of the original PDF files. */
     val reader: ReaderApi get() = error("not available here")
 
+    /** The drawings on the pages of the documents. */
+    val ink: InkApi get() = NoInk
+
     /** The study planning, above the workspaces. */
     val planning: PlanningApi get() = NoPlanning
 
@@ -246,6 +249,8 @@ class DefaultCoreApi(
             com.luk3rr.mind.core.acervo.AcervoDatabase(factory, dataDir, known.acervo, nowMs),
             nowMs,
         ) { folder.claimed() && !writer.active() }
+    override val ink: InkApi =
+        InkApiImpl(com.luk3rr.mind.core.ink.InkService(stores, acervoSession, nowMs))
     private val acervoService =
         bookFiles?.let { com.luk3rr.mind.core.acervo.AcervoService(acervoSession, it, pdfs, ids, nowMs) }
     override val acervo: AcervoApi = acervoService?.let { service ->

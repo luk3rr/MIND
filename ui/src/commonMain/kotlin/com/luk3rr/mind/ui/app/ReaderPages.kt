@@ -155,7 +155,7 @@ internal fun ReaderPages(
     val tapped by rememberUpdatedState(onTap)
     val touch = remember(driver) { ReaderTouch(model, driver, density) { tapped() } }
     BoxWithConstraints(
-        modifier.clipToBounds().touchThePages(touch).zoomWithTheWheel(model, shown)
+        modifier.clipToBounds().drawOnThePages(model, density).touchThePages(touch).zoomWithTheWheel(model, shown)
             .selectWithThePointer(model, driver) { tapped() }
             .onGloballyPositioned {
                 model.geometry.origin = it.positionInWindow()
@@ -191,6 +191,8 @@ private fun Modifier.previewOf(pinch: Pinch?) = graphicsLayer {
 private fun Modifier.touchThePages(touch: ReaderTouch) = pointerInput(touch) {
     awaitEachGesture {
         val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+        // Taken by the drawing, which comes before.
+        if (down.isConsumed) return@awaitEachGesture
         with(touch) { handle(down) }
     }
 }
@@ -359,6 +361,7 @@ private fun PageView(model: ReaderModel, size: PageSize, number: Int, zoom: Floa
         model.hitsOn(number).forEach { (hit, current) ->
             hit.rects.forEach { Mark(it, zoom, if (current) PageMarks.currentHit else PageMarks.hit, "reader-mark") }
         }
+        InkLayer(model.ink, number, size.width.toFloat())
     }
 }
 

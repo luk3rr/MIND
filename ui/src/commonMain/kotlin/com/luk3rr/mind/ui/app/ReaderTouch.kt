@@ -79,17 +79,17 @@ internal fun selectionEnds(model: ReaderModel, density: Float): List<SelectionEn
 }
 
 /**
- * What fingers and the pen do over the pages. A finger scrolls (the pages do that themselves); a tap lets the
- * selection go and a second one fits the width; two fingers zoom; holding selects a word, or draws an area where there
- * is no text; the grips move the ends; and across a page that fits the width it turns it. The pen selects as the mouse
- * does.
+ * What fingers, and the pen while not writing (see [drawOnThePages]), do over the pages. A finger scrolls (the pages do
+ * that themselves); a tap lets the selection go and a second one fits the width; two fingers zoom; holding selects a
+ * word, or draws an area where there is no text; the grips move the ends; and across a page that fits the width it
+ * turns it.
  */
 @Suppress("TooManyFunctions") // one function for each thing a finger or the pen can do
 internal class ReaderTouch(
     private val model: ReaderModel,
     private val driver: SelectionDriver,
     private val density: Float,
-    /** A tap, or a touch of the pen that did not move, over pages with nothing selected. */
+    /** A tap of a finger or the pen over pages with nothing selected. */
     private val tapped: () -> Unit,
 ) {
     var pinch: Pinch? by mutableStateOf(null)
@@ -103,21 +103,6 @@ internal class ReaderTouch(
 
     /** Whether the last tap was told, so that a second one that fits the width takes it back. */
     private var told = false
-
-    suspend fun AwaitPointerEventScope.pen(down: PointerInputChange) {
-        down.consume()
-        model.touchSelection = true
-        val plain = !model.selection.hasMarked
-        var moved = false
-        driver.press(down.position.x, down.position.y, down.uptimeMillis, alt = false, shift = false)
-        follow(down.id) {
-            moved = moved || (it - down.position).getDistance() > viewConfiguration.touchSlop
-            driver.move(it.x, it.y)
-        }
-        driver.release()
-        // The second tap of a double one has chosen a word: that is not a tap.
-        if (plain && !moved && !model.selection.hasMarked) tapped()
-    }
 
     suspend fun AwaitPointerEventScope.finger(down: PointerInputChange) {
         val reach = HANDLE_REACH.value * density
@@ -205,6 +190,8 @@ internal class ReaderTouch(
     private fun across(by: Offset) = abs(by.x) > abs(by.y) * SWIPE_SLANT
 
     private suspend fun AwaitPointerEventScope.hold(down: PointerInputChange) {
+        // While writing a finger only scrolls and zooms: a resting one must not select.
+        if (model.ink.writing) return
         model.touchSelection = true
         driver.hold(down.position.x, down.position.y)
         follow(down.id) { driver.move(it.x, it.y) }
@@ -264,11 +251,8 @@ internal class ReaderTouch(
     }
 
     suspend fun AwaitPointerEventScope.handle(down: PointerInputChange) {
-        when (down.type) {
-            PointerType.Stylus -> pen(down)
-            PointerType.Touch -> finger(down)
-            else -> Unit
-        }
+        // The pen, while not writing, moves around the document as a finger does.
+        if (down.type != PointerType.Mouse && down.type != PointerType.Unknown) finger(down)
     }
 }
 

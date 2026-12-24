@@ -111,6 +111,30 @@ class RowExchangeTest {
     }
 
     @Test
+    fun drawingsOfBothSidesAddUpAndTheLaterWriteOfOneStays() {
+        pc.study("Algebra")
+        settle(pc, tablet)
+        fun Replica.draw(uid: String) = sql(
+            "INSERT INTO ink (uid, material_id, page, data, created_at) VALUES ('$uid', " +
+                "${idOf("material", "title", "Algebra")}, 2, '$uid', '2026-03-10T00:00:00.000Z')",
+        )
+        pc.draw("from-pc")
+        tablet.draw("from-tablet")
+        settle(pc, tablet)
+        assertSame(pc, tablet)
+        assertEquals(listOf("from-pc", "from-tablet"), tablet.texts("SELECT uid FROM ink ORDER BY uid"))
+
+        // Erased on one side and then brought back on the other: the undo, written later, stays.
+        pc.sql("UPDATE ink SET deleted_at = '2026-03-11T00:00:00.000Z' WHERE uid = 'from-pc'")
+        tablet.now += 60_000
+        tablet.sql("UPDATE ink SET data = 'moved' WHERE uid = 'from-pc'")
+        settle(pc, tablet)
+        assertSame(pc, tablet)
+        assertEquals("moved|∅", pc.text("SELECT data, deleted_at FROM ink WHERE uid = 'from-pc'"))
+        assertEquals(emptyList(), pc.texts("SELECT values_json FROM sync_discarded"))
+    }
+
+    @Test
     fun deletingWinsOverALaterWrite() {
         pc.sql("UPDATE material SET deleted_at = '2026-03-10T00:00:00.000Z' WHERE id = 1")
         tablet.now += 60_000

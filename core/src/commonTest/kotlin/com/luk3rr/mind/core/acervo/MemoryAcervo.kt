@@ -14,6 +14,7 @@ import com.luk3rr.mind.core.store.BookCopyRow
 import com.luk3rr.mind.core.store.BookFileRow
 import com.luk3rr.mind.core.store.BookRow
 import com.luk3rr.mind.core.store.BookStateRow
+import com.luk3rr.mind.core.store.InkRow
 import com.luk3rr.mind.core.store.StoreFactory
 
 internal const val ACERVO_MIGRATION = "a0"
@@ -74,6 +75,8 @@ internal class MemoryAcervo(val planning: MemoryPlanning = MemoryPlanning()) : S
         }
 
         override fun insertBook(book: BookRow) = change { copy(books = books + book) }
+
+        override fun saveInk(bookUid: String, rows: List<InkRow>) = error("the catalog tests draw nothing")
 
         override fun updateBook(uid: String, relPath: String, title: String, contentHash: String?) =
             edit(uid) { copy(relPath = relPath, title = title, contentHash = contentHash) }

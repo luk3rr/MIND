@@ -30,6 +30,7 @@ private val CLASSIFIED = mapOf(
         ),
     "book_state" to ("book_uid, page, zoom, continuous, opened_at" to "travels"),
     "book_copy" to ("uid, book_uid, device, device_name, created_at, deleted_at" to "travels"),
+    "book_ink" to ("uid, book_uid, page, data, created_at, deleted_at" to "travels"),
     "book_file" to (
         "book_uid, size, modified_ms, status, pages, cover_name, title_source, seen_at, rel_path, hash, managed"
             to "local"
@@ -71,7 +72,7 @@ class AcervoDatabaseTest {
         create()
         assertTrue(factory.acervoExists(dir))
         assertEquals(
-            listOf("0000_init.sql", "0001_book_extras.sql", "0002_sync.sql"),
+            listOf("0000_init.sql", "0001_book_extras.sql", "0002_sync.sql", "0003_ink.sql"),
             factory.openAcervo(dir, writable = false).use { it.appliedMigrations() },
         )
         assertFalse(File(root, "acervo.db.new").exists())
@@ -129,7 +130,7 @@ class AcervoDatabaseTest {
         }
         factory.migrateAcervo(dir, AT)
         factory.openAcervo(dir, writable = true).use { store ->
-            assertEquals(3, store.appliedMigrations().size)
+            assertEquals(4, store.appliedMigrations().size)
             assertEquals(BOOK, store.rows().books.single())
             assertEquals(42, store.rows().states.single().page)
             store.write(NOW) {

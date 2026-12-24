@@ -1,0 +1,12 @@
+-- Filename: Ink.sq
+-- Created on: December 24, 2026
+-- Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+
+CREATE TABLE ink (
+  uid TEXT PRIMARY KEY NOT NULL,
+  material_id INTEGER NOT NULL REFERENCES material(id),
+  page INTEGER NOT NULL,
+  data TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  deleted_at TEXT
+);

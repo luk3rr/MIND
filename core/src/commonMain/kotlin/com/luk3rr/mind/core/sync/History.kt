@@ -29,6 +29,7 @@ enum class HistoryKind {
     TASK,
     CATEGORY,
     COLLECTION,
+    DRAWING,
     OTHER,
 }
 

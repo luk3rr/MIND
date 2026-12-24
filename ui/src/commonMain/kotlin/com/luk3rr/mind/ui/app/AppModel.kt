@@ -101,7 +101,10 @@ class AppModel(
     val readingMode = ReadingMode(memory)
 
     /** The books of the device, above the workspaces; the same screen inside and outside a workspace. */
-    val acervo = AcervoModel({ core }, memory, { readingMode.continuous }, transfers = { sync?.api?.files })
+    val acervo =
+        AcervoModel({
+            core
+        }, memory, { readingMode.continuous }, transfers = { sync?.api?.files }, pens = readingMode.pens)
 
     /** The PDFs open in the reader, from books and materials of any workspace. */
     val pdfs = OpenPdfs()
@@ -262,6 +265,7 @@ class AppModel(
         watching?.cancel()
         watching = background.launch {
             api.dataChanged.collect { change ->
+                if (change.syncId == ACERVO_SYNC_ID || "ink" in change.entities) readingMode.pens.arrived()
                 val open = (stage as? Stage.Inside)?.workspace?.id
                 if (change.syncId == ACERVO_SYNC_ID) {
                     acervo.refresh()

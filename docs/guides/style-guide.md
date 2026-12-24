@@ -158,6 +158,17 @@ mais alta da mesma linha. Ao soltar, ele assenta no espaço em 200 ms; fora de u
 raia, ou com o gesto cancelado, volta ao lugar. Perto do topo ou do fim, o quadro rola sozinho. O botão "Mover para"
 continua em todo card.
 
+## Anotar no leitor
+
+O leitor abre em **Navegar**: dedo e caneta rolam e selecionam segurando; o mouse seleciona texto. O botão "Escrever"
+(tecla A), preenchido enquanto a escrita está ligada, entra na **escrita**: caneta e mouse desenham, o dedo só rola e dá
+zoom. Os botões da anotação ficam numa barra flutuante vertical, na cor `frame`, à direita das páginas (quebra em mais
+colunas quando não cabe na altura); no modo leitura ela tem também o botão de ligar e desligar a escrita, e só ele com a
+escrita desligada. A ferramenta em uso é preenchida com `accent`; os ícones são desenhados (`InkIcon`), porque muitas
+fontes não têm os caracteres. O painel de cor e traço abre ao lado da barra. O botão da caneta, a ponta de borracha e o
+botão direito do mouse apagam enquanto pressionados. As cores de tinta (`theme/InkColors`) são conteúdo da página: não
+mudam com o tema.
+
 ## Seleção de texto no leitor
 
 Arrastar sobre as páginas seleciona texto, sem botão nem modo. O realce usa a cor `accent` com transparência, uma

@@ -74,6 +74,16 @@ private val READER_HELP = listOf(
         "Modo leitura",
         listOf("F" to "ligar e desligar", "Shift+F" to "modo foco (tela cheia)", "Esc" to "sair"),
     ),
+    HelpGroup(
+        "Anotações",
+        listOf(
+            "A" to "ligar e desligar a escrita",
+            "botão direito" to "apagar enquanto segura",
+            "Ctrl+Z e Ctrl+Shift+Z" to "desfazer e refazer",
+            "Delete" to "apagar o que está selecionado",
+            "Esc" to "sair da escrita",
+        ),
+    ),
     HelpGroup("Busca", listOf("/" to "buscar no PDF", "n N" to "próxima e anterior ocorrência")),
     HelpGroup(
         "Zoom",
@@ -137,6 +147,7 @@ private fun OpenPdf(model: ReaderModel, novo: NovoItemModel, controls: PdfContro
                     }
                     SelectionOverlay(model, novo, controls.canWrite, controls.keyboardHints, !reading)
                     if (reading) ReadingOverlay(model, view)
+                    InkBar(model.ink, model.page, reading)
                 }
             }
             if (!reading) Position(model, controls.keyboardHints)
@@ -165,6 +176,16 @@ private fun Position(model: ReaderModel, keyboardHints: Boolean) {
     }
 }
 
+/** What the drawing over the document needs while the reader is up. */
+@Composable
+private fun InkEffects(model: ReaderModel, canWrite: Boolean) {
+    LaunchedEffect(model, canWrite) { model.ink.allowed = canWrite }
+    LaunchedEffect(model, model.ink.settings.arrivals) { model.loadInk() }
+    // Starting to write lets the text selected go.
+    LaunchedEffect(model.ink.writing) { if (model.ink.writing) model.selection.clear() }
+    InkTimers(model.ink)
+}
+
 /** Reads the original PDF of a material inside the app: pages, zoom, search and the cited passage. */
 @Composable
 fun ReaderScreen(
@@ -188,6 +209,7 @@ fun ReaderScreen(
     }
     val shortcuts = remember(model, view) { ReaderKeys(model, search, scope, { shown.value }, view) { copy() } }
     LaunchedEffect(model) { model.load() }
+    InkEffects(model, canWrite)
     LaunchedEffect(model, model.page, model.total, model.zoom, model.continuous) {
         if (model.total > 0) {
             model.interact()
@@ -204,6 +226,8 @@ fun ReaderScreen(
     }
     // Esc and the back button of Android leave the reading mode before they close the reader.
     BackStep(enabled = view.reading) { view.leave() }
+    // And the writing before that.
+    BackStep(enabled = model.ink.writing) { model.ink.write(false) }
     Column(
         modifier.fillMaxSize().focusRequester(keys).onFocusChanged { if (!it.hasFocus) shortcuts.release() }
             .onKeyEvent { shortcuts.handle(it) }.takeFocusOnPress(keys).focusable().testTag("reader"),

@@ -89,6 +89,12 @@ internal val WORKSPACE_RULES: List<EntityRules> = listOf(
         listOf("id"),
     ),
     EntityRules(
+        "ink",
+        OWN,
+        ref("material_id", "material") + whole("page") + text("data", "created_at", "deleted_at"),
+        keepsLosers = false,
+    ),
+    EntityRules(
         "chunk",
         OWN,
         ref("material_id", "material") + whole("ordinal", "page") + text("section", "text", "role") +
@@ -225,6 +231,12 @@ internal val ACERVO_RULES: List<EntityRules> = listOf(
         "book_state",
         Identity.Own("book_uid"),
         whole("page") + real("zoom") + whole("continuous") + text("opened_at"),
+        keepsLosers = false,
+    ),
+    EntityRules(
+        "book_ink",
+        OWN,
+        text("book_uid") + whole("page") + text("data", "created_at", "deleted_at"),
         keepsLosers = false,
     ),
     EntityRules(

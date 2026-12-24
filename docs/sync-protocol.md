@@ -1,4 +1,4 @@
-# MIND LAN sync protocol, version 6
+# MIND LAN sync protocol, version 7
 
 This document is the contract of the local-network synchronization between MIND devices. It is neutral: any implementation that follows the rules and passes the test vectors in `fixtures/sync/vectors.json` interoperates. The vectors are a static JSON file, written once and independent of any implementation; the Kotlin tests read them as they are.
 
@@ -19,7 +19,7 @@ This document is the contract of the local-network synchronization between MIND 
 
 ### Rows and changes
 
-The synced tables of a workspace are, in this order (each after the ones its rows point to): `topic`, `material_folder`, `material`, `material_tag`, `chunk`, `generation_run`, `item`, `card_state`, `review_log`, `attempt`, `pretest_attempt`, `study_session`, `chat_message`, `image`, `meta` (only the study settings and the reading positions). The columns of each that travel are those of the workspace format; local numbers (`id`, job ids) never travel.
+The synced tables of a workspace are, in this order (each after the ones its rows point to): `topic`, `material_folder`, `material`, `material_tag`, `ink`, `chunk`, `generation_run`, `item`, `card_state`, `review_log`, `attempt`, `pretest_attempt`, `study_session`, `chat_message`, `image`, `meta` (only the study settings and the reading positions). The columns of each that travel are those of the workspace format; local numbers (`id`, job ids) never travel.
 
 - A row is told apart on every device by its **uid**: its own column `uid`; for `card_state`, the uid of its item; for `image`, the hash; for `meta`, the key.
 - A column that points at another row travels as that row's uid. So do the `chunkId` and `materialId` inside the citations of a chat answer; a citation of something that is no longer in the sender's database holds `null` on the wire and `0` in a database.
@@ -40,7 +40,7 @@ At most one live collection has a given name, compared without case. When two me
 
 ### The catalog of books
 
-The catalog of books (`acervo.db`) is one database per data folder, like the planning. Its synced tables are `book`, `book_state` (where the person is in a book, keyed by the uid of the book) and `book_copy` (which device has the file: the uid of the book and the writer of the device joined by a colon, with `device_name` and `deleted_at`). The columns of a book that travel describe it (names, author, `content_hash`, `size`, `pages`, `cover_hash`, `cover_ext`); what a device knows about its own file and the books it asked for (`book_file`, `book_wish`) never travel. It goes to **every paired device**, under the sync id `acervo`, with its own schema revision, and follows the rules of this section. For `book`, deletion wins. A version that loses is not kept.
+The catalog of books (`acervo.db`) is one database per data folder, like the planning. Its synced tables are `book`, `book_state` (where the person is in a book, keyed by the uid of the book) `book_ink` (the drawings on its pages, see below) and `book_copy` (which device has the file: the uid of the book and the writer of the device joined by a colon, with `device_name` and `deleted_at`). The columns of a book that travel describe it (names, author, `content_hash`, `size`, `pages`, `cover_hash`, `cover_ext`); what a device knows about its own file and the books it asked for (`book_file`, `book_wish`) never travel. It goes to **every paired device**, under the sync id `acervo`, with its own schema revision, and follows the rules of this section. For `book`, deletion wins. A version that loses is not kept.
 
 ### Which version stays
 
@@ -59,6 +59,10 @@ A material is in one folder or in none: its column `folder_id` travels as the ui
 Folders follow the rule of the topics below: at most one live folder has a given name, compared without case; when two meet, the one with the greater uid is joined into the one with the smaller, with `merged_into`, and the materials that named it are pointed at the one that stayed without recording a change. Rings and chains of joins are resolved as for the topics.
 
 A tag is a row of `material_tag` (`material_id` as the uid of the material, `title`, `created_at`, `deleted_at`). Its uid is the uid of the material, a colon and the tag in lower case, so the same tag of the same material is the same row on every device. Taking a tag away marks `deleted_at`; writing it again clears the mark. A deleted version does not win over a live one here: the greater stamp stays. The tags of a deleted material are not read.
+
+### Drawings on the pages
+
+A stroke or shape drawn on a page is a row of its own: `ink` in a workspace (`material_id` as the uid of the material) and `book_ink` in the catalog of books (`book_uid`), with `page`, `data`, `created_at` and `deleted_at`. `data` is the JSON of the shape, in points of the page; the receiver keeps it as text. Its uid is random, so drawings made on two devices add up. Erasing marks `deleted_at` and undoing it clears the mark, so deletion does not win here: the greater stamp stays, and a version that loses is not kept. The drawings of a deleted material or book are not read.
 
 ### Topics with one name
 
@@ -100,7 +104,7 @@ All bodies are JSON (UTF-8) unless stated. Errors are `{ "code": "...", "message
 | Request                                                             | Response                                                                                |
 | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
 | `POST /v1/pair` `{ proof, deviceId, name, certFingerprint, port? }` | `{ deviceId, name, proof }`                                                             |
-| `GET /v1/hello`                                                     | `{ protocol: 6, deviceId, name, appVersion, nowMs }`                                    |
+| `GET /v1/hello`                                                     | `{ protocol: 7, deviceId, name, appVersion, nowMs }`                                    |
 | `GET /v1/workspaces`                                                | `[{ syncId, name, schemaRevision, log: <log head>, sinceMs }]`: every workspace of the device, and `planning`, `collections` and `acervo` if there are any; `sinceMs` is when the workspace appeared on that device (`0` for the three) |
 | `POST /v1/deletions` `{ deleted: { <syncId>: <ms> } }`             | the same shape: the workspaces deleted on the receiver, after it applied the caller's (section 8) |
 | `POST /v1/workspaces/{syncId}/changes` `{ reader, since, nowMs }`   | a batch: the changes after `since`, or the whole content if `null`; `reader` asks       |
@@ -200,7 +204,7 @@ A version that lost a conflict is kept on the device that met it (the 100 newest
 
 ## 10. Versioning
 
-`protocol` is `6`; version 6 adds the catalog of books (the sync id `acervo`, its rows, covers and files); version 5 added the original files of the materials (`file_sha256`, `file_size`, `from` and `FILE_MISSING`); version 4 sends every workspace to every paired device and added `POST /v1/deletions` and `sinceMs`; version 3 added the collections, which a device of version 2 does not list or ask for. A device does not exchange with one that answers another number in `hello`, and a request it cannot read is answered `PROTOCOL_VERSION`. New optional fields may be added to messages; receivers ignore fields they do not know. Version 1, which exchanged whole databases ordered by version vectors, is not spoken any more.
+`protocol` is `7`; version 7 adds the drawings on the pages (`ink` and `book_ink`); version 6 adds the catalog of books (the sync id `acervo`, its rows, covers and files); version 5 added the original files of the materials (`file_sha256`, `file_size`, `from` and `FILE_MISSING`); version 4 sends every workspace to every paired device and added `POST /v1/deletions` and `sinceMs`; version 3 added the collections, which a device of version 2 does not list or ask for. A device does not exchange with one that answers another number in `hello`, and a request it cannot read is answered `PROTOCOL_VERSION`. New optional fields may be added to messages; receivers ignore fields they do not know. Version 1, which exchanged whole databases ordered by version vectors, is not spoken any more.
 
 ## 11. Test vectors
 

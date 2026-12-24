@@ -23,6 +23,8 @@ private fun itemKind(row: RowChange) =
 
 private val KIND_OF_ENTITY = mapOf(
     "material" to HistoryKind.MATERIAL,
+    "ink" to HistoryKind.DRAWING,
+    "book_ink" to HistoryKind.DRAWING,
     "topic" to HistoryKind.TOPIC,
     "material_folder" to HistoryKind.FOLDER,
     "review_log" to HistoryKind.REVIEW,

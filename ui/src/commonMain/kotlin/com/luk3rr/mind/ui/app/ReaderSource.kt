@@ -8,6 +8,7 @@ package com.luk3rr.mind.ui.app
 
 import com.luk3rr.mind.core.CoreApi
 import com.luk3rr.mind.core.contract.ActivitySource
+import com.luk3rr.mind.core.contract.EmptyOutput
 import com.luk3rr.mind.core.contract.MaterialIdInput
 import com.luk3rr.mind.core.contract.PageImage
 import com.luk3rr.mind.core.contract.PageLayout
@@ -22,6 +23,8 @@ import com.luk3rr.mind.core.contract.ReaderSearchInput
 import com.luk3rr.mind.core.contract.ReaderTargetInput
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.TimeActivityInput
+import com.luk3rr.mind.core.ink.InkDocument
+import com.luk3rr.mind.core.ink.InkMark
 
 /** Where the reader gets its PDF from: a material of a workspace, or a book of the catalog. */
 @Suppress("TooManyFunctions") // one function per thing the reader asks of a document
@@ -50,6 +53,12 @@ interface ReaderSource {
 
     suspend fun locate(page: Int, quote: String): Result<ReaderLocation>
 
+    /** The drawings on the pages. */
+    suspend fun loadInk(): Result<List<InkMark>> = Result.Ok(emptyList())
+
+    /** Writes drawings as they are now. */
+    suspend fun saveInk(marks: List<InkMark>): Result<EmptyOutput> = Result.Ok(EmptyOutput())
+
     /** Remembers where the person is. */
     suspend fun savePosition(page: Int, zoom: Float?, continuous: Boolean)
 
@@ -69,6 +78,12 @@ class MaterialSource(private val core: CoreApi, private val workspaceId: Int, pr
     private var saved: Int? = null
 
     override val canGenerate get() = true
+
+    private val document = InkDocument.Material(workspaceId, materialId)
+
+    override suspend fun loadInk() = core.ink.load(document)
+
+    override suspend fun saveInk(marks: List<InkMark>) = core.ink.save(document, marks)
 
     override val opensOriginals: Boolean get() = core.library.opensOriginals
 
@@ -106,6 +121,10 @@ class BookSource(private val core: CoreApi, private val root: String, private va
     private var continuous: Boolean? = null
 
     override val canGenerate get() = false
+
+    override suspend fun loadInk() = core.ink.load(InkDocument.Book(uid))
+
+    override suspend fun saveInk(marks: List<InkMark>) = core.ink.save(InkDocument.Book(uid), marks)
 
     override val opensOriginals get() = false
 

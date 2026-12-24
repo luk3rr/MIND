@@ -14,6 +14,7 @@ import com.luk3rr.mind.core.fsrs.Iso
 import com.luk3rr.mind.core.planning.Refused
 import com.luk3rr.mind.core.store.AcervoRows
 import com.luk3rr.mind.core.store.AcervoWriter
+import com.luk3rr.mind.core.store.InkRow
 import com.luk3rr.mind.core.sync.ChangeLog
 import com.luk3rr.mind.core.sync.ExchangingStore
 import com.luk3rr.mind.core.sync.SyncErrorCode
@@ -41,6 +42,13 @@ internal class AcervoSession(
             val canWrite = writable()
             val rows = if (database.exists()) database.store(canWrite).rows() else AcervoRows()
             Result.Ok(rows to canWrite)
+        }
+    }
+
+    /** The drawings on a book; none while there is no database yet. */
+    suspend fun ink(bookUid: String): Result<List<InkRow>> = lock.withLock {
+        guarded("Não foi possível abrir as anotações") {
+            Result.Ok(if (database.exists()) database.store(writable()).ink(bookUid) else emptyList())
         }
     }
 

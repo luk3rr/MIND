@@ -9,6 +9,7 @@ package com.luk3rr.mind.ui.app
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.luk3rr.mind.ui.reader.InkSettings
 
 private const val SCROLL = "reader-scroll"
 private const val CONTINUOUS = "continuous"
@@ -24,6 +25,8 @@ class ReadingMode(
     initial: Boolean? = null,
     /** The choice for every PDF, when this one is of a single tab: it follows what is chosen here. */
     private val general: ReadingMode? = null,
+    /** What the person draws with, which every reader shares as well. */
+    val pens: InkSettings = general?.pens ?: InkSettings(memory),
 ) {
     var continuous by mutableStateOf(initial ?: (memory?.preference(SCROLL) == CONTINUOUS))
         private set

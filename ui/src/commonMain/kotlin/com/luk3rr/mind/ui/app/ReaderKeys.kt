@@ -18,6 +18,7 @@ import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.key.utf16CodePoint
+import com.luk3rr.mind.ui.reader.InkState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
@@ -69,30 +70,37 @@ internal class ReaderKeys(
         if (event.type != KeyEventType.KeyDown) return false
         // The repeats of a held j or k only keep it going: the scrolling of the first press goes on by itself.
         if (scrolling.isHolding(event.key) && !event.isCtrlPressed) return true
-        val action = if (event.isCtrlPressed) ctrlShortcut(event.key) else plainShortcut(event)
+        val action = if (event.isCtrlPressed) ctrlShortcut(event.key, event.isShiftPressed) else plainShortcut(event)
         if (event.key !in MODIFIERS && (event.key != Key.G || event.isShiftPressed)) firstG = null
         action?.invoke()
         return action != null
     }
 
-    private fun ctrlShortcut(key: Key): (() -> Unit)? = zoomShortcut(key) ?: when {
+    private fun ctrlShortcut(key: Key, shift: Boolean): (() -> Unit)? = zoomShortcut(key) ?: when {
         key == Key.F -> ::goToSearch
 
         // Ctrl+C copies the text selected, unless a field of the reader is being typed in and has its own copy.
         key == Key.C && !model.typing && model.selection.passage != null -> copy
 
-        else -> null
+        // Undo and redo of the drawing, unless a field has its own.
+        model.typing -> null
+
+        else -> inkHistory(model.ink, key, shift)
     }
 
-    private fun plainShortcut(event: KeyEvent): (() -> Unit)? = pageShortcut(event.key) ?: when {
-        // Esc lets go of the selection and the area, unless it is leaving a field.
-        event.key == Key.Escape && !model.typing && model.selection.hasSomething -> model.selection::clear
+    private fun plainShortcut(event: KeyEvent): (() -> Unit)? = pageShortcut(event.key)
+        ?: inkShortcut(model, event.key).takeUnless {
+            event.isAltPressed || event.isMetaPressed || event.isShiftPressed
+        }
+        ?: when {
+            // Esc lets go of the selection and the area, unless it is leaving a field.
+            event.key == Key.Escape && !model.typing && model.selection.hasSomething -> model.selection::clear
 
-        // Then it leaves the reading mode.
-        event.key == Key.Escape && !model.typing && view.reading -> view::leave
+            // Then it leaves the reading mode.
+            event.key == Key.Escape && !model.typing && view.reading -> view::leave
 
-        else -> vimShortcut(event)
-    }
+            else -> vimShortcut(event)
+        }
 
     /** Takes the person to the search for the `/` key, which must not be written into it. */
     private fun focusSearchBySlash(): () -> Unit = {
@@ -160,6 +168,27 @@ internal class ReaderKeys(
 
     /** Lets go of the held key (also when the reader loses the focus): the scrolling stops. */
     fun release() = scrolling.release()
+}
+
+/** Undo and redo of the drawing with Ctrl. */
+private fun inkHistory(ink: InkState, key: Key, shift: Boolean): (() -> Unit)? = when {
+    key == Key.Z && shift -> ink::redo
+    key == Key.Z -> ink::undo
+    key == Key.Y -> ink::redo
+    else -> null
+}
+
+/** `A` starts and ends the writing; Delete and Esc act on what is selected, and Esc then leaves the writing. */
+private fun inkShortcut(model: ReaderModel, key: Key): (() -> Unit)? {
+    val ink = model.ink
+    return when {
+        model.typing -> null
+        (key == Key.Delete || key == Key.Backspace) && ink.selection != null -> ink::deleteSelection
+        key == Key.Escape && ink.selection != null -> ink::clearSelection
+        key == Key.Escape && ink.writing -> { -> ink.write(false) }
+        key == Key.A && model.info != null && ink.allowed -> ink::toggleWriting
+        else -> null
+    }
 }
 
 /** F and Shift+F: the reading mode is entered only over a document that opened, and always left. */

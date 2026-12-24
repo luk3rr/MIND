@@ -15,6 +15,7 @@ import com.luk3rr.mind.core.store.BookCopyRow
 import com.luk3rr.mind.core.store.BookFileRow
 import com.luk3rr.mind.core.store.BookRow
 import com.luk3rr.mind.core.store.BookStateRow
+import com.luk3rr.mind.core.store.InkRow
 import com.luk3rr.mind.core.sync.ChangeLog
 import com.luk3rr.mind.core.sync.ExchangingStore
 import com.luk3rr.mind.data.exchange.ACERVO_RULES
@@ -116,6 +117,13 @@ internal class SqlAcervoStore(
     override suspend fun appliedMigrations(): List<String> = driver.appliedMigrationIds()
 
     override suspend fun rows(): AcervoRows = lock.withLock { driver.acervoRows() }
+
+    override suspend fun ink(bookUid: String): List<InkRow> = lock.withLock {
+        driver.rows(
+            "SELECT uid, page, data, created_at, deleted_at FROM book_ink WHERE book_uid = ? ORDER BY created_at, uid",
+            listOf(bookUid),
+        ) { inkRow(Columns(it)) }
+    }
 
     override suspend fun <T> write(nowMs: Long, block: AcervoWriter.() -> T): T = lock.withLock {
         transacter.transactionWithResult {
@@ -245,6 +253,16 @@ private class SqlAcervoWriter(private val driver: SqlDriver) : AcervoWriter {
             driver.run("DELETE FROM book_wish WHERE book_uid = ?", listOf(uid))
         } else {
             driver.run("INSERT OR IGNORE INTO book_wish (book_uid, asked_at) VALUES (?, ?)", listOf(uid, askedAt))
+        }
+    }
+
+    override fun saveInk(bookUid: String, rows: List<InkRow>) {
+        rows.forEach {
+            driver.run(
+                "INSERT INTO book_ink (uid, book_uid, page, data, created_at, deleted_at) VALUES (?, ?, ?, ?, ?, ?) " +
+                    "ON CONFLICT (uid) DO UPDATE SET data = excluded.data, deleted_at = excluded.deleted_at",
+                listOf(it.uid, bookUid, it.page, it.data, it.createdAt, it.deletedAt),
+            )
         }
     }
 

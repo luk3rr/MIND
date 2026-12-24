@@ -1,0 +1,135 @@
+<!--
+  Filename: reader-ink.html
+  Created on: December 24, 2026
+  Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+-->
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Leitor: anotar no PDF</title>
+<style>
+  .m{--bg:#282A36;--panel:#21222C;--frame:#191A21;--raised:#343746;--line:#44475A;--text:#F8F8F2;--muted:#A7ABBE;--accent:#BD93F9;--onaccent:#21222C;--danger:#FF5555;
+     background:var(--bg);color:var(--text);font:13.5px system-ui,sans-serif;padding:12px;box-sizing:border-box}
+  .m.light{--bg:#FFFBEB;--panel:#F5F0DC;--frame:#EBE6D1;--raised:#FFFFFF;--line:#D9D4C0;--text:#1F1F1F;--muted:#5F5A45;--accent:#644AC9;--onaccent:#FFFFFF;--danger:#CB3A2A}
+  .m *{box-sizing:border-box}
+  .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .g{display:flex;gap:4px;align-items:center;margin-right:12px}
+  .b{height:30px;min-width:30px;padding:0 9px;border-radius:4px;border:1px solid var(--line);background:var(--raised);color:var(--text);font:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px}
+  .b.on{background:var(--accent);border-color:var(--accent);color:var(--onaccent);font-weight:600}
+  .b.off{opacity:.45}
+  .touch .b{height:48px;min-width:48px}
+  .nav{margin-bottom:10px;padding-bottom:8px;border-bottom:1px dashed var(--line)}
+  .muted{color:var(--muted)}
+  .area{position:relative;background:var(--frame);border-radius:6px;margin-top:8px;padding:12px;min-height:430px;overflow:hidden}
+  .page{background:#fff;color:#222;max-width:520px;margin:0 auto;height:410px;position:relative;padding:28px 36px;font:12px/1.9 Georgia,serif}
+  .page svg{position:absolute;inset:0;width:100%;height:100%}
+  .bar{background:var(--frame);border:1px solid var(--line);border-radius:6px;padding:5px;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+  .top .bar{margin-top:8px}
+  .side{position:absolute;right:10px;top:14px;flex-direction:column;box-shadow:0 4px 14px #0006}
+  .side .sep{width:22px;height:1px}
+  .sep{width:1px;height:22px;background:var(--line);margin:0 3px}
+  .dot{width:16px;height:16px;border-radius:50%;border:1px solid var(--line);display:inline-block}
+  .pop{position:absolute;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px;width:270px;box-shadow:0 8px 24px #0008;display:none;z-index:2}
+  .pop .sw{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+  .pop .sw .dot{width:26px;height:26px}
+  .pop input[type=range]{width:100%;accent-color:var(--accent)}
+  .note{margin:8px 0 0;color:var(--muted)}
+  .tag{position:absolute;bottom:8px;right:10px;background:var(--frame);border-radius:4px;padding:3px 8px;color:var(--muted)}
+</style>
+<div class="m" id="m">
+  <div class="row nav">
+    <span class="muted">Estado:</span>
+    <button class="b" data-s="nav">Navegar</button><button class="b" data-s="write">Escrita</button>
+    <button class="b" data-s="style">Estilo aberto</button><button class="b" data-s="sel">Seleção</button>
+    <button class="b" data-s="reading">Modo leitura</button>
+    <span class="sep"></span><span class="muted">Barra:</span>
+    <button class="b" data-v="top">A: em cima</button><button class="b" data-v="side">B: flutuante ao lado</button>
+    <span class="sep"></span><button class="b" id="theme">Tema claro/escuro</button><button class="b" id="touch">Tamanho tablet</button>
+  </div>
+
+  <div class="row" id="toolbar">
+    <span class="g"><button class="b">Painel</button></span>
+    <span class="g"><button class="b">‹</button> 12 <span class="muted">de 154</span> <button class="b">›</button></span>
+    <span class="g"><button class="b">−</button> 120% <button class="b">+</button> <button class="b">Ajustar à largura</button></span>
+    <span class="g"><button class="b">Rolagem: contínua ▾</button></span>
+    <span class="g"><button class="b" id="write">✎ Escrever</button></span>
+    <span class="g"><button class="b muted">Buscar no PDF</button></span>
+  </div>
+
+  <div class="top" id="topslot"></div>
+  <div class="area">
+    <div class="page">
+      <b>3.2 Memória e recuperação</b><br>
+      A prática de recuperação fortalece o traço de memória mais do que a releitura do mesmo material. O efeito é maior quando há intervalo entre as tentativas e quando a resposta é produzida, e não apenas reconhecida.<br>
+      Em experimentos controlados, grupos que se testaram lembraram mais após uma semana, ainda que se sentissem menos seguros logo depois do estudo.
+      <svg viewBox="0 0 520 410" preserveAspectRatio="none" id="ink">
+        <path d="M58 92 C150 88 270 94 420 89" stroke="#ffe600" stroke-width="18" opacity=".4" fill="none" stroke-linecap="round"/>
+        <rect x="30" y="160" width="455" height="58" stroke="#e53935" stroke-width="3" fill="none"/>
+        <path d="M60 262 c14 -30 24 14 36 -6 s18 -18 28 2 s20 8 34 -12 c10 -6 6 22 26 8 s22 -16 40 -4" stroke="#1e63d6" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <g id="selbox" style="display:none">
+          <rect x="24" y="154" width="467" height="70" stroke="#644AC9" stroke-width="1.5" stroke-dasharray="5 4" fill="none"/>
+          <g fill="#644AC9"><circle cx="24" cy="154" r="6"/><circle cx="257" cy="154" r="6"/><circle cx="491" cy="154" r="6"/><circle cx="24" cy="189" r="6"/><circle cx="491" cy="189" r="6"/><circle cx="24" cy="224" r="6"/><circle cx="257" cy="224" r="6"/><circle cx="491" cy="224" r="6"/><circle cx="257" cy="189" r="9"/></g>
+        </g>
+      </svg>
+    </div>
+    <div id="sideslot"></div>
+    <div class="pop" id="pop">
+      <b>Caneta</b>
+      <div class="sw">
+        <span class="dot" style="background:#111111"></span><span class="dot" style="background:#e53935"></span><span class="dot" style="background:#1e63d6;outline:2px solid var(--accent);outline-offset:2px"></span><span class="dot" style="background:#2e7d32"></span><span class="dot" style="background:#ffe600"></span><span class="dot" style="background:#ff9800"></span><span class="dot" style="background:#8e24aa"></span><span class="dot" style="background:#ff4fa3"></span><span class="dot" style="background:#00bcd4"></span>
+        <button class="b">Outra cor…</button>
+      </div>
+      Espessura: 3<input type="range" value="8">
+      Opacidade: 100%<input type="range" value="100">
+      Brilho: 0<input type="range" value="0">
+      <label><input type="checkbox"> Tinta temporária</label><br>
+      <span class="muted">Some após: 3 s</span><input type="range" value="15">
+    </div>
+    <div class="tag">Página 12 de 154</div>
+  </div>
+  <p class="note" id="note"></p>
+</div>
+<script>
+const bar = `<div class="bar" id="bar">
+  <button class="b on" title="Caneta">✎ Caneta</button><button class="b" title="Marca-texto">▍Marca-texto</button>
+  <button class="b" title="Retângulo">▭</button><button class="b" title="Elipse">◯</button><button class="b" title="Triângulo">△</button>
+  <button class="b" title="Borracha">⌫ Borracha</button><button class="b" title="Selecionar">⬚ Selecionar</button><span class="sep"></span>
+  <button class="b" title="Cor e traço"><span class="dot" style="background:#1e63d6"></span> Estilo ▾</button><span class="sep"></span>
+  <button class="b" title="Desfazer (Ctrl+Z)">↶</button><button class="b off" title="Refazer">↷</button><button class="b" title="Limpar a página">Limpar página</button></div>`;
+let state='write', variant='top';
+const $=id=>document.getElementById(id);
+function draw(){
+  const writing = state!=='nav' && state!=='reading';
+  $('topslot').innerHTML=''; $('sideslot').innerHTML='';
+  if(writing || state==='reading'){
+    const slot = variant==='top' && state!=='reading' ? $('topslot') : $('sideslot');
+    slot.innerHTML=bar;
+    if(slot.id==='sideslot'){ $('bar').classList.add('side'); $('bar').querySelectorAll('button').forEach(b=>{const t=b.innerHTML.trim().split(' ')[0]; if(!b.querySelector('.dot')) b.textContent=b.title==='Limpar a página'?'🗑':b.textContent.trim().split(' ')[0]; else b.innerHTML='<span class="dot" style="background:#1e63d6"></span>';});}
+    if(state==='sel'){ const bs=$('bar').querySelectorAll('button'); bs[0].classList.remove('on'); bs[6].classList.add('on');
+      $('bar').insertAdjacentHTML('beforeend','<button class="b" style="color:var(--danger)">Apagar seleção</button>'); }
+  }
+  $('write').classList.toggle('on', writing);
+  $('write').textContent = writing ? '✎ Escrevendo' : '✎ Escrever';
+  $('toolbar').style.display = state==='reading' ? 'none' : 'flex';
+  $('selbox').style.display = state==='sel' ? 'inline' : 'none';
+  const pop=$('pop'); pop.style.display = state==='style' ? 'block' : 'none';
+  pop.style.left = variant==='top' ? '40%' : 'auto'; pop.style.right = variant==='side' ? '66px' : 'auto'; pop.style.top='12px';
+  $('note').textContent = {
+    nav:'Navegar (padrão ao abrir): caneta e dedo rolam; segurar parado seleciona texto; o mouse seleciona como hoje. Só o botão "Escrever" (tecla A) fica à vista.',
+    write:'Escrita: caneta e mouse usam a ferramenta; o dedo rola e dá zoom. Botão da S Pen ou botão direito do mouse segurado apaga. Esc ou o mesmo botão voltam a Navegar.',
+    style:'Cor, espessura, opacidade e brilho são guardados por grupo: caneta, marca-texto e formas.',
+    sel:'Selecionar: tocar num traço ou arrastar uma área; arrastar o centro move, as alças redimensionam, Delete apaga.',
+    reading:'Modo leitura: a barra flutuante ao lado continua disponível (um botão ✎ liga e desliga a escrita; aqui ela está ligada).'
+  }[state];
+  document.querySelectorAll('[data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===state));
+  document.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===variant));
+}
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{state=b.dataset.s;draw()});
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{variant=b.dataset.v;draw()});
+$('theme').onclick=()=>$('m').classList.toggle('light');
+$('touch').onclick=()=>$('m').classList.toggle('touch');
+$('write').onclick=()=>{state=state==='nav'?'write':'nav';draw()};
+draw();
+</script>
+</html>

@@ -8,6 +8,7 @@ package com.luk3rr.mind.ui
 
 import androidx.compose.ui.InternalComposeUiApi
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -22,9 +23,11 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pinch
+import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.v2.runComposeUiTest
 import com.luk3rr.mind.core.contract.LayoutLine
@@ -227,10 +230,15 @@ class ReaderTouchTest {
     }
 
     @Test
-    fun thePenSelectsByDraggingAsTheMouseDoes() = runComposeUiTest {
+    fun thePenDraggingScrollsAsAFingerDoesAndHoldingItSelects() = runComposeUiTest {
         open()
-        pointer(PointerType.Stylus, listOf(on(1, 52.0, 56.0), on(1, 300.0, 76.0)))
-        assertEquals(2, count("reader-selected"))
-        assertTrue(text("selection-info").startsWith("2"), text("selection-info"))
+        val before = rootOf("reader-page-1")
+        pointer(PointerType.Stylus, listOf(on(1, 100.0, 400.0), on(1, 100.0, 250.0), on(1, 100.0, 100.0)))
+        assertTrue(rootOf("reader-page-1").y < before.y, "the page moved up")
+        assertEquals(0, count("reader-selected"))
+        onNodeWithTag("reader").performKeyInput { pressKey(Key.K) }
+        waitForIdle()
+        pointer(PointerType.Stylus, listOf(on(1, 165.0, 56.0)), held = HELD)
+        assertTrue(text("selection-info").startsWith("5 caracteres"), text("selection-info"))
     }
 }

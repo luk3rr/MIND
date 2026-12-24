@@ -679,6 +679,7 @@ class ScriptedCore(
     override val folders: com.luk3rr.mind.core.FolderApi = ScriptedFolders(library),
     override val collections: com.luk3rr.mind.core.CollectionsApi = ScriptedCollections(),
     override val acervo: com.luk3rr.mind.core.AcervoApi = object : com.luk3rr.mind.core.AcervoApi {},
+    override val ink: ScriptedInk = ScriptedInk(),
 ) : CoreApi {
     var claimed = 0
 
@@ -1153,5 +1154,24 @@ class ScriptedFolders(private val library: ScriptedLibrary) : com.luk3rr.mind.co
             },
         )
         return Result.Ok(library.listing())
+    }
+}
+
+/** The drawings kept in memory, by document. */
+class ScriptedInk : com.luk3rr.mind.core.InkApi {
+    val kept = mutableMapOf<com.luk3rr.mind.core.ink.InkDocument, Map<String, com.luk3rr.mind.core.ink.InkMark>>()
+
+    /** The marks of every document that are not erased. */
+    fun marks() = kept.values.flatMap { it.values }.filterNot { it.deleted }
+
+    override suspend fun load(document: com.luk3rr.mind.core.ink.InkDocument) =
+        Result.Ok(kept[document].orEmpty().values.filterNot { it.deleted })
+
+    override suspend fun save(
+        document: com.luk3rr.mind.core.ink.InkDocument,
+        marks: List<com.luk3rr.mind.core.ink.InkMark>,
+    ): Result<com.luk3rr.mind.core.contract.EmptyOutput> {
+        kept[document] = kept[document].orEmpty() + marks.associateBy { it.uid }
+        return Result.Ok(com.luk3rr.mind.core.contract.EmptyOutput())
     }
 }

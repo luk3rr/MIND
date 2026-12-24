@@ -39,6 +39,8 @@ private val SHOWN = listOf(
     "SELECT uid, question FROM live_chat_message ORDER BY uid",
     "SELECT hash FROM live_image ORDER BY hash",
     "SELECT key, value FROM meta ORDER BY key",
+    "SELECT k.uid, m.uid, k.data, k.deleted_at IS NULL FROM ink k INNER JOIN material m ON m.id = k.material_id " +
+        "ORDER BY k.uid",
 )
 
 private const val EVERY_ITEM = "SELECT uid FROM item"

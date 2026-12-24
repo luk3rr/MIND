@@ -29,6 +29,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.sqlite.execSQL
 import androidx.test.platform.app.InstrumentationRegistry
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -126,8 +127,8 @@ class PdfReaderTest {
         waitFor("read-1")
     }
 
-    /** A drag of the stylus over the screen, as the system would deliver it. */
-    private fun pen(from: Offset, to: Offset) {
+    /** A drag of the stylus over the screen, as the system would deliver it, with [buttons] of the pen held. */
+    private fun pen(from: Offset, to: Offset, buttons: Int = 0, tool: Int = MotionEvent.TOOL_TYPE_STYLUS) {
         val down = SystemClock.uptimeMillis()
         val steps = 8
         (0..steps + 1).forEach { step ->
@@ -139,7 +140,7 @@ class PdfReaderTest {
             val at = from + (to - from) * (minOf(step, steps) / steps.toFloat())
             val properties = MotionEvent.PointerProperties().apply {
                 id = 0
-                toolType = MotionEvent.TOOL_TYPE_STYLUS
+                toolType = tool
             }
             val coords = MotionEvent.PointerCoords().apply {
                 x = at.x
@@ -148,7 +149,7 @@ class PdfReaderTest {
             }
             val event = MotionEvent.obtain(
                 down, down + step * 16L, action, 1, arrayOf(properties), arrayOf(coords),
-                0, 0, 1f, 1f, 0, 0, InputDevice.SOURCE_STYLUS, 0,
+                0, buttons, 1f, 1f, 0, 0, InputDevice.SOURCE_STYLUS, 0,
             )
             instrumentation.sendPointerSync(event)
             event.recycle()
@@ -187,11 +188,13 @@ class PdfReaderTest {
         pressBack()
         assertTrue(gone("selection-panel"))
 
-        pen(onPage(1, 62f, 74f), onPage(1, 300f, 142f))
-        waitFor("selection-panel")
-        assertTrue(text("selection-info"), text("selection-info").substringBefore(' ').toInt() > 20)
+        // While not writing the pen moves the pages as a finger does.
+        val top = onPage(1, 0f, 0f).y
+        pen(onPage(1, 300f, 300f), onPage(1, 300f, 100f))
+        rule.waitForIdle()
+        assertTrue("the pen scrolled the page", onPage(1, 0f, 0f).y < top)
+        assertTrue(gone("selection-panel"))
         picture("pen")
-        pressBack()
 
         // Two fingers enlarge the page and two taps fit it again.
         val fitted = text("reader-zoom")
@@ -235,6 +238,76 @@ class PdfReaderTest {
         rule.onNodeWithTag("read-2").performClick()
         rule.waitForIdle()
         picture("missing")
+    }
+
+    /** How many drawings of the workspace are not erased. */
+    private fun drawings(): Int {
+        SystemClock.sleep(500)
+        val data = File(instrumentation.targetContext.filesDir, "mind")
+        val workspace = File(data, "workspaces").listFiles()!!.single { File(it, "workspace.db").isFile }
+        val database = BundledSQLiteDriver().open(File(workspace, "workspace.db").path)
+        return try {
+            val statement = database.prepare("SELECT COUNT(*) FROM ink WHERE deleted_at IS NULL")
+            try {
+                statement.step()
+                statement.getInt(0)
+            } finally {
+                statement.close()
+            }
+        } finally {
+            database.close()
+        }
+    }
+
+    private fun tool(tag: String) {
+        rule.onNodeWithTag(tag).performClick()
+        rule.waitForIdle()
+    }
+
+    @Test
+    fun thePenWritesErasesWithItsButtonAndTheFingerStillScrolls() {
+        libraryWithMaterials()
+        rule.onNodeWithTag("read-1").performClick()
+        waitFor("reader-image-1")
+        rule.onNodeWithTag("reader-write").performClick()
+        waitFor("ink-bar")
+
+        pen(onPage(1, 80f, 150f), onPage(1, 450f, 150f))
+        pen(onPage(1, 80f, 250f), onPage(1, 450f, 300f))
+        assertEquals(2, drawings())
+        tool("ink-highlighter")
+        pen(onPage(1, 60f, 75f), onPage(1, 330f, 75f))
+        tool("ink-rectangle")
+        pen(onPage(1, 80f, 350f), onPage(1, 300f, 450f))
+        assertEquals(4, drawings())
+        picture("ink-written")
+
+        // The side button of the pen erases, and the tool in hand stays.
+        pen(onPage(1, 200f, 130f), onPage(1, 200f, 170f), buttons = MotionEvent.BUTTON_STYLUS_PRIMARY)
+        assertEquals(3, drawings())
+        pen(onPage(1, 200f, 250f), onPage(1, 200f, 300f), tool = MotionEvent.TOOL_TYPE_ERASER)
+        assertEquals(2, drawings())
+        picture("ink-erased")
+        tool("ink-undo")
+        assertEquals(3, drawings())
+
+        // A finger scrolls while writing and draws nothing.
+        val top = onPage(1, 0f, 0f).y
+        rule.onNodeWithTag("reader-area").performTouchInput {
+            swipe(Offset(centerX, centerY + 200f), Offset(centerX, centerY - 200f))
+        }
+        rule.waitForIdle()
+        assertTrue("the finger scrolled", onPage(1, 0f, 0f).y < top)
+        assertEquals(3, drawings())
+
+        // Back leaves the writing, then the reader; the drawings are there when it is opened again.
+        pressBack()
+        assertTrue(gone("ink-bar") && !gone("reader-back"))
+        pressBack()
+        waitFor("read-1")
+        rule.onNodeWithTag("read-1").performClick()
+        waitFor("reader-image-1")
+        picture("ink-reopened")
     }
 
     /** Whether the status and the navigation bars of the system are on screen. */

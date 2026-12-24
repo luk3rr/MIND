@@ -208,7 +208,28 @@ private class LibraryWork(private val draw: Draw) {
         ::chat,
         ::settings,
         ::image,
+        ::ink,
+        ::ink,
     )
+
+    /** A drawing made, moved, erased or brought back by an undo. */
+    private fun ink() {
+        val material = draw.material() ?: return
+        val existing = draw.pick("SELECT rowid FROM ink")
+        when {
+            existing == null || draw.random.nextBoolean() -> draw.replica.sql(
+                "INSERT INTO ink (uid, material_id, page, data, created_at) VALUES " +
+                    "('${draw.replica.device}-${draw.random.nextInt()}', $material, 1, 'drawn', $AT)",
+            )
+
+            draw.random.nextBoolean() ->
+                draw.replica.sql("UPDATE ink SET data = 'moved ${draw.random.nextInt()}' WHERE rowid = $existing")
+
+            else -> draw.replica.sql(
+                "UPDATE ink SET deleted_at = CASE WHEN deleted_at IS NULL THEN $AT END WHERE rowid = $existing",
+            )
+        }
+    }
 
     private fun renameMaterial() {
         val id = draw.material() ?: return

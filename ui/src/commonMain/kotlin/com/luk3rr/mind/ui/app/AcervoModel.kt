@@ -22,6 +22,7 @@ import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.listing.plain
 import com.luk3rr.mind.core.listing.sliceOf
 import com.luk3rr.mind.core.sync.FilesStatus
+import com.luk3rr.mind.ui.reader.InkSettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -107,6 +108,8 @@ class AcervoModel(
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
     /** The queue of the files arriving from other devices, once synchronization is on. */
     private val transfers: () -> StateFlow<FilesStatus>? = { null },
+    /** What the person draws with, shared with the readers of the materials. */
+    private val pens: InkSettings = InkSettings(memory),
 ) {
     /** Whether this device keeps a catalog of books. */
     val available: Boolean get() = core()?.acervo?.available == true
@@ -268,7 +271,7 @@ class AcervoModel(
         api,
         0,
         ReaderTarget(0),
-        ReadingMode(initial = scrolling()),
+        ReadingMode(initial = scrolling(), pens = pens),
         BookSource(api, folder, uid),
     )
 

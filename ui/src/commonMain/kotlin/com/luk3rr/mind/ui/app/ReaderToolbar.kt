@@ -34,6 +34,7 @@ import androidx.compose.ui.input.key.utf16CodePoint
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import com.luk3rr.mind.ui.controls.Button
 import com.luk3rr.mind.ui.controls.OutlinedButton
 import com.luk3rr.mind.ui.controls.OutlinedTextField
 import com.luk3rr.mind.ui.theme.Space
@@ -75,6 +76,7 @@ internal fun ReaderToolbar(model: ReaderModel, state: ToolbarState, scope: Corou
         }
         Group { Zoom(model, state.shown) }
         Group { Reading(model) }
+        if (model.ink.allowed) Group { Writing(model, state.keyboardHints) }
         Group { Search(model, state, scope) }
     }
 }
@@ -94,6 +96,18 @@ private fun Zoom(model: ReaderModel, shown: ShownZoom) {
     Text("${(shown.value * PERCENT).toInt()}%", Modifier.testTag("reader-zoom"))
     Action("+", "reader-zoom-in", shown.value < MAX_ZOOM) { model.zoomBy(ZOOM_STEP, shown.value) }
     Action("Ajustar à largura", "reader-fit", model.zoom != null, model::fit)
+}
+
+/** Starts and ends the writing; filled while it is on, so the mode is always in sight. */
+@Composable
+private fun Writing(model: ReaderModel, keyboardHints: Boolean) {
+    val hint = if (keyboardHints) " (A)" else ""
+    val modifier = Modifier.testTag("reader-write")
+    if (model.ink.writing) {
+        Button({ model.ink.write(false) }, modifier) { Text("Escrevendo$hint") }
+    } else {
+        OutlinedButton({ model.ink.write(true) }, modifier) { Text("Escrever$hint") }
+    }
 }
 
 @Composable

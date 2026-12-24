@@ -12,6 +12,7 @@ import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.db.SqlPreparedStatement
 import com.luk3rr.mind.core.store.ChunkRow
 import com.luk3rr.mind.core.store.FolderRow
+import com.luk3rr.mind.core.store.InkRow
 import com.luk3rr.mind.core.store.JobRow
 import com.luk3rr.mind.core.store.LibraryReads
 import com.luk3rr.mind.core.store.LibraryWriter
@@ -60,6 +61,11 @@ internal fun <T> SqlDriver.rows(sql: String, params: List<Any?> = emptyList(), m
 
 internal fun SqlDriver.run(sql: String, params: List<Any?> = emptyList()) {
     execute(null, sql, params.size) { params.forEachIndexed { index, value -> bind(index, value) } }
+}
+
+/** A row of `ink` or `book_ink`, selected as `uid, page, data, created_at, deleted_at`. */
+internal fun inkRow(columns: Columns) = with(columns) {
+    InkRow(checkNotNull(text()), checkNotNull(int()), checkNotNull(text()), checkNotNull(text()), text())
 }
 
 /** Reads the columns of a row one after the other, so the order of the query is written only once. */
@@ -134,6 +140,13 @@ private fun roleClause(role: String?): Pair<String, List<Any?>> = when (role) {
 /** The reads of the library over the bundled SQLite; one connection, so every call takes the [lock]. */
 @Suppress("TooManyFunctions") // one function for each read of the library
 internal class SqlLibraryReads(private val driver: SqlDriver, private val lock: Mutex) : LibraryReads {
+    override suspend fun inkOf(materialId: Int): List<InkRow> = lock.withLock {
+        driver.rows(
+            "SELECT uid, page, data, created_at, deleted_at FROM ink WHERE material_id = ? ORDER BY created_at, uid",
+            listOf(materialId),
+        ) { inkRow(Columns(it)) }
+    }
+
     override suspend fun materials(): List<MaterialRow> = lock.withLock {
         withTags(driver.rows(MATERIAL_COLUMNS + "ORDER BY m.id DESC", map = ::materialOf))
     }
@@ -236,6 +249,16 @@ private class UnitRow(val id: Int, val role: String?, val startsUnit: Int?, val 
 
 /** The writes of the library, inside the transaction the store opens. */
 internal class SqlLibraryWriter(private val driver: SqlDriver) : LibraryWriter {
+    override fun saveInk(materialId: Int, rows: List<InkRow>) {
+        rows.forEach {
+            driver.run(
+                "INSERT INTO ink (uid, material_id, page, data, created_at, deleted_at) VALUES (?, ?, ?, ?, ?, ?) " +
+                    "ON CONFLICT (uid) DO UPDATE SET data = excluded.data, deleted_at = excluded.deleted_at",
+                listOf(it.uid, materialId, it.page, it.data, it.createdAt, it.deletedAt),
+            )
+        }
+    }
+
     override fun renameMaterial(id: Int, title: String) {
         driver.run("UPDATE material SET title = ? WHERE id = ?", listOf(title, id))
         driver.run(

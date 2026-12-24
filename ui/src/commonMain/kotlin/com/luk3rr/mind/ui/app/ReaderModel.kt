@@ -19,6 +19,11 @@ import com.luk3rr.mind.core.contract.ReaderHit
 import com.luk3rr.mind.core.contract.ReaderInfo
 import com.luk3rr.mind.core.contract.ReaderSearch
 import com.luk3rr.mind.core.contract.Result
+import com.luk3rr.mind.ui.reader.InkState
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlin.math.roundToInt
@@ -114,6 +119,28 @@ class ReaderModel(
 
     /** Whether the selection was made with a finger or the pen: it has grips then. */
     internal var touchSelection by mutableStateOf(false)
+
+    private val inkWrites = Mutex()
+
+    /** Writes go on their own, so that closing the reader right after a stroke does not lose it. */
+    private val inkScope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+
+    /** The drawing over the pages. */
+    val ink = InkState(reading.pens) { marks ->
+        inkScope.launch {
+            inkWrites.withLock {
+                (source.saveInk(marks) as? Result.Fail)?.let { error = it.error.message }
+            }
+        }
+    }
+
+    /** Reads the drawings, after what is still being written. */
+    suspend fun loadInk() = inkWrites.withLock {
+        when (val result = source.loadInk()) {
+            is Result.Fail -> error = result.error.message
+            is Result.Ok -> ink.load(result.data)
+        }
+    }
 
     /** What is marked on the pages. */
     val selection = ReaderSelection(core, workspaceId, target.materialId)

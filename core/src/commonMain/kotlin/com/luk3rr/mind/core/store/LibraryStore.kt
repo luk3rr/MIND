@@ -66,6 +66,9 @@ data class SearchRow(
 
 /** The reads of the library: materials, their chunks and the search. */
 interface LibraryReads {
+    /** The drawings on a material, erased ones included, the oldest first. */
+    suspend fun inkOf(materialId: Int): List<InkRow> = emptyList()
+
     /** Every material, newest first. */
     suspend fun materials(): List<MaterialRow>
 
@@ -97,6 +100,9 @@ interface LibraryReads {
 
 /** The writes of the library. */
 interface LibraryWriter {
+    /** Writes drawings on a material as they are now; the creation of one that exists stays. */
+    fun saveInk(materialId: Int, rows: List<InkRow>): Unit = error("not available here")
+
     /** Sets the title and, with it, the title copied into the items that came from the material. */
     fun renameMaterial(id: Int, title: String)
 

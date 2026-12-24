@@ -120,6 +120,9 @@ interface AcervoWriter {
     /** Keeps that this device asked for a book, or forgets it with `null`. */
     fun saveWish(uid: String, askedAt: String?)
 
+    /** Writes drawings on a book as they are now; the creation of one that exists stays. */
+    fun saveInk(bookUid: String, rows: List<InkRow>)
+
     /** Who this data folder writes as. */
     fun device(): String
 }
@@ -129,6 +132,9 @@ interface AcervoStore : AutoCloseable {
     suspend fun appliedMigrations(): List<String>
 
     suspend fun rows(): AcervoRows
+
+    /** The drawings on a book, erased ones included, the oldest first. */
+    suspend fun ink(bookUid: String): List<InkRow> = emptyList()
 
     /**
      * Runs [block] in one transaction taken up front; anything it throws rolls the whole transaction back. [nowMs] is
