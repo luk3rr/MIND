@@ -1,0 +1,117 @@
+/*
+ * Filename: BoardGestures.kt
+ * Created on: December 23, 2026
+ * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+ */
+
+package com.luk3rr.mind.ui.app
+
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitTouchSlopOrCancellation
+import androidx.compose.foundation.gestures.drag
+import androidx.compose.foundation.gestures.scrollBy
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.AwaitPointerEventScope
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerInputChange
+import androidx.compose.ui.input.pointer.PointerType
+import androidx.compose.ui.input.pointer.changedToDownIgnoreConsumed
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.unit.dp
+
+private val SCROLL_EDGE = 48.dp
+private val SCROLL_STEP = 12.dp
+
+/** How much faster the board scrolls for each pixel the pointer goes into the edge. */
+private const val SCROLL_RATE = 0.25f
+
+/**
+ * Lets the cards inside be dragged. The mouse and the pen drag as soon as they move; a finger scrolls the board, and
+ * drags only after holding still on a card.
+ */
+@Composable
+internal fun Modifier.dragsCards(drag: BoardDrag, enabled: Boolean): Modifier {
+    var area: LayoutCoordinates? by remember { mutableStateOf(null) }
+    val haptics = LocalHapticFeedback.current
+    if (!enabled) return this
+    return onGloballyPositioned { area = it }.pointerInput(drag) {
+        awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false)
+            fun window(local: Offset) = area?.localToWindow(local) ?: local
+            val task = drag.cardAt(window(down.position))?.takeIf { drag.task == null } ?: return@awaitEachGesture
+            val start = if (down.type == PointerType.Touch) {
+                if (!heldStill(down)) return@awaitEachGesture
+                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                down.position
+            } else {
+                awaitTouchSlopOrCancellation(down.id) { change, _ -> change.consume() }?.position
+                    ?: return@awaitEachGesture
+            }
+            drag.lift(task, window(down.position))
+            drag.moveTo(window(start))
+            var completed = false
+            try {
+                completed = drag(down.id) {
+                    it.consume()
+                    drag.moveTo(window(it.position))
+                }
+            } finally {
+                drag.release(completed)
+            }
+        }
+    }
+}
+
+/** Whether the finger stays down and in place for as long as a long press takes, with nothing else claiming it. */
+private suspend fun AwaitPointerEventScope.heldStill(down: PointerInputChange): Boolean =
+    withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
+        do {
+            val change = awaitPointerEvent(PointerEventPass.Final).changes.firstOrNull { it.id == down.id }
+            // The click of the card takes the press itself; anything taken after it, as a scroll, ends the wait.
+            val still = change != null && change.pressed &&
+                (change.changedToDownIgnoreConsumed() || !change.isConsumed) &&
+                (change.position - down.position).getDistance() <= viewConfiguration.touchSlop
+        } while (still)
+        false
+    } == null
+
+/** Scrolls the board while a card is carried close to the top or the bottom of what is in sight. */
+@Composable
+internal fun AutoScroll(drag: BoardDrag, scroll: ScrollState) {
+    val density = LocalDensity.current
+    val edge = with(density) { SCROLL_EDGE.toPx() }
+    val most = with(density) { SCROLL_STEP.toPx() }
+    fun push(): Float {
+        if (drag.task == null || drag.settling) return 0f
+        val above = drag.viewport.top + edge - drag.pointer.y
+        val below = drag.pointer.y - (drag.viewport.bottom - edge)
+        return when {
+            above > 0 && scroll.canScrollBackward -> -above
+            below > 0 && scroll.canScrollForward -> below
+            else -> 0f
+        }
+    }
+    val pushing = push() != 0f
+    LaunchedEffect(drag, pushing) {
+        while (pushing) {
+            withFrameNanos {}
+            scroll.scrollBy((push() * SCROLL_RATE).coerceIn(-most, most))
+            drag.retarget()
+        }
+    }
+}

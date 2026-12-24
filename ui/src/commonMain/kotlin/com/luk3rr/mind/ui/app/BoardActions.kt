@@ -14,6 +14,7 @@ import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.planning.LaneState
 import com.luk3rr.mind.core.planning.LaneView
 import com.luk3rr.mind.core.planning.PlanView
+import com.luk3rr.mind.core.planning.TaskPlace
 import com.luk3rr.mind.core.planning.TaskView
 
 /** The lanes of a subject being organized, with where the tasks of a deleted one go. */
@@ -111,6 +112,10 @@ class BoardActions(
 
     suspend fun move(taskUid: String, laneUid: String) {
         change { api.moveTask(taskUid, laneUid) }
+    }
+
+    suspend fun place(taskUid: String, laneUid: String, place: TaskPlace) {
+        change { api.placeTask(taskUid, laneUid, place) }
     }
 
     suspend fun addLane(subjectUid: String, title: String): Boolean =

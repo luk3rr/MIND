@@ -149,6 +149,15 @@ A tabela e o painel lateral se adaptam sozinhos ao espaço; nenhuma tela cria a 
 Os controles vêm em grupos que não se quebram (no leitor: painel, página, zoom, modo de leitura e busca), separados
 por um espaço maior. Todos têm a mesma altura, e um campo curto não carrega texto dentro dele: "de 154" fica ao lado.
 
+## Arrastar no quadro do plano
+
+Mouse e caneta arrastam um card ao movê-lo; o dedo rola o quadro e só arrasta depois de um toque longo, com vibração.
+O card na mão segue o ponteiro, um pouco maior, inclinado e com sombra; a raia sob ele ganha a borda `accent` e um
+espaço tracejado do tamanho do card se abre onde ele vai cair. A área de soltar de uma raia desce até o fim da raia
+mais alta da mesma linha. Ao soltar, ele assenta no espaço em 200 ms; fora de uma
+raia, ou com o gesto cancelado, volta ao lugar. Perto do topo ou do fim, o quadro rola sozinho. O botão "Mover para"
+continua em todo card.
+
 ## Seleção de texto no leitor
 
 Arrastar sobre as páginas seleciona texto, sem botão nem modo. O realce usa a cor `accent` com transparência, uma

@@ -21,7 +21,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -36,14 +35,9 @@ import com.luk3rr.mind.ui.theme.LocalPalette
 import com.luk3rr.mind.ui.theme.Space
 import kotlinx.coroutines.launch
 
-private const val CARRIED = 0.5f
-
-/** Where a card is moved from: the lanes of its board. */
-internal class CardMoves(val board: List<LaneView>, val drag: BoardDrag)
-
 /**
  * A task: it opens on a click and shows in short what is written on it. [where] says the subject and the lane when they
- * are not around it. On a board, [moves] lets it be moved with its button and dragged with the mouse.
+ * are not around it. On a board, [moves] lets it be moved with its button and dragged.
  */
 @Composable
 internal fun TaskCard(
@@ -53,22 +47,35 @@ internal fun TaskCard(
     where: String? = null,
     moves: CardMoves? = null,
 ) {
+    val place = moves?.drag?.card(task.uid) ?: Modifier
+    CardFace(model, task, done, place.testTag("task-${task.uid}"), where, moves?.board) {
+        model.boards.open(task)
+    }
+}
+
+/** How a task looks, in its lane or carried above the board; [open] is what a click on it does. */
+@Composable
+internal fun CardFace(
+    model: PlanningModel,
+    task: TaskView,
+    done: Boolean,
+    modifier: Modifier = Modifier,
+    where: String? = null,
+    board: List<LaneView>? = null,
+    open: (() -> Unit)? = null,
+) {
     val palette = LocalPalette.current
     val shape = RoundedCornerShape(Corners.control)
-    val carried = moves?.drag?.task?.uid == task.uid
-    val dragged = moves?.let { Modifier.draggedBy(it.drag, task, model.canWrite) } ?: Modifier
+    val click = open?.let { Modifier.clickable(role = Role.Button, onClick = it) } ?: Modifier
     Column(
-        Modifier.fillMaxWidth().alpha(if (carried) CARRIED else 1f)
-            .clip(shape).background(palette.background).border(1.dp, palette.line, shape)
-            .clickable(role = Role.Button) { model.boards.open(task) }
-            .then(dragged)
-            .heightIn(min = TOUCH_TARGET).padding(Space.s).testTag("task-${task.uid}"),
+        modifier.fillMaxWidth().clip(shape).background(palette.background).border(1.dp, palette.line, shape)
+            .then(click).heightIn(min = TOUCH_TARGET).padding(Space.s),
         verticalArrangement = Arrangement.spacedBy(Space.xs),
     ) {
         where?.let { Text(it, color = palette.muted, style = MaterialTheme.typography.bodySmall) }
         Text(task.title, style = MaterialTheme.typography.bodyMedium)
         TaskSummary(task, model.plan?.markers.orEmpty(), done)
-        moves?.let { MoveButton(model, task, it.board) }
+        board?.let { MoveButton(model, task, it) }
     }
 }
 

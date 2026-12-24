@@ -129,7 +129,7 @@ de lado. O menu lateral tem o ícone do app, o workspace aberto (a lista troca d
 Configurações no rodapé e o botão que o recolhe para só ícones. Telas que são etapas da mesma tarefa dividem uma
 entrada, em abas: Biblioteca (Materiais, Itens), Gerar (Gerar, Revisão), Estudar (Cards, Questões, Caderno de erros),
 Estatísticas (Desempenho, Tempo), Configurações (Geral, Dispositivos) e Plano (Ciclo, Tarefas). No Plano, os
-assuntos formam uma fila avançada à mão, com uma faixa no topo do app; cada assunto tem um quadro com raias e tarefas,
+assuntos formam uma fila avançada à mão, com uma faixa no topo do app; cada assunto tem um quadro com raias e tarefas (os cards se arrastam entre as raias e dentro delas, com o mouse ou a caneta, ou com o dedo depois de um toque longo; "Mover para" faz o mesmo sem arrastar),
 o Ciclo mostra todos com o progresso e Tarefas lista todas por estado, com filtros combinados. Sob a janela larga, a
 barra de status mostra
 a versão, se o provedor tem chave, o cronômetro em andamento, a troca de tema e o "Ir para" (Ctrl+S). Em Configurações,

@@ -8,6 +8,7 @@ package com.luk3rr.mind.ui.app
 
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -21,11 +22,16 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -63,14 +69,24 @@ private fun stateColor(state: LaneState): Color = when (state) {
 /** The board of a subject: what can be done with the subject itself, and its lanes with their tasks. */
 @Composable
 internal fun BoardScreen(model: PlanningModel, subject: SubjectView, openWorkspace: (Int) -> Unit) {
-    Column(
-        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).testTag("board-${subject.uid}"),
-        verticalArrangement = Arrangement.spacedBy(Space.l),
-    ) {
-        TextButton(model::closeBoard, Modifier.testTag("board-back")) { Text("‹ Ciclo") }
-        BoardHeader(model, subject, openWorkspace)
-        SubjectProgress(subject)
-        Lanes(model, subject)
+    val drag = remember(model, subject.uid) { BoardDrag() }
+    SideEffect { drag.lanes = subject.lanes }
+    val scroll = rememberScrollState()
+    AutoScroll(drag, scroll)
+    Box(Modifier.fillMaxWidth().onGloballyPositioned { drag.origin = it.positionInWindow() }) {
+        Column(
+            Modifier.fillMaxWidth()
+                .onGloballyPositioned { drag.viewport = it.boundsInWindow() }
+                .verticalScroll(scroll)
+                .testTag("board-${subject.uid}"),
+            verticalArrangement = Arrangement.spacedBy(Space.l),
+        ) {
+            TextButton(model::closeBoard, Modifier.testTag("board-back")) { Text("‹ Ciclo") }
+            BoardHeader(model, subject, openWorkspace)
+            SubjectProgress(subject)
+            Lanes(model, subject, drag)
+        }
+        CarriedCard(model, drag)
     }
 }
 
@@ -136,10 +152,8 @@ private fun SubjectActions(model: PlanningModel, subject: SubjectView, concluded
 }
 
 @Composable
-private fun Lanes(model: PlanningModel, subject: SubjectView) {
-    val scope = rememberCoroutineScope()
-    val drag = remember(model) { BoardDrag { task, lane -> scope.launch { model.boards.move(task.uid, lane) } } }
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
+private fun Lanes(model: PlanningModel, subject: SubjectView, drag: BoardDrag) {
+    BoxWithConstraints(Modifier.fillMaxWidth().dragsCards(drag, model.canWrite)) {
         val width = if (maxWidth < STACKED_BELOW) maxWidth else LANE_WIDTH
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(Space.m),
@@ -167,8 +181,7 @@ private fun Lane(model: PlanningModel, subject: SubjectView, lane: LaneView, dra
                 Text(lane.title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
                 Pill(stateName(lane.state), stateColor(lane.state))
             }
-            val moves = CardMoves(subject.lanes, drag)
-            lane.tasks.forEach { TaskCard(model, it, done = lane.state == LaneState.DONE, moves = moves) }
+            LaneTasks(model, subject, lane, drag)
             TextButton(
                 { model.boards.newTask(subject.uid, lane.uid) },
                 Modifier.testTag("lane-add-${lane.uid}"),
@@ -176,4 +189,17 @@ private fun Lane(model: PlanningModel, subject: SubjectView, lane: LaneView, dra
             ) { Text("+ Tarefa") }
         }
     }
+}
+
+/** The cards of a lane, with the space opened where the carried one would land. */
+@Composable
+private fun LaneTasks(model: PlanningModel, subject: SubjectView, lane: LaneView, drag: BoardDrag) {
+    val moves = CardMoves(subject.lanes, drag)
+    val tasks = lane.tasks.filter { it.uid != drag.task?.uid }
+    val gap = drag.slot?.takeIf { it.laneUid == lane.uid }?.index
+    tasks.forEachIndexed { index, task ->
+        if (index == gap) DragGap(drag)
+        key(task.uid) { TaskCard(model, task, done = lane.state == LaneState.DONE, moves = moves) }
+    }
+    if (gap != null && gap >= tasks.size) DragGap(drag)
 }

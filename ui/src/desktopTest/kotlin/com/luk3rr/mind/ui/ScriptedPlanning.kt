@@ -27,6 +27,7 @@ import com.luk3rr.mind.core.planning.PlanningImport
 import com.luk3rr.mind.core.planning.PlanningImported
 import com.luk3rr.mind.core.planning.SubjectView
 import com.luk3rr.mind.core.planning.TaskDraft
+import com.luk3rr.mind.core.planning.TaskPlace
 import com.luk3rr.mind.core.planning.TaskRef
 import com.luk3rr.mind.core.planning.TaskView
 
@@ -296,6 +297,28 @@ class ScriptedPlanning(
         val task = tasks().first { it.uid == taskUid }
         without(taskUid)
         return put(task.copy(laneUid = laneUid))
+    }
+
+    /** The places asked for by dragging, in order. */
+    val placed = mutableListOf<Pair<String, TaskPlace>>()
+
+    override suspend fun placeTask(taskUid: String, laneUid: String?, place: TaskPlace): Result<PlanView> {
+        placed += taskUid to place
+        val task = tasks().first { it.uid == taskUid }
+        val target = laneUid ?: task.laneUid
+        without(taskUid)
+        return lanes { board ->
+            board.map { lane ->
+                if (lane.uid != target) return@map lane
+                val at = when (place) {
+                    TaskPlace.Start -> 0
+                    TaskPlace.End -> lane.tasks.size
+                    is TaskPlace.After -> lane.tasks.indexOfFirst { it.uid == place.taskUid } + 1
+                    is TaskPlace.Before -> lane.tasks.indexOfFirst { it.uid == place.taskUid }
+                }
+                lane.copy(tasks = lane.tasks.toMutableList().apply { add(at, task.copy(laneUid = target)) })
+            }
+        }
     }
 
     override suspend fun deleteTask(taskUid: String): Result<PlanView> = without(taskUid)

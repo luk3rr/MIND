@@ -7,6 +7,7 @@
 package com.luk3rr.mind.ui
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
@@ -16,20 +17,28 @@ import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performMouseInput
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.v2.runComposeUiTest
+import com.luk3rr.mind.core.planning.TaskDraft
+import com.luk3rr.mind.core.planning.TaskPlace
 import com.luk3rr.mind.ui.app.Section
+import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
 
 @OptIn(ExperimentalTestApi::class)
 @Suppress("TooManyFunctions") // one test per behaviour
 class BoardScreensTest {
-    private fun ComposeUiTest.openBoard(width: Int = 1100, writable: Boolean = true) {
-        val planning = ScriptedPlanning("Álgebra" to null, "Biologia" to 5, writable = writable)
+    private var planning = ScriptedPlanning()
+
+    private fun ComposeUiTest.openBoard(width: Int = 1100, writable: Boolean = true, task: String? = null) {
+        planning = ScriptedPlanning("Álgebra" to null, "Biologia" to 5, writable = writable)
+        task?.let { runBlocking { planning.createTask(TaskDraft("s0", "s0-l0", it)) } }
         show(ScriptedCore(ScriptedStudy(cards(1)), planning = planning), width = width)
         goTo(Section.PLANO)
         waitForIdle()
@@ -116,6 +125,149 @@ class BoardScreensTest {
         onNodeWithTag("task-dialog").assertDoesNotExist()
     }
 
+    private fun ComposeUiTest.bounds(tag: String): Rect = onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot
+
+    /** Where [to] is, seen from the top left corner of the card [from]. */
+    private fun ComposeUiTest.towards(from: String, to: Offset): Offset = to - bounds(from).topLeft
+
+    private fun ComposeUiTest.dragWithMouse(card: String, to: Offset) {
+        val end = towards(card, to)
+        onNodeWithTag(card).performMouseInput {
+            moveTo(Offset(10f, 10f))
+            press()
+            moveTo((Offset(10f, 10f) + end) / 2f)
+            moveTo(end)
+            release()
+        }
+        waitForIdle()
+    }
+
+    /** Puts a finger down and keeps it still for longer than a long press. */
+    private fun ComposeUiTest.hold(at: Offset) {
+        onRoot().performTouchInput { down(at) }
+        mainClock.advanceTimeBy(1_000)
+        waitForIdle()
+    }
+
+    /** Where a node is, even when it is scrolled out of sight. */
+    private fun ComposeUiTest.top(tag: String): Float = onNodeWithTag(tag).fetchSemanticsNode().positionInRoot.y
+
+    private fun ComposeUiTest.assertOrder(vararg cards: String) {
+        val tops = cards.map { bounds(it).top }
+        check(tops == tops.sorted()) { "cards out of order: $tops" }
+    }
+
+    @Test
+    fun aCarriedCardFollowsThePointerAndOpensASpaceWhereItWillLand() = runComposeUiTest {
+        openBoard()
+        addTask("Funções")
+        val lane = bounds("lane-s0-l1")
+        val start = bounds("task-t0").topLeft + Offset(10f, 10f)
+
+        onRoot().performMouseInput {
+            moveTo(start)
+            press()
+            moveTo(lane.center)
+        }
+        waitForIdle()
+
+        val carried = bounds("carried-card")
+        check((carried.center - lane.center).getDistance() < carried.width) { "the card is not at the pointer" }
+        check(bounds("drag-gap").left >= lane.left) { "the space is not in the lane under the pointer" }
+        onNodeWithTag("task-t0").assertDoesNotExist()
+        check(planning.placed.isEmpty())
+
+        onRoot().performMouseInput { release() }
+        waitForIdle()
+
+        onNodeWithTag("carried-card").assertDoesNotExist()
+        onNodeWithTag("drag-gap").assertDoesNotExist()
+        assertTaskIn("s0-l1", "Funções")
+    }
+
+    @Test
+    fun aTaskIsReorderedInItsLane() = runComposeUiTest {
+        openBoard()
+        addTask("Funções")
+        addTask("Limites")
+        addTask("Séries")
+
+        dragWithMouse("task-t2", bounds("task-t0").center - Offset(0f, 5f))
+        assertOrder("task-t2", "task-t0", "task-t1")
+
+        dragWithMouse("task-t2", bounds("task-t1").center + Offset(0f, 5f))
+        assertOrder("task-t0", "task-t1", "task-t2")
+        check(planning.placed == listOf("t2" to TaskPlace.Start, "t2" to TaskPlace.After("t1"))) { planning.placed }
+    }
+
+    @Test
+    fun aCardLetGoOutsideALaneGoesBack() = runComposeUiTest {
+        openBoard()
+        addTask("Funções")
+        addTask("Limites")
+
+        dragWithMouse("task-t0", bounds("board-new-task").center)
+
+        assertOrder("task-t0", "task-t1")
+        assertTaskIn("s0-l0", "Funções")
+        onNodeWithTag("carried-card").assertDoesNotExist()
+        check(planning.placed.isEmpty()) { planning.placed }
+    }
+
+    @Test
+    fun aCardLetGoBelowAShortLaneLandsInIt() = runComposeUiTest {
+        openBoard()
+        addTask("Funções")
+        addTask("Limites")
+        val below = Offset(bounds("lane-s0-l1").center.x, bounds("lane-s0-l0").bottom - 5f)
+        check(below.y > bounds("lane-s0-l1").bottom) { "the lane beside is not shorter" }
+
+        dragWithMouse("task-t0", below)
+
+        assertTaskIn("s0-l1", "Funções")
+    }
+
+    @Test
+    fun aFingerDragsATaskAfterHoldingIt() = runComposeUiTest {
+        openBoard()
+        addTask("Funções")
+        val start = bounds("task-t0").topLeft + Offset(10f, 10f)
+        val target = bounds("lane-s0-l2").center
+        hold(start)
+        onRoot().performTouchInput {
+            moveTo(target)
+            up()
+        }
+        waitForIdle()
+
+        assertTaskIn("s0-l2", "Funções")
+        onNodeWithTag("task-dialog").assertDoesNotExist()
+    }
+
+    @Test
+    fun theBoardScrollsWhileACardIsHeldAtItsEdge() = runComposeUiTest {
+        openBoard(width = 480)
+        repeat(8) { addTask("Tarefa $it") }
+        onNodeWithTag("task-t0").performScrollTo()
+        waitForIdle()
+        val start = bounds("task-t0").topLeft + Offset(10f, 10f)
+        val board = bounds("board-s0")
+        val before = top("lane-s0-l1")
+
+        mainClock.autoAdvance = false
+        onRoot().performMouseInput {
+            moveTo(start)
+            press()
+            moveTo(Offset(start.x, board.bottom - 4f))
+        }
+        mainClock.advanceTimeBy(1_000)
+
+        check(top("lane-s0-l1") < before) { "the board did not scroll" }
+        onRoot().performMouseInput { release() }
+        mainClock.autoAdvance = true
+        waitForIdle()
+    }
+
     @Test
     fun aFingerDoesNotDragATask() = runComposeUiTest {
         openBoard()
@@ -181,5 +333,14 @@ class BoardScreensTest {
         onNodeWithTag("board-new-task").assertIsNotEnabled()
         onNodeWithTag("board-lanes").assertIsNotEnabled()
         onNodeWithTag("lane-add-s0-l0").assertIsNotEnabled()
+    }
+
+    @Test
+    fun aReadOnlyBoardDoesNotCarryCards() = runComposeUiTest {
+        openBoard(writable = false, task = "Funções")
+
+        dragWithMouse("task-t0", bounds("lane-s0-l1").center)
+
+        check(planning.placed.isEmpty()) { planning.placed }
     }
 }

@@ -6,78 +6,150 @@
 
 package com.luk3rr.mind.ui.app
 
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.awaitTouchSlopOrCancellation
-import androidx.compose.foundation.gestures.drag
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.input.pointer.PointerType
-import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.geometry.toRect
 import androidx.compose.ui.layout.LayoutCoordinates
-import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.toSize
+import com.luk3rr.mind.core.planning.LaneView
+import com.luk3rr.mind.core.planning.TaskPlace
 import com.luk3rr.mind.core.planning.TaskView
 
-/** A task being carried from one lane to another with the mouse. */
-internal class BoardDrag(private val drop: (task: TaskView, laneUid: String) -> Unit) {
-    private val lanes = mutableMapOf<String, Rect>()
+/** A place of a lane: how many of its other cards come before it. */
+internal data class Slot(val laneUid: String, val index: Int)
+
+/** Where a released card has to be written. */
+internal data class Landing(val taskUid: String, val laneUid: String, val place: TaskPlace)
+
+/** Where an element is on the window, even when it is scrolled out of sight. */
+private fun LayoutCoordinates.place(): Rect = size.toSize().toRect().translate(positionInWindow())
+
+/** Where a card is moved from: the lanes of its board. */
+internal class CardMoves(val board: List<LaneView>, val drag: BoardDrag)
+
+/**
+ * A card being carried over a board: where the pointer holds it and where it would land. Positions are on the window.
+ */
+internal class BoardDrag {
+    private val laneAreas = mutableMapOf<String, Rect>()
+    private val cardAreas = mutableMapOf<String, Rect>()
+
+    /** The lanes of the board as they are written. */
+    var lanes: List<LaneView> = emptyList()
+
+    /** The part of the board in sight, and where the carried card is drawn from. */
+    var viewport: Rect = Rect.Zero
+    var origin: Offset = Offset.Zero
+
     var task: TaskView? by mutableStateOf(null)
         private set
 
-    /** The lane under the pointer, other than the one the task comes from. */
+    var pointer: Offset by mutableStateOf(Offset.Zero)
+        private set
+
+    /** Where the card is held, from its top left corner. */
+    var grip: Offset = Offset.Zero
+        private set
+
+    var size: IntSize by mutableStateOf(IntSize.Zero)
+        private set
+
+    /** The lane under the pointer. */
     var over: String? by mutableStateOf(null)
         private set
 
-    fun lane(uid: String): Modifier = Modifier.onGloballyPositioned { lanes[uid] = it.boundsInWindow() }
+    /** The space opened for the card: under the pointer, or where it comes from. */
+    var slot: Slot? by mutableStateOf(null)
+        private set
 
-    fun carry(carried: TaskView, pointer: Offset) {
+    /** Where that space is, which is where a released card settles. */
+    var gap: Offset by mutableStateOf(Offset.Zero)
+
+    /** The card was let go and is on its way to the space. */
+    var settling: Boolean by mutableStateOf(false)
+        private set
+
+    private var home: Slot? = null
+
+    fun lane(uid: String): Modifier = Modifier.onGloballyPositioned { laneAreas[uid] = it.place() }
+
+    fun card(uid: String): Modifier = Modifier.onGloballyPositioned { cardAreas[uid] = it.place() }
+
+    fun cardAt(point: Offset): TaskView? {
+        if (point !in viewport) return null
+        return lanes.asSequence().flatMap { it.tasks }.firstOrNull { cardAreas[it.uid]?.contains(point) == true }
+    }
+
+    fun lift(carried: TaskView, at: Offset) {
+        val area = cardAreas[carried.uid] ?: return
+        val lane = lanes.firstOrNull { lane -> lane.tasks.any { it.uid == carried.uid } } ?: return
+        grip = at - area.topLeft
+        size = IntSize(area.width.toInt(), area.height.toInt())
+        gap = area.topLeft
+        pointer = at
+        home = Slot(lane.uid, lane.tasks.indexOfFirst { it.uid == carried.uid })
+        slot = home
+        over = lane.uid
+        settling = false
         task = carried
-        over = lanes.entries.firstOrNull { it.key != carried.laneUid && it.value.contains(pointer) }?.key
     }
 
-    fun release(completed: Boolean) {
-        val carried = task
-        val target = over
-        task = null
-        over = null
-        if (completed && carried != null && target != null) drop(carried, target)
+    fun moveTo(at: Offset) {
+        pointer = at
+        retarget()
     }
-}
 
-/**
- * Lets a card be dragged with the mouse. A finger scrolls the board instead, and moves a task with the button of the
- * card.
- */
-@Composable
-internal fun Modifier.draggedBy(drag: BoardDrag, task: TaskView, enabled: Boolean): Modifier {
-    var place: LayoutCoordinates? by remember { mutableStateOf(null) }
-    val carried by rememberUpdatedState(task)
-    if (!enabled) return this
-    return onGloballyPositioned { place = it }.pointerInput(drag) {
-        awaitEachGesture {
-            val down = awaitFirstDown(requireUnconsumed = false)
-            if (down.type != PointerType.Mouse) return@awaitEachGesture
-            fun carry(local: Offset) = place?.let { drag.carry(carried, it.localToWindow(local)) }
-            val start = awaitTouchSlopOrCancellation(down.id) { change, _ -> change.consume() }
-                ?: return@awaitEachGesture
-            carry(start.position)
-            var completed = false
-            try {
-                completed = drag(start.id) {
-                    it.consume()
-                    carry(it.position)
-                }
-            } finally {
-                drag.release(completed)
+    /** Finds the space under the pointer again, after the pointer or the board moved. */
+    fun retarget() {
+        val carried = task?.takeIf { !settling } ?: return
+        over = laneAt(pointer)
+        slot = lanes.firstOrNull { it.uid == over }?.let { lane ->
+            val before = lane.tasks.count { other ->
+                other.uid != carried.uid && cardAreas[other.uid]?.let { it.center.y < pointer.y } == true
             }
-        }
+            Slot(lane.uid, before)
+        } ?: home
+    }
+
+    /** A lane takes the card down to the end of the tallest lane beside it, so that a short one is not missed. */
+    private fun laneAt(point: Offset): String? {
+        if (point !in viewport) return null
+        val areas = lanes.mapNotNull { lane -> laneAreas[lane.uid]?.let { lane.uid to it } }
+        return areas.firstOrNull { (_, area) ->
+            val bottom = areas.filter { it.second.top == area.top }.maxOf { it.second.bottom }
+            point.x >= area.left && point.x < area.right && point.y >= area.top && point.y < bottom
+        }?.first
+    }
+
+    /** Lets the card go. A gesture that was not completed sends it back where it was. */
+    fun release(completed: Boolean) {
+        if (task == null || settling) return
+        if (!completed) slot = home
+        over = null
+        settling = true
+    }
+
+    /** What has to be written for the card to stay where it settled; `null` when it did not change place. */
+    fun landing(): Landing? {
+        val carried = task ?: return null
+        val target = slot?.takeIf { it != home } ?: return null
+        val others = lanes.firstOrNull { it.uid == target.laneUid }?.tasks?.filter { it.uid != carried.uid }.orEmpty()
+        val before = others.getOrNull(target.index - 1)
+        return Landing(carried.uid, target.laneUid, before?.let { TaskPlace.After(it.uid) } ?: TaskPlace.Start)
+    }
+
+    fun clear() {
+        task = null
+        slot = null
+        over = null
+        home = null
+        settling = false
     }
 }
