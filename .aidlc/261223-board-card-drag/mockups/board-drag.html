@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MIND: arrastar cards no quadro</title>
+<style>
+.app{--bg:#282A36;--panel:#21222C;--raised:#343746;--line:#44475A;--text:#F8F8F2;--muted:#A7ABBE;--accent:#BD93F9;--info:#8BE9FD;--ok:#50FA7B;--shadow:rgba(0,0,0,.55);
+  background:var(--bg);color:var(--text);padding:16px;border-radius:8px;font:13.5px/1.4 system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+.app.light{--bg:#FFFBEB;--panel:#F5F0DC;--raised:#FFFFFF;--line:#D9D4C0;--text:#1F1F1F;--muted:#5F5A45;--accent:#644AC9;--info:#036A96;--ok:#14710A;--shadow:rgba(31,31,31,.28)}
+.bar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.bar button,.move{background:var(--raised);color:var(--text);border:1px solid var(--line);border-radius:4px;padding:5px 10px;font:inherit;cursor:pointer}
+.bar button[aria-pressed=true]{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.bar span{align-self:center;color:var(--muted)}
+.scroll{height:430px;overflow:auto;border:1px solid var(--line);border-radius:6px;padding:8px}
+.board{display:flex;gap:12px;align-items:flex-start;min-width:640px}
+.narrow .board{flex-direction:column;min-width:0;align-items:stretch}
+.narrow{max-width:360px}
+.lane{flex:1;background:var(--panel);border:2px solid var(--line);border-radius:6px;padding:6px;transition:border-color .12s}
+.lane.over{border-color:var(--accent)}
+.lane h3{display:flex;justify-content:space-between;margin:0 0 6px;font-size:14.5px}
+.pill{font-size:12px;font-weight:400;border:1px solid currentColor;border-radius:10px;padding:0 8px;color:var(--muted)}
+.cards{display:flex;flex-direction:column;gap:6px;min-height:40px}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:6px;touch-action:pan-y;cursor:grab;-webkit-touch-callout:none}
+.card small{display:block;color:var(--muted)}
+.card .row{display:flex;justify-content:flex-end;margin-top:4px}
+.move{padding:2px 8px;font-size:12.5px}
+.gap{border:2px dashed var(--accent);border-radius:4px;opacity:.7}
+.card.lifted{position:fixed;z-index:9;margin:0;box-shadow:0 12px 26px var(--shadow);border-color:var(--accent);transform:scale(1.04) rotate(1.5deg);cursor:grabbing;pointer-events:none}
+.card.settling{transition:left .2s ease,top .2s ease,transform .2s ease,box-shadow .2s ease;transform:none;box-shadow:none}
+.note{color:var(--muted);margin:10px 0 0}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="bar">
+    <span>Tema</span><button data-theme="dark" aria-pressed="true">Dracula</button><button data-theme="light" aria-pressed="false">Alucard</button>
+    <span>Tela</span><button data-screen="wide" aria-pressed="true">PC / tablet deitado</button><button data-screen="narrow" aria-pressed="false">Estreita (raias empilhadas)</button>
+    <button id="reset">Recomeçar</button>
+  </div>
+  <div class="scroll" id="scroll"><div class="board" id="board"></div></div>
+  <p class="note" id="note">Arraste um card. Mouse e caneta arrastam ao mover; com o dedo, segure meio segundo. Solte fora de uma raia para ele voltar.</p>
+</div>
+<script>
+const data=[["A fazer","a fazer",["Funções inversas|Capítulo 3","Lista de exercícios 4|12 questões","Revisar limites|"]],
+            ["Fazendo","fazendo",["Resumo de derivadas|2 de 5 itens"]],
+            ["Feito","feito",["Matrizes|","Determinantes|"]]];
+const board=document.getElementById('board'),scroll=document.getElementById('scroll'),app=document.getElementById('app');
+function build(){
+  board.innerHTML=data.map(([t,s,cs])=>`<div class="lane"><h3>${t}<span class="pill">${s}</span></h3><div class="cards">${cs.map(c=>{const[a,b]=c.split('|');return `<div class="card">${a}${b?`<small>${b}</small>`:''}<div class="row"><button class="move">Mover para ▾</button></div></div>`}).join('')}</div></div>`).join('');
+}
+let d=null;
+function lift(){
+  const c=d.card,r=c.getBoundingClientRect();
+  d.dx=d.x-r.left;d.dy=d.y-r.top;
+  d.gap=document.createElement('div');d.gap.className='gap';d.gap.style.height=r.height-4+'px';
+  d.home=c.parentNode;d.next=c.nextSibling;
+  c.before(d.gap);c.style.width=r.width+'px';c.classList.add('lifted');app.appendChild(c);
+  d.lifted=true;if(d.type==='touch'&&navigator.vibrate)navigator.vibrate(15);
+  place();d.loop=requestAnimationFrame(tick);
+}
+function place(){
+  d.card.style.left=d.x-d.dx+'px';d.card.style.top=d.y-d.dy+'px';
+  let over=null;
+  board.querySelectorAll('.lane').forEach(l=>{const r=l.getBoundingClientRect(),hit=d.x>=r.left&&d.x<=r.right&&d.y>=r.top&&d.y<=r.bottom;l.classList.toggle('over',hit);if(hit)over=l});
+  d.over=over;
+  if(!over){d.home.insertBefore(d.gap,d.next);return}
+  const list=over.querySelector('.cards');
+  const after=[...list.querySelectorAll('.card')].find(k=>{const r=k.getBoundingClientRect();return d.y<r.top+r.height/2});
+  list.insertBefore(d.gap,after||null);
+}
+function tick(){
+  if(!d||!d.lifted)return;
+  const r=scroll.getBoundingClientRect(),edge=48;
+  const v=d.y<r.top+edge?-(r.top+edge-d.y):d.y>r.bottom-edge?d.y-(r.bottom-edge):0;
+  if(v){scroll.scrollTop+=Math.max(-12,Math.min(12,v/4));place()}
+  d.loop=requestAnimationFrame(tick);
+}
+board.addEventListener('pointerdown',e=>{
+  const card=e.target.closest('.card');if(!card||e.target.closest('.move')||d||e.button>0)return;
+  d={card,id:e.pointerId,type:e.pointerType,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,lifted:false};
+  if(e.pointerType==='touch')d.timer=setTimeout(lift,500);
+});
+addEventListener('pointermove',e=>{
+  if(!d||e.pointerId!==d.id)return;
+  d.x=e.clientX;d.y=e.clientY;
+  if(d.lifted){place();return}
+  if(Math.hypot(d.x-d.sx,d.y-d.sy)>8){
+    if(d.type==='touch'){clearTimeout(d.timer);d=null}else lift();
+  }
+});
+addEventListener('touchmove',e=>{if(d&&d.lifted)e.preventDefault()},{passive:false});
+addEventListener('contextmenu',e=>{if(e.target.closest('.card'))e.preventDefault()});
+function end(e,cancel){
+  if(!d||e.pointerId!==d.id)return;
+  clearTimeout(d.timer);const s=d;d=null;
+  if(!s.lifted)return;
+  cancelAnimationFrame(s.loop);
+  if(cancel||!s.over)s.home.insertBefore(s.gap,s.next);
+  board.querySelectorAll('.lane').forEach(l=>l.classList.remove('over'));
+  const r=s.gap.getBoundingClientRect();
+  s.card.classList.add('settling');s.card.style.left=r.left+'px';s.card.style.top=r.top+'px';
+  setTimeout(()=>{s.card.classList.remove('lifted','settling');s.card.removeAttribute('style');s.gap.replaceWith(s.card)},220);
+}
+addEventListener('pointerup',e=>end(e,false));
+addEventListener('pointercancel',e=>end(e,true));
+document.querySelectorAll('.bar button').forEach(b=>b.onclick=()=>{
+  if(b.id==='reset')return build();
+  const k=b.dataset.theme?'theme':'screen';
+  document.querySelectorAll(`[data-${k}]`).forEach(o=>o.setAttribute('aria-pressed',o===b));
+  if(k==='theme')app.classList.toggle('light',b.dataset.theme==='light');else scroll.classList.toggle('narrow',b.dataset.screen==='narrow');
+});
+build();
+</script>
+</body>
+</html>
