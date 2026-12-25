@@ -68,6 +68,8 @@ fun EstudarScreen(
     tzOffset: (Long) -> Int,
     keyboardHints: Boolean,
     canWrite: Boolean = true,
+    newItem: (@Composable () -> Unit)? = null,
+    created: String? = null,
     onBack: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
@@ -79,7 +81,7 @@ fun EstudarScreen(
     val revision = LocalDataRevision.current
     LaunchedEffect(model) { focus.requestFocus() }
     // Also when another device changed something: the card being answered stays, what waits is read again.
-    LaunchedEffect(model, revision) { model.open() }
+    LaunchedEffect(model, revision, created) { model.open() }
     Column(
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
             .testTag(STUDY_SCREEN_TAG).focusRequester(focus).focusable().onPreviewKeyEvent { event ->
@@ -95,6 +97,7 @@ fun EstudarScreen(
             )
             model.counts?.let { Text("${it.toStudy} restantes", color = MaterialTheme.colorScheme.onSurfaceVariant) }
             OutlinedButton(onClick = ::openSettings) { Text("Ajustes") }
+            newItem?.invoke()
         }
         model.queue.facets?.let { facets ->
             QueueFilterRow(

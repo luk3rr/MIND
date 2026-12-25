@@ -133,12 +133,25 @@ private fun SectionContent(
 
         Section.TAREFAS -> TarefasScreen(models.planning)
 
-        Section.ESTUDAR ->
-            EstudarScreen(models.study, tzOffset, keyboardHints, canWrite, onBack = { onSection(Section.HOJE) })
+        Section.ESTUDAR -> {
+            val newItem = newItemButton(models.novoItem, canWrite, question = false)
+            NewItemNotice(models.novoItem)
+            EstudarScreen(
+                models.study,
+                tzOffset,
+                keyboardHints,
+                canWrite,
+                newItem,
+                models.novoItem.created,
+                onBack = { onSection(Section.HOJE) },
+            )
+        }
 
         Section.PRATICAR -> PraticarSection(models, canWrite, keyboardHints)
 
-        Section.CADERNO ->
+        Section.CADERNO -> {
+            val newItem = newItemButton(models.novoItem, canWrite, question = false)
+            NewItemNotice(models.novoItem)
             CadernoScreen(
                 models.caderno,
                 onRedo = {
@@ -146,7 +159,9 @@ private fun SectionContent(
                     onSection(Section.PRATICAR)
                 },
                 onStudy = { onSection(Section.ESTUDAR) },
+                newItem = newItem,
             )
+        }
 
         Section.BIBLIOTECA ->
             BibliotecaScreen(
@@ -234,7 +249,18 @@ private fun EstatisticasSection(
 @Composable
 private fun PraticarSection(models: ShellModels, canWrite: Boolean, keyboardHints: Boolean) {
     models.pendente?.let { PendenteScreen(it, canWrite, onBack = models::closePending) }
-        ?: PraticarScreen(models.praticar, keyboardHints, canWrite, onPending = models::openPending)
+        ?: run {
+            val newItem = newItemButton(models.novoItem, canWrite, question = true)
+            NewItemNotice(models.novoItem)
+            PraticarScreen(
+                models.praticar,
+                keyboardHints,
+                canWrite,
+                newItem,
+                models.novoItem.created,
+                onPending = models::openPending,
+            )
+        }
 }
 
 /** The generation screen; reviewing a generation opens it in the Review section. */

@@ -63,7 +63,9 @@ private val SCROLLBAR_ROOM = 14.dp
 @Composable
 fun AcervoScreen(model: AcervoModel, onBack: (() -> Unit)? = null, onDevices: (() -> Unit)? = null) {
     LaunchedEffect(model, model.root) { model.load() }
-    Column(Modifier.fillMaxSize().padding(Space.xl), verticalArrangement = Arrangement.spacedBy(Space.m)) {
+    // Over the workspaces it has its own margin; as a tab of Biblioteca the frame already gives one.
+    val margin = if (onBack != null) Space.xl else 0.dp
+    Column(Modifier.fillMaxSize().padding(margin), verticalArrangement = Arrangement.spacedBy(Space.m)) {
         Header(model, onBack)
         model.problem?.let { Notice(it, MaterialTheme.colorScheme.error, Modifier.testTag("acervo-error")) }
         Additions(model)

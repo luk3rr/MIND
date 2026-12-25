@@ -18,8 +18,12 @@ private infix fun Section.named(label: String) = MenuTab(this, label)
 enum class MenuEntry(val label: String, vararg tabs: MenuTab) {
     HOJE("Hoje", Section.HOJE named "Hoje"),
     PLANO("Plano", Section.PLANO named "Ciclo", Section.TAREFAS named "Tarefas"),
-    BIBLIOTECA("Biblioteca", Section.BIBLIOTECA named "Materiais", Section.ITENS named "Itens"),
-    ACERVO("Acervo", Section.ACERVO named "Acervo"),
+    BIBLIOTECA(
+        "Biblioteca",
+        Section.BIBLIOTECA named "Materiais",
+        Section.ACERVO named "Acervo",
+        Section.ITENS named "Itens",
+    ),
     GERAR("Gerar", Section.GERAR named "Gerar", Section.REVISAO named "Revisão"),
     ESTUDAR(
         "Estudar",

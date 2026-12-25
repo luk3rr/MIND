@@ -107,6 +107,11 @@ class NovoItemModel(private val core: CoreApi, private val workspaceId: Int) {
     var created: String? by mutableStateOf(null)
         private set
 
+    /** The notice of what was created has been seen. */
+    fun dismissCreated() {
+        created = null
+    }
+
     suspend fun start() {
         reset()
         open = true

@@ -51,7 +51,14 @@ private val CONFIDENCE_KEYS = mapOf(Key.One to 1, Key.Two to 2, Key.Three to 3)
 
 /** The Practice screen: one question at a time, with the correction when the workspace shows it. */
 @Composable
-fun PraticarScreen(model: PraticarModel, keyboardHints: Boolean, canWrite: Boolean, onPending: () -> Unit) {
+fun PraticarScreen(
+    model: PraticarModel,
+    keyboardHints: Boolean,
+    canWrite: Boolean,
+    newItem: (@Composable () -> Unit)? = null,
+    created: String? = null,
+    onPending: () -> Unit,
+) {
     val scope = rememberCoroutineScope()
     val focus = remember { FocusRequester() }
     var showSettings by remember { mutableStateOf(false) }
@@ -59,6 +66,7 @@ fun PraticarScreen(model: PraticarModel, keyboardHints: Boolean, canWrite: Boole
         if (!model.loaded) model.start()
         focus.requestFocus()
     }
+    LaunchedEffect(model, created) { if (created != null) model.itemAdded() }
     val scroll = rememberScrollState()
     // The next question, and what comes after a block, start at the top, wherever the last button was.
     LaunchedEffect(model.index, model.block == null) { scroll.scrollTo(0) }
@@ -67,7 +75,7 @@ fun PraticarScreen(model: PraticarModel, keyboardHints: Boolean, canWrite: Boole
             .focusRequester(focus).focusable().onPreviewKeyEvent { keyPressed(it, model, keyboardHints, scope) },
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Header(model, onSettings = { showSettings = true }, onPending = onPending, scope)
+        Header(model, onSettings = { showSettings = true }, onPending = onPending, newItem, scope)
         model.error?.let { Notice(it, MaterialTheme.colorScheme.error) }
         if (!canWrite) {
             Notice(
@@ -84,13 +92,20 @@ fun PraticarScreen(model: PraticarModel, keyboardHints: Boolean, canWrite: Boole
 }
 
 @Composable
-private fun Header(model: PraticarModel, onSettings: () -> Unit, onPending: () -> Unit, scope: CoroutineScope) {
+private fun Header(
+    model: PraticarModel,
+    onSettings: () -> Unit,
+    onPending: () -> Unit,
+    newItem: (@Composable () -> Unit)?,
+    scope: CoroutineScope,
+) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(
             "Praticar questões",
             style = MaterialTheme.typography.headlineMedium,
             modifier = Modifier.testTag(SCREEN_TITLE_TAG),
         )
+        newItem?.invoke()
     }
     model.counts?.let {
         Text(

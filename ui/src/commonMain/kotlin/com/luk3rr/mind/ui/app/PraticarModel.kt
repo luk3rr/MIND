@@ -145,6 +145,13 @@ class PraticarModel(
         restart()
     }
 
+    /** An item was written from this screen: the counts follow, and a session with nothing left takes it in. */
+    suspend fun itemAdded() {
+        facets = (core.practice.facets(WorkspaceOnlyInput(workspaceId)) as? Result.Ok)?.data ?: facets
+        if (loaded && entry == null && block == null) restart()
+        refreshCounts()
+    }
+
     suspend fun setFilter(next: StudyFilter) {
         if (next == filter) return
         filter = next

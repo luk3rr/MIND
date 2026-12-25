@@ -109,11 +109,11 @@ private fun Chip(label: String, selected: Boolean, tag: String, onClick: () -> U
 
 @Composable
 private fun KindChips(model: NovoItemModel) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Chip("Card", !model.isQuestion, "novo-kind-card") { model.isQuestion = false }
         Chip("Questão", model.isQuestion, "novo-kind-question") { model.isQuestion = true }
     }
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (model.isQuestion) {
             QuestionSubtype.entries.forEach {
                 Chip(questionSubtypeLabel(it), model.questionSubtype == it, "novo-sub-${it.name.lowercase()}") {
@@ -156,7 +156,7 @@ private fun QuestionForm(model: NovoItemModel) {
                 }
             }) { model.images = it }
         }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(model::addOption, Modifier.heightIn(min = TOUCH_TARGET).testTag("novo-add-option")) {
                 Text("Mais uma alternativa")
             }
@@ -166,7 +166,7 @@ private fun QuestionForm(model: NovoItemModel) {
         }
     }
     Text("Resposta correta")
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         val keys = if (model.questionSubtype == QuestionSubtype.CERTO_ERRADO) {
             listOf("C" to "Certo", "E" to "Errado")
         } else {
@@ -215,7 +215,7 @@ private fun SourceForm(model: NovoItemModel, scope: kotlinx.coroutines.Coroutine
 @Composable
 private fun AssistForm(model: NovoItemModel, scope: kotlinx.coroutines.CoroutineScope) {
     Text("Ajuda do modelo", style = MaterialTheme.typography.titleSmall)
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         listOf(
             AssistAction.IMPROVE to "Melhorar",
             AssistAction.FIX to "Corrigir",

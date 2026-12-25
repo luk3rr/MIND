@@ -19,6 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
@@ -35,18 +36,26 @@ private const val ALL_TOPICS = "Todos os tópicos"
 
 /** The error notebook: what was got wrong, by topic, with ways to redo the questions and study the cards. */
 @Composable
-fun CadernoScreen(model: CadernoModel, onRedo: suspend () -> Unit, onStudy: () -> Unit) {
+fun CadernoScreen(
+    model: CadernoModel,
+    onRedo: suspend () -> Unit,
+    onStudy: () -> Unit,
+    newItem: (@Composable () -> Unit)? = null,
+) {
     val scope = rememberCoroutineScope()
     LaunchedEffect(model, LocalDataRevision.current) { model.load() }
     Column(
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text(
-            "Caderno de erros",
-            style = MaterialTheme.typography.headlineMedium,
-            modifier = Modifier.testTag(SCREEN_TITLE_TAG),
-        )
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(
+                "Caderno de erros",
+                style = MaterialTheme.typography.headlineMedium,
+                modifier = Modifier.testTag(SCREEN_TITLE_TAG),
+            )
+            newItem?.invoke()
+        }
         when (val state = model.state) {
             CadernoState.Loading -> Text("Carregando…", color = MaterialTheme.colorScheme.onSurfaceVariant)
 

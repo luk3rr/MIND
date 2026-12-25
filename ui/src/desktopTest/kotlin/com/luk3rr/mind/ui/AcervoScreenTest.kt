@@ -285,7 +285,7 @@ class AcervoScreenTest {
         onAllNodesWithTag("open-acervo").assertCountEquals(0)
         onNodeWithTag("open-1").performClick()
         waitForIdle()
-        onAllNodesWithTag("menu-ACERVO").assertCountEquals(0)
+        onAllNodesWithTag("tab-ACERVO").assertCountEquals(0)
     }
 
     @Test
