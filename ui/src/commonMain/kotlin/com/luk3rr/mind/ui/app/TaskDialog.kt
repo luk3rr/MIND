@@ -9,7 +9,10 @@ package com.luk3rr.mind.ui.app
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -18,14 +21,20 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import com.luk3rr.mind.ui.controls.Button
 import com.luk3rr.mind.ui.controls.OutlinedTextField
 import com.luk3rr.mind.ui.controls.TextButton
 import com.luk3rr.mind.ui.theme.LocalPalette
 import com.luk3rr.mind.ui.theme.Space
 import kotlinx.coroutines.launch
+
+private val WIDE_DIALOG = 880.dp
+private const val EXPANDED_SHARE = 0.96f
 
 /** Where a task is written: a new one or one that is there. */
 @Composable
@@ -35,15 +44,25 @@ internal fun TaskDialog(model: PlanningModel, editor: TaskEditor) {
         return
     }
     val scope = rememberCoroutineScope()
+    // The dialog of Material stops at a narrow width, too little to write in.
+    val frame = if (editor.expanded) {
+        Modifier.fillMaxWidth(EXPANDED_SHARE).fillMaxHeight(EXPANDED_SHARE)
+    } else {
+        Modifier.widthIn(max = WIDE_DIALOG).fillMaxWidth(EXPANDED_SHARE)
+    }
     AlertDialog(
         onDismissRequest = model.boards::close,
+        modifier = frame.testTag("task-window"),
+        properties = DialogProperties(usePlatformDefaultWidth = false),
         title = {
             val id = model.plan?.subjects.orEmpty().flatMap { it.tasks }.firstOrNull { it.uid == editor.taskUid }?.id
-            Text(cardTitle(id, if (editor.taskUid == null) "Nova tarefa" else "Tarefa", LocalPalette.current.muted))
+            val name = if (editor.taskUid == null) "Nova tarefa" else "Tarefa"
+            DialogTitle(editor) { Text(cardTitle(id, name, LocalPalette.current.muted)) }
         },
         text = {
             Column(
-                Modifier.verticalScroll(rememberScrollState()).testTag("task-dialog"),
+                Modifier.then(if (editor.expanded) Modifier.fillMaxHeight() else Modifier)
+                    .verticalScroll(rememberScrollState()).testTag("task-dialog"),
                 verticalArrangement = Arrangement.spacedBy(Space.m),
             ) {
                 OutlinedTextField(
@@ -78,6 +97,21 @@ internal fun TaskDialog(model: PlanningModel, editor: TaskEditor) {
             }
         },
     )
+}
+
+/** What the dialog is, with the button that gives it the whole window or takes it back. */
+@Composable
+private fun DialogTitle(editor: TaskEditor, name: @Composable () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        name()
+        TextButton({ editor.expanded = !editor.expanded }, Modifier.testTag("task-expand")) {
+            Text(if (editor.expanded) "Recolher" else "Expandir")
+        }
+    }
 }
 
 /** The subject and the lane of a task. */

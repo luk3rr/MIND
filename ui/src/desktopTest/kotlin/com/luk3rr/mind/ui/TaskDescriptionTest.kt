@@ -22,6 +22,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.v2.runComposeUiTest
 import com.luk3rr.mind.core.planning.TaskDraft
 import com.luk3rr.mind.ui.app.Section
@@ -88,6 +89,33 @@ class TaskDescriptionTest {
         press("task-save")
         assertEquals("- [x] *feito*", planning.saved?.description)
     }
+
+    @Test
+    fun theDialogTakesTheWindowAndTheDescriptionIsDraggedTaller() = runComposeUiTest {
+        openBoard("um")
+        press("task-t0")
+        val narrow = width("task-window")
+        press("task-expand")
+        assertTrue(width("task-window") > narrow)
+        press("task-expand")
+        assertEquals(narrow, width("task-window"))
+
+        for (mode in listOf("rendered", "raw")) {
+            onNodeWithTag("task-description-mode-$mode").performScrollTo()
+            press("task-description-mode-$mode")
+            val tag = if (mode == "raw") "task-description" else "task-description-rendered"
+            val before = height(tag)
+            onNodeWithTag("task-description-resize").performScrollTo().performTouchInput {
+                swipeDown(startY = centerY, endY = centerY + 150f)
+            }
+            waitForIdle()
+            assertTrue(height(tag) > before + 50f, "$mode: ${height(tag)} after $before")
+        }
+    }
+
+    private fun ComposeUiTest.width(tag: String) = onNodeWithTag(tag).fetchSemanticsNode().size.width
+
+    private fun ComposeUiTest.height(tag: String) = onNodeWithTag(tag).fetchSemanticsNode().size.height
 
     @Test
     fun onlyAWebAddressIsHandedToTheSystem() = runComposeUiTest {

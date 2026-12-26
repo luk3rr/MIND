@@ -84,7 +84,7 @@ Todos em `com.luk3rr.mind.ui.controls`, com os mesmos nomes e parâmetros dos do
 | Ligar e desligar | `Checkbox` ou `Switch` do Material | |
 | As ações menos usadas de uma linha ou cartão | `ActionMenu` com `MenuAction` | "Mais" com seta; a ação destrutiva em `danger` |
 | Comparar dados | `DataTable` com `TableColumn` | Cabeçalho discreto em maiúsculas, linhas listradas, números à direita |
-| Escolher uma entre poucas opções | `Segmented` | Todas à vista numa moldura rebaixada, a escolhida preenchida; quebra linha quando não cabe (Gerar itens; "Renderizado" e "Raw" na descrição da tarefa) |
+| Escolher uma entre poucas opções | `Segmented` | Todas à vista numa moldura rebaixada, a escolhida preenchida; quebra linha quando não cabe (Gerar itens; "Renderizado" e "Raw" na descrição da tarefa, que tem alça de altura no diálogo largo, com "Expandir") |
 | Explicar um campo ou um bloco | `HelpButton`, ao lado do rótulo | "?" discreto que abre o texto no clique e no toque; a tela não traz parágrafos de instrução, só os erros |
 | Estado de algo | `Pill` | Etiqueta na cor do estado; nunca se clica |
 | Comparar uma taxa | `Meter`, junto do número | Barra curta |

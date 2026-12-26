@@ -74,6 +74,8 @@ fun OutlinedTextField(
     keyboardActions: KeyboardActions = KeyboardActions.Default,
     singleLine: Boolean = false,
     minLines: Int = 1,
+    /** The box takes all the height [modifier] gives the field, and the text starts at its top. */
+    tall: Boolean = false,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
@@ -103,16 +105,24 @@ fun OutlinedTextField(
         visualTransformation = visualTransformation,
         interactionSource = interaction,
         cursorBrush = SolidColor(colors.primary),
-        decorationBox = { text -> Decoration(around, value.isEmpty(), line, isError, text) },
+        decorationBox = { text -> Decoration(around, value.isEmpty(), line, isError, tall, text) },
     )
 }
 
 @Composable
-private fun Decoration(around: Around, empty: Boolean, line: Color, isError: Boolean, text: @Composable () -> Unit) {
+private fun Decoration(
+    around: Around,
+    empty: Boolean,
+    line: Color,
+    isError: Boolean,
+    tall: Boolean,
+    text: @Composable () -> Unit,
+) {
     val colors = MaterialTheme.colorScheme
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         around.label?.let { Quiet(colors.onSurfaceVariant, it) }
-        FieldBox(line) {
+        val box = if (tall) Modifier.weight(1f) else Modifier
+        FieldBox(line, box, if (tall) Alignment.Top else Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) {
                 if (empty) around.placeholder?.let { Quiet(colors.onSurfaceVariant, it) }
                 text()
@@ -125,15 +135,20 @@ private fun Decoration(around: Around, empty: Boolean, line: Color, isError: Boo
 }
 
 @Composable
-private fun FieldBox(line: Color, content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
+private fun FieldBox(
+    line: Color,
+    modifier: Modifier,
+    alignment: Alignment.Vertical,
+    content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit,
+) {
     Row(
-        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface, CONTROL_SHAPE)
+        modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface, CONTROL_SHAPE)
             .border(
                 1.dp,
                 line,
                 CONTROL_SHAPE,
             ).heightIn(min = TOUCH_TARGET).padding(horizontal = 10.dp, vertical = Space.xs),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = alignment,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         content = content,
     )

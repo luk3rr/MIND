@@ -25,6 +25,12 @@ class TaskEditor(val taskUid: String?, subjectUid: String, laneUid: String, task
     var due by mutableStateOf(task?.due?.date.orEmpty())
     var parentUid by mutableStateOf(task?.parent?.uid)
 
+    /** Whether the dialog takes the whole window. */
+    var expanded by mutableStateOf(false)
+
+    /** The height the description was dragged to, in dp; `null` while it follows its text. */
+    var descriptionHeight by mutableStateOf<Float?>(null)
+
     /** Whether the deletion of the task waits to be confirmed. */
     var deleting by mutableStateOf(false)
 

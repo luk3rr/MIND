@@ -28,7 +28,7 @@ private const val NO_PARENT = "Nenhuma"
 @Composable
 internal fun TaskFields(model: PlanningModel, editor: TaskEditor) {
     Markers(model, editor)
-    DescriptionField(editor, editor.description) { editor.description = it }
+    DescriptionField(editor)
     Tags(model, editor)
     DateField("task-due", "Prazo (opcional)", editor.due, model.plan?.today.orEmpty()) { editor.due = it }
     Parent(model, editor)

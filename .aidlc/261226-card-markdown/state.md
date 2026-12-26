@@ -23,3 +23,4 @@
 - Capturas do componente no desktop, Dracula e Alucard. No Alucard o código saía em caixa escura (a biblioteca segue o tema do sistema); corrigido, o que vale também para os cards de estudo.
 - Emulador de tablet (Dracula): card criado, salvo e reaberto renderizado, com título, quebra de linha, tarefa, link e tabela.
 - Não provado: tablet real, S Pen, Windows, abrir um link num aparelho, Alucard no emulador.
+- Diálogo largo, "Expandir" e alça: teste novo em `TaskDescriptionTest`, `make quality && make check` verdes, conferidos no emulador de tablet (Dracula). Com o teclado aberto, o diálogo expandido é empurrado para cima e o título e os botões ficam fora da tela até o teclado fechar.

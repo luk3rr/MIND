@@ -19,6 +19,10 @@ mudança de banco, de sync ou de protocolo.
 - FR-5: Cada quebra de linha do texto é uma linha na tela (descrições já escritas continuam iguais).
 - FR-6: Links abrem no navegador do sistema; só endereços `http`, `https` e `mailto`.
 - FR-7: Imagens não são buscadas; aparecem como texto (mesma regra dos cards de estudo).
+- FR-8: O diálogo da tarefa é largo (até 880 dp, ou o que a janela permitir) e o botão "Expandir" o faz ocupar quase a
+  janela toda; "Recolher" volta. (pedido do dono depois da primeira entrega)
+- FR-9: Uma alça sob a descrição muda a altura dela, nos dois modos; sem arrastar, a altura acompanha o texto. Nem a
+  altura nem o "Expandir" são lembrados depois de fechar o diálogo.
 
 ## Não funcionais
 
