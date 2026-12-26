@@ -10,10 +10,13 @@ package com.luk3rr.mind.ui.app
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -36,10 +39,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.contract.AnalysisState
 import com.luk3rr.mind.core.contract.MaterialView
@@ -61,6 +66,13 @@ private const val ESTIMATE_PAUSE_MS = 300L
 private const val RUNS_POLL_MS = 1000L
 private const val ANALYSIS_POLL_MS = 1500L
 private val FORM_WIDTH = 760.dp
+
+// Widths of the content, not of the window: from the first the form takes two columns, and the second leaves room
+// for the recent generations beside it.
+private val COLUMNS_FROM = WIDE_LAYOUT
+private val RUNS_BESIDE_FROM = WIDE_LAYOUT + 480.dp
+private const val FORM_SHARE = 6f
+private const val RUNS_SHARE = 5f
 private val NUMBER_WIDTH = 110.dp
 
 /** Generate cards or questions from a material (or from the mistakes in a topic) and follow the generations. */
@@ -68,23 +80,105 @@ private val NUMBER_WIDTH = 110.dp
 fun GerarScreen(model: GerarModel, canWrite: Boolean, onLibrary: () -> Unit, onReview: (RunView) -> Unit) {
     LaunchedEffect(model) { model.load() }
     KeepUpToDate(model, canWrite)
-    Column(
-        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
+    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("Gerar", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.testTag(SCREEN_TITLE_TAG))
         model.error?.let { Notice(it, MaterialTheme.colorScheme.error) }
         if (model.loaded) {
-            Column(Modifier.widthIn(max = FORM_WIDTH), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (model.trainTopic == null && model.indexed.isEmpty()) {
-                    NoMaterial(onLibrary)
-                } else {
-                    GenerationForm(model, canWrite)
+            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+                val runs: @Composable () -> Unit = { RunsList(model, canWrite, onReview) }
+                when {
+                    maxWidth >= RUNS_BESIDE_FROM -> RunsBeside(model, canWrite, onLibrary, runs)
+                    maxWidth >= COLUMNS_FROM -> FormColumn(model, canWrite, onLibrary, Modifier.fillMaxSize(), runs)
+                    else -> Stacked(model, canWrite, onLibrary, runs)
                 }
-                RunsList(model, canWrite, onReview)
             }
         }
     }
+}
+
+/** The widest window: the form on one side and the recent generations on the other, each scrolling on its own. */
+@Composable
+private fun RunsBeside(model: GerarModel, canWrite: Boolean, onLibrary: () -> Unit, runs: @Composable () -> Unit) {
+    Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        FormColumn(model, canWrite, onLibrary, Modifier.weight(FORM_SHARE))
+        Scrolling(Modifier.weight(RUNS_SHARE).fillMaxHeight().testTag("generate-runs-side")) { runs() }
+    }
+}
+
+/**
+ * The form with "De onde" and "O que gerar" side by side. The cost and the button follow what is above them and stay
+ * in sight when that no longer fits and scrolls.
+ */
+@Composable
+private fun FormColumn(
+    model: GerarModel,
+    canWrite: Boolean,
+    onLibrary: () -> Unit,
+    modifier: Modifier,
+    below: @Composable () -> Unit = {},
+) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        val empty = model.trainTopic == null && model.indexed.isEmpty()
+        Scrolling(Modifier.weight(1f, fill = false).fillMaxWidth()) {
+            if (empty) {
+                NoMaterial(onLibrary)
+            } else {
+                SideBySide({ Source(model, canWrite) }, { OutputBlock(model) })
+                ExtraBlock(model)
+            }
+            below()
+        }
+        if (!empty) {
+            FormError(model)
+            SubmitBlock(model, canWrite)
+        }
+    }
+}
+
+/**
+ * Two halves, the first at least as tall as the second. The second is measured first instead of asking for intrinsic
+ * heights, which come out too short for rows that wrap.
+ */
+@Composable
+private fun SideBySide(first: @Composable () -> Unit, second: @Composable () -> Unit) {
+    Layout(listOf(first, second)) { (firsts, seconds), constraints ->
+        val gap = 12.dp.roundToPx()
+        val half = (constraints.maxWidth - gap) / 2
+        val right = seconds.single().measure(Constraints(minWidth = half, maxWidth = half))
+        val left = firsts.single().measure(Constraints(minWidth = half, maxWidth = half, minHeight = right.height))
+        layout(constraints.maxWidth, maxOf(left.height, right.height)) {
+            left.placeRelative(0, 0)
+            right.placeRelative(half + gap, 0)
+        }
+    }
+}
+
+/** A narrow window: everything in one column, scrolling together. */
+@Composable
+private fun Stacked(model: GerarModel, canWrite: Boolean, onLibrary: () -> Unit, runs: @Composable () -> Unit) {
+    Scrolling(Modifier.fillMaxSize()) {
+        Column(Modifier.widthIn(max = FORM_WIDTH), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (model.trainTopic == null && model.indexed.isEmpty()) {
+                NoMaterial(onLibrary)
+            } else {
+                FormError(model)
+                Source(model, canWrite)
+                OutputBlock(model)
+                ExtraBlock(model)
+                SubmitBlock(model, canWrite)
+            }
+            runs()
+        }
+    }
+}
+
+@Composable
+private fun Scrolling(modifier: Modifier, content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        modifier.verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        content = content,
+    )
 }
 
 /** The estimate follows the form, the analysis is asked for once, and what is still going is asked about again. */
@@ -124,19 +218,24 @@ private fun NoMaterial(onLibrary: () -> Unit) {
     }
 }
 
-/** The form in blocks: where the items come from, what is made and, folded, what else can be asked. */
 @Composable
-private fun GenerationForm(model: GerarModel, canWrite: Boolean) {
+private fun FormError(model: GerarModel) {
     model.formError?.let { Notice(it, MaterialTheme.colorScheme.error, Modifier.testTag("generate-error")) }
-    if (model.trainTopic == null) SourceBlock(model, canWrite) else Block { TrainingBanner(model) }
-    OutputBlock(model)
-    ExtraBlock(model)
-    SubmitBlock(model, canWrite)
+}
+
+/** Where the items come from: a material or, in a training, the mistakes of a topic. */
+@Composable
+private fun Source(model: GerarModel, canWrite: Boolean, modifier: Modifier = Modifier) {
+    if (model.trainTopic == null) {
+        SourceBlock(model, canWrite, modifier)
+    } else {
+        Block(modifier) { TrainingBanner(model) }
+    }
 }
 
 @Composable
-private fun Block(content: @Composable ColumnScope.() -> Unit) {
-    Card(Modifier.fillMaxWidth()) {
+private fun Block(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    Card(modifier.fillMaxWidth()) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp), content = content)
     }
 }
@@ -191,9 +290,9 @@ private fun TrainingBanner(model: GerarModel) {
 
 /** The material, what is known about it and the pages to use. */
 @Composable
-private fun SourceBlock(model: GerarModel, canWrite: Boolean) {
+private fun SourceBlock(model: GerarModel, canWrite: Boolean, modifier: Modifier) {
     val material = model.material ?: return
-    Block {
+    Block(modifier) {
         Heading(
             "De onde",
             "Os itens saem do material escolhido. As tags só encurtam a lista: o material precisa ter todas as " +
@@ -350,12 +449,12 @@ private fun NumberField(
 
 /** What to generate, of which type and how many. */
 @Composable
-private fun OutputBlock(model: GerarModel) {
+private fun OutputBlock(model: GerarModel, modifier: Modifier = Modifier) {
     val form = model.form
     val cards = form.kind == GenerationKind.CARDS
     val types = if (cards) CARD_TYPES else QUESTION_PROFILES
     val kinds = GenerationKind.entries
-    Block {
+    Block(modifier) {
         Heading(
             "O que gerar",
             "Escolha o formato dos itens. De 1 a ${form.kind.most} por geração.",

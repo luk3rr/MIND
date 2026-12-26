@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.toAwtImage
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
@@ -19,7 +20,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.test.v2.runSkikoComposeUiTest
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.contract.DiscardNote
 import com.luk3rr.mind.ui.app.MindApp
@@ -58,7 +59,7 @@ class GerarScreenshots {
 
     private fun shoot(name: String, dark: Boolean, width: Int, height: Int, scrollTo: String? = null) {
         val target = folder ?: return
-        runComposeUiTest {
+        runSkikoComposeUiTest(Size(width.toFloat(), height.toFloat())) {
             val core = core()
             setContent {
                 MindTheme(darkTheme = dark) {
@@ -86,5 +87,8 @@ class GerarScreenshots {
         shoot("gerar-1-formulario-desktop-escuro", true, 1000, 800)
         shoot("gerar-2-geracoes-desktop-escuro", true, 1000, 800, "generation-review-1")
         shoot("gerar-3-tablet-claro", false, 800, 1280)
+        shoot("gerar-4-largo-escuro", true, 2300, 1100)
+        shoot("gerar-5-medio-claro", false, 1280, 800)
+        shoot("gerar-6-limite-escuro", true, 1600, 900)
     }
 }

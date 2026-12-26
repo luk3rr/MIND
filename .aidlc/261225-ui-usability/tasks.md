@@ -19,3 +19,8 @@ Verificação: `make quality && make check`; app empacotado no PC e emulador, em
 - [x] Formulário em blocos, opções segmentadas, quantidade com − e +, opcionais fechados
 - [x] Explicações em "?" (clique e toque)
 - [x] Testes, guia de estilo e prova
+
+## Entrega 4 — Gerar em janela larga (RF-8): mockup antes
+- [x] Mockup aprovado (`mockups/generate-wide.html`)
+- [x] Colunas pela largura do conteúdo (840 dp e 1320 dp), botão fora da área que rola
+- [x] Testes de disposição por largura, guia de estilo e prova

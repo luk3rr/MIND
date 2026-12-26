@@ -1,0 +1,66 @@
+<!doctype html><meta charset="utf-8"><title>Gerar em janela larga</title>
+<style>
+.ctl{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;font:13px system-ui,sans-serif}
+.ctl button{padding:5px 10px;border:1px solid #8884;border-radius:4px;background:transparent;color:var(--foreground,#666);cursor:pointer}
+.ctl button.on{background:#BD93F9;color:#21222C;border-color:#BD93F9}
+.cap{font:12.5px system-ui,sans-serif;color:var(--muted-foreground,#777);margin-bottom:8px}
+.app{--bg:#282A36;--panel:#21222C;--frame:#191A21;--raised:#343746;--line:#44475A;--text:#F8F8F2;--mut:#A7ABBE;--acc:#BD93F9;--onacc:#21222C;--ok:#50FA7B;--warn:#FFB86C;background:var(--bg);color:var(--text);font:13.5px system-ui,sans-serif;border-radius:8px;display:flex;overflow:hidden}
+.app.light{--bg:#FFFBEB;--panel:#F5F0DC;--frame:#EBE6D1;--raised:#fff;--line:#D9D4C0;--text:#1F1F1F;--mut:#5F5A45;--acc:#644AC9;--onacc:#fff;--ok:#14710A;--warn:#A34D14}
+.menu{width:200px;flex:none;background:var(--frame);border-right:1px solid var(--line);padding:12px 8px;display:flex;flex-direction:column;gap:2px}
+.menu b{padding:0 8px 8px}.menu span{padding:6px 10px;border-radius:4px;color:var(--mut)}.menu span.on{background:var(--raised);color:var(--text);box-shadow:inset 2px 0 var(--acc)}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.tabs{background:var(--frame);padding:4px 8px 0;display:flex;gap:4px}.tabs span{padding:6px 14px;border-radius:6px 6px 0 0;color:var(--mut)}.tabs span.on{background:var(--bg);color:var(--text)}
+.page{padding:16px;display:flex;flex-direction:column;gap:12px;flex:1;min-height:0}
+h2{font-size:20px;margin:0}h3{font-size:14.5px;margin:0;display:flex;gap:8px;align-items:center}
+.body{display:flex;gap:16px;flex:1;min-height:0}
+.form{display:flex;flex-direction:column;gap:12px;min-width:0;flex:6}
+.scroll{display:flex;flex-direction:column;gap:12px;overflow:auto;flex:0 1 auto;min-height:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:stretch}
+.side{flex:5;min-width:0;display:flex;flex-direction:column;gap:8px;overflow:auto}
+.block{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.q{width:18px;height:18px;border-radius:50%;border:1px solid var(--line);background:var(--raised);color:var(--mut);font-size:11px;display:inline-flex;align-items:center;justify-content:center;font-weight:400}
+.l{font-size:12.5px;color:var(--mut);display:flex;gap:6px;align-items:center}
+.in{height:30px;box-sizing:border-box;border:1px solid var(--line);border-radius:4px;background:var(--raised);display:inline-flex;align-items:center;padding:0 10px;gap:8px;align-self:flex-start;white-space:nowrap}
+.seg{display:flex;flex-wrap:wrap;gap:2px;background:var(--frame);border:1px solid var(--line);border-radius:6px;padding:2px;align-self:flex-start}
+.seg span{padding:4px 12px;border-radius:4px}.seg span.on{background:var(--acc);color:var(--onacc)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.go{flex-direction:row;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.btn{background:var(--acc);color:var(--onacc);border-radius:4px;padding:6px 20px;font-weight:600;white-space:nowrap}
+.tb{background:var(--panel);border:1px solid var(--line);border-radius:6px;font-size:12.5px}
+.tr{display:grid;grid-template-columns:2.4fr 1.3fr 1.5fr 1.1fr .6fr auto;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line);align-items:center}
+.tr.h{font-size:11px;color:var(--mut);text-transform:uppercase}
+.tr.c{grid-template-columns:2.4fr 1.1fr .6fr auto}
+.pill{font-size:11.5px;border:1px solid var(--ok);color:var(--ok);border-radius:10px;padding:0 8px;white-space:nowrap;justify-self:start}
+.pill.w{border-color:var(--warn);color:var(--warn)}
+.small{padding:3px 10px;font-size:12px}
+</style>
+<div class="ctl" id="ctl"></div><div class="cap" id="cap"></div><div id="fit"><div class="app" id="app"></div></div>
+<script>
+const views={wide:['Larga (monitor, ~2300 px)',2100,900,'Três áreas: "De onde" e "O que gerar" lado a lado, custo e botão logo abaixo (presos no rodapé quando o formulário não couber), "Gerações recentes" na coluna da direita (rola sozinha).'],
+medium:['Média (notebook / tablet deitado)',1280,800,'"De onde" e "O que gerar" lado a lado; "Gerações recentes" embaixo; custo e botão sempre à vista abaixo da área que rola.'],
+narrow:['Estreita (tablet em pé)',760,1000,'Uma coluna, como está hoje.']};
+let v='wide',light=false,open=false;
+const src=`<div class="block"><h3>De onde <i class="q">?</i></h3><span class="in">Material: <b>Biologia celular</b> ⌄</span><div class="l">Páginas (opcional) <i class="q">?</i></div><div class="row"><span class="in" style="width:110px;color:var(--mut)">início</span>até<span class="in" style="width:110px;color:var(--mut)">fim</span></div><div class="row" style="color:var(--mut)">Disciplina: Biologia celular <span style="color:var(--acc)">Alterar</span></div></div>`;
+const out=`<div class="block"><h3>O que gerar <i class="q">?</i></h3><div class="seg"><span class="on">Cards</span><span>Questões</span></div><div class="l">Tipo de card</div><div class="seg"><span class="on">Pergunta e resposta</span><span>Lacuna</span><span>Comparativo (X vs Y)</span><span>Verdadeiro ou falso</span></div><div class="l">Quantidade</div><div class="row"><span class="in">−</span><span class="in" style="width:110px">20</span><span class="in">+</span></div></div>`;
+const extra=()=>`<div class="block"><h3 id="fold" style="cursor:pointer">${open?'▾':'▸'} Ajustes opcionais <span class="l">tópico, instruções, variações</span></h3>${open?'<div class="l">Tópico <i class="q">?</i></div><span class="in" style="align-self:stretch;color:var(--mut)">Automático: o modelo escolhe</span><div class="l">Instruções para o modelo <i class="q">?</i></div><span class="in" style="align-self:stretch;height:70px;color:var(--mut)">Ex.: só questões de aplicação</span><div>☐ Criar variações dos itens já aprovados <i class="q">?</i></div>':''}</div>`;
+const go=`<div class="block go"><span style="color:var(--mut)">Custo estimado: ~US$ 0,012</span><span class="btn">Gerar cards</span></div>`;
+function recent(compact){const rows=[['Biologia celular · págs. 1–8','25/12 15:00','Cards · pergunta e resposta','Concluída','7/10','Revisar (7)'],['Membranas','24/12 10:12','Questões · certo/errado','Gerando','3/20',''],['Genética','22/12 09:40','Cards · lacuna','Concluída','20/20','']];
+ const head=compact?['Origem','Situação','Itens','']:['Origem','Data','Tipo','Situação','Itens',''];
+ return `<h3>Gerações recentes</h3><div class="tb"><div class="tr h${compact?' c':''}">${head.map(h=>`<span>${h}</span>`).join('')}</div>`+rows.map(r=>{const p=`<span class="pill${r[3]=='Gerando'?' w':''}">${r[3]}</span>`,b=r[5]?`<span class="btn small">${r[5]}</span>`:'<span></span>';return `<div class="tr${compact?' c':''}">`+(compact?`<span>${r[0]}</span>${p}<span>${r[4]}</span>${b}`:`<span>${r[0]}</span><span>${r[1]}</span><span>${r[2]}</span>${p}<span>${r[4]}</span>${b}`)+'</div>'}).join('')+'</div>'}
+function draw(){
+ const [,w,h,cap]=views[v];document.getElementById('cap').textContent=cap;
+ let page;
+ if(v=='wide')page=`<div class="body"><div class="form"><div class="scroll"><div class="two">${src}${out}</div>${extra()}</div>${go}</div><div class="side">${recent(true)}</div></div>`;
+ else if(v=='medium')page=`<div class="scroll"><div class="two">${src}${out}</div>${extra()}${recent(false)}</div>${go}`;
+ else page=`<div class="scroll">${src}${out}${extra()}${go}${recent(true)}</div>`;
+ const menu=v=='narrow'?'':'<div class="menu"><b>MIND</b><span>Hoje</span><span>Plano</span><span>Biblioteca</span><span class="on">Gerar</span><span>Estudar</span><span>Estatísticas</span><span>Chat</span></div>';
+ const a=document.getElementById('app');a.className='app'+(light?' light':'');a.style.width=w+'px';a.style.height=h+'px';
+ a.innerHTML=menu+`<div class="main"><div class="tabs"><span class="on">Gerar</span><span>Revisão</span></div><div class="page"><h2>Gerar</h2>${page}</div></div>`;
+ const fit=document.getElementById('fit');a.style.zoom=Math.min(1,(document.body.clientWidth||w)/w);
+ document.getElementById('fold').onclick=()=>{open=!open;draw()};
+ const c=document.getElementById('ctl');c.innerHTML='';
+ const add=(t,on,f)=>{const b=document.createElement('button');b.textContent=t;if(on)b.className='on';b.onclick=()=>{f();draw()};c.append(b)};
+ Object.entries(views).forEach(([k,x])=>add(x[0],k==v,()=>v=k));add('Opcionais abertos',open,()=>open=!open);add(light?'Alucard':'Dracula',false,()=>light=!light);
+}
+addEventListener('resize',draw);draw();
+</script>

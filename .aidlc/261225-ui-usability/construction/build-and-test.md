@@ -23,3 +23,11 @@
 - Emulador de tablet: a mesma tela, "?" por toque, Dracula e Alucard.
 - Achado e corrigido na prova: vão acima do campo "Tópico" (rótulo vazio).
 - Não provado: geração real com provedor de IA (sem chave nos dados de teste), tablet real e S Pen.
+
+## Entrega 4 (2026-12-25)
+- `make quality`: tudo ok. `make check`: código de saída 0.
+- Testes novos em `GerarScreenTest`: disposição em 1900, 1300 e 800 de largura, e a quantidade com altura inteira.
+- App empacotado no PC (Xvfb, dados fictícios): 2300, 1300 e 800 de largura, Dracula e Alucard; com os opcionais abertos o botão fica no rodapé.
+- Emulador de tablet: paisagem em duas colunas (Alucard e Dracula) e retrato em uma coluna (Dracula).
+- Achado e corrigido nas fotos: a linha "Quantidade" ficava esmagada ao igualar as colunas por altura intrínseca.
+- Não provado: gerações recentes com linhas no app empacotado e no emulador (sem chave de IA; visto só nas fotos dos testes), tablet real e S Pen.

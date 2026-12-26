@@ -14,8 +14,8 @@
 ### Inception
 - [x] 1.1 Intent capture
 - [x] 2.3 Requirements
-- [x] 2.5 Mockups (entregas 2 e 3 aprovadas)
+- [x] 2.5 Mockups (entregas 2, 3 e 4 aprovadas)
 - [x] 2.9 Delivery planning
 ### Construction
-- [x] 3.5 Code generation (três entregas prontas)
+- [x] 3.5 Code generation (quatro entregas prontas)
 - [x] 3.6 Build and test

@@ -6,6 +6,8 @@
 
 package com.luk3rr.mind.ui
 
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
@@ -17,6 +19,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.test.v2.runSkikoComposeUiTest
 import com.luk3rr.mind.core.contract.AnalysisState
 import com.luk3rr.mind.core.contract.DiscardNote
 import com.luk3rr.mind.core.contract.FieldError
@@ -31,6 +34,8 @@ import kotlin.test.assertTrue
 
 private const val PAUSE_MS = 400L
 private const val POLL_MS = 1100L
+private const val WINDOW_HEIGHT = 2000f
+private const val MIN_CONTROL_PX = 24f
 
 @Suppress("TooManyFunctions")
 @OptIn(ExperimentalTestApi::class)
@@ -75,6 +80,46 @@ class GerarScreenTest {
     private fun ComposeUiTest.shows(tag: String, text: String) {
         // A row that opens reads as one thing; what is written inside it is found in the unmerged tree.
         onNodeWithTag(tag, useUnmergedTree = true).performScrollTo().assertTextContains(text, substring = true)
+    }
+
+    /** Where the two blocks of the form and the recent generations sit in a window [width] dp wide. */
+    private fun layoutAt(width: Int, check: (output: Rect, pages: Rect, runs: Rect, button: Rect) -> Unit) =
+        runSkikoComposeUiTest(Size(width.toFloat(), WINDOW_HEIGHT)) {
+            review.runs += run(1)
+            show(
+                ScriptedCore(
+                    ScriptedStudy(cards(1)),
+                    library = library,
+                    materials = materials,
+                    review = review,
+                    generation = generation,
+                ),
+                width,
+            )
+            onNodeWithText("Gerar").performClick()
+            settle()
+            fun at(tag: String) = onNodeWithTag(tag, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+            // Halves made equal in height must not squash what wraps inside them.
+            assertTrue(at("generate-quantity-more").height >= MIN_CONTROL_PX, "the quantity keeps its height")
+            check(at("generate-kind-card"), at("generate-pageFrom"), at("generation-status-1"), at("generate-start"))
+        }
+
+    @Test
+    fun aVeryWideWindowPutsTheRecentGenerationsBesideTheForm() = layoutAt(1900) { output, pages, runs, button ->
+        assertTrue(output.left > pages.right, "the two blocks sit side by side")
+        assertTrue(runs.left > button.right, "the generations are beside the form")
+    }
+
+    @Test
+    fun aWideWindowPutsTheBlocksSideBySideAndTheGenerationsBelow() = layoutAt(1300) { output, pages, runs, button ->
+        assertTrue(output.left > pages.right, "the two blocks sit side by side")
+        assertTrue(runs.top < button.top && runs.left < button.right, "the button stays under what scrolls")
+    }
+
+    @Test
+    fun aNarrowWindowKeepsOneColumn() = layoutAt(800) { output, pages, runs, button ->
+        assertTrue(output.top > pages.bottom, "the blocks are stacked")
+        assertTrue(runs.top > button.bottom, "the generations come after the button")
     }
 
     @Test

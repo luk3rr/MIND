@@ -17,6 +17,7 @@ Aprovado pelo dono em 2026-12-25. PC e tablet; celular fora.
 | RF-5 | As abas de Estudar (Cards, Questões, Caderno de erros) permitem criar um item novo. |
 | RF-6 | Redesenhar Gerar: instruções em "?" discretos (abrem por mouse e por toque), opções claramente distintas de textos, tela intuitiva. |
 | RF-7 | Em "Novo item", espaçar as opções de tipo quando quebram de linha. |
+| RF-8 | Gerar em janela larga usa o espaço: "De onde" e "O que gerar" lado a lado, gerações recentes ao lado, custo e botão sempre à vista; em tela estreita, uma coluna (item 120, 2026-12-25; só a tela Gerar, por decisão do dono). |
 
 Decisões: pastas existentes viram tags (com cópia do banco antes, M-45); clique na capa de PDF abre a leitura; em Estudar a ação é o diálogo manual "Novo item".
 

@@ -127,6 +127,9 @@ Regras de uso:
   abrem o seletor (`PdfPickerHost`): diálogo com busca e lista em grupos (Recentes, materiais, livros). Fora do leitor,
   enquanto houver PDF aberto, "Abertos (n)" fica no canto superior direito de toda tela (`PdfMenu`, `SectionRow`).
 - **Abaixo de 840 dp:** abas embaixo no lugar do menu, sem barra de status.
+- **Colunas numa tela:** pela largura do conteúdo, não da janela. A partir de 840 dp (`WIDE_LAYOUT`), blocos que se
+  preenchem juntos vão lado a lado; no Gerar, a partir de 1320 dp as gerações recentes ganham uma coluna própria à direita,
+  e o custo e o botão ficam fora da área que rola. Abaixo disso, uma coluna só.
 - **Modo leitura:** o botão "Modo leitura" do leitor (ou F no PC) tira tudo o que é do app e deixa as páginas, com
   uma etiqueta "página / total" no canto de baixo. Tocar ou clicar nas páginas sem arrastar mostra uma barra flutuante
   na cor `frame` com "‹ Sair do modo leitura", a página, "Abertos (n)" e "Foco". O **modo foco** é o modo leitura com a
