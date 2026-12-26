@@ -24,8 +24,7 @@ import com.luk3rr.mind.core.study.clozePlain
 private const val ITEMS_PER_PAGE = 20
 
 /** What a change in many items did, in a sentence. */
-private fun doneText(result: BulkResult) = "${result.changed} item(ns) alterado(s)" +
-    if (result.skipped > 0) "; ${result.skipped} não se aplicava(m)." else "."
+private fun doneText(result: BulkResult) = bulkText(result.changed, result.skipped)
 
 /** Every item of the workspace in one place: find them, fix them and act on many at once. */
 @Suppress("TooManyFunctions") // one small function per thing the person can do in the list
@@ -102,15 +101,22 @@ class ItemsModel(private val core: CoreApi, private val workspaceId: Int) {
     /** Applies [action] to the selected items; the topic is used by [BulkAction.TOPIC] only. */
     suspend fun bulk(action: BulkAction, topic: String? = null) {
         if (selected.isEmpty()) return
+        apply(selected.toList(), action, topic, selected)
+    }
+
+    /** Applies [action] to one item from its row; the selection stays. */
+    suspend fun one(id: Int, action: BulkAction) = apply(listOf(id), action, null, emptySet())
+
+    private suspend fun apply(ids: List<Int>, action: BulkAction, topic: String?, done: Set<Int>) {
         val input = try {
-            BulkInput(workspaceId, selected.toList(), action, topic)
+            BulkInput(workspaceId, ids, action, topic)
         } catch (_: IllegalArgumentException) {
             error = "Há itens demais selecionados ou o tópico passou do tamanho máximo."
             return
         }
         when (val result = core.review.bulk(input)) {
             is Result.Ok -> {
-                selected = emptySet()
+                selected = selected - done
                 load()
                 notice = doneText(result.data)
             }

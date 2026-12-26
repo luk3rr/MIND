@@ -73,9 +73,9 @@ fun ItemsScreen(model: ItemsModel, novo: NovoItemModel, importer: ImportModel, c
     }
 }
 
-/** The ways to add items: writing one or importing a spreadsheet. */
+/** The ways to add items: writing one or importing a spreadsheet. The same in the list of items and in the review. */
 @Composable
-private fun NewItems(novo: NovoItemModel, importer: ImportModel) {
+internal fun NewItems(novo: NovoItemModel, importer: ImportModel) {
     val scope = rememberCoroutineScope()
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Button({ scope.launch { novo.start() } }, Modifier.heightIn(min = TOUCH_TARGET).testTag("novo-open")) {

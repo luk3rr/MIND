@@ -193,4 +193,21 @@ class RevisaoScreensTest {
         waitForIdle()
         onNodeWithTag("open-run-1").assertIsDisplayed()
     }
+
+    @Test
+    fun theSelectionLosesItsTopicAndIsGivenUp() = runTallUiTest {
+        val review = review()
+        open(review, runId = 1)
+
+        onNodeWithTag("select-all").performClick()
+        onNodeWithTag("selected-count").assertTextContains("3 selecionados")
+        onNodeWithTag("bulk-no-topic").performClick()
+        waitForIdle()
+
+        onNodeWithTag("review-notice").assertTextContains("3 itens mudaram.")
+        assertTrue(review.calls.single().startsWith("bulk:topic:"))
+        onNodeWithTag("select-1").performClick()
+        onNodeWithTag("bulk-clear").performClick()
+        onNodeWithTag("selected-count").assertDoesNotExist()
+    }
 }

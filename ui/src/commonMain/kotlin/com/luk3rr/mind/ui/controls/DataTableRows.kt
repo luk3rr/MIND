@@ -65,10 +65,12 @@ internal fun <T> TableRow(
     modifier: Modifier,
     tag: String?,
     detail: (@Composable (T) -> Unit)? = null,
+    onPress: (() -> Unit)? = null,
 ) {
     var open by remember { mutableStateOf(false) }
     val expands = layout.hidden.isNotEmpty() || detail != null
-    val pressed = if (expands) modifier.clickable { open = !open } else modifier
+    val press = onPress ?: { open = !open }.takeIf { expands }
+    val pressed = if (press != null) modifier.clickable(onClick = press) else modifier
     Column(if (tag == null) pressed else pressed.testTag(tag)) {
         Row(
             Modifier.heightIn(min = TOUCH_TARGET).padding(horizontal = COLUMN_GAP, vertical = Space.xs),
@@ -85,7 +87,9 @@ internal fun <T> TableRow(
                 Icon(
                     openIcon,
                     contentDescription = if (open) "Ver menos" else "Ver mais",
-                    Modifier.size(EXPANDER_WIDTH).rotate(if (open) UPSIDE_DOWN else 0f),
+                    Modifier.size(EXPANDER_WIDTH)
+                        .then(if (onPress != null) Modifier.clickable { open = !open } else Modifier)
+                        .rotate(if (open) UPSIDE_DOWN else 0f),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }

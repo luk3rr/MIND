@@ -69,17 +69,22 @@ sealed interface ReviewView {
 /** What the person is told when a change is refused: the fields' messages, else the general one. */
 private fun Result.Fail.text(): String = error.fields?.joinToString(" ") { it.message } ?: error.message
 
-private fun plural(count: Int, one: String, many: String) = if (count == 1) "1 $one" else "$count $many"
+/** "1 aprovado", "2 aprovados": the number with its word, in the singular or the plural. */
+internal fun countText(count: Int, one: String, many: String) = if (count == 1) "1 $one" else "$count $many"
 
 /** What a review step did, in a sentence: "2 aprovados, 1 ignorado." */
 internal fun resultText(result: ReviewResult): String {
     val parts = listOfNotNull(
-        result.approved.takeIf { it > 0 }?.let { plural(it, "aprovado", "aprovados") },
-        result.discarded.takeIf { it > 0 }?.let { plural(it, "descartado", "descartados") },
-        result.skipped.takeIf { it > 0 }?.let { plural(it, "ignorado", "ignorados") },
+        result.approved.takeIf { it > 0 }?.let { countText(it, "aprovado", "aprovados") },
+        result.discarded.takeIf { it > 0 }?.let { countText(it, "descartado", "descartados") },
+        result.skipped.takeIf { it > 0 }?.let { countText(it, "ignorado", "ignorados") },
     )
     return if (parts.isEmpty()) "Nada mudou." else parts.joinToString(", ") + "."
 }
+
+/** What a change in many items did, the same in the list of items and in the review. */
+internal fun bulkText(changed: Int, skipped: Int): String = countText(changed, "item mudou", "itens mudaram") +
+    if (skipped > 0) ", ${countText(skipped, "ignorado", "ignorados")}." else "."
 
 /** What the search of a list of generations reads in one of them. */
 internal fun runText(run: RunView) =
@@ -179,6 +184,10 @@ class RevisaoModel(private val core: CoreApi, private val workspaceId: Int) {
         selected = itemSlice().matched.map { it.id }.toSet()
     }
 
+    fun selectPage() {
+        selected = selected + itemSlice().items.map { it.id }
+    }
+
     fun clearSelection() {
         selected = emptySet()
     }
@@ -223,8 +232,7 @@ class RevisaoModel(private val core: CoreApi, private val workspaceId: Int) {
         if (ids.isEmpty()) return
         when (val result = core.review.bulk(BulkInput(workspaceId, ids, action, topic))) {
             is Result.Ok -> {
-                notice = plural(result.data.changed, "item mudou", "itens mudaram") +
-                    if (result.data.skipped > 0) ", ${plural(result.data.skipped, "ignorado", "ignorados")}." else "."
+                notice = bulkText(result.data.changed, result.data.skipped)
                 selected = emptySet()
                 afterChange()
             }

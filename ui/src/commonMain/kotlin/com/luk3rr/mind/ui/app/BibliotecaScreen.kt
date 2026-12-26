@@ -231,7 +231,6 @@ private fun LibraryHeader(
         AddButtons(model, canWrite, scope, onPage)
         TagFilter(model.narrowing, model::toggleTag, model::clearFilter)
         FilterSummary(model.narrowing, model.visibleMaterials.size)
-        if (model.selecting) MarkedMaterials(model, onTags)
         if (model.loaded && model.visibleMaterials.isEmpty()) EmptyList(model)
         ListSearch(
             model.materialsPosition,
@@ -240,6 +239,7 @@ private fun LibraryHeader(
             "materials-search",
         )
         ListActions(model, canWrite)
+        if (model.selecting) MarkedMaterials(model, onTags)
         val none = model.materialsPosition.matched(model.visibleMaterials) { "${it.title} ${it.kind} ${it.filename}" }
         if (none.isEmpty()) NoMatches(model.materialsPosition)
     }
@@ -264,12 +264,15 @@ private fun AddButtons(model: BibliotecaModel, canWrite: Boolean, scope: Corouti
 /** What is done with the materials marked in the list. */
 @Composable
 private fun MarkedMaterials(model: BibliotecaModel, onTags: (List<Int>) -> Unit) {
+    var deleting: List<MaterialView>? by remember { mutableStateOf(null) }
     SelectionBar(
         model.selected.size,
         { onTags(model.selected.toList()) },
+        { deleting = model.materials.filter { it.id in model.selected } },
         { model.selectAll(model.visibleMaterials.map { it.id }) },
         model::clearSelection,
     )
+    deleting?.let { DeleteMarkedDialog(it, model) { deleting = null } }
 }
 
 /** The order of the list and the way to start marking materials. */

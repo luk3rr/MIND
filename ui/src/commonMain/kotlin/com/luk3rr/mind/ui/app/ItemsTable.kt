@@ -6,6 +6,7 @@
 
 package com.luk3rr.mind.ui.app
 
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Checkbox
@@ -13,15 +14,19 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.luk3rr.mind.core.contract.BulkAction
 import com.luk3rr.mind.core.contract.ItemInfo
 import com.luk3rr.mind.core.study.clozePlain
+import com.luk3rr.mind.ui.controls.ActionMenu
 import com.luk3rr.mind.ui.controls.Card
 import com.luk3rr.mind.ui.controls.DataTable
+import com.luk3rr.mind.ui.controls.MenuAction
 import com.luk3rr.mind.ui.controls.Pill
 import com.luk3rr.mind.ui.controls.TableColumn
 import com.luk3rr.mind.ui.controls.TextButton
@@ -36,7 +41,7 @@ private val ITEM_WIDTH = 180.dp
 private val NAME_WIDTH = 96.dp
 private val SHORT_WIDTH = 72.dp
 private val STATUS_WIDTH = 80.dp
-private val EDIT_WIDTH = 68.dp
+private val ACTIONS_WIDTH = 144.dp
 
 /** One page of the items, one in each row. */
 @Composable
@@ -50,10 +55,24 @@ internal fun ItemsTable(items: List<ItemInfo>, model: ItemsModel, canWrite: Bool
         words("Origem", SHORT_WIDTH) { originLabel(it.origin) },
         words("Fonte", NAME_WIDTH, grow = 0.5f) { sourceOf(it) },
         TableColumn("Situação", STATUS_WIDTH, primary = true) { Status(it.status) },
-        edit(model).takeIf { canWrite },
+        actions(model).takeIf { canWrite },
     )
+    val scope = rememberCoroutineScope()
     Card(Modifier.fillMaxWidth()) {
-        DataTable(columns, items, { it.id }, Modifier.padding(vertical = Space.xs), rowTag = { "catalog-${it.id}" })
+        DataTable(
+            columns,
+            items,
+            { it.id },
+            Modifier.padding(vertical = Space.xs),
+            rowTag = { "catalog-${it.id}" },
+            // A press on the row edits; a discarded item is not edited, so its row only opens.
+            onRow = { item ->
+                {
+                    scope.launch { model.fix.open(item.id) }
+                    Unit
+                }.takeIf { canWrite && item.status != "discarded" }
+            },
+        )
     }
 }
 
@@ -61,12 +80,25 @@ private fun selection(model: ItemsModel) = TableColumn<ItemInfo>("", CHECK_WIDTH
     Checkbox(item.id in model.selected, { model.toggle(item.id) }, Modifier.testTag("catalog-select-${item.id}"))
 }
 
-private fun edit(model: ItemsModel) = TableColumn<ItemInfo>("", EDIT_WIDTH, primary = true) { item ->
+private fun actions(model: ItemsModel) = TableColumn<ItemInfo>("", ACTIONS_WIDTH, primary = true) { item ->
     val scope = rememberCoroutineScope()
-    if (item.status != "discarded") {
-        TextButton({ scope.launch { model.fix.open(item.id) } }, Modifier.testTag("catalog-edit-${item.id}")) {
-            Text("Editar")
+    val discarded = item.status == "discarded"
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        if (!discarded) {
+            TextButton({ scope.launch { model.fix.open(item.id) } }, Modifier.testTag("catalog-edit-${item.id}")) {
+                Text("Editar")
+            }
         }
+        val action = if (discarded) {
+            MenuAction("Restaurar", "catalog-restore-${item.id}", run = {
+                scope.launch { model.one(item.id, BulkAction.RESTORE) }
+            })
+        } else {
+            MenuAction("Descartar", "catalog-discard-${item.id}", destructive = true, run = {
+                scope.launch { model.one(item.id, BulkAction.DISCARD) }
+            })
+        }
+        ActionMenu(listOf(action), "catalog-more-${item.id}")
     }
 }
 

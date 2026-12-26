@@ -54,7 +54,7 @@ internal fun runKindLabel(run: RunView) = when (run.kind) {
 internal fun subtypeLabel(subtype: String) = when (subtype) {
     "qa" -> "pergunta e resposta"
     "cloze" -> "lacuna"
-    "compare" -> "comparativo"
+    "compare" -> "comparação"
     "true_false" -> "verdadeiro ou falso"
     "multiple_choice" -> "múltipla escolha"
     "multiple_choice_4" -> "múltipla escolha (4)"
@@ -113,18 +113,7 @@ private fun Runs(model: RevisaoModel, novo: NovoItemModel, importer: ImportModel
         )
         model.error?.let { Notice(it, MaterialTheme.colorScheme.error) }
         novo.created?.let { Notice(it, MaterialTheme.colorScheme.primary, Modifier.testTag("novo-created")) }
-        if (canWrite) {
-            Button(
-                { scope.launch { novo.start() } },
-                Modifier.heightIn(min = TOUCH_TARGET).testTag("novo-open"),
-            ) { Text("Novo item") }
-            if (LocalFileChooser.current != null) {
-                OutlinedButton(
-                    importer::open,
-                    Modifier.heightIn(min = TOUCH_TARGET).testTag("import-open"),
-                ) { Text("Importar planilha") }
-            }
-        }
+        if (canWrite) NewItems(novo, importer)
         if (model.loaded && model.runs.isEmpty()) {
             Card(Modifier.fillMaxWidth()) {
                 Text(
@@ -192,12 +181,12 @@ private fun Items(model: RevisaoModel, run: RunView, canWrite: Boolean) {
                 Text(if (list.counts.draft == 1) "Aprovar o rascunho" else "Aprovar os ${list.counts.draft} rascunhos")
             }
         }
-        if (canWrite) BulkBar(model, scope) { topicDialog = true }
         if (list.items.isEmpty()) {
             Text("Nenhum item aqui.", Modifier.testTag("no-items"), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         ListSearch(model.itemsPosition, list.items.size, "Buscar nos itens", "review-search")
         val slice = model.itemSlice()
+        if (canWrite && slice.items.isNotEmpty()) ReviewBulkBar(model, scope, slice.pageCount) { topicDialog = true }
         slice.items.forEach { ItemCard(it, model, canWrite, scope) { item -> editing = item } }
         Pager(model.itemsPosition, slice)
     }
@@ -235,33 +224,24 @@ private fun StatusFilter(
 }
 
 @Composable
-private fun BulkBar(model: RevisaoModel, scope: CoroutineScope, onTopic: () -> Unit) {
-    val count = model.selected.size
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-        itemVerticalAlignment = Alignment.CenterVertically,
-    ) {
-        OutlinedButton(
-            model::selectAll,
-            Modifier.heightIn(min = TOUCH_TARGET).testTag("select-all"),
-        ) { Text("Selecionar todos") }
-        if (count > 0) {
-            Text(if (count == 1) "1 selecionado" else "$count selecionados", Modifier.testTag("selected-count"))
-            BulkButton("Aprovar", "bulk-approve") { scope.launch { model.bulk(BulkAction.APPROVE) } }
-            BulkButton("Descartar", "bulk-discard") { scope.launch { model.bulk(BulkAction.DISCARD) } }
-            BulkButton("Restaurar", "bulk-restore") { scope.launch { model.bulk(BulkAction.RESTORE) } }
-            BulkButton("Tópico…", "bulk-topic", onTopic)
-            TextButton(model::clearSelection, Modifier.heightIn(min = TOUCH_TARGET).testTag("bulk-clear")) {
-                Text("Limpar")
-            }
-        }
+private fun ReviewBulkBar(model: RevisaoModel, scope: CoroutineScope, pages: Int, onTopic: () -> Unit) {
+    fun apply(action: BulkAction) {
+        scope.launch { model.bulk(action) }
     }
-}
-
-@Composable
-private fun BulkButton(label: String, tag: String, onClick: () -> Unit) {
-    OutlinedButton(onClick, Modifier.heightIn(min = TOUCH_TARGET).testTag(tag)) { Text(label) }
+    BulkBar(
+        model.selected.size,
+        BulkBarTags("review-bulk", "selected-count", "select-all", "bulk-clear"),
+        onAll = model::selectAll,
+        onCancel = model::clearSelection,
+        onPage = model::selectPage.takeIf { pages > 1 },
+        pageTag = "select-page",
+    ) {
+        BulkAction("Atribuir tópico…", "bulk-topic", onClick = onTopic)
+        BulkAction("Remover tópico", "bulk-no-topic") { apply(BulkAction.TOPIC) }
+        BulkAction("Aprovar", "bulk-approve") { apply(BulkAction.APPROVE) }
+        BulkAction("Restaurar", "bulk-restore") { apply(BulkAction.RESTORE) }
+        BulkAction("Descartar", "bulk-discard", destructive = true) { apply(BulkAction.DISCARD) }
+    }
 }
 
 @Composable

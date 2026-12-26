@@ -9,7 +9,6 @@ package com.luk3rr.mind.ui.app
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -17,7 +16,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import com.luk3rr.mind.ui.controls.Button
-import com.luk3rr.mind.ui.controls.Card
 import com.luk3rr.mind.ui.controls.OutlinedButton
 import com.luk3rr.mind.ui.controls.TextButton
 import com.luk3rr.mind.ui.theme.Space
@@ -61,21 +59,16 @@ internal fun FilterSummary(narrowing: MaterialFilterState, shown: Int) {
 
 /** The bar above the grid while materials are being selected: how many are marked and what can be done to them. */
 @Composable
-internal fun SelectionBar(count: Int, onTags: () -> Unit, onAll: () -> Unit, onDone: () -> Unit) {
-    Card(Modifier.fillMaxWidth().testTag("selection-bar")) {
-        FlowRow(
-            Modifier.padding(Space.s),
-            horizontalArrangement = Arrangement.spacedBy(Space.s),
-            verticalArrangement = Arrangement.spacedBy(Space.xs),
-            itemVerticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                "${materialsText(count)} ${if (count == 1) "marcado" else "marcados"}",
-                Modifier.testTag("selection-count"),
-            )
-            OutlinedButton(onTags, Modifier.testTag("selection-tags"), enabled = count > 0) { Text("Tags…") }
-            TextButton(onAll, Modifier.testTag("selection-all")) { Text("Selecionar todos") }
-            TextButton(onDone, Modifier.testTag("selection-clear")) { Text("Cancelar seleção") }
-        }
+internal fun SelectionBar(count: Int, onTags: () -> Unit, onDelete: () -> Unit, onAll: () -> Unit, onDone: () -> Unit) {
+    BulkBar(
+        count,
+        BulkBarTags("selection-bar", "selection-count", "selection-all", "selection-clear"),
+        onAll,
+        onDone,
+        // The boxes are a mode here: the way out is there with nothing marked too.
+        counted = true,
+    ) {
+        BulkAction("Tags…", "selection-tags", enabled = count > 0, onClick = onTags)
+        BulkAction("Apagar", "selection-delete", enabled = count > 0, destructive = true, onClick = onDelete)
     }
 }

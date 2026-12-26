@@ -26,6 +26,7 @@ import java.awt.image.BufferedImage
 import java.io.ByteArrayOutputStream
 import javax.imageio.ImageIO
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 private const val WIDE = 1800
@@ -82,7 +83,7 @@ class LibraryGridTest {
         onNodeWithTag("material-1").assertExists()
         onNodeWithTag("select-start").performClick()
         onNodeWithTag("selection-all").performClick()
-        onNodeWithTag("selection-count").assertTextContains("$MANY materiais marcados")
+        onNodeWithTag("selection-count").assertTextContains("$MANY selecionados")
     }
 
     @Test
@@ -146,7 +147,7 @@ class LibraryGridTest {
         onNodeWithTag("select-start").performClick()
         onNodeWithTag("select-2").performClick()
         onNodeWithTag("open-material-3").performClick()
-        onNodeWithTag("selection-count").assertTextContains("2 materiais marcados")
+        onNodeWithTag("selection-count").assertTextContains("2 selecionados")
         onNodeWithTag("selection-tags").performClick()
         onNodeWithTag("material-new-tag").performTextReplacement("p2")
         onNodeWithTag("material-add-tag").performClick()
@@ -165,5 +166,27 @@ class LibraryGridTest {
         onNodeWithTag("details-1").assertExists()
         onNodeWithTag("tags-menu-1").assertIsNotEnabled()
         onNodeWithTag("delete-material-1").assertIsNotEnabled()
+    }
+
+    @Test
+    fun markedMaterialsAreDeletedTogetherOnlyAfterTheYes() = runDesktopComposeUiTest(WIDE, TALL) {
+        val library = taggedLibrary()
+        show(ScriptedCore(ScriptedStudy(cards(1)), library = library), WIDE)
+        goTo(Section.BIBLIOTECA)
+        waitForIdle()
+        onNodeWithTag("select-start").performClick()
+        onNodeWithTag("selection-delete").assertIsNotEnabled()
+        onNodeWithTag("select-1").performClick()
+        onNodeWithTag("select-3").performClick()
+
+        onNodeWithTag("selection-delete").performClick()
+        onNodeWithTag("selection-delete-text").assertTextContains("Apagar 2 materiais", substring = true)
+        assertTrue(library.calls.none { it.startsWith("delete:") })
+        onNodeWithTag("selection-delete-confirm").performClick()
+        waitForIdle()
+
+        assertEquals(listOf("delete:1", "delete:3"), library.calls.filter { it.startsWith("delete:") })
+        onNodeWithTag("selection-bar").assertDoesNotExist()
+        shown(2)
     }
 }

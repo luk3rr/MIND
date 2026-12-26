@@ -417,6 +417,16 @@ class BibliotecaModel(
         }
     }
 
+    /** Deletes the marked materials and leaves the selection; stops at the first one that is refused, saying why. */
+    suspend fun deleteAll(ids: List<Int>): String? {
+        for (id in ids) {
+            delete(id)?.let { return it }
+            selected = selected - id
+        }
+        clearSelection()
+        return null
+    }
+
     private suspend fun <T> change(block: suspend () -> Result<T>): String? = when (val result = block()) {
         is Result.Fail -> result.message()
 

@@ -80,7 +80,8 @@ internal fun <T> layoutOf(
 
 /**
  * Data to be compared, one thing in each row and one fact in each column, under a header. [rowKey] tells the rows apart
- * and [rowTag] names them for tests. With [detail], every row opens to show it.
+ * and [rowTag] names them for tests. With [detail], every row opens to show it. A row that [onRow] answers for does
+ * that when pressed, and opens only by its arrow.
  */
 @Composable
 fun <T> DataTable(
@@ -90,6 +91,7 @@ fun <T> DataTable(
     modifier: Modifier = Modifier,
     rowTag: (T) -> String? = { null },
     detail: (@Composable (T) -> Unit)? = null,
+    onRow: (T) -> (() -> Unit)? = { null },
 ) {
     val line = LocalPalette.current.line
     val textScale = LocalTextScale.current
@@ -102,7 +104,7 @@ fun <T> DataTable(
                 key(rowKey(row)) {
                     val striped = LocalPalette.current.raised.copy(alpha = STRIPE)
                     val fill = if (index % 2 == 1) Modifier.background(striped) else Modifier
-                    TableRow(layout, row, fill.fillMaxWidth(), rowTag(row), detail)
+                    TableRow(layout, row, fill.fillMaxWidth(), rowTag(row), detail, onRow(row))
                 }
             }
         }

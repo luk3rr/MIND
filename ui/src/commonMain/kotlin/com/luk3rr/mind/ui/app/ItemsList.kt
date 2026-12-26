@@ -6,9 +6,6 @@
 
 package com.luk3rr.mind.ui.app
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -20,13 +17,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.contract.BulkAction
 import com.luk3rr.mind.core.contract.ItemInfo
 import com.luk3rr.mind.core.listing.ListSlice
 import com.luk3rr.mind.ui.controls.Button
-import com.luk3rr.mind.ui.controls.OutlinedButton
-import com.luk3rr.mind.ui.controls.TOUCH_TARGET
 import com.luk3rr.mind.ui.controls.TextButton
 import kotlinx.coroutines.launch
 
@@ -35,51 +29,43 @@ import kotlinx.coroutines.launch
 internal fun ItemCatalogList(model: ItemsModel, canWrite: Boolean) {
     ItemFilters(model)
     Text(
-        "${model.filtered.size} de ${model.all.size} item(ns)" +
+        "${model.filtered.size} de ${model.all.size} ${if (model.all.size == 1) "item" else "itens"}" +
             if (model.withoutTopic > 0) " · ${model.withoutTopic} sem tópico" else "",
         Modifier.testTag("items-count"),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     ListSearch(model.position, model.filtered.size, "Buscar nos itens", "items-search")
-    if (canWrite && model.selected.isNotEmpty()) SelectionBar(model)
     model.notice?.let { Notice(it, MaterialTheme.colorScheme.primary, Modifier.testTag("items-notice")) }
     model.fix.problem?.let { Notice(it, MaterialTheme.colorScheme.error) }
     val slice = model.slice()
     if (model.filtered.isEmpty()) Text("Nenhum item com esses filtros.", Modifier.testTag("items-empty"))
-    if (canWrite && slice.items.isNotEmpty()) SelectButtons(model, slice)
+    if (canWrite && (slice.items.isNotEmpty() || model.selected.isNotEmpty())) ItemsBulkBar(model, slice)
     if (slice.items.isNotEmpty()) ItemsTable(slice.items, model, canWrite)
     Pager(model.position, slice)
 }
 
-@Composable
-private fun SelectButtons(model: ItemsModel, slice: ListSlice<ItemInfo>) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Action("Selecionar a página", "items-select-page") { model.toggleAll(slice.items.map { it.id }) }
-        if (slice.pageCount > 1) {
-            Action("Selecionar os ${slice.matched.size} itens da busca", "items-select-matched") {
-                model.toggleAll(slice.matched.map { it.id })
-            }
-        }
-    }
-}
-
 /** What can be done with the selected items. */
 @Composable
-private fun SelectionBar(model: ItemsModel) {
+private fun ItemsBulkBar(model: ItemsModel, slice: ListSlice<ItemInfo>) {
     val scope = rememberCoroutineScope()
     var topicDialog by remember { mutableStateOf(false) }
     var confirming by remember { mutableStateOf(false) }
     fun apply(action: BulkAction) {
         scope.launch { model.bulk(action) }
     }
-    Text("${model.selected.size} selecionado(s)", Modifier.testTag("items-selected"))
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Action("Atribuir tópico…", "items-topic") { topicDialog = true }
-        Action("Remover tópico", "items-no-topic") { apply(BulkAction.TOPIC) }
-        Action("Aprovar", "items-approve") { apply(BulkAction.APPROVE) }
-        Action("Restaurar", "items-restore") { apply(BulkAction.RESTORE) }
-        Action("Descartar", "items-discard") { confirming = true }
-        Action("Limpar seleção", "items-clear", model::clearSelection)
+    BulkBar(
+        model.selected.size,
+        BulkBarTags("items-bulk", "items-selected", "items-select-matched", "items-clear"),
+        onAll = { model.toggleAll(slice.matched.map { it.id }) },
+        onCancel = model::clearSelection,
+        onPage = { model.toggleAll(slice.items.map { it.id }) }.takeIf { slice.pageCount > 1 },
+        pageTag = "items-select-page",
+    ) {
+        BulkAction("Atribuir tópico…", "items-topic") { topicDialog = true }
+        BulkAction("Remover tópico", "items-no-topic") { apply(BulkAction.TOPIC) }
+        BulkAction("Aprovar", "items-approve") { apply(BulkAction.APPROVE) }
+        BulkAction("Restaurar", "items-restore") { apply(BulkAction.RESTORE) }
+        BulkAction("Descartar", "items-discard", destructive = true) { confirming = true }
     }
     if (topicDialog) TopicDialog({ model.bulk(BulkAction.TOPIC, it) }) { topicDialog = false }
     if (confirming) DiscardSelectedDialog({ apply(BulkAction.DISCARD) }) { confirming = false }
@@ -102,9 +88,4 @@ private fun DiscardSelectedDialog(onConfirm: () -> Unit, onClose: () -> Unit) {
         },
         dismissButton = { TextButton(onClose) { Text("Cancelar") } },
     )
-}
-
-@Composable
-private fun Action(label: String, tag: String, onClick: () -> Unit) {
-    OutlinedButton(onClick, Modifier.heightIn(min = TOUCH_TARGET).testTag(tag)) { Text(label) }
 }

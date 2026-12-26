@@ -35,6 +35,7 @@ private fun catalogItem(
 
 /** The section with every item of the workspace. */
 @OptIn(ExperimentalTestApi::class)
+@Suppress("TooManyFunctions") // one test per behaviour
 class ItemsScreenTest {
     private val review = ScriptedReview(
         items = (1..25).map { reviewItem(it, "Pergunta $it", "verso $it", status = "approved") }.toMutableList(),
@@ -69,7 +70,7 @@ class ItemsScreenTest {
     fun theItemsInUseComeInPagesOfTwenty() = runComposeUiTest {
         open(core())
 
-        onNodeWithTag("items-count").assertTextContains("26 de 27 item(ns) · 1 sem tópico")
+        onNodeWithTag("items-count").assertTextContains("26 de 27 itens · 1 sem tópico")
         onNodeWithTag("catalog-20").assertExists()
         onNodeWithTag("catalog-21").assertDoesNotExist()
         onNodeWithTag("list-range").assertTextContains("1–20 de 26")
@@ -122,7 +123,7 @@ class ItemsScreenTest {
         open(core())
 
         tap("items-select-matched")
-        onNodeWithTag("items-selected").assertTextContains("26 selecionado(s)")
+        onNodeWithTag("items-selected").assertTextContains("26 selecionados")
         tap("items-select-matched")
         onNodeWithTag("items-selected").assertDoesNotExist()
         tap("catalog-select-1")
@@ -133,7 +134,7 @@ class ItemsScreenTest {
         press("items-discard-confirm")
 
         assertEquals(listOf("bulk:discard:1,2:null"), review.calls)
-        onNodeWithTag("items-notice").assertTextContains("2 item(ns) alterado(s).")
+        onNodeWithTag("items-notice").assertTextContains("2 itens mudaram.")
         onNodeWithTag("items-selected").assertDoesNotExist()
     }
 
@@ -142,7 +143,7 @@ class ItemsScreenTest {
         open(core())
 
         tap("items-select-page")
-        onNodeWithTag("items-selected").assertTextContains("20 selecionado(s)")
+        onNodeWithTag("items-selected").assertTextContains("20 selecionados")
         tap("items-clear")
         tap("catalog-select-3")
         tap("items-topic")
@@ -175,5 +176,43 @@ class ItemsScreenTest {
         onNodeWithTag("catalog-edit-1").assertDoesNotExist()
         onNodeWithTag("novo-open").assertDoesNotExist()
         onNodeWithTag("items-select-page").assertDoesNotExist()
+    }
+
+    @Test
+    fun aPressOnARowEditsTheItem() = runComposeUiTest {
+        open(core())
+
+        onCell("catalog-4", "Pergunta 4").performScrollTo().performClick()
+        waitForIdle()
+
+        onNodeWithTag("edit-front").assertTextContains("Pergunta 4")
+    }
+
+    @Test
+    fun oneItemIsDiscardedAndRestoredFromItsRowWithoutTouchingTheSelection() = runComposeUiTest {
+        open(core())
+        tap("catalog-select-1")
+
+        tap("catalog-more-2")
+        press("catalog-discard-2")
+
+        assertEquals(listOf("bulk:discard:2:null"), review.calls)
+        onNodeWithTag("items-selected").assertTextContains("1 selecionado")
+
+        tap("items-select-page")
+        onNodeWithTag("items-selected").assertTextContains("20 selecionados")
+        tap("items-clear")
+        onNodeWithTag("items-selected").assertDoesNotExist()
+    }
+
+    @Test
+    fun aDiscardedItemOffersToBeRestored() = runComposeUiTest {
+        open(core().also { it.catalog = listOf(catalogItem(3, "Pergunta 3", "discarded")) })
+        tap("items-status")
+        press("items-status-3")
+        tap("catalog-more-3")
+        press("catalog-restore-3")
+
+        assertEquals(listOf("bulk:restore:3:null"), review.calls)
     }
 }
