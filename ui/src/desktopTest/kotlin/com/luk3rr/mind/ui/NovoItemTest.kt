@@ -6,12 +6,15 @@
 
 package com.luk3rr.mind.ui
 
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.v2.runComposeUiTest
 import com.luk3rr.mind.core.AuthoringApi
 import com.luk3rr.mind.core.contract.AssistAction
@@ -187,6 +190,17 @@ class NovoItemTest {
         waitForIdle()
         onNodeWithTag("novo-use").performScrollTo().performClick()
         onNodeWithTag("novo-back").assertTextContains("A unidade básica da vida.", substring = true)
+    }
+
+    @Test
+    fun whatToAdjustIsABoxOfSeveralLines() = runComposeUiTest {
+        open(ScriptedAuthoring())
+        onNodeWithTag("novo-open").performClick()
+        onNodeWithTag("novo-instruction").performScrollTo().performTextReplacement("mais curto")
+        onNodeWithTag("novo-instruction").performKeyInput { pressKey(Key.Enter) }
+        waitForIdle()
+
+        onNodeWithTag("novo-instruction").assertTextContains("\n", substring = true)
     }
 
     @Test

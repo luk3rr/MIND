@@ -91,6 +91,7 @@ private fun TextField(
     value: String,
     tag: String,
     singleLine: Boolean = false,
+    minLines: Int = 1,
     onChange: (String) -> Unit,
 ) {
     OutlinedTextField(
@@ -99,6 +100,7 @@ private fun TextField(
         Modifier.fillMaxWidth().testTag(tag),
         label = { Text(label) },
         singleLine = singleLine,
+        minLines = minLines,
     )
 }
 
@@ -228,7 +230,7 @@ private fun AssistForm(model: NovoItemModel, scope: kotlinx.coroutines.Coroutine
             ) { Text(label) }
         }
     }
-    TextField("O que ajustar (só para \"Ajustar\")", model.instruction, "novo-instruction", singleLine = true) {
+    TextField("O que ajustar (só para \"Ajustar\")", model.instruction, "novo-instruction", minLines = 3) {
         model.instruction = it
     }
     if (model.asking) Text("Pedindo ao modelo…", modifier = Modifier.testTag("novo-asking"))
