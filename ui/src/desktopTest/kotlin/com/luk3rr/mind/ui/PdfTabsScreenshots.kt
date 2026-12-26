@@ -54,8 +54,8 @@ class PdfTabsScreenshots {
             goTo(Section.BIBLIOTECA)
             waitForIdle()
             for (material in 1..2) {
-                onNodeWithTag("read-$material").performScrollTo()
-                click("read-$material")
+                onNodeWithTag("open-material-$material").performScrollTo()
+                click("open-material-$material")
                 waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag("reader-area").fetchSemanticsNodes().size == 1 }
                 if (material == 1) click("reader-back")
             }

@@ -147,13 +147,11 @@ class GerarModel(private val core: CoreApi, private val workspaceId: Int) {
     /** The materials that can be generated from. */
     val indexed: List<MaterialView> get() = materials.filter { it.status == "indexed" }
 
-    /** The folders and tags, and which of them narrow the materials offered. */
+    /** The tags, and which of them narrow the materials offered. */
     val narrowing = MaterialFilterState()
 
-    /** The materials offered to choose from: those that can be generated from and pass the folder and the tags. */
+    /** The materials offered to choose from: those that can be generated from and pass the tags. */
     val candidates: List<MaterialView> get() = narrowing.apply(indexed)
-
-    fun chooseFolder(choice: com.luk3rr.mind.core.contract.FolderChoice?) = narrowing.chooseFolder(choice)
 
     fun toggleTag(tag: String) = narrowing.toggleTag(tag)
 

@@ -7,3 +7,11 @@
 - Emulador de tablet: menu, "Novo item" em Cards com as opções espaçadas (Dracula) e aba Acervo (Alucard).
 - Achado e corrigido na prova: o Acervo como aba ficava com margem dupla.
 - Não provado: tablet real e S Pen.
+
+## Entrega 2 (2026-12-25)
+- `make quality`: tudo ok. `make check`: código de saída 0.
+- Testes novos: `FolderToTagConversionTest` (400 materiais fictícios, pastas unidas e apagadas, nomes com acento, cópia antes), `MaterialTagTest`, `LibraryGridTest`; os testes de pasta e da tabela saíram.
+- App empacotado no PC (Xvfb, dados fictícios): capas nos PDFs e inicial no texto; clique abre a leitura; botão direito abre o menu; "Detalhes"; seleção de dois materiais; Dracula e Alucard. Pastas inseridas no banco e a migração reaplicada: viraram tags, com cópia em `format-backups`.
+- Emulador de tablet: cartão de um arquivo de texto, toque longo, "Detalhes" nos dois temas.
+- Achado e corrigido na prova: rótulos desalinhados dos botões em "Detalhes".
+- Não provado: capa de PDF e várias colunas no Android (o tablet não importa PDF como material, BL-90; só chega por sincronização), sincronização entre dois aparelhos após a conversão, tablet real e S Pen.

@@ -9,4 +9,9 @@ Verificação: `make quality && make check`; app empacotado no PC e emulador, em
 - [x] RF-7 espaçamento das opções de Novo item
 
 ## Entrega 2 — Materiais (RF-3, RF-4): mockup antes
+- [x] Mockup aprovado (`mockups/materials.html`)
+- [x] Conversão de pastas em tags, com cópia do banco antes (`0016_folders_to_tags.sql`)
+- [x] Pastas removidas do núcleo e da interface
+- [x] Grade de capas, menu (botão, botão direito, toque longo), "Detalhes" e seleção para tags
+- [x] Testes, guia de estilo e documentação
 ## Entrega 3 — Gerar (RF-6): mockup antes

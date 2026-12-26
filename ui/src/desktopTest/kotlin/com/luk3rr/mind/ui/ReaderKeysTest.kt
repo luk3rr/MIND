@@ -46,8 +46,8 @@ class ReaderKeysTest {
         show(ScriptedCore(ScriptedStudy(cards(1)), library = library, reader = reader))
         goTo(Section.BIBLIOTECA)
         waitForIdle()
-        onNodeWithTag("read-${library.materials[0].id}").performScrollTo()
-        onNodeWithTag("read-${library.materials[0].id}").performClick()
+        onNodeWithTag("open-material-${library.materials[0].id}").performScrollTo()
+        onNodeWithTag("open-material-${library.materials[0].id}").performClick()
         waitForIdle()
         if (continuous) {
             onNodeWithTag("reader-mode").performClick()

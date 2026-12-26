@@ -324,7 +324,7 @@ class SyncScreenshots {
                     }
                     waitForIdle()
                     if (dialog) {
-                        onNodeWithTag("read-2").performClick()
+                        onNodeWithTag("open-material-2").performClick()
                         waitForIdle()
                     }
                     shoot((if (dialog) "sync-23-ler-sem-original-" else "sync-22-biblioteca-originais-") + suffix)

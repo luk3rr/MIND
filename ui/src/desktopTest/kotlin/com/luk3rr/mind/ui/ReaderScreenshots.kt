@@ -93,7 +93,7 @@ class ReaderScreenshots {
             waitForIdle()
             goTo(Section.BIBLIOTECA)
             waitForIdle()
-            onNodeWithTag("read-1").performScrollTo().performClick()
+            onNodeWithTag("open-material-1").performScrollTo().performClick()
             waitForIdle()
             onNodeWithTag("reader-query").performTextReplacement("página")
             onNodeWithTag("reader-query").performImeAction()

@@ -86,8 +86,8 @@ class ReaderSelectionTest {
         )
         goTo(Section.BIBLIOTECA)
         waitForIdle()
-        onNodeWithTag("read-1").performScrollTo()
-        click("read-1")
+        onNodeWithTag("open-material-1").performScrollTo()
+        click("open-material-1")
     }
 
     /**

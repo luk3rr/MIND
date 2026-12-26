@@ -53,8 +53,8 @@ class PdfTextSelectionTest {
         show(ScriptedCore(ScriptedStudy(cards(1)), library = library(), authoring = authoring, reader = reader))
         goTo(Section.BIBLIOTECA)
         waitForIdle()
-        onNodeWithTag("read-1").performScrollTo()
-        onNodeWithTag("read-1").performClick()
+        onNodeWithTag("open-material-1").performScrollTo()
+        onNodeWithTag("open-material-1").performClick()
         waitForIdle()
         if (continuous) {
             onNodeWithTag("reader-mode").performClick()

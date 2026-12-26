@@ -9,25 +9,22 @@ package com.luk3rr.mind.ui.app
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.ImageBitmap
 import com.luk3rr.mind.core.CoreApi
 import com.luk3rr.mind.core.contract.AnalysisState
 import com.luk3rr.mind.core.contract.ChunkLabelInput
 import com.luk3rr.mind.core.contract.ChunkPage
 import com.luk3rr.mind.core.contract.ChunkRole
 import com.luk3rr.mind.core.contract.ChunksInput
-import com.luk3rr.mind.core.contract.FolderChoice
-import com.luk3rr.mind.core.contract.FolderCreateInput
-import com.luk3rr.mind.core.contract.FolderDeleteInput
-import com.luk3rr.mind.core.contract.FolderRenameInput
 import com.luk3rr.mind.core.contract.ImageStats
 import com.luk3rr.mind.core.contract.ImageSweepInput
 import com.luk3rr.mind.core.contract.MaterialIdInput
 import com.luk3rr.mind.core.contract.MaterialList
-import com.luk3rr.mind.core.contract.MaterialMoveInput
 import com.luk3rr.mind.core.contract.MaterialRenameInput
 import com.luk3rr.mind.core.contract.MaterialSubjectInput
 import com.luk3rr.mind.core.contract.MaterialTagsInput
 import com.luk3rr.mind.core.contract.MaterialView
+import com.luk3rr.mind.core.contract.ReaderRenderInput
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.SearchHit
 import com.luk3rr.mind.core.contract.SearchInput
@@ -35,6 +32,7 @@ import com.luk3rr.mind.core.contract.WorkspaceOnlyInput
 import com.luk3rr.mind.core.ingestion.MaterialFile
 import com.luk3rr.mind.core.sync.FileStage
 
+private const val COVER_SCALE = 0.75
 private const val MEGABYTE = 1024.0 * 1024.0
 private const val TENTH = 10
 
@@ -51,7 +49,7 @@ sealed interface LibraryView {
     /** The chunks of a material; [role] is a role name, `none` or `null` for all. */
     data class Chunks(val material: MaterialView, val role: String?) : LibraryView
 
-    /** The hits of a search; [within] says which folder and tags narrowed it, empty when it looked everywhere. */
+    /** The hits of a search; [within] says which tags narrowed it, empty when it looked everywhere. */
     data class Results(val query: String, val within: String = "") : LibraryView
 }
 
@@ -118,31 +116,51 @@ class BibliotecaModel(
     var order by mutableStateOf(MaterialOrder.RECENT)
         private set
 
-    /** The folders and tags, and which of them narrow the list. */
+    /** The tags, and which of them narrow the list. */
     val narrowing = MaterialFilterState()
 
-    /** The materials the person marked to move or tag. */
+    /** Whether the person is marking materials to act on all of them at once. */
+    var selecting by mutableStateOf(false)
+        private set
+
+    /** The materials the person marked. */
     var selected: Set<Int> by mutableStateOf(emptySet())
         private set
 
     /** The materials in the order the person asked for. */
     val orderedMaterials: List<MaterialView> get() = order.sort(materials)
 
-    /** The ordered materials that pass the folder and the tags chosen. */
+    /** The ordered materials that pass the tags chosen. */
     val visibleMaterials: List<MaterialView> get() = narrowing.apply(orderedMaterials)
 
     fun toggleSelected(id: Int) {
         selected = if (id in selected) selected - id else selected + id
     }
 
-    fun clearSelection() {
-        selected = emptySet()
+    fun startSelecting() {
+        selecting = true
     }
 
-    /** Narrows the list to a folder (`null` is all of them) and goes back to its first page. */
-    fun chooseFolder(choice: FolderChoice?) {
-        narrowing.chooseFolder(choice)
-        materialsPosition.go(1)
+    fun selectAll(ids: List<Int>) {
+        selected = selected + ids
+    }
+
+    fun clearSelection() {
+        selected = emptySet()
+        selecting = false
+    }
+
+    private val covers = mutableMapOf<Int, ImageBitmap>()
+
+    /** The first page of a PDF as its cover; `null` while there is none to show (no file here, or not a PDF). */
+    suspend fun cover(material: MaterialView): ImageBitmap? =
+        covers[material.id] ?: firstPage(material)?.also { covers[material.id] = it }
+
+    private suspend fun firstPage(material: MaterialView): ImageBitmap? {
+        val readable = material.kind == "pdf" && material.status == "indexed" && core.reader.available
+        val input = ReaderRenderInput(workspaceId, material.id, 1, COVER_SCALE)
+        val answer = if (readable && material.id !in missing) core.reader.page(input) else null
+        return (answer as? Result.Ok)?.data?.let { decodePicture(it.png) }
     }
 
     fun toggleTag(tag: String) {
@@ -155,16 +173,10 @@ class BibliotecaModel(
         materialsPosition.go(1)
     }
 
-    /** Searches the same text again, without the folder and the tags. */
+    /** Searches the same text again, without the tags. */
     suspend fun searchEverywhere() {
         clearFilter()
         search()
-    }
-
-    /** A material added while a folder is chosen goes into it; a refusal leaves it in no folder, as it came. */
-    private suspend fun intoChosenFolder(ids: List<Int>) {
-        val folder = narrowing.filter.folder?.takeUnless { it.none }?.folderId ?: return
-        if (ids.isNotEmpty()) core.folders.move(MaterialMoveInput(workspaceId, ids, folder))
     }
 
     /** Takes what the library answered as the list now. */
@@ -174,35 +186,9 @@ class BibliotecaModel(
         selected = selected.filter { id -> list.materials.any { it.id == id } }.toSet()
     }
 
-    /** Makes a folder; the message says why it was refused, `null` when it was made. */
-    suspend fun createFolder(name: String): String? = folderChange {
-        core.folders.create(FolderCreateInput(workspaceId, name))
-    }
-
-    suspend fun renameFolder(id: Int, name: String): String? = folderChange {
-        core.folders.rename(FolderRenameInput(workspaceId, id, name))
-    }
-
-    /** Deletes a folder; its materials go back to no folder, and the filter leaves it. */
-    suspend fun deleteFolder(id: Int): String? = folderChange {
-        core.folders.delete(FolderDeleteInput(workspaceId, id))
-    }
-
-    /** Moves the [ids] to a folder, to a new one named [newName] or, with neither, out of any. */
-    suspend fun move(ids: Collection<Int>, folderId: Int?, newName: String? = null): String? =
-        when (val result = core.folders.move(MaterialMoveInput(workspaceId, ids.toList(), folderId, newName))) {
-            is Result.Ok -> {
-                adopt(result.data)
-                clearSelection()
-                null
-            }
-
-            is Result.Fail -> result.message()
-        }
-
     /** Adds and takes away tags of the [ids]; the message says why it was refused. */
     suspend fun changeTags(ids: Collection<Int>, add: List<String>, remove: List<String>): String? =
-        when (val result = core.folders.changeTags(MaterialTagsInput(workspaceId, ids.toList(), add, remove))) {
+        when (val result = core.tags.changeTags(MaterialTagsInput(workspaceId, ids.toList(), add, remove))) {
             is Result.Ok -> {
                 adopt(result.data)
                 null
@@ -210,15 +196,6 @@ class BibliotecaModel(
 
             is Result.Fail -> result.message()
         }
-
-    private suspend fun <T> folderChange(block: suspend () -> Result<T>): String? = when (val result = block()) {
-        is Result.Fail -> result.message()
-
-        is Result.Ok -> {
-            load()
-            null
-        }
-    }
 
     /** Goes to the next order and back to the first page. */
     fun nextOrder() {
@@ -267,7 +244,6 @@ class BibliotecaModel(
     suspend fun addPage(url: String): String? = when (val result = core.materials.importUrl(workspaceId, url)) {
         is Result.Ok -> {
             addNotice = "A página \"${result.data.title}\" foi adicionada e está sendo baixada."
-            intoChosenFolder(listOf(result.data.id))
             load()
             null
         }
@@ -369,7 +345,6 @@ class BibliotecaModel(
         when (result) {
             is Result.Ok -> {
                 result.data.errors.forEach { failures += "${it.file} — ${it.message}" }
-                intoChosenFolder(result.data.materials.map { it.id })
                 done = result.data.materials.isNotEmpty()
             }
 
@@ -516,7 +491,7 @@ class BibliotecaModel(
         val text = query.trim()
         if (text.isEmpty()) return
         val filter = narrowing.filter
-        val input = SearchInput(workspaceId, text, folder = filter.folder, tags = filter.tags.toList())
+        val input = SearchInput(workspaceId, text, tags = filter.tags.toList())
         when (val result = core.library.search(input)) {
             is Result.Ok -> {
                 hits = result.data.hits

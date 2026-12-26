@@ -1,0 +1,55 @@
+<!doctype html><meta charset="utf-8"><title>Materiais</title>
+<style>
+.app{--bg:#282A36;--panel:#21222C;--frame:#191A21;--raised:#343746;--line:#44475A;--text:#F8F8F2;--muted:#A7ABBE;--accent:#BD93F9;--onacc:#21222C;--ok:#50FA7B;--warn:#FFB86C;--bad:#FF5555;--info:#8BE9FD;background:var(--bg);color:var(--text);font:13.5px system-ui,sans-serif;border-radius:8px;overflow:hidden}
+.app.light{--bg:#FFFBEB;--panel:#F5F0DC;--frame:#EBE6D1;--raised:#fff;--line:#D9D4C0;--text:#1F1F1F;--muted:#5F5A45;--accent:#644AC9;--onacc:#fff;--ok:#14710A;--warn:#A34D14;--bad:#CB3A2A;--info:#036A96}
+.ctl{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;font:13px system-ui,sans-serif}
+.ctl button{padding:5px 10px;border:1px solid #8884;border-radius:4px;background:transparent;color:var(--foreground,#888);cursor:pointer}
+.ctl button.on{background:#BD93F9;color:#21222C}
+.tabs{background:var(--frame);padding:4px 8px 0;display:flex;gap:2px}.tabs span{padding:7px 16px;font-weight:600;color:var(--muted)}.tabs .cur{background:var(--bg);color:var(--text);border-radius:6px 6px 0 0}
+.body{padding:16px;position:relative;min-height:480px}
+h2{font-size:20px;margin:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.b{height:30px;box-sizing:border-box;display:inline-flex;align-items:center;gap:4px;padding:0 12px;border-radius:4px;border:1px solid var(--line);background:var(--raised);white-space:nowrap;cursor:pointer}
+.b.pri{background:var(--accent);color:var(--onacc);border-color:var(--accent)}
+.sel{background:var(--panel);color:var(--muted)}.sel b{color:var(--text);font-weight:400}
+.in{height:30px;box-sizing:border-box;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--muted);display:flex;align-items:center;padding:0 10px;flex:1;min-width:180px}
+.tag.on{background:var(--accent);color:var(--onacc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:6px;position:relative;cursor:pointer}
+.cover{aspect-ratio:.7;border-radius:6px;background:var(--raised);display:flex;align-items:center;justify-content:center;font-size:36px;color:var(--muted);position:relative;overflow:hidden}
+.page{position:absolute;inset:0;background:#fdfdfd;color:#333;padding:12px 10px;font-size:10px}
+.page i{display:block;height:3px;background:#bbb;margin-top:6px}.page b{display:block;font-size:11px}
+.t{font-weight:600;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;height:2.6em}
+.m{color:var(--muted);font-size:12.5px}.foot{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.pill{white-space:nowrap;font-size:11.5px;border:1px solid currentColor;border-radius:10px;padding:1px 8px}
+.chk{position:absolute;top:6px;left:6px;width:22px;height:22px;border-radius:4px;background:var(--raised);border:2px solid var(--accent);z-index:2;text-align:center;line-height:20px;color:var(--accent)}
+.menu{position:absolute;z-index:5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px;width:190px;box-shadow:0 8px 24px #0006}
+.menu div{padding:6px 10px;border-radius:4px}.menu div:hover{background:var(--raised)}.menu .d{color:var(--bad)}
+.shade{position:absolute;inset:0;background:#0008;display:flex;align-items:flex-start;justify-content:center;padding:24px;z-index:6}
+.dlg{background:var(--panel);border-radius:8px;padding:18px;width:460px;max-width:100%}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:6px 10px;margin-top:12px}.kv span:nth-child(odd){color:var(--muted)}
+.empty{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:24px;margin-top:14px}
+</style>
+<div class="ctl" id="ctl"></div><div class="app" id="app"></div>
+<script>
+const states=[['grid','Grade'],['menu','Menu (botão direito)'],['det','Detalhes'],['selm','Selecionar vários'],['empty','Vazio'],['load','Carregando']];
+let st='grid',light=false;
+const mats=[['Substantivo e suas classificações','PDF','',1],['Direito Constitucional: controle de constitucionalidade','PDF','',1],['Resumo de crase','Word','',0],['Redes de computadores, cap. 4','PDF','<span class="pill" style="color:var(--info)">Importando 40%</span>',1],['Artigo sobre memória','Página da web','',0],['Prova antiga digitalizada','PDF','<span class="pill" style="color:var(--bad)">Falhou</span>',0],['Anotações de aula','Markdown','',0]];
+function card(m,i){const cover=m[3]?`<div class="page"><b>${m[0]}</b><i></i><i></i><i style="width:60%"></i><i></i><i></i><i style="width:80%"></i></div>`:m[0][0];
+return `<div class="card">${st=='selm'?`<div class="chk">${i<2?'✓':''}</div>`:''}<div class="cover">${cover}</div><div class="t">${m[0]}</div><div class="m">${m[1]}</div><div class="foot"><span>${m[2]}</span><span class="b">Mais ▾</span></div></div>`}
+function draw(){
+ document.getElementById('ctl').innerHTML=states.map(s=>`<button class="${s[0]==st?'on':''}" data-s="${s[0]}">${s[1]}</button>`).join('')+`<button data-t="1">${light?'Alucard':'Dracula'} ⇄</button>`;
+ let h=`<div class="tabs"><span class="cur">Materiais</span><span>Acervo</span><span>Itens</span></div><div class="body"><h2>Biblioteca</h2>
+ <div class="row"><div class="in">Buscar no texto dos materiais</div><span class="b">Buscar</span></div>
+ <div class="row"><span class="b pri">Adicionar arquivos</span><span class="b">Adicionar página da web</span><div class="in">Filtrar pelo nome</div><span class="b sel">Ordenar:&nbsp;<b>Mais recentes</b> ▾</span><span class="b">${st=='selm'?'Cancelar seleção':'Selecionar'}</span></div>
+ <div class="row"><span class="m">Tags:</span><span class="b tag on">#português ×</span><span class="b tag">#lido</span><span class="b tag">#direito</span><span class="b tag">#prova</span><span class="m">Limpar filtro · 7 materiais</span></div>`;
+ if(st=='selm')h+=`<div class="row"><b>2 selecionados</b><span class="b">Tags…</span><span class="b">Selecionar todos</span></div>`;
+ if(st=='empty')h+=`<div class="empty">Nenhum material ainda. Adicione um arquivo ou uma página da web para começar a gerar cards. No PC, também dá para arrastar arquivos ou pastas até aqui.</div>`;
+ else if(st=='load')h+=`<div class="empty m">Carregando…</div>`;
+ else h+=`<div class="grid">${mats.map(card).join('')}</div>`;
+ if(st=='menu')h+=`<div class="menu" style="left:150px;top:250px"><div>Ler</div><div>Ler em nova janela</div><div>Detalhes</div><div>Ver trechos</div><div>Abrir original</div><div>Analisar</div><div>Tags…</div><div>Renomear</div><div>Disciplina</div><div class="d">Apagar</div></div>`;
+ if(st=='det')h+=`<div class="shade"><div class="dlg"><h2 style="font-size:16px">Substantivo e suas classificações</h2><div class="kv"><span>Tipo</span><span>PDF</span><span>Situação</span><span style="color:var(--ok)">Pronto</span><span>Disciplina</span><span>Língua Portuguesa (inferida) <span class="b">Alterar</span></span><span>Análise</span><span>Analisado</span><span>Tags</span><span>#português ×&nbsp; #lido ×&nbsp; <span class="b">Tags…</span></span><span>Trechos</span><span>42 <span class="b">Ver trechos</span></span><span>Importado</span><span>2026-12-20</span><span>Original</span><span>Neste aparelho <span class="b">Abrir</span></span></div><div class="row" style="justify-content:flex-end"><span class="b">Fechar</span><span class="b pri">Ler</span></div></div></div>`;
+ document.getElementById('app').innerHTML=h+'</div>';document.getElementById('app').className='app'+(light?' light':'');
+}
+document.getElementById('ctl').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t)light=!light;else st=b.dataset.s;draw()};draw();
+</script>

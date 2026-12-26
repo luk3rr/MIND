@@ -21,8 +21,6 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.contract.AnalysisState
-import com.luk3rr.mind.core.contract.FolderChoice
-import com.luk3rr.mind.core.contract.FolderView
 import com.luk3rr.mind.ui.app.BibliotecaModel
 import com.luk3rr.mind.ui.app.BibliotecaScreen
 import com.luk3rr.mind.ui.theme.MindTheme
@@ -73,18 +71,14 @@ class LibraryScreenshots {
         }
     }
 
-    /** Two folders, with tags on the materials of the first. */
-    private fun folderLibrary() = ScriptedLibrary(
+    /** Tags on some of the materials. */
+    private fun taggedLibrary() = ScriptedLibrary(
         mutableListOf(
-            material(
-                1,
-                "Limites e continuidade",
-                AnalysisState.DONE,
-            ).copy(folderId = 10, tags = listOf("lista", "prova")),
-            material(2, "Derivadas, resumo").copy(folderId = 10, tags = listOf("prova")),
+            material(1, "Limites e continuidade", AnalysisState.DONE).copy(tags = listOf("lista", "prova")),
+            material(2, "Derivadas, resumo").copy(tags = listOf("prova")),
             material(3, "Anotações soltas"),
         ),
-    ).also { it.folders += listOf(FolderView(10, "Cálculo I", 0), FolderView(11, "Site da disciplina", 0)) }
+    )
 
     @Test
     fun screens() {
@@ -110,17 +104,12 @@ class LibraryScreenshots {
                 it.query = "célula"
                 it.search()
             }
-            shoot("biblioteca-6-pastas-$suffix", dark, width, folderLibrary()) { it.chooseFolder(FolderChoice(10)) }
-            shoot("biblioteca-7-pastas-tags-$suffix", dark, width, folderLibrary()) {
-                it.toggleTag("prova")
-                it.toggleSelected(1)
-            }
+            shoot("biblioteca-6-tags-$suffix", dark, width, taggedLibrary()) { it.toggleTag("prova") }
+            shoot("biblioteca-7-selecao-$suffix", dark, width, taggedLibrary()) { it.toggleSelected(1) }
         }
         for (dark in listOf(true, false)) {
             val suffix = if (dark) "escuro" else "claro"
-            shoot("biblioteca-8-pastas-estreita-$suffix", dark, NARROW, folderLibrary()) {
-                it.chooseFolder(FolderChoice(10))
-            }
+            shoot("biblioteca-8-estreita-$suffix", dark, NARROW, taggedLibrary()) {}
         }
     }
 }

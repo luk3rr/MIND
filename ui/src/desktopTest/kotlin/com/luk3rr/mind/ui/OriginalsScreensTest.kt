@@ -18,7 +18,6 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import com.luk3rr.mind.core.sync.FileStage
 import com.luk3rr.mind.core.sync.FileState
@@ -71,10 +70,17 @@ class OriginalsScreensTest {
         val model = library(sync, missing = listOf(2, 3))
         screen { BibliotecaScreen(model, canWrite = true) }
         waitForIdle()
+        onNodeWithTag("state-1", useUnmergedTree = true).assertDoesNotExist()
+        onNodeWithTag("state-3", useUnmergedTree = true).assertExists()
+        chooseFromMenu("more-material-1", "details-1")
         onNodeWithTag("original-here-1").assertIsDisplayed()
+        onNodeWithTag("details-close").performClick()
+        chooseFromMenu("more-material-2", "details-2")
         onNodeWithTag("original-state-2").assertTextContains("Baixando · 50%")
-        onNodeWithTag("original-state-3").performScrollTo().assertTextContains("Acima de 200 MB · 300,0 MB")
-        onNodeWithTag("original-fetch-3").performScrollTo().performClick()
+        onNodeWithTag("details-close").performClick()
+        chooseFromMenu("more-material-3", "details-3")
+        onNodeWithTag("original-state-3").assertTextContains("Acima de 200 MB · 300,0 MB")
+        onNodeWithTag("original-fetch-3").performClick()
         waitForIdle()
         assertEquals(listOf("fetch:1:3"), sync.calls)
     }
@@ -91,13 +97,13 @@ class OriginalsScreensTest {
             }
         }
         waitForIdle()
-        onNodeWithTag("read-2").performClick()
+        onNodeWithTag("open-material-2").performClick()
         waitForIdle()
         onNodeWithText("O PDF ainda está chegando").assertIsDisplayed()
         onNodeWithTag("arriving-text").assertTextContains("passou à frente", substring = true)
         assertEquals(listOf("fetch:1:2"), sync.calls)
         onNodeWithTag("arriving-ok").performClick()
-        onNodeWithTag("read-1").performClick()
+        onNodeWithTag("open-material-1").performClick()
         waitForIdle()
         assertEquals(listOf(ReaderTarget(1)), opened)
     }
@@ -111,6 +117,8 @@ class OriginalsScreensTest {
             BibliotecaModel(ScriptedCore(ScriptedStudy(cards(1)), library = library), 1, LibraryOriginals(sync, 1))
         screen { BibliotecaScreen(model, canWrite = true) }
         waitForIdle()
+        onNodeWithTag("state-2", useUnmergedTree = true).assertExists()
+        chooseFromMenu("more-material-2", "details-2")
         onNodeWithTag("original-state-2").assertIsDisplayed()
         library.missing = emptyList()
         sync.queue.value = FilesStatus()

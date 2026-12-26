@@ -58,8 +58,8 @@ class ReadingModeTest {
     }
 
     private fun ComposeUiTest.read(material: Int) {
-        onNodeWithTag("read-$material").performScrollTo()
-        click("read-$material")
+        onNodeWithTag("open-material-$material").performScrollTo()
+        click("open-material-$material")
         waitForIdle()
     }
 

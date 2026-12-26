@@ -77,7 +77,6 @@ internal fun viewOf(row: MaterialRow, pretestEligible: Int? = null): MaterialVie
         progress = if (importing) row.importJob?.progress else null,
         chunkCount = row.chunkCount,
         pretestEligible = pretestEligible,
-        folderId = row.folderId,
         tags = row.tags,
     )
 }

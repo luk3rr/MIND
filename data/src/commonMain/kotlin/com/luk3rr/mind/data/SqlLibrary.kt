@@ -11,7 +11,6 @@ import app.cash.sqldelight.db.SqlCursor
 import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.db.SqlPreparedStatement
 import com.luk3rr.mind.core.store.ChunkRow
-import com.luk3rr.mind.core.store.FolderRow
 import com.luk3rr.mind.core.store.InkRow
 import com.luk3rr.mind.core.store.JobRow
 import com.luk3rr.mind.core.store.LibraryReads
@@ -27,8 +26,7 @@ private const val MATERIAL_COLUMNS =
         "m.subject_inferred, m.analyzed_at, m.created_at, " +
         "ij.state, ij.progress, ij.error_code, ij.error_detail, " +
         "aj.state, aj.progress, aj.error_code, aj.error_detail, " +
-        "(SELECT COUNT(*) FROM live_chunk c WHERE c.material_id = m.id), " +
-        "CASE WHEN EXISTS (SELECT 1 FROM live_material_folder f WHERE f.id = m.folder_id) THEN m.folder_id END " +
+        "(SELECT COUNT(*) FROM live_chunk c WHERE c.material_id = m.id) " +
         "FROM live_material m LEFT JOIN job ij ON ij.id = m.job_id LEFT JOIN job aj ON aj.id = m.analysis_job_id "
 
 private const val CHUNK_COLUMNS =
@@ -112,7 +110,6 @@ private fun materialOf(cursor: SqlCursor): MaterialRow = with(Columns(cursor)) {
         importJob = job(),
         analysisJob = job(),
         chunkCount = checkNotNull(int()),
-        folderId = int(),
     )
 }
 
@@ -160,13 +157,6 @@ internal class SqlLibraryReads(private val driver: SqlDriver, private val lock: 
             with(Columns(it)) { checkNotNull(int()) to checkNotNull(text()) }
         }.groupBy({ it.first }, { it.second })
         return rows.map { it.copy(tags = tags[it.id].orEmpty()) }
-    }
-
-    override suspend fun folders(): List<FolderRow> = lock.withLock {
-        driver.rows(
-            "SELECT f.id, f.name, (SELECT COUNT(*) FROM live_material m WHERE m.folder_id = f.id) " +
-                "FROM live_material_folder f ORDER BY lower(f.name), f.name",
-        ) { with(Columns(it)) { FolderRow(checkNotNull(int()), checkNotNull(text()), checkNotNull(int())) } }
     }
 
     override suspend fun activeJobs(): List<Int> = lock.withLock {
@@ -300,31 +290,6 @@ internal class SqlLibraryWriter(private val driver: SqlDriver) : LibraryWriter {
 
     override fun deleteMaterial(id: Int) {
         driver.markDeleted("material", "id = ?", listOf(id))
-    }
-
-    override fun insertFolder(name: String): Int {
-        driver.run("INSERT INTO material_folder (name) VALUES (?)", listOf(name))
-        return driver.rows("SELECT id FROM live_material_folder WHERE name = ?", listOf(name)) {
-            checkNotNull(Columns(it).int())
-        }.single()
-    }
-
-    override fun renameFolder(id: Int, name: String) {
-        driver.run("UPDATE material_folder SET name = ? WHERE id = ?", listOf(name, id))
-    }
-
-    override fun deleteFolder(id: Int) {
-        driver.run("UPDATE material SET folder_id = NULL WHERE folder_id = ?", listOf(id))
-        driver.markDeleted("material_folder", "id = ?", listOf(id))
-    }
-
-    override fun moveMaterials(ids: List<Int>, folderId: Int?) {
-        ids.forEach {
-            driver.run(
-                "UPDATE material SET folder_id = ? WHERE id = ? AND folder_id IS NOT ?",
-                listOf(folderId, it, folderId),
-            )
-        }
     }
 
     override fun changeTags(materialId: Int, add: List<String>, remove: List<String>) {

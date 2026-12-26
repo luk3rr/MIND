@@ -82,8 +82,8 @@ class ReaderScreenTest {
 
     private fun ComposeUiTest.read(readOnly: Boolean = false) {
         openLibrary(readOnly)
-        onNodeWithTag("read-${library.materials[0].id}").performScrollTo()
-        click("read-${library.materials[0].id}")
+        onNodeWithTag("open-material-${library.materials[0].id}").performScrollTo()
+        click("open-material-${library.materials[0].id}")
     }
 
     private fun ComposeUiTest.shows(tag: String, text: String) {
@@ -101,9 +101,10 @@ class ReaderScreenTest {
     @Test
     fun onlyAPdfIsReadAndThePagesTurnAndAreScrollPreference() = runComposeUiTest {
         openLibrary()
-        assertEquals(1, onAllNodesWithTag("read-${library.materials[0].id}").fetchSemanticsNodes().size)
-        assertEquals(0, onAllNodesWithTag("read-${library.materials[1].id}").fetchSemanticsNodes().size)
-        click("read-${library.materials[0].id}")
+        chooseFromMenu("more-material-${library.materials[1].id}", "details-${library.materials[1].id}")
+        assertEquals(0, onAllNodesWithTag("details-read").fetchSemanticsNodes().size)
+        click("details-close")
+        click("open-material-${library.materials[0].id}")
         shows("reader-position", "Página 1 de 3")
         onNodeWithTag("reader-image-1").assertExists()
         onNodeWithTag("reader-prev").assertIsNotEnabled()
@@ -277,6 +278,8 @@ class ReaderScreenTest {
         reader.available = false
         chat.history += reply(1, "O que a membrana faz?")
         openLibrary()
+        onNodeWithTag("more-material-${library.materials[0].id}").performClick()
+        waitForIdle()
         assertEquals(0, onAllNodesWithTag("read-${library.materials[0].id}").fetchSemanticsNodes().size)
         goTo(Section.CHAT)
         waitForIdle()
@@ -392,8 +395,8 @@ class ReaderScreenTest {
             show(core(), memory = memory)
             goTo(Section.BIBLIOTECA)
             waitForIdle()
-            onNodeWithTag("read-${library.materials[0].id}").performScrollTo()
-            click("read-${library.materials[0].id}")
+            onNodeWithTag("open-material-${library.materials[0].id}").performScrollTo()
+            click("open-material-${library.materials[0].id}")
             assertEquals(0, onAllNodesWithTag("reader-scroll").fetchSemanticsNodes().size)
             click("reader-mode")
             click("reader-mode-1")
@@ -402,8 +405,8 @@ class ReaderScreenTest {
             show(core(), memory = memory)
             goTo(Section.BIBLIOTECA)
             waitForIdle()
-            onNodeWithTag("read-${library.materials[0].id}").performScrollTo()
-            click("read-${library.materials[0].id}")
+            onNodeWithTag("open-material-${library.materials[0].id}").performScrollTo()
+            click("open-material-${library.materials[0].id}")
             onNodeWithTag("reader-scroll").assertIsDisplayed()
         }
     }

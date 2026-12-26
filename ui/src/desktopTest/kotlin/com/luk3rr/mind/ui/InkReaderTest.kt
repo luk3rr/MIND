@@ -50,8 +50,8 @@ class InkReaderTest {
         show(core)
         goTo(Section.BIBLIOTECA)
         waitForIdle()
-        onNodeWithTag("read-1").performScrollTo()
-        onNodeWithTag("read-1").performClick()
+        onNodeWithTag("open-material-1").performScrollTo()
+        onNodeWithTag("open-material-1").performClick()
         waitForIdle()
     }
 

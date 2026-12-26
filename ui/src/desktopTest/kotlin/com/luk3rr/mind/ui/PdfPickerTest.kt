@@ -57,8 +57,8 @@ class PdfPickerTest {
     }
 
     private fun ComposeUiTest.read(material: Int) {
-        onNodeWithTag("read-$material").performScrollTo()
-        click("read-$material")
+        onNodeWithTag("open-material-$material").performScrollTo()
+        click("open-material-$material")
     }
 
     private fun ComposeUiTest.count(tag: String) = onAllNodesWithTag(tag).fetchSemanticsNodes().size

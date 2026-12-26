@@ -1,0 +1,127 @@
+/*
+ * Filename: LibraryGridTest.kt
+ * Created on: December 25, 2026
+ * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+ */
+
+package com.luk3rr.mind.ui
+
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performMouseInput
+import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.rightClick
+import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.test.v2.runDesktopComposeUiTest
+import com.luk3rr.mind.ui.app.Section
+import kotlin.test.Test
+import kotlin.test.assertTrue
+
+private const val WIDE = 1800
+private const val TALL = 1200
+
+/** The covers of the library: their menu, their details, the tag filter and marking several of them. */
+@OptIn(ExperimentalTestApi::class)
+class LibraryGridTest {
+    private fun taggedLibrary() = ScriptedLibrary(
+        materials = mutableListOf(
+            material(1, "Limites").copy(tags = listOf("lista", "prova")),
+            material(2, "Derivadas").copy(tags = listOf("prova")),
+            material(3, "Anotações soltas"),
+        ),
+    )
+
+    private fun androidx.compose.ui.test.ComposeUiTest.open(
+        readOnly: Boolean = false,
+        width: Int = 1000,
+    ): ScriptedTags {
+        val core = ScriptedCore(ScriptedStudy(cards(1)), readOnly = readOnly, library = taggedLibrary())
+        show(core, width)
+        goTo(Section.BIBLIOTECA)
+        waitForIdle()
+        return core.tags as ScriptedTags
+    }
+
+    private fun androidx.compose.ui.test.ComposeUiTest.shown(vararg ids: Int) {
+        listOf(1, 2, 3).forEach { id ->
+            val node = onNodeWithTag("material-$id")
+            if (id in ids) node.assertExists() else node.assertDoesNotExist()
+        }
+    }
+
+    @Test
+    fun severalTagsNarrowTheCoversToTheMaterialsThatHaveAllOfThem() = runComposeUiTest {
+        open()
+        onNodeWithTag("filter-tag-1").performClick()
+        waitForIdle()
+        shown(1, 2)
+        onNodeWithTag("filter-summary").assertTextContains("2 de 3 materiais", substring = true)
+        onNodeWithTag("filter-tag-0").performClick()
+        waitForIdle()
+        shown(1)
+        onNodeWithTag("filter-clear").performClick()
+        waitForIdle()
+        shown(1, 2, 3)
+    }
+
+    @Test
+    fun theMenuOpensWithTheRightButtonAndWithALongPress() = runDesktopComposeUiTest(WIDE, TALL) {
+        open(width = WIDE)
+        onNodeWithTag("details-1").assertDoesNotExist()
+        onNodeWithTag("open-material-1").performMouseInput { rightClick() }
+        waitForIdle()
+        onNodeWithTag("details-1").performClick()
+        onNodeWithTag("material-details").assertExists()
+        onNodeWithTag("details-close").performClick()
+        onNodeWithTag("open-material-2").performTouchInput { longClick() }
+        waitForIdle()
+        onNodeWithTag("details-2").assertExists()
+    }
+
+    @Test
+    fun theDetailsHoldTheTagsAndTagsAreAddedFromTheMenu() = runDesktopComposeUiTest(WIDE, TALL) {
+        val tags = open(width = WIDE)
+        chooseFromMenu("more-material-3", "tags-menu-3")
+        onNodeWithTag("material-new-tag").performTextReplacement("revisão")
+        onNodeWithTag("material-add-tag").performClick()
+        waitForIdle()
+        assertTrue("tags:[3]:+[revisão]:-[]" in tags.calls)
+        onNodeWithTag("tags-done").performClick()
+        waitForIdle()
+        chooseFromMenu("more-material-3", "details-3")
+        onNodeWithTag("tags-3").assertTextContains("#revisão")
+    }
+
+    @Test
+    fun markedMaterialsAreTaggedTogether() = runDesktopComposeUiTest(WIDE, TALL) {
+        val tags = open(width = WIDE)
+        onNodeWithTag("selection-bar").assertDoesNotExist()
+        onNodeWithTag("select-start").performClick()
+        onNodeWithTag("select-2").performClick()
+        onNodeWithTag("open-material-3").performClick()
+        onNodeWithTag("selection-count").assertTextContains("2 materiais marcados")
+        onNodeWithTag("selection-tags").performClick()
+        onNodeWithTag("material-new-tag").performTextReplacement("p2")
+        onNodeWithTag("material-add-tag").performClick()
+        waitForIdle()
+        assertTrue("tags:[2, 3]:+[p2]:-[]" in tags.calls)
+        onNodeWithTag("tags-done").performClick()
+        onNodeWithTag("selection-clear").performClick()
+        onNodeWithTag("selection-bar").assertDoesNotExist()
+    }
+
+    @Test
+    fun aDeviceThatOnlyReadsCannotMarkOrTag() = runDesktopComposeUiTest(WIDE, TALL) {
+        open(readOnly = true, width = WIDE)
+        onNodeWithTag("select-start").assertDoesNotExist()
+        onNodeWithTag("more-material-1").performClick()
+        onNodeWithTag("details-1").assertExists()
+        onNodeWithTag("tags-menu-1").assertIsNotEnabled()
+        onNodeWithTag("delete-material-1").assertIsNotEnabled()
+    }
+}

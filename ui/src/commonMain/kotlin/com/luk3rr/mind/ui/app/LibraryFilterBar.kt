@@ -7,9 +7,7 @@
 package com.luk3rr.mind.ui.app
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -18,7 +16,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import com.luk3rr.mind.core.contract.FolderChoice
 import com.luk3rr.mind.ui.controls.Button
 import com.luk3rr.mind.ui.controls.Card
 import com.luk3rr.mind.ui.controls.OutlinedButton
@@ -54,27 +51,6 @@ internal fun TagFilter(narrowing: MaterialFilterState, onToggle: (String) -> Uni
     }
 }
 
-/** The strip above a list of materials to generate from: a folder to choose and the tags, as in the library. */
-@Composable
-internal fun FilterStrip(
-    narrowing: MaterialFilterState,
-    onFolder: (FolderChoice?) -> Unit,
-    onTag: (String) -> Unit,
-    onClear: () -> Unit,
-) {
-    if (narrowing.folders.isEmpty() && narrowing.tags.isEmpty()) return
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.s)) {
-        if (narrowing.folders.isNotEmpty()) {
-            val choices = listOf(
-                Choice("Todos os materiais") { onFolder(null) },
-                Choice(MaterialFilterState.NO_FOLDER) { onFolder(FolderChoice(none = true)) },
-            ) + narrowing.folders.map { folder -> Choice(folder.name) { onFolder(FolderChoice(folder.id)) } }
-            Chooser("generate-folder", "Pasta", narrowing.folderName ?: "Todos os materiais", choices)
-        }
-        TagFilter(narrowing, onTag, onClear)
-    }
-}
-
 /** What narrows the list and how many materials are left; empty while nothing does. */
 @Composable
 internal fun FilterSummary(narrowing: MaterialFilterState, shown: Int) {
@@ -83,23 +59,23 @@ internal fun FilterSummary(narrowing: MaterialFilterState, shown: Int) {
     }
 }
 
-/** The bar above the table while materials are marked: how many, and what can be done to all of them. */
+/** The bar above the grid while materials are being selected: how many are marked and what can be done to them. */
 @Composable
-internal fun SelectionBar(count: Int, ask: (FolderAction) -> Unit, ids: List<Int>, onClear: () -> Unit) {
-    if (count == 0) return
+internal fun SelectionBar(count: Int, onTags: () -> Unit, onAll: () -> Unit, onDone: () -> Unit) {
     Card(Modifier.fillMaxWidth().testTag("selection-bar")) {
-        Row(
+        FlowRow(
             Modifier.padding(Space.s),
             horizontalArrangement = Arrangement.spacedBy(Space.s),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalArrangement = Arrangement.spacedBy(Space.xs),
+            itemVerticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
                 "${materialsText(count)} ${if (count == 1) "marcado" else "marcados"}",
                 Modifier.testTag("selection-count"),
             )
-            OutlinedButton({ ask(FolderAction.Move(ids)) }, Modifier.testTag("selection-move")) { Text("Mover para…") }
-            OutlinedButton({ ask(FolderAction.Tags(ids)) }, Modifier.testTag("selection-tags")) { Text("Tags…") }
-            TextButton(onClear, Modifier.testTag("selection-clear")) { Text("Limpar seleção") }
+            OutlinedButton(onTags, Modifier.testTag("selection-tags"), enabled = count > 0) { Text("Tags…") }
+            TextButton(onAll, Modifier.testTag("selection-all")) { Text("Selecionar todos") }
+            TextButton(onDone, Modifier.testTag("selection-clear")) { Text("Cancelar seleção") }
         }
     }
 }

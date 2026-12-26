@@ -59,8 +59,8 @@ class PdfTabsTest {
     }
 
     private fun ComposeUiTest.read(material: Int) {
-        onNodeWithTag("read-$material").performScrollTo()
-        click("read-$material")
+        onNodeWithTag("open-material-$material").performScrollTo()
+        click("open-material-$material")
         waitForIdle()
     }
 
@@ -165,7 +165,7 @@ class PdfTabsTest {
         onNodeWithTag("pdf-title").assertTextContains("Apostila")
         click("reader-back")
         // Inside the workspace of the material, in the library.
-        assertEquals(1, count("read-1"))
+        assertEquals(1, count("open-material-1"))
     }
 
     @Test

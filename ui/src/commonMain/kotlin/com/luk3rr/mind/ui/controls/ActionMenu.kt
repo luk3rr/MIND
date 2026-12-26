@@ -17,6 +17,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -38,8 +39,13 @@ class MenuAction(
 
 /** The less used actions of a thing, behind one button that opens their list. */
 @Composable
-fun ActionMenu(actions: List<MenuAction>, tag: String, label: String = "Mais") {
-    var open by remember { mutableStateOf(false) }
+fun ActionMenu(
+    actions: List<MenuAction>,
+    tag: String,
+    label: String = "Mais",
+    expanded: MutableState<Boolean> = remember { mutableStateOf(false) },
+) {
+    var open by expanded
     Box {
         TextButton({ open = true }, Modifier.testTag(tag)) {
             Text(label)

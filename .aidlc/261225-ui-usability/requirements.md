@@ -19,3 +19,6 @@ Aprovado pelo dono em 2026-12-25. PC e tablet; celular fora.
 | RF-7 | Em "Novo item", espaçar as opções de tipo quando quebram de linha. |
 
 Decisões: pastas existentes viram tags (com cópia do banco antes, M-45); clique na capa de PDF abre a leitura; em Estudar a ação é o diálogo manual "Novo item".
+
+Mockup de Materiais aprovado em 2026-12-25, com o ajuste: a situação do cartão (Importando, Falhou e as demais) nunca quebra linha.
+O filtro por tags combina as escolhidas com E (o material precisa ter todas); pedido reforçado pelo dono em 2026-12-25.

@@ -88,8 +88,8 @@ interface CoreApi {
     /** The library: materials, their chunks and the search. */
     val library: LibraryApi
 
-    /** The folders of the materials and their tags. */
-    val folders: FolderApi
+    /** The tags of the materials. */
+    val tags: MaterialTagApi
 
     /** The review of generated items. */
     val review: ReviewApi
@@ -298,7 +298,7 @@ class DefaultCoreApi(
         stores.folderOf(workspaceId)?.let { factory.deleteMaterialFolder(dataDir, it, storedPath) }
     }
 
-    override val folders: FolderApi = FolderApiImpl(stores)
+    override val tags: MaterialTagApi = MaterialTagApiImpl(stores)
 
     private val pictures = ImageService(
         { workspaceId -> stores.folderOf(workspaceId)?.let { factory.imageFiles(dataDir, it) } },

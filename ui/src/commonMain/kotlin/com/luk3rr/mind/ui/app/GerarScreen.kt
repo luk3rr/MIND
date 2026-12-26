@@ -151,7 +151,7 @@ private fun TrainingBanner(model: GerarModel) {
 @Composable
 private fun SourceFields(model: GerarModel, canWrite: Boolean) {
     val material = model.material ?: return
-    FilterStrip(model.narrowing, model::chooseFolder, model::toggleTag, model::clearFilter)
+    TagFilter(model.narrowing, model::toggleTag, model::clearFilter)
     Chooser(
         "generate-material",
         "Material",

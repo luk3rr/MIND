@@ -102,12 +102,16 @@ class LibraryScreensTest {
         goTo(Section.BIBLIOTECA)
         waitForIdle()
         onNodeWithText("Biologia celular").assertIsDisplayed()
-        onCell("material-1", "4").assertIsDisplayed()
-        onCell("material-1", "Pronto").assertIsDisplayed()
-        onNodeWithText("Disciplina: Biologia celular · Analisado").assertIsDisplayed()
+        onNodeWithTag("state-3", useUnmergedTree = true).assertExists()
+        onNodeWithTag("state-1", useUnmergedTree = true).assertDoesNotExist()
+        chooseFromMenu("more-material-1", "details-1")
+        onNodeWithText("Pronto").assertIsDisplayed()
+        onNodeWithText("4").assertIsDisplayed()
+        onNodeWithText("Analisado").assertIsDisplayed()
         onNodeWithText("3 questões novas para o pré-teste").assertIsDisplayed()
-        // The third card may be below the fold: how tall the others are depends on the fonts of the system.
-        onCell("material-3", "Falhou: não foi possível ler o arquivo").performScrollTo().assertIsDisplayed()
+        onNodeWithTag("details-close").performClick()
+        chooseFromMenu("more-material-3", "details-3")
+        onNodeWithText("Falhou: não foi possível ler o arquivo").assertIsDisplayed()
     }
 
     @Test
@@ -221,7 +225,8 @@ class LibraryScreensTest {
         onNodeWithTag("material-text").performTextReplacement("Geologia")
         onNodeWithTag("material-confirm").performClick()
         waitForIdle()
-        onNodeWithText("Disciplina: Geologia · Não analisado").assertIsDisplayed()
+        chooseFromMenu("more-material-2", "details-2")
+        onNodeWithText("Geologia").assertIsDisplayed()
     }
 
     @Test

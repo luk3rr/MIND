@@ -44,8 +44,8 @@ class ReadingModeScreenshots {
             show(core, width = width, memory = memory)
             goTo(Section.BIBLIOTECA)
             waitForIdle()
-            onNodeWithTag("read-1").performScrollTo()
-            onNodeWithTag("read-1").performClick()
+            onNodeWithTag("open-material-1").performScrollTo()
+            onNodeWithTag("open-material-1").performClick()
             waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag("reader-area").fetchSemanticsNodes().size == 1 }
             snap(target, "$name-normal")
             onNodeWithTag("reading-enter").performClick()

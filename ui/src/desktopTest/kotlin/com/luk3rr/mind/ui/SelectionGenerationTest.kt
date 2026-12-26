@@ -68,8 +68,8 @@ class SelectionGenerationTest {
         )
         goTo(Section.BIBLIOTECA)
         waitForIdle()
-        onNodeWithTag("read-1").performScrollTo()
-        click("read-1")
+        onNodeWithTag("open-material-1").performScrollTo()
+        click("open-material-1")
         val page = rootOf("reader-page-1")
         val width = onNodeWithTag("reader-page-1").fetchSemanticsNode().size.width.toFloat()
         Mouse(this).drag(

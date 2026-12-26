@@ -14,7 +14,6 @@ import com.luk3rr.mind.core.contract.ChunksInput
 import com.luk3rr.mind.core.contract.EmptyOutput
 import com.luk3rr.mind.core.contract.ErrorCode
 import com.luk3rr.mind.core.contract.FieldError
-import com.luk3rr.mind.core.contract.FolderView
 import com.luk3rr.mind.core.contract.MaterialList
 import com.luk3rr.mind.core.contract.MaterialView
 import com.luk3rr.mind.core.contract.Result
@@ -64,7 +63,6 @@ internal class LibraryService {
         val rows = store.materials()
         return MaterialList(
             rows.map { viewOf(it, store.eligibleQuestions(it.id).size) },
-            store.folders().map { FolderView(it.id, it.name, it.materialCount) },
             tagsInUse(rows),
         )
     }
@@ -168,7 +166,7 @@ internal class LibraryService {
     suspend fun search(store: WorkspaceStore, input: SearchInput): Result<SearchOutput> {
         val limit = input.limit ?: DEFAULT_HITS
         val match = matchQuery(input.query)
-        val filter = MaterialFilter(input.folder, input.tags.toSet())
+        val filter = MaterialFilter(input.tags.toSet())
         val rows = when {
             match == null -> emptyList()
 

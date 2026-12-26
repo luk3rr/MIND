@@ -52,11 +52,9 @@ Two versions of a row are compared the same way on every device, and the greater
 
 The order is total, so devices that received the same versions in any order hold the same rows. A version that loses to one that did not see it is kept on the device that merges (never for `card_state`, which follows from the reviews).
 
-### Folders and tags of the materials
+### Tags of the materials (and the folders of earlier versions)
 
-A material is in one folder or in none: its column `folder_id` travels as the uid of the folder (empty means none). A folder is a row of `material_folder` (`name`, `deleted_at`, `merged_into`); it is read as none when it is marked as deleted, and a material that a device moved into a folder deleted elsewhere is then in none. Deleting a folder first sets `folder_id` of its materials to empty and then marks the folder, so both are changes like any other.
-
-Folders follow the rule of the topics below: at most one live folder has a given name, compared without case; when two meet, the one with the greater uid is joined into the one with the smaller, with `merged_into`, and the materials that named it are pointed at the one that stayed without recording a change. Rings and chains of joins are resolved as for the topics.
+The app no longer has folders of materials: the migration `0016_folders_to_tags.sql` turns the folder of each material into a tag with its name, empties `folder_id` and marks every folder as deleted. It writes the same rows on every device that converts its own copy (the uid of the tag as below, the `created_at` of the material and a fixed `deleted_at` for the folders), so the next exchange finds nothing to choose between. The table `material_folder` and the column `folder_id` stay, with their rules, so that the format of the exchange keeps its shape: `folder_id` travels as the uid of the folder (empty means none), deletion wins over a live folder, and two live folders with one name are joined like the topics below.
 
 A tag is a row of `material_tag` (`material_id` as the uid of the material, `title`, `created_at`, `deleted_at`). Its uid is the uid of the material, a colon and the tag in lower case, so the same tag of the same material is the same row on every device. Taking a tag away marks `deleted_at`; writing it again clears the mark. A deleted version does not win over a live one here: the greater stamp stays. The tags of a deleted material are not read.
 
