@@ -85,6 +85,7 @@ Todos em `com.luk3rr.mind.ui.controls`, com os mesmos nomes e parâmetros dos do
 | Agrupar conteúdo | `Card` | Painel com borda fina |
 | Ligar e desligar | `Checkbox` ou `Switch` do Material | |
 | As ações menos usadas de uma linha ou cartão | `ActionMenu` com `MenuAction` | "Mais" com seta; a ação destrutiva em `danger` |
+| O menu de contexto de um cartão, linha ou aba | `ContextMenuArea` em volta dele | As mesmas ações, abertas onde se pressionou |
 | Comparar dados | `DataTable` com `TableColumn` | Cabeçalho discreto em maiúsculas, linhas listradas, números à direita |
 | Mudar várias coisas de uma vez | `BulkBar` com `BulkAction` | Painel logo acima da lista; ver "Seleção em lote" |
 | Escolher uma entre poucas opções | `Segmented` | Todas à vista numa moldura rebaixada, a escolhida preenchida; quebra linha quando não cabe (Gerar itens; "Renderizado" e "Texto" na descrição da tarefa, que tem alça de altura no diálogo largo, com "Expandir") |
@@ -94,12 +95,17 @@ Todos em `com.luk3rr.mind.ui.controls`, com os mesmos nomes e parâmetros dos do
 | Andamento em duas partes (feito e em andamento) | `SplitMeter`, junto da contagem em texto | Barra curta com o feito e o em andamento em tons diferentes |
 | Painel ao lado de uma tela | `SidePanelLayout`, com `PanelTabs` e `PanelRow` | Fixo ao lado; sem espaço (menos de 700 dp), gaveta sobre o conteúdo; as abas do painel seguem o padrão das abas da moldura: a atual na cor do painel, unida ao conteúdo, e as demais recuadas na barra da cor `frame`, com cantos só em cima |
 | Coleções de workspaces | `CollectionPanel` em um `SidePanelLayout` (tela Workspaces) | "Todos os workspaces", "Sem coleção" e cada coleção com a contagem; o menu (⋯) tem Renomear e Apagar; os cartões mostram as coleções e têm "Coleções…" |
-| Coleção de livros com capa (Acervo) | `BookCard` em `LazyVerticalGrid` com `GridCells.Adaptive(160.dp)` | Cartão com a capa em retrato (ou a inicial do título sobre `surfaceVariant` enquanto não há capa), título em até duas linhas, o autor em uma linha discreta, "Oculto" quando for o caso, a situação em `danger` quando o livro não abre e o progresso em texto discreto; as ações ficam no `ActionMenu` "Mais"; o cartão de um livro que não abre fica esmaecido. A grade tem barra de rolagem arrastável (`GridScrollbar`, só no desktop) e, longe do topo, o botão "↑ Voltar ao topo" no canto de baixo |
+| Coisas com capa (Materiais e Acervo) | `CoverCard` numa grade `CoverColumns` | Colunas pela largura, no mínimo duas; capa em retrato (ou a inicial do título sobre `surfaceVariant` enquanto não há capa), título em duas linhas, uma linha discreta (tipo ou autor), a situação em uma `Pill` só quando há o que dizer, e "Mais" embaixo. O clique abre a leitura. A grade tem barra de rolagem arrastável (`GridScrollbar`, só no desktop) e, longe do topo, o botão "↑ Voltar ao topo" no canto de baixo. No Acervo, o cartão mostra ainda "Oculto", o progresso e onde está o arquivo, e esmaece quando o livro não abre |
 | Faixa de filtro de uma lista de materiais | `TagFilter` (Biblioteca e Gerar itens) | As tags como botões; a tag ativa é preenchida e leva ×; várias somam com E; "Limpar filtro" aparece enquanto algo filtra |
-| Materiais com capa (Biblioteca) | `MaterialCard` em `MaterialGrid` | Colunas pela largura, no mínimo duas; capa em retrato com a primeira página do PDF (nos demais, a inicial sobre `surfaceVariant`), título em até duas linhas, o tipo e a situação em uma `Pill` de uma linha só quando há o que dizer. O clique abre a leitura; "Mais", o botão direito e o toque longo abrem o mesmo menu; o resto fica em "Detalhes". "Selecionar" mostra as caixas de marcação e a barra de seleção |
+| "Detalhes" de um material ou livro | `DetailsDialog` com `Fact` | O nome no título, rótulos numa coluna, "Fechar" em texto e "Abrir" como ação principal |
+| Lista sem nada a mostrar | `EmptyState` | Cartão com a frase e, quando há saída, o botão dela |
+| Materiais (Biblioteca) | `MaterialCard` | "Selecionar" mostra as caixas de marcação e a barra de seleção |
 
 Regras de uso:
 
+- **Menu de contexto:** tudo que tem "Mais" ou "⋯" responde ao botão direito e ao toque longo, com o menu no ponteiro.
+  Onde segurar o dedo já significa outra coisa (arrastar no quadro), só o botão direito. Abas fecham com o botão do meio.
+- **Abrir:** "Abrir", "Abrir em nova janela" e "Abrir no sistema", sempre com esses nomes.
 - Uma `Button` por área. Duas ações principais lado a lado é erro.
 - Só pede confirmação o que não tem volta. Descartar um item (dá para restaurar) e "Limpar a página" (tem desfazer)
   agem na hora; apagar, esquecer um aparelho, remover um livro ou uma chave, limpar o histórico e substituir dados
