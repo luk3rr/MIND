@@ -193,7 +193,8 @@ private fun PlanTaskQuery.keeps(lane: LaneView, wanted: LaneState?): Boolean =
 private fun PlanTaskQuery.keeps(task: TaskView, marker: String?): Boolean {
     val day = task.due?.date
     return (includeSubtasks || task.parent == null) &&
-        (parentUid == null || task.parent?.uid == parentUid) &&
+        startsWithPrefix(task) &&
+        isChildOfParent(task) &&
         (marker == null || marker in task.markers) &&
         (tag == null || task.tags.any { it.equals(tag.trim().trimStart('#'), ignoreCase = true) }) &&
         (dueFrom == null || (day != null && day >= dueFrom)) &&

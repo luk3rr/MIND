@@ -31,6 +31,11 @@ class MarkerOrganizer {
     var deleting: String? by mutableStateOf(null)
 }
 
+/** The prefix of the identifiers of the cards of a board being written. */
+class PrefixEditor(val subjectUid: String, current: String) {
+    var prefix: String by mutableStateOf(current)
+}
+
 /** What the person does on the boards: tasks, lanes and markers, and the dialogs where they are written. */
 @Suppress("TooManyFunctions") // a state holder: one small function per thing the person can do
 class BoardActions(
@@ -49,7 +54,20 @@ class BoardActions(
     var markers: MarkerOrganizer? by mutableStateOf(null)
         private set
 
-    val dialogOpen: Boolean get() = editor != null || lanes != null
+    var prefix: PrefixEditor? by mutableStateOf(null)
+        private set
+
+    val dialogOpen: Boolean get() = editor != null || lanes != null || prefix != null
+
+    fun editPrefix(subjectUid: String, current: String?) {
+        quiet()
+        prefix = PrefixEditor(subjectUid, current.orEmpty())
+    }
+
+    suspend fun savePrefix() {
+        val written = prefix ?: return
+        if (change { api.setPrefix(written.subjectUid, written.prefix) }) prefix = null
+    }
 
     fun newTask(subjectUid: String, laneUid: String) = edit(TaskEditor(null, subjectUid, laneUid))
 
@@ -81,6 +99,7 @@ class BoardActions(
         editor = null
         lanes = null
         markers = null
+        prefix = null
     }
 
     suspend fun save() {

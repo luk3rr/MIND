@@ -1,4 +1,4 @@
-# MIND LAN sync protocol, version 7
+# MIND LAN sync protocol, version 8
 
 This document is the contract of the local-network synchronization between MIND devices. It is neutral: any implementation that follows the rules and passes the test vectors in `fixtures/sync/vectors.json` interoperates. The vectors are a static JSON file, written once and independent of any implementation; the Kotlin tests read them as they are.
 
@@ -31,6 +31,8 @@ A change is `{ entity, uid, stamp, device, values }`, where `values` holds every
 ### The planning
 
 The study planning (`planning.db`) is one database per data folder, above the workspaces. Its synced tables are `subject`, `lane`, `task`, `marker`, `task_marker`, `task_tag` and `queue`; every column travels as it is, and the uid of a row is its own column `uid` (`task_marker` and `task_tag` make it from the pair they stand for; `queue` is the single row `queue`). Its changes, log identity and cursors follow the rules of this section. It goes to **every paired device**, under the sync id `planning`, and has its own schema revision.
+
+**Identifiers of the cards.** A card is called `<subject.prefix>-<task.number>`. A device numbers a card as it creates it, so two devices may give the same number while apart, or the same prefix to two subjects. After applying a batch of the planning, each device settles this from the rows alone, and writes the result as changes of its own: of two subjects with one prefix, the one created first (`created_at`, then uid) keeps it and the other is left without one; of live tasks of a subject with one number, the one created first (`created_at`, `rank`, uid) keeps it and the others take the next numbers; a live task without a number takes the next one. The next number is one above the greatest ever used on that board, deleted tasks and `former_numbers` included.
 
 ### The collections
 
@@ -102,7 +104,7 @@ All bodies are JSON (UTF-8) unless stated. Errors are `{ "code": "...", "message
 | Request                                                             | Response                                                                                |
 | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
 | `POST /v1/pair` `{ proof, deviceId, name, certFingerprint, port? }` | `{ deviceId, name, proof }`                                                             |
-| `GET /v1/hello`                                                     | `{ protocol: 7, deviceId, name, appVersion, nowMs }`                                    |
+| `GET /v1/hello`                                                     | `{ protocol: 8, deviceId, name, appVersion, nowMs }`                                    |
 | `GET /v1/workspaces`                                                | `[{ syncId, name, schemaRevision, log: <log head>, sinceMs }]`: every workspace of the device, and `planning`, `collections` and `acervo` if there are any; `sinceMs` is when the workspace appeared on that device (`0` for the three) |
 | `POST /v1/deletions` `{ deleted: { <syncId>: <ms> } }`             | the same shape: the workspaces deleted on the receiver, after it applied the caller's (section 8) |
 | `POST /v1/workspaces/{syncId}/changes` `{ reader, since, nowMs }`   | a batch: the changes after `since`, or the whole content if `null`; `reader` asks       |
@@ -202,7 +204,7 @@ A version that lost a conflict is kept on the device that met it (the 100 newest
 
 ## 10. Versioning
 
-`protocol` is `7`; version 7 adds the drawings on the pages (`ink` and `book_ink`); version 6 adds the catalog of books (the sync id `acervo`, its rows, covers and files); version 5 added the original files of the materials (`file_sha256`, `file_size`, `from` and `FILE_MISSING`); version 4 sends every workspace to every paired device and added `POST /v1/deletions` and `sinceMs`; version 3 added the collections, which a device of version 2 does not list or ask for. A device does not exchange with one that answers another number in `hello`, and a request it cannot read is answered `PROTOCOL_VERSION`. New optional fields may be added to messages; receivers ignore fields they do not know. Version 1, which exchanged whole databases ordered by version vectors, is not spoken any more.
+`protocol` is `8`; version 8 adds the identifiers of the cards (`subject.prefix`, `task.number` and `task.former_numbers`); version 7 adds the drawings on the pages (`ink` and `book_ink`); version 6 adds the catalog of books (the sync id `acervo`, its rows, covers and files); version 5 added the original files of the materials (`file_sha256`, `file_size`, `from` and `FILE_MISSING`); version 4 sends every workspace to every paired device and added `POST /v1/deletions` and `sinceMs`; version 3 added the collections, which a device of version 2 does not list or ask for. A device does not exchange with one that answers another number in `hello`, and a request it cannot read is answered `PROTOCOL_VERSION`. New optional fields may be added to messages; receivers ignore fields they do not know. Version 1, which exchanged whole databases ordered by version vectors, is not spoken any more.
 
 ## 11. Test vectors
 

@@ -84,6 +84,7 @@ internal class PlanningSession(
             val rows = try {
                 database.store(canWrite = true).write(instant) {
                     block(now)
+                    settleCardIds()
                     if (dry) throw Undone(rows())
                     rows()
                 }
@@ -105,7 +106,11 @@ internal class PlanningSession(
         if (!writable()) throw SyncException(SyncErrorCode.FOLDER_NOT_CLAIMED, NOT_WRITABLE)
         try {
             database.createIfMissing()
-            (database.store(canWrite = true) as ExchangingStore).exchanging(block)
+            val store = database.store(canWrite = true)
+            val answer = (store as ExchangingStore).exchanging(block)
+            // What arrived may repeat a number or lack one. Nothing is written otherwise: a write calls the peers.
+            if (!CardIds.settle(store.rows()).isEmpty) store.write(nowMs()) { settleCardIds() }
+            answer
         } catch (@Suppress("SwallowedException") refused: Refused) {
             throw SyncException(SyncErrorCode.SCHEMA_NEWER, refused.failure.error.message)
         }

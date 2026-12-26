@@ -49,6 +49,15 @@ Toda ferramenta que escreve aceita dois argumentos a mais:
 As escritas devolvem o objeto criado ou alterado (uid, coluna, posição) e os erros dizem o campo e o motivo, por exemplo
 `VALIDATION_ERROR: Unknown marker 'Nada'. Markers: Teoria, Questões.`
 
+### IDs dos cards
+
+Um quadro com **prefixo** (definido no cabeçalho do quadro ou com `set_plan_subject_prefix`) dá a cada card um ID como
+`PORT-12`. As respostas trazem `id` (nulo enquanto o quadro não tem prefixo), e onde se pede o uid de uma tarefa
+(`taskUid`, `parentUid`, `afterTaskUid`, `beforeTaskUid`, `taskUids`) o ID também serve, em maiúsculas ou minúsculas.
+Um número não se repete no quadro. Trocar o prefixo muda todos os IDs do quadro e o antigo fica livre. Um card movido
+para outro quadro ganha um ID novo, e o antigo continua achando o card. Um card restaurado volta com o mesmo número.
+Dois aparelhos sem contato podem dar o mesmo número: na sincronização o card criado primeiro fica com ele.
+
 ### Servidor
 
 | Ferramenta | Argumentos | O que faz |
@@ -60,8 +69,8 @@ As escritas devolvem o objeto criado ou alterado (uid, coluna, posição) e os e
 | Ferramenta | Argumentos | O que devolve |
 |---|---|---|
 | `study_plan` | nenhum | Os assuntos da fila em ordem (`order`, `uid`, `title`, `current`, `daysSinceSeen`), o `current` e o `next` |
-| `list_plan_subjects` | nenhum | Assuntos não apagados com as colunas (`uid`, `name`, `state` todo/doing/done, `taskCount`) e os nomes dos marcadores |
-| `list_plan_tasks` | todos opcionais: `subjectUid` ou `subject` (título), `lane` (nome), `state`, `marker`, `tag`, `dueFrom`, `dueTo` (yyyy-mm-dd), `includeSubtasks` (padrão true), `parentUid`, `limit` (padrão 100, até 300), `offset` | `total` e `tasks` com `uid`, `title`, `description` completa, `subject`, `lane`, `state`, `position` (1 é o topo da coluna), `markers`, `tags`, `dueDate`, `overdue`, `parentUid`, `subtasks` |
+| `list_plan_subjects` | nenhum | Assuntos não apagados com `prefix`, as colunas (`uid`, `name`, `state` todo/doing/done, `taskCount`) e os nomes dos marcadores |
+| `list_plan_tasks` | todos opcionais: `subjectUid` ou `subject` (título), `prefix` (ex.: PORT), `lane` (nome), `state`, `marker`, `tag`, `dueFrom`, `dueTo` (yyyy-mm-dd), `includeSubtasks` (padrão true), `parentUid`, `limit` (padrão 100, até 300), `offset` | `total` e `tasks` com `uid`, `id`, `title`, `description` completa, `subject`, `lane`, `state`, `position` (1 é o topo da coluna), `markers`, `tags`, `dueDate`, `overdue`, `parentUid`, `subtasks` |
 | `get_plan_task` | `taskUid` | Uma tarefa com as `subtasks` |
 
 ### Plano (escrita)
@@ -69,6 +78,7 @@ As escritas devolvem o objeto criado ou alterado (uid, coluna, posição) e os e
 | Ferramenta | Argumentos | O que faz |
 |---|---|---|
 | `create_plan_subject` | `title` | Cria o assunto no fim da fila, com A fazer, Fazendo e Feito; devolve o assunto |
+| `set_plan_subject_prefix` | `subjectUid`, `prefix` | Define, troca ou (`""`) remove o prefixo dos IDs do quadro |
 | `rename_plan_subject` | `subjectUid`, `title` | Renomeia |
 | `archive_plan_subject` | `subjectUid` | Arquiva o assunto (suas tarefas ficam com ele) |
 | `restore_plan_subject` | `subjectUid` | Volta com o assunto arquivado **como cópia**, com uid novo (ver abaixo) |

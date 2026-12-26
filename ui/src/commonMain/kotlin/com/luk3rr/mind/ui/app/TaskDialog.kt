@@ -23,6 +23,7 @@ import androidx.compose.ui.platform.testTag
 import com.luk3rr.mind.ui.controls.Button
 import com.luk3rr.mind.ui.controls.OutlinedTextField
 import com.luk3rr.mind.ui.controls.TextButton
+import com.luk3rr.mind.ui.theme.LocalPalette
 import com.luk3rr.mind.ui.theme.Space
 import kotlinx.coroutines.launch
 
@@ -36,7 +37,10 @@ internal fun TaskDialog(model: PlanningModel, editor: TaskEditor) {
     val scope = rememberCoroutineScope()
     AlertDialog(
         onDismissRequest = model.boards::close,
-        title = { Text(if (editor.taskUid == null) "Nova tarefa" else "Tarefa") },
+        title = {
+            val id = model.plan?.subjects.orEmpty().flatMap { it.tasks }.firstOrNull { it.uid == editor.taskUid }?.id
+            Text(cardTitle(id, if (editor.taskUid == null) "Nova tarefa" else "Tarefa", LocalPalette.current.muted))
+        },
         text = {
             Column(
                 Modifier.verticalScroll(rememberScrollState()).testTag("task-dialog"),

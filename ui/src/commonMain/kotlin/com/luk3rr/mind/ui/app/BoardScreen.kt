@@ -111,6 +111,11 @@ private fun BoardHeader(model: PlanningModel, subject: SubjectView, openWorkspac
             }
         }
         OutlinedButton(
+            { model.boards.editPrefix(subject.uid, subject.prefix) },
+            Modifier.testTag("board-prefix"),
+            enabled = model.canWrite,
+        ) { Text(subject.prefix?.let { "Prefixo: $it" } ?: "Definir prefixo") }
+        OutlinedButton(
             { model.boards.organizeLanes(subject.uid) },
             Modifier.testTag("board-lanes"),
             enabled = model.canWrite,

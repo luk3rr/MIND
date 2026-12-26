@@ -78,6 +78,7 @@ internal object QueueRules {
             BoardRules.board(rows, subject.uid, today),
             subject.workspaceUid,
             collectionsOf(subject, context.collections),
+            subject.prefix,
         )
         return PlanView(
             queue(rows).map(::viewOf),
@@ -87,7 +88,15 @@ internal object QueueRules {
             BoardRules.markers(rows).map { MarkerView(it.uid, it.title) },
             today,
             context.collections,
+            archivedIds(rows),
         )
+    }
+
+    private fun archivedIds(rows: PlanRows): Map<String, String> {
+        val prefixes = rows.subjects.filter { !it.deleted }.associate { it.uid to it.prefix }
+        return rows.tasks.filter { it.deleted }.mapNotNull { task ->
+            CardIds.format(prefixes[task.subjectUid], task.number)?.let { it to task.uid }
+        }.toMap()
     }
 }
 

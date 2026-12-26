@@ -88,9 +88,11 @@ private fun Parent(model: PlanningModel, editor: TaskEditor) {
         Chooser(
             "task-parent",
             "Tarefa pai",
-            subject.tasks.firstOrNull { it.uid == editor.parentUid }?.title ?: NO_PARENT,
+            subject.tasks.firstOrNull { it.uid == editor.parentUid }?.let { cardName(it.id, it.title) } ?: NO_PARENT,
             listOf(Choice(NO_PARENT) { editor.parentUid = null }) +
-                candidates.map { candidate -> Choice(candidate.title) { editor.parentUid = candidate.uid } },
+                candidates.map { candidate ->
+                    Choice(cardName(candidate.id, candidate.title)) { editor.parentUid = candidate.uid }
+                },
             enabled = !hasChildren,
         )
         Text(

@@ -18,6 +18,7 @@ internal fun PlanDialogs(model: PlanningModel) {
     // The markers are organized from a task, which waits behind.
     if (markers != null) MarkerDialog(model, markers) else model.boards.editor?.let { TaskDialog(model, it) }
     model.boards.lanes?.let { LaneDialog(model, it) }
+    model.boards.prefix?.let { PrefixDialog(model, it) }
 }
 
 /** The cycle, or the board of a subject while one is open over it. */

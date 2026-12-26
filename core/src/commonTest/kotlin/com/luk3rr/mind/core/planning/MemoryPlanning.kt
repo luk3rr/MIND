@@ -99,7 +99,9 @@ internal class MemoryPlanning(val memory: Memory = Memory(MemoryWorkspace())) : 
         override fun rows() = checkNotNull(this@MemoryPlanning.rows)
 
         override fun insertSubject(uid: String, title: String, rank: String, createdAt: String) {
-            change { copy(subjects = subjects + SubjectRow(uid, title, rank, null, null, null, false)) }
+            change {
+                copy(subjects = subjects + SubjectRow(uid, title, rank, null, null, null, false, createdAt = createdAt))
+            }
         }
 
         override fun insertLane(lane: LaneRow, createdAt: String) = change { copy(lanes = lanes + lane) }
@@ -112,7 +114,13 @@ internal class MemoryPlanning(val memory: Memory = Memory(MemoryWorkspace())) : 
 
         override fun deleteLane(laneUid: String, deletedAt: String) = lane(laneUid) { copy(deleted = true) }
 
-        override fun insertTask(task: TaskRow, createdAt: String) = change { copy(tasks = tasks + task) }
+        override fun insertTask(task: TaskRow, createdAt: String) =
+            change { copy(tasks = tasks + task.copy(createdAt = createdAt)) }
+
+        override fun saveNumber(taskUid: String, number: Int?, former: List<CardPlace>) =
+            task(taskUid) { copy(number = number, former = former) }
+
+        override fun savePrefix(subjectUid: String, prefix: String?) = edit(subjectUid) { copy(prefix = prefix) }
 
         override fun renameTask(taskUid: String, title: String) = task(taskUid) { copy(title = title) }
 

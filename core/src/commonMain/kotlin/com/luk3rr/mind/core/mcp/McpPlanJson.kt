@@ -59,6 +59,7 @@ internal fun subjectsJson(plan: PlanView): JsonObject = buildJsonObject {
 internal fun subjectJson(plan: PlanView, subject: SubjectView): JsonObject = buildJsonObject {
     put("uid", subject.uid)
     put("title", subject.title)
+    put("prefix", subject.prefix?.let { JsonPrimitive(it) } ?: JsonNull)
     put("current", subject.current)
     put("concluded", plan.concluded.any { it.uid == subject.uid })
     put("workspaceId", subject.workspace?.id?.let { JsonPrimitive(it) } ?: JsonNull)
@@ -83,6 +84,7 @@ internal fun PlanView.taskJson(task: TaskView): JsonObject {
     val lane = subject?.lanes?.firstOrNull { it.uid == task.laneUid }
     return buildJsonObject {
         put("uid", task.uid)
+        put("id", task.id?.let { JsonPrimitive(it) } ?: JsonNull)
         put("title", task.title)
         put("description", task.description)
         put("subjectUid", task.subjectUid)

@@ -36,6 +36,11 @@ data class TaskRow(
     val rank: String,
     val deleted: Boolean = false,
     val notes: TaskNotes = TaskNotes(),
+    /** The number on the board of its subject; `null` while the subject has no prefix. */
+    val number: Int? = null,
+    /** The places it had on other boards. */
+    val former: List<CardPlace> = emptyList(),
+    val createdAt: String = "",
 )
 
 /** A marker of what was done on a task, such as "Teoria"; the markers are the same for every subject. */
@@ -68,7 +73,7 @@ data class LaneView(val uid: String, val title: String, val state: LaneState, va
 data class DueView(val date: String, val overdue: Boolean, val passed: Boolean = overdue)
 
 /** Another task a task points to. */
-data class TaskRef(val uid: String, val title: String)
+data class TaskRef(val uid: String, val title: String, val id: String? = null)
 
 /** A task as a screen shows it: [laneUid] is the lane it appears in. */
 data class TaskView(
@@ -84,6 +89,12 @@ data class TaskView(
     val parent: TaskRef? = null,
     val children: Int = 0,
     val childrenDone: Int = 0,
+    /** The number on the board, kept even while the subject has no prefix. */
+    val number: Int? = null,
+    /** The identifier, such as `PORT-12`. */
+    val id: String? = null,
+    /** The identifiers it had on other boards, which still find it. */
+    val formerIds: List<String> = emptyList(),
 )
 
 /** A marker as a screen shows it. */

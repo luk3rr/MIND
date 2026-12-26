@@ -37,6 +37,8 @@ internal object BoardRules {
         val children = parents.entries.groupBy({ it.value.uid }, { it.key })
         val marked = markedTasks(rows)
         val tagged = rows.tags.filter { !it.deleted }.groupBy { it.taskUid }
+        val prefixes = rows.subjects.filter { !it.deleted }.associate { it.uid to it.prefix }
+        fun idOf(task: TaskRow) = CardIds.format(prefixes[task.subjectUid], task.number)
         val views = tasks.map { task ->
             val lane = laneOf.getValue(task.uid)
             val own = children[task.uid].orEmpty()
@@ -49,9 +51,12 @@ internal object BoardRules {
                 description = task.notes.description,
                 tags = tagged[task.uid].orEmpty().sortedBy { it.key }.map { it.title },
                 due = task.notes.dueDate?.let { DueView(it, it < today && lane.state != LaneState.DONE, it < today) },
-                parent = parents[task.uid]?.let { TaskRef(it.uid, it.title) },
+                parent = parents[task.uid]?.let { TaskRef(it.uid, it.title, idOf(it)) },
                 children = own.size,
                 childrenDone = own.count { laneOf.getValue(it).state == LaneState.DONE },
+                number = task.number,
+                id = idOf(task),
+                formerIds = task.former.mapNotNull { CardIds.format(prefixes[it.subjectUid], it.number) },
             )
         }.groupBy { it.laneUid }
         return lanes.map { LaneView(it.uid, it.title, it.state, views[it.uid].orEmpty()) }

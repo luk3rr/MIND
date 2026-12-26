@@ -181,7 +181,7 @@ internal val PLANNING_RULES: List<EntityRules> = listOf(
     EntityRules(
         "subject",
         OWN,
-        text("title", "rank", "workspace_uid", "seen_at", "completed_at", "created_at", "deleted_at"),
+        text("title", "rank", "workspace_uid", "seen_at", "completed_at", "created_at", "deleted_at", "prefix"),
         deleteWins = true,
     ),
     EntityRules(
@@ -194,7 +194,7 @@ internal val PLANNING_RULES: List<EntityRules> = listOf(
         "task",
         OWN,
         text("subject_uid", "lane_uid", "parent_uid", "title", "description", "due_date", "rank") +
-            text("created_at", "deleted_at"),
+            text("created_at", "deleted_at", "former_numbers") + whole("number"),
         deleteWins = true,
     ),
     EntityRules("marker", OWN, text("title", "rank", "created_at", "deleted_at"), deleteWins = true),

@@ -144,6 +144,25 @@ class ScriptedPlanning(
         return edit(subjectUid) { it.copy(title = title) }
     }
 
+    override suspend fun setPrefix(subjectUid: String, prefix: String): Result<PlanView> {
+        if (queue.any { it.uid != subjectUid && it.prefix == prefix }) {
+            return fail(ErrorCode.VALIDATION_ERROR, "$prefix já é o prefixo de outro assunto.")
+        }
+        val wanted = prefix.takeIf { it.isNotBlank() }
+        return edit(subjectUid) { subject ->
+            var number = 0
+            val lanes = subject.lanes.map { lane ->
+                lane.copy(
+                    tasks = lane.tasks.map { task ->
+                        number++
+                        task.copy(number = number, id = wanted?.let { "$it-$number" })
+                    },
+                )
+            }
+            subject.copy(prefix = wanted, lanes = lanes)
+        }
+    }
+
     override suspend fun moveSubject(subjectUid: String, up: Boolean): Result<PlanView> {
         val from = queue.indexOfFirst { it.uid == subjectUid }
         queue = queue.toMutableList().apply { add(if (up) from - 1 else from + 1, removeAt(from)) }

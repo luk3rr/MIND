@@ -100,6 +100,9 @@ internal data class PlanTaskRef(val taskUid: String)
 internal data class PlanSubjectRef(val subjectUid: String)
 
 @Serializable
+internal data class PlanSubjectPrefix(val subjectUid: String, val prefix: String)
+
+@Serializable
 internal data class PlanSubjectRename(val subjectUid: String, val title: String)
 
 @Serializable
@@ -116,6 +119,7 @@ internal data class PlanTaskQuery(
     val subjectUid: String? = null,
     val lane: String? = null,
     val state: String? = null,
+    val prefix: String? = null,
     val marker: String? = null,
     val tag: String? = null,
     val dueFrom: String? = null,

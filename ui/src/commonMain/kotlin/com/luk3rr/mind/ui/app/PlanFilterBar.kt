@@ -77,9 +77,12 @@ internal fun PlanFilterBar(model: PlanningModel, plan: PlanView) {
         Chooser(
             "filter-parent",
             "Tarefa pai",
-            options.parents.firstOrNull { it.uid == filter.parentUid }?.title ?: ANY_FEMININE,
+            options.parents.firstOrNull { it.uid == filter.parentUid }?.let { cardName(it.id, it.title) }
+                ?: ANY_FEMININE,
             listOf(Choice(ANY_FEMININE) { choose { copy(parentUid = null) } }) +
-                options.parents.map { parent -> Choice(parent.title) { choose { copy(parentUid = parent.uid) } } },
+                options.parents.map { parent ->
+                    Choice(cardName(parent.id, parent.title)) { choose { copy(parentUid = parent.uid) } }
+                },
         )
         TextButton(
             { model.filter = PlanFilter() },

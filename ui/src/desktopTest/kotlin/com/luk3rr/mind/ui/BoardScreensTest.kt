@@ -82,6 +82,20 @@ class BoardScreensTest {
     }
 
     @Test
+    fun thePrefixOfABoardPutsAnIdBeforeTheTitleOfItsCards() = runComposeUiTest {
+        openBoard(task = "Funções")
+        assertTaskIn("s0-l0", "Funções")
+
+        press("board-prefix")
+        onNodeWithTag("prefix-field").performTextInput("port")
+        onNodeWithTag("prefix-effect").assertTextContains("1 card receberá PORT-1.")
+        press("prefix-save")
+
+        onNodeWithTag("board-prefix").assertTextContains("Prefixo: PORT")
+        assertTaskIn("s0-l0", "[PORT-1] Funções")
+    }
+
+    @Test
     fun aTaskGoesToAnotherSubjectFromItsDialog() = runComposeUiTest {
         openBoard()
         addTask("Funções")

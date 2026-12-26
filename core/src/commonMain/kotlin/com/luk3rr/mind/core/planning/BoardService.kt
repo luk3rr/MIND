@@ -120,6 +120,12 @@ internal class BoardService(private val session: PlanningSession, private val id
 
     /** Puts a task at the end of a lane. */
     private fun PlanningWriter.place(taskUid: String, subjectUid: String, laneUid: String) {
+        val task = rows().tasks.first { it.uid == taskUid }
+        val number = task.number
+        // On another board the card gets a new number; the one it leaves behind still finds it.
+        if (task.subjectUid != subjectUid && number != null) {
+            saveNumber(taskUid, null, task.former + CardPlace(task.subjectUid, number))
+        }
         saveTaskPlace(taskUid, subjectUid, laneUid, BoardRules.lastTaskRank(rows(), laneUid))
     }
 

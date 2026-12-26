@@ -233,6 +233,26 @@ class McpPlanToolsTest {
     }
 
     @Test
+    fun aCardIsNamedByItsIdWhereverItsUidIsAsked() = runTest {
+        val subject = subject()
+        ok("create_plan_task", """{"subjectUid":"$subject","title":"pai"}""")
+        val set = ok("set_plan_subject_prefix", """{"subjectUid":"$subject","prefix":"port"}""")
+        assertEquals("PORT", set["prefix"]!!.jsonPrimitive.content)
+
+        val child = ok("create_plan_task", """{"subjectUid":"$subject","title":"filha","parentUid":"PORT-1"}""")
+        assertEquals("PORT-2", child["task"]!!.jsonObject["id"]!!.jsonPrimitive.content)
+        assertEquals("pai", ok("get_plan_task", """{"taskUid":"port-1"}""")["title"]!!.jsonPrimitive.content)
+        ok("move_plan_task", """{"taskUid":"PORT-2","state":"doing"}""")
+        assertEquals(listOf("filha"), ok("list_plan_tasks", """{"state":"doing"}""")["tasks"]!!.titles())
+        assertEquals(listOf("pai", "filha"), ok("list_plan_tasks", """{"prefix":"port"}""")["tasks"]!!.titles())
+        assertEquals(emptyList(), ok("list_plan_tasks", """{"prefix":"ECON"}""")["tasks"]!!.titles())
+        ok("archive_plan_task", """{"taskUid":"PORT-1"}""")
+        assertTrue(call("get_plan_task", """{"taskUid":"PORT-1"}""").failed())
+        val back = ok("restore_plan_task", """{"taskUid":"PORT-1"}""")
+        assertEquals("PORT-1", back["id"]!!.jsonPrimitive.content)
+    }
+
+    @Test
     fun subjectsCanBeCreatedRenamedArchivedRestoredAndGetAnExtraColumn() = runTest {
         val created = ok("create_plan_subject", """{"title":"Direito"}""")
         assertEquals("Direito", created["title"]!!.jsonPrimitive.content)

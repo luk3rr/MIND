@@ -73,7 +73,7 @@ internal fun CardFace(
         verticalArrangement = Arrangement.spacedBy(Space.xs),
     ) {
         where?.let { Text(it, color = palette.muted, style = MaterialTheme.typography.bodySmall) }
-        Text(task.title, style = MaterialTheme.typography.bodyMedium)
+        CardTitle(task.id, task.title, MaterialTheme.typography.bodyMedium)
         TaskSummary(task, model.plan?.markers.orEmpty(), done)
         board?.let { MoveButton(model, task, it) }
     }

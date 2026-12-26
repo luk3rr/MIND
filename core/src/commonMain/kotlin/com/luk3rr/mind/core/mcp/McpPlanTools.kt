@@ -23,27 +23,30 @@ private fun McpToolKit.planTool(
     schema: JsonObject,
     writes: Boolean,
     call: suspend (JsonObject) -> Result<JsonElement>,
-): McpTool = McpTool(
-    name,
-    description,
-    schema,
-    writes,
-    preview = if (writes) {
-        { args ->
-            withContext(PlanningDryRun()) { call(args) }.map { wouldReturn ->
-                buildJsonObject {
-                    put("dryRun", true)
-                    put("tool", name)
-                    put("wouldReturn", wouldReturn)
-                    put("note", "Nothing was saved; identifiers shown for new things are not kept.")
+): McpTool {
+    val resolving: suspend (JsonObject) -> Result<JsonElement> = { call(withUids(it)) }
+    return McpTool(
+        name,
+        description,
+        schema,
+        writes,
+        preview = if (writes) {
+            { args ->
+                withContext(PlanningDryRun()) { resolving(args) }.map { wouldReturn ->
+                    buildJsonObject {
+                        put("dryRun", true)
+                        put("tool", name)
+                        put("wouldReturn", wouldReturn)
+                        put("note", "Nothing was saved; identifiers shown for new things are not kept.")
+                    }
                 }
             }
-        }
-    } else {
-        null
-    },
-    run = call,
-)
+        } else {
+            null
+        },
+        run = resolving,
+    )
+}
 
 internal fun McpToolKit.planReadTools(): List<McpTool> = listOf(
     planTool(
@@ -62,10 +65,12 @@ internal fun McpToolKit.planReadTools(): List<McpTool> = listOf(
     ) { loaded { plan -> Result.Ok(subjectsJson(plan)) } },
     planTool(
         "list_plan_tasks",
-        "Tasks of the plan with title, full description, column, subject, markers, tags, due date, parent and " +
-            "position. Every filter is optional and they all must hold. Newest answers are cut at 'limit'.",
+        "Tasks of the plan with id (such as PORT-12), title, full description, column, subject, markers, tags, " +
+            "due date, parent and position. Filters are optional and all must hold. A task uid may be given as " +
+            "its id. Newest answers are cut at 'limit'.",
         schemaOf(
             *SUBJECT_ARGS,
+            Arg("prefix", STR, "Only the cards whose id starts with this prefix, such as PORT", false),
             Arg("lane", STR, "Column name", false),
             Arg("state", STR, "Column state: todo, doing or done", false),
             Arg("marker", STR, "Only tasks with this marker", false),
@@ -82,7 +87,7 @@ internal fun McpToolKit.planReadTools(): List<McpTool> = listOf(
     planTool(
         "get_plan_task",
         "One task of the plan with its subtasks.",
-        schemaOf(Arg("taskUid", STR, "The task")),
+        schemaOf(Arg("taskUid", STR, "The task: its uid or its id, such as PORT-12")),
         writes = false,
     ) { args ->
         decode<PlanTaskRef>(args) { ref ->
@@ -118,6 +123,20 @@ private fun McpToolKit.planSubjectTools(): List<McpTool> = listOf(
         decode<SubjectNew>(args) { input ->
             changed(core.planning.createSubject(input.title)) { plan ->
                 Result.Ok(subjectJson(plan, plan.queue.last()))
+            }
+        }
+    },
+    planTool(
+        "set_plan_subject_prefix",
+        "Set the prefix of the card ids of a subject (2 to 10 letters or digits, starting with a letter; unique). " +
+            "Cards without a number get one in the order they were created. Changing it renames every id of the " +
+            "board; '' takes the ids away. Answers the subject.",
+        schemaOf(Arg("subjectUid", STR, "The subject"), Arg("prefix", STR, "Such as PORT")),
+        writes = true,
+    ) { args ->
+        decode<PlanSubjectPrefix>(args) { input ->
+            changed(core.planning.setPrefix(input.subjectUid, input.prefix)) { plan ->
+                plan.subject(input.subjectUid)?.let { Result.Ok(subjectJson(plan, it)) } ?: noSubject()
             }
         }
     },

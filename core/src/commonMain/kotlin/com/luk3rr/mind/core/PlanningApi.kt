@@ -42,6 +42,9 @@ interface PlanningApi :
 
     suspend fun renameSubject(subjectUid: String, title: String): Result<PlanView> = unavailable()
 
+    /** Sets the prefix of the identifiers of the cards of a subject; a blank one takes them away. */
+    suspend fun setPrefix(subjectUid: String, prefix: String): Result<PlanView> = unavailable()
+
     /** Moves a subject one place up or down the queue. */
     suspend fun moveSubject(subjectUid: String, up: Boolean): Result<PlanView> = unavailable()
 
@@ -88,6 +91,8 @@ internal class PlanningApiImpl(
     override suspend fun makeCurrent(subjectUid: String) = service.makeCurrent(subjectUid)
 
     override suspend fun renameSubject(subjectUid: String, title: String) = service.renameSubject(subjectUid, title)
+
+    override suspend fun setPrefix(subjectUid: String, prefix: String) = service.setPrefix(subjectUid, prefix)
 
     override suspend fun moveSubject(subjectUid: String, up: Boolean) = service.moveSubject(subjectUid, up)
 

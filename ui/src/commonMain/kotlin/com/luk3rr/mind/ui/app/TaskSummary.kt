@@ -29,7 +29,13 @@ internal fun dueText(due: DueView): String =
 @Composable
 internal fun TaskSummary(task: TaskView, markers: List<MarkerView>, done: Boolean) {
     val palette = LocalPalette.current
-    task.parent?.let { Small("↳ em ${it.title}", palette.muted) }
+    task.parent?.let {
+        Text(
+            cardTitle(it.id, it.title, palette.muted, before = "↳ em "),
+            color = palette.muted,
+            style = MaterialTheme.typography.bodySmall,
+        )
+    }
     val categories = markers.filter { it.uid in task.markers }
     if (categories.isNotEmpty()) Wrapped { categories.forEach { Pill(it.title, palette.accent) } }
     if (task.children > 0) Small("${task.childrenDone} de ${task.children} filhas feitas", palette.muted)

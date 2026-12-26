@@ -6,6 +6,7 @@
 
 package com.luk3rr.mind.core.store
 
+import com.luk3rr.mind.core.planning.CardPlace
 import com.luk3rr.mind.core.planning.LaneRow
 import com.luk3rr.mind.core.planning.LaneState
 import com.luk3rr.mind.core.planning.MarkerRow
@@ -35,6 +36,12 @@ interface PlanningWriter {
     fun deleteLane(laneUid: String, deletedAt: String)
 
     fun insertTask(task: TaskRow, createdAt: String)
+
+    /** Sets the number of a task and the places it had before. */
+    fun saveNumber(taskUid: String, number: Int?, former: List<CardPlace>)
+
+    /** Sets what the identifiers of the cards of a subject start with; `null` for none. */
+    fun savePrefix(subjectUid: String, prefix: String?)
 
     fun renameTask(taskUid: String, title: String)
 

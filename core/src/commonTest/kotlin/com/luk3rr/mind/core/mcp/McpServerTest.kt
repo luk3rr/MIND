@@ -63,6 +63,7 @@ class McpServerTest {
                 "list_plan_subjects", "list_plan_tasks", "get_plan_task", "rename_plan_subject", "archive_plan_subject",
                 "restore_plan_subject", "create_plan_lane", "create_plan_task", "create_plan_tasks", "update_plan_task",
                 "move_plan_task", "reorder_plan_tasks", "complete_plan_task", "archive_plan_task", "restore_plan_task",
+                "set_plan_subject_prefix",
             ),
             names,
         )

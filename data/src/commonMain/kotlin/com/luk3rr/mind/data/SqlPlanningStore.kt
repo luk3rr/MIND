@@ -8,6 +8,7 @@ package com.luk3rr.mind.data
 
 import app.cash.sqldelight.TransacterImpl
 import app.cash.sqldelight.db.SqlDriver
+import com.luk3rr.mind.core.planning.CardPlace
 import com.luk3rr.mind.core.planning.LaneRow
 import com.luk3rr.mind.core.planning.LaneState
 import com.luk3rr.mind.core.planning.MarkRow
@@ -57,7 +58,8 @@ private fun SqlDriver.tagRows(): List<TagRow> = rows("SELECT uid, task_uid, titl
 private fun pairUid(first: String, second: String) = "$first:$second"
 
 private fun SqlDriver.subjectRows(): List<SubjectRow> = rows(
-    "SELECT uid, title, rank, workspace_uid, seen_at, completed_at, deleted_at FROM subject ORDER BY rank, uid",
+    "SELECT uid, title, rank, workspace_uid, seen_at, completed_at, deleted_at, prefix, created_at " +
+        "FROM subject ORDER BY rank, uid",
 ) {
     with(Columns(it)) {
         SubjectRow(
@@ -68,6 +70,8 @@ private fun SqlDriver.subjectRows(): List<SubjectRow> = rows(
             seenAt = text(),
             completedAt = text(),
             deleted = text() != null,
+            prefix = text(),
+            createdAt = checkNotNull(text()),
         )
     }
 }
@@ -87,8 +91,8 @@ private fun SqlDriver.laneRows(): List<LaneRow> =
     }
 
 private fun SqlDriver.taskRows(): List<TaskRow> = rows(
-    "SELECT uid, subject_uid, lane_uid, title, rank, deleted_at, description, due_date, parent_uid " +
-        "FROM task ORDER BY rank, uid",
+    "SELECT uid, subject_uid, lane_uid, title, rank, deleted_at, description, due_date, parent_uid, number, " +
+        "former_numbers, created_at FROM task ORDER BY rank, uid",
 ) {
     with(Columns(it)) {
         TaskRow(
@@ -99,8 +103,17 @@ private fun SqlDriver.taskRows(): List<TaskRow> = rows(
             rank = checkNotNull(text()),
             deleted = text() != null,
             notes = TaskNotes(checkNotNull(text()), text(), text()),
+            number = long()?.toInt(),
+            former = cardPlaces(checkNotNull(text())),
+            createdAt = checkNotNull(text()),
         )
     }
+}
+
+/** The former places of a task as they are stored: `subjectUid:number`, separated by spaces. */
+private fun cardPlaces(stored: String): List<CardPlace> = stored.split(' ').mapNotNull { place ->
+    val number = place.substringAfterLast(':').toIntOrNull()
+    number?.let { CardPlace(place.substringBeforeLast(':'), it) }
 }
 
 /**
@@ -173,7 +186,17 @@ private class SqlPlanningWriter(private val driver: SqlDriver) : PlanningWriter 
             listOf(task.uid, task.subjectUid, task.laneUid, task.title, task.rank, createdAt),
         )
         if (task.notes != TaskNotes()) saveNotes(task.uid, task.notes)
+        if (task.number != null || task.former.isNotEmpty()) saveNumber(task.uid, task.number, task.former)
     }
+
+    override fun saveNumber(taskUid: String, number: Int?, former: List<CardPlace>) {
+        driver.run(
+            "UPDATE task SET number = ?, former_numbers = ? WHERE uid = ?",
+            listOf(number, former.joinToString(" ") { "${it.subjectUid}:${it.number}" }, taskUid),
+        )
+    }
+
+    override fun savePrefix(subjectUid: String, prefix: String?) = saveSubject(subjectUid, "prefix", prefix)
 
     override fun saveNotes(taskUid: String, notes: TaskNotes) {
         driver.run(

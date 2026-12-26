@@ -17,6 +17,9 @@ data class SubjectRow(
     val seenAt: String?,
     val completedAt: String?,
     val deleted: Boolean,
+    /** What the identifiers of its cards start with; `null` while they have none. */
+    val prefix: String? = null,
+    val createdAt: String = "",
 )
 
 /** Everything the planning database holds. */
@@ -45,6 +48,8 @@ data class SubjectView(
     val workspaceUid: String? = null,
     /** The collections that hold the workspace the subject leads to. */
     val collectionUids: Set<String> = emptySet(),
+    /** What the identifiers of its cards start with; `null` while they have none. */
+    val prefix: String? = null,
 ) {
     val tasks: List<TaskView> get() = lanes.flatMap { it.tasks }
 }
@@ -67,6 +72,8 @@ data class PlanView(
     val today: String = "",
     /** The collections of workspaces, which the subjects can be filtered by. */
     val collections: List<CollectionRef> = emptyList(),
+    /** The identifiers of the archived cards, each with the uid of the card it names. */
+    val archivedIds: Map<String, String> = emptyMap(),
 ) {
     /** Every subject, those in the queue first. */
     val subjects: List<SubjectView> get() = queue + concluded

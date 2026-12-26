@@ -8,12 +8,15 @@ package com.luk3rr.mind.core.planning
 
 import com.luk3rr.mind.core.IdSource
 import com.luk3rr.mind.core.contract.ErrorCode
+import com.luk3rr.mind.core.contract.FieldError
 import com.luk3rr.mind.core.contract.Result
+import com.luk3rr.mind.core.contract.fail
 import com.luk3rr.mind.core.store.PlanningWriter
 
 private const val NOT_DELETED = "Este assunto não está arquivado."
 private const val NOT_QUEUED = "Este assunto não está mais na fila."
 private const val EMPTY_QUEUE = "A fila não tem assuntos."
+private const val BAD_PREFIX = "Use de 2 a 10 letras sem acento ou números, começando por uma letra."
 
 /** The lanes a subject starts with. */
 private val STARTING_LANES =
@@ -46,6 +49,26 @@ internal class PlanningService(private val session: PlanningSession, private val
                 renameSubject(subjectUid, title)
             }
         }
+
+    /**
+     * Sets what the identifiers of the cards of a subject start with, which numbers the cards that have none; a blank
+     * one takes the identifiers away, keeping the numbers.
+     */
+    suspend fun setPrefix(subjectUid: String, raw: String): Result<PlanView> {
+        val prefix = CardIds.prefix(raw)
+        if (raw.isNotBlank() && prefix == null) return invalidPrefix(BAD_PREFIX)
+        return session.changing {
+            requireSubject(subjectUid)
+            val other = rows().subjects.firstOrNull {
+                !it.deleted && it.uid != subjectUid && prefix != null && it.prefix == prefix
+            }
+            if (other != null) refuse(ErrorCode.VALIDATION_ERROR, "$prefix já é o prefixo de “${other.title}”.")
+            savePrefix(subjectUid, prefix)
+        }
+    }
+
+    private fun invalidPrefix(message: String) =
+        fail(ErrorCode.VALIDATION_ERROR, message, listOf(FieldError("prefix", message)))
 
     /** Moves a subject one place up or down the queue; the current one stays the current. */
     suspend fun moveSubject(subjectUid: String, up: Boolean): Result<PlanView> = session.changing {
@@ -86,6 +109,7 @@ internal class PlanningService(private val session: PlanningSession, private val
                 ?: refuse(ErrorCode.VALIDATION_ERROR, NOT_DELETED)
             insertSubject(uid, old.title, QueueRules.lastRank(rows), now)
             old.workspaceUid?.let { saveWorkspace(uid, it) }
+            old.prefix?.let { savePrefix(uid, it) }
             val lanes = BoardRules.lanes(rows, subjectUid).associate { lane ->
                 lane.uid to LaneRow(ids.newId(), uid, lane.title, lane.state, lane.rank)
             }

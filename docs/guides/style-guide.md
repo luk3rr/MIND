@@ -163,6 +163,12 @@ mais alta da mesma linha. Ao soltar, ele assenta no espaço em 200 ms; fora de u
 raia, ou com o gesto cancelado, volta ao lugar. Perto do topo ou do fim, o quadro rola sozinho. O botão "Mover para"
 continua em todo card.
 
+## ID dos cards do quadro
+
+O ID vem entre colchetes antes do título (`[PORT-12] Título`), na cor `muted`, com a mesma letra do título (`CardTitle`
+e `cardTitle`). Vale no cartão, na tarefa pai citada e no título do diálogo; nas listas de escolha vai como texto junto
+do nome. O prefixo se define no cabeçalho do quadro ("Definir prefixo" ou "Prefixo: PORT").
+
 ## Anotar no leitor
 
 O leitor abre em **Navegar**: dedo e caneta rolam e selecionam segurando; o mouse seleciona texto. O botão "Escrever"
