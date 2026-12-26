@@ -28,7 +28,6 @@ import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.v2.runComposeUiTest
 import com.luk3rr.mind.core.contract.LayoutLine
 import com.luk3rr.mind.core.contract.PageLayout
-import com.luk3rr.mind.ui.app.BackKey
 import com.luk3rr.mind.ui.app.NAV_BAR_TAG
 import com.luk3rr.mind.ui.app.NAV_RAIL_TAG
 import com.luk3rr.mind.ui.app.PdfKeys
@@ -44,11 +43,11 @@ class ReadingModeTest {
     private val reader = ScriptedReader()
     private val screens = mutableListOf<Boolean>()
 
-    private fun ComposeUiTest.open(width: Int = 1000, backKey: BackKey? = null, keys: PdfKeys? = null) {
+    private fun ComposeUiTest.open(width: Int = 1000, back: TestBack? = null, keys: PdfKeys? = null) {
         show(
             ScriptedCore(ScriptedStudy(cards(1)), library = library(), reader = reader),
             width = width,
-            backKey = backKey,
+            back = back,
             pdfKeys = keys,
             fullscreen = { screens += it },
         )
@@ -176,18 +175,16 @@ class ReadingModeTest {
 
     @Test
     fun theBackKeyLeavesTheModeBeforeItClosesTheReader() = runComposeUiTest {
-        val back = BackKey()
-        open(backKey = back)
+        val back = TestBack()
+        open(back = back)
         click("reading-enter")
-        runOnIdle { back.step?.invoke() }
-        waitForIdle()
+        with(back) { press() }
         assertEquals(0, count("reading-page"))
         assertEquals(1, count("reader"))
-        runOnIdle { back.step?.invoke() }
-        waitForIdle()
+        with(back) { press() }
         assertEquals(0, count("reader"))
         // The step of the shell is still there for what comes after.
-        assertTrue(back.step != null)
+        assertTrue(with(back) { press() })
     }
 
     @Test
@@ -220,13 +217,12 @@ class ReadingModeTest {
 
     @Test
     fun leavingWhileThePageFieldOfTheBarHasTheFocusGivesTheKeysBack() = runComposeUiTest {
-        val back = BackKey()
-        open(backKey = back)
+        val back = TestBack()
+        open(back = back)
         click("reading-enter")
         mouseOnPage()
         click("reader-page-field")
-        runOnIdle { back.step?.invoke() }
-        waitForIdle()
+        with(back) { press() }
         assertEquals(0, count("reading-page"))
         press(Key.F)
         assertEquals(1, count("reading-page"))

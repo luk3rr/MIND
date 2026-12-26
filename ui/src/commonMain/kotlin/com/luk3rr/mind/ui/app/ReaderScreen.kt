@@ -225,9 +225,9 @@ fun ReaderScreen(
         if (model.info != null && !model.typing && !picking) keys.requestFocus()
     }
     // Esc and the back button of Android leave the reading mode before they close the reader.
-    BackStep(enabled = view.reading) { view.leave() }
+    SystemBack(enabled = view.reading) { view.leave() }
     // And the writing before that.
-    BackStep(enabled = model.ink.writing) { model.ink.write(false) }
+    SystemBack(enabled = model.ink.writing) { model.ink.write(false) }
     Column(
         modifier.fillMaxSize().focusRequester(keys).onFocusChanged { if (!it.hasFocus) shortcuts.release() }
             .onKeyEvent { shortcuts.handle(it) }.takeFocusOnPress(keys).focusable().testTag("reader"),

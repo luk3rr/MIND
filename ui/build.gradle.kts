@@ -36,7 +36,13 @@ kotlin {
             implementation(kotlin("test"))
         }
         // The QR code of the pairing offer is drawn from the modules zxing computes (Apache-2.0).
-        named("desktopMain") { dependencies { implementation(libs.zxing.core) } }
+        named("desktopMain") {
+            dependencies {
+                implementation(libs.zxing.core)
+                // Esc is the back of the desktop: it goes to the same dispatcher the dialogs and menus listen on.
+                implementation(libs.navigationevent.compose)
+            }
+        }
         named("androidMain") {
             dependencies {
                 implementation(libs.zxing.core)
@@ -49,6 +55,7 @@ kotlin {
                 implementation(compose.desktop.currentOs)
                 implementation(libs.compose.ui.test)
                 implementation(libs.compose.ui.test.junit4)
+                implementation(libs.navigationevent.compose)
                 implementation(libs.kotlinx.serialization.json)
             }
         }

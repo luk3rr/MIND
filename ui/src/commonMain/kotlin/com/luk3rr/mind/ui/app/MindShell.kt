@@ -99,7 +99,7 @@ fun MindShell(
 @Composable
 private fun ShellBack(model: AppModel, models: ShellModels) {
     val scope = rememberCoroutineScope()
-    BackStep(enabled = true) {
+    SystemBack(enabled = true) {
         val close = models.closerOfSubScreen()
         when {
             model.pdfs.visible != null -> model.hidePdf()

@@ -113,7 +113,6 @@ internal fun DetachedReaders(windows: ReaderWindows, pictures: PictureLoader, ca
                 CompositionLocalProvider(
                     LocalPictures provides pictures,
                     LocalPdfReader provides null,
-                    LocalBackKey provides null,
                     LocalPdfActions provides null,
                 ) {
                     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {

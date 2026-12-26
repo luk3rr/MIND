@@ -38,7 +38,6 @@ internal fun BookWindows(acervo: AcervoModel, keyboardHints: Boolean) {
                 CompositionLocalProvider(
                     LocalPdfReader provides null,
                     LocalPdfWindow provides null,
-                    LocalBackKey provides null,
                     LocalPdfActions provides null,
                 ) {
                     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {

@@ -30,7 +30,6 @@ import com.luk3rr.mind.data.MindSync
 import com.luk3rr.mind.ui.App
 import com.luk3rr.mind.ui.AppTab
 import com.luk3rr.mind.ui.app.AppBrand
-import com.luk3rr.mind.ui.app.BackKey
 import com.luk3rr.mind.ui.app.DesktopMemory
 import com.luk3rr.mind.ui.app.LocalWindowFullscreen
 import com.luk3rr.mind.ui.app.MindApp
@@ -120,7 +119,6 @@ private fun sessionMemory(): DesktopMemory =
 private fun window() = application {
     val memory = remember { sessionMemory() }
     val quickSwitch = remember { QuickSwitch() }
-    val backKey = remember { BackKey() }
     val pdfKeys = remember { PdfKeys() }
     val icon = remember { appIcon() }
     val state = rememberMainWindowState(memory)
@@ -131,7 +129,6 @@ private fun window() = application {
         icon = icon?.let(::BitmapPainter),
         state = state,
         onPreviewKeyEvent = { quickSwitch.onKey(it) || pdfKeys.onKey(it) },
-        onKeyEvent = backKey::onKey,
     ) {
         val open = ::openDesktopCore
         val diagnostic = diagnosticTab()
@@ -164,7 +161,6 @@ private fun window() = application {
                     updates = updateNotices(),
                     memory = memory,
                     quickSwitch = quickSwitch,
-                    backKey = backKey,
                     pdfKeys = pdfKeys,
                     mcp = rememberMcpHost("${configBase()}/mind-mcp", appVersion()),
                     brand = AppBrand(icon, appVersion()),

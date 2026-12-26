@@ -69,8 +69,6 @@ fun MindApp(
     memory: SessionMemory? = null,
     quickSwitch: QuickSwitch? = null,
     brand: AppBrand = AppBrand(),
-    /** Where a desktop window sends the Esc nothing else used, to step back like the back button of Android. */
-    backKey: BackKey? = null,
     /** Where a desktop window sends the keys of the open PDFs (Ctrl+Tab, Ctrl+W). */
     pdfKeys: PdfKeys? = null,
     /** The MCP server of the desktop app; `null` where the app has none. */
@@ -113,7 +111,6 @@ fun MindApp(
         LocalQuickSwitch provides quickSwitch,
         LocalAppearance provides appearance,
         LocalBrand provides brand,
-        LocalBackKey provides backKey,
         LocalPdfActions provides remember(model, rootScope) { PdfActions(model, rootScope) },
     ) {
         val dark = appearance.dark()
@@ -226,7 +223,7 @@ private fun WorkspacesBack(model: AppModel) {
     val sync = model.sync
     val devices = model.syncOpen && sync != null
     val reading = model.pdfs.visible != null
-    BackStep(enabled = reading || devices || model.acervoOpen) {
+    SystemBack(enabled = reading || devices || model.acervoOpen) {
         when {
             reading -> model.hidePdf()
 

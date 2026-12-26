@@ -6,10 +6,6 @@
 
 package com.luk3rr.mind.ui
 
-import androidx.compose.ui.InternalComposeUiApi
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEvent
-import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
@@ -17,7 +13,6 @@ import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
-import com.luk3rr.mind.ui.app.BackKey
 import com.luk3rr.mind.ui.app.SCREEN_TITLE_TAG
 import com.luk3rr.mind.ui.app.Section
 import kotlin.test.Test
@@ -25,25 +20,19 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /** Esc on the desktop, like the back button of Android, closes what is open, walks the sections and leaves. */
-@OptIn(ExperimentalTestApi::class, InternalComposeUiApi::class)
+@OptIn(ExperimentalTestApi::class)
 class BackNavigationTest {
-    private val keys = BackKey()
+    private val back = TestBack()
 
     private fun core() = ScriptedCore(ScriptedStudy(cards(1)), practice = ScriptedPractice(listOf(1, 2)))
 
-    /** Esc that nothing inside the window used, as the window hands it over. */
-    private fun ComposeUiTest.escape(): Boolean {
-        var used = false
-        runOnIdle { used = keys.onKey(KeyEvent(Key.Escape, KeyEventType.KeyDown)) }
-        waitForIdle()
-        return used
-    }
+    private fun ComposeUiTest.escape(): Boolean = with(back) { press() }
 
     private fun ComposeUiTest.title(text: String) = onNodeWithTag(SCREEN_TITLE_TAG).assertTextEquals(text)
 
     @Test
     fun backWalksTheSectionsAgainThenLeavesForTheWorkspacesWhereTheSystemTakesOver() = runComposeUiTest {
-        show(core(), backKey = keys)
+        show(core(), back = back)
         goTo(Section.BIBLIOTECA)
         goTo(Section.CONFIGURACOES)
         title("Configurações")
@@ -61,7 +50,7 @@ class BackNavigationTest {
 
     @Test
     fun aSectionVisitedTwiceIsWalkedOnlyOnce() = runComposeUiTest {
-        show(core(), backKey = keys)
+        show(core(), back = back)
         goTo(Section.BIBLIOTECA)
         goTo(Section.CONFIGURACOES)
         goTo(Section.BIBLIOTECA)
@@ -73,7 +62,7 @@ class BackNavigationTest {
 
     @Test
     fun backClosesTheScreenOpenOverASectionBeforeLeavingIt() = runComposeUiTest {
-        show(core(), backKey = keys)
+        show(core(), back = back)
         goTo(Section.PRATICAR)
         onNodeWithTag("open-pending").performClick()
         waitForIdle()
@@ -87,5 +76,18 @@ class BackNavigationTest {
         title("Estudar")
         assertTrue(escape())
         title("Hoje")
+    }
+
+    @Test
+    fun aDialogClosesBeforeTheScreenUnderItMoves() = runComposeUiTest {
+        show(core(), back = back)
+        goTo(Section.ESTUDAR)
+        onNodeWithTag("novo-open").performClick()
+        waitForIdle()
+        onNodeWithTag("novo-save").assertIsDisplayed()
+
+        assertTrue(escape())
+        onNodeWithTag("novo-save").assertDoesNotExist()
+        title("Estudar")
     }
 }

@@ -24,7 +24,6 @@ import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.rightClick
 import androidx.compose.ui.test.v2.runComposeUiTest
-import com.luk3rr.mind.ui.app.BackKey
 import com.luk3rr.mind.ui.app.PdfKeys
 import com.luk3rr.mind.ui.app.Section
 import kotlin.test.Test
@@ -41,7 +40,7 @@ class PdfTabsTest {
 
     private fun ComposeUiTest.openLibrary(
         width: Int = 1000,
-        backKey: BackKey? = null,
+        back: TestBack? = null,
         books: Boolean = false,
         memory: Prefs = Prefs(),
         keys: PdfKeys? = null,
@@ -52,7 +51,7 @@ class PdfTabsTest {
             ScriptedCore(ScriptedStudy(cards(1)), library = library(), reader = reader)
         }
         memory.chosen["acervo.folder"] = "/livros"
-        show(core, width = width, memory = memory, backKey = backKey, pdfKeys = keys)
+        show(core, width = width, memory = memory, back = back, pdfKeys = keys)
         goTo(Section.BIBLIOTECA)
         waitForIdle()
     }
@@ -134,11 +133,10 @@ class PdfTabsTest {
 
     @Test
     fun theBackKeyHidesTheReaderAndKeepsTheTab() = runComposeUiTest {
-        val back = BackKey()
-        openLibrary(backKey = back)
+        val back = TestBack()
+        openLibrary(back = back)
         read(1)
-        runOnIdle { back.step?.invoke() }
-        waitForIdle()
+        with(back) { press() }
         assertEquals(0, count("reader"))
         assertEquals(1, count("pdfs-open"))
     }
