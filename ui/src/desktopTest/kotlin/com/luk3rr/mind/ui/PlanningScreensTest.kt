@@ -9,7 +9,9 @@ package com.luk3rr.mind.ui
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -228,5 +230,17 @@ class PlanningScreensTest {
         assertEquals(true, planning.folded)
         press("plan-fold")
         onNodeWithTag("band-s1").assertIsDisplayed()
+    }
+
+    @Test
+    fun newSubjectOpensTheQueueWithTheCursorInItsFieldAndOrganizingDoesNot() = runComposeUiTest {
+        openPlan(subjects())
+
+        press("plan-organize")
+        onNodeWithTag("subject-title").assertIsNotFocused()
+        press("queue-close")
+        press("plan-new-subject")
+
+        onNodeWithTag("subject-title").assertIsFocused().assertIsDisplayed()
     }
 }

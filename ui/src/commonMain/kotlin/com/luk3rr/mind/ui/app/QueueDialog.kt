@@ -28,6 +28,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.testTag
 import com.luk3rr.mind.core.contract.WorkspaceInfo
 import com.luk3rr.mind.core.planning.SubjectView
@@ -39,7 +41,7 @@ import com.luk3rr.mind.ui.controls.TextButton
 import com.luk3rr.mind.ui.theme.Space
 import kotlinx.coroutines.launch
 
-private const val NO_WORKSPACE = "nenhum"
+private const val NO_WORKSPACE = "Nenhum"
 
 /** Where the queue is organized: the names, the order, the workspaces and what is added or deleted. */
 @Composable
@@ -139,11 +141,13 @@ private fun WorkspaceChooser(model: PlanningModel, subject: SubjectView, workspa
 private fun NewSubject(model: PlanningModel) {
     val scope = rememberCoroutineScope()
     var title by remember { mutableStateOf("") }
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(model) { if (model.addingSubject) focus.requestFocus() }
     Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(Space.s)) {
         OutlinedTextField(
             title,
             { title = it },
-            Modifier.weight(1f).testTag("subject-title"),
+            Modifier.weight(1f).focusRequester(focus).testTag("subject-title"),
             label = { Text("Novo assunto") },
             placeholder = { Text("Matéria, idioma, projeto…") },
             singleLine = true,

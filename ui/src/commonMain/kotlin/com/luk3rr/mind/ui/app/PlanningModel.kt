@@ -49,6 +49,10 @@ class PlanningModel(
     var organizing by mutableStateOf(false)
         private set
 
+    /** The queue was opened to add a subject: its field starts with the cursor. */
+    var addingSubject by mutableStateOf(false)
+        private set
+
     /** True while an action is being saved: the buttons wait, so nothing is done twice. */
     var saving by mutableStateOf(false)
         private set
@@ -154,8 +158,9 @@ class PlanningModel(
         load()
     }
 
-    fun organize() {
+    fun organize(newSubject: Boolean = false) {
         problem = null
+        addingSubject = newSubject
         organizing = true
     }
 

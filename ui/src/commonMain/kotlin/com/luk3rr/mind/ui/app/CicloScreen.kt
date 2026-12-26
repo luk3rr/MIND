@@ -113,10 +113,12 @@ private fun LazyStaggeredGridScope.subjects(model: PlanningModel, plan: PlanView
 private fun CycleTitle(model: PlanningModel) {
     PlanTitle("Ciclo") {
         if (model.plan?.subjects.orEmpty().isNotEmpty()) {
-            OutlinedButton(model::organize, Modifier.testTag("plan-organize"), enabled = model.canWrite) {
+            OutlinedButton({ model.organize() }, Modifier.testTag("plan-organize"), enabled = model.canWrite) {
                 Text("Organizar fila")
             }
-            Button(model::organize, Modifier.testTag("plan-new-subject"), enabled = model.canWrite) {
+            Button({
+                model.organize(newSubject = true)
+            }, Modifier.testTag("plan-new-subject"), enabled = model.canWrite) {
                 Text("Novo assunto")
             }
             PlanBackupMenu(model)
@@ -133,7 +135,9 @@ private fun NoSubjects(model: PlanningModel) {
         "plan-empty",
     ) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
-            Button(model::organize, Modifier.testTag("plan-first-subject"), enabled = model.canWrite) {
+            Button({
+                model.organize(newSubject = true)
+            }, Modifier.testTag("plan-first-subject"), enabled = model.canWrite) {
                 Text("Criar o primeiro assunto")
             }
             ImportBackupButton(model)
