@@ -93,6 +93,7 @@ class GerarScreenTest {
         type("generate-pageFrom", "2a")
         type("generate-pageTo", "5")
         type("generate-quantity", "12")
+        click("generate-extras")
         type("generate-topic", "mem")
         click("generate-topic-1")
         type("generate-instructions", "só aplicação")
@@ -117,9 +118,7 @@ class GerarScreenTest {
         open()
         click("generate-kind-question")
         assertEquals("certo_errado", generation.estimated.last().subtype)
-        click("generate-type")
-        onNodeWithTag("generate-type-3").performClick()
-        settle()
+        click("generate-type-3")
         click("generate-start")
         assertEquals("calculation_4", generation.started.single().subtype)
         onNodeWithText("Gerar questões").assertExists()
@@ -132,7 +131,7 @@ class GerarScreenTest {
         onNodeWithTag("generate-material-1").performClick()
         settle()
         assertEquals(listOf(2), materials.analyzed)
-        shows("generate-subject", "Analisado")
+        onNodeWithTag("generate-fallback").assertDoesNotExist()
     }
 
     @Test
@@ -171,6 +170,24 @@ class GerarScreenTest {
         settle()
         assertTrue(library.calls.any { it.contains("Citologia") })
         assertEquals(listOf(1), materials.analyzed)
+    }
+
+    @Test
+    fun theOptionalFieldsAreFoldedAndTheHelpOpensWithATouch() = runComposeUiTest {
+        open()
+        onNodeWithTag("generate-instructions").assertDoesNotExist()
+        onNodeWithText("Em branco usa o material inteiro", substring = true).assertDoesNotExist()
+        click("generate-pages-help")
+        onNodeWithText("Em branco usa o material inteiro", substring = true).assertExists()
+    }
+
+    @Test
+    fun theQuantityGoesUpAndDownByOne() = runComposeUiTest {
+        open()
+        click("generate-quantity-more")
+        assertEquals(21, generation.estimated.last().quantity)
+        click("generate-quantity-less")
+        assertEquals(20, generation.estimated.last().quantity)
     }
 
     @Test

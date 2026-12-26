@@ -15,3 +15,11 @@
 - Emulador de tablet: cartão de um arquivo de texto, toque longo, "Detalhes" nos dois temas.
 - Achado e corrigido na prova: rótulos desalinhados dos botões em "Detalhes".
 - Não provado: capa de PDF e várias colunas no Android (o tablet não importa PDF como material, BL-90; só chega por sincronização), sincronização entre dois aparelhos após a conversão, tablet real e S Pen.
+
+## Entrega 3 (2026-12-25)
+- `make quality`: tudo ok. `make check`: código de saída 0.
+- Testes novos em `GerarScreenTest`: opcionais fechados e "?" abrindo no clique; quantidade com − e +.
+- App empacotado no PC (Xvfb, dados fictícios): blocos, "?", Cards e Questões, opcionais abertos, Dracula e Alucard.
+- Emulador de tablet: a mesma tela, "?" por toque, Dracula e Alucard.
+- Achado e corrigido na prova: vão acima do campo "Tópico" (rótulo vazio).
+- Não provado: geração real com provedor de IA (sem chave nos dados de teste), tablet real e S Pen.

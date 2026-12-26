@@ -1,0 +1,76 @@
+<!doctype html><meta charset="utf-8"><title>Gerar</title>
+<style>
+.app{--bg:#282A36;--panel:#21222C;--frame:#191A21;--raised:#343746;--line:#44475A;--text:#F8F8F2;--muted:#A7ABBE;--accent:#BD93F9;--onacc:#21222C;--bad:#FF5555;--warn:#FFB86C;--info:#8BE9FD;background:var(--bg);color:var(--text);font:13.5px system-ui,sans-serif;border-radius:8px;padding:16px;position:relative}
+.app.light{--bg:#FFFBEB;--panel:#F5F0DC;--frame:#EBE6D1;--raised:#fff;--line:#D9D4C0;--text:#1F1F1F;--muted:#5F5A45;--accent:#644AC9;--onacc:#fff;--bad:#CB3A2A;--warn:#A34D14;--info:#036A96}
+.ctl{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;font:13px system-ui,sans-serif}
+.ctl button{padding:5px 10px;border:1px solid #8884;border-radius:4px;background:transparent;color:var(--foreground,#888);cursor:pointer}
+.ctl button.on{background:#BD93F9;color:#21222C}
+h2{font-size:20px;margin:0 0 12px}h3{font-size:14px;margin:0;display:flex;align-items:center;gap:8px}
+.wrap{max-width:760px}
+.block{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px;margin-bottom:12px;display:flex;flex-direction:column;gap:12px}
+.f{display:flex;flex-direction:column;gap:4px;min-width:0}
+.l{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.in{height:32px;box-sizing:border-box;border:1px solid var(--line);border-radius:4px;background:var(--raised);color:var(--text);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 10px;white-space:nowrap}
+.in.ph{color:var(--muted)}.in::after{content:attr(data-a);color:var(--muted)}
+.chip{height:28px;display:inline-flex;align-items:center;padding:0 10px;border-radius:4px;border:1px solid var(--line);background:var(--raised);cursor:pointer}
+.chip.on,.seg span.on{background:var(--accent);color:var(--onacc);border-color:var(--accent)}
+.seg{display:inline-flex;flex-wrap:wrap;gap:2px;background:var(--frame);border:1px solid var(--line);border-radius:6px;padding:2px}
+.seg span{padding:5px 12px;border-radius:4px;cursor:pointer;border:1px solid transparent}
+.step{display:inline-flex;height:32px;border:1px solid var(--line);border-radius:4px;background:var(--raised);overflow:hidden}
+.step span{width:32px;display:flex;align-items:center;justify-content:center;cursor:pointer}.step b{width:48px;display:flex;align-items:center;justify-content:center;font-weight:400;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+.link{color:var(--accent);cursor:pointer;background:none;border:0;padding:0;font:inherit}
+.q{width:18px;height:18px;border-radius:50%;border:1px solid var(--line);background:var(--raised);color:var(--muted);font-size:11px;font-weight:400;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.q.on{border-color:var(--accent);color:var(--accent)}
+.pop{background:var(--frame);border:1px solid var(--line);border-radius:6px;padding:10px 12px;font-size:12.5px;color:var(--muted);max-width:420px;box-shadow:0 8px 24px #0006}
+.pill{white-space:nowrap;font-size:11.5px;border:1px solid var(--warn);color:var(--warn);border-radius:10px;padding:1px 8px}
+.ta{min-height:64px;border:1px solid var(--line);border-radius:4px;background:var(--raised);color:var(--muted);padding:8px 10px}
+.chk{width:16px;height:16px;border:2px solid var(--muted);border-radius:3px}
+.fold{display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600}
+.go{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.btn{background:var(--accent);color:var(--onacc);border-radius:4px;padding:8px 22px;font-weight:600;cursor:pointer}
+.err{color:var(--bad);font-size:12px}
+.run{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:8px}
+</style>
+<div class="ctl" id="ctl"></div><div class="app" id="app"></div>
+<script>
+const states=[['form','Formulário'],['more','Opcionais abertos'],['noan','Material sem análise'],['train','Treino de tópico'],['err','Com erro']];
+let st='form',light=false,help=null,kind='cards';
+const HELP={
+ src:'Os itens saem do material escolhido. As tags só servem para encurtar a lista: o material precisa ter todas as marcadas.',
+ pages:'Opcional: em branco usa o material inteiro. Só números, de 1 a 212.',
+ type:'Escolha o formato dos itens. De 1 a 60 cards por geração.',
+ topic:'Todos os itens desta geração entram neste tópico. Vazio: o modelo escolhe, reaproveitando os tópicos que já existem.',
+ ins:'Peça um foco ou um estilo, por exemplo “só questões de aplicação” ou “use números inteiros”. A fonte e a citação continuam obrigatórias.',
+ var:'Os itens aprovados mais recentes deste material ou tópico servem de modelo: o modelo escreve itens novos sobre a mesma ideia, com outra forma ou outros dados.',
+ noan:'Os itens usam só a disciplina e a revisão de relevância, sem separar texto motivador por trecho. A análise pode terminar depois.'};
+const q=k=>`<span class="q ${help==k?'on':''}" data-h="${k}">?</span>`;
+const pop=k=>help==k?`<div class="pop">${HELP[k]}</div>`:'';
+const f=(label,k,body,style='')=>`<div class="f" style="${style}"><div class="l">${label}${k?q(k):''}</div>${body}</div>`;
+function draw(){
+ document.getElementById('ctl').innerHTML=states.map(s=>`<button class="${s[0]==st?'on':''}" data-s="${s[0]}">${s[1]}</button>`).join('')+`<button data-t="1">${light?'Alucard':'Dracula'} ⇄</button>`;
+ const cards=kind=='cards';
+ const types=cards?['Pergunta e resposta','Lacuna','Comparativo','Verdadeiro ou falso']:['Certo ou errado','Múltipla escolha (4)','Múltipla escolha (5)','Cálculo (4)','Cálculo (5)'];
+ let h='<h2>Gerar</h2><div class="wrap">';
+ if(st=='train')h+=`<div class="block"><h3>Treino do tópico “Crase”</h3><div class="l">Os itens novos usam os trechos de onde você errou. <button class="link">Gerar a partir de um material</button></div></div>`;
+ else h+=`<div class="block"><h3>De onde ${q('src')}</h3>${pop('src')}
+  <div class="row" style="align-items:center;gap:6px"><span class="l">Tags</span><span class="chip on">#português ×</span><span class="chip">#direito</span><span class="chip">#prova</span></div>
+  <div class="row">${f('Material',null,'<div class="in" data-a="▾">Substantivo e suas classificações</div>','flex:1 1 280px')}
+  ${f('Páginas (opcional)','pages',`<div class="row" style="gap:6px;align-items:center"><div class="in ph" style="width:74px">início</div><span class="l">até</span><div class="in ph" style="width:74px">fim</div></div>`)}</div>${pop('pages')}
+  <div class="row" style="align-items:center;gap:8px"><span class="l">Disciplina: Língua Portuguesa</span><button class="link">Alterar</button>${st=='noan'?`<span class="pill">Sem análise</span>${q('noan')}`:''}</div>${pop('noan')}</div>`;
+ h+=`<div class="block"><h3>O que gerar ${q('type')}</h3>${pop('type')}
+  <div class="seg" style="align-self:flex-start"><span class="${cards?'on':''}" data-k="cards">Cards</span><span class="${cards?'':'on'}" data-k="questions">Questões</span></div>
+  ${f(cards?'Tipo de card':'Perfil da questão',null,`<div class="seg" style="align-self:flex-start">${types.map((t,i)=>`<span class="${i==0?'on':''}">${t}</span>`).join('')}</div>`)}
+  ${f('Quantidade',null,`<div class="row" style="gap:8px;align-items:center"><div class="step"><span>−</span><b>${st=='err'?'90':'20'}</b><span>+</span></div></div>${st=='err'?'<div class="err">Peça de 1 a 60 cards.</div>':''}`)}</div>`;
+ h+=`<div class="block"><div class="fold" data-f="1">${st=='more'?'▾':'▸'} Ajustes opcionais <span class="l" style="font-weight:400">tópico, instruções, variações</span></div>`;
+ if(st=='more')h+=`${f('Tópico','topic','<div class="in ph" data-a="▾">Automático: o modelo escolhe</div>')}${pop('topic')}
+  ${f('Instruções para o modelo','ins','<div class="ta">Ex.: só questões de aplicação</div><div class="l" style="justify-content:flex-end">0/500</div>')}${pop('ins')}
+  <div class="row" style="align-items:center;gap:8px"><span class="chk"></span><span>Criar variações dos itens já aprovados</span>${q('var')}</div>${pop('var')}`;
+ h+=`</div><div class="block"><div class="go"><span class="l">Custo estimado: ~US$ 0,012</span><span class="btn">Gerar ${cards?'20 cards':'20 questões'}</span></div></div>
+ <div class="block"><h3>Gerações recentes</h3><div class="run"><span>Substantivo · 20 cards</span><span class="l">18/20 · <button class="link">Revisar</button></span></div><div class="run"><span>Controle de constitucionalidade · 10 questões</span><span class="l">10/10 · <button class="link">Revisar</button></span></div></div></div>`;
+ const a=document.getElementById('app');a.innerHTML=h;a.className='app'+(light?' light':'');
+}
+document.getElementById('ctl').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t)light=!light;else{st=b.dataset.s;help=null}draw()};
+document.getElementById('app').onclick=e=>{const d=e.target.dataset;if(d.h)help=help==d.h?null:d.h;else if(d.k)kind=d.k;else if(d.f)st=st=='more'?'form':'more';else return;draw()};
+draw();
+</script>

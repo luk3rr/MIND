@@ -8,6 +8,7 @@ package com.luk3rr.mind.ui.controls
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,15 +25,20 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TooltipAnchorPosition
 import androidx.compose.material3.TooltipBox
 import androidx.compose.material3.TooltipDefaults
+import androidx.compose.material3.TooltipState
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.ui.theme.LocalPalette
 import com.luk3rr.mind.ui.theme.Space
+import kotlinx.coroutines.launch
 
 private val ICON_SIZE = 18.dp
 private val KEY_WIDTH = 150.dp
@@ -45,6 +51,40 @@ private val TOOLTIP_WIDTH = 380.dp
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HelpHint(description: String, groups: List<HelpGroup>, modifier: Modifier = Modifier) {
+    HelpTooltip(rememberTooltipState(isPersistent = true), modifier, {
+        groups.forEach { group -> HelpGroupView(group) }
+    }) {
+        QuestionMark(Modifier.semantics { contentDescription = description })
+    }
+}
+
+/**
+ * A "?" that explains what is beside it: [text] opens with a click or a touch, and also while the pointer is over it.
+ * What can be touched is larger than what is drawn.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun HelpButton(description: String, text: String, modifier: Modifier = Modifier) {
+    val state = rememberTooltipState(isPersistent = true)
+    val scope = rememberCoroutineScope()
+    HelpTooltip(state, modifier, { Text(text, style = MaterialTheme.typography.bodySmall) }) {
+        Box(
+            Modifier.size(TOUCH_TARGET).clip(CircleShape)
+                .clickable(role = Role.Button) { scope.launch { state.show() } }
+                .semantics { contentDescription = description },
+            contentAlignment = Alignment.Center,
+        ) { QuestionMark() }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun HelpTooltip(
+    state: TooltipState,
+    modifier: Modifier,
+    content: @Composable () -> Unit,
+    anchor: @Composable () -> Unit,
+) {
     val palette = LocalPalette.current
     TooltipBox(
         positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
@@ -58,23 +98,25 @@ fun HelpHint(description: String, groups: List<HelpGroup>, modifier: Modifier = 
                 Column(
                     Modifier.width(TOOLTIP_WIDTH - Space.m - Space.m).padding(vertical = Space.xs),
                     verticalArrangement = Arrangement.spacedBy(Space.m),
-                ) {
-                    groups.forEach { group -> HelpGroupView(group) }
-                }
+                ) { content() }
             }
         },
-        state = rememberTooltipState(isPersistent = true),
+        state = state,
         modifier = modifier,
+        content = anchor,
+    )
+}
+
+@Composable
+private fun QuestionMark(modifier: Modifier = Modifier) {
+    val palette = LocalPalette.current
+    Box(
+        modifier.size(ICON_SIZE)
+            .border(1.dp, palette.line, CircleShape)
+            .background(palette.raised, CircleShape),
+        contentAlignment = Alignment.Center,
     ) {
-        Box(
-            Modifier.size(ICON_SIZE)
-                .border(1.dp, palette.line, CircleShape)
-                .background(palette.raised, CircleShape)
-                .semantics { contentDescription = description },
-            contentAlignment = Alignment.Center,
-        ) {
-            Text("?", style = MaterialTheme.typography.labelSmall, color = palette.muted)
-        }
+        Text("?", style = MaterialTheme.typography.labelSmall, color = palette.muted)
     }
 }
 

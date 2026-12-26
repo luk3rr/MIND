@@ -15,3 +15,7 @@ Verificação: `make quality && make check`; app empacotado no PC e emulador, em
 - [x] Grade de capas, menu (botão, botão direito, toque longo), "Detalhes" e seleção para tags
 - [x] Testes, guia de estilo e documentação
 ## Entrega 3 — Gerar (RF-6): mockup antes
+- [x] Mockup aprovado (`mockups/generate.html`)
+- [x] Formulário em blocos, opções segmentadas, quantidade com − e +, opcionais fechados
+- [x] Explicações em "?" (clique e toque)
+- [x] Testes, guia de estilo e prova

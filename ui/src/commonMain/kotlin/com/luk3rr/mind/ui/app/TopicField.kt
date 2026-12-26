@@ -63,7 +63,7 @@ internal fun TopicField(
             onChange(it)
         },
         Modifier.fillMaxWidth().testTag(tag),
-        label = { Text(label) },
+        label = label.takeIf { it.isNotEmpty() }?.let { { Text(it) } },
         placeholder = placeholder?.let { { Text(it) } },
         trailingIcon = if (topics.isEmpty()) {
             null
