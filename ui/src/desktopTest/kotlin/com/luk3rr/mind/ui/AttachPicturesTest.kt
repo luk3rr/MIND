@@ -16,7 +16,6 @@ import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.v2.runComposeUiTest
 import com.luk3rr.mind.ui.app.LocalImagePicker
 import com.luk3rr.mind.ui.app.LocalPictures
@@ -108,15 +107,23 @@ class AttachPicturesTest {
     }
 
     @Test
-    fun theLibraryCountsThePicturesAndSweepsTheUnusedOnes() = runComposeUiTest {
+    fun openingAWorkspaceRemovesTheUnusedPicturesWithoutSayingSo() = runComposeUiTest {
         val api = ScriptedImages()
         show(ScriptedCore(ScriptedStudy(cards(1)), library = library(), images = api))
         goTo(Section.BIBLIOTECA)
         waitForIdle()
-        onNodeWithTag("images-stats").performScrollTo().assertTextContains("3 imagens (2,9 MB) · 1 sem uso (1,0 MB)")
-        onNodeWithTag("images-sweep").performScrollTo().performClick()
-        waitForIdle()
-        onNodeWithTag("images-notice").assertTextContains("1 imagens removidas, 1,0 MB liberados.")
+        onNodeWithTag("images-card").assertDoesNotExist()
         assertEquals(1, api.sweeps)
+        // The recent ones are kept: they may belong to an item still being written.
+        assertEquals(listOf<Boolean?>(null), api.sweepsNow)
+    }
+
+    @Test
+    fun aDeviceThatOnlyReadsRemovesNoPicture() = runComposeUiTest {
+        val api = ScriptedImages()
+        show(ScriptedCore(ScriptedStudy(cards(1)), readOnly = true, library = library(), images = api))
+        goTo(Section.BIBLIOTECA)
+        waitForIdle()
+        assertEquals(0, api.sweeps)
     }
 }

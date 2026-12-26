@@ -135,7 +135,7 @@ internal fun MaterialCard(material: MaterialView, handlers: MaterialHandlers, mo
 @Composable
 private fun Cover(material: MaterialView, model: BibliotecaModel) {
     val here = material.id !in model.missing
-    val picture: ImageBitmap? by produceState<ImageBitmap?>(null, material.id, material.status, here) {
+    val picture: ImageBitmap? by produceState(model.drawnCover(material.id), material.id, material.status, here) {
         value = model.cover(material)
     }
     Box(

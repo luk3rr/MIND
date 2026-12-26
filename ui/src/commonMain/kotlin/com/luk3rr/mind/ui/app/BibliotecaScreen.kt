@@ -18,9 +18,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -201,10 +199,26 @@ private fun MaterialList(model: BibliotecaModel, canWrite: Boolean, pretests: Li
     var tagging: List<Int>? by remember { mutableStateOf(null) }
     var detailed: Int? by remember { mutableStateOf(null) }
     val handlers = MaterialHandlers(model, canWrite, pretests, { action = it }, { tagging = it }) { detailed = it }
-    Column(
-        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
+    val shown = model.materialsPosition.matched(model.visibleMaterials) { "${it.title} ${it.kind} ${it.filename}" }
+    MaterialGrid(shown, handlers) {
+        LibraryHeader(model, canWrite, scope, { action = MaterialAction.AddPage }) { tagging = it }
+    }
+    model.materials.firstOrNull { it.id == detailed }?.let { MaterialDetails(it, handlers) { detailed = null } }
+    action?.let { MaterialDialog(it, model) { action = null } }
+    tagging?.let { TagsDialog(it, model) { tagging = null } }
+    model.pendingAdd?.let { RepeatedDialog(it, model, scope) }
+}
+
+/** What stands above the covers and scrolls away with them. */
+@Composable
+private fun LibraryHeader(
+    model: BibliotecaModel,
+    canWrite: Boolean,
+    scope: CoroutineScope,
+    onPage: () -> Unit,
+    onTags: (List<Int>) -> Unit,
+) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(
             "Biblioteca",
             style = MaterialTheme.typography.headlineMedium,
@@ -214,10 +228,10 @@ private fun MaterialList(model: BibliotecaModel, canWrite: Boolean, pretests: Li
         model.addNotice?.let { Notice(it, MaterialTheme.colorScheme.primary, Modifier.testTag("library-add-notice")) }
         AddFailures(model.addFailures)
         SearchBox(model, scope)
-        AddButtons(model, canWrite, scope) { action = MaterialAction.AddPage }
+        AddButtons(model, canWrite, scope, onPage)
         TagFilter(model.narrowing, model::toggleTag, model::clearFilter)
         FilterSummary(model.narrowing, model.visibleMaterials.size)
-        if (model.selecting) MarkedMaterials(model) { tagging = it }
+        if (model.selecting) MarkedMaterials(model, onTags)
         if (model.loaded && model.visibleMaterials.isEmpty()) EmptyList(model)
         ListSearch(
             model.materialsPosition,
@@ -226,15 +240,9 @@ private fun MaterialList(model: BibliotecaModel, canWrite: Boolean, pretests: Li
             "materials-search",
         )
         ListActions(model, canWrite)
-        val slice = model.materialsPosition.slice(model.visibleMaterials) { "${it.title} ${it.kind} ${it.filename}" }
-        if (slice.items.isNotEmpty()) MaterialGrid(slice.items, handlers)
-        Pager(model.materialsPosition, slice)
-        if (canWrite) ImagesCard(model, scope)
+        val none = model.materialsPosition.matched(model.visibleMaterials) { "${it.title} ${it.kind} ${it.filename}" }
+        if (none.isEmpty()) NoMatches(model.materialsPosition)
     }
-    model.materials.firstOrNull { it.id == detailed }?.let { MaterialDetails(it, handlers) { detailed = null } }
-    action?.let { MaterialDialog(it, model) { action = null } }
-    tagging?.let { TagsDialog(it, model) { tagging = null } }
-    model.pendingAdd?.let { RepeatedDialog(it, model, scope) }
 }
 
 /** The ways of putting a material in the library. */
@@ -435,28 +443,4 @@ private fun MaterialDialog(action: MaterialAction, model: BibliotecaModel, onClo
         },
         dismissButton = { TextButton(onClose) { Text("Cancelar") } },
     )
-}
-
-/** How much room the pictures of the items take, and a way to remove the ones nothing points to. */
-@Composable
-private fun ImagesCard(model: BibliotecaModel, scope: CoroutineScope) {
-    LaunchedEffect(model) { model.loadImageStats() }
-    val stats = model.imageStats ?: return
-    Card(Modifier.fillMaxWidth().testTag("images-card")) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("Imagens dos itens", style = MaterialTheme.typography.titleMedium)
-            Text(
-                "${stats.count} imagens (${megabytes(stats.bytes)}) · ${stats.unusedCount} sem uso " +
-                    "(${megabytes(stats.unusedBytes)})",
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.testTag("images-stats"),
-            )
-            model.sweepNotice?.let { Text(it, modifier = Modifier.testTag("images-notice")) }
-            OutlinedButton(
-                { scope.launch { model.sweepImages() } },
-                Modifier.heightIn(min = TOUCH_TARGET).testTag("images-sweep"),
-                enabled = stats.unusedCount > 0,
-            ) { Text("Remover imagens sem uso") }
-        }
-    }
 }

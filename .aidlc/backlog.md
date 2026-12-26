@@ -117,3 +117,4 @@ Prioridade em MoSCoW. Situação: `Aberto`, `Em intent` (com o nome da pasta) ou
 | BL-103 | Anotações feitas numa janela do mesmo PDF aparecerem na outra sem reabrir | 261224-pdf-pen, 3.5 | Could | Aberto | Hoje o leitor recarrega só com mudanças vindas da sincronização |
 | BL-104 | Atualizar as ações do CI que ainda usam Node 20 (`checkout`, `setup-java` e outras), marcadas como obsoletas pelo GitHub | 261225-ui-usability, entrega 1 | Could | Aberto | Aviso nas anotações do CI; não quebra hoje |
 | BL-105 | Retirar `material_folder` e `material.folder_id` do banco e do formato de troca | 261225-ui-usability, entrega 2 | Could | Aberto | Ficaram vazias para o formato da sincronização não mudar; tirar exige que todos os aparelhos já tenham convertido |
+| BL-106 | Guardar em disco as capas dos materiais, como o Acervo faz | 261225-ui-usability, entrega 5 | Could | Aberto | Hoje são desenhadas de novo a cada abertura do app e só 120 ficam na memória |

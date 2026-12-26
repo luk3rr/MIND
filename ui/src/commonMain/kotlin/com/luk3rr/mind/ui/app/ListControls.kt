@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.listing.ListSlice
+import com.luk3rr.mind.core.listing.matching
 import com.luk3rr.mind.core.listing.sliceOf
 import com.luk3rr.mind.ui.controls.OutlinedButton
 import com.luk3rr.mind.ui.controls.OutlinedTextField
@@ -29,8 +30,8 @@ import com.luk3rr.mind.ui.controls.TOUCH_TARGET
 /** The search box shows up only when a list has at least this many items. */
 private const val SEARCH_MIN = 6
 
-/** What the person typed in the search of a list and the page they are on. */
-class ListPosition(private val pageSize: Int) {
+/** What the person typed in the search of a list and, when it has pages of [pageSize] items, the page they are on. */
+class ListPosition(private val pageSize: Int = Int.MAX_VALUE) {
     var query by mutableStateOf("")
         private set
     var page by mutableStateOf(1)
@@ -48,6 +49,9 @@ class ListPosition(private val pageSize: Int) {
 
     fun reset() = search("")
 
+    /** Everything the search finds, for a list shown without pages. */
+    fun <T> matched(all: List<T>, text: (T) -> String): List<T> = matching(all, query, text)
+
     fun <T> slice(all: List<T>, text: (T) -> String): ListSlice<T> = sliceOf(all, query, page, pageSize, text)
 }
 
@@ -64,12 +68,17 @@ internal fun ListSearch(position: ListPosition, total: Int, label: String, tag: 
     )
 }
 
+/** Says that the search finds nothing. */
+@Composable
+internal fun NoMatches(position: ListPosition) {
+    if (position.query.isEmpty()) return
+    Text("Nenhum resultado para “${position.query}”.", Modifier.testTag("list-no-matches"))
+}
+
 /** "21–40 de 57" with the way to the other pages, below a list; says so when the search finds nothing. */
 @Composable
 internal fun <T> Pager(position: ListPosition, slice: ListSlice<T>) {
-    if (slice.matched.isEmpty() && position.query.isNotEmpty()) {
-        Text("Nenhum resultado para “${position.query}”.", Modifier.testTag("list-no-matches"))
-    }
+    if (slice.matched.isEmpty()) NoMatches(position)
     if (slice.pageCount <= 1) return
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(12.dp),

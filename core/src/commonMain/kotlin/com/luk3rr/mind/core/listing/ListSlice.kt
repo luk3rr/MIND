@@ -32,21 +32,23 @@ class ListSlice<T>(
     val to: Int get() = if (items.isEmpty()) 0 else from + items.size - 1
 }
 
+/** The items where every word of [query] is in what [text] says about them, ignoring case and accents. */
+fun <T> matching(all: List<T>, query: String, text: (T) -> String): List<T> {
+    val words = plain(query).split(SPACES).filter { it.isNotEmpty() }
+    if (words.isEmpty()) return all
+    return all.filter { item ->
+        val where = plain(text(item))
+        words.all { it in where }
+    }
+}
+
 /**
- * Searches and pages a list held in memory. The search finds every word of [query], ignoring case and accents, in what
- * [text] says about an item. A [page] that no longer exists (the list got shorter) becomes the nearest one that does.
+ * Searches, as [matching] does, and pages a list held in memory. A [page] that no longer exists (the list got shorter)
+ * becomes the nearest one that does.
  */
 fun <T> sliceOf(all: List<T>, query: String, page: Int, pageSize: Int, text: (T) -> String): ListSlice<T> {
     require(pageSize >= 1) { "pageSize starts at 1" }
-    val words = plain(query).split(SPACES).filter { it.isNotEmpty() }
-    val matched = if (words.isEmpty()) {
-        all
-    } else {
-        all.filter { item ->
-            val where = plain(text(item))
-            words.all { it in where }
-        }
-    }
+    val matched = matching(all, query, text)
     val pageCount = maxOf((matched.size + pageSize - 1) / pageSize, 1)
     val current = page.coerceIn(1, pageCount)
     return ListSlice(matched.drop((current - 1) * pageSize).take(pageSize), matched, current, pageCount, pageSize)

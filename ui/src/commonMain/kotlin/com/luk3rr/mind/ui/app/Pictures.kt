@@ -36,14 +36,30 @@ import com.luk3rr.mind.core.CoreApi
 import com.luk3rr.mind.core.contract.ImageGetInput
 import com.luk3rr.mind.core.contract.ImagePutInput
 import com.luk3rr.mind.core.contract.ImageRef
+import com.luk3rr.mind.core.contract.ImageSweepInput
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.ui.controls.TextButton
+import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.JsonObject
 import kotlin.io.encoding.Base64
 
 private val MAX_PICTURE_HEIGHT = 320.dp
 private val ZOOM_TOUCH_TARGET = 48.dp
 private const val ZOOM_SHARE = 0.95f
+
+/**
+ * Removes, without telling, the pictures of a workspace that no item points to. The recent ones stay, as they may
+ * belong to an item still being written. A failure changes nothing for the person: the next opening tries again.
+ */
+internal suspend fun removeUnusedPictures(core: CoreApi, workspaceId: Int) {
+    try {
+        core.images.sweep(ImageSweepInput(workspaceId))
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (@Suppress("TooGenericExceptionCaught", "SwallowedException") error: Exception) {
+        // Only disk space is at stake.
+    }
+}
 
 /** Turns the bytes of a PNG, JPEG, GIF or WebP file into a picture; `null` when they are not a picture. */
 internal expect fun decodePicture(bytes: ByteArray): ImageBitmap?

@@ -6,6 +6,7 @@
 
 package com.luk3rr.mind.ui.app
 
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -16,8 +17,6 @@ import com.luk3rr.mind.core.contract.ChunkLabelInput
 import com.luk3rr.mind.core.contract.ChunkPage
 import com.luk3rr.mind.core.contract.ChunkRole
 import com.luk3rr.mind.core.contract.ChunksInput
-import com.luk3rr.mind.core.contract.ImageStats
-import com.luk3rr.mind.core.contract.ImageSweepInput
 import com.luk3rr.mind.core.contract.MaterialIdInput
 import com.luk3rr.mind.core.contract.MaterialList
 import com.luk3rr.mind.core.contract.MaterialRenameInput
@@ -33,6 +32,9 @@ import com.luk3rr.mind.core.ingestion.MaterialFile
 import com.luk3rr.mind.core.sync.FileStage
 
 private const val COVER_SCALE = 0.75
+
+/** How many covers are kept drawn: a few screens of them, however many materials there are. */
+private const val KEPT_COVERS = 120
 private const val MEGABYTE = 1024.0 * 1024.0
 private const val TENTH = 10
 
@@ -57,8 +59,6 @@ private fun MaterialView.beingRead() = status == "queued" || status == "importin
 
 /** What the person is told when a change is refused: the fields' messages, else the general one. */
 private fun Result.Fail.message(): String = error.fields?.joinToString(" ") { it.message } ?: error.message
-
-private const val MATERIALS_PER_PAGE = 10
 
 /** The states in which opening a material puts its original first without asking (it would come by itself anyway). */
 private val AUTO_FIRST = setOf(FileStage.QUEUED, FileStage.WAITING, FileStage.FAILED)
@@ -112,7 +112,10 @@ class BibliotecaModel(
         private set
     var loaded by mutableStateOf(false)
         private set
-    val materialsPosition = ListPosition(MATERIALS_PER_PAGE)
+    val materialsPosition = ListPosition()
+
+    /** Where the person is in the covers; kept while the chunks of a material are open. */
+    val grid = LazyGridState()
     var order by mutableStateOf(MaterialOrder.RECENT)
         private set
 
@@ -150,11 +153,19 @@ class BibliotecaModel(
         selecting = false
     }
 
-    private val covers = mutableMapOf<Int, ImageBitmap>()
+    // In the order they were last shown, so the ones dropped are the ones seen longest ago.
+    private val covers = linkedMapOf<Int, ImageBitmap>()
+
+    /** The cover of [id] when it is already drawn. */
+    fun drawnCover(id: Int): ImageBitmap? = covers[id]
 
     /** The first page of a PDF as its cover; `null` while there is none to show (no file here, or not a PDF). */
-    suspend fun cover(material: MaterialView): ImageBitmap? =
-        covers[material.id] ?: firstPage(material)?.also { covers[material.id] = it }
+    suspend fun cover(material: MaterialView): ImageBitmap? {
+        val drawn = covers.remove(material.id) ?: firstPage(material) ?: return null
+        covers[material.id] = drawn
+        while (covers.size > KEPT_COVERS) covers.remove(covers.keys.first())
+        return drawn
+    }
 
     private suspend fun firstPage(material: MaterialView): ImageBitmap? {
         val readable = material.kind == "pdf" && material.status == "indexed" && core.reader.available
@@ -165,12 +176,10 @@ class BibliotecaModel(
 
     fun toggleTag(tag: String) {
         narrowing.toggleTag(tag)
-        materialsPosition.go(1)
     }
 
     fun clearFilter() {
         narrowing.clear()
-        materialsPosition.go(1)
     }
 
     /** Searches the same text again, without the tags. */
@@ -197,10 +206,9 @@ class BibliotecaModel(
             is Result.Fail -> result.message()
         }
 
-    /** Goes to the next order and back to the first page. */
+    /** Goes to the next order. */
     fun nextOrder() {
         order = MaterialOrder.entries[(order.ordinal + 1) % MaterialOrder.entries.size]
-        materialsPosition.go(1)
     }
     var error: String? by mutableStateOf(null)
         private set
@@ -211,10 +219,6 @@ class BibliotecaModel(
     var hits: List<SearchHit> by mutableStateOf(emptyList())
         private set
     var query by mutableStateOf("")
-
-    /** What the pictures of the workspace take, or `null` before it is counted. */
-    var imageStats: ImageStats? by mutableStateOf(null)
-        private set
 
     /** What the last file added did, to tell the person. */
     var addNotice: String? by mutableStateOf(null)
@@ -366,33 +370,6 @@ class BibliotecaModel(
             if (truncated) add("A pasta tem mais de $MAX_DROPPED_FILES arquivos; o resto foi ignorado.")
         }
         return parts.joinToString(" ").ifEmpty { null }
-    }
-
-    /** What the last cleaning of pictures did, to tell the person. */
-    var sweepNotice: String? by mutableStateOf(null)
-        private set
-
-    suspend fun loadImageStats() {
-        when (val result = core.images.stats(WorkspaceOnlyInput(workspaceId))) {
-            is Result.Ok -> imageStats = result.data
-            is Result.Fail -> error = result.error.message
-        }
-    }
-
-    /** Removes every picture that no item points to. */
-    suspend fun sweepImages() {
-        when (val result = core.images.sweep(ImageSweepInput(workspaceId, now = true))) {
-            is Result.Ok -> {
-                sweepNotice = if (result.data.removed == 0) {
-                    "Nenhuma imagem sem uso."
-                } else {
-                    "${result.data.removed} imagens removidas, ${megabytes(result.data.freedBytes)} liberados."
-                }
-                loadImageStats()
-            }
-
-            is Result.Fail -> error = result.error.message
-        }
     }
 
     suspend fun load() {

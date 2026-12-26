@@ -24,3 +24,8 @@ Verificação: `make quality && make check`; app empacotado no PC e emulador, em
 - [x] Mockup aprovado (`mockups/generate-wide.html`)
 - [x] Colunas pela largura do conteúdo (840 dp e 1320 dp), botão fora da área que rola
 - [x] Testes de disposição por largura, guia de estilo e prova
+
+## Entrega 5 — Materiais sem paginação (item 119)
+- [x] Todos os materiais na grade preguiçosa, com barra de rolagem e "Voltar ao topo", como o Acervo
+- [x] Cartão "Imagens dos itens" retirado; imagens sem uso são apagadas sozinhas ao abrir o workspace (decisão do dono)
+- [x] Testes e prova

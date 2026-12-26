@@ -9,10 +9,12 @@ package com.luk3rr.mind.ui
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performMouseInput
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.rightClick
@@ -26,6 +28,9 @@ private const val WIDE = 1800
 private const val TALL = 1200
 
 /** The covers of the library: their menu, their details, the tag filter and marking several of them. */
+private const val MANY = 300
+private const val STRIDE = 10
+
 @OptIn(ExperimentalTestApi::class)
 class LibraryGridTest {
     private fun taggedLibrary() = ScriptedLibrary(
@@ -52,6 +57,28 @@ class LibraryGridTest {
             val node = onNodeWithTag("material-$id")
             if (id in ids) node.assertExists() else node.assertDoesNotExist()
         }
+    }
+
+    @Test
+    fun everyMaterialIsInTheGridWithoutPagesAndOnlyTheOnesInSightAreDrawn() = runDesktopComposeUiTest(WIDE, TALL) {
+        val many = ScriptedLibrary((1..MANY).map { material(it, "Apostila $it") }.toMutableList())
+        show(ScriptedCore(ScriptedStudy(cards(1)), library = many), WIDE)
+        goTo(Section.BIBLIOTECA)
+        waitForIdle()
+        onNodeWithTag("list-next").assertDoesNotExist()
+        onNodeWithTag("list-range").assertDoesNotExist()
+        onNodeWithTag("material-$MANY").assertDoesNotExist()
+        // A step smaller than a screen of covers: every one of them comes into sight on the way down.
+        for (id in (1..MANY step STRIDE) + MANY) {
+            onNodeWithTag("material-grid").performScrollToNode(hasTestTag("material-$id"))
+        }
+        onNodeWithTag("material-1").assertDoesNotExist()
+        onNodeWithTag("material-top").performClick()
+        waitForIdle()
+        onNodeWithTag("material-1").assertExists()
+        onNodeWithTag("select-start").performClick()
+        onNodeWithTag("selection-all").performClick()
+        onNodeWithTag("selection-count").assertTextContains("$MANY materiais marcados")
     }
 
     @Test

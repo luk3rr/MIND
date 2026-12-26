@@ -154,10 +154,7 @@ class PicturesScreenshots {
                 val one = ScriptedLibrary(materials = mutableListOf(material(1, "Biologia celular", chunks = 4)))
                 val core = ScriptedCore(ScriptedStudy(cards(1)), library = one, images = ScriptedImages())
                 val model = BibliotecaModel(core, 1)
-                runBlocking {
-                    model.load()
-                    model.loadImageStats()
-                }
+                runBlocking { model.load() }
                 BibliotecaScreen(model, canWrite = true)
             }
             shoot("imagens-2-revisao-$suffix", dark, width) {

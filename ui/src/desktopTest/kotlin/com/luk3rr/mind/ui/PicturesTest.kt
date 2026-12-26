@@ -60,6 +60,7 @@ internal class ScriptedImages(var stats: ImageStats = ImageStats(3, 3_000_000L, 
     val asked = mutableListOf<String>()
     val put = mutableListOf<ImagePutInput>()
     var sweeps = 0
+    val sweepsNow = mutableListOf<Boolean?>()
 
     override suspend fun put(input: ImagePutInput): Result<ImagePutOutput> {
         put += input
@@ -75,6 +76,7 @@ internal class ScriptedImages(var stats: ImageStats = ImageStats(3, 3_000_000L, 
 
     override suspend fun sweep(input: ImageSweepInput): Result<ImageSweepOutput> {
         sweeps += 1
+        sweepsNow += input.now
         val freed = stats.unusedBytes
         val removed = stats.unusedCount
         stats = ImageStats(stats.count - removed, stats.bytes - freed, 0, 0L)

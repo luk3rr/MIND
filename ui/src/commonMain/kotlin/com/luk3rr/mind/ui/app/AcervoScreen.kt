@@ -11,14 +11,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -27,7 +25,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -42,7 +39,6 @@ import com.luk3rr.mind.core.acervo.ScanProgress
 import com.luk3rr.mind.core.sync.bookKey
 import com.luk3rr.mind.ui.controls.Button
 import com.luk3rr.mind.ui.controls.Card
-import com.luk3rr.mind.ui.controls.GridScrollbar
 import com.luk3rr.mind.ui.controls.OutlinedButton
 import com.luk3rr.mind.ui.controls.OutlinedTextField
 import com.luk3rr.mind.ui.controls.SelectBox
@@ -52,9 +48,6 @@ import com.luk3rr.mind.ui.theme.Space
 import kotlinx.coroutines.launch
 
 private val CARD_WIDTH = 160.dp
-
-/** The room at the side of the grid where its scroll bar is. */
-private val SCROLLBAR_ROOM = 14.dp
 
 /**
  * The Acervo: the books of a folder of the device, above the workspaces. It shows the catalog, reads it again when
@@ -279,45 +272,26 @@ private fun Books(model: AcervoModel, books: List<com.luk3rr.mind.core.acervo.Bo
     val scope = rememberCoroutineScope()
     val queue = model.queue?.collectAsState()
     val transfers = queue?.value?.files.orEmpty().associateBy { it.key }
-    val grid = model.grid
-    val away by remember(grid) {
-        derivedStateOf {
-            grid.firstVisibleItemIndex > 0 ||
-                grid.firstVisibleItemScrollOffset > 0
-        }
-    }
-    Box(Modifier.fillMaxSize()) {
-        LazyVerticalGrid(
-            GridCells.Adaptive(CARD_WIDTH),
-            Modifier.fillMaxSize().padding(end = SCROLLBAR_ROOM).testTag("acervo-books"),
-            state = grid,
-            horizontalArrangement = Arrangement.spacedBy(Space.m),
-            verticalArrangement = Arrangement.spacedBy(Space.m),
-        ) {
-            items(books, key = { it.uid }) { book ->
-                val actions = BookActions(
-                    open = { model.open(book) },
-                    openWindow = { model.openWindow(book) },
-                    details = { scope.launch { model.showDetails(book) } },
-                    rename = { action = BookAction.Rename(book) },
-                    restoreName = { scope.launch { model.rename(book, null) } },
-                    toggleHidden = { scope.launch { model.setHidden(book, !book.hidden) } },
-                    reset = { action = BookAction.Reset(book) },
-                    remove = { action = BookAction.Remove(book) },
-                    fetch = { action = BookAction.Fetch(book) },
-                    cancel = { scope.launch { model.copies.cancel(book) } },
-                    removeCopy = { action = BookAction.RemoveCopy(book) },
-                )
-                BookCard(book, model, canWrite, actions, transfers[bookKey(book.uid)])
-            }
-        }
-        GridScrollbar(grid, Modifier.align(Alignment.CenterEnd).fillMaxHeight().testTag("acervo-scrollbar"))
-        if (away) {
-            OutlinedButton(
-                { scope.launch { grid.animateScrollToItem(0) } },
-                Modifier.align(Alignment.BottomEnd).padding(end = SCROLLBAR_ROOM + Space.m, bottom = Space.m)
-                    .testTag("acervo-top"),
-            ) { Text("↑ Voltar ao topo") }
+    BrowsingGrid(
+        model.grid,
+        GridCells.Adaptive(CARD_WIDTH),
+        GridTags("acervo-books", "acervo-scrollbar", "acervo-top"),
+    ) {
+        items(books, key = { it.uid }) { book ->
+            val actions = BookActions(
+                open = { model.open(book) },
+                openWindow = { model.openWindow(book) },
+                details = { scope.launch { model.showDetails(book) } },
+                rename = { action = BookAction.Rename(book) },
+                restoreName = { scope.launch { model.rename(book, null) } },
+                toggleHidden = { scope.launch { model.setHidden(book, !book.hidden) } },
+                reset = { action = BookAction.Reset(book) },
+                remove = { action = BookAction.Remove(book) },
+                fetch = { action = BookAction.Fetch(book) },
+                cancel = { scope.launch { model.copies.cancel(book) } },
+                removeCopy = { action = BookAction.RemoveCopy(book) },
+            )
+            BookCard(book, model, canWrite, actions, transfers[bookKey(book.uid)])
         }
     }
     when (val chosen = action) {

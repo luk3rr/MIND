@@ -31,3 +31,12 @@
 - Emulador de tablet: paisagem em duas colunas (Alucard e Dracula) e retrato em uma coluna (Dracula).
 - Achado e corrigido nas fotos: a linha "Quantidade" ficava esmagada ao igualar as colunas por altura intrínseca.
 - Não provado: gerações recentes com linhas no app empacotado e no emulador (sem chave de IA; visto só nas fotos dos testes), tablet real e S Pen.
+
+## Entrega 5 (2026-12-25)
+- `make quality`: tudo ok. `make check`: código de saída 0.
+- Testes novos: 300 materiais na grade sem páginas, com as capas fora da tela não desenhadas; abrir o workspace limpa as imagens sem uso com a carência de 1 hora; pasta só de leitura não limpa.
+- Limpeza automática (opção escolhida pelo dono): usa `image:sweep` sem `now`, então imagens com menos de 1 hora ficam. Restaurar uma versão antiga de um item (dados perdidos na sincronização) pode apontar para uma imagem já apagada, como já acontecia ao editar um item.
+- App empacotado no PC (Xvfb, 300 PDFs fictícios), Dracula e Alucard: rolagem pela roda e pela barra até o último, "Voltar ao topo", filtro pelo nome, seleção; imagem órfã antiga apagada ao abrir e a recente mantida.
+- Emulador de tablet, mesmos 300 PDFs: capas e várias colunas, rolagem por toque, Dracula e Alucard.
+- Achado e corrigido na prova: no fim da lista, "Voltar ao topo" cobria o "Mais" da última capa (a folga vale também para o Acervo).
+- Não provado: fluidez em aparelho (o emulador sem tela desenha por software, as medidas de quadros não servem), tablet real e S Pen.

@@ -6,36 +6,30 @@
 
 package com.luk3rr.mind.ui.app
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.key
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.contract.MaterialView
-import com.luk3rr.mind.ui.theme.Space
 
 private val CARD_WIDTH = 170.dp
 
-/** The materials as covers, as many in a line as the width takes; the screen scrolls, not the grid. */
+/** As many covers in a line as the width takes, and never less than two, so a narrow phone does not show one. */
+private object CoverColumns : GridCells {
+    override fun Density.calculateCrossAxisCellSizes(availableSize: Int, spacing: Int): List<Int> {
+        val count = maxOf(2, availableSize / CARD_WIDTH.roundToPx())
+        val width = availableSize - spacing * (count - 1)
+        return List(count) { width / count + if (it < width % count) 1 else 0 }
+    }
+}
+
+/** All the materials as covers, under a [header] that scrolls away with them. */
 @Composable
-internal fun MaterialGrid(materials: List<MaterialView>, handlers: MaterialHandlers) {
-    BoxWithConstraints(Modifier.fillMaxWidth().testTag("material-grid")) {
-        val columns = maxOf(2, (maxWidth / CARD_WIDTH).toInt())
-        Column(verticalArrangement = Arrangement.spacedBy(Space.m)) {
-            materials.chunked(columns).forEach { line ->
-                Row(horizontalArrangement = Arrangement.spacedBy(Space.m)) {
-                    line.forEach { material ->
-                        key(material.id) { MaterialCard(material, handlers, Modifier.weight(1f)) }
-                    }
-                    repeat(columns - line.size) { Spacer(Modifier.weight(1f)) }
-                }
-            }
-        }
+internal fun MaterialGrid(materials: List<MaterialView>, handlers: MaterialHandlers, header: @Composable () -> Unit) {
+    BrowsingGrid(handlers.model.grid, CoverColumns, GridTags("material-grid", "material-scrollbar", "material-top")) {
+        item(key = "header", span = { GridItemSpan(maxLineSpan) }) { header() }
+        items(materials, key = { it.id }) { MaterialCard(it, handlers) }
     }
 }

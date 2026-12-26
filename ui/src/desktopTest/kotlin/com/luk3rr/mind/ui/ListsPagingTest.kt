@@ -70,8 +70,6 @@ class ListsPagingTest {
     @Test
     fun theMaterialsAreFilteredByTitle() = runComposeUiTest {
         open(Section.BIBLIOTECA)
-        onNodeWithTag("list-range").assertTextContains("1–10 de 11")
-
         type("materials-search", "apostila 11")
 
         onNodeWithText("Apostila 11").assertExists()
