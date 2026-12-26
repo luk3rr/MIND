@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.planning.LaneView
 import com.luk3rr.mind.core.planning.TaskView
 import com.luk3rr.mind.ui.controls.ActionMenu
+import com.luk3rr.mind.ui.controls.ContextMenuArea
 import com.luk3rr.mind.ui.controls.MenuAction
 import com.luk3rr.mind.ui.controls.TOUCH_TARGET
 import com.luk3rr.mind.ui.theme.Corners
@@ -50,8 +51,11 @@ internal fun TaskCard(
 ) {
     val place = moves?.drag?.card(task.uid) ?: Modifier
     moves?.drag?.let { drag -> DisposableEffect(drag, task.uid) { onDispose { drag.forget(task.uid) } } }
-    CardFace(model, task, done, place.testTag("task-${task.uid}"), where, moves?.board) {
-        model.boards.open(task)
+    // Where a card can be dragged a long touch lifts it, so only the right button opens the menu there.
+    ContextMenuArea(longPress = moves == null) {
+        CardFace(model, task, done, place.testTag("task-${task.uid}"), where, moves?.board) {
+            model.boards.open(task)
+        }
     }
 }
 

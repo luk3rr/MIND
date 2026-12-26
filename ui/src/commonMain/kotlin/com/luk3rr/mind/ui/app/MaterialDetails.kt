@@ -6,32 +6,18 @@
 
 package com.luk3rr.mind.ui.app
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.contract.MaterialView
-import com.luk3rr.mind.ui.controls.Button
 import com.luk3rr.mind.ui.controls.TextButton
-import com.luk3rr.mind.ui.theme.Space
 import kotlinx.coroutines.launch
 
 private const val DATE_CHARS = 10
-private val LABEL_WIDTH = 100.dp
 
 /** Everything about one material, with what is done about each part beside it. */
 @Composable
@@ -41,43 +27,30 @@ internal fun MaterialDetails(material: MaterialView, handlers: MaterialHandlers,
     val write = handlers.canWrite
     val id = material.id
     val reader = readersOf(material, handlers).firstOrNull()
-    AlertDialog(
-        onDismissRequest = onClose,
-        title = { Text(material.title) },
-        text = {
-            Column(
-                Modifier.verticalScroll(rememberScrollState()).testTag("material-details"),
-                verticalArrangement = Arrangement.spacedBy(Space.s),
-            ) {
-                Fact("Tipo") { Text(kindLabel(material.kind)) }
-                Fact("Situação") { Text(statusLabel(material)) }
-                AboutFacts(material, handlers)
-                Fact("Trechos") {
-                    Text(material.chunkCount.toString())
-                    if (material.chunkCount > 0) {
-                        TextButton({
-                            onClose()
-                            scope.launch { model.openChunks(material) }
-                        }, Modifier.testTag("details-chunks")) { Text("Ver trechos") }
-                    }
-                }
-                Fact("Importado") { Text(material.createdAt.take(DATE_CHARS)) }
-                OriginalFact(material, handlers)
-                PretestOffer(material, write, handlers.pretests)
+    DetailsDialog(
+        material.title,
+        "material-details",
+        "details-close",
+        "details-read",
+        reader?.run,
+        onClose,
+    ) {
+        Fact("Tipo") { Text(kindLabel(material.kind)) }
+        Fact("Situação") { Text(statusLabel(material)) }
+        AboutFacts(material, handlers)
+        Fact("Trechos") {
+            Text(material.chunkCount.toString())
+            if (material.chunkCount > 0) {
+                TextButton({
+                    onClose()
+                    scope.launch { model.openChunks(material) }
+                }, Modifier.testTag("details-chunks")) { Text("Ver trechos") }
             }
-        },
-        confirmButton = {
-            Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
-                TextButton(onClose, Modifier.testTag("details-close")) { Text("Fechar") }
-                reader?.let { read ->
-                    Button({
-                        onClose()
-                        read.run()
-                    }, Modifier.testTag("details-read")) { Text("Ler") }
-                }
-            }
-        },
-    )
+        }
+        Fact("Importado") { Text(material.createdAt.take(DATE_CHARS)) }
+        OriginalFact(material, handlers)
+        PretestOffer(material, write, handlers.pretests)
+    }
 }
 
 /** The subject, the analysis and the tags, each with the way to change it. */
@@ -132,19 +105,8 @@ private fun OriginalFact(material: MaterialView, handlers: MaterialHandlers) {
         }
         if (model.opensOriginals) {
             TextButton({ scope.launch { model.openOriginal(material.id) } }, Modifier.testTag("details-original")) {
-                Text("Abrir")
+                Text("Abrir no sistema")
             }
         }
-    }
-}
-
-@Composable
-private fun Fact(label: String, content: @Composable () -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(Space.s), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, Modifier.width(LABEL_WIDTH), color = MaterialTheme.colorScheme.onSurfaceVariant)
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(Space.s),
-            itemVerticalAlignment = Alignment.CenterVertically,
-        ) { content() }
     }
 }

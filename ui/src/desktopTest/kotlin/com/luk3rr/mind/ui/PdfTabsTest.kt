@@ -12,13 +12,17 @@ import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.MouseButton
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.rightClick
 import androidx.compose.ui.test.v2.runComposeUiTest
 import com.luk3rr.mind.ui.app.BackKey
 import com.luk3rr.mind.ui.app.PdfKeys
@@ -240,4 +244,20 @@ class PdfTabsTest {
 
     private fun ctrl(key: Key, shift: Boolean = false) =
         KeyEvent(key, KeyEventType.KeyDown, isCtrlPressed = true, isShiftPressed = shift)
+
+    @Test
+    fun aTabClosesWithTheMiddleButtonAndOffersItsActionsWithTheRightOne() = runComposeUiTest {
+        openLibrary()
+        read(1)
+        click("reader-back")
+        read(2)
+        onNodeWithTag("pdf-tab-0").performMouseInput { rightClick() }
+        waitForIdle()
+        onNodeWithTag("tab-close-all-0").assertExists()
+        click("tab-close-0")
+        assertEquals(0, count("pdf-tab-1"))
+        onNodeWithTag("pdf-tab-0").performMouseInput { click(button = MouseButton.Tertiary) }
+        waitForIdle()
+        assertEquals(0, count("reader"))
+    }
 }

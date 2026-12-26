@@ -10,10 +10,14 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.rightClick
 import androidx.compose.ui.test.v2.runComposeUiTest
 import com.luk3rr.mind.core.contract.WorkspaceInfo
 import com.luk3rr.mind.ui.app.WORKSPACE_MENU_TAG
@@ -114,5 +118,19 @@ class WorkspacesScreenTest {
         onNodeWithTag("back-to-workspaces").performClick()
         waitForIdle()
         onNodeWithTag("workspace-new").assertIsDisplayed()
+    }
+
+    @Test
+    fun aWorkspaceCardAnswersToTheRightButtonAndToALongTouch() = runComposeUiTest {
+        openFolder(core(twoWorkspaces()))
+        onNodeWithTag("context-rename-2").assertDoesNotExist()
+        onNodeWithText("Cálculo").performMouseInput { rightClick() }
+        waitForIdle()
+        onNodeWithTag("context-rename-2").performClick()
+        onNodeWithTag("workspace-name").assertExists()
+        onNodeWithText("Cancelar").performClick()
+        onNodeWithText("Cálculo").performTouchInput { longClick() }
+        waitForIdle()
+        onNodeWithTag("context-delete-2").assertExists()
     }
 }

@@ -10,19 +10,24 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.rightClick
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.AcervoApi
@@ -46,6 +51,7 @@ import com.luk3rr.mind.ui.app.visibleBooks
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 internal fun book(
     uid: String,
@@ -507,5 +513,57 @@ class AcervoScreenTest {
         onNodeWithTag("book-hide-a").performClick()
         waitUntil(timeoutMillis = 5_000) { "hide:a:false" in acervo.calls }
         waitFor("acervo-no-match")
+    }
+
+    private fun ComposeUiTest.openShelf(acervo: ScriptedAcervo) {
+        start(acervo, Prefs().apply { chosen["acervo.folder"] = "/livros" })
+        onNodeWithTag("open-acervo").performClick()
+        waitFor("book-a")
+    }
+
+    @Test
+    fun theRightButtonOpensTheMenuOfABookWhereItWasClicked() = runComposeUiTest {
+        val acervo = ScriptedAcervo(LIBRARY.toMutableList())
+        openShelf(acervo)
+        val card = onNodeWithTag("book-a").fetchSemanticsNode().boundsInRoot
+        onNodeWithTag("book-a").performMouseInput { rightClick(Offset(20f, 20f)) }
+        waitForIdle()
+        onNodeWithTag("book-details-a").assertExists()
+        // The menu starts at the pointer, far from the "Mais" button at the bottom right of the card.
+        val item = onNodeWithTag("book-open-a").fetchSemanticsNode()
+        val left = item.positionOnScreen.x - onNodeWithTag("book-a").fetchSemanticsNode().positionOnScreen.x
+        assertTrue(left < card.width / 2, "menu at $left in a card ${card.width} wide")
+        assertEquals(false, "info:a" in acervo.calls)
+    }
+
+    @Test
+    fun aLongTouchOnABookOpensItsMenuInsteadOfTheBook() = runComposeUiTest {
+        val acervo = ScriptedAcervo(LIBRARY.toMutableList())
+        openShelf(acervo)
+        onNodeWithTag("book-title-a", useUnmergedTree = true).performTouchInput { longClick() }
+        waitForIdle()
+        onNodeWithTag("book-details-a").assertExists()
+        onAllNodesWithTag("reader").assertCountEquals(0)
+        assertEquals(false, "info:a" in acervo.calls)
+    }
+
+    @Test
+    fun theDetailsOfABookOpenIt() = runComposeUiTest {
+        val acervo = ScriptedAcervo(LIBRARY.toMutableList())
+        openShelf(acervo)
+        onNodeWithTag("book-menu-a").performClick()
+        onNodeWithTag("book-details-a").performClick()
+        waitFor("book-details")
+        onNodeWithTag("book-details-open").performClick()
+        waitFor("reader")
+    }
+
+    @Test
+    fun theBooksAreAlsoOrderedByNameFromTheEnd() {
+        assertEquals(listOf("c", "a", "b"), visibleBooks(LIBRARY, "", BookOrder.NAME_REVERSED).map { it.uid })
+        assertEquals(
+            listOf("Mais recentes", "Nome (A a Z)", "Nome (Z a A)", "Aberto por último"),
+            BookOrder.entries.map { it.label },
+        )
     }
 }

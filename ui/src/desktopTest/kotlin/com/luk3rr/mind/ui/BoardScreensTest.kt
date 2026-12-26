@@ -17,6 +17,7 @@ import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -27,6 +28,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.rightClick
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import androidx.compose.ui.unit.dp
@@ -442,5 +444,21 @@ class BoardScreensTest {
         dragWithMouse("task-t0", bounds("lane-s0-l1").center)
 
         check(planning.placed.isEmpty()) { planning.placed }
+    }
+
+    @Test
+    fun theRightButtonOpensWhereATaskMayGoAndALongTouchDoesNot() = runComposeUiTest {
+        openBoard()
+        addTask("Funções")
+        onNodeWithTag("task-t0").performTouchInput { longClick() }
+        waitForIdle()
+        onNodeWithTag("move-t0-s0-l2").assertDoesNotExist()
+        // The long touch lifts the card; letting it go in place leaves it where it was.
+        assertTaskIn("s0-l0", "Funções")
+
+        onNodeWithTag("task-t0").performMouseInput { rightClick() }
+        waitForIdle()
+        press("move-t0-s0-l2")
+        assertTaskIn("s0-l2", "Funções")
     }
 }

@@ -19,13 +19,12 @@ import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.contract.MaterialView
 import com.luk3rr.mind.ui.controls.OutlinedButton
 import com.luk3rr.mind.ui.controls.TOUCH_TARGET
-import com.luk3rr.mind.ui.controls.TextButton
 
 /** The order of the list of materials; [RECENT] is the one the core answers with. */
 enum class MaterialOrder(val label: String) {
-    RECENT("mais recentes"),
-    NAME("nome (A a Z)"),
-    NAME_REVERSED("nome (Z a A)"),
+    RECENT("Mais recentes"),
+    NAME("Nome (A a Z)"),
+    NAME_REVERSED("Nome (Z a A)"),
     ;
 
     fun sort(materials: List<MaterialView>): List<MaterialView> = when (this) {
@@ -39,10 +38,13 @@ enum class MaterialOrder(val label: String) {
 class LibraryPretests(val unfinished: (Int) -> Boolean = { false }, val open: ((Int, String) -> Unit)? = null)
 
 @Composable
-internal fun SortButton(model: BibliotecaModel) {
-    TextButton(model::nextOrder, Modifier.heightIn(min = TOUCH_TARGET).testTag("materials-sort")) {
-        Text("Ordem: ${model.order.label}")
-    }
+internal fun SortChooser(model: BibliotecaModel) {
+    Chooser(
+        "materials-sort",
+        "Ordem",
+        model.order.label,
+        MaterialOrder.entries.map { order -> Choice(order.label) { model.orderBy(order) } },
+    )
 }
 
 /** How many questions of the material were never seen, and the way into its pre-test. */

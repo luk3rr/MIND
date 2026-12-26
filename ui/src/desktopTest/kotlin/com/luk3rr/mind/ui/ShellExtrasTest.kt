@@ -61,7 +61,7 @@ class ShellExtrasTest {
     @Test
     fun theOrderOfTheMaterialsGoesFromRecentToTheNames() {
         assertEquals(
-            listOf("mais recentes", "nome (A a Z)", "nome (Z a A)"),
+            listOf("Mais recentes", "Nome (A a Z)", "Nome (Z a A)"),
             MaterialOrder.entries.map { it.label },
         )
     }

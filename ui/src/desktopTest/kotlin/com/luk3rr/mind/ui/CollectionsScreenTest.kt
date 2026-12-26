@@ -17,7 +17,9 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.rightClick
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.contract.WorkspaceInfo
@@ -299,5 +301,14 @@ class CollectionsScreenTest {
             onAllNodesWithTag("collection-c3").fetchSemanticsNodes().isNotEmpty()
         }
         onNodeWithTag("collection-c3").assertIsDisplayed()
+    }
+
+    @Test
+    fun aCollectionAnswersToTheRightButton() = runComposeUiTest {
+        openFolder(core(collections()))
+        onNodeWithTag("collection-c1").performMouseInput { rightClick() }
+        waitForIdle()
+        onNodeWithTag("collection-rename-c1").performClick()
+        onNodeWithTag("collection-name").assertExists()
     }
 }

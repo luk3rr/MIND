@@ -37,7 +37,6 @@ import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.contract.AnalysisState
 import com.luk3rr.mind.core.contract.MaterialView
 import com.luk3rr.mind.ui.controls.Button
-import com.luk3rr.mind.ui.controls.Card
 import com.luk3rr.mind.ui.controls.DangerButton
 import com.luk3rr.mind.ui.controls.OutlinedButton
 import com.luk3rr.mind.ui.controls.OutlinedTextField
@@ -181,13 +180,11 @@ private fun EmptyList(model: BibliotecaModel) {
     } else {
         "Nenhum material com todas as tags escolhidas."
     }
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(text, Modifier.testTag("library-empty"))
-            if (narrowing.filter.active) {
-                TextButton(model::clearFilter, Modifier.testTag("empty-clear")) {
-                    Text("Limpar filtro")
-                }
+    EmptyState {
+        Text(text, Modifier.testTag("library-empty"))
+        if (narrowing.filter.active) {
+            TextButton(model::clearFilter, Modifier.testTag("empty-clear")) {
+                Text("Limpar filtro")
             }
         }
     }
@@ -280,7 +277,7 @@ private fun MarkedMaterials(model: BibliotecaModel, onTags: (List<Int>) -> Unit)
 @Composable
 private fun ListActions(model: BibliotecaModel, canWrite: Boolean) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (model.materials.size > 1) SortButton(model)
+        if (model.materials.size > 1) SortChooser(model)
         if (canWrite && !model.selecting && model.materials.isNotEmpty()) {
             TextButton(model::startSelecting, Modifier.heightIn(min = TOUCH_TARGET).testTag("select-start")) {
                 Text("Selecionar")

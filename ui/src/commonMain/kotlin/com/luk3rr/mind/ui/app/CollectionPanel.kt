@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import com.luk3rr.mind.core.collections.CollectionView
 import com.luk3rr.mind.ui.controls.ActionMenu
+import com.luk3rr.mind.ui.controls.ContextMenuArea
 import com.luk3rr.mind.ui.controls.MenuAction
 import com.luk3rr.mind.ui.controls.PanelRow
 import com.luk3rr.mind.ui.controls.TextButton
@@ -95,29 +96,31 @@ private fun CollectionLine(
     pick: (CollectionChoice) -> Unit,
     ask: (CollectionAction) -> Unit,
 ) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            PanelRow(
-                collection.name,
-                selected,
-                "collection-${collection.uid}",
-                { pick(CollectionChoice.One(collection.uid)) },
-                end = collection.workspaceIds.size.toString(),
-            )
-        }
-        if (writable) {
-            ActionMenu(
-                listOf(
-                    MenuAction("Renomear", "collection-rename-${collection.uid}") {
-                        ask(CollectionAction.Rename(collection))
-                    },
-                    MenuAction("Apagar", "collection-delete-${collection.uid}", destructive = true) {
-                        ask(CollectionAction.Delete(collection))
-                    },
-                ),
-                "collection-more-${collection.uid}",
-                "⋯",
-            )
+    ContextMenuArea {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                PanelRow(
+                    collection.name,
+                    selected,
+                    "collection-${collection.uid}",
+                    { pick(CollectionChoice.One(collection.uid)) },
+                    end = collection.workspaceIds.size.toString(),
+                )
+            }
+            if (writable) {
+                ActionMenu(
+                    listOf(
+                        MenuAction("Renomear", "collection-rename-${collection.uid}") {
+                            ask(CollectionAction.Rename(collection))
+                        },
+                        MenuAction("Apagar", "collection-delete-${collection.uid}", destructive = true) {
+                            ask(CollectionAction.Delete(collection))
+                        },
+                    ),
+                    "collection-more-${collection.uid}",
+                    "⋯",
+                )
+            }
         }
     }
 }

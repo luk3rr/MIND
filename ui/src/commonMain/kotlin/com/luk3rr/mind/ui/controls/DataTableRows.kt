@@ -71,31 +71,34 @@ internal fun <T> TableRow(
     val expands = layout.hidden.isNotEmpty() || detail != null
     val press = onPress ?: { open = !open }.takeIf { expands }
     val pressed = if (press != null) modifier.clickable(onClick = press) else modifier
-    Column(if (tag == null) pressed else pressed.testTag(tag)) {
-        Row(
-            Modifier.heightIn(min = TOUCH_TARGET).padding(horizontal = COLUMN_GAP, vertical = Space.xs),
-            horizontalArrangement = Arrangement.spacedBy(COLUMN_GAP),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            layout.shown.forEachIndexed { index, column ->
-                Box(
-                    Modifier.width(layout.widths[index]),
-                    contentAlignment = if (column.numeric) Alignment.CenterEnd else Alignment.CenterStart,
-                ) { Cell(column, row) }
+    // A row with an ActionMenu has it as its context menu too.
+    ContextMenuArea {
+        Column(if (tag == null) pressed else pressed.testTag(tag)) {
+            Row(
+                Modifier.heightIn(min = TOUCH_TARGET).padding(horizontal = COLUMN_GAP, vertical = Space.xs),
+                horizontalArrangement = Arrangement.spacedBy(COLUMN_GAP),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                layout.shown.forEachIndexed { index, column ->
+                    Box(
+                        Modifier.width(layout.widths[index]),
+                        contentAlignment = if (column.numeric) Alignment.CenterEnd else Alignment.CenterStart,
+                    ) { Cell(column, row) }
+                }
+                if (expands) {
+                    Icon(
+                        openIcon,
+                        contentDescription = if (open) "Ver menos" else "Ver mais",
+                        Modifier.size(EXPANDER_WIDTH)
+                            .then(if (onPress != null) Modifier.clickable { open = !open } else Modifier)
+                            .rotate(if (open) UPSIDE_DOWN else 0f),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
-            if (expands) {
-                Icon(
-                    openIcon,
-                    contentDescription = if (open) "Ver menos" else "Ver mais",
-                    Modifier.size(EXPANDER_WIDTH)
-                        .then(if (onPress != null) Modifier.clickable { open = !open } else Modifier)
-                        .rotate(if (open) UPSIDE_DOWN else 0f),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            if (open && layout.hidden.isNotEmpty()) Details(layout.hidden, row)
+            if (open) detail?.invoke(row)
         }
-        if (open && layout.hidden.isNotEmpty()) Details(layout.hidden, row)
-        if (open) detail?.invoke(row)
     }
 }
 

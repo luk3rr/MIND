@@ -6,42 +6,25 @@
 
 package com.luk3rr.mind.ui.app
 
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextOverflow
 import com.luk3rr.mind.core.acervo.BookStatus
 import com.luk3rr.mind.core.acervo.BookView
 import com.luk3rr.mind.core.sync.FileState
-import com.luk3rr.mind.ui.controls.ActionMenu
-import com.luk3rr.mind.ui.controls.Card
 import com.luk3rr.mind.ui.controls.MenuAction
-import com.luk3rr.mind.ui.theme.Corners
-import com.luk3rr.mind.ui.theme.Space
+import com.luk3rr.mind.ui.controls.Pill
+import com.luk3rr.mind.ui.theme.LocalPalette
 
 private const val GONE_ALPHA = 0.55f
-private const val COVER_RATIO = 0.7f
 
 /** What a book that cannot be read as usual is called on its card, or `null` for one that can. */
 internal fun bookStatusLabel(status: String): String? = when (status) {
@@ -90,61 +73,63 @@ internal fun BookCard(
     val dimmed = book.status == BookStatus.MISSING || (book.here && !reachable)
     // Touching a book that is elsewhere offers to fetch it.
     val fetchable = !book.here && !book.wished && book.elsewhere.isNotEmpty() && canWrite
-    Card(modifier.alpha(if (dimmed) GONE_ALPHA else 1f).testTag("book-${book.uid}")) {
-        Column(
-            Modifier.clickable(
-                enabled = readable || fetchable,
-                role = Role.Button,
-                onClick = if (readable) actions.open else actions.fetch,
-            ).padding(Space.m),
-            verticalArrangement = Arrangement.spacedBy(Space.s),
-        ) {
-            Cover(book, model)
-            Text(
-                book.title,
-                Modifier.testTag("book-title-${book.uid}"),
-                style = MaterialTheme.typography.titleSmall,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
+    val picture: ImageBitmap? by produceState<ImageBitmap?>(null, book.uid, book.coverReady, book.modifiedMs) {
+        value = model.cover(book)
+    }
+    CoverCard(
+        CoverFace(book.title, picture, "book-cover-${book.uid}", "book-title-${book.uid}"),
+        menuOf(book, readable, model.fixed, canWrite, actions),
+        "book-menu-${book.uid}",
+        modifier.alpha(if (dimmed) GONE_ALPHA else 1f).testTag("book-${book.uid}"),
+        Modifier.clickable(
+            enabled = readable || fetchable,
+            role = Role.Button,
+            onClick = if (readable) actions.open else actions.fetch,
+        ),
+        subtitle = {
+            CoverSubtitle(
+                book.author,
+                if (book.author.isEmpty()) Modifier else Modifier.testTag("book-author-${book.uid}"),
             )
-            if (book.author.isNotEmpty()) Author(book)
-            if (book.hidden) {
-                Text(
-                    "Oculto",
-                    Modifier.testTag("book-hidden-${book.uid}"),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            bookStatusLabel(book.status)?.let { label ->
-                Text(
-                    label,
-                    Modifier.testTag("book-status-${book.uid}"),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.error.takeIf { book.status != BookStatus.NEW }
-                        ?: MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+        },
+        state = { BookState(book) },
+    ) {
+        if (book.hidden) {
             Text(
-                bookProgressLabel(book),
-                style = MaterialTheme.typography.bodySmall,
+                "Oculto",
+                Modifier.testTag("book-hidden-${book.uid}"),
+                style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            CopyState(book, model, transfer, actions.fetch)
         }
-        Row(Modifier.fillMaxWidth().padding(horizontal = Space.s), horizontalArrangement = Arrangement.End) {
-            ActionMenu(menuOf(book, readable, model.fixed, canWrite, actions), "book-menu-${book.uid}")
-        }
+        Text(
+            bookProgressLabel(book),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        CopyState(book, model, transfer, actions.fetch)
     }
+}
+
+@Composable
+private fun BookState(book: BookView) {
+    val label = bookStatusLabel(book.status) ?: return
+    val palette = LocalPalette.current
+    val color = when (book.status) {
+        BookStatus.NEW -> palette.info
+        BookStatus.LOCKED -> palette.warning
+        else -> palette.danger
+    }
+    Pill(label, color, Modifier.testTag("book-status-${book.uid}"))
 }
 
 private fun menuOf(book: BookView, readable: Boolean, fixed: Boolean, canWrite: Boolean, actions: BookActions) =
     listOfNotNull(
         MenuAction("Abrir", "book-open-${book.uid}", readable, run = actions.open),
-        MenuAction("Abrir em janela", "book-window-${book.uid}", readable, run = actions.openWindow)
+        MenuAction("Abrir em nova janela", "book-window-${book.uid}", readable, run = actions.openWindow)
             .takeUnless { fixed },
         MenuAction("Detalhes", "book-details-${book.uid}", run = actions.details),
-        MenuAction("Renomear…", "book-rename-${book.uid}", canWrite, run = actions.rename),
+        MenuAction("Renomear", "book-rename-${book.uid}", canWrite, run = actions.rename),
         MenuAction(
             "Voltar ao nome original",
             "book-restore-${book.uid}",
@@ -170,45 +155,3 @@ private fun menuOf(book: BookView, readable: Boolean, fixed: Boolean, canWrite: 
             run = actions.remove,
         ),
     )
-
-@Composable
-private fun Author(book: BookView) {
-    Text(
-        book.author,
-        Modifier.testTag("book-author-${book.uid}"),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-    )
-}
-
-/** The cover of a book, drawn in the background; a plain block with its first letter while there is none. */
-@Composable
-private fun Cover(book: BookView, model: AcervoModel) {
-    val picture: ImageBitmap? by produceState<ImageBitmap?>(null, book.uid, book.coverReady, book.modifiedMs) {
-        value = model.cover(book)
-    }
-    val shape = RoundedCornerShape(Corners.panel)
-    Box(
-        Modifier.fillMaxWidth().aspectRatio(COVER_RATIO).clip(shape)
-            .background(MaterialTheme.colorScheme.surfaceVariant),
-        contentAlignment = Alignment.Center,
-    ) {
-        val shown = picture
-        if (shown != null) {
-            Image(
-                shown,
-                contentDescription = "Capa de ${book.title}",
-                modifier = Modifier.fillMaxWidth().testTag("book-cover-${book.uid}"),
-                contentScale = ContentScale.Crop,
-            )
-        } else {
-            Text(
-                book.title.firstOrNull()?.uppercase().orEmpty(),
-                style = MaterialTheme.typography.headlineLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
-}

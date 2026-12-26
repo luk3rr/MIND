@@ -140,30 +140,22 @@ private fun titleSourceLabel(source: String) = when (source) {
     else -> "nome do arquivo"
 }
 
-/** The facts of a book: where it is, how big, what its name came from. */
+/** The facts of a book, in the same dialog as those of a material: where it is, how big, what its name came from. */
 @Composable
-internal fun BookDetailsDialog(details: BookDetails, onClose: () -> Unit) {
+internal fun BookDetailsDialog(details: BookDetails, open: (() -> Unit)?, onClose: () -> Unit) {
     val book = details.view
-    AlertDialog(
-        onDismissRequest = onClose,
-        title = { Text("Detalhes do livro") },
-        text = {
-            Column(Modifier.testTag("book-details"), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
-                Text(book.title, style = MaterialTheme.typography.titleMedium)
-                if (book.author.isNotEmpty()) Text("Autor: ${book.author}")
-                if (book.hidden) Text("Oculto da biblioteca")
-                if (book.here) Text("Arquivo: ${book.relPath}")
-                val holders = listOfNotNull("este aparelho".takeIf { book.here }) + book.elsewhere
-                Text("Arquivo em: " + holders.joinToString(", ").ifEmpty { "nenhum aparelho" })
-                Text("Tamanho: ${bookSizeLabel(book.size)}")
-                book.pages?.let { Text("Páginas: $it") }
-                Text("Nome vindo de: ${titleSourceLabel(book.titleSource)}")
-                bookStatusLabel(book.status)?.let { Text("Situação: $it") }
-                Text("Progresso: ${bookProgressLabel(book)}")
-            }
-        },
-        confirmButton = { TextButton(onClose, Modifier.testTag("book-details-close")) { Text("Fechar") } },
-    )
+    DetailsDialog(book.title, "book-details", "book-details-close", "book-details-open", open, onClose) {
+        if (book.author.isNotEmpty()) Fact("Autor") { Text(book.author) }
+        bookStatusLabel(book.status)?.let { Fact("Situação") { Text(it) } }
+        if (book.hidden) Fact("Biblioteca") { Text("Oculto") }
+        if (book.here) Fact("Arquivo") { Text(book.relPath) }
+        val holders = listOfNotNull("este aparelho".takeIf { book.here }) + book.elsewhere
+        Fact("Arquivo em") { Text(holders.joinToString(", ").ifEmpty { "nenhum aparelho" }) }
+        Fact("Tamanho") { Text(bookSizeLabel(book.size)) }
+        book.pages?.let { Fact("Páginas") { Text(it.toString()) } }
+        Fact("Nome vindo de") { Text(titleSourceLabel(book.titleSource)) }
+        Fact("Progresso") { Text(bookProgressLabel(book)) }
+    }
 }
 
 private const val KILOBYTE = 1024L

@@ -39,9 +39,10 @@ private const val REFRESH_WHILE_SCANNING_MS = 1_000L
 
 /** How the books of the Acervo are put in order. */
 enum class BookOrder(val label: String, val key: String) {
-    NAME("Nome A–Z", "name"),
+    NEWEST("Mais recentes", "newest"),
+    NAME("Nome (A a Z)", "name"),
+    NAME_REVERSED("Nome (Z a A)", "name-desc"),
     OPENED("Aberto por último", "opened"),
-    NEWEST("Mais recentes na pasta", "newest"),
     ;
 
     companion object {
@@ -84,6 +85,8 @@ internal fun visibleBooks(
     val byName = compareBy<BookView> { plain(it.title) }.thenBy { it.relPath }
     return when (order) {
         BookOrder.NAME -> found.sortedWith(byName)
+
+        BookOrder.NAME_REVERSED -> found.sortedWith(byName.reversed())
 
         // Books never opened go to the end.
         BookOrder.OPENED ->

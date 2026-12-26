@@ -7,7 +7,6 @@
 package com.luk3rr.mind.ui.app
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -16,10 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,13 +37,10 @@ import com.luk3rr.mind.ui.controls.Button
 import com.luk3rr.mind.ui.controls.Card
 import com.luk3rr.mind.ui.controls.OutlinedButton
 import com.luk3rr.mind.ui.controls.OutlinedTextField
-import com.luk3rr.mind.ui.controls.SelectBox
 import com.luk3rr.mind.ui.controls.TOUCH_TARGET
 import com.luk3rr.mind.ui.controls.TextButton
 import com.luk3rr.mind.ui.theme.Space
 import kotlinx.coroutines.launch
-
-private val CARD_WIDTH = 160.dp
 
 /**
  * The Acervo: the books of a folder of the device, above the workspaces. It shows the catalog, reads it again when
@@ -66,13 +59,21 @@ fun AcervoScreen(model: AcervoModel, onBack: (() -> Unit)? = null, onDevices: ((
         val empty = model.view?.books.isNullOrEmpty()
         if (model.root == null && empty) FolderChoice(model) else Catalog(model, onDevices)
     }
-    model.details?.let { BookDetailsDialog(it, model::closeDetails) }
+    model.details?.let { details ->
+        val book = details.view
+        val readable = book.here && model.view?.folderAvailable != false
+        BookDetailsDialog(details, { model.open(book) }.takeIf { readable }, model::closeDetails)
+    }
 }
 
 @Composable
 private fun Header(model: AcervoModel, onBack: (() -> Unit)?) {
     var asking by remember { mutableStateOf(false) }
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    Row(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(Space.s),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         onBack?.let {
             TextButton(it, Modifier.heightIn(min = TOUCH_TARGET).testTag("acervo-back")) { Text("‹ Voltar") }
         }
@@ -184,20 +185,18 @@ private fun Catalog(model: AcervoModel, onDevices: (() -> Unit)?) {
 
 @Composable
 private fun EmptyCatalog(fixed: Boolean, onDevices: (() -> Unit)?) {
-    Card(Modifier.fillMaxWidth().testTag("acervo-empty")) {
-        Column(Modifier.padding(Space.m), verticalArrangement = Arrangement.spacedBy(Space.s)) {
-            if (fixed) {
-                Text(
-                    "Nenhum livro ainda. Os livros dos aparelhos pareados aparecem aqui depois da sincronização, e " +
-                        "“Adicionar PDF” põe no Acervo um livro deste aparelho.",
-                )
-                onDevices?.let { OutlinedButton(it, Modifier.testTag("acervo-devices")) { Text("Dispositivos") } }
-            } else {
-                Text(
-                    "Não há PDFs nesta pasta (ou nas pastas dentro dela). Use “Reescanear” depois de colocar " +
-                        "livros nela.",
-                )
-            }
+    EmptyState(Modifier.testTag("acervo-empty")) {
+        if (fixed) {
+            Text(
+                "Nenhum livro ainda. Os livros dos aparelhos pareados aparecem aqui depois da sincronização, e " +
+                    "“Adicionar PDF” põe no Acervo um livro deste aparelho.",
+            )
+            onDevices?.let { OutlinedButton(it, Modifier.testTag("acervo-devices")) { Text("Dispositivos") } }
+        } else {
+            Text(
+                "Não há PDFs nesta pasta (ou nas pastas dentro dela). Use “Reescanear” depois de colocar " +
+                    "livros nela.",
+            )
         }
     }
 }
@@ -232,37 +231,18 @@ private fun Controls(model: AcervoModel, any: Boolean) {
             placeholder = { Text("Buscar por título ou autor") },
             singleLine = true,
         )
-        ChoiceBox("Ordem", "acervo-order", BookOrder.entries, model.order, { it.label }, { it.key }, model::orderBy)
-        ChoiceBox("Mostrar", "acervo-show", BookFilter.entries, model.filter, { it.label }, { it.key }, model::show)
-    }
-}
-
-/** A [SelectBox] with the list of its [choices] under it. */
-@Composable
-private fun <T> ChoiceBox(
-    title: String,
-    tag: String,
-    choices: List<T>,
-    current: T,
-    label: (T) -> String,
-    key: (T) -> String,
-    choose: (T) -> Unit,
-) {
-    var menu by remember { mutableStateOf(false) }
-    Box {
-        SelectBox(title, label(current), { menu = true }, Modifier.testTag(tag))
-        DropdownMenu(menu, { menu = false }) {
-            choices.forEach { choice ->
-                DropdownMenuItem(
-                    { Text(label(choice)) },
-                    {
-                        choose(choice)
-                        menu = false
-                    },
-                    Modifier.testTag("$tag-${key(choice)}"),
-                )
-            }
-        }
+        Chooser(
+            "acervo-order",
+            "Ordem",
+            model.order.label,
+            BookOrder.entries.map { order -> Choice(order.label, order.key) { model.orderBy(order) } },
+        )
+        Chooser(
+            "acervo-show",
+            "Mostrar",
+            model.filter.label,
+            BookFilter.entries.map { filter -> Choice(filter.label, filter.key) { model.show(filter) } },
+        )
     }
 }
 
@@ -274,7 +254,7 @@ private fun Books(model: AcervoModel, books: List<com.luk3rr.mind.core.acervo.Bo
     val transfers = queue?.value?.files.orEmpty().associateBy { it.key }
     BrowsingGrid(
         model.grid,
-        GridCells.Adaptive(CARD_WIDTH),
+        CoverColumns,
         GridTags("acervo-books", "acervo-scrollbar", "acervo-top"),
     ) {
         items(books, key = { it.uid }) { book ->

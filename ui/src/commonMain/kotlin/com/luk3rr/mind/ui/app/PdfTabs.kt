@@ -34,6 +34,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
@@ -46,10 +47,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.ui.controls.ActionMenu
+import com.luk3rr.mind.ui.controls.ContextMenuArea
 import com.luk3rr.mind.ui.controls.MenuAction
 import com.luk3rr.mind.ui.controls.OutlinedButton
 import com.luk3rr.mind.ui.controls.TOUCH_TARGET
 import com.luk3rr.mind.ui.controls.TextButton
+import com.luk3rr.mind.ui.controls.onMiddleClick
 import com.luk3rr.mind.ui.theme.LocalPalette
 import com.luk3rr.mind.ui.theme.Space
 import kotlinx.coroutines.CoroutineScope
@@ -187,7 +190,7 @@ internal fun PdfHeader(model: AppModel, pdf: OpenPdf) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (tabs) {
-                    PdfTabs(Modifier.weight(1f, fill = false))
+                    PdfTabs(model, Modifier.weight(1f, fill = false))
                 } else {
                     Text(
                         pdf.title,
@@ -221,11 +224,11 @@ private fun AnotherPdfButton() {
 private fun PdfMore(model: AppModel, pdf: OpenPdf) {
     val actions = LocalPdfActions.current ?: return
     val reader = pdf.session?.model ?: return
-    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val scope = rememberCoroutineScope()
     val window = newWindowOf(model, pdf)
     val menu = listOfNotNull(
         window?.let { open ->
-            MenuAction("Nova janela", "reader-new-window") {
+            MenuAction("Abrir em nova janela", "reader-new-window") {
                 open()
                 actions.movedToWindow(pdf)
             }
@@ -255,7 +258,7 @@ private fun newWindowOf(model: AppModel, pdf: OpenPdf): (() -> Unit)? {
 /** The tabs of the open PDFs, which slide sideways when they do not fit; the one on screen is always in sight. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun PdfTabs(modifier: Modifier) {
+private fun PdfTabs(model: AppModel, modifier: Modifier) {
     val actions = LocalPdfActions.current ?: return
     val palette = LocalPalette.current
     Row(modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -263,28 +266,52 @@ private fun PdfTabs(modifier: Modifier) {
             val current = actions.pdfs.visible === pdf
             val sight = remember { BringIntoViewRequester() }
             LaunchedEffect(current) { if (current) sight.bringIntoView() }
-            Row(
-                Modifier.bringIntoViewRequester(sight).widthIn(max = TAB_WIDTH).clip(TAB_SHAPE)
-                    .background(if (current) palette.background else palette.panel)
-                    .selectable(current, role = Role.Tab) { actions.select(pdf) }
-                    .heightIn(min = TOUCH_TARGET + Space.xs).padding(start = Space.m)
-                    .testTag("pdf-tab-$at"),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    pdf.title,
-                    Modifier.weight(1f, fill = false),
-                    color = if (current) palette.text else palette.muted,
-                    style = MaterialTheme.typography.titleSmall,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Box(
-                    closing(pdf).clickable(role = Role.Button) { actions.close(pdf) }
-                        .heightIn(min = TOUCH_TARGET).widthIn(min = TOUCH_TARGET).testTag("pdf-close-$at"),
-                    contentAlignment = Alignment.Center,
-                ) { Text("×", color = palette.muted) }
+            ContextMenuArea(actions = tabMenu(model, actions, pdf, at)) {
+                Row(
+                    Modifier.bringIntoViewRequester(sight).widthIn(max = TAB_WIDTH).clip(TAB_SHAPE)
+                        .background(if (current) palette.background else palette.panel)
+                        .selectable(current, role = Role.Tab) { actions.select(pdf) }
+                        .onMiddleClick { actions.close(pdf) }
+                        .heightIn(min = TOUCH_TARGET + Space.xs).padding(start = Space.m)
+                        .testTag("pdf-tab-$at"),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        pdf.title,
+                        Modifier.weight(1f, fill = false),
+                        color = if (current) palette.text else palette.muted,
+                        style = MaterialTheme.typography.titleSmall,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Box(
+                        closing(pdf).clickable(role = Role.Button) { actions.close(pdf) }
+                            .heightIn(min = TOUCH_TARGET).widthIn(min = TOUCH_TARGET).testTag("pdf-close-$at"),
+                        contentAlignment = Alignment.Center,
+                    ) { Text("×", color = palette.muted) }
+                }
             }
         }
     }
+}
+
+/** The context menu of a tab: what "Mais" does with its PDF, and closing it. */
+@Composable
+private fun tabMenu(model: AppModel, actions: PdfActions, pdf: OpenPdf, at: Int): List<MenuAction> {
+    val scope = rememberCoroutineScope()
+    val window = newWindowOf(model, pdf)
+    val reader = pdf.session?.model
+    return listOfNotNull(
+        window?.let { open ->
+            MenuAction("Abrir em nova janela", "tab-window-$at") {
+                open()
+                actions.movedToWindow(pdf)
+            }
+        },
+        reader?.takeIf { it.opensOriginals }?.let {
+            MenuAction("Abrir no sistema", "tab-original-$at") { scope.launch { it.openOriginal() } }
+        },
+        MenuAction("Fechar", "tab-close-$at") { actions.close(pdf) },
+        MenuAction("Fechar todos", "tab-close-all-$at") { actions.closeAll() },
+    )
 }

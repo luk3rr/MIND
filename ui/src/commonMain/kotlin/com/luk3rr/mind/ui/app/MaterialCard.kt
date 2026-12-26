@@ -6,56 +6,26 @@
 
 package com.luk3rr.mind.ui.app
 
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.clickable
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.PointerEventType
-import androidx.compose.ui.input.pointer.isSecondaryPressed
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.contract.AnalysisState
 import com.luk3rr.mind.core.contract.MaterialView
-import com.luk3rr.mind.ui.controls.ActionMenu
-import com.luk3rr.mind.ui.controls.Card
 import com.luk3rr.mind.ui.controls.MenuAction
 import com.luk3rr.mind.ui.controls.Pill
-import com.luk3rr.mind.ui.theme.Corners
 import com.luk3rr.mind.ui.theme.LocalPalette
-import com.luk3rr.mind.ui.theme.Space
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
-private const val COVER_RATIO = 0.7f
 private const val PERCENT = 100
-private val STATUS_HEIGHT = 22.dp
 
 /** What the cards of the materials need to act on them. */
 internal class MaterialHandlers(
@@ -72,94 +42,34 @@ internal class MaterialHandlers(
  * "Mais" button, the right button of the mouse and a long touch open its actions. While materials are being selected,
  * a click marks it.
  */
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun MaterialCard(material: MaterialView, handlers: MaterialHandlers, modifier: Modifier = Modifier) {
     val model = handlers.model
-    val menu = remember { mutableStateOf(false) }
     val main = mainAction(material, handlers)
-    val actions = actionsOf(material, handlers)
-    Card(modifier.testTag("material-${material.id}")) {
-        Column(
-            Modifier
-                .pointerInput(Unit) {
-                    awaitPointerEventScope {
-                        while (true) {
-                            val event = awaitPointerEvent(PointerEventPass.Initial)
-                            if (event.type == PointerEventType.Press && event.buttons.isSecondaryPressed) {
-                                event.changes.forEach { it.consume() }
-                                menu.value = true
-                            }
-                        }
-                    }
-                }
-                .combinedClickable(
-                    role = Role.Button,
-                    onLongClick = { menu.value = true },
-                    onClick = { if (model.selecting) model.toggleSelected(material.id) else main() },
-                )
-                .padding(Space.m).testTag("open-material-${material.id}"),
-            verticalArrangement = Arrangement.spacedBy(Space.s),
-        ) {
-            Box {
-                Cover(material, model)
-                if (model.selecting) {
-                    Checkbox(
-                        material.id in model.selected,
-                        { model.toggleSelected(material.id) },
-                        Modifier.align(Alignment.TopStart).testTag("select-${material.id}"),
-                    )
-                }
-            }
-            Text(
-                material.title,
-                style = MaterialTheme.typography.titleSmall,
-                minLines = 2,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                kindLabel(material.kind),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Box(Modifier.heightIn(min = STATUS_HEIGHT)) { CardState(material, model) }
-        }
-        Row(Modifier.fillMaxWidth().padding(horizontal = Space.s), horizontalArrangement = Arrangement.End) {
-            ActionMenu(actions, "more-material-${material.id}", expanded = menu)
-        }
-    }
-}
-
-/** The first page of a PDF, or a plain block with the first letter of the title. */
-@Composable
-private fun Cover(material: MaterialView, model: BibliotecaModel) {
     val here = material.id !in model.missing
     val picture: ImageBitmap? by produceState(model.drawnCover(material.id), material.id, material.status, here) {
         value = model.cover(material)
     }
-    Box(
-        Modifier.fillMaxWidth().aspectRatio(COVER_RATIO).clip(RoundedCornerShape(Corners.panel))
-            .background(MaterialTheme.colorScheme.surfaceVariant),
-        contentAlignment = Alignment.Center,
-    ) {
-        val shown = picture
-        if (shown != null) {
-            Image(
-                shown,
-                contentDescription = "Capa de ${material.title}",
-                modifier = Modifier.fillMaxWidth().testTag("material-cover-${material.id}"),
-                contentScale = ContentScale.Crop,
-                alignment = Alignment.TopCenter,
-            )
-        } else {
-            Text(
-                material.title.firstOrNull()?.uppercase().orEmpty(),
-                style = MaterialTheme.typography.headlineLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
+    CoverCard(
+        CoverFace(material.title, picture, "material-cover-${material.id}"),
+        actionsOf(material, handlers),
+        "more-material-${material.id}",
+        modifier.testTag("material-${material.id}"),
+        Modifier
+            .clickable(role = Role.Button) { if (model.selecting) model.toggleSelected(material.id) else main() }
+            .testTag("open-material-${material.id}"),
+        subtitle = { CoverSubtitle(kindLabel(material.kind)) },
+        state = { CardState(material, model) },
+        overlay = {
+            if (model.selecting) {
+                Checkbox(
+                    material.id in model.selected,
+                    { model.toggleSelected(material.id) },
+                    Modifier.align(Alignment.TopStart).testTag("select-${material.id}"),
+                )
+            }
+        },
+    )
 }
 
 /** One line, never wrapped: the import, the analysis or the file that is not here. */
@@ -199,8 +109,8 @@ internal fun readersOf(material: MaterialView, handlers: MaterialHandlers): List
     val scope = rememberCoroutineScope()
     val model = handlers.model
     return listOf(
-        Triple(LocalPdfReader.current, "read", "Ler"),
-        Triple(LocalPdfWindow.current, "read-window", "Ler em nova janela"),
+        Triple(LocalPdfReader.current, "read", "Abrir"),
+        Triple(LocalPdfWindow.current, "read-window", "Abrir em nova janela"),
     ).mapNotNull { (reader, tag, label) ->
         reader?.let { open ->
             MenuAction(label, "$tag-${material.id}") {
@@ -225,7 +135,7 @@ private fun actionsOf(material: MaterialView, handlers: MaterialHandlers): List<
         MenuAction("Ver trechos", "chunks-$id", material.chunkCount > 0) {
             scope.launch { model.openChunks(material) }
         },
-        MenuAction("Abrir original", "original-$id") { scope.launch { model.openOriginal(id) } }
+        MenuAction("Abrir no sistema", "original-$id") { scope.launch { model.openOriginal(id) } }
             .takeIf { model.opensOriginals },
         analyzeText(material)?.let { label ->
             MenuAction(label, "analyze-$id", write) { scope.launch { model.analyze(id) } }

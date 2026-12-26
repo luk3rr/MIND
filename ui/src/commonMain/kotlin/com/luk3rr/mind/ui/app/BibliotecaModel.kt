@@ -212,10 +212,10 @@ class BibliotecaModel(
             is Result.Fail -> result.message()
         }
 
-    /** Goes to the next order. */
-    fun nextOrder() {
-        order = MaterialOrder.entries[(order.ordinal + 1) % MaterialOrder.entries.size]
+    fun orderBy(next: MaterialOrder) {
+        order = next
     }
+
     var error: String? by mutableStateOf(null)
         private set
     var view: LibraryView by mutableStateOf(LibraryView.Materials)

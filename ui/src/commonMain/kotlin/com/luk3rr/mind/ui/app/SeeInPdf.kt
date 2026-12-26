@@ -38,7 +38,7 @@ internal fun SeeInPdf(target: ReaderTarget?, tag: String) {
     TextButton({ open(target) }, Modifier.heightIn(min = TOUCH_TARGET).testTag(tag)) { Text("Ver no PDF") }
     LocalPdfWindow.current?.let { window ->
         TextButton({ window(target) }, Modifier.heightIn(min = TOUCH_TARGET).testTag("$tag-window")) {
-            Text("PDF em nova janela")
+            Text("Abrir em nova janela")
         }
     }
 }

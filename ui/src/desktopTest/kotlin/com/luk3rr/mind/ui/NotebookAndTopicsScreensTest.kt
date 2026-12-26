@@ -6,22 +6,28 @@
 
 package com.luk3rr.mind.ui
 
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.rightClick
 import androidx.compose.ui.test.v2.runComposeUiTest
 import com.luk3rr.mind.ui.app.Section
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 @OptIn(ExperimentalTestApi::class)
+@Suppress("TooManyFunctions") // one test per behaviour
 class NotebookAndTopicsScreensTest {
     private fun core(
         practice: ScriptedPractice = ScriptedPractice(listOf(1, 2)),
@@ -156,5 +162,20 @@ class NotebookAndTopicsScreensTest {
         onNodeWithTag("topics-empty").performScrollTo().assertIsDisplayed()
         onNodeWithTag("merge-1").assertDoesNotExist()
         onNodeWithText("Tópicos").assertIsDisplayed()
+    }
+
+    @Test
+    fun aRowOfATableAnswersToTheRightButtonAndToALongTouch() = runComposeUiTest {
+        show(core(topics = ScriptedTopics("Biologia", "Física")))
+        goTo(Section.ESTATISTICAS)
+        waitForIdle()
+        onNodeWithTag("topic-1").performScrollTo().performMouseInput { rightClick(centerLeft + Offset(5f, 0f)) }
+        waitForIdle()
+        onNodeWithTag("rename-1").performClick()
+        onNodeWithTag("topic-name").assertExists()
+        onNodeWithText("Cancelar").performClick()
+        onNodeWithTag("topic-2").performScrollTo().performTouchInput { longClick(centerLeft + Offset(5f, 0f)) }
+        waitForIdle()
+        onNodeWithTag("delete-2").assertExists()
     }
 }

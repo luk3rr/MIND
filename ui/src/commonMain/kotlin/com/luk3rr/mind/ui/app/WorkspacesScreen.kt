@@ -4,6 +4,8 @@
  * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
  */
 
+@file:Suppress("TooManyFunctions") // one small composable per part of the screen
+
 package com.luk3rr.mind.ui.app
 
 import androidx.compose.foundation.layout.Arrangement
@@ -33,7 +35,9 @@ import com.luk3rr.mind.core.contract.WorkspaceInfo
 import com.luk3rr.mind.core.listing.sliceOf
 import com.luk3rr.mind.ui.controls.Button
 import com.luk3rr.mind.ui.controls.Card
+import com.luk3rr.mind.ui.controls.ContextMenuArea
 import com.luk3rr.mind.ui.controls.DangerButton
+import com.luk3rr.mind.ui.controls.MenuAction
 import com.luk3rr.mind.ui.controls.OutlinedButton
 import com.luk3rr.mind.ui.controls.OutlinedTextField
 import com.luk3rr.mind.ui.controls.SidePanelLayout
@@ -222,6 +226,30 @@ private fun ListActions(model: AppModel, onNew: () -> Unit, onBackup: () -> Unit
 
 @Composable
 private fun Row(
+    workspace: WorkspaceInfo,
+    collections: List<String>,
+    canGroup: Boolean,
+    onPick: (WorkspaceInfo) -> Unit,
+    onAction: (WorkspaceAction) -> Unit,
+    onGroup: () -> Unit,
+    onExport: (() -> Unit)?,
+) {
+    val menu = listOfNotNull(
+        MenuAction("Abrir", "context-open-${workspace.id}") { onPick(workspace) },
+        onExport?.let { MenuAction("Exportar", "context-export-${workspace.id}", run = it) },
+        MenuAction("Coleções…", "context-collections-${workspace.id}", run = onGroup).takeIf { canGroup },
+        MenuAction("Renomear", "context-rename-${workspace.id}") { onAction(WorkspaceAction.Rename(workspace)) },
+        MenuAction("Apagar", "context-delete-${workspace.id}", destructive = true) {
+            onAction(WorkspaceAction.Delete(workspace))
+        },
+    )
+    ContextMenuArea(actions = menu) {
+        WorkspaceCard(workspace, collections, canGroup, onPick, onAction, onGroup, onExport)
+    }
+}
+
+@Composable
+private fun WorkspaceCard(
     workspace: WorkspaceInfo,
     collections: List<String>,
     canGroup: Boolean,

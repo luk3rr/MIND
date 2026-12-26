@@ -17,7 +17,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -37,34 +38,67 @@ class MenuAction(
     val run: () -> Unit,
 )
 
-/** The less used actions of a thing, behind one button that opens their list. */
+/** The labels of the buttons that only say there is more: their context menu needs no title. */
+private val PLAIN_LABELS = setOf("Mais", "⋯")
+
+/**
+ * The less used actions of a thing, behind one button that opens their list. Inside a [ContextMenuArea] they are also
+ * its context menu.
+ */
 @Composable
-fun ActionMenu(
-    actions: List<MenuAction>,
-    tag: String,
-    label: String = "Mais",
-    expanded: MutableState<Boolean> = remember { mutableStateOf(false) },
-) {
-    var open by expanded
+fun ActionMenu(actions: List<MenuAction>, tag: String, label: String = "Mais") {
+    // Outside a card or a row, the button itself is the thing with the context menu.
+    if (LocalContextMenu.current == null) {
+        ContextMenuArea { MenuButton(actions, tag, label) }
+    } else {
+        MenuButton(actions, tag, label)
+    }
+}
+
+@Composable
+private fun MenuButton(actions: List<MenuAction>, tag: String, label: String) {
+    var open by remember { mutableStateOf(false) }
+    val host = LocalContextMenu.current
+    if (host != null) {
+        SideEffect {
+            host.actions = actions
+            host.title = label.takeUnless { it in PLAIN_LABELS }
+        }
+        DisposableEffect(host) { onDispose { host.actions = emptyList() } }
+    }
     Box {
         TextButton({ open = true }, Modifier.testTag(tag)) {
             Text(label)
             Icon(openIcon, contentDescription = null, Modifier.padding(start = Space.xs).size(14.dp))
         }
-        DropdownMenu(open, { open = false }) {
-            actions.forEach { action ->
-                val colors = MaterialTheme.colorScheme
-                val ink = if (action.destructive && action.enabled) colors.error else null
-                DropdownMenuItem(
-                    { if (ink == null) Text(action.label) else Text(action.label, color = ink) },
-                    {
-                        open = false
-                        action.run()
-                    },
-                    Modifier.testTag(action.tag),
-                    enabled = action.enabled,
-                )
-            }
+        if (open) MenuList(actions, null) { open = false }
+    }
+}
+
+/** The list of the actions, under what it is anchored to; [title] says what choosing one does. */
+@Composable
+internal fun MenuList(actions: List<MenuAction>, title: String?, close: () -> Unit) {
+    DropdownMenu(true, close) {
+        title?.let {
+            Text(
+                it,
+                Modifier.padding(horizontal = Space.m, vertical = Space.xs),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        actions.forEach { action ->
+            val colors = MaterialTheme.colorScheme
+            val ink = if (action.destructive && action.enabled) colors.error else null
+            DropdownMenuItem(
+                { if (ink == null) Text(action.label) else Text(action.label, color = ink) },
+                {
+                    close()
+                    action.run()
+                },
+                Modifier.testTag(action.tag),
+                enabled = action.enabled,
+            )
         }
     }
 }

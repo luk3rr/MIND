@@ -47,7 +47,7 @@ internal fun mixOf(choice: MixChoice, filter: StudyFilter, interleave: Boolean):
 }
 
 /** One choice of a menu: what it says, and what happens when it is picked. */
-internal class Choice(val label: String, val pick: () -> Unit)
+internal class Choice(val label: String, val key: String? = null, val pick: () -> Unit)
 
 /** From this many choices on, the menu has a field to find one by typing. */
 private const val SEARCHABLE_FROM = 9
@@ -78,7 +78,7 @@ internal fun Chooser(tag: String, title: String, current: String, choices: List<
                         open = false
                         choice.pick()
                     },
-                    Modifier.testTag("$tag-$index"),
+                    Modifier.testTag("$tag-${choice.key ?: index}"),
                 )
             }
         }
@@ -100,7 +100,7 @@ private fun Facet.described(): String = "${text()?.let(TYPE_NAMES::get) ?: label
 private fun List<Facet>.current(selected: (Facet) -> Boolean): String = firstOrNull(selected)?.described() ?: "Todos"
 
 private fun List<Facet>.choices(all: () -> Unit, pick: (Facet) -> Unit): List<Choice> =
-    listOf(Choice("Todos", all)) + map { facet -> Choice(facet.described()) { pick(facet) } }
+    listOf(Choice("Todos", pick = all)) + map { facet -> Choice(facet.described()) { pick(facet) } }
 
 /** What a queue is restricted to (topic, material and type) and how its groups alternate. */
 @Composable
