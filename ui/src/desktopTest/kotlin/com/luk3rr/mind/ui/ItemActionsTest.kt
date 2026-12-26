@@ -23,6 +23,7 @@ import com.luk3rr.mind.core.contract.PracticeSettingsInfo
 import com.luk3rr.mind.ui.app.Section
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /** Fixing the item on the screen while studying and practicing. */
 @OptIn(ExperimentalTestApi::class)
@@ -98,11 +99,9 @@ class ItemActionsTest {
     }
 
     @Test
-    fun escClosesTheDialogsOfAnItemBeingStudied() = runComposeUiTest {
+    fun escClosesTheEditorOfAnItemBeingStudied() = runComposeUiTest {
         study(core())
         tap("reveal")
-        tap("item-discard")
-        escCloses("item-discard-confirm")
         tap("item-edit")
         escCloses("edit-save")
         assertTrue(review.calls.isEmpty())

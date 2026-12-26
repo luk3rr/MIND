@@ -83,7 +83,7 @@ class TimeAndStatsTest {
         val core = core()
         show(core)
         goTo(Section.TEMPO)
-        onAllNodesWithText("Excluir")[0].performScrollTo().performClick()
+        onAllNodesWithText("Apagar")[0].performScrollTo().performClick()
         escCloses("delete-confirm")
         assertTrue(core.timeReport.deleted.isEmpty())
     }
