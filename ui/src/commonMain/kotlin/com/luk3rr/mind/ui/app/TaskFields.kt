@@ -9,7 +9,6 @@ package com.luk3rr.mind.ui.app
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,25 +18,17 @@ import androidx.compose.ui.platform.testTag
 import com.luk3rr.mind.core.planning.filterOptions
 import com.luk3rr.mind.core.planning.mayBeParent
 import com.luk3rr.mind.ui.controls.DateField
-import com.luk3rr.mind.ui.controls.OutlinedTextField
 import com.luk3rr.mind.ui.controls.TagPicker
 import com.luk3rr.mind.ui.controls.TextButton
 import com.luk3rr.mind.ui.theme.Space
 
-private const val DESCRIPTION_LINES = 5
 private const val NO_PARENT = "Nenhuma"
 
 /** Everything of a task besides its title and place, all of it optional. */
 @Composable
 internal fun TaskFields(model: PlanningModel, editor: TaskEditor) {
     Markers(model, editor)
-    OutlinedTextField(
-        editor.description,
-        { editor.description = it },
-        Modifier.fillMaxWidth().testTag("task-description"),
-        label = { Text("Descrição") },
-        minLines = DESCRIPTION_LINES,
-    )
+    DescriptionField(editor, editor.description) { editor.description = it }
     Tags(model, editor)
     DateField("task-due", "Prazo (opcional)", editor.due, model.plan?.today.orEmpty()) { editor.due = it }
     Parent(model, editor)

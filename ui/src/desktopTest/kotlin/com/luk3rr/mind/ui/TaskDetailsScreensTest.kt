@@ -101,7 +101,8 @@ class TaskDetailsScreensTest {
         assertEquals("Parei na composição\nno exemplo 3", planning.saved?.description)
 
         press("task-t0")
-        onNodeWithTag("task-description").assertTextContains("Parei na composição", substring = true)
+        pressInside("task-description-mode-raw")
+        onNodeWithTag("task-description").performScrollTo().assertTextContains("Parei na composição", substring = true)
         pressInside("task-tag-0")
         // The calendar opens on the month of the date there is.
         pressInside("task-due")
