@@ -47,6 +47,7 @@ import com.luk3rr.mind.ui.app.LastPlace
 import com.luk3rr.mind.ui.app.MindApp
 import com.luk3rr.mind.ui.app.Section
 import com.luk3rr.mind.ui.app.SessionMemory
+import com.luk3rr.mind.ui.app.bookProgressLabel
 import com.luk3rr.mind.ui.app.visibleBooks
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -565,5 +566,11 @@ class AcervoScreenTest {
             listOf("Mais recentes", "Nome (A a Z)", "Nome (Z a A)", "Aberto por último"),
             BookOrder.entries.map { it.label },
         )
+    }
+
+    @Test
+    fun aBookOfOnePageSaysItInTheSingular() {
+        assertEquals("1 página", bookProgressLabel(book("u", "Folha").copy(pages = 1)))
+        assertEquals("200 páginas", bookProgressLabel(book("d", "Livro")))
     }
 }
