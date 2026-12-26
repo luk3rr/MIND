@@ -37,6 +37,7 @@ private const val MANY = 300
 private const val STRIDE = 10
 
 @OptIn(ExperimentalTestApi::class)
+@Suppress("TooManyFunctions") // one test per behaviour
 class LibraryGridTest {
     private fun taggedLibrary() = ScriptedLibrary(
         materials = mutableListOf(
@@ -124,6 +125,13 @@ class LibraryGridTest {
         onNodeWithTag("open-material-2").performTouchInput { longClick() }
         waitForIdle()
         onNodeWithTag("details-2").assertExists()
+    }
+
+    @Test
+    fun escClosesTheContextMenu() = runDesktopComposeUiTest(WIDE, TALL) {
+        open(width = WIDE)
+        onNodeWithTag("open-material-1").performMouseInput { rightClick() }
+        escCloses("details-1")
     }
 
     @Test

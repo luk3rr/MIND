@@ -23,6 +23,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 @OptIn(ExperimentalTestApi::class)
+@Suppress("TooManyFunctions") // one test per behaviour
 class ConfiguracoesScreenTest {
     private fun androidx.compose.ui.test.ComposeUiTest.open(settings: ScriptedSettings, readOnly: Boolean = false) {
         show(ScriptedCore(ScriptedStudy(cards(1)), readOnly = readOnly, settings = settings))
@@ -80,6 +81,15 @@ class ConfiguracoesScreenTest {
         waitForIdle()
         onNodeWithTag("settings-notice").assertTextContains("Chave removida.")
         assertTrue("clearKey" in settings.calls)
+    }
+
+    @Test
+    fun escClosesTheQuestionAboutTheKey() = runComposeUiTest {
+        val settings = ScriptedSettings(keySource = KeySource.STORED)
+        open(settings)
+        onNodeWithTag("key-clear").performClick()
+        escCloses("key-clear-confirm")
+        assertTrue("clearKey" !in settings.calls)
     }
 
     @Test
