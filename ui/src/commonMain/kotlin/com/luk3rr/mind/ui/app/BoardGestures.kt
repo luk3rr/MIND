@@ -11,7 +11,6 @@ import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitTouchSlopOrCancellation
-import androidx.compose.foundation.gestures.drag
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -25,10 +24,12 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.changedToDownIgnoreConsumed
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
@@ -67,13 +68,26 @@ internal fun Modifier.dragsCards(drag: BoardDrag, enabled: Boolean): Modifier {
             drag.moveTo(window(start))
             var completed = false
             try {
-                completed = drag(down.id) {
-                    it.consume()
-                    drag.moveTo(window(it.position))
-                }
+                completed = carry(down.id) { drag.moveTo(window(it)) }
             } finally {
                 drag.release(completed)
             }
+        }
+    }
+}
+
+/**
+ * Follows the pointer that holds a card until it is let go. It reads the events before what is inside does, so that a
+ * list under the card does not take the movement to scroll itself. `false` when something else took the pointer.
+ */
+private suspend fun AwaitPointerEventScope.carry(pointer: PointerId, moved: (Offset) -> Unit): Boolean {
+    while (true) {
+        val change = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == pointer }
+        if (change == null || change.isConsumed) return false
+        if (!change.pressed) return true
+        if (change.positionChange() != Offset.Zero) {
+            moved(change.position)
+            change.consume()
         }
     }
 }

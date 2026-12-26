@@ -6,6 +6,7 @@
 
 package com.luk3rr.mind.ui
 
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
@@ -17,7 +18,11 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performMouseInput
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import com.luk3rr.mind.core.planning.LaneState
 import com.luk3rr.mind.core.planning.TaskDraft
@@ -167,5 +172,92 @@ class PlanOverviewTest {
 
         onNodeWithTag(SCREEN_TITLE_TAG).assertTextContains("Ciclo")
         listOf(opening, filtering, cycle).forEach { assertTrue(it < 1.seconds, "took $it") }
+    }
+
+    private fun ComposeUiTest.bounds(tag: String) = onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot
+
+    private fun ComposeUiTest.drag(card: String, column: LaneState) {
+        val start = bounds(card).topLeft + Offset(10f, 10f)
+        val target = bounds("state-$column").bottomCenter + Offset(0f, 200f)
+        onRoot().performMouseInput {
+            moveTo(start)
+            press()
+            moveTo((start + target) / 2f)
+            moveTo(target)
+            release()
+        }
+        waitForIdle()
+    }
+
+    @Test
+    fun aTaskIsCreatedInTheListOfAllTasks() = runComposeUiTest {
+        open(planning(), Section.TAREFAS)
+
+        press("tasks-new")
+        onNodeWithTag("task-title").performTextInput("Integrais")
+        press("task-save")
+
+        onNodeWithTag("tasks-count").assertTextContains("5 de 5")
+        assertIn("task-t4", "Álgebra · A fazer")
+    }
+
+    @Test
+    fun aTaskOfTheListMovesWithItsButton() = runComposeUiTest {
+        open(planning(), Section.TAREFAS)
+
+        press("move-t3")
+        press("move-t3-s1-l2")
+
+        assertIn("task-t3", "Biologia · Feito")
+    }
+
+    @Test
+    fun aTaskDraggedToAnotherStateGoesToTheLaneOfItsSubject() = runComposeUiTest {
+        open(planning(), Section.TAREFAS)
+
+        drag("task-t3", LaneState.DOING)
+
+        assertIn("task-t3", "Biologia · Fazendo")
+        assertIn("state-${LaneState.DOING}", "2")
+        onNodeWithTag("carried-card").assertDoesNotExist()
+        onNodeWithTag("task-dialog").assertDoesNotExist()
+    }
+
+    @Test
+    fun aCarriedTaskOpensASpaceInTheColumnUnderIt() = runComposeUiTest {
+        open(planning(), Section.TAREFAS)
+        val start = bounds("task-t0").topLeft + Offset(10f, 10f)
+        val target = bounds("state-${LaneState.DONE}").bottomCenter + Offset(0f, 200f)
+
+        onRoot().performMouseInput {
+            moveTo(start)
+            press()
+            moveTo(target)
+        }
+        waitForIdle()
+
+        check(bounds("drag-gap").left >= bounds("state-${LaneState.DONE}").left) { "no space in the column" }
+        onRoot().performMouseInput { release() }
+        waitForIdle()
+        onNodeWithTag("drag-gap").assertDoesNotExist()
+        assertIn("task-t0", "Álgebra · Feito")
+    }
+
+    @Test
+    fun aFingerDragsATaskOfTheListAfterHoldingIt() = runComposeUiTest {
+        open(planning(), Section.TAREFAS)
+        val start = bounds("task-t0").topLeft + Offset(10f, 10f)
+        val target = bounds("state-${LaneState.DOING}").bottomCenter + Offset(0f, 200f)
+
+        onRoot().performTouchInput { down(start) }
+        mainClock.advanceTimeBy(1_000)
+        waitForIdle()
+        onRoot().performTouchInput {
+            moveTo(target)
+            up()
+        }
+        waitForIdle()
+
+        assertIn("task-t0", "Álgebra · Fazendo")
     }
 }

@@ -38,6 +38,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
 import com.luk3rr.mind.core.planning.LaneState
+import com.luk3rr.mind.core.planning.LaneView
+import com.luk3rr.mind.core.planning.TaskView
 import com.luk3rr.mind.ui.theme.Corners
 import com.luk3rr.mind.ui.theme.LocalPalette
 
@@ -71,7 +73,17 @@ internal fun DragGap(drag: BoardDrag) {
  * change is written.
  */
 @Composable
-internal fun CarriedCard(model: PlanningModel, drag: BoardDrag) {
+internal fun CarriedCard(
+    model: PlanningModel,
+    drag: BoardDrag,
+    /** The lanes "Mover para" offers on the carried card. */
+    board: List<LaneView> = drag.lanes,
+    done: (
+        TaskView,
+    ) -> Boolean = { task -> drag.lanes.firstOrNull { it.uid == task.laneUid }?.state == LaneState.DONE },
+    /** What writes the place where the card settled. */
+    land: suspend (Landing) -> Unit = { model.boards.place(it.taskUid, it.laneUid, it.place) },
+) {
     val task = drag.task ?: return
     var settled: Animatable<Offset, *>? by remember(task.uid) { mutableStateOf(null) }
     LaunchedEffect(task.uid, drag.settling) {
@@ -81,17 +93,16 @@ internal fun CarriedCard(model: PlanningModel, drag: BoardDrag) {
         // The space may have just gone back where the card came from: let it be laid out first.
         withFrameNanos {}
         path.animateTo(drag.gap, tween(SETTLE_MS))
-        drag.landing()?.let { model.boards.place(it.taskUid, it.laneUid, it.place) }
+        drag.landing()?.let { land(it) }
         drag.clear()
         settled = null
     }
     val lift by animateFloatAsState(if (drag.settling) 0f else 1f, tween(SETTLE_MS))
     val width = with(LocalDensity.current) { drag.size.width.toDp() }
-    val done = drag.lanes.firstOrNull { it.uid == task.laneUid }?.state == LaneState.DONE
     CardFace(
         model,
         task,
-        done,
+        done(task),
         Modifier
             .offset { ((settled?.value ?: (drag.pointer - drag.grip)) - drag.origin).round() }
             .width(width)
@@ -102,6 +113,6 @@ internal fun CarriedCard(model: PlanningModel, drag: BoardDrag) {
             }
             .shadow(LIFTED_SHADOW * lift, RoundedCornerShape(Corners.control))
             .testTag("carried-card"),
-        board = drag.lanes,
+        board = board,
     )
 }

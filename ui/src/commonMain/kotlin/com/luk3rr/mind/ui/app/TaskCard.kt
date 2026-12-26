@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -48,6 +49,7 @@ internal fun TaskCard(
     moves: CardMoves? = null,
 ) {
     val place = moves?.drag?.card(task.uid) ?: Modifier
+    moves?.drag?.let { drag -> DisposableEffect(drag, task.uid) { onDispose { drag.forget(task.uid) } } }
     CardFace(model, task, done, place.testTag("task-${task.uid}"), where, moves?.board) {
         model.boards.open(task)
     }

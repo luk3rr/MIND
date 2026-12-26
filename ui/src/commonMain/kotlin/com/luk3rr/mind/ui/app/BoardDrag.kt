@@ -37,12 +37,19 @@ internal class CardMoves(val board: List<LaneView>, val drag: BoardDrag)
 /**
  * A card being carried over a board: where the pointer holds it and where it would land. Positions are on the window.
  */
+@Suppress("TooManyFunctions") // one small function per moment of a drag
 internal class BoardDrag {
     private val laneAreas = mutableMapOf<String, Rect>()
     private val cardAreas = mutableMapOf<String, Rect>()
 
     /** The lanes of the board as they are written. */
     var lanes: List<LaneView> = emptyList()
+
+    /**
+     * For lists where the order is not chosen by hand: where the card would be in a lane, or `null` if that lane does
+     * not take it. Without it, the pointer chooses the place.
+     */
+    var placed: ((TaskView, String) -> Int?)? = null
 
     /** The part of the board in sight, and where the carried card is drawn from. */
     var viewport: Rect = Rect.Zero
@@ -109,13 +116,23 @@ internal class BoardDrag {
     /** Finds the space under the pointer again, after the pointer or the board moved. */
     fun retarget() {
         val carried = task?.takeIf { !settling } ?: return
-        over = laneAt(pointer)
-        slot = lanes.firstOrNull { it.uid == over }?.let { lane ->
-            val before = lane.tasks.count { other ->
-                other.uid != carried.uid && cardAreas[other.uid]?.let { it.center.y < pointer.y } == true
-            }
-            Slot(lane.uid, before)
-        } ?: home
+        val target = lanes.firstOrNull { it.uid == laneAt(pointer) }?.let { lane -> placeIn(carried, lane) }
+        over = target?.laneUid
+        slot = target ?: home
+    }
+
+    private fun placeIn(carried: TaskView, lane: LaneView): Slot? {
+        val fixed = placed
+        if (fixed != null) return fixed(carried, lane.uid)?.let { Slot(lane.uid, it) }
+        val before = lane.tasks.count { other ->
+            other.uid != carried.uid && cardAreas[other.uid]?.let { it.center.y < pointer.y } == true
+        }
+        return Slot(lane.uid, before)
+    }
+
+    /** Drops what is known of a card that left the screen, so that it is not picked where it no longer is. */
+    fun forget(uid: String) {
+        cardAreas.remove(uid)
     }
 
     /** A lane takes the card down to the end of the tallest lane beside it, so that a short one is not missed. */
