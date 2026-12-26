@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -27,7 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import com.luk3rr.mind.core.planning.MarkerView
-import com.luk3rr.mind.ui.controls.Button
+import com.luk3rr.mind.ui.controls.DangerButton
 import com.luk3rr.mind.ui.controls.OutlinedButton
 import com.luk3rr.mind.ui.controls.OutlinedTextField
 import com.luk3rr.mind.ui.controls.TextButton
@@ -71,7 +70,7 @@ private fun MarkerList(model: PlanningModel, organizer: MarkerOrganizer, markers
                 Problem(model, "marker-problem")
             }
         },
-        confirmButton = { Button(close, Modifier.testTag("marker-close")) { Text("Fechar") } },
+        confirmButton = { TextButton(close, Modifier.testTag("marker-close")) { Text("Fechar") } },
     )
 }
 
@@ -101,7 +100,7 @@ private fun MarkerLine(
                 Modifier.testTag("marker-down-${marker.uid}"),
                 enabled = model.canWrite && canGoDown,
             ) { Text("↓") }
-            TextButton(
+            DangerButton(
                 { organizer.deleting = marker.uid },
                 Modifier.testTag("marker-delete-${marker.uid}"),
                 enabled = model.canWrite,
@@ -114,6 +113,7 @@ private fun MarkerLine(
 private fun NewMarker(model: PlanningModel) {
     val scope = rememberCoroutineScope()
     var title by remember { mutableStateOf("") }
+    val add: () -> Unit = { scope.launch { if (model.boards.addMarker(title)) title = "" } }
     Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(Space.s)) {
         OutlinedTextField(
             title,
@@ -122,9 +122,10 @@ private fun NewMarker(model: PlanningModel) {
             label = { Text("Nova categoria") },
             placeholder = { Text("Leitura, Projeto…") },
             singleLine = true,
+            onConfirm = add.takeIf { model.canWrite && title.isNotBlank() },
         )
         OutlinedButton(
-            { scope.launch { if (model.boards.addMarker(title)) title = "" } },
+            add,
             Modifier.testTag("marker-add"),
             enabled = model.canWrite && title.isNotBlank(),
         ) { Text("Adicionar") }
@@ -144,11 +145,11 @@ private fun DeleteMarkerDialog(model: PlanningModel, organizer: MarkerOrganizer,
             }
         },
         confirmButton = {
-            Button(
+            DangerButton(
                 { scope.launch { model.boards.deleteMarker() } },
                 Modifier.testTag("marker-delete-confirm"),
                 enabled = model.canWrite,
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
+                confirm = true,
             ) { Text("Apagar categoria") }
         },
         dismissButton = {

@@ -57,6 +57,7 @@ internal fun PrefixDialog(model: PlanningModel, editor: PrefixEditor) {
                     Modifier.fillMaxWidth().testTag("prefix-field"),
                     label = { Text("Prefixo (ex.: PORT)") },
                     singleLine = true,
+                    onConfirm = { if (model.canWrite) scope.launch { model.boards.savePrefix() } },
                 )
                 Text(
                     prefixEffect(subject, editor.prefix),

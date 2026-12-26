@@ -76,6 +76,8 @@ Todos em `com.luk3rr.mind.ui.controls`, com os mesmos nomes e parâmetros dos do
 | A ação principal da área | `Button` | Preenchido com a cor de destaque |
 | Qualquer outra ação | `OutlinedButton` | Elevado, com borda |
 | Ação discreta ou de navegação | `TextButton` | Só o texto, na cor de destaque |
+| Ação que destrói ou descarta algo | `DangerButton` | Como o `OutlinedButton`, com o texto em `danger`; com `confirm`, o botão da confirmação, preenchido em `danger` |
+| Rodapé de diálogo que também destrói | `DialogFooter` | A ação destrutiva sozinha à esquerda; "Cancelar" e a principal juntas à direita |
 | Escolher uma entre várias opções | `SelectBox` | Rebaixado, "Rótulo: valor" e seta para baixo |
 | Tags de algo, com as já existentes para escolher | `TagPicker` | Campo "Nova tag" com sugestões sem diferenciar maiúsculas (Enter adiciona, setas escolhem), as tags usadas como botões e as da coisa como "#tag ×" |
 | Escolher uma data | `DateField` | Botão com a data (ou "Escolher data") que abre o calendário embaixo; nunca se digita; "Sem data" limpa |
@@ -99,7 +101,17 @@ Todos em `com.luk3rr.mind.ui.controls`, com os mesmos nomes e parâmetros dos do
 Regras de uso:
 
 - Uma `Button` por área. Duas ações principais lado a lado é erro.
-- Ação destrutiva pede confirmação, e o botão de confirmar usa `danger`.
+- Só pede confirmação o que não tem volta. Descartar um item (dá para restaurar) e "Limpar a página" (tem desfazer)
+  agem na hora; apagar, esquecer um aparelho, remover um livro ou uma chave, limpar o histórico e substituir dados
+  perguntam antes.
+- Todo botão destrutivo é um `DangerButton`, o que abre a confirmação e o que confirma; num menu, é o `MenuAction`
+  destrutivo.
+- Vocabulário: **Apagar** destrói o dado (nunca "Excluir"); **Remover** tira de um lugar, e a coisa continua em outro;
+  **Descartar** é para itens, que se restauram. "Esquecer" é só para aparelho pareado.
+- "Fechar" é sempre um `TextButton`. Num rodapé, a ação destrutiva fica isolada à esquerda (`DialogFooter`).
+- Enter (e "concluído" no teclado de toque) confirma um diálogo ou uma linha de um só campo (`onConfirm` do
+  `OutlinedTextField`). Não confirma o que destrói, e nunca vale para texto que vai ao modelo, que é uma caixa de
+  várias linhas (M-17).
 - Um menu de **escolhas** nunca é aberto por um botão: é um `SelectBox`. Um menu de **ações** é um `ActionMenu`.
 - Numa linha de tabela ficam à vista no máximo duas ou três ações, as do dia a dia; as demais vão para o `ActionMenu`.
 - Um campo ao lado de um botão tem de ficar alinhado com ele: busca usa só o `placeholder`; campo com rótulo alinha a

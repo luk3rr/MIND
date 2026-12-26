@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,6 +26,7 @@ import com.luk3rr.mind.core.acervo.BookDetails
 import com.luk3rr.mind.core.acervo.BookView
 import com.luk3rr.mind.core.acervo.TitleSource
 import com.luk3rr.mind.ui.controls.Button
+import com.luk3rr.mind.ui.controls.DangerButton
 import com.luk3rr.mind.ui.controls.OutlinedTextField
 import com.luk3rr.mind.ui.controls.TextButton
 import com.luk3rr.mind.ui.theme.Space
@@ -74,7 +74,7 @@ internal fun BookActionDialog(action: BookAction, model: AcervoModel, onClose: (
             }
         },
         confirmButton = {
-            Button(
+            DangerButton(
                 {
                     scope.launch {
                         problem = if (removing) model.remove(action.book) else model.resetProgress(action.book)
@@ -82,11 +82,7 @@ internal fun BookActionDialog(action: BookAction, model: AcervoModel, onClose: (
                     }
                 },
                 Modifier.testTag("book-confirm"),
-                colors = if (removing) {
-                    ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
-                } else {
-                    ButtonDefaults.buttonColors()
-                },
+                confirm = true,
             ) { Text(if (removing) "Remover" else "Zerar") }
         },
         dismissButton = { TextButton(onClose) { Text("Cancelar") } },
@@ -99,6 +95,12 @@ internal fun RenameDialog(book: BookView, model: AcervoModel, onClose: () -> Uni
     val scope = rememberCoroutineScope()
     var typed by remember { mutableStateOf(book.title) }
     var problem: String? by remember { mutableStateOf(null) }
+    val confirm: () -> Unit = {
+        scope.launch {
+            problem = model.rename(book, typed)
+            if (problem == null) onClose()
+        }
+    }
     AlertDialog(
         onDismissRequest = onClose,
         title = { Text("Renomear livro") },
@@ -110,6 +112,7 @@ internal fun RenameDialog(book: BookView, model: AcervoModel, onClose: () -> Uni
                     Modifier.fillMaxWidth().testTag("book-rename-field"),
                     label = { Text("Nome") },
                     singleLine = true,
+                    onConfirm = confirm,
                 )
                 Text(
                     "O nome fica mesmo depois de reescanear ou editar o PDF. O arquivo não é renomeado.",
@@ -122,12 +125,7 @@ internal fun RenameDialog(book: BookView, model: AcervoModel, onClose: () -> Uni
         },
         confirmButton = {
             Button(
-                {
-                    scope.launch {
-                        problem = model.rename(book, typed)
-                        if (problem == null) onClose()
-                    }
-                },
+                confirm,
                 Modifier.testTag("book-rename-save"),
             ) { Text("Salvar") }
         },
@@ -164,7 +162,7 @@ internal fun BookDetailsDialog(details: BookDetails, onClose: () -> Unit) {
                 Text("Progresso: ${bookProgressLabel(book)}")
             }
         },
-        confirmButton = { Button(onClose, Modifier.testTag("book-details-close")) { Text("Fechar") } },
+        confirmButton = { TextButton(onClose, Modifier.testTag("book-details-close")) { Text("Fechar") } },
     )
 }
 

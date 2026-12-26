@@ -31,7 +31,7 @@ import com.luk3rr.mind.core.contract.ChatReply
 import com.luk3rr.mind.core.contract.CitationInfo
 import com.luk3rr.mind.ui.controls.Button
 import com.luk3rr.mind.ui.controls.Card
-import com.luk3rr.mind.ui.controls.OutlinedButton
+import com.luk3rr.mind.ui.controls.DangerButton
 import com.luk3rr.mind.ui.controls.OutlinedTextField
 import com.luk3rr.mind.ui.controls.TOUCH_TARGET
 import com.luk3rr.mind.ui.controls.TextButton
@@ -65,7 +65,7 @@ fun ChatScreen(model: ChatModel, canWrite: Boolean, scope: CoroutineScope, onSou
         }
         model.messages.forEach { Message(it, onSource) }
         if (model.messages.isNotEmpty()) {
-            OutlinedButton(
+            DangerButton(
                 { confirming = true },
                 Modifier.heightIn(min = TOUCH_TARGET).testTag("chat-clear"),
                 enabled = canWrite,
@@ -143,7 +143,9 @@ private fun ClearDialog(onClose: () -> Unit, onConfirm: () -> Unit) {
         onDismissRequest = onClose,
         title = { Text("Limpar o histórico do chat") },
         text = { Text("As perguntas e respostas deste workspace serão apagadas.") },
-        confirmButton = { Button(onConfirm, Modifier.testTag("chat-clear-confirm")) { Text("Limpar histórico") } },
+        confirmButton = {
+            DangerButton(onConfirm, Modifier.testTag("chat-clear-confirm"), confirm = true) { Text("Limpar histórico") }
+        },
         dismissButton = { TextButton(onClose) { Text("Cancelar") } },
     )
 }

@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,6 +33,7 @@ import com.luk3rr.mind.core.contract.WorkspaceInfo
 import com.luk3rr.mind.core.listing.sliceOf
 import com.luk3rr.mind.ui.controls.Button
 import com.luk3rr.mind.ui.controls.Card
+import com.luk3rr.mind.ui.controls.DangerButton
 import com.luk3rr.mind.ui.controls.OutlinedButton
 import com.luk3rr.mind.ui.controls.OutlinedTextField
 import com.luk3rr.mind.ui.controls.SidePanelLayout
@@ -261,10 +261,10 @@ private fun Row(
                     { onAction(WorkspaceAction.Rename(workspace)) },
                     Modifier.heightIn(min = TOUCH_TARGET).testTag("rename-${workspace.id}"),
                 ) { Text("Renomear") }
-                OutlinedButton(
+                DangerButton(
                     { onAction(WorkspaceAction.Delete(workspace)) },
                     Modifier.heightIn(min = TOUCH_TARGET).testTag("delete-${workspace.id}"),
-                ) { Text("Excluir") }
+                ) { Text("Apagar") }
             }
         }
     }
@@ -273,13 +273,13 @@ private fun Row(
 private fun title(action: WorkspaceAction) = when (action) {
     WorkspaceAction.Create -> "Novo workspace"
     is WorkspaceAction.Rename -> "Renomear workspace"
-    is WorkspaceAction.Delete -> "Excluir workspace"
+    is WorkspaceAction.Delete -> "Apagar workspace"
 }
 
 private fun confirmLabel(action: WorkspaceAction) = when (action) {
     WorkspaceAction.Create -> "Criar"
     is WorkspaceAction.Rename -> "Salvar"
-    is WorkspaceAction.Delete -> "Excluir"
+    is WorkspaceAction.Delete -> "Apagar"
 }
 
 /** Makes the change the dialog asked for; the message says why it was refused, `null` when it was made. */
@@ -295,6 +295,12 @@ private fun WorkspaceDialog(action: WorkspaceAction, model: AppModel, onClose: (
     var text by remember(action) { mutableStateOf((action as? WorkspaceAction.Rename)?.workspace?.name.orEmpty()) }
     var problem: String? by remember(action) { mutableStateOf(null) }
     val deleting = action as? WorkspaceAction.Delete
+    val confirm: () -> Unit = {
+        scope.launch {
+            problem = apply(action, model, text)
+            if (problem == null) onClose()
+        }
+    }
     AlertDialog(
         onDismissRequest = onClose,
         title = { Text(title(action)) },
@@ -302,7 +308,7 @@ private fun WorkspaceDialog(action: WorkspaceAction, model: AppModel, onClose: (
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (deleting != null) {
                     Text(
-                        "Excluir o workspace \"${deleting.workspace.name}\" apaga todos os seus materiais, cards e " +
+                        "Apagar o workspace \"${deleting.workspace.name}\" destrói todos os seus materiais, cards e " +
                             "histórico. Isso não pode ser desfeito. Digite o nome para confirmar.",
                     )
                 }
@@ -312,6 +318,7 @@ private fun WorkspaceDialog(action: WorkspaceAction, model: AppModel, onClose: (
                     label = { Text("Nome do workspace") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().testTag("workspace-name"),
+                    onConfirm = confirm.takeIf { deleting == null },
                 )
                 problem?.let {
                     Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("workspace-error"))
@@ -319,21 +326,12 @@ private fun WorkspaceDialog(action: WorkspaceAction, model: AppModel, onClose: (
             }
         },
         confirmButton = {
-            Button(
-                {
-                    scope.launch {
-                        problem = apply(action, model, text)
-                        if (problem == null) onClose()
-                    }
-                },
+            DangerButton(
+                confirm,
                 Modifier.heightIn(min = TOUCH_TARGET).testTag("workspace-confirm"),
                 enabled = deleting == null || text.trim() == deleting.workspace.name,
-                colors =
-                if (deleting != null) {
-                    ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
-                } else {
-                    ButtonDefaults.buttonColors()
-                },
+                confirm = true,
+                danger = deleting != null,
             ) { Text(confirmLabel(action)) }
         },
         dismissButton = { TextButton(onClose) { Text("Cancelar") } },

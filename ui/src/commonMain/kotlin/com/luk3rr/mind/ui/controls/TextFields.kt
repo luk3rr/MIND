@@ -35,8 +35,10 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.ui.theme.Space
@@ -76,6 +78,11 @@ fun OutlinedTextField(
     minLines: Int = 1,
     /** The box takes all the height [modifier] gives the field, and the text starts at its top. */
     tall: Boolean = false,
+    /**
+     * What Enter does, in a field of one line that is all a form asks for; the keyboard of a touch screen shows "done".
+     * Never given to text that goes to the model, where Enter breaks the line.
+     */
+    onConfirm: (() -> Unit)? = null,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
@@ -95,11 +102,11 @@ fun OutlinedTextField(
             val leave = event.key == Key.Escape && event.type == KeyEventType.KeyDown
             if (leave) focus.clearFocus()
             leave
-        },
+        }.confirmedByEnter(onConfirm),
         enabled = enabled,
         textStyle = MaterialTheme.typography.bodyMedium.copy(color = colors.onSurface),
-        keyboardOptions = keyboardOptions,
-        keyboardActions = keyboardActions,
+        keyboardOptions = onConfirm?.let { keyboardOptions.copy(imeAction = ImeAction.Done) } ?: keyboardOptions,
+        keyboardActions = onConfirm?.let { confirm -> KeyboardActions(onDone = { confirm() }) } ?: keyboardActions,
         singleLine = singleLine,
         minLines = minLines,
         visualTransformation = visualTransformation,
@@ -107,6 +114,17 @@ fun OutlinedTextField(
         cursorBrush = SolidColor(colors.primary),
         decorationBox = { text -> Decoration(around, value.isEmpty(), line, isError, tall, text) },
     )
+}
+
+private fun Modifier.confirmedByEnter(confirm: (() -> Unit)?): Modifier = if (confirm == null) {
+    this
+} else {
+    onPreviewKeyEvent { event ->
+        val enter = event.key == Key.Enter || event.key == Key.NumPadEnter
+        // Released too, or the key reaches what is under the dialog that just closed.
+        if (enter && event.type == KeyEventType.KeyDown) confirm()
+        enter
+    }
 }
 
 @Composable

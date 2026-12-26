@@ -16,12 +16,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -31,9 +36,11 @@ import com.luk3rr.mind.core.contract.CostLine
 import com.luk3rr.mind.core.contract.KeySource
 import com.luk3rr.mind.ui.controls.Button
 import com.luk3rr.mind.ui.controls.Card
+import com.luk3rr.mind.ui.controls.DangerButton
 import com.luk3rr.mind.ui.controls.OutlinedButton
 import com.luk3rr.mind.ui.controls.OutlinedTextField
 import com.luk3rr.mind.ui.controls.TOUCH_TARGET
+import com.luk3rr.mind.ui.controls.TextButton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -76,6 +83,13 @@ internal fun keyText(source: KeySource?) = when (source) {
 @Composable
 private fun KeyCard(model: ConfiguracoesModel, canWrite: Boolean, scope: CoroutineScope) {
     val view = checkNotNull(model.view)
+    var removing by remember { mutableStateOf(false) }
+    if (removing) {
+        RemoveKeyDialog({ removing = false }) {
+            removing = false
+            scope.launch { model.clearKey() }
+        }
+    }
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Provedor: OpenRouter", style = MaterialTheme.typography.titleMedium)
@@ -94,8 +108,8 @@ private fun KeyCard(model: ConfiguracoesModel, canWrite: Boolean, scope: Corouti
                     Modifier.heightIn(min = TOUCH_TARGET).testTag("key-save"),
                     enabled = canWrite,
                 ) { Text("Salvar chave") }
-                OutlinedButton(
-                    { scope.launch { model.clearKey() } },
+                DangerButton(
+                    { removing = true },
                     Modifier.heightIn(min = TOUCH_TARGET).testTag("key-clear"),
                     enabled = canWrite && view.keySource == KeySource.STORED,
                 ) { Text("Remover chave") }
@@ -106,6 +120,22 @@ private fun KeyCard(model: ConfiguracoesModel, canWrite: Boolean, scope: Corouti
             }
         }
     }
+}
+
+/** The key is erased from this device, and only the person has another copy of it. */
+@Composable
+private fun RemoveKeyDialog(onClose: () -> Unit, onConfirm: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text("Remover a chave de API?") },
+        text = {
+            Text("A chave é apagada deste aparelho. Para usar o provedor de novo será preciso informá-la outra vez.")
+        },
+        confirmButton = {
+            DangerButton(onConfirm, Modifier.testTag("key-clear-confirm"), confirm = true) { Text("Remover chave") }
+        },
+        dismissButton = { TextButton(onClose, Modifier.testTag("key-clear-cancel")) { Text("Cancelar") } },
+    )
 }
 
 @Composable

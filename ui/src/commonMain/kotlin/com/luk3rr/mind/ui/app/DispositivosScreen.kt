@@ -38,6 +38,7 @@ import com.luk3rr.mind.core.sync.LiveState
 import com.luk3rr.mind.core.sync.PeerAddress
 import com.luk3rr.mind.ui.controls.Button
 import com.luk3rr.mind.ui.controls.Card
+import com.luk3rr.mind.ui.controls.DangerButton
 import com.luk3rr.mind.ui.controls.OutlinedButton
 import com.luk3rr.mind.ui.controls.OutlinedTextField
 import com.luk3rr.mind.ui.controls.Pill
@@ -231,7 +232,7 @@ private fun Device(
                     Modifier.heightIn(min = TOUCH_TARGET).testTag("sync-now-${device.deviceId}"),
                     enabled = !model.busy,
                 ) { Text("Sincronizar agora") }
-                OutlinedButton(
+                DangerButton(
                     { forgetting = true },
                     Modifier.heightIn(min = TOUCH_TARGET).testTag("forget-${device.deviceId}"),
                 ) { Text("Esquecer") }
@@ -257,7 +258,9 @@ private fun ForgetDialog(name: String, onDismiss: () -> Unit, onConfirm: () -> U
                     "Para voltar a sincronizar será preciso parear de novo.",
             )
         },
-        confirmButton = { Button(onConfirm, Modifier.testTag("forget-confirm")) { Text("Esquecer") } },
+        confirmButton = {
+            DangerButton(onConfirm, Modifier.testTag("forget-confirm"), confirm = true) { Text("Esquecer") }
+        },
         dismissButton = { TextButton(onDismiss) { Text("Cancelar") } },
     )
 }

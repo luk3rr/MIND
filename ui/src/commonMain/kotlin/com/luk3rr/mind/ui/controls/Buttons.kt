@@ -113,3 +113,48 @@ fun TextButton(
         content = content,
     )
 }
+
+/**
+ * The one button of what destroys or gives up something. [confirm] is the button of a confirmation, filled with the
+ * color of danger; otherwise it is the action in the screen, a grey button written in that color.
+ */
+@Composable
+fun DangerButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    confirm: Boolean = false,
+    /** `false` where the same button also confirms what destroys nothing; it is then an ordinary main button. */
+    danger: Boolean = true,
+    content: @Composable RowScope.() -> Unit,
+) {
+    val palette = LocalPalette.current
+    val color = MaterialTheme.colorScheme.error
+    if (!danger) {
+        Button(onClick, modifier, enabled, content = content)
+    } else if (confirm) {
+        val colors = ButtonDefaults.buttonColors(
+            containerColor = color,
+            contentColor = MaterialTheme.colorScheme.onError,
+            disabledContainerColor = color.copy(alpha = DISABLED_TEXT),
+            disabledContentColor = MaterialTheme.colorScheme.onError,
+        )
+        Button(onClick, modifier, enabled, colors, content)
+    } else {
+        MaterialOutlinedButton(
+            onClick,
+            modifier.control(),
+            enabled,
+            shape = CONTROL_SHAPE,
+            colors = ButtonDefaults.outlinedButtonColors(
+                containerColor = palette.raised,
+                contentColor = color,
+                disabledContainerColor = palette.raised.copy(alpha = DISABLED_FILL),
+                disabledContentColor = color.copy(alpha = DISABLED_TEXT),
+            ),
+            border = BorderStroke(1.dp, palette.line),
+            contentPadding = PADDING,
+            content = content,
+        )
+    }
+}

@@ -75,7 +75,7 @@ private fun Actions(topic: TopicInfo?, handlers: TopicHandlers) {
                     MenuAction("Mesclar", "merge-${topic.id}", write && handlers.canMerge) {
                         handlers.ask(TopicAction.Merge(topic))
                     },
-                    MenuAction("Excluir", "delete-${topic.id}", write, destructive = true) {
+                    MenuAction("Apagar", "delete-${topic.id}", write, destructive = true) {
                         handlers.ask(TopicAction.Delete(topic))
                     },
                 ),

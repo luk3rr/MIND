@@ -6,6 +6,7 @@
 
 package com.luk3rr.mind.ui
 
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
@@ -16,8 +17,10 @@ import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.v2.runComposeUiTest
 import com.luk3rr.mind.ui.app.PLAN_BAND_TAG
 import com.luk3rr.mind.ui.app.SCREEN_TITLE_TAG
@@ -134,6 +137,22 @@ class PlanningScreensTest {
     private fun ComposeUiTest.press(tag: String) {
         onNodeWithTag(tag).performClick()
         waitForIdle()
+    }
+
+    @Test
+    fun enterAddsASubjectAndSavesAName() = runComposeUiTest {
+        val planning = subjects()
+        openPlan(planning)
+        press("plan-organize")
+        onNodeWithTag("subject-title").performTextInput("Cálculo")
+        onNodeWithTag("subject-title").performKeyInput { pressKey(Key.Enter) }
+        onNodeWithTag("queue-name-s0").performTextReplacement("Álgebra linear")
+        onNodeWithTag("queue-name-s0").performKeyInput { pressKey(Key.Enter) }
+        waitForIdle()
+
+        onNodeWithTag("open-board-s2").assertTextContains("Cálculo", substring = true)
+        onNodeWithTag("open-board-s0").assertTextContains("Álgebra linear", substring = true)
+        onNodeWithTag("queue-dialog").assertIsDisplayed()
     }
 
     @Test

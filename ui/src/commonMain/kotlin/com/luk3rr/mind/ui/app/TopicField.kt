@@ -51,6 +51,7 @@ internal fun TopicField(
     tag: String,
     label: String,
     placeholder: String? = null,
+    onConfirm: (() -> Unit)? = null,
     onChange: (String) -> Unit,
 ) {
     val source = LocalTopicSource.current
@@ -71,6 +72,7 @@ internal fun TopicField(
             { TextButton({ all = !all }, Modifier.testTag("$tag-all")) { Text(if (all) "Fechar" else "Ver todos") } }
         },
         singleLine = true,
+        onConfirm = onConfirm,
     )
     val shown = suggestions(topics, value, all)
     if (shown.isEmpty()) return

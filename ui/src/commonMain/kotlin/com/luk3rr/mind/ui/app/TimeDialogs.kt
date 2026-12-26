@@ -25,6 +25,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.contract.SessionInfo
 import com.luk3rr.mind.ui.controls.Button
+import com.luk3rr.mind.ui.controls.DangerButton
 import com.luk3rr.mind.ui.controls.OutlinedTextField
 import com.luk3rr.mind.ui.controls.TextButton
 import kotlinx.coroutines.launch
@@ -36,7 +37,7 @@ internal fun DeleteDialog(session: SessionInfo, model: TimeModel, onClose: () ->
     val scope = rememberCoroutineScope()
     AlertDialog(
         onDismissRequest = onClose,
-        title = { Text("Excluir este intervalo?") },
+        title = { Text("Apagar este intervalo?") },
         text = {
             Text(
                 "${session.day}, ${formatClock(session.seconds)} de ${sourceLabel(session.source)}. " +
@@ -44,7 +45,7 @@ internal fun DeleteDialog(session: SessionInfo, model: TimeModel, onClose: () ->
             )
         },
         confirmButton = {
-            Button(
+            DangerButton(
                 {
                     scope.launch {
                         model.deleteSession(session.id)
@@ -52,7 +53,8 @@ internal fun DeleteDialog(session: SessionInfo, model: TimeModel, onClose: () ->
                     }
                 },
                 modifier = Modifier.testTag("delete-confirm"),
-            ) { Text("Excluir") }
+                confirm = true,
+            ) { Text("Apagar") }
         },
         dismissButton = { TextButton(onClose) { Text("Cancelar") } },
     )

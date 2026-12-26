@@ -8,6 +8,7 @@ package com.luk3rr.mind.ui
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
@@ -19,11 +20,13 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import androidx.compose.ui.unit.dp
@@ -297,6 +300,23 @@ class BoardScreensTest {
         waitForIdle()
 
         assertTaskIn("s0-l0", "Funções")
+    }
+
+    @Test
+    fun enterAddsALaneAndSavesThePrefix() = runComposeUiTest {
+        openBoard(task = "Funções")
+        press("board-lanes")
+        onNodeWithTag("lane-title").performTextInput("Revisando")
+        onNodeWithTag("lane-title").performKeyInput { pressKey(Key.Enter) }
+        waitForIdle()
+        onNodeWithTag("lane-name-s0-l3").assertTextContains("Revisando")
+        press("lane-close")
+
+        press("board-prefix")
+        onNodeWithTag("prefix-field").performTextInput("port")
+        onNodeWithTag("prefix-field").performKeyInput { pressKey(Key.Enter) }
+        waitForIdle()
+        onNodeWithTag("prefix-field").assertDoesNotExist()
     }
 
     @Test

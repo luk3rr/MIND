@@ -65,10 +65,18 @@ class ConfiguracoesScreenTest {
     }
 
     @Test
-    fun theStoredKeyIsRemoved() = runComposeUiTest {
+    fun theStoredKeyIsRemovedOnlyAfterTheYes() = runComposeUiTest {
         val settings = ScriptedSettings(keySource = KeySource.STORED)
         open(settings)
         onNodeWithTag("key-clear").performClick()
+        waitForIdle()
+        onNodeWithTag("key-clear-cancel").performClick()
+        waitForIdle()
+        assertTrue("clearKey" !in settings.calls)
+
+        onNodeWithTag("key-clear").performClick()
+        waitForIdle()
+        onNodeWithTag("key-clear-confirm").performClick()
         waitForIdle()
         onNodeWithTag("settings-notice").assertTextContains("Chave removida.")
         assertTrue("clearKey" in settings.calls)

@@ -14,13 +14,13 @@ import androidx.compose.foundation.layout.FlowRowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import com.luk3rr.mind.ui.controls.Card
+import com.luk3rr.mind.ui.controls.DangerButton
 import com.luk3rr.mind.ui.controls.OutlinedButton
 import com.luk3rr.mind.ui.controls.TOUCH_TARGET
 import com.luk3rr.mind.ui.controls.TextButton
@@ -75,8 +75,11 @@ internal fun BulkAction(
     destructive: Boolean = false,
     onClick: () -> Unit,
 ) {
-    OutlinedButton(onClick, Modifier.heightIn(min = TOUCH_TARGET).testTag(tag), enabled = enabled) {
-        if (destructive && enabled) Text(label, color = MaterialTheme.colorScheme.error) else Text(label)
+    val modifier = Modifier.heightIn(min = TOUCH_TARGET).testTag(tag)
+    if (destructive) {
+        DangerButton(onClick, modifier, enabled) { Text(label) }
+    } else {
+        OutlinedButton(onClick, modifier, enabled = enabled) { Text(label) }
     }
 }
 

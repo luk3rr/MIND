@@ -29,8 +29,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.contract.TopicInfo
 import com.luk3rr.mind.core.contract.TopicStat
-import com.luk3rr.mind.ui.controls.Button
 import com.luk3rr.mind.ui.controls.Card
+import com.luk3rr.mind.ui.controls.DangerButton
 import com.luk3rr.mind.ui.controls.OutlinedButton
 import com.luk3rr.mind.ui.controls.OutlinedTextField
 import com.luk3rr.mind.ui.controls.TOUCH_TARGET
@@ -84,13 +84,13 @@ fun TopicosCard(
 private fun title(action: TopicAction) = when (action) {
     is TopicAction.Rename -> "Renomear tópico"
     is TopicAction.Merge -> "Mesclar tópico"
-    is TopicAction.Delete -> "Excluir tópico"
+    is TopicAction.Delete -> "Apagar tópico"
 }
 
 private fun confirmLabel(action: TopicAction) = when (action) {
     is TopicAction.Rename -> "Salvar"
     is TopicAction.Merge -> "Mesclar"
-    is TopicAction.Delete -> "Excluir"
+    is TopicAction.Delete -> "Apagar"
 }
 
 /** Makes the change the dialog asked for; the message says why it was refused, `null` when it was made. */
@@ -128,6 +128,12 @@ private fun TopicDialog(action: TopicAction, model: TopicsModel, onClose: () -> 
     var name by remember(action) { mutableStateOf(action.topic.name) }
     var target by remember(action) { mutableStateOf(model.topics.firstOrNull { it.id != action.topic.id }) }
     var problem: String? by remember(action) { mutableStateOf(null) }
+    val confirm: () -> Unit = {
+        scope.launch {
+            problem = apply(action, model, name, target)
+            if (problem == null) onClose()
+        }
+    }
     AlertDialog(
         onDismissRequest = onClose,
         title = { Text(title(action)) },
@@ -141,6 +147,7 @@ private fun TopicDialog(action: TopicAction, model: TopicsModel, onClose: () -> 
                             label = { Text("Nome do tópico") },
                             singleLine = true,
                             modifier = Modifier.testTag("topic-name"),
+                            onConfirm = confirm,
                         )
 
                     is TopicAction.Merge -> MergeTargets(action, model.topics, target) { target = it }
@@ -153,14 +160,11 @@ private fun TopicDialog(action: TopicAction, model: TopicsModel, onClose: () -> 
             }
         },
         confirmButton = {
-            Button(
-                {
-                    scope.launch {
-                        problem = apply(action, model, name, target)
-                        if (problem == null) onClose()
-                    }
-                },
+            DangerButton(
+                confirm,
                 Modifier.heightIn(min = TOUCH_TARGET).testTag("topic-confirm"),
+                confirm = true,
+                danger = action is TopicAction.Delete,
             ) { Text(confirmLabel(action)) }
         },
         dismissButton = { TextButton(onClose) { Text("Cancelar") } },

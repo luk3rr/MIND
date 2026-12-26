@@ -167,23 +167,24 @@ private fun Field(label: String, value: String, tag: String, singleLine: Boolean
 internal fun TopicDialog(onApply: suspend (String?) -> Unit, onClose: () -> Unit) {
     val scope = rememberCoroutineScope()
     var topic by remember { mutableStateOf("") }
+    val confirm: () -> Unit = {
+        scope.launch {
+            onApply(topic.ifBlank { null })
+            onClose()
+        }
+    }
     AlertDialog(
         onDismissRequest = onClose,
         title = { Text("Tópico dos itens selecionados") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Deixe vazio para tirar o tópico dos itens.")
-                TopicField(topic, "bulk-topic-text", "Tópico") { topic = it }
+                TopicField(topic, "bulk-topic-text", "Tópico", onConfirm = confirm) { topic = it }
             }
         },
         confirmButton = {
             Button(
-                {
-                    scope.launch {
-                        onApply(topic.ifBlank { null })
-                        onClose()
-                    }
-                },
+                confirm,
                 Modifier.testTag("bulk-topic-confirm"),
             ) { Text("Aplicar") }
         },

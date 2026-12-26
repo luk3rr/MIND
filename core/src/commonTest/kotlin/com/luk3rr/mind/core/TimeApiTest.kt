@@ -176,7 +176,7 @@ class TimeApiTest {
         assertEquals(ErrorCode.SESSION_NOT_FOUND, missing.error.code)
         core.time.start(TimeStartInput(1))
         val open = assertIs<Result.Fail>(core.timeReport.deleteSession(TimeDeleteSessionInput(1, 2)))
-        assertEquals("Encerre a sessão antes de excluir este intervalo.", open.error.message)
+        assertEquals("Encerre a sessão antes de apagar este intervalo.", open.error.message)
         assertIs<Result.Ok<*>>(core.timeReport.deleteSession(TimeDeleteSessionInput(1, 1)))
         assertTrue(store.intervals.none { it.id == 1L })
     }

@@ -38,6 +38,7 @@ import com.luk3rr.mind.core.contract.ReviewItem
 import com.luk3rr.mind.core.contract.RunView
 import com.luk3rr.mind.ui.controls.Button
 import com.luk3rr.mind.ui.controls.Card
+import com.luk3rr.mind.ui.controls.DangerButton
 import com.luk3rr.mind.ui.controls.OutlinedButton
 import com.luk3rr.mind.ui.controls.TOUCH_TARGET
 import com.luk3rr.mind.ui.controls.TextButton
@@ -327,13 +328,13 @@ private fun ItemActions(
                     { scope.launch { model.approve(item.id) } },
                     Modifier.heightIn(min = TOUCH_TARGET).testTag("approve-${item.id}"),
                 ) { Text("Aprovar") }
-                OutlinedButton(
+                DangerButton(
                     { scope.launch { model.discard(item.id) } },
                     Modifier.heightIn(min = TOUCH_TARGET).testTag("discard-${item.id}"),
                 ) { Text("Descartar") }
             }
 
-            "approved" -> OutlinedButton(
+            "approved" -> DangerButton(
                 { scope.launch { model.discardApproved(item.id) } },
                 Modifier.heightIn(min = TOUCH_TARGET).testTag("discard-approved-${item.id}"),
             ) { Text("Descartar") }

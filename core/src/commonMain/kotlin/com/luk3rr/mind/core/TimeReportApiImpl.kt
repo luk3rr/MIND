@@ -119,7 +119,7 @@ internal class TimeReportApiImpl(private val stores: OpenWorkspaces, private val
                 !store.sessionExists(input.id) -> fail(ErrorCode.SESSION_NOT_FOUND, "Sessão não encontrada.")
 
                 engine.open?.id == input.id.toLong() ->
-                    fail(ErrorCode.VALIDATION_ERROR, "Encerre a sessão antes de excluir este intervalo.")
+                    fail(ErrorCode.VALIDATION_ERROR, "Encerre a sessão antes de apagar este intervalo.")
 
                 else -> {
                     store.write { deleteSession(input.id.toLong()) }

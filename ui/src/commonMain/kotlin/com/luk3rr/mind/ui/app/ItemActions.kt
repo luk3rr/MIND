@@ -9,13 +9,11 @@ package com.luk3rr.mind.ui.app
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -25,7 +23,7 @@ import com.luk3rr.mind.core.CoreApi
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.ReviewItem
 import com.luk3rr.mind.core.contract.ReviewItemInput
-import com.luk3rr.mind.ui.controls.Button
+import com.luk3rr.mind.ui.controls.DangerButton
 import com.luk3rr.mind.ui.controls.TOUCH_TARGET
 import com.luk3rr.mind.ui.controls.TextButton
 import kotlinx.coroutines.launch
@@ -80,14 +78,14 @@ internal fun ItemActions(
     onDiscarded: suspend () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
-    var asking by remember(itemId) { mutableStateOf(false) }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         TextButton({ scope.launch { fix.open(itemId) } }, Modifier.heightIn(min = TOUCH_TARGET).testTag("item-edit")) {
             Text("Editar")
         }
-        TextButton({ asking = true }, Modifier.heightIn(min = TOUCH_TARGET).testTag("item-discard")) {
-            Text("Descartar")
-        }
+        DangerButton(
+            { scope.launch { if (fix.discard(itemId)) onDiscarded() } },
+            Modifier.heightIn(min = TOUCH_TARGET).testTag("item-discard"),
+        ) { Text("Descartar") }
     }
     fix.problem?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("item-problem")) }
     fix.editing?.let { item ->
@@ -100,23 +98,6 @@ internal fun ItemActions(
             },
             onClose = fix::close,
             saved = { fix.saved(item.id) },
-        )
-    }
-    if (asking) {
-        AlertDialog(
-            onDismissRequest = { asking = false },
-            title = { Text("Descartar este item?") },
-            text = { Text(DISCARD_BODY) },
-            confirmButton = {
-                Button(
-                    {
-                        asking = false
-                        scope.launch { if (fix.discard(itemId)) onDiscarded() }
-                    },
-                    Modifier.testTag("item-discard-confirm"),
-                ) { Text("Descartar") }
-            },
-            dismissButton = { TextButton({ asking = false }) { Text("Cancelar") } },
         )
     }
 }

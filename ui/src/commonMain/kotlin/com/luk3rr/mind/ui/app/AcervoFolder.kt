@@ -57,6 +57,7 @@ internal fun FolderField(model: AcervoModel, start: String, onDone: () -> Unit) 
             Modifier.fillMaxWidth().testTag("acervo-folder-field"),
             placeholder = { Text("Caminho da pasta") },
             singleLine = true,
+            onConfirm = { scope.launch { if (model.choose(typed)) onDone() } },
         )
         Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
             if (chooser != null) {

@@ -26,7 +26,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.contract.MaterialView
 import com.luk3rr.mind.ui.controls.Button
-import com.luk3rr.mind.ui.controls.OutlinedButton
 import com.luk3rr.mind.ui.controls.TextButton
 import com.luk3rr.mind.ui.theme.Space
 import kotlinx.coroutines.launch
@@ -69,7 +68,7 @@ internal fun MaterialDetails(material: MaterialView, handlers: MaterialHandlers,
         },
         confirmButton = {
             Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
-                OutlinedButton(onClose, Modifier.testTag("details-close")) { Text("Fechar") }
+                TextButton(onClose, Modifier.testTag("details-close")) { Text("Fechar") }
                 reader?.let { read ->
                     Button({
                         onClose()

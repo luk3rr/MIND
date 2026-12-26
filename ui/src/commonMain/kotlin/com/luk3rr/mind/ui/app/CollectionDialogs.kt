@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -30,6 +29,7 @@ import androidx.compose.ui.platform.testTag
 import com.luk3rr.mind.core.collections.CollectionView
 import com.luk3rr.mind.core.contract.WorkspaceInfo
 import com.luk3rr.mind.ui.controls.Button
+import com.luk3rr.mind.ui.controls.DangerButton
 import com.luk3rr.mind.ui.controls.OutlinedTextField
 import com.luk3rr.mind.ui.controls.TOUCH_TARGET
 import com.luk3rr.mind.ui.controls.TextButton
@@ -69,6 +69,12 @@ private fun CollectionNameDialog(
     val scope = rememberCoroutineScope()
     var name by remember { mutableStateOf(initial) }
     var problem: String? by remember { mutableStateOf(null) }
+    val done: () -> Unit = {
+        scope.launch {
+            problem = submit(name)
+            if (problem == null) onClose()
+        }
+    }
     AlertDialog(
         onDismissRequest = onClose,
         title = { Text(title) },
@@ -83,18 +89,14 @@ private fun CollectionNameDialog(
                     Modifier.fillMaxWidth().testTag("collection-name"),
                     label = { Text("Nome") },
                     singleLine = true,
+                    onConfirm = done,
                 )
                 problem?.let { CollectionProblem(it) }
             }
         },
         confirmButton = {
             Button(
-                {
-                    scope.launch {
-                        problem = submit(name)
-                        if (problem == null) onClose()
-                    }
-                },
+                done,
                 Modifier.heightIn(min = TOUCH_TARGET).testTag("collection-confirm"),
             ) { Text(confirm) }
         },
@@ -126,7 +128,7 @@ private fun DeleteCollectionDialog(collection: CollectionView, model: Collection
             }
         },
         confirmButton = {
-            Button(
+            DangerButton(
                 {
                     scope.launch {
                         problem = model.delete(collection.uid)
@@ -134,7 +136,7 @@ private fun DeleteCollectionDialog(collection: CollectionView, model: Collection
                     }
                 },
                 Modifier.heightIn(min = TOUCH_TARGET).testTag("collection-delete-confirm"),
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
+                confirm = true,
             ) { Text("Apagar coleção") }
         },
         dismissButton = { TextButton(onClose) { Text("Cancelar") } },
@@ -149,6 +151,13 @@ private fun AssignDialog(workspace: WorkspaceInfo, model: CollectionsModel, onCl
     var marked by remember { mutableStateOf(view.of(workspace.id).map { it.uid }.toSet()) }
     var name by remember { mutableStateOf("") }
     var problem: String? by remember { mutableStateOf(null) }
+    val confirm: () -> Unit = {
+        scope.launch {
+            problem = model.setMembership(workspace.id, marked)
+            if (problem == null && name.isNotBlank()) problem = model.createAndAssign(workspace.id, name)
+            if (problem == null) onClose()
+        }
+    }
     AlertDialog(
         onDismissRequest = onClose,
         title = { Text("Coleções de ${workspace.name}") },
@@ -177,19 +186,14 @@ private fun AssignDialog(workspace: WorkspaceInfo, model: CollectionsModel, onCl
                     Modifier.fillMaxWidth().testTag("collection-name"),
                     label = { Text("Nova coleção (opcional)") },
                     singleLine = true,
+                    onConfirm = confirm,
                 )
                 problem?.let { CollectionProblem(it) }
             }
         },
         confirmButton = {
             Button(
-                {
-                    scope.launch {
-                        problem = model.setMembership(workspace.id, marked)
-                        if (problem == null && name.isNotBlank()) problem = model.createAndAssign(workspace.id, name)
-                        if (problem == null) onClose()
-                    }
-                },
+                confirm,
                 Modifier.heightIn(min = TOUCH_TARGET).testTag("assign-confirm"),
             ) { Text("Salvar") }
         },

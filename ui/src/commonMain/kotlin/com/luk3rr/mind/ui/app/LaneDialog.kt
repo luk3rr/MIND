@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -29,7 +28,7 @@ import androidx.compose.ui.platform.testTag
 import com.luk3rr.mind.core.planning.LaneState
 import com.luk3rr.mind.core.planning.LaneView
 import com.luk3rr.mind.core.planning.SubjectView
-import com.luk3rr.mind.ui.controls.Button
+import com.luk3rr.mind.ui.controls.DangerButton
 import com.luk3rr.mind.ui.controls.OutlinedButton
 import com.luk3rr.mind.ui.controls.OutlinedTextField
 import com.luk3rr.mind.ui.controls.TextButton
@@ -73,7 +72,7 @@ private fun LaneList(model: PlanningModel, organizer: LaneOrganizer, subject: Su
                 Problem(model, "lane-problem")
             }
         },
-        confirmButton = { Button(close, Modifier.testTag("lane-close")) { Text("Fechar") } },
+        confirmButton = { TextButton(close, Modifier.testTag("lane-close")) { Text("Fechar") } },
     )
 }
 
@@ -113,7 +112,7 @@ private fun LaneLine(
                 Modifier.testTag("lane-down-${lane.uid}"),
                 enabled = model.canWrite && index < last,
             ) { Text("↓") }
-            TextButton(
+            DangerButton(
                 { organizer.deleting = lane.uid },
                 Modifier.testTag("lane-delete-${lane.uid}"),
                 // A subject keeps at least one lane.
@@ -143,6 +142,7 @@ private fun Destination(model: PlanningModel, organizer: LaneOrganizer, subject:
 private fun NewLaneLine(model: PlanningModel, subjectUid: String) {
     val scope = rememberCoroutineScope()
     var title by remember { mutableStateOf("") }
+    val add: () -> Unit = { scope.launch { if (model.boards.addLane(subjectUid, title)) title = "" } }
     Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(Space.s)) {
         OutlinedTextField(
             title,
@@ -150,9 +150,10 @@ private fun NewLaneLine(model: PlanningModel, subjectUid: String) {
             Modifier.weight(1f).testTag("lane-title"),
             label = { Text("Nova raia") },
             singleLine = true,
+            onConfirm = add.takeIf { model.canWrite && title.isNotBlank() },
         )
         OutlinedButton(
-            { scope.launch { if (model.boards.addLane(subjectUid, title)) title = "" } },
+            add,
             Modifier.testTag("lane-add"),
             enabled = model.canWrite && title.isNotBlank(),
         ) { Text("Adicionar raia") }
@@ -180,11 +181,11 @@ private fun DeleteLaneDialog(model: PlanningModel, organizer: LaneOrganizer, sub
             }
         },
         confirmButton = {
-            Button(
+            DangerButton(
                 { scope.launch { model.boards.deleteLane(subject.lanes) } },
                 Modifier.testTag("lane-delete-confirm"),
                 enabled = model.canWrite,
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
+                confirm = true,
             ) { Text("Apagar raia") }
         },
         dismissButton = {

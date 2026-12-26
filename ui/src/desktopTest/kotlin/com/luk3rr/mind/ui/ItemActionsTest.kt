@@ -23,7 +23,6 @@ import com.luk3rr.mind.core.contract.PracticeSettingsInfo
 import com.luk3rr.mind.ui.app.Section
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 /** Fixing the item on the screen while studying and practicing. */
 @OptIn(ExperimentalTestApi::class)
@@ -89,12 +88,10 @@ class ItemActionsTest {
     }
 
     @Test
-    fun aCardIsDiscardedOnlyAfterTheYes() = runComposeUiTest {
+    fun aCardIsDiscardedAtOnceSinceItCanBeRestored() = runComposeUiTest {
         study(core())
         tap("reveal")
         tap("item-discard")
-        assertTrue(review.calls.isEmpty())
-        press("item-discard-confirm")
 
         assertEquals(listOf("discardApproved:7"), review.calls)
     }
@@ -118,7 +115,6 @@ class ItemActionsTest {
         onNodeWithText("Enunciado corrigido?").assertExists()
 
         tap("item-discard")
-        press("item-discard-confirm")
         assertEquals("discardApproved:1", review.calls.last())
         assertEquals(listOf(emptyList(), emptyList()), practice.requests.map { it.exclude.orEmpty() })
         onNodeWithTag("position").assertTextContains("Questão 1 de 1", substring = true)

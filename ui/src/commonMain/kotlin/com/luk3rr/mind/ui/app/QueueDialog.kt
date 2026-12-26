@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -33,7 +32,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.testTag
 import com.luk3rr.mind.core.contract.WorkspaceInfo
 import com.luk3rr.mind.core.planning.SubjectView
-import com.luk3rr.mind.ui.controls.Button
+import com.luk3rr.mind.ui.controls.DangerButton
 import com.luk3rr.mind.ui.controls.OutlinedButton
 import com.luk3rr.mind.ui.controls.OutlinedTextField
 import com.luk3rr.mind.ui.controls.TOUCH_TARGET
@@ -80,7 +79,7 @@ internal fun QueueDialog(model: PlanningModel) {
                 }
             }
         },
-        confirmButton = { Button(close, Modifier.testTag("queue-close")) { Text("Fechar") } },
+        confirmButton = { TextButton(close, Modifier.testTag("queue-close")) { Text("Fechar") } },
     )
 }
 
@@ -112,7 +111,7 @@ private fun QueueLine(
                 Modifier.testTag("queue-down-${subject.uid}"),
                 enabled = model.canWrite && canGoDown,
             ) { Text("↓") }
-            TextButton(
+            DangerButton(
                 { model.askToDelete(subject) },
                 Modifier.testTag("queue-delete-${subject.uid}"),
                 enabled = model.canWrite,
@@ -141,6 +140,7 @@ private fun WorkspaceChooser(model: PlanningModel, subject: SubjectView, workspa
 private fun NewSubject(model: PlanningModel) {
     val scope = rememberCoroutineScope()
     var title by remember { mutableStateOf("") }
+    val add: () -> Unit = { scope.launch { if (model.create(title)) title = "" } }
     val focus = remember { FocusRequester() }
     LaunchedEffect(model) { if (model.addingSubject) focus.requestFocus() }
     Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(Space.s)) {
@@ -151,9 +151,10 @@ private fun NewSubject(model: PlanningModel) {
             label = { Text("Novo assunto") },
             placeholder = { Text("Matéria, idioma, projeto…") },
             singleLine = true,
+            onConfirm = add.takeIf { model.canWrite && title.isNotBlank() },
         )
         OutlinedButton(
-            { scope.launch { if (model.create(title)) title = "" } },
+            add,
             Modifier.testTag("subject-add"),
             enabled = model.canWrite && title.isNotBlank(),
         ) { Text("Adicionar") }
@@ -183,11 +184,11 @@ internal fun DeleteSubjectDialog(model: PlanningModel, subject: SubjectView) {
             }
         },
         confirmButton = {
-            Button(
+            DangerButton(
                 { scope.launch { model.delete() } },
                 Modifier.heightIn(min = TOUCH_TARGET).testTag("delete-confirm"),
                 enabled = model.canWrite,
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
+                confirm = true,
             ) { Text("Apagar assunto e tarefas") }
         },
         dismissButton = { TextButton(model::keep, Modifier.testTag("delete-cancel")) { Text("Cancelar") } },

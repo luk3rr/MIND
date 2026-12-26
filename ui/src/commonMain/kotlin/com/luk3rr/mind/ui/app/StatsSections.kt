@@ -65,6 +65,12 @@ private fun GoalDialog(goal: Int, model: StatsModel, onClose: () -> Unit) {
     var value by remember { mutableStateOf(goal.toString()) }
     var problem: String? by remember { mutableStateOf(null) }
     val scope = rememberCoroutineScope()
+    val confirm: () -> Unit = {
+        scope.launch {
+            problem = model.saveGoal(value.trim().toIntOrNull())
+            if (problem == null) onClose()
+        }
+    }
     AlertDialog(
         onDismissRequest = onClose,
         title = { Text("Editar meta") },
@@ -77,18 +83,14 @@ private fun GoalDialog(goal: Int, model: StatsModel, onClose: () -> Unit) {
                     label = { Text("Cards por dia") },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true,
+                    onConfirm = confirm,
                 )
                 problem?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             }
         },
         confirmButton = {
             Button(
-                {
-                    scope.launch {
-                        problem = model.saveGoal(value.trim().toIntOrNull())
-                        if (problem == null) onClose()
-                    }
-                },
+                confirm,
                 Modifier.testTag("stats-goal-save"),
             ) { Text("Salvar") }
         },

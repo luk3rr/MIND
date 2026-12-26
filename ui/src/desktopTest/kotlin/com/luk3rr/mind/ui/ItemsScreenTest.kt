@@ -119,7 +119,7 @@ class ItemsScreenTest {
     }
 
     @Test
-    fun everythingTheSearchFoundIsSelectedAndDiscardedOnlyAfterTheYes() = runComposeUiTest {
+    fun everythingTheSearchFoundIsSelectedAndDiscardedAtOnce() = runComposeUiTest {
         open(core())
 
         tap("items-select-matched")
@@ -130,8 +130,6 @@ class ItemsScreenTest {
         tap("catalog-select-2")
 
         tap("items-discard")
-        assertEquals(emptyList(), review.calls)
-        press("items-discard-confirm")
 
         assertEquals(listOf("bulk:discard:1,2:null"), review.calls)
         onNodeWithTag("items-notice").assertTextContains("2 itens mudaram.")

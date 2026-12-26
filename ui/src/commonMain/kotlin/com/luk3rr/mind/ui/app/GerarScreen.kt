@@ -376,6 +376,12 @@ private fun SubjectDialog(model: GerarModel, material: MaterialView, onClose: ()
     val scope = rememberCoroutineScope()
     var text by remember { mutableStateOf(material.subject.informed.orEmpty()) }
     var problem: String? by remember { mutableStateOf(null) }
+    val confirm: () -> Unit = {
+        scope.launch {
+            problem = model.setSubject(material.id, text)
+            if (problem == null) onClose()
+        }
+    }
     AlertDialog(
         onDismissRequest = onClose,
         title = { Text("Disciplina do material") },
@@ -391,18 +397,14 @@ private fun SubjectDialog(model: GerarModel, material: MaterialView, onClose: ()
                     Modifier.fillMaxWidth().testTag("generate-subject-text"),
                     label = { Text("Disciplina") },
                     singleLine = true,
+                    onConfirm = confirm,
                 )
                 problem?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             }
         },
         confirmButton = {
             Button(
-                {
-                    scope.launch {
-                        problem = model.setSubject(material.id, text)
-                        if (problem == null) onClose()
-                    }
-                },
+                confirm,
                 Modifier.testTag("generate-subject-confirm"),
             ) { Text("Salvar") }
         },
@@ -552,7 +554,7 @@ private fun TopicNameField(model: GerarModel) {
             "generate-topic",
             "",
             "Automático: o modelo escolhe",
-            model::typeTopicName,
+            onChange = model::typeTopicName,
         )
     }
 }

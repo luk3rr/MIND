@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,7 +22,7 @@ import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.planning.PlanningCounts
 import com.luk3rr.mind.core.planning.PlanningImport
 import com.luk3rr.mind.ui.controls.ActionMenu
-import com.luk3rr.mind.ui.controls.Button
+import com.luk3rr.mind.ui.controls.DangerButton
 import com.luk3rr.mind.ui.controls.DataTable
 import com.luk3rr.mind.ui.controls.MenuAction
 import com.luk3rr.mind.ui.controls.OutlinedButton
@@ -139,14 +138,11 @@ internal fun ImportPlanDialog(model: PlanningModel, offer: ImportOffer) {
             }
         },
         confirmButton = {
-            Button(
+            DangerButton(
                 { scope.launch { model.backup.confirm() } },
                 Modifier.heightIn(min = TOUCH_TARGET).testTag("import-confirm"),
-                colors = if (replaces) {
-                    ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
-                } else {
-                    ButtonDefaults.buttonColors()
-                },
+                confirm = true,
+                danger = replaces,
             ) { Text(if (replaces) "Substituir" else "Importar") }
         },
         dismissButton = {

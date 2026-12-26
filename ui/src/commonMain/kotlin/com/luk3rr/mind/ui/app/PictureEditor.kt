@@ -227,7 +227,7 @@ private fun PictureRow(state: FieldPictures, field: String, refs: List<ImageRef>
         }
         if (state.canAdjust) Action("Editar", "picture-edit-$suffix") { state.adjusting = index }
         if (state.canAttach) Action("Substituir", "picture-replace-$suffix") { state.choose(index) }
-        Action("Tirar", "picture-remove-$suffix") { state.save(refs.filterIndexed { at, _ -> at != index }) }
+        Action("Remover", "picture-remove-$suffix") { state.save(refs.filterIndexed { at, _ -> at != index }) }
     }
 }
 

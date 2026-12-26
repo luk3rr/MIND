@@ -58,5 +58,6 @@ internal fun NameField(drafts: NameDrafts, uid: String, saved: String, tag: Stri
         },
         enabled = enabled,
         singleLine = true,
+        onConfirm = { scope.launch { drafts.save(uid, saved) } },
     )
 }

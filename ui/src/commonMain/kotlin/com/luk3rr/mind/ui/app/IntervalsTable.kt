@@ -17,9 +17,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.contract.SessionInfo
 import com.luk3rr.mind.ui.controls.Card
+import com.luk3rr.mind.ui.controls.DangerButton
 import com.luk3rr.mind.ui.controls.DataTable
 import com.luk3rr.mind.ui.controls.TableColumn
-import com.luk3rr.mind.ui.controls.TextButton
 import com.luk3rr.mind.ui.controls.textColumn
 import com.luk3rr.mind.ui.theme.Space
 
@@ -39,7 +39,7 @@ internal fun Intervals(sessions: List<SessionInfo>, canWrite: Boolean, onDelete:
         textColumn("Tópico", NAME_WIDTH, grow = 1f) { it.topicName ?: "—" },
         textColumn("Material", NAME_WIDTH, grow = 1f) { it.materialTitle ?: "—" },
         TableColumn<SessionInfo>("", ACTION_WIDTH, primary = true) { session ->
-            TextButton({ onDelete(session) }) { Text("Excluir") }
+            DangerButton({ onDelete(session) }) { Text("Apagar") }
         }.takeIf { canWrite },
     )
     Card(Modifier.fillMaxWidth()) {

@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,6 +26,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.luk3rr.mind.ui.controls.Button
+import com.luk3rr.mind.ui.controls.DangerButton
+import com.luk3rr.mind.ui.controls.DialogFooter
 import com.luk3rr.mind.ui.controls.OutlinedTextField
 import com.luk3rr.mind.ui.controls.TextButton
 import com.luk3rr.mind.ui.theme.LocalPalette
@@ -43,7 +44,6 @@ internal fun TaskDialog(model: PlanningModel, editor: TaskEditor) {
         DeleteTaskDialog(model, editor)
         return
     }
-    val scope = rememberCoroutineScope()
     // The dialog of Material stops at a narrow width, too little to write in.
     val frame = if (editor.expanded) {
         Modifier.fillMaxWidth(EXPANDED_SHARE).fillMaxHeight(EXPANDED_SHARE)
@@ -77,26 +77,34 @@ internal fun TaskDialog(model: PlanningModel, editor: TaskEditor) {
                 Problem(model, "task-problem")
             }
         },
-        confirmButton = {
-            Button(
-                { scope.launch { model.boards.save() } },
-                Modifier.testTag("task-save"),
-                enabled = model.canWrite && editor.title.isNotBlank(),
-            ) { Text("Salvar") }
-        },
-        dismissButton = {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
-                if (editor.taskUid != null) {
-                    TextButton(
-                        { editor.deleting = true },
-                        Modifier.testTag("task-delete"),
-                        enabled = model.canWrite,
-                    ) { Text("Apagar") }
-                }
-                TextButton(model.boards::close, Modifier.testTag("task-cancel")) { Text("Cancelar") }
+        confirmButton = { TaskFooter(model, editor) },
+    )
+}
+
+/** Deleting the task stands alone on the left, away from closing and saving. */
+@Composable
+private fun TaskFooter(model: PlanningModel, editor: TaskEditor) {
+    val scope = rememberCoroutineScope()
+    DialogFooter(
+        destructive = if (editor.taskUid == null) {
+            null
+        } else {
+            {
+                DangerButton(
+                    { editor.deleting = true },
+                    Modifier.testTag("task-delete"),
+                    enabled = model.canWrite,
+                ) { Text("Apagar") }
             }
         },
-    )
+    ) {
+        TextButton(model.boards::close, Modifier.testTag("task-cancel")) { Text("Cancelar") }
+        Button(
+            { scope.launch { model.boards.save() } },
+            Modifier.testTag("task-save"),
+            enabled = model.canWrite && editor.title.isNotBlank(),
+        ) { Text("Salvar") }
+    }
 }
 
 /** What the dialog is, with the button that gives it the whole window or takes it back. */
@@ -157,11 +165,11 @@ private fun DeleteTaskDialog(model: PlanningModel, editor: TaskEditor) {
             }
         },
         confirmButton = {
-            Button(
+            DangerButton(
                 { scope.launch { model.boards.delete() } },
                 Modifier.testTag("task-delete-confirm"),
                 enabled = model.canWrite,
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
+                confirm = true,
             ) { Text("Apagar tarefa") }
         },
         dismissButton = {

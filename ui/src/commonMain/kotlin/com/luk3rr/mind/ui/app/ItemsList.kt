@@ -6,7 +6,6 @@
 
 package com.luk3rr.mind.ui.app
 
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,8 +19,6 @@ import androidx.compose.ui.platform.testTag
 import com.luk3rr.mind.core.contract.BulkAction
 import com.luk3rr.mind.core.contract.ItemInfo
 import com.luk3rr.mind.core.listing.ListSlice
-import com.luk3rr.mind.ui.controls.Button
-import com.luk3rr.mind.ui.controls.TextButton
 import kotlinx.coroutines.launch
 
 /** The filters, the search, what is selected and one page of the items. */
@@ -49,7 +46,6 @@ internal fun ItemCatalogList(model: ItemsModel, canWrite: Boolean) {
 private fun ItemsBulkBar(model: ItemsModel, slice: ListSlice<ItemInfo>) {
     val scope = rememberCoroutineScope()
     var topicDialog by remember { mutableStateOf(false) }
-    var confirming by remember { mutableStateOf(false) }
     fun apply(action: BulkAction) {
         scope.launch { model.bulk(action) }
     }
@@ -65,27 +61,7 @@ private fun ItemsBulkBar(model: ItemsModel, slice: ListSlice<ItemInfo>) {
         BulkAction("Remover tópico", "items-no-topic") { apply(BulkAction.TOPIC) }
         BulkAction("Aprovar", "items-approve") { apply(BulkAction.APPROVE) }
         BulkAction("Restaurar", "items-restore") { apply(BulkAction.RESTORE) }
-        BulkAction("Descartar", "items-discard", destructive = true) { confirming = true }
+        BulkAction("Descartar", "items-discard", destructive = true) { apply(BulkAction.DISCARD) }
     }
     if (topicDialog) TopicDialog({ model.bulk(BulkAction.TOPIC, it) }) { topicDialog = false }
-    if (confirming) DiscardSelectedDialog({ apply(BulkAction.DISCARD) }) { confirming = false }
-}
-
-@Composable
-private fun DiscardSelectedDialog(onConfirm: () -> Unit, onClose: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onClose,
-        title = { Text("Descartar os itens selecionados?") },
-        text = { Text("Eles saem do estudo e da prática. O histórico fica guardado e dá para restaurar depois.") },
-        confirmButton = {
-            Button(
-                {
-                    onConfirm()
-                    onClose()
-                },
-                Modifier.testTag("items-discard-confirm"),
-            ) { Text("Descartar") }
-        },
-        dismissButton = { TextButton(onClose) { Text("Cancelar") } },
-    )
 }

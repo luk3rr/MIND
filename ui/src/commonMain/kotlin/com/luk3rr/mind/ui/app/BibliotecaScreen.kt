@@ -38,6 +38,7 @@ import com.luk3rr.mind.core.contract.AnalysisState
 import com.luk3rr.mind.core.contract.MaterialView
 import com.luk3rr.mind.ui.controls.Button
 import com.luk3rr.mind.ui.controls.Card
+import com.luk3rr.mind.ui.controls.DangerButton
 import com.luk3rr.mind.ui.controls.OutlinedButton
 import com.luk3rr.mind.ui.controls.OutlinedTextField
 import com.luk3rr.mind.ui.controls.TOUCH_TARGET
@@ -413,6 +414,12 @@ private fun MaterialDialog(action: MaterialAction, model: BibliotecaModel, onClo
     val spec = specOf(action)
     var text by remember(action) { mutableStateOf(spec.initial) }
     var problem: String? by remember(action) { mutableStateOf(null) }
+    val confirm: () -> Unit = {
+        scope.launch {
+            problem = submit(action, model, text)
+            if (problem == null) onClose()
+        }
+    }
     AlertDialog(
         onDismissRequest = onClose,
         title = { Text(spec.title) },
@@ -426,6 +433,7 @@ private fun MaterialDialog(action: MaterialAction, model: BibliotecaModel, onClo
                         Modifier.fillMaxWidth().testTag("material-text"),
                         label = { Text(it) },
                         singleLine = true,
+                        onConfirm = confirm,
                     )
                 }
                 problem?.let {
@@ -434,14 +442,11 @@ private fun MaterialDialog(action: MaterialAction, model: BibliotecaModel, onClo
             }
         },
         confirmButton = {
-            Button(
-                {
-                    scope.launch {
-                        problem = submit(action, model, text)
-                        if (problem == null) onClose()
-                    }
-                },
+            DangerButton(
+                confirm,
                 Modifier.testTag("material-confirm"),
+                confirm = true,
+                danger = action is MaterialAction.Delete,
             ) { Text(spec.confirm) }
         },
         dismissButton = { TextButton(onClose) { Text("Cancelar") } },

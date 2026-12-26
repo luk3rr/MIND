@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -28,6 +27,7 @@ import com.luk3rr.mind.core.acervo.BookView
 import com.luk3rr.mind.core.sync.FileStage
 import com.luk3rr.mind.core.sync.FileState
 import com.luk3rr.mind.ui.controls.Button
+import com.luk3rr.mind.ui.controls.DangerButton
 import com.luk3rr.mind.ui.controls.OutlinedButton
 import com.luk3rr.mind.ui.controls.TOUCH_TARGET
 import com.luk3rr.mind.ui.controls.TextButton
@@ -181,7 +181,7 @@ internal fun RemoveCopyDialog(book: BookView, model: AcervoModel, onClose: () ->
             }
         },
         confirmButton = {
-            Button(
+            DangerButton(
                 {
                     scope.launch {
                         problem = model.copies.remove(book)
@@ -189,11 +189,8 @@ internal fun RemoveCopyDialog(book: BookView, model: AcervoModel, onClose: () ->
                     }
                 },
                 Modifier.testTag("book-confirm"),
-                colors = if (only) {
-                    ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
-                } else {
-                    ButtonDefaults.buttonColors()
-                },
+                confirm = true,
+                danger = only,
             ) { Text(if (only) "Apagar a única cópia" else "Remover cópia") }
         },
         dismissButton = { TextButton(onClose) { Text("Cancelar") } },

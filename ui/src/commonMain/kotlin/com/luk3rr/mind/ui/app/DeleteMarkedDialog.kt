@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,7 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import com.luk3rr.mind.core.contract.MaterialView
-import com.luk3rr.mind.ui.controls.Button
+import com.luk3rr.mind.ui.controls.DangerButton
 import com.luk3rr.mind.ui.controls.TOUCH_TARGET
 import com.luk3rr.mind.ui.controls.TextButton
 import com.luk3rr.mind.ui.theme.Space
@@ -48,7 +47,7 @@ internal fun DeleteMarkedDialog(marked: List<MaterialView>, model: BibliotecaMod
             }
         },
         confirmButton = {
-            Button(
+            DangerButton(
                 {
                     scope.launch {
                         problem = model.deleteAll(marked.map { it.id })
@@ -56,7 +55,7 @@ internal fun DeleteMarkedDialog(marked: List<MaterialView>, model: BibliotecaMod
                     }
                 },
                 Modifier.heightIn(min = TOUCH_TARGET).testTag("selection-delete-confirm"),
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
+                confirm = true,
             ) { Text("Apagar") }
         },
         dismissButton = { TextButton(onClose) { Text("Cancelar") } },
