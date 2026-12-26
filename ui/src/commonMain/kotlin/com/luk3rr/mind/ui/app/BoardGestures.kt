@@ -7,6 +7,7 @@
 package com.luk3rr.mind.ui.app
 
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitTouchSlopOrCancellation
@@ -90,24 +91,25 @@ private suspend fun AwaitPointerEventScope.heldStill(down: PointerInputChange): 
         false
     } == null
 
-/** Scrolls the board while a card is carried close to the top or the bottom of what is in sight. */
+/** Scrolls the board while a card is carried close to either end, along [orientation], of what is in sight. */
 @Composable
-internal fun AutoScroll(drag: BoardDrag, scroll: ScrollState) {
+internal fun AutoScroll(drag: BoardDrag, scroll: ScrollState, orientation: Orientation = Orientation.Vertical) {
     val density = LocalDensity.current
     val edge = with(density) { SCROLL_EDGE.toPx() }
     val most = with(density) { SCROLL_STEP.toPx() }
     fun push(): Float {
         if (drag.task == null || drag.settling) return 0f
-        val above = drag.viewport.top + edge - drag.pointer.y
-        val below = drag.pointer.y - (drag.viewport.bottom - edge)
+        val (start, end, at) = drag.along(orientation)
+        val before = start + edge - at
+        val after = at - (end - edge)
         return when {
-            above > 0 && scroll.canScrollBackward -> -above
-            below > 0 && scroll.canScrollForward -> below
+            before > 0 && scroll.canScrollBackward -> -before
+            after > 0 && scroll.canScrollForward -> after
             else -> 0f
         }
     }
     val pushing = push() != 0f
-    LaunchedEffect(drag, pushing) {
+    LaunchedEffect(drag, scroll, pushing) {
         while (pushing) {
             withFrameNanos {}
             scroll.scrollBy((push() * SCROLL_RATE).coerceIn(-most, most))
@@ -115,3 +117,11 @@ internal fun AutoScroll(drag: BoardDrag, scroll: ScrollState) {
         }
     }
 }
+
+/** Where what is in sight starts and ends along [orientation], and where the pointer is. */
+private fun BoardDrag.along(orientation: Orientation): Triple<Float, Float, Float> =
+    if (orientation == Orientation.Vertical) {
+        Triple(viewport.top, viewport.bottom, pointer.y)
+    } else {
+        Triple(viewport.left, viewport.right, pointer.x)
+    }

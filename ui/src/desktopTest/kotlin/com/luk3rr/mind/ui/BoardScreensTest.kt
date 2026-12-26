@@ -25,6 +25,8 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.test.v2.runDesktopComposeUiTest
+import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.planning.TaskDraft
 import com.luk3rr.mind.core.planning.TaskPlace
 import com.luk3rr.mind.ui.app.Section
@@ -338,6 +340,70 @@ class BoardScreensTest {
         val first = onNodeWithTag("lane-s0-l0").fetchSemanticsNode().boundsInRoot
         val second = onNodeWithTag("lane-s0-l1").fetchSemanticsNode().boundsInRoot
         check(second.top >= first.bottom && second.left == first.left) { "the lanes are side by side" }
+    }
+
+    private fun ComposeUiTest.addLanes(count: Int) {
+        press("board-lanes")
+        repeat(count) {
+            onNodeWithTag("lane-title").performTextInput("Raia $it")
+            press("lane-add")
+        }
+        press("lane-close")
+    }
+
+    @Test
+    fun theLanesShareTheWidthOfTheBoard() = runDesktopComposeUiTest(width = 1400, height = 900) {
+        openBoard(width = 1400)
+
+        val lanes = (0..2).map { bounds("lane-s0-l$it") }
+        val used = lanes.last().right - lanes.first().left
+        check(used > bounds("board-s0").width - 3f) { "the lanes leave room unused: $lanes" }
+        onNodeWithTag("board-scrollbar").assertDoesNotExist()
+    }
+
+    @Test
+    fun aLaneIsNotStretchedPastItsMostWidth() = runDesktopComposeUiTest(width = 2400, height = 900) {
+        openBoard(width = 2400)
+
+        val lane = bounds("lane-s0-l0")
+        check(lane.width == with(density) { 440.dp.toPx() }) { "a lane of ${lane.width}px" }
+    }
+
+    @Test
+    fun lanesThatDoNotFitScrollAcrossInOneRow() = runComposeUiTest {
+        openBoard()
+        addLanes(3)
+
+        val first = bounds("lane-s0-l0")
+        check(first.width == with(density) { 260.dp.toPx() }) { "a lane of ${first.width}px" }
+        check(top("lane-s0-l5") == top("lane-s0-l0")) { "the lanes wrapped" }
+        onNodeWithTag("board-scrollbar").assertExists()
+        onNodeWithTag("lane-s0-l5").performScrollTo()
+        onNodeWithTag("lane-s0-l5").assertIsDisplayed()
+    }
+
+    @Test
+    fun aCardHeldAtTheSideScrollsToALaneOutOfSight() = runComposeUiTest {
+        openBoard()
+        addTask("Funções")
+        addLanes(3)
+        val start = bounds("task-t0").topLeft + Offset(10f, 10f)
+        val board = bounds("board-s0")
+        val before = onNodeWithTag("lane-s0-l5").fetchSemanticsNode().positionInRoot.x
+
+        mainClock.autoAdvance = false
+        onRoot().performMouseInput {
+            moveTo(start)
+            press()
+            moveTo(Offset(board.right - 4f, start.y))
+        }
+        mainClock.advanceTimeBy(3_000)
+        check(onNodeWithTag("lane-s0-l5").fetchSemanticsNode().positionInRoot.x < before) { "no scroll across" }
+        onRoot().performMouseInput { release() }
+        mainClock.autoAdvance = true
+        waitForIdle()
+
+        assertTaskIn("s0-l5", "Funções")
     }
 
     @Test

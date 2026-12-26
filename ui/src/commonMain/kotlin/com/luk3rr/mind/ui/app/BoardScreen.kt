@@ -6,7 +6,10 @@
 
 package com.luk3rr.mind.ui.app
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -32,6 +35,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -40,6 +44,7 @@ import com.luk3rr.mind.core.planning.LaneView
 import com.luk3rr.mind.core.planning.SubjectView
 import com.luk3rr.mind.ui.controls.Button
 import com.luk3rr.mind.ui.controls.Card
+import com.luk3rr.mind.ui.controls.HorizontalScrollbar
 import com.luk3rr.mind.ui.controls.OutlinedButton
 import com.luk3rr.mind.ui.controls.Pill
 import com.luk3rr.mind.ui.controls.TextButton
@@ -48,7 +53,8 @@ import com.luk3rr.mind.ui.theme.LocalPalette
 import com.luk3rr.mind.ui.theme.Space
 import kotlinx.coroutines.launch
 
-private val LANE_WIDTH = 260.dp
+private val LANE_MIN_WIDTH = 260.dp
+private val LANE_MAX_WIDTH = 440.dp
 
 /** Below this width the lanes are stacked, each as wide as the screen. */
 private val STACKED_BELOW = 560.dp
@@ -72,7 +78,9 @@ internal fun BoardScreen(model: PlanningModel, subject: SubjectView, openWorkspa
     val drag = remember(model, subject.uid) { BoardDrag() }
     SideEffect { drag.lanes = subject.lanes }
     val scroll = rememberScrollState()
+    val across = rememberScrollState()
     AutoScroll(drag, scroll)
+    AutoScroll(drag, across, Orientation.Horizontal)
     Box(Modifier.fillMaxWidth().onGloballyPositioned { drag.origin = it.positionInWindow() }) {
         Column(
             Modifier.fillMaxWidth()
@@ -84,8 +92,9 @@ internal fun BoardScreen(model: PlanningModel, subject: SubjectView, openWorkspa
             TextButton(model::closeBoard, Modifier.testTag("board-back")) { Text("‹ Ciclo") }
             BoardHeader(model, subject, openWorkspace)
             SubjectProgress(subject)
-            Lanes(model, subject, drag)
+            Lanes(model, subject, drag, across)
         }
+        HorizontalScrollbar(across, Modifier.align(Alignment.BottomCenter).fillMaxWidth().testTag("board-scrollbar"))
         CarriedCard(model, drag)
     }
 }
@@ -156,15 +165,34 @@ private fun SubjectActions(model: PlanningModel, subject: SubjectView, concluded
     ) { Text("Concluir assunto") }
 }
 
+/**
+ * The lanes side by side, sharing the width of the board between a least and a most; the ones that do not fit at the
+ * least are reached by scrolling across. A narrow screen stacks them instead.
+ */
 @Composable
-private fun Lanes(model: PlanningModel, subject: SubjectView, drag: BoardDrag) {
-    BoxWithConstraints(Modifier.fillMaxWidth().dragsCards(drag, model.canWrite)) {
-        val width = if (maxWidth < STACKED_BELOW) maxWidth else LANE_WIDTH
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(Space.m),
-            verticalArrangement = Arrangement.spacedBy(Space.m),
-        ) {
-            subject.lanes.forEach { lane -> Lane(model, subject, lane, drag, width) }
+private fun Lanes(model: PlanningModel, subject: SubjectView, drag: BoardDrag, across: ScrollState) {
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        if (maxWidth < STACKED_BELOW) {
+            val full = maxWidth
+            Column(Modifier.dragsCards(drag, model.canWrite), verticalArrangement = Arrangement.spacedBy(Space.m)) {
+                subject.lanes.forEach { lane -> Lane(model, subject, lane, drag, full) }
+            }
+        } else {
+            val count = subject.lanes.size.coerceAtLeast(1)
+            // Whole pixels, rounded down, so that lanes which fit never leave a pixel to scroll.
+            val share = with(LocalDensity.current) {
+                ((constraints.maxWidth - Space.m.roundToPx() * (count - 1)) / count).toDp()
+            }
+            val width = share.coerceIn(LANE_MIN_WIDTH, LANE_MAX_WIDTH)
+            // The drag sits inside the scroll, so that it takes a held finger before the scroll does.
+            // Room under the lanes for the scroll bar, which is drawn over the bottom of the board.
+            val room = if (across.maxValue in 1..<Int.MAX_VALUE) Space.l else 0.dp
+            Row(
+                Modifier.horizontalScroll(across).dragsCards(drag, model.canWrite).padding(bottom = room),
+                horizontalArrangement = Arrangement.spacedBy(Space.m),
+            ) {
+                subject.lanes.forEach { lane -> Lane(model, subject, lane, drag, width) }
+            }
         }
     }
 }

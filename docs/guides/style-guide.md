@@ -154,6 +154,12 @@ A tabela e o painel lateral se adaptam sozinhos ao espaço; nenhuma tela cria a 
 Os controles vêm em grupos que não se quebram (no leitor: painel, página, zoom, modo de leitura e busca), separados
 por um espaço maior. Todos têm a mesma altura, e um campo curto não carrega texto dentro dele: "de 154" fica ao lado.
 
+## Largura das raias do quadro
+
+As raias ficam lado a lado e dividem a largura da janela, de 260 a 440dp cada. Quando nem com 260dp cabem, o quadro
+rola na horizontal (no PC, com barra embaixo), sem espremer nem quebrar de linha. Abaixo de 560dp ficam empilhadas, na
+largura da tela. Com um card na mão, o quadro também rola sozinho perto das bordas laterais.
+
 ## Arrastar no quadro do plano
 
 Mouse e caneta arrastam um card ao movê-lo; o dedo rola o quadro e só arrasta depois de um toque longo, com vibração.
