@@ -40,7 +40,8 @@ class OriginalFilesTest {
         val resolve: suspend (Int, String) -> String? = { _, stored ->
             stored.takeIf { it == "files/1/m.txt" }?.let { "/data/workspaces/one/$it" }
         }
-        return LibraryApiImpl(stores, OriginalFiles(stores, resolve, opener)) { _, _ -> }
+        val covers = MaterialCovers(stores, resolve, null) { null }
+        return LibraryApiImpl(stores, OriginalFiles(stores, resolve, opener), covers) { _, _ -> }
     }
 
     private suspend fun open(library: LibraryApiImpl, id: Int): Result<*> = library.openOriginal(MaterialIdInput(1, id))

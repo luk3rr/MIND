@@ -24,6 +24,7 @@ import com.luk3rr.mind.core.contract.SearchOutput
 import com.luk3rr.mind.core.contract.WorkspaceOnlyInput
 import com.luk3rr.mind.core.contract.fail
 import com.luk3rr.mind.core.library.LibraryService
+import com.luk3rr.mind.core.library.MaterialCovers
 import com.luk3rr.mind.core.library.OriginalFiles
 
 /** The library channels: `material:list`, `rename`, `setSubject`, `setChunkLabel`, `delete`, `chunks` and `search`. */
@@ -42,6 +43,12 @@ interface LibraryApi {
 
     suspend fun search(input: SearchInput): Result<SearchOutput>
 
+    /**
+     * The cover of a material as PNG bytes, kept between runs, or `null` when it has none; [redraw] makes it again,
+     * for a kept one that could not be shown.
+     */
+    suspend fun cover(input: MaterialIdInput, redraw: Boolean = false): Result<ByteArray?> = Result.Ok(null)
+
     /** Whether the original files can be opened on this device. */
     val opensOriginals: Boolean get() = false
 
@@ -58,9 +65,13 @@ interface LibraryApi {
 internal class LibraryApiImpl(
     private val stores: OpenWorkspaces,
     private val originals: OriginalFiles,
+    private val covers: MaterialCovers,
     private val onFilesDeleted: suspend (workspaceId: Int, storedPath: String) -> Unit,
 ) : LibraryApi {
     private val library = LibraryService()
+
+    override suspend fun cover(input: MaterialIdInput, redraw: Boolean) =
+        covers.cover(input.workspaceId, input.id, redraw)
 
     override val opensOriginals: Boolean get() = originals.available
 
@@ -83,11 +94,11 @@ internal class LibraryApiImpl(
     override suspend fun delete(input: MaterialIdInput): Result<EmptyOutput> =
         stores.writing(input.workspaceId) { store ->
             val stored = store.material(input.id)?.storedPath
+            val uid = store.materialUid(input.id)
             library.delete(store, input.id).also {
-                if (it is Result.Ok &&
-                    stored != null
-                ) {
-                    onFilesDeleted(input.workspaceId, stored)
+                if (it is Result.Ok) {
+                    uid?.let { gone -> covers.forget(input.workspaceId, gone) }
+                    stored?.let { path -> onFilesDeleted(input.workspaceId, path) }
                 }
             }
         }

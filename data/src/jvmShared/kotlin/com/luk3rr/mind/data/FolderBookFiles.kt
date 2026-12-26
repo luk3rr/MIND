@@ -79,7 +79,7 @@ internal class FolderBookFiles(
     override val fixedRoot: String? = null,
     override val receivedFolder: String = "MIND",
 ) : BookFiles {
-    private val covers = File(dataDir, "cache/acervo")
+    private val covers = CoverFolder(File(dataDir, "cache/acervo"))
 
     private fun file(root: String, relPath: String) = File(root, relPath)
 
@@ -252,23 +252,11 @@ internal class FolderBookFiles(
         }
     }
 
-    override suspend fun saveCover(name: String, bytes: ByteArray) = withContext(Dispatchers.IO) {
-        covers.mkdirs()
-        val target = File(covers, name)
-        val partial = File(covers, "$name.part")
-        partial.writeBytes(bytes)
-        Files.move(partial.toPath(), target.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
-        Unit
-    }
+    override suspend fun saveCover(name: String, bytes: ByteArray) = covers.save(name, bytes)
 
-    override suspend fun readCover(name: String): ByteArray? = withContext(Dispatchers.IO) {
-        File(covers, name).takeIf { it.isFile }?.readBytes()
-    }
+    override suspend fun readCover(name: String) = covers.read(name)
 
-    override suspend fun hasCover(name: String) = withContext(Dispatchers.IO) { File(covers, name).isFile }
+    override suspend fun hasCover(name: String) = covers.has(name)
 
-    override suspend fun deleteCover(name: String) = withContext(Dispatchers.IO) {
-        File(covers, name).delete()
-        Unit
-    }
+    override suspend fun deleteCover(name: String) = covers.delete(name)
 }

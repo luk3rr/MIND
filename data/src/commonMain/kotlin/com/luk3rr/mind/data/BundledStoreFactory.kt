@@ -67,6 +67,12 @@ internal expect fun pdfDocuments(dataDir: String): com.luk3rr.mind.core.reader.P
 /** Reads the folder of the book catalog and keeps its covers; `null` where the platform has no catalog of books. */
 internal expect fun bookFiles(dataDir: String): com.luk3rr.mind.core.acervo.BookFiles?
 
+/** The kept covers of the materials of a workspace, in the folder at [path]. */
+internal expect fun coverFilesOf(path: String): com.luk3rr.mind.core.library.CoverFiles
+
+/** The folder of the covers of a workspace: outside the workspace folder, so no backup carries it. */
+private fun materialCovers(dataDir: String, folder: String) = "$dataDir/cache/materials/$folder"
+
 /** The backups of the workspaces of a data folder, which the platform provides. */
 internal expect fun workspaceArchivesOf(dataDir: String): com.luk3rr.mind.core.backup.WorkspaceArchives
 
@@ -223,8 +229,12 @@ class BundledStoreFactory(
         }
     }
 
-    override suspend fun deleteWorkspaceFolder(dataDir: String, folder: String): Boolean =
-        deleteRecursively("$dataDir/workspaces/$folder")
+    override suspend fun deleteWorkspaceFolder(dataDir: String, folder: String): Boolean {
+        deleteRecursively(materialCovers(dataDir, folder))
+        return deleteRecursively("$dataDir/workspaces/$folder")
+    }
+
+    override fun coverFiles(dataDir: String, folder: String) = coverFilesOf(materialCovers(dataDir, folder))
 
     override suspend fun deleteMaterialFolder(dataDir: String, folder: String, storedPath: String) {
         // Only the folder of its own inside `files/` (or the file alone, for the older paths right in `files/`); never

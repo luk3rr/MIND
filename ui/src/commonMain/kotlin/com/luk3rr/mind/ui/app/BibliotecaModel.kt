@@ -23,15 +23,14 @@ import com.luk3rr.mind.core.contract.MaterialRenameInput
 import com.luk3rr.mind.core.contract.MaterialSubjectInput
 import com.luk3rr.mind.core.contract.MaterialTagsInput
 import com.luk3rr.mind.core.contract.MaterialView
-import com.luk3rr.mind.core.contract.ReaderRenderInput
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.SearchHit
 import com.luk3rr.mind.core.contract.SearchInput
 import com.luk3rr.mind.core.contract.WorkspaceOnlyInput
 import com.luk3rr.mind.core.ingestion.MaterialFile
 import com.luk3rr.mind.core.sync.FileStage
-
-private const val COVER_SCALE = 0.75
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /** How many covers are kept drawn: a few screens of them, however many materials there are. */
 private const val KEPT_COVERS = 120
@@ -161,18 +160,25 @@ class BibliotecaModel(
 
     /** The first page of a PDF as its cover; `null` while there is none to show (no file here, or not a PDF). */
     suspend fun cover(material: MaterialView): ImageBitmap? {
-        val drawn = covers.remove(material.id) ?: firstPage(material) ?: return null
+        val drawn = covers.remove(material.id) ?: keptCover(material) ?: return null
         covers[material.id] = drawn
         while (covers.size > KEPT_COVERS) covers.remove(covers.keys.first())
         return drawn
     }
 
-    private suspend fun firstPage(material: MaterialView): ImageBitmap? {
-        val readable = material.kind == "pdf" && material.status == "indexed" && core.reader.available
-        val input = ReaderRenderInput(workspaceId, material.id, 1, COVER_SCALE)
-        val answer = if (readable && material.id !in missing) core.reader.page(input) else null
-        return (answer as? Result.Ok)?.data?.let { decodePicture(it.png) }
+    /** The cover the core keeps in a file; one that cannot be shown is asked for again, drawn anew. */
+    private suspend fun keptCover(material: MaterialView): ImageBitmap? {
+        val readable = material.kind == "pdf" && material.status == "indexed" && material.id !in missing
+        if (!readable) return null
+        val input = MaterialIdInput(workspaceId, material.id)
+        val kept = coverBytes(input, redraw = false) ?: return null
+        return decoded(kept) ?: coverBytes(input, redraw = true)?.let { decoded(it) }
     }
+
+    private suspend fun coverBytes(input: MaterialIdInput, redraw: Boolean) =
+        (core.library.cover(input, redraw) as? Result.Ok)?.data
+
+    private suspend fun decoded(bytes: ByteArray) = withContext(Dispatchers.Default) { decodePicture(bytes) }
 
     fun toggleTag(tag: String) {
         narrowing.toggleTag(tag)

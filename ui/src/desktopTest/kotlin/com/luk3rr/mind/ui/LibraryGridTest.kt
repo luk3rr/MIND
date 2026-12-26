@@ -11,6 +11,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performMouseInput
@@ -21,6 +22,9 @@ import androidx.compose.ui.test.rightClick
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import com.luk3rr.mind.ui.app.Section
+import java.awt.image.BufferedImage
+import java.io.ByteArrayOutputStream
+import javax.imageio.ImageIO
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
@@ -79,6 +83,17 @@ class LibraryGridTest {
         onNodeWithTag("select-start").performClick()
         onNodeWithTag("selection-all").performClick()
         onNodeWithTag("selection-count").assertTextContains("$MANY materiais marcados")
+    }
+
+    @Test
+    fun aCoverThatCannotBeShownIsAskedForAgainDrawnAnew() = runComposeUiTest {
+        val png = ByteArrayOutputStream().also {
+            ImageIO.write(BufferedImage(3, 4, BufferedImage.TYPE_INT_RGB), "png", it)
+        }.toByteArray()
+        val library = taggedLibrary().apply { covers = { redraw -> if (redraw) png else "broken".toByteArray() } }
+        show(ScriptedCore(ScriptedStudy(cards(1)), library = library), 1000)
+        goTo(Section.BIBLIOTECA)
+        waitUntil { onAllNodesWithTag("material-cover-1", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test

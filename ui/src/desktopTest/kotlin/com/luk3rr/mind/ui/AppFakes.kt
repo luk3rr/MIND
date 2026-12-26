@@ -806,6 +806,12 @@ class ScriptedLibrary(
     /** The materials whose original is not on this device. */
     var missing: List<Int> = emptyList()
 
+    /** The bytes of a cover, by whether it was asked to be drawn again; none by default. */
+    var covers: (redraw: Boolean) -> ByteArray? = { null }
+
+    override suspend fun cover(input: com.luk3rr.mind.core.contract.MaterialIdInput, redraw: Boolean) =
+        Result.Ok(covers(redraw))
+
     override suspend fun missingOriginals(input: com.luk3rr.mind.core.contract.WorkspaceOnlyInput) =
         Result.Ok(com.luk3rr.mind.core.contract.MissingOriginals(missing))
 

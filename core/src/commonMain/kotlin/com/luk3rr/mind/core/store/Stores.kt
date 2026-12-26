@@ -241,6 +241,9 @@ interface StoreFactory :
     PlanningFiles,
     CollectionsFiles,
     AcervoFiles {
+    /** Where the covers of the materials of a workspace are kept, or `null` for stores that keep no files. */
+    fun coverFiles(dataDir: String, folder: String): com.luk3rr.mind.core.library.CoverFiles? = null
+
     /** Opens `<dataDir>/app.db` read-only; fails with an exception when the file is missing. */
     suspend fun openApp(dataDir: String): AppStore
 

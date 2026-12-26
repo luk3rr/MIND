@@ -294,7 +294,11 @@ class DefaultCoreApi(
     }
     private val originals = com.luk3rr.mind.core.library.OriginalFiles(stores, originalPath, opener)
 
-    override val library: LibraryApi = LibraryApiImpl(stores, originals) { workspaceId, storedPath ->
+    private val covers = com.luk3rr.mind.core.library.MaterialCovers(stores, originalPath, pdfs) {
+        factory.coverFiles(dataDir, it)
+    }
+
+    override val library: LibraryApi = LibraryApiImpl(stores, originals, covers) { workspaceId, storedPath ->
         stores.folderOf(workspaceId)?.let { factory.deleteMaterialFolder(dataDir, it, storedPath) }
     }
 
