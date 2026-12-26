@@ -177,6 +177,16 @@ class PlanningScreensTest {
     }
 
     @Test
+    fun escClosesTheQueueAndItsQuestion() = runComposeUiTest {
+        openPlan(subjects())
+        press("plan-organize")
+        press("queue-delete-s0")
+        escCloses("delete-confirm")
+        escCloses("queue-close")
+        onNodeWithTag("band-s0").assertExists()
+    }
+
+    @Test
     fun aNameThatIsRefusedKeepsTheDialogOpen() = runComposeUiTest {
         openPlan(subjects())
         press("plan-organize")

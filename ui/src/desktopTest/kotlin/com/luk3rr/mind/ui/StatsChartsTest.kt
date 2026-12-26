@@ -101,6 +101,13 @@ class StatsChartsTest {
     }
 
     @Test
+    fun escClosesTheDialogOfTheDailyGoal() = runComposeUiTest {
+        openStats()
+        onNodeWithTag("stats-goal-edit").performScrollTo().performClick()
+        escCloses("stats-goal-field")
+    }
+
+    @Test
     fun aWeakTopicOpensTheGenerationAboutIt() = runComposeUiTest {
         val review = ScriptedReview()
         val library = library()

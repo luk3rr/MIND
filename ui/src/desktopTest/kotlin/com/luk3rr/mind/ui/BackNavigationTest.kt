@@ -6,12 +6,19 @@
 
 package com.luk3rr.mind.ui
 
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotFocused
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.v2.runComposeUiTest
 import com.luk3rr.mind.ui.app.SCREEN_TITLE_TAG
 import com.luk3rr.mind.ui.app.Section
@@ -86,6 +93,33 @@ class BackNavigationTest {
         waitForIdle()
         onNodeWithTag("novo-save").assertIsDisplayed()
 
+        assertTrue(escape())
+        onNodeWithTag("novo-save").assertDoesNotExist()
+        title("Estudar")
+    }
+
+    @Test
+    fun aFieldIsLeftBeforeItsDialogClosesAndKeepsWhatWasTyped() = runComposeUiTest {
+        show(core(), back = back)
+        goTo(Section.ESTUDAR)
+        onNodeWithTag("novo-open").performClick()
+        onNodeWithTag("novo-front").performTextInput("meio digitado")
+        onNodeWithTag("novo-front").performKeyInput { pressKey(Key.Escape) }
+        waitForIdle()
+        onNodeWithTag("novo-front").assertIsNotFocused().assertTextContains("meio digitado")
+        escCloses("novo-save")
+        title("Estudar")
+    }
+
+    @Test
+    fun aMenuInsideADialogClosesBeforeTheDialog() = runComposeUiTest {
+        show(core(), back = back)
+        goTo(Section.ESTUDAR)
+        onNodeWithTag("novo-open").performClick()
+        onNodeWithTag("novo-material").performScrollTo().performClick()
+        waitForIdle()
+        assertTrue(escape())
+        onNodeWithTag("novo-save").assertExists()
         assertTrue(escape())
         onNodeWithTag("novo-save").assertDoesNotExist()
         title("Estudar")

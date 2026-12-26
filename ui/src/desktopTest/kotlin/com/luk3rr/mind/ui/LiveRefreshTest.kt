@@ -129,6 +129,18 @@ class LiveRefreshTest {
     }
 
     @Test
+    fun escClosesTheQuestionAboutAnItemChangedElsewhereBeforeTheEditor() = runComposeUiTest {
+        val sync = ScriptedSync(status())
+        openEditor(sync)
+        onNodeWithTag("edit-front").performTextReplacement("Meu rascunho")
+        changeElsewhere(sync)
+        onNodeWithTag("edit-elsewhere-see").performClick()
+        waitForIdle()
+        escCloses("edit-elsewhere-confirm")
+        onNodeWithTag("edit-front").assertTextContains("Meu rascunho")
+    }
+
+    @Test
     fun keepingMineDismissesTheNoticeAndLeavesTheDraft() = runComposeUiTest {
         val sync = ScriptedSync(status())
         openEditor(sync)

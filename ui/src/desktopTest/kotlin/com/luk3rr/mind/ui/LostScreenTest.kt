@@ -134,4 +134,20 @@ class LostScreenTest {
         waitForIdle()
         onNodeWithText("Genética").assertIsDisplayed()
     }
+
+    @Test
+    fun escClosesTheQuestionAndTheRefusalOfARestore() = runComposeUiTest {
+        val sync = ScriptedSync(status())
+        val topic = lostVersion("Genética", HistoryKind.TOPIC, changed = listOf("name"))
+        sync.lostNow = LostList(NOW, listOf(topic))
+        sync.restoration = Restoration.Refused(RestoreRefusal.NAME_TAKEN, "Genética")
+        open(sync)
+        onNodeWithTag("lost-${topic.key}").performClick()
+        onNodeWithTag("lost-restore-${topic.key}").performClick()
+        escCloses("lost-restore-confirm")
+        onNodeWithTag("lost-restore-${topic.key}").performClick()
+        onNodeWithTag("lost-restore-confirm").performClick()
+        waitForIdle()
+        escCloses("lost-refusal-ok")
+    }
 }

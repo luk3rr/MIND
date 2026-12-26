@@ -111,6 +111,15 @@ class PdfPickerTest {
     }
 
     @Test
+    fun escClosesThePickerOfPdfs() = runComposeUiTest {
+        openLibrary()
+        read(1)
+        click("pdf-add")
+        waitFor("picker-material-1")
+        escCloses("picker-close")
+    }
+
+    @Test
     fun theListAtTheCornerAndTheNarrowHeaderAskForAnotherToo() = runComposeUiTest {
         openLibrary(width = 500)
         read(1)

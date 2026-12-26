@@ -46,6 +46,7 @@ class BookCopiesScreenTest {
 
     private fun ComposeUiTest.start(acervo: ScriptedAcervo, pick: BookPicker? = null) {
         setContent {
+            AttachBack()
             Box(Modifier.width(1000.dp).fillMaxHeight()) {
                 MindApp(
                     { ScriptedCore(ScriptedStudy(cards(1)), acervo = acervo) },
@@ -83,6 +84,17 @@ class BookCopiesScreenTest {
         onNodeWithTag("book-cancel-r", useUnmergedTree = true).performClick()
         waitFor("book-fetch-r")
         assertEquals(listOf("ask:r", "cancel:r"), acervo.calls)
+    }
+
+    @Test
+    fun escClosesTheDialogsThatFetchAndRemoveACopy() = runComposeUiTest {
+        start(tablet(remoteBook("r", "Princípios de Química"), book("a", "Cálculo").copy(managed = true)))
+        waitFor("book-r")
+        onNodeWithTag("book-fetch-r", useUnmergedTree = true).performClick()
+        escCloses("book-confirm")
+        onNodeWithTag("book-menu-a").performClick()
+        onNodeWithTag("book-drop-a").performClick()
+        escCloses("book-confirm")
     }
 
     @Test

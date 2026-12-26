@@ -89,6 +89,29 @@ class BoardScreensTest {
     }
 
     @Test
+    fun escClosesWhatIsOnTopOfTheBoardOneAtATime() = runComposeUiTest {
+        openBoard()
+        addTask("Funções")
+        press("task-t0")
+        press("task-delete")
+        escCloses("task-delete-confirm")
+        onNodeWithTag("task-save").assertExists()
+        escCloses("task-save")
+        press("board-lanes")
+        press("lane-delete-s0-l0")
+        escCloses("lane-delete-confirm")
+        escCloses("lane-close")
+        onNodeWithTag("lane-s0-l0").assertExists()
+    }
+
+    @Test
+    fun escClosesTheDialogOfThePrefix() = runComposeUiTest {
+        openBoard()
+        press("board-prefix")
+        escCloses("prefix-cancel")
+    }
+
+    @Test
     fun thePrefixOfABoardPutsAnIdBeforeTheTitleOfItsCards() = runComposeUiTest {
         openBoard(task = "Funções")
         assertTaskIn("s0-l0", "Funções")

@@ -270,6 +270,14 @@ class SyncScreensTest {
     }
 
     @Test
+    fun escClosesTheQuestionAboutForgetting() = runComposeUiTest {
+        open(ScriptedSync(status()))
+        goToDevices()
+        onNodeWithTag("forget-tablet").performScrollTo().performClick()
+        escCloses("forget-confirm")
+    }
+
+    @Test
     fun anOfflineDeviceCanGetAnAddressByHand() = runComposeUiTest {
         val sync = ScriptedSync(status(devices = listOf(device(online = false))))
         open(sync)

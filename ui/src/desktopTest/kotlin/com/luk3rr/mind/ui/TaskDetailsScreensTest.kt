@@ -184,4 +184,18 @@ class TaskDetailsScreensTest {
         assertCard("t0", "Aula")
         assertCard("t0", "Resumo")
     }
+
+    @Test
+    fun escClosesTheCalendarAndTheCategoriesBeforeTheTask() = runComposeUiTest {
+        openBoard()
+        press("board-new-task")
+        type("task-title", "um")
+        pressInside("task-due")
+        escCloses("task-due-calendar")
+        pressInside("task-edit-markers")
+        pressInside("marker-delete-m1")
+        escCloses("marker-delete-confirm")
+        escCloses("marker-close")
+        onNodeWithTag("task-title").assertTextContains("um")
+    }
 }

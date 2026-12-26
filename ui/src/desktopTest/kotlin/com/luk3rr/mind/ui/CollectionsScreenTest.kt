@@ -50,7 +50,10 @@ class CollectionsScreenTest {
         ScriptedCore(ScriptedStudy(cards(1)), workspaces = workspaces(), collections = collections)
 
     private fun androidx.compose.ui.test.ComposeUiTest.openFolder(core: ScriptedCore) {
-        setContent { com.luk3rr.mind.ui.app.MindApp({ core }, "/data", { NOW }, { 0 }) }
+        setContent {
+            AttachBack()
+            com.luk3rr.mind.ui.app.MindApp({ core }, "/data", { NOW }, { 0 })
+        }
         onNodeWithText("Abrir").performClick()
         waitForIdle()
     }
@@ -126,6 +129,36 @@ class CollectionsScreenTest {
         waitForIdle()
         assertEquals(setOf(2, 3), data.rows.first { it.uid == "c2" }.workspaceIds)
         assertEquals(setOf(3), data.rows.first { it.name == "Nova" }.workspaceIds)
+    }
+
+    @Test
+    fun escClosesEachDialogOfTheCollections() = runComposeUiTest {
+        openFolder(core())
+        onNodeWithTag("collection-new").performClick()
+        escCloses("collection-name")
+        onNodeWithTag("collection-more-c1").performClick()
+        onNodeWithTag("collection-rename-c1").performClick()
+        escCloses("collection-name")
+        onNodeWithTag("collection-more-c1").performClick()
+        onNodeWithTag("collection-delete-c1").performClick()
+        escCloses("collection-delete-confirm")
+        onNodeWithTag("collections-3").performClick()
+        escCloses("assign-confirm")
+    }
+
+    @Test
+    fun escClosesTheDrawerOfTheCollectionsInANarrowWindow() = runComposeUiTest {
+        setContent {
+            AttachBack()
+            Box(Modifier.width(500.dp).fillMaxHeight()) {
+                com.luk3rr.mind.ui.app.MindApp({ core() }, "/data", { NOW }, { 0 })
+            }
+        }
+        onNodeWithText("Abrir").performClick()
+        waitForIdle()
+        onNodeWithTag("collections-open").performClick()
+        escCloses("collection-new")
+        onNodeWithTag("collections-open").assertExists()
     }
 
     @Test
@@ -210,6 +243,7 @@ class CollectionsScreenTest {
 
     private fun androidx.compose.ui.test.ComposeUiTest.openBackup(core: ScriptedCore) {
         setContent {
+            AttachBack()
             com.luk3rr.mind.ui.app.MindApp(
                 { core },
                 "/data",
@@ -269,6 +303,16 @@ class CollectionsScreenTest {
         waitForIdle()
         assertEquals(listOf("prepare", "cancel"), data.imports)
         assertEquals(2, data.rows.size)
+    }
+
+    @Test
+    fun escClosesTheBackupOfTheCollectionsAndThePreviewOfAnImport() = runComposeUiTest {
+        openBackup(core())
+        onNodeWithTag("collections-import").performClick()
+        waitForIdle()
+        escCloses("collections-import-cancel")
+        onNodeWithTag("collections-backup").performClick()
+        escCloses("collections-backup-close")
     }
 
     @Test

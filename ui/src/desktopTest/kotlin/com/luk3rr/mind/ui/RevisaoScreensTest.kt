@@ -178,6 +178,14 @@ class RevisaoScreensTest {
     }
 
     @Test
+    fun escClosesTheSourceOfAnItem() = runTallUiTest {
+        open(review(), runId = 1)
+        onNodeWithTag("source-1").performClick()
+        waitForIdle()
+        escCloses("source-close")
+    }
+
+    @Test
     fun readOnlyShowsTheItemsWithoutTheWaysToChangeThem() = runTallUiTest {
         open(review(), readOnly = true, runId = 1)
         onNodeWithText("O que é uma célula?").assertIsDisplayed()

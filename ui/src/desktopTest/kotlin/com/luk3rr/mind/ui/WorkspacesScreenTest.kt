@@ -37,7 +37,10 @@ class WorkspacesScreenTest {
         ScriptedCore(ScriptedStudy(cards(1)), workspaces = registry)
 
     private fun androidx.compose.ui.test.ComposeUiTest.openFolder(core: ScriptedCore) {
-        setContent { com.luk3rr.mind.ui.app.MindApp({ core }, "/data", { NOW }, { 0 }) }
+        setContent {
+            AttachBack()
+            com.luk3rr.mind.ui.app.MindApp({ core }, "/data", { NOW }, { 0 })
+        }
         onNodeWithText("Abrir").performClick()
         waitForIdle()
     }
@@ -52,6 +55,17 @@ class WorkspacesScreenTest {
         waitForIdle()
         onNodeWithText("Estatística").assertIsDisplayed()
         assertEquals(3, registry.rows.size)
+    }
+
+    @Test
+    fun escClosesEachDialogOfTheWorkspaces() = runComposeUiTest {
+        openFolder(core())
+        onNodeWithTag("workspace-new").performClick()
+        escCloses("workspace-name")
+        onNodeWithTag("rename-2").performClick()
+        escCloses("workspace-name")
+        onNodeWithTag("delete-2").performClick()
+        escCloses("workspace-confirm")
     }
 
     @Test

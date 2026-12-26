@@ -119,6 +119,7 @@ class PictureRowsTest {
         images = withPictures(JsonObject(emptyMap()), "front", refs.toList())
         val loader = PictureLoader(ScriptedCore(ScriptedStudy(cards(1)), images = api), 1)
         setContent {
+            AttachBack()
             var current by mutableStateOf(images)
             CompositionLocalProvider(LocalPictures provides loader, LocalImagePicker provides { bytes }) {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
@@ -203,5 +204,12 @@ class PictureRowsTest {
         onNodeWithTag("adjust-use").assertIsNotEnabled()
         press("adjust-cancel")
         onNodeWithTag("adjust-problem").assertDoesNotExist()
+    }
+
+    @Test
+    fun escClosesTheAdjustOfAPicture() = runComposeUiTest {
+        editor(ImageRef(GONE))
+        click("picture-edit-front-0")
+        escCloses("adjust-cancel")
     }
 }

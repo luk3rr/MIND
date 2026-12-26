@@ -145,6 +145,16 @@ class PlanBackupScreensTest {
     }
 
     @Test
+    fun escClosesThePreviewOfAPlanImport() = runComposeUiTest {
+        val planning = ScriptedPlanning("Álgebra" to null)
+        planning.offered = planning.offered.copy(current = PlanningCounts(1, 0, 0))
+        open(planning, width = 500)
+        press("plan-more")
+        press("plan-import")
+        escCloses("import-cancel")
+    }
+
+    @Test
     fun anEmptyPlanningImportsWithNothingToReplace() = runComposeUiTest {
         val planning = ScriptedPlanning()
         open(planning)

@@ -133,6 +133,17 @@ class NotebookAndTopicsScreensTest {
     }
 
     @Test
+    fun escClosesEachDialogOfATopic() = runComposeUiTest {
+        show(core())
+        goTo(Section.ESTATISTICAS)
+        waitForIdle()
+        for (action in listOf("rename-3", "merge-3", "delete-3")) {
+            chooseFromMenu("more-topic-3", action)
+            escCloses("topic-confirm")
+        }
+    }
+
+    @Test
     fun aNameInUseExplainsThatMergingIsTheWay() = runComposeUiTest {
         show(core())
         goTo(Section.ESTATISTICAS)

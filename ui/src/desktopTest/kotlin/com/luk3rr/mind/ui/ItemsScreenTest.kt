@@ -154,6 +154,17 @@ class ItemsScreenTest {
     }
 
     @Test
+    fun escClosesTheDialogsOfTheSelection() = runComposeUiTest {
+        open(core())
+        tap("catalog-select-1")
+        tap("items-discard")
+        escCloses("items-discard-confirm")
+        tap("items-topic")
+        escCloses("bulk-topic-confirm")
+        onNodeWithTag("items-selected").assertExists()
+    }
+
+    @Test
     fun anItemIsEditedFromTheList() = runComposeUiTest {
         open(core())
 

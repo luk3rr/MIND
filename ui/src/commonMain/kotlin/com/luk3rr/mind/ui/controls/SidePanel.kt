@@ -33,6 +33,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.luk3rr.mind.ui.app.SystemBack
 import com.luk3rr.mind.ui.theme.Corners
 import com.luk3rr.mind.ui.theme.LocalPalette
 import com.luk3rr.mind.ui.theme.Space
@@ -64,6 +65,7 @@ fun SidePanelLayout(
         Box(modifier) {
             content()
             if (open) {
+                SystemBack(enabled = true, dismiss)
                 val shade = LocalPalette.current.frame.copy(alpha = SCRIM)
                 Box(Modifier.fillMaxSize().background(shade).clickable(onClick = dismiss))
                 Box(sized) { panel() }

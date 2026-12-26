@@ -27,6 +27,7 @@ import com.luk3rr.mind.core.contract.SubjectInfo
 import com.luk3rr.mind.core.contract.SubjectSource
 import com.luk3rr.mind.ui.app.BibliotecaModel
 import com.luk3rr.mind.ui.app.PickedItem
+import com.luk3rr.mind.ui.app.QuickSwitch
 import com.luk3rr.mind.ui.app.Section
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -199,6 +200,34 @@ class LibraryScreensTest {
         waitForIdle()
         onNodeWithTag("library-add-notice").assertTextContains("exemplo.com", substring = true)
         assertEquals(listOf("exemplo", "https://exemplo.com/a"), materials.pages)
+    }
+
+    @Test
+    fun escClosesTheMenuAndEachDialogOfAMaterial() = runComposeUiTest {
+        open(library())
+        onNodeWithTag("library-add-page").performClick()
+        escCloses("material-text")
+        onNodeWithTag("more-material-1").performClick()
+        escCloses("details-1")
+        val dialogs = listOf(
+            "details-1" to "details-close",
+            "rename-1" to "material-confirm",
+            "subject-1" to "material-confirm",
+            "delete-material-1" to "material-confirm",
+            "tags-menu-1" to "tags-done",
+        )
+        for ((action, dialog) in dialogs) {
+            chooseFromMenu("more-material-1", action)
+            escCloses(dialog)
+        }
+    }
+
+    @Test
+    fun escClosesTheGoToDialog() = runComposeUiTest {
+        val switch = QuickSwitch()
+        show(ScriptedCore(ScriptedStudy(cards(1))), quickSwitch = switch)
+        runOnIdle { switch.show() }
+        escCloses("switch-query")
     }
 
     @Test

@@ -95,6 +95,15 @@ class MindAppTest {
     }
 
     @Test
+    fun escClosesTheQuestionAboutWritingInTheFolder() = runComposeUiTest {
+        val core = ScriptedCore(ScriptedStudy(cards(1)), readOnly = true)
+        show(core)
+        onNodeWithTag("claim-open").performClick()
+        escCloses("claim-confirm")
+        assertEquals(0, core.claimed)
+    }
+
+    @Test
     fun aWorkspaceOfAnEarlierVersionOpensOnlyAfterTheFolderIsReleased() = runComposeUiTest {
         val core = ScriptedCore(ScriptedStudy(cards(1)), readOnly = true).also { it.olderUnclaimed = true }
         show(core)

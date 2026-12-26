@@ -106,6 +106,8 @@ Regras de uso:
 - **Menu de contexto:** tudo que tem "Mais" ou "⋯" responde ao botão direito e ao toque longo, com o menu no ponteiro.
   Onde segurar o dedo já significa outra coisa (arrastar no quadro), só o botão direito. Abas fecham com o botão do meio.
 - **Abrir:** "Abrir", "Abrir em nova janela" e "Abrir no sistema", sempre com esses nomes.
+- Esc no PC e o voltar do Android fecham só o que está por cima, nesta ordem: menu, diálogo ou pergunta aberta, campo
+  (só tira o foco), tela. Quem abre algo por cima sem usar `Dialog` ou menu registra o próprio `SystemBack`.
 - Uma `Button` por área. Duas ações principais lado a lado é erro.
 - Só pede confirmação o que não tem volta. Descartar um item (dá para restaurar) e "Limpar a página" (tem desfazer)
   agem na hora; apagar, esquecer um aparelho, remover um livro ou uma chave, limpar o histórico e substituir dados

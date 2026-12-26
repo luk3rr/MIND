@@ -26,6 +26,7 @@ import kotlin.test.assertEquals
 
 /** Fixing the item on the screen while studying and practicing. */
 @OptIn(ExperimentalTestApi::class)
+@Suppress("TooManyFunctions") // one test per behaviour
 class ItemActionsTest {
     private val review = ScriptedReview(
         items = mutableListOf(
@@ -94,6 +95,17 @@ class ItemActionsTest {
         tap("item-discard")
 
         assertEquals(listOf("discardApproved:7"), review.calls)
+    }
+
+    @Test
+    fun escClosesTheDialogsOfAnItemBeingStudied() = runComposeUiTest {
+        study(core())
+        tap("reveal")
+        tap("item-discard")
+        escCloses("item-discard-confirm")
+        tap("item-edit")
+        escCloses("edit-save")
+        assertTrue(review.calls.isEmpty())
     }
 
     @Test

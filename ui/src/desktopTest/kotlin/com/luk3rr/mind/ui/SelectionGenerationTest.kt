@@ -127,6 +127,14 @@ class SelectionGenerationTest {
     }
 
     @Test
+    fun escDoesNotThrowAwayTheDraftsNorMoveTheScreenUnderThem() = runComposeUiTest {
+        openDialog()
+        with(shownBack) { press() }
+        onNodeWithTag("gen-close").assertExists()
+        onNodeWithTag("reader-page-1").assertExists()
+    }
+
+    @Test
     fun aDraftCanBeAdjustedInTheFormBeforeItIsSaved() = runComposeUiTest {
         selection.drafts = listOf(questionSuggestion("Qual é a primeira linha?"), cardSuggestion("Rascunho?"))
         openDialog()

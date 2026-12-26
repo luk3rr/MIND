@@ -761,8 +761,10 @@ fun ComposeUiTest.show(
     fullscreen: ((Boolean) -> Unit)? = null,
     mcp: com.luk3rr.mind.core.mcp.McpControl? = null,
 ) {
+    val esc = back ?: TestBack()
+    shownBack = esc
     setContent {
-        back?.Attach()
+        esc.Attach()
         CompositionLocalProvider(LocalWindowFullscreen provides fullscreen) {
             Box(Modifier.width(width.dp).fillMaxHeight()) {
                 MindApp(

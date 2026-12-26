@@ -315,6 +315,7 @@ internal fun ChangedElsewhere(memory: ChangedElsewhere, state: EditState) {
     val newer = memory.newer ?: return
     Column(Modifier.testTag("edit-elsewhere"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text("Este item mudou em outro aparelho. O que você digitou continua aqui.")
+        SystemBack(enabled = memory.confirming) { memory.confirming = false }
         if (memory.confirming) {
             Text("Trocar pelo texto novo? O que você digitou será perdido.")
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

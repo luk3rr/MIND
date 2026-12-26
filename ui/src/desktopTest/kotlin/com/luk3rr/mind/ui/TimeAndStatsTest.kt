@@ -23,8 +23,10 @@ import com.luk3rr.mind.ui.app.formatClock
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 @OptIn(ExperimentalTestApi::class)
+@Suppress("TooManyFunctions") // one test per behaviour
 class TimeAndStatsTest {
     private fun core(readOnly: Boolean = false, stats: ScriptedStats = ScriptedStats()) =
         ScriptedCore(ScriptedStudy(cards(1)), readOnly = readOnly, stats = stats)
@@ -77,6 +79,16 @@ class TimeAndStatsTest {
     }
 
     @Test
+    fun escClosesTheQuestionAboutDeletingAnInterval() = runTallUiTest {
+        val core = core()
+        show(core)
+        goTo(Section.TEMPO)
+        onAllNodesWithText("Excluir")[0].performScrollTo().performClick()
+        escCloses("delete-confirm")
+        assertTrue(core.timeReport.deleted.isEmpty())
+    }
+
+    @Test
     fun settingsAreSavedAndInvalidOnesExplainTheProblem() = runTallUiTest {
         val core = core()
         show(core)
@@ -91,6 +103,14 @@ class TimeAndStatsTest {
         onNodeWithTag("time-settings-save").performClick()
         waitForIdle()
         assertEquals(90, core.timeReport.settings.dailyGoalMin)
+    }
+
+    @Test
+    fun escClosesTheSettingsOfTheTime() = runTallUiTest {
+        show(core())
+        goTo(Section.TEMPO)
+        onNodeWithTag("time-settings-open").performClick()
+        escCloses("time-settings-save")
     }
 
     @Test

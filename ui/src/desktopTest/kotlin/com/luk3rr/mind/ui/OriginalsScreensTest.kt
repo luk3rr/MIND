@@ -47,6 +47,7 @@ internal fun queued(materialId: Int, title: String, stage: FileStage, size: Long
 @OptIn(ExperimentalTestApi::class)
 class OriginalsScreensTest {
     private fun ComposeUiTest.screen(content: @Composable () -> Unit) = setContent {
+        AttachBack()
         MindTheme(darkTheme = false) {
             Surface(color = MaterialTheme.colorScheme.background) { content() }
         }
@@ -106,6 +107,21 @@ class OriginalsScreensTest {
         onNodeWithTag("open-material-1").performClick()
         waitForIdle()
         assertEquals(listOf(ReaderTarget(1)), opened)
+    }
+
+    @Test
+    fun escClosesTheWarningThatAPdfIsStillArriving() = runDesktopComposeUiTest(WIDE, TALL) {
+        val sync = ScriptedSync(status())
+        sync.queue.value = FilesStatus(true, listOf(queued(2, "Notas de geologia", FileStage.QUEUED)))
+        val model = library(sync, missing = listOf(2))
+        screen {
+            CompositionLocalProvider(LocalPdfReader provides { _: ReaderTarget -> }) {
+                BibliotecaScreen(model, canWrite = true)
+            }
+        }
+        waitForIdle()
+        onNodeWithTag("open-material-2").performClick()
+        escCloses("arriving-ok")
     }
 
     @Test

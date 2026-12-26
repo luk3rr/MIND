@@ -39,6 +39,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.planning.CalendarMonth
 import com.luk3rr.mind.core.planning.DueDates
+import com.luk3rr.mind.ui.app.SystemBack
 import com.luk3rr.mind.ui.theme.LocalPalette
 import com.luk3rr.mind.ui.theme.Space
 
@@ -73,6 +74,7 @@ fun DateField(tag: String, label: String, value: String, today: String, onChange
                 ) { Text("Sem data") }
             }
         }
+        SystemBack(enabled = shown != null) { shown = null }
         shown?.let { month ->
             val days = Days(tag, value, today) {
                 onChange(it)

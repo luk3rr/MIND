@@ -223,6 +223,7 @@ class AcervoScreenTest {
         chooseFolder: (suspend () -> String?)? = null,
     ) {
         setContent {
+            AttachBack()
             Box(Modifier.width(1000.dp).fillMaxHeight()) {
                 MindApp({ core(acervo) }, "/data", { NOW }, { 0 }, memory = memory, chooseFolder = chooseFolder)
             }
@@ -390,6 +391,29 @@ class AcervoScreenTest {
         onNodeWithTag("book-confirm").performClick()
         waitUntil(timeoutMillis = 5_000) { "remove:c" in acervo.calls }
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag("book-c").fetchSemanticsNodes().isEmpty() }
+    }
+
+    @Test
+    fun escClosesTheMenuAndEachDialogOfABook() = runComposeUiTest {
+        start(ScriptedAcervo(LIBRARY.toMutableList()), Prefs().apply { chosen["acervo.folder"] = "/livros" })
+        onNodeWithTag("open-acervo").performClick()
+        waitFor("book-a")
+        onNodeWithTag("book-menu-a").performClick()
+        escCloses("book-remove-a")
+        val dialogs = listOf(
+            "book-remove-a" to "book-confirm",
+            "book-reset-a" to "book-confirm",
+            "book-rename-a" to "book-rename-field",
+            "book-details-a" to "book-details",
+        )
+        for ((action, dialog) in dialogs) {
+            onNodeWithTag("book-menu-a").performClick()
+            onNodeWithTag(action).performClick()
+            waitFor(dialog)
+            escCloses(dialog)
+        }
+        onNodeWithTag("acervo-change-folder").performClick()
+        escCloses("acervo-folder-field")
     }
 
     @Test

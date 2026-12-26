@@ -214,6 +214,13 @@ class ReaderSelectionTest {
     }
 
     @Test
+    fun escClosesTheDialogThatAttachesACut() = runComposeUiTest {
+        cutAndAttach()
+        escCloses("attach-cancel")
+        onNodeWithTag("cut-attach").assertExists()
+    }
+
+    @Test
     fun withoutItemsThereIsNothingToReceiveThePicture() = runComposeUiTest {
         catalog = emptyList()
         cutAndAttach()

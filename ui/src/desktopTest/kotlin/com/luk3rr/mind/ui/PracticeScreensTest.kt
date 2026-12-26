@@ -121,6 +121,14 @@ class PracticeScreensTest {
     }
 
     @Test
+    fun escClosesTheSettingsOfThePractice() = runTallUiTest {
+        show(core())
+        goTo(Section.PRATICAR)
+        onNodeWithTag("practice-settings").performClick()
+        escCloses("practice-settings-save")
+    }
+
+    @Test
     fun skippingAndGoingBackKeepsWhatWasAnswered() = runTallUiTest {
         val practice = ScriptedPractice(listOf(1, 2))
         show(core(practice))

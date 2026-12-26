@@ -218,6 +218,13 @@ class GerarScreenTest {
     }
 
     @Test
+    fun escClosesTheDialogOfTheSubject() = runComposeUiTest {
+        open()
+        click("generate-subject-change")
+        escCloses("generate-subject-confirm")
+    }
+
+    @Test
     fun theOptionalFieldsAreFoldedAndTheHelpOpensWithATouch() = runComposeUiTest {
         open()
         onNodeWithTag("generate-instructions").assertDoesNotExist()

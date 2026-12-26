@@ -154,4 +154,13 @@ class PicturesTest {
         waitForIdle()
         onNodeWithText("Resposta 7").assertIsDisplayed()
     }
+
+    @Test
+    fun escClosesThePictureShownLarge() = runComposeUiTest {
+        show(ScriptedCore(ScriptedStudy(listOf(cardOf(7, images = images))), images = ScriptedImages()))
+        onNodeWithTag("study-now").performClick()
+        waitForIdle()
+        onNodeWithTag("picture-front-0").performClick()
+        escCloses("picture-zoom")
+    }
 }

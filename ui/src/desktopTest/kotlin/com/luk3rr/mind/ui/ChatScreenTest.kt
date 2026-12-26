@@ -87,6 +87,15 @@ class ChatScreenTest {
     }
 
     @Test
+    fun escClosesTheQuestionAboutTheHistory() = runComposeUiTest {
+        chat.history += reply(1, "Pergunta antiga")
+        open()
+        click("chat-clear")
+        escCloses("chat-clear-confirm")
+        assertEquals(1, chat.history.size)
+    }
+
+    @Test
     fun aFolderThatIsOnlyReadDoesNotAsk() = runComposeUiTest {
         open(readOnly = true)
         onNodeWithTag("chat-question").performTextReplacement("O que é osmose?")

@@ -170,4 +170,12 @@ class StudyQueueTest {
         assertEquals(true, saved.enableFuzz)
         assertEquals("5m", saved.relearningSteps)
     }
+
+    @Test
+    fun escClosesTheSettingsOfTheStudy() = runComposeUiTest {
+        open(ScriptedCore(study()))
+        onNodeWithText("Ajustes").performClick()
+        waitForIdle()
+        escCloses("settings-save")
+    }
 }
