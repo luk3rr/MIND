@@ -84,7 +84,8 @@ Todos em `com.luk3rr.mind.ui.controls`, com os mesmos nomes e parâmetros dos do
 | Ligar e desligar | `Checkbox` ou `Switch` do Material | |
 | As ações menos usadas de uma linha ou cartão | `ActionMenu` com `MenuAction` | "Mais" com seta; a ação destrutiva em `danger` |
 | Comparar dados | `DataTable` com `TableColumn` | Cabeçalho discreto em maiúsculas, linhas listradas, números à direita |
-| Escolher uma entre poucas opções | `Segmented` | Todas à vista numa moldura rebaixada, a escolhida preenchida; quebra linha quando não cabe (Gerar itens; "Renderizado" e "Raw" na descrição da tarefa, que tem alça de altura no diálogo largo, com "Expandir") |
+| Mudar várias coisas de uma vez | `BulkBar` com `BulkAction` | Painel logo acima da lista; ver "Seleção em lote" |
+| Escolher uma entre poucas opções | `Segmented` | Todas à vista numa moldura rebaixada, a escolhida preenchida; quebra linha quando não cabe (Gerar itens; "Renderizado" e "Texto" na descrição da tarefa, que tem alça de altura no diálogo largo, com "Expandir") |
 | Explicar um campo ou um bloco | `HelpButton`, ao lado do rótulo | "?" discreto que abre o texto no clique e no toque; a tela não traz parágrafos de instrução, só os erros |
 | Estado de algo | `Pill` | Etiqueta na cor do estado; nunca se clica |
 | Comparar uma taxa | `Meter`, junto do número | Barra curta |
@@ -112,7 +113,18 @@ Regras de uso:
   da linha tocada. Uma tabela nunca rola para o lado: nada fica escondido fora da vista.
 - São principais o que identifica a linha, o que se compara com mais frequência e as ações dela.
 - Números vão à direita, com algarismos de mesma largura.
+- Quando a linha é uma coisa que se edita ou abre, tocar na linha faz isso; as colunas escondidas abrem pela seta.
+  As demais ações da linha ficam no "Mais".
 - As larguras das colunas crescem junto com a letra escolhida.
+
+## Seleção em lote
+
+Listas em cartões com capa entram num modo ("Selecionar" mostra as caixas); tabelas e a Revisão têm as caixas sempre.
+As duas usam a mesma `BulkBar`, logo acima da lista, na mesma ordem: "N selecionados", as ações (a destrutiva escrita em
+`danger`), "Selecionar a página" (só em lista paginada com mais de uma página), "Selecionar todos" (tudo que o filtro e a
+busca deixam passar) e "Cancelar seleção". Com as caixas sempre à vista e nada marcado, ficam só as formas de marcar.
+Ações com o mesmo efeito têm o mesmo nome e a mesma ordem em toda lista: "Atribuir tópico…", "Remover tópico",
+"Aprovar", "Restaurar", "Descartar"; nos materiais, "Tags…" e "Apagar".
 
 ## Moldura
 
@@ -168,6 +180,11 @@ espaço tracejado do tamanho do card se abre onde ele vai cair. A área de solta
 mais alta da mesma linha. Ao soltar, ele assenta no espaço em 200 ms; fora de uma
 raia, ou com o gesto cancelado, volta ao lugar. Perto do topo ou do fim, o quadro rola sozinho. O botão "Mover para"
 continua em todo card.
+
+Na aba Tarefas, as colunas são os estados e cada card pertence a um assunto: soltar numa coluna leva a tarefa para a
+primeira raia daquele estado no assunto dela; a coluna sem raia correspondente não recebe o card. O espaço se abre onde
+o card vai aparecer, já que a ordem ali vem dos assuntos e raias. Em largura menor que 720 dp as colunas viram uma lista
+e só "Mover para" move.
 
 ## ID dos cards do quadro
 
