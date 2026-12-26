@@ -89,7 +89,7 @@ private val TYPE_NAMES =
     mapOf(
         "qa" to "Pergunta e resposta",
         "cloze" to "Lacuna",
-        "compare" to "Comparativo (X vs Y)",
+        "compare" to "Comparação (X vs Y)",
         "true_false" to "Verdadeiro ou falso",
         "certo_errado" to "Certo ou errado",
         "multiple_choice" to "Múltipla escolha",

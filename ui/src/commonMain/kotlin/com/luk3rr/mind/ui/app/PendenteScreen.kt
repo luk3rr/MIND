@@ -58,8 +58,7 @@ fun PendenteScreen(model: PendenteModel, canWrite: Boolean, onBack: () -> Unit) 
                     Card(Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(
-                                "Você tem ${model.count} respostas aguardando. O gabarito sai ao fim do bloco ou na " +
-                                    "virada do dia.",
+                                pendingText(model.count) + ". O gabarito sai ao fim do bloco ou na virada do dia.",
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.testTag("pending-count"),
                             )
@@ -81,3 +80,7 @@ fun PendenteScreen(model: PendenteModel, canWrite: Boolean, onBack: () -> Unit) 
         OutlinedButton(onBack, Modifier.heightIn(min = TOUCH_TARGET).testTag("pending-back")) { Text("Voltar") }
     }
 }
+
+/** "Você tem 1 resposta aguardando", for who waits for the feedback of some answers. */
+internal fun pendingText(count: Int) =
+    "Você tem " + (if (count == 1) "1 resposta" else "$count respostas") + " aguardando"

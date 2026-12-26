@@ -32,11 +32,11 @@ private val ORIGINS = listOf(
 internal fun originLabel(origin: String) = ORIGINS.firstOrNull { it.first == origin }?.second ?: origin
 
 private fun statusChoiceLabel(choice: StatusChoice) = when (choice) {
-    StatusChoice.IN_USE -> "em uso"
-    StatusChoice.DRAFT -> "rascunhos"
-    StatusChoice.APPROVED -> "aprovados"
-    StatusChoice.DISCARDED -> "descartados"
-    StatusChoice.ALL -> "todos"
+    StatusChoice.IN_USE -> "Em uso"
+    StatusChoice.DRAFT -> "Rascunhos"
+    StatusChoice.APPROVED -> "Aprovados"
+    StatusChoice.DISCARDED -> "Descartados"
+    StatusChoice.ALL -> "Todos"
 }
 
 /** A menu with "Todos" and one choice for each value, which changes one field of the filter. */

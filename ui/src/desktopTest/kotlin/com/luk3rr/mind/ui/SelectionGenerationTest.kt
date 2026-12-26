@@ -105,7 +105,7 @@ class SelectionGenerationTest {
             },
         )
         assertEquals(1 to QUOTE, sent.page to sent.text)
-        onNodeWithTag("gen-discarded").performScrollTo().assertTextContains("2 item(ns)", substring = true)
+        onNodeWithTag("gen-discarded").performScrollTo().assertTextContains("2 itens descartados", substring = true)
 
         reach("gen-save-1")
         val input = authoring.created.single()

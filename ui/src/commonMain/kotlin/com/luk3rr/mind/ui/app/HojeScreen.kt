@@ -133,7 +133,7 @@ private fun PendingFeedback(count: Int, onPending: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                "Você tem $count respostas aguardando feedback.",
+                pendingText(count) + " feedback.",
                 Modifier.weight(1f).testTag("pending-banner"),
             )
             OutlinedButton(onClick = onPending, modifier = Modifier.testTag("pending-open")) {

@@ -35,7 +35,7 @@ internal enum class GenerationKind(val wire: String, val label: String, val most
 internal val CARD_TYPES = linkedMapOf(
     "qa" to "Pergunta e resposta",
     "cloze" to "Lacuna",
-    "compare" to "Comparativo (X vs Y)",
+    "compare" to "Comparação (X vs Y)",
     "true_false" to "Verdadeiro ou falso",
 )
 internal val QUESTION_PROFILES = linkedMapOf(

@@ -174,8 +174,8 @@ private fun QuestionForm(model: NovoItemModel) {
         }
         keys.forEach { (key, label) -> Chip(label, model.answer == key, "novo-answer-$key") { model.answer = key } }
     }
-    PictureEditor(model.images, "explanation", "explicação", {
-        TextField("Explicação", model.explanation, "novo-explanation") { model.explanation = it }
+    PictureEditor(model.images, "explanation", "comentário", {
+        TextField("Comentário", model.explanation, "novo-explanation") { model.explanation = it }
     }) { model.images = it }
 }
 

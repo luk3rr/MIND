@@ -236,11 +236,25 @@ private fun Current(file: FileState) {
 @Composable
 private fun Notes(noSpace: Int, large: Int, noDevice: Int) {
     val notes = listOfNotNull(
-        "Baixar deixaria menos de 1 GB livre: $noSpace arquivo(s) esperam espaço; o app tenta de novo na próxima troca."
+        (
+            "Baixar deixaria menos de 1 GB livre: " +
+                countText(noSpace, "arquivo espera", "arquivos esperam") +
+                " espaço; o app tenta de novo na próxima troca."
+            )
             .takeIf { noSpace > 0 },
-        "$large material(is) acima de 200 MB não foram baixados; use \"Baixar neste aparelho\" na Biblioteca."
+        (
+            countText(
+                large,
+                "material acima de 200 MB não foi baixado",
+                "materiais acima de 200 MB não foram baixados",
+            ) +
+                "; use \"Baixar neste aparelho\" na Biblioteca."
+            )
             .takeIf { large > 0 },
-        "$noDevice arquivo(s) esperam um aparelho que os tenha; a próxima troca tenta de novo.".takeIf { noDevice > 0 },
+        (
+            countText(noDevice, "arquivo espera um aparelho que o tenha", "arquivos esperam um aparelho que os tenha") +
+                "; a próxima troca tenta de novo."
+            ).takeIf { noDevice > 0 },
     )
     notes.forEach {
         Text(

@@ -22,14 +22,14 @@ import com.luk3rr.mind.core.planning.within
 import com.luk3rr.mind.ui.controls.TextButton
 import com.luk3rr.mind.ui.theme.Space
 
-private const val ANY_MASCULINE = "todos"
-private const val ANY_FEMININE = "todas"
+private const val ANY_MASCULINE = "Todos"
+private const val ANY_FEMININE = "Todas"
 
 private fun dueName(due: DueFilter?): String = when (due) {
     null -> ANY_MASCULINE
-    DueFilter.OVERDUE -> "vencido"
-    DueFilter.UPCOMING -> "a vencer"
-    DueFilter.NONE -> "sem prazo"
+    DueFilter.OVERDUE -> "Vencido"
+    DueFilter.UPCOMING -> "A vencer"
+    DueFilter.NONE -> "Sem prazo"
 }
 
 /** The filters of the tasks, which combine; they stay while the person goes between the screens of the planning. */

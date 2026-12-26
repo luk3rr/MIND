@@ -135,14 +135,18 @@ private fun Outcome(model: SelectionGeneration, scope: CoroutineScope, onEdit: (
     if (model.waiting) Text("Pedindo ao modelo…")
     model.problem?.let { Text(it, Modifier.testTag("gen-problem"), color = MaterialTheme.colorScheme.error) }
     if (model.rows.isNotEmpty()) {
-        Text("${model.rows.size} rascunho(s) do trecho", style = MaterialTheme.typography.titleMedium)
+        Text(
+            "${countText(model.rows.size, "rascunho", "rascunhos")} do trecho",
+            style = MaterialTheme.typography.titleMedium,
+        )
     } else if (model.asked && !model.waiting && model.problem == null) {
         Text("Nenhum item gerado para este pedido.", Modifier.testTag("gen-none"))
     }
     model.rows.forEach { Draft(model, it, scope, onEdit) }
     if (model.discarded > 0) {
         Text(
-            "${model.discarded} item(ns) descartado(s): citação fora do trecho, texto inválido ou repetido.",
+            countText(model.discarded, "item descartado", "itens descartados") +
+                ": citação fora do trecho, texto inválido ou repetido.",
             Modifier.testTag("gen-discarded"),
         )
     }
