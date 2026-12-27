@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<title>Menções na descrição</title>
+<style>
+.m{--bg:#282A36;--panel:#21222C;--raised:#343746;--line:#44475A;--text:#F8F8F2;--muted:#A7ABBE;--accent:#BD93F9;--danger:#FF5555;--onAccent:#21222C;font:14px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--text);padding:16px;border-radius:10px}
+.m.light{--bg:#FFFBEB;--panel:#F5F0DC;--raised:#fff;--line:#D9D4C0;--text:#1F1F1F;--muted:#5F5A45;--accent:#644AC9;--danger:#CB3A2A;--onAccent:#fff}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+button{font:inherit;color:var(--text);background:var(--raised);border:1px solid var(--line);border-radius:6px;padding:4px 10px;cursor:pointer}
+button[aria-pressed=true]{background:var(--accent);color:var(--onAccent)}
+.dlg{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;min-height:330px}
+.head{display:flex;justify-content:space-between;margin:8px 0 4px;color:var(--muted);font-size:12px}
+.box{border:1px solid var(--line);border-radius:6px;padding:10px;min-height:96px;position:relative}
+.chip{color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,transparent);border-radius:4px;padding:0 4px;white-space:nowrap}
+.chip.broken{color:var(--danger);background:color-mix(in srgb,var(--danger) 16%,transparent);text-decoration:line-through}
+.pop{margin-top:4px;width:min(440px,100%);background:var(--raised);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px #0006;overflow:hidden}
+.row{display:flex;gap:10px;align-items:center;padding:8px 10px;min-height:40px}
+.row.on{background:color-mix(in srgb,var(--accent) 24%,transparent)}
+.kind{font-size:11px;border:1px solid var(--line);border-radius:4px;padding:0 5px;color:var(--muted);width:64px;text-align:center;flex:none}
+.name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.where{color:var(--muted);font-size:12px;white-space:nowrap}
+.menu{width:240px;background:var(--raised);border:1px solid var(--line);border-radius:8px;margin:4px 0 0 90px;padding:4px 0;box-shadow:0 8px 24px #0006}
+.menu div{padding:8px 12px}.menu small{color:var(--muted);display:block}
+.cur{border-left:2px solid var(--accent);margin-left:1px}
+.note{color:var(--muted);font-size:12px;margin-top:10px}
+section{display:none}section.on{display:block}
+</style>
+<div class="m" id="m">
+<nav>
+<button data-s="type" aria-pressed="true">Digitando @</button>
+<button data-s="render">Menção e menu</button>
+<button data-s="broken">Link quebrado</button>
+<button data-s="text">Modo Texto</button>
+<button id="theme">Tema claro/escuro</button>
+</nav>
+<div class="dlg">
+<b>Tarefa <span style="color:var(--muted)">PORT-12</span></b>
+
+<section id="type" class="on">
+<div class="head"><span>Descrição</span><span>Renderizado · <b>Texto</b></span></div>
+<div class="box">Ler antes da aula: @cra<span class="cur"></span></div>
+<div class="pop">
+<div class="row on"><span class="kind">Material</span><span class="name">Guia de crase.pdf</span><span class="where">Português</span></div>
+<div class="row"><span class="kind">Card</span><span class="name">PORT-7 Exercícios de crase</span><span class="where">Português</span></div>
+<div class="row"><span class="kind">Livro</span><span class="name">Gramática: crase e regência</span><span class="where">Acervo</span></div>
+<div class="row"><span class="kind">Material</span><span class="name">Resumo de crase</span><span class="where">Concursos</span></div>
+</div>
+<div class="note">↑↓ escolhem, Enter ou Tab inserem, Esc fecha só a lista. Toque ou clique também. Sem resultado: "Nada encontrado".</div>
+</section>
+
+<section id="render">
+<div class="head"><span>Descrição</span><span><b>Renderizado</b> · Texto</span></div>
+<div class="box">Ler antes da aula: <span class="chip">@Guia de crase</span><br>Depois fazer <span class="chip">@PORT-7 Exercícios de crase</span></div>
+<div class="menu"><div>Abrir</div><div>Abrir em nova janela<small>só no PC, material ou livro em PDF</small></div></div>
+<div class="note">O menu abre no ponteiro ao clicar ou tocar na menção. Em card e assunto, só "Abrir". O nome é sempre o atual do alvo.</div>
+</section>
+
+<section id="broken">
+<div class="head"><span>Descrição</span><span><b>Renderizado</b> · Texto</span></div>
+<div class="box">Ler antes da aula: <span class="chip broken">@Guia antigo</span></div>
+<div class="menu"><div style="color:var(--muted)">Não encontrado neste aparelho</div><div style="color:var(--danger)">Remover menção</div></div>
+<div class="note">Alvo apagado (ou que ainda não chegou a este aparelho). O texto continua lá, com o último nome conhecido.</div>
+</section>
+
+<section id="text">
+<div class="head"><span>Descrição</span><span>Renderizado · <b>Texto</b></span></div>
+<div class="box" style="font-family:monospace">Ler antes da aula: <span class="chip">@Guia de crase</span><span class="cur"></span><br>- [ ] resolver <span class="chip">@PORT-7 Exercícios de crase</span></div>
+<div class="note">A menção é um bloco só: o cursor pula por cima e Backspace apaga tudo. Clicar nela abre o mesmo menu. Copiar e colar o texto leva o link junto.</div>
+</section>
+</div>
+</div>
+<script>
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{
+document.querySelectorAll('[data-s]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.s));});
+document.getElementById('theme').onclick=()=>document.getElementById('m').classList.toggle('light');
+</script>
+</html>
