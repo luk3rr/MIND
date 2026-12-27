@@ -28,9 +28,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.ui.app.openIcon
 import com.luk3rr.mind.ui.theme.Space
@@ -66,6 +68,7 @@ internal fun <T> TableRow(
     tag: String?,
     detail: (@Composable (T) -> Unit)? = null,
     onPress: (() -> Unit)? = null,
+    needs: (TableColumn<T>, Dp) -> Unit = { _, _ -> },
 ) {
     var open by remember { mutableStateOf(false) }
     val expands = layout.hidden.isNotEmpty() || detail != null
@@ -83,7 +86,13 @@ internal fun <T> TableRow(
                     Box(
                         Modifier.width(layout.widths[index]),
                         contentAlignment = if (column.numeric) Alignment.CenterEnd else Alignment.CenterStart,
-                    ) { Cell(column, row) }
+                    ) {
+                        if (column.fit) {
+                            Box(Modifier.reportingWidth { needs(column, it) }) { Cell(column, row) }
+                        } else {
+                            Cell(column, row)
+                        }
+                    }
                 }
                 if (expands) {
                     Icon(
@@ -100,6 +109,13 @@ internal fun <T> TableRow(
             if (open) detail?.invoke(row)
         }
     }
+}
+
+/** Tells [report] how wide the content would be in one line, whatever room it is given. */
+private fun Modifier.reportingWidth(report: (Dp) -> Unit) = layout { measurable, constraints ->
+    report(measurable.maxIntrinsicWidth(constraints.maxHeight).toDp())
+    val placeable = measurable.measure(constraints)
+    layout(placeable.width, placeable.height) { placeable.place(0, 0) }
 }
 
 @Composable

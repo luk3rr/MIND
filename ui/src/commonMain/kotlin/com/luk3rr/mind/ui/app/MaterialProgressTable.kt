@@ -24,6 +24,7 @@ import com.luk3rr.mind.ui.controls.DataTable
 import com.luk3rr.mind.ui.controls.OutlinedButton
 import com.luk3rr.mind.ui.controls.Pill
 import com.luk3rr.mind.ui.controls.TableColumn
+import com.luk3rr.mind.ui.controls.actionColumn
 import com.luk3rr.mind.ui.theme.Space
 
 private val TITLE_WIDTH = 170.dp
@@ -72,7 +73,7 @@ private fun columns(actions: MaterialActions) = listOf(
     TableColumn("Acerto", ACCURACY_WIDTH, numeric = true, primary = true) {
         Accuracy(it.accuracy, it.smallSample && it.events > 0)
     },
-    TableColumn("", ACTIONS_WIDTH, primary = true) { Buttons(it, actions) },
+    actionColumn(ACTIONS_WIDTH) { Buttons(it, actions) },
 )
 
 @Composable

@@ -153,6 +153,9 @@ Regras de uso:
 - Quando a linha é uma coisa que se edita ou abre, tocar na linha faz isso; as colunas escondidas abrem pela seta.
   As demais ações da linha ficam no "Mais".
 - As larguras das colunas crescem junto com a letra escolhida.
+- A coluna dos botões da linha é uma `actionColumn`: ela nunca é mais estreita que o botão escrito em uma linha; se
+  faltar espaço, cedem as colunas que crescem ou saem as secundárias.
+- Uma palavra de um rótulo de botão nunca quebra ao meio; os controles de `ui/controls` já garantem isso.
 
 ## Seleção em lote
 

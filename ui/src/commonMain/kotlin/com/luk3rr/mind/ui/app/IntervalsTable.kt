@@ -19,7 +19,7 @@ import com.luk3rr.mind.core.contract.SessionInfo
 import com.luk3rr.mind.ui.controls.Card
 import com.luk3rr.mind.ui.controls.DangerButton
 import com.luk3rr.mind.ui.controls.DataTable
-import com.luk3rr.mind.ui.controls.TableColumn
+import com.luk3rr.mind.ui.controls.actionColumn
 import com.luk3rr.mind.ui.controls.textColumn
 import com.luk3rr.mind.ui.theme.Space
 
@@ -38,7 +38,7 @@ internal fun Intervals(sessions: List<SessionInfo>, canWrite: Boolean, onDelete:
         textColumn("Duração", DURATION_WIDTH, numeric = true, primary = true) { formatClock(it.seconds) },
         textColumn("Tópico", NAME_WIDTH, grow = 1f) { it.topicName ?: "—" },
         textColumn("Material", NAME_WIDTH, grow = 1f) { it.materialTitle ?: "—" },
-        TableColumn<SessionInfo>("", ACTION_WIDTH, primary = true) { session ->
+        actionColumn<SessionInfo>(ACTION_WIDTH) { session ->
             DangerButton({ onDelete(session) }) { Text("Apagar") }
         }.takeIf { canWrite },
     )

@@ -30,6 +30,7 @@ import com.luk3rr.mind.ui.controls.MenuAction
 import com.luk3rr.mind.ui.controls.Pill
 import com.luk3rr.mind.ui.controls.TableColumn
 import com.luk3rr.mind.ui.controls.TextButton
+import com.luk3rr.mind.ui.controls.actionColumn
 import com.luk3rr.mind.ui.theme.LocalPalette
 import com.luk3rr.mind.ui.theme.Space
 import kotlinx.coroutines.launch
@@ -80,7 +81,7 @@ private fun selection(model: ItemsModel) = TableColumn<ItemInfo>("", CHECK_WIDTH
     Checkbox(item.id in model.selected, { model.toggle(item.id) }, Modifier.testTag("catalog-select-${item.id}"))
 }
 
-private fun actions(model: ItemsModel) = TableColumn<ItemInfo>("", ACTIONS_WIDTH, primary = true) { item ->
+private fun actions(model: ItemsModel) = actionColumn<ItemInfo>(ACTIONS_WIDTH) { item ->
     val scope = rememberCoroutineScope()
     val discarded = item.status == "discarded"
     Row(verticalAlignment = Alignment.CenterVertically) {

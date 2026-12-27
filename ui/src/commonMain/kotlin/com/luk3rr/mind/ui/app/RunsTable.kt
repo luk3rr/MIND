@@ -28,6 +28,7 @@ import com.luk3rr.mind.ui.controls.OutlinedButton
 import com.luk3rr.mind.ui.controls.Pill
 import com.luk3rr.mind.ui.controls.TableColumn
 import com.luk3rr.mind.ui.controls.TextButton
+import com.luk3rr.mind.ui.controls.actionColumn
 import com.luk3rr.mind.ui.controls.textColumn
 import com.luk3rr.mind.ui.theme.LocalPalette
 import com.luk3rr.mind.ui.theme.Space
@@ -55,7 +56,7 @@ internal fun RunsTable(runs: List<RunView>, handlers: RunHandlers) {
         TableColumn("Situação", STATUS_WIDTH, primary = true) { Status(it) },
         textColumn("Itens", ITEMS_WIDTH, numeric = true, primary = true) { "${it.generated}/${it.requested}" },
         textColumn("Custo", COST_WIDTH, numeric = true) { fineDollars(it.costUsd) },
-        TableColumn("", ACTION_WIDTH, primary = true) { Act(it, handlers) },
+        actionColumn(ACTION_WIDTH) { Act(it, handlers) },
     )
     Card(Modifier.fillMaxWidth()) {
         DataTable(columns, runs, { it.id }, Modifier.padding(vertical = Space.xs), rowTag = { "generation-${it.id}" })

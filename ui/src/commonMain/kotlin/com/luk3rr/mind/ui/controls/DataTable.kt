@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -27,7 +29,7 @@ internal const val STRIPE = 0.35f
 /**
  * One column of a [DataTable]. [width] is the room it needs with letters of the normal size, and [grow] its share of
  * what is left over, or of what is missing. Numbers are [numeric] and line up on the right; [primary] columns stay
- * however narrow the window is.
+ * however narrow the window is. A column that [fit]s is never narrower than its content written in one line.
  */
 class TableColumn<T>(
     val title: String,
@@ -35,6 +37,7 @@ class TableColumn<T>(
     val grow: Float = 0f,
     val numeric: Boolean = false,
     val primary: Boolean = false,
+    val fit: Boolean = false,
     val cell: @Composable (T) -> Unit,
 )
 
@@ -60,8 +63,9 @@ internal fun <T> layoutOf(
     available: Dp,
     textScale: Float = 1f,
     opens: Boolean = false,
+    fitted: Map<Int, Dp> = emptyMap(),
 ): TableLayout<T> {
-    fun needed(column: TableColumn<T>) = column.width * textScale
+    fun needed(column: TableColumn<T>) = maxOf(column.width * textScale, fitted[columns.indexOf(column)] ?: 0.dp)
     var shown = columns
     var hidden = emptyList<TableColumn<T>>()
     var natural = TableLayout(shown, shown.map(::needed), hidden, opens)
@@ -95,8 +99,14 @@ fun <T> DataTable(
 ) {
     val line = LocalPalette.current.line
     val textScale = LocalTextScale.current
+    // What the content of the columns that fit turned out to need, by their place; it is measured with the letters.
+    val fitted = remember(textScale) { mutableStateMapOf<Int, Dp>() }
+    val needs = { column: TableColumn<T>, width: Dp ->
+        val place = columns.indexOf(column)
+        if (width > (fitted[place] ?: 0.dp)) fitted[place] = width
+    }
     BoxWithConstraints(modifier.fillMaxWidth()) {
-        val layout = layoutOf(columns, maxWidth, textScale, detail != null)
+        val layout = layoutOf(columns, maxWidth, textScale, detail != null, fitted)
         Column(Modifier.fillMaxWidth()) {
             TableHeader(layout)
             HorizontalDivider(color = line)
@@ -104,7 +114,7 @@ fun <T> DataTable(
                 key(rowKey(row)) {
                     val striped = LocalPalette.current.raised.copy(alpha = STRIPE)
                     val fill = if (index % 2 == 1) Modifier.background(striped) else Modifier
-                    TableRow(layout, row, fill.fillMaxWidth(), rowTag(row), detail, onRow(row))
+                    TableRow(layout, row, fill.fillMaxWidth(), rowTag(row), detail, onRow(row), needs)
                 }
             }
         }
