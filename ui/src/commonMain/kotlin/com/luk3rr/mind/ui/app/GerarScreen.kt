@@ -220,7 +220,10 @@ private fun NoMaterial(onLibrary: () -> Unit) {
 
 @Composable
 private fun FormError(model: GerarModel) {
-    model.formError?.let { Notice(it, MaterialTheme.colorScheme.error, Modifier.testTag("generate-error")) }
+    model.formError?.let {
+        Notice(it, MaterialTheme.colorScheme.error, Modifier.testTag("generate-error"))
+        if (model.refusedForSetup) SetupLink()
+    }
 }
 
 /** Where the items come from: a material or, in a training, the mistakes of a topic. */

@@ -88,6 +88,7 @@ private fun QuestionCard(model: ChatModel, canWrite: Boolean, scope: CoroutineSc
             )
             model.error?.let {
                 Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("chat-error"))
+                if (model.refusedForSetup) SetupLink()
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Button(

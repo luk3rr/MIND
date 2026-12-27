@@ -62,6 +62,7 @@ fun ConfiguracoesScreen(model: ConfiguracoesModel, canWrite: Boolean, tzOffset: 
         )
         model.error?.let { Notice(it, MaterialTheme.colorScheme.error, Modifier.testTag("settings-error")) }
         model.notice?.let { Notice(it, MaterialTheme.colorScheme.primary, Modifier.testTag("settings-notice")) }
+        if (canWrite && model.setupMissing) HiddenSetupNotice()
         if (model.view != null) {
             KeyCard(model, canWrite, scope)
             ModelsCard(model, canWrite, scope)

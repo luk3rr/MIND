@@ -137,6 +137,10 @@ class GerarModel(private val core: CoreApi, private val workspaceId: Int) {
         private set
     var formError: String? by mutableStateOf(null)
         private set
+
+    /** Whether the last start was refused for the lack of the key or the consent. */
+    var refusedForSetup by mutableStateOf(false)
+        private set
     var starting by mutableStateOf(false)
         private set
     private var trainTopicId: Int? by mutableStateOf(null)
@@ -222,6 +226,7 @@ class GerarModel(private val core: CoreApi, private val workspaceId: Int) {
     private fun clearMessages() {
         fieldErrors = emptyMap()
         formError = null
+        refusedForSetup = false
     }
 
     fun chooseMaterial(id: Int) = edit(form.copy(materialId = id))
@@ -296,6 +301,7 @@ class GerarModel(private val core: CoreApi, private val workspaceId: Int) {
         val byField = result.error.fields.orEmpty().associate { it.field to it.message }
         fieldErrors = byField
         formError = result.error.message.takeIf { byField.keys.none { it in SHOWN_FIELDS } }
+        refusedForSetup = result.error.asksForSetup()
     }
 
     suspend fun cancel(runId: Int) {

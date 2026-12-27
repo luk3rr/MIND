@@ -82,4 +82,18 @@ class SetupScreenTest {
         open(ScriptedSettings(), readOnly = true)
         onNodeWithTag("setup-banner").assertDoesNotExist()
     }
+
+    @Test
+    fun theNoticeCanBePutOffAndBroughtBackFromTheSettings() = runComposeUiTest {
+        open(ScriptedSettings())
+        onNodeWithTag("setup-dismiss").performClick()
+        goTo(Section.TEMPO)
+        waitForIdle()
+        onNodeWithTag("setup-banner").assertDoesNotExist()
+        goTo(Section.CONFIGURACOES)
+        waitForIdle()
+        click("setup-show-notice")
+        onNodeWithTag("setup-banner").assertIsDisplayed()
+        onNodeWithTag("setup-show-notice").assertDoesNotExist()
+    }
 }

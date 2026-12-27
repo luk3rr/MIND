@@ -72,6 +72,8 @@ class ChatScreenTest {
         ask("O que é osmose?")
         onNodeWithTag("chat-error").assertTextContains("Aceite o envio", substring = true)
         onNodeWithTag("chat-question").assertTextContains("O que é osmose?")
+        click("setup-fix")
+        onNodeWithTag("setup-step").assertExists()
     }
 
     @Test

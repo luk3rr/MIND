@@ -39,7 +39,14 @@ private const val REFRESH_MS = 1_000L
  * status bar, small and in the colors of the bar.
  */
 @Composable
-internal fun TimerStrip(core: CoreApi, workspaceId: Int, enabled: Boolean, inBar: Boolean = false) {
+internal fun TimerStrip(
+    core: CoreApi,
+    workspaceId: Int,
+    enabled: Boolean,
+    inBar: Boolean = false,
+    /** Without the state in words, which the button already tells, where the line is short. */
+    compact: Boolean = false,
+) {
     if (!enabled) return
     val scope = rememberCoroutineScope()
     val workspace = remember(workspaceId) { WorkspaceOnlyInput(workspaceId) }
@@ -65,9 +72,10 @@ internal fun TimerStrip(core: CoreApi, workspaceId: Int, enabled: Boolean, inBar
     Row(
         Modifier.heightIn(min = if (inBar) BAR_HEIGHT else TOUCH_TARGET).testTag("timer-strip"),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(if (compact) 0.dp else 8.dp),
     ) {
-        val clock = "${formatClock(current.activeSeconds)} · ${if (running) "contando" else "pausado"}"
+        val time = formatClock(current.activeSeconds)
+        val clock = if (compact) time else "$time · ${if (running) "contando" else "pausado"}"
         val toggle = if (running) "Pausar" else "Retomar"
         val flip = { act { if (running) core.time.pause(workspace) else core.time.resume(workspace) } }
         val stop = { act { core.time.stop(workspace) } }

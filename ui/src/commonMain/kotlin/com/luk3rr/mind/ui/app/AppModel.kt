@@ -72,6 +72,9 @@ class AppModel(
     var error: String? by mutableStateOf(null)
         private set
 
+    /** Whether the notice about the missing AI provider was put off; it is back when the app is opened again. */
+    var aiNoticeHidden by mutableStateOf(false)
+
     /** True while the folder has no marker (or another app holds it): the app reads and does not write. */
     var readOnly by mutableStateOf(true)
         private set

@@ -31,6 +31,10 @@ class ChatModel(private val core: CoreApi, private val workspaceId: Int) {
     var error: String? by mutableStateOf(null)
         private set
 
+    /** Whether the last question was refused for the lack of the key or the consent. */
+    var refusedForSetup by mutableStateOf(false)
+        private set
+
     val canAsk: Boolean get() = !asking && question.isNotBlank()
 
     fun type(text: String) {
@@ -51,6 +55,7 @@ class ChatModel(private val core: CoreApi, private val workspaceId: Int) {
         if (!canAsk) return
         asking = true
         error = null
+        refusedForSetup = false
         try {
             when (val result = core.chat.ask(ChatAskInput(workspaceId, question))) {
                 is Result.Ok -> {
@@ -58,7 +63,10 @@ class ChatModel(private val core: CoreApi, private val workspaceId: Int) {
                     question = ""
                 }
 
-                is Result.Fail -> error = result.error.fields?.firstOrNull()?.message ?: result.error.message
+                is Result.Fail -> {
+                    error = result.error.fields?.firstOrNull()?.message ?: result.error.message
+                    refusedForSetup = result.error.asksForSetup()
+                }
             }
         } finally {
             asking = false

@@ -22,10 +22,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import com.luk3rr.mind.core.contract.ErrorCode
+import com.luk3rr.mind.core.contract.ErrorInfo
 import com.luk3rr.mind.ui.controls.Button
 import com.luk3rr.mind.ui.controls.Card
 import com.luk3rr.mind.ui.controls.TOUCH_TARGET
@@ -55,12 +58,34 @@ class SetupFlow {
     }
 }
 
-/** Says that generating needs a key and the consent, while one of them is missing and the folder can be written. */
+/** Whether generating still lacks the key or the consent; `false` until the settings are read. */
+internal val ConfiguracoesModel.setupMissing: Boolean
+    get() = view?.let { !it.keyConfigured || !it.consentGiven } == true
+
+/** Whether a model call was refused for the lack of the key or the consent, which the setup gives. */
+internal fun ErrorInfo.asksForSetup() = code == ErrorCode.PROVIDER_KEY_MISSING || code == ErrorCode.CONSENT_REQUIRED
+
+/** Opens the setup of the provider from a screen that was refused for the lack of it. */
+internal val LocalOpenSetup = staticCompositionLocalOf<() -> Unit> { {} }
+
+/** Brings back the notice about the missing provider; `null` while it is not put off. */
+internal val LocalShowSetupNotice = staticCompositionLocalOf<(() -> Unit)?> { null }
+
+/** The way to the setup, beside the refusal of a model call. */
 @Composable
-internal fun SetupBanner(settings: ConfiguracoesModel, canWrite: Boolean, onSetup: () -> Unit) {
+internal fun SetupLink() {
+    val open = LocalOpenSetup.current
+    TextButton(open, Modifier.heightIn(min = TOUCH_TARGET).testTag("setup-fix")) { Text("Configurar") }
+}
+
+/**
+ * Says that generating needs a key and the consent, while one of them is missing and the folder can be written. It can
+ * be put off with [onLater].
+ */
+@Composable
+internal fun SetupBanner(settings: ConfiguracoesModel, canWrite: Boolean, onSetup: () -> Unit, onLater: () -> Unit) {
     LaunchedEffect(settings) { if (settings.view == null) settings.load() }
-    val view = settings.view ?: return
-    if (!canWrite || (view.keyConfigured && view.consentGiven)) return
+    if (!canWrite || !settings.setupMissing) return
     FlowRow(
         Modifier.fillMaxWidth().testTag("setup-banner"),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -71,6 +96,25 @@ internal fun SetupBanner(settings: ConfiguracoesModel, canWrite: Boolean, onSetu
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         TextButton(onSetup, Modifier.heightIn(min = TOUCH_TARGET).testTag("setup-open")) { Text("Configurar") }
+        TextButton(onLater, Modifier.heightIn(min = TOUCH_TARGET).testTag("setup-dismiss")) {
+            Text("Configurar depois")
+        }
+    }
+}
+
+/** Says that the notice was put off, where the settings are, with the way to bring it back. */
+@Composable
+internal fun HiddenSetupNotice() {
+    val show = LocalShowSetupNotice.current ?: return
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            "O aviso do provedor de IA está oculto até o app ser aberto de novo.",
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        TextButton(show, Modifier.testTag("setup-show-notice")) { Text("Mostrar o aviso") }
     }
 }
 

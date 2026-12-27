@@ -10,6 +10,7 @@ package com.luk3rr.mind.ui.app
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -79,9 +80,18 @@ internal fun ShellContent(
                         model.goTo(Section.HOJE)
                     }
                 } else {
-                    SetupBanner(models.configuracoes, !model.readOnly, models.setup::open)
+                    if (!model.aiNoticeHidden) {
+                        SetupBanner(models.configuracoes, !model.readOnly, models.setup::open) {
+                            model.aiNoticeHidden = true
+                        }
+                    }
                     if (!wide) NarrowExtras(screen)
-                    section()
+                    val showNotice = { model.aiNoticeHidden = false }.takeIf { model.aiNoticeHidden }
+                    CompositionLocalProvider(
+                        LocalOpenSetup provides models.setup::open,
+                        LocalShowSetupNotice provides showNotice,
+                        content = section,
+                    )
                 }
             }
         }
@@ -106,9 +116,15 @@ private fun PlanHeader(screen: ShellScreen) {
 @Composable
 private fun NarrowExtras(screen: ShellScreen) {
     val model = screen.model
-    BackToWorkspaces(model, rememberCoroutineScope())
-    if (screen.section != Section.HOJE && screen.section != Section.TEMPO) {
-        TimerStrip(checkNotNull(model.core), screen.workspace.id, enabled = !model.readOnly)
+    // In one line while there is room, so that the screen keeps its height.
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(Space.xs),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        BackToWorkspaces(model, rememberCoroutineScope())
+        if (screen.section != Section.HOJE && screen.section != Section.TEMPO) {
+            TimerStrip(checkNotNull(model.core), screen.workspace.id, enabled = !model.readOnly, compact = true)
+        }
     }
 }
 
