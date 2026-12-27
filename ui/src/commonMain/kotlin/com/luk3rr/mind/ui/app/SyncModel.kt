@@ -13,6 +13,7 @@ import com.luk3rr.mind.core.sync.DeviceOutcome
 import com.luk3rr.mind.core.sync.EXPLAINED_REFUSALS
 import com.luk3rr.mind.core.sync.LostList
 import com.luk3rr.mind.core.sync.LostVersion
+import com.luk3rr.mind.core.sync.PairedDevice
 import com.luk3rr.mind.core.sync.PairingInvite
 import com.luk3rr.mind.core.sync.PeerAddress
 import com.luk3rr.mind.core.sync.PeerUnreachableException
@@ -33,6 +34,9 @@ sealed interface SyncView {
     data object Devices : SyncView
 
     data object Pair : SyncView
+
+    /** Only the side of a new device: what a fresh installation shows to get the data of another one. */
+    data object Connect : SyncView
 
     data object History : SyncView
 
@@ -228,8 +232,17 @@ class SyncModel(val api: SyncApi) {
     suspend fun pair(codeOrOffer: String, address: String = "") = attempt {
         val where = address.trim().takeIf { it.isNotEmpty() }?.let(::parseAddress)
         val device = api.pair(codeOrOffer.trim(), where)
-        view = SyncView.Devices
+        if (view == SyncView.Connect) onConnected?.invoke(device) else view = SyncView.Devices
         "Pareado com ${device.name}. Os workspaces vão e voltam sozinhos."
+    }
+
+    /** What happens once a device paired from the screen of [SyncView.Connect]. */
+    var onConnected: ((PairedDevice) -> Unit)? = null
+
+    fun openConnect() {
+        view = SyncView.Connect
+        message = null
+        failed = false
     }
 
     suspend fun forget(deviceId: String) = attempt {

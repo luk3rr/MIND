@@ -120,9 +120,7 @@ private fun WorkspaceList(
                 Text("Coleções")
             }
         }
-        model.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-        model.backupNotice?.let { Notice(it, MaterialTheme.colorScheme.primary, Modifier.testTag("backup-notice")) }
-        backupProblem?.let { Notice(it, MaterialTheme.colorScheme.error, Modifier.testTag("backup-error")) }
+        Notices(model, backupProblem)
         (collections.choice as? CollectionChoice.One)?.let { chosen -> AbsentNote(collections, chosen.uid) }
         if (stage.list.isNotEmpty()) {
             OutlinedTextField(
@@ -133,7 +131,7 @@ private fun WorkspaceList(
                 singleLine = true,
             )
         }
-        EmptyNote(stage.list.isEmpty(), shown.isEmpty())
+        EmptyNote(model, stage.list.isEmpty(), shown.isEmpty()) { action = WorkspaceAction.Create }
         shown.forEach { workspace ->
             Row(
                 workspace,
@@ -152,7 +150,8 @@ private fun WorkspaceList(
                 },
             )
         }
-        ListActions(model, { action = WorkspaceAction.Create }, { backing = true }) { backupProblem = it }
+        val create = { action = WorkspaceAction.Create }.takeIf { stage.list.isNotEmpty() }
+        ListActions(model, create, { backing = true }) { backupProblem = it }
     }
     action?.let { WorkspaceDialog(it, model) { action = null } }
     if (backing) CollectionsBackupDialog(collections.backup, collections.view.writable) { backing = false }
@@ -162,20 +161,67 @@ private fun WorkspaceList(
 internal fun findByName(all: List<WorkspaceInfo>, query: String): List<WorkspaceInfo> =
     sliceOf(all, query, 1, all.size.coerceAtLeast(1)) { it.name }.matched
 
+/** What the last actions of the list have to say: the error, the device just paired and the backup. */
+@Composable
+private fun Notices(model: AppModel, backupProblem: String?) {
+    model.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+    model.connecting.notice?.let {
+        val color = if (it.failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
+        Notice(it.text, color, Modifier.testTag("connect-notice"))
+    }
+    model.backupNotice?.let { Notice(it, MaterialTheme.colorScheme.primary, Modifier.testTag("backup-notice")) }
+    backupProblem?.let { Notice(it, MaterialTheme.colorScheme.error, Modifier.testTag("backup-error")) }
+}
+
 /** What to say when there is no workspace to show: none at all, or none in the collection chosen. */
 @Composable
-private fun EmptyNote(noneAtAll: Boolean, noneHere: Boolean) {
-    if (!noneAtAll && !noneHere) return
-    Card(Modifier.fillMaxWidth()) {
-        if (noneAtAll) {
-            Text(
-                "Crie seu primeiro workspace para organizar um assunto de estudo.",
-                Modifier.padding(24.dp).testTag("workspaces-empty"),
-            )
-        } else {
+private fun EmptyNote(model: AppModel, noneAtAll: Boolean, noneHere: Boolean, onNew: () -> Unit) {
+    if (noneAtAll) {
+        FirstWorkspace(model, onNew)
+    } else if (noneHere) {
+        Card(Modifier.fillMaxWidth()) {
             Text("Nenhum workspace aqui.", Modifier.padding(24.dp).testTag("workspaces-none-here"))
         }
     }
+}
+
+/** The list of a folder without workspaces: make the first one, or bring the ones of another device. */
+@Composable
+private fun FirstWorkspace(model: AppModel, onNew: () -> Unit) {
+    val scope = rememberCoroutineScope()
+    val syncs = model.sync != null
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(
+                if (syncs) {
+                    "Crie seu primeiro workspace ou traga os de outro aparelho."
+                } else {
+                    "Crie seu primeiro workspace para organizar um assunto de estudo."
+                },
+                Modifier.testTag("workspaces-empty"),
+            )
+            ButtonRow {
+                Button(onNew, Modifier.heightIn(min = TOUCH_TARGET).testTag("workspace-new")) {
+                    Text("Novo workspace")
+                }
+                if (syncs) {
+                    OutlinedButton(
+                        { scope.launch { model.connectDevice() } },
+                        Modifier.heightIn(min = TOUCH_TARGET).testTag("empty-sync"),
+                    ) { Text("Sincronizar com outro aparelho") }
+                }
+            }
+        }
+    }
+}
+
+/** Buttons side by side that go to the next line whole, so no word of theirs is ever cut. */
+@Composable
+private fun ButtonRow(content: @Composable () -> Unit) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) { content() }
 }
 
 /** Says how many workspaces of the chosen collection are not on this device. */
@@ -194,12 +240,14 @@ private fun AbsentNote(collections: CollectionsModel, uid: String) {
 
 /** The buttons under the list: a new workspace, a backup to import, another folder and the devices. */
 @Composable
-private fun ListActions(model: AppModel, onNew: () -> Unit, onBackup: () -> Unit, onProblem: (String?) -> Unit) {
+private fun ListActions(model: AppModel, onNew: (() -> Unit)?, onBackup: () -> Unit, onProblem: (String?) -> Unit) {
     val scope = rememberCoroutineScope()
     val chooser = LocalBackupChooser.current
     // They go to the next line when the window is too narrow, instead of squeezing each other.
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Button(onNew, Modifier.heightIn(min = TOUCH_TARGET).testTag("workspace-new")) { Text("Novo workspace") }
+    ButtonRow {
+        onNew?.let {
+            Button(it, Modifier.heightIn(min = TOUCH_TARGET).testTag("workspace-new")) { Text("Novo workspace") }
+        }
         if (chooser != null) {
             OutlinedButton(
                 { scope.launch { onProblem(model.importBackup(chooser)) } },

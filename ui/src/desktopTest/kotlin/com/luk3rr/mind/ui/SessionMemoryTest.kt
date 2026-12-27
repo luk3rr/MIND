@@ -72,7 +72,9 @@ class SessionMemoryTest {
     fun theFirstRunAsksForTheFolderAndRemembersWhereThePersonGoes() = runComposeUiTest {
         val memory = Remembered()
         start(memory)
-        assertEquals(emptyList(), opened)
+        // The default folder is only looked at, to tell a new installation; one with data still asks to be opened.
+        assertEquals(listOf("/data"), opened)
+        assertEquals(null, memory.place)
 
         press("Abrir")
         assertEquals(LastPlace("/data"), memory.place)

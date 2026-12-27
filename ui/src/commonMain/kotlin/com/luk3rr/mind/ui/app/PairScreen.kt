@@ -35,6 +35,7 @@ import com.luk3rr.mind.ui.controls.Card
 import com.luk3rr.mind.ui.controls.OutlinedButton
 import com.luk3rr.mind.ui.controls.OutlinedTextField
 import com.luk3rr.mind.ui.controls.TOUCH_TARGET
+import com.luk3rr.mind.ui.theme.LocalPalette
 import kotlinx.coroutines.launch
 
 private val QR_SIZE = 180.dp
@@ -44,7 +45,7 @@ private val QR_SIZE = 180.dp
  * code (and picks the device from the nearby ones, or types the address) or reads the QR code with a camera.
  */
 @Composable
-fun PairScreen(model: SyncModel, scanQr: (suspend () -> String?)? = null) {
+fun PairScreen(model: SyncModel, scanQr: (suspend () -> String?)? = null, hasWorkspaces: Boolean = false) {
     Column(
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -56,7 +57,7 @@ fun PairScreen(model: SyncModel, scanQr: (suspend () -> String?)? = null) {
         )
         model.message?.takeIf { model.failed }?.let { Notice(it, MaterialTheme.colorScheme.error) }
         InviteCard(model.invite)
-        JoinCard(model, scanQr)
+        JoinCard(model, scanQr, "No aparelho novo", hasWorkspaces)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             OutlinedButton(model::back, Modifier.heightIn(min = TOUCH_TARGET).testTag("pair-cancel")) {
                 Text("Cancelar")
@@ -110,21 +111,40 @@ private fun InviteCard(invite: PairingInvite?) {
     }
 }
 
-/** The new device: the typed code and where to connect, or the QR code. */
+/**
+ * The new device: the typed code and where to connect, or the QR code. With [hasWorkspaces] it says that the ones
+ * here are not joined to the ones of the other device.
+ */
 @Composable
-private fun JoinCard(model: SyncModel, scanQr: (suspend () -> String?)?) {
+internal fun JoinCard(model: SyncModel, scanQr: (suspend () -> String?)?, title: String?, hasWorkspaces: Boolean) {
     val scope = rememberCoroutineScope()
     val status by model.status.collectAsState()
     var code by remember { mutableStateOf("") }
     var address by remember { mutableStateOf("") }
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("No aparelho novo", style = MaterialTheme.typography.titleMedium)
+            title?.let { Text(it, style = MaterialTheme.typography.titleMedium) }
+            if (hasWorkspaces) {
+                Text(
+                    "Este aparelho já tem workspaces. Eles não são juntados aos do outro: um de mesmo nome chega " +
+                        "como \"Nome (2)\".",
+                    Modifier.testTag("pair-repeats"),
+                    color = LocalPalette.current.warning,
+                )
+            }
             if (scanQr != null) {
                 Button(
                     { scope.launch { scanQr()?.let { model.pair(it) } } },
                     Modifier.heightIn(min = TOUCH_TARGET).testTag("scan-qr"),
                 ) { Text("Ler QR code") }
+            }
+            Text("Aparelhos na rede", style = MaterialTheme.typography.titleSmall)
+            if (status.nearby.isEmpty()) {
+                Text(
+                    "Procurando aparelhos... Se o outro não aparecer, digite o código e o endereço que ele mostra.",
+                    Modifier.testTag("nearby-none"),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
             status.nearby.forEach { device ->
                 OutlinedButton(

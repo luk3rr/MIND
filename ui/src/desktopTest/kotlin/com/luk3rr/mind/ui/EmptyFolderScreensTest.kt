@@ -52,6 +52,8 @@ class EmptyFolderScreensTest {
     fun theOfferBelongsToTheFolderThatWasOpened() = runComposeUiTest {
         openFolder()
 
+        onNodeWithTag("welcome-folder").performClick()
+        waitForIdle()
         onNode(hasSetTextAction()).performTextReplacement("/other")
         waitForIdle()
         onNodeWithTag("folder-start").assertDoesNotExist()

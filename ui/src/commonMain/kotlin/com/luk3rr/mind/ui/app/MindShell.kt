@@ -301,10 +301,12 @@ internal fun SyncContent(
     tzOffset: (Long) -> Int,
     scanQr: (suspend () -> String?)?,
     workspaceId: Int? = null,
+    hasWorkspaces: Boolean = true,
 ) {
     when (sync.view) {
         SyncView.Devices -> DispositivosScreen(sync, tzOffset, workspaceId)
-        SyncView.Pair -> PairScreen(sync, scanQr)
+        SyncView.Pair -> PairScreen(sync, scanQr, hasWorkspaces)
+        SyncView.Connect -> ConnectScreen(sync, scanQr, hasWorkspaces)
         SyncView.History -> HistoryScreen(sync, tzOffset)
         SyncView.Lost -> LostScreen(sync, tzOffset)
     }

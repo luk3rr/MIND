@@ -6,6 +6,12 @@
 
 package com.luk3rr.mind.ui
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -19,8 +25,10 @@ import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.contract.ItemInfo
 import com.luk3rr.mind.ui.app.LastPlace
+import com.luk3rr.mind.ui.app.MindApp
 import com.luk3rr.mind.ui.app.Section
 import com.luk3rr.mind.ui.app.SessionMemory
 import com.luk3rr.mind.ui.app.TextSize
@@ -147,6 +155,46 @@ class ButtonScaleTest {
                                 waitForIdle()
                             }
                         }
+                    }
+                }
+            }
+        }
+        assertEquals("", faults.joinToString("\n"))
+    }
+
+    /** The screens of a new installation: the welcome, the connection and the list without workspaces. */
+    @Test
+    fun noLabelOfTheFirstRunIsBrokenOrCutAtAnyScale() {
+        val faults = sortedSetOf<String>()
+        SCALES.forEach { scale ->
+            runDesktopComposeUiTest(scale.width, HEIGHT) {
+                val core = ScriptedCore(
+                    ScriptedStudy(cards(1)),
+                    workspaces = ScriptedWorkspaces(mutableListOf()),
+                    dataFolder = ScriptedDataFolder(empty = true),
+                )
+                val sync = ScriptedSync(status(enabled = false, devices = emptyList()))
+                // Not through `show`: a new installation has no folder to open by hand.
+                setContent {
+                    CompositionLocalProvider(LocalDensity provides Density(scale.density, scale.font)) {
+                        Box(Modifier.width(scale.width.dp).fillMaxHeight()) {
+                            MindApp(
+                                { core },
+                                "/data",
+                                { NOW },
+                                { 0 },
+                                openSync = { _, _ -> sync },
+                                scanQr = { null },
+                                memory = Chosen(scale.text),
+                            )
+                        }
+                    }
+                }
+                listOf("welcome-sync", "back-from-devices", "").forEach { next ->
+                    waitForIdle()
+                    labels().mapNotNull(::faultOf).forEach { faults += "$scale $it" }
+                    if (next.isNotEmpty()) {
+                        onAllNodes(hasTestTag(next))[0].performSemanticsAction(SemanticsActions.OnClick)
                     }
                 }
             }

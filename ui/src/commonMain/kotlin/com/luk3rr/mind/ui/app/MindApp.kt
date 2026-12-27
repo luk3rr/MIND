@@ -31,9 +31,9 @@ import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.CoreApi
 import com.luk3rr.mind.core.sync.ACERVO_FILES
 import com.luk3rr.mind.core.sync.SyncApi
+import com.luk3rr.mind.ui.controls.BackLink
 import com.luk3rr.mind.ui.controls.Button
 import com.luk3rr.mind.ui.controls.OutlinedTextField
-import com.luk3rr.mind.ui.controls.TextButton
 import com.luk3rr.mind.ui.theme.MindTheme
 import com.luk3rr.mind.ui.theme.Space
 import kotlinx.coroutines.CoroutineScope
@@ -171,7 +171,14 @@ private fun Stages(
     val scope = rememberCoroutineScope()
     if (model.stage is Stage.Workspaces) WorkspacesBack(model)
     when (val stage = model.stage) {
-        Stage.Folder -> FolderScreen(model) { scope.launch { model.openFolder() } }
+        Stage.Folder -> if (model.emptyFolder) {
+            WelcomeScreen(model)
+        } else {
+            FolderScreen(model) {
+                model.openedByHand = true
+                scope.launch { model.openFolder() }
+            }
+        }
 
         is Stage.Workspaces -> {
             PdfPickerHost(model, null, keyboardHints)
@@ -227,7 +234,7 @@ private fun WorkspacesBack(model: AppModel) {
         when {
             reading -> model.hidePdf()
 
-            devices && sync.view != SyncView.Devices -> sync.back()
+            devices && sync.view != SyncView.Devices && sync.view != SyncView.Connect -> sync.back()
 
             devices -> {
                 model.closeDevices()
@@ -265,16 +272,6 @@ private fun FolderScreen(model: AppModel, onOpen: () -> Unit) {
         )
         model.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         Button(onClick = onOpen) { Text("Abrir") }
-        if (model.emptyFolder) {
-            val scope = rememberCoroutineScope()
-            Text(
-                "Esta pasta está vazia ou não existe. Você pode começar do zero nela.",
-                Modifier.testTag("folder-empty"),
-            )
-            Button({ scope.launch { model.startFolder() } }, Modifier.testTag("folder-start")) {
-                Text("Começar do zero nesta pasta")
-            }
-        }
     }
 }
 
@@ -288,13 +285,11 @@ private fun SyncStandalone(
 ) {
     val sync = checkNotNull(model.sync)
     Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        TextButton(
-            {
-                model.closeDevices()
-                onBack()
-            },
-            Modifier.testTag("back-from-devices"),
-        ) { Text("‹ Workspaces") }
-        SyncContent(sync, tzOffset, scanQr)
+        BackLink("Workspaces", "back-from-devices") {
+            model.closeDevices()
+            onBack()
+        }
+        val listed = (model.stage as? Stage.Workspaces)?.list.orEmpty()
+        SyncContent(sync, tzOffset, scanQr, hasWorkspaces = listed.isNotEmpty())
     }
 }

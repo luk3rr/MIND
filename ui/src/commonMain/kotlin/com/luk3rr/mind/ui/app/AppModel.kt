@@ -256,10 +256,32 @@ class AppModel(
         FilterStore(memory, "$dataDir#$workspaceId#$screen")
 
     fun openDevices() {
+        connecting.clearNotice()
         syncOpen = sync != null
     }
 
+    /** Whether the platform can synchronize, so that a new installation may offer to get another device's data. */
+    val canSync: Boolean get() = openSync != null
+
+    /** Getting the data of another device into this one, which may have no workspace yet. */
+    val connecting = FirstConnect(memory, background) { backToWorkspaces() }
+
+    /** Opens the screen that pairs this new device; on an empty folder, it makes the folder the app's own first. */
+    suspend fun connectDevice() {
+        if (emptyFolder) startFolder()
+        val model = sync ?: return
+        model.onConnected = { device ->
+            syncOpen = false
+            connecting.connected(model, device)
+        }
+        syncOpen = true
+        connecting.open(model, dataDir)
+    }
+
     fun closeDevices() {
+        sync?.takeIf { it.view == SyncView.Connect }?.let { model ->
+            background.launch { connecting.settle(model.api, dataDir) }
+        }
         syncOpen = false
         acervoOpen = false
         sync?.back()
@@ -330,6 +352,14 @@ class AppModel(
     /** The hint shown on the banner while the folder is not the app's own copy. */
     val readOnlyHint: String get() = NOT_CLAIMED_HINT
 
+    /** Set when the folder was opened from its form, which the welcome of an empty folder can then go back to. */
+    var openedByHand by mutableStateOf(false)
+
+    /** Back from the welcome of an empty folder to the choice of the folder. */
+    fun chooseAnotherFolder() {
+        emptyDir = null
+    }
+
     suspend fun openFolder() {
         close()
         error = null
@@ -358,13 +388,22 @@ class AppModel(
 
     /** Goes back to where the person was in the last run: the folder, the workspace and the section. */
     suspend fun resume() {
-        val last = memory?.load() ?: return
+        if (memory == null) return
+        val last = memory.load() ?: return welcomeIfNew()
         dataDir = last.dataDir
         openFolder()
         val list = (stage as? Stage.Workspaces)?.list ?: return
         val workspace = list.firstOrNull { it.id == last.workspaceId } ?: return
         open(workspace)
         if (stage is Stage.Inside) goTo(last.section)
+    }
+
+    /** The first run of an installation: an empty data folder goes to the welcome, with nothing written in it. */
+    private suspend fun welcomeIfNew() {
+        val probe = openCore(dataDir)
+        val empty = probe.dataFolder.isEmpty()
+        (probe as? AutoCloseable)?.close()
+        if (empty) openFolder()
     }
 
     /** The section of the open workspace. */
@@ -439,6 +478,7 @@ class AppModel(
 
     private fun enter(workspace: WorkspaceInfo, onlyReads: Boolean, locked: Boolean) {
         hidePdf()
+        connecting.clearNotice()
         error = null
         readOnly = onlyReads
         writerActive = locked
@@ -565,6 +605,7 @@ class AppModel(
 
     /** Back to the choice of the data folder. */
     fun leave() {
+        connecting.clearNotice()
         close()
         stage = Stage.Folder
         error = null
@@ -574,6 +615,7 @@ class AppModel(
         if (sync == null) {
             sync = openSync?.invoke(dataDir, api)?.also {
                 it.start()
+                connecting.settle(it, dataDir)
                 watch(it)
             }?.let(::SyncModel)
         }
