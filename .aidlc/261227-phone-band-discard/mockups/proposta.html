@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><title>Faixa do Plano e Descartar</title>
+<style>
+.m{font:13px/1.3 system-ui,sans-serif;color:#F8F8F2;background:#191A21;padding:16px;border-radius:8px}
+.m h3{margin:4px 0 10px;font-size:14px}.m .mut{color:#A7ABBE;font-size:12px}
+.row{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;margin-bottom:18px}
+.col{width:300px;max-width:100%}
+.phone{background:#282A36;border:1px solid #44475A;border-radius:8px;overflow:hidden;position:relative}
+.band{background:#191A21;border-bottom:1px solid #44475A;padding:0 8px}
+.pad{padding:6px 8px}
+.line{display:flex;align-items:center;gap:6px;min-height:48px}
+.name{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#BD93F9}
+.btn{background:#343746;border:1px solid #44475A;border-radius:4px;height:34px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.link{color:#BD93F9;flex:none;padding:0 8px}
+.danger{color:#FF5555}
+.tabs{display:flex;gap:14px;padding:10px;background:#21222C}
+.chip{border:2px solid #BD93F9;background:#343746;border-radius:4px;padding:5px 8px;white-space:nowrap}
+.chip.next{border:1px dashed #BD93F9;background:none;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.card{margin:8px;background:#21222C;border:1px solid #44475A;border-radius:6px;padding:10px}
+.acts{display:flex;gap:8px;align-items:center;margin:8px}
+.rate{display:flex;gap:6px;margin:8px}.rate div{flex:1;text-align:center;color:#191A21;border-radius:4px;padding:8px 0}
+.scrim{position:absolute;inset:0;background:#0008;display:flex;align-items:center;justify-content:center}
+.dlg{background:#21222C;border:1px solid #44475A;border-radius:8px;padding:14px;width:240px}
+.foot{display:flex;justify-content:flex-end;gap:10px;align-items:center;margin-top:12px}
+.snack{margin:8px;background:#343746;border:1px solid #BD93F9;border-radius:6px;padding:2px 6px 2px 12px;display:flex;align-items:center;min-height:44px}
+.snack span:first-child{flex:1}
+</style>
+<div class="m">
+<h3>1. Faixa do Plano no celular (384 dp)</h3>
+<div class="row">
+ <div class="col"><div class="mut">Hoje, recolhida: ~125 dp</div>
+  <div class="phone"><div class="band pad"><div style="display:flex;gap:6px;align-items:center"><span class="link">● Atual: Biologia celular</span><span class="mut" style="flex:1">· depois: Genetica e hereditariedade mendeliana</span><span class="btn" style="height:48px">Avançar</span></div><div class="link" style="padding:14px 8px">Abrir faixa ▾</div></div><div class="tabs">Ciclo <span class="mut">Tarefas</span></div></div>
+ </div>
+ <div class="col"><div class="mut">Proposta, recolhida: 48 dp (−77 dp)</div>
+  <div class="phone"><div class="band"><div class="line"><span class="name">● Biologia celular</span><span class="btn">Avançar</span><span class="link">▾</span></div></div><div class="tabs">Ciclo <span class="mut">Tarefas</span></div></div>
+  <div class="mut" style="margin:8px 0 2px">Logo depois de avançar</div>
+  <div class="phone"><div class="band"><div class="line"><span class="name">● Genetica e hereditariedade mendeliana</span><span class="link">Desfazer</span><span class="btn">Avançar</span><span class="link">▾</span></div></div></div>
+ </div>
+ <div class="col"><div class="mut">Aberta: como hoje, ~125 dp</div>
+  <div class="phone"><div class="band pad"><div style="display:flex;gap:6px;align-items:center"><span class="chip"><span style="color:#BD93F9">● atual</span><br>Biologia celular</span>→<span class="chip next">a seguir<br>Genetica e he…</span></div><div style="display:flex;gap:6px;align-items:center;margin-top:6px"><span class="btn" style="height:48px">Avançar</span><span class="link">Recolher ▴</span></div></div><div class="tabs">Ciclo <span class="mut">Tarefas</span></div></div>
+ </div>
+</div>
+<div class="mut" style="margin-bottom:4px">PC e tablet (600 dp ou mais), recolhida: o “depois” continua, na mesma linha</div>
+<div class="phone" style="margin-bottom:18px"><div class="band"><div class="line"><span style="color:#BD93F9;flex:none">● Biologia celular</span><span class="name mut">· depois: Genetica e hereditariedade mendeliana</span><span class="btn">Avançar</span><span class="link">▾</span></div></div></div>
+
+<h3>2. Descartar ao estudar</h3>
+<div class="row">
+ <div class="col"><div class="mut"><b>Opção A</b>: confirmar, só em Cards e Questões</div>
+  <div class="phone"><div class="card">Pergunta 4: qual a função da mitocôndria?<hr style="border-color:#44475A">Produzir ATP.</div><div class="acts"><span class="link">Editar</span><span class="btn danger">Descartar</span></div><div class="rate"><div style="background:#FF5555">Errei</div><div style="background:#FFB86C">Difícil</div><div style="background:#50FA7B">Bom</div><div style="background:#8BE9FD">Fácil</div></div>
+  <div class="scrim"><div class="dlg"><b>Descartar este card?</b><div class="mut" style="margin-top:6px">Ele sai do estudo. O histórico fica e dá para restaurar em Itens, “Descartados”.</div><div class="foot"><span class="link">Cancelar</span><span class="btn" style="background:#FF5555;color:#191A21">Descartar</span></div></div></div></div>
+ </div>
+ <div class="col"><div class="mut"><b>Opção B (recomendada)</b>: descarta na hora e oferece “Desfazer”</div>
+  <div class="phone"><div class="card">Pergunta 5: o que é a membrana plasmática?</div><div class="acts"><span class="btn" style="height:40px">Mostrar resposta</span></div><div style="height:60px"></div>
+  <div class="snack"><span>Card descartado</span><span class="link">Desfazer</span><span class="mut" style="padding:0 8px">✕</span></div></div>
+  <div class="mut">O aviso fica 8 s; o mesmo em Questões, Itens, Revisão e lote (“3 itens descartados”).</div>
+ </div>
+</div>
+</div>
+</html>
