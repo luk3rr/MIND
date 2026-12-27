@@ -6,6 +6,8 @@
 
 package com.luk3rr.mind.core.planning
 
+import com.luk3rr.mind.core.listing.plain
+
 /** Which due dates are wanted. */
 enum class DueFilter { OVERDUE, UPCOMING, NONE }
 
@@ -81,4 +83,30 @@ private fun PlanFilter.holdsDue(date: DueView?): Boolean = when (due) {
     DueFilter.OVERDUE -> date?.overdue == true
     DueFilter.UPCOMING -> date != null && !date.passed
     DueFilter.NONE -> date == null
+}
+
+/** The tasks the filters and the search leave, in order; a subject found by its name keeps every one of its tasks. */
+fun PlanView.foundTasks(filter: PlanFilter, search: PlanSearch): List<PlacedTask> = placedTasks()
+    .filter(filter::matches)
+    .filter { !search.active || search.finds(it.subject) || search.finds(it.task) }
+
+/**
+ * What the person types to find a subject or a task, ignoring case and accents: every word has to be in the name of
+ * the subject, or in the title, an identifier, a tag or a marker of the task. A word starting with `#` is a tag.
+ */
+class PlanSearch(typed: String, private val markers: List<MarkerView> = emptyList()) {
+    private val words = plain(typed).split(' ', '[', ']').filter { it.isNotEmpty() && it != "#" }
+
+    val active: Boolean get() = words.isNotEmpty()
+
+    fun finds(subject: SubjectView): Boolean = plain(subject.title).let { title -> words.all { it in title } }
+
+    fun finds(task: TaskView): Boolean {
+        val marked = markers.filter { it.uid in task.markers }.map { it.title }
+        val tags = task.tags.map { "#" + plain(it) }
+        val text = plain((listOfNotNull(task.title, task.id) + task.formerIds + marked).joinToString(" "))
+        return words.all { word ->
+            if (word.startsWith('#')) tags.any { it.startsWith(word) } else word in text || tags.any { word in it }
+        }
+    }
 }

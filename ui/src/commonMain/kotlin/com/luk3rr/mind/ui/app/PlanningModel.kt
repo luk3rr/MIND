@@ -34,6 +34,8 @@ sealed interface PlanningState {
 class PlanningModel(
     private val api: PlanningApi,
     mentionsApi: MentionsApi = object : MentionsApi {},
+    /** Where what the person folded is kept. */
+    memory: SessionMemory? = null,
     /** The workspaces a subject can be linked to. */
     val workspaces: suspend () -> List<WorkspaceInfo> = { emptyList() },
 ) {
@@ -74,6 +76,14 @@ class PlanningModel(
 
     /** What the person chose to see of the tasks, in the cycle and in the list of all of them. */
     var filter by mutableStateOf(PlanFilter())
+
+    /** What was typed to find a subject or a task; it stays between the screens of the planning, like the filters. */
+    var search by mutableStateOf("")
+
+    /** Whether a narrow screen shows the filters under the search. */
+    var filtersOpen by mutableStateOf(false)
+
+    val folds = PlanFolds(memory)
 
     /** The subject whose board is open over the cycle. */
     var board: String? by mutableStateOf(null)
@@ -199,6 +209,7 @@ class PlanningModel(
         deleting = null
         organizing = false
         filter = PlanFilter()
+        search = ""
         closeBoard()
         show(plan)
     }

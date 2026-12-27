@@ -9,6 +9,8 @@ package com.luk3rr.mind.core.planning
 import com.luk3rr.mind.core.collections.CollectionRef
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 private fun task(uid: String, change: TaskView.() -> TaskView = { this }) = TaskView(uid, "s", "l", uid).change()
 
@@ -109,5 +111,36 @@ class PlanFiltersTest {
     @Test
     fun theProgressCountsTasksByTheStateOfTheirLanes() {
         assertEquals(Progress(done = 1, doing = 1, total = 4), FIRST.progress)
+    }
+}
+
+class PlanSearchTest {
+    private val task = TaskView(
+        "t",
+        "s",
+        "l",
+        "Resumo de Genética",
+        markers = setOf("m"),
+        tags = listOf("Revisão"),
+        id = "PORT-12",
+        formerIds = listOf("BIO-3"),
+    )
+    private val markers = listOf(MarkerView("m", "Teoria"))
+
+    private fun finds(typed: String) = PlanSearch(typed, markers).finds(task)
+
+    @Test
+    fun aTaskIsFoundByItsNameIdentifiersTagsAndMarkers() {
+        listOf("genetica", "RESUMO gen", "port-12", "[PORT-12]", "bio-3", "#revisao", "revisão", "teoria")
+            .forEach { assertTrue(finds(it), it) }
+        listOf("fisica", "#genetica", "port-13", "resumo fisica").forEach { assertFalse(finds(it), it) }
+    }
+
+    @Test
+    fun aSubjectIsFoundByItsName() {
+        val subject = SubjectView("s", "Raciocínio Lógico", null, false)
+        assertTrue(PlanSearch("logico").finds(subject))
+        assertFalse(PlanSearch("#logico").finds(subject))
+        assertFalse(PlanSearch("  ").active)
     }
 }

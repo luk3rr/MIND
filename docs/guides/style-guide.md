@@ -78,6 +78,7 @@ Todos em `com.luk3rr.mind.ui.controls`, com os mesmos nomes e parâmetros dos do
 | Ação discreta ou de navegação | `TextButton` | Só o texto, na cor de destaque |
 | Ação que destrói ou descarta algo | `DangerButton` | Como o `OutlinedButton`, com o texto em `danger`; com `confirm`, o botão da confirmação, preenchido em `danger` |
 | Rodapé de diálogo que também destrói | `DialogFooter` | A ação destrutiva sozinha à esquerda; "Cancelar" e a principal juntas à direita |
+| Recolher algo até o próprio cabeçalho | `FoldButton` | Seta ▾ (aberto) ou ▸ (recolhido) no começo do cabeçalho; o cabeçalho mantém a contagem. Onde há várias, "Recolher tudo" e "Expandir tudo" |
 | Voltar à tela de onde se veio | `BackLink` | "‹ Destino" em texto, no topo da tela |
 | Escolher uma entre muitas opções, ou uma lista que cresce (material, tópico, papel, ordem) | `Chooser`, sobre o `SelectBox` | Rebaixado, "Rótulo: valor" e seta para baixo |
 | Tags de algo, com as já existentes para escolher | `TagPicker` | Campo "Nova tag" com sugestões sem diferenciar maiúsculas (Enter adiciona, setas escolhem), as tags usadas como botões e as da coisa como "#tag ×" |
@@ -223,6 +224,15 @@ A tabela e o painel lateral se adaptam sozinhos ao espaço; nenhuma tela cria a 
 
 Os controles vêm em grupos que não se quebram (no leitor: painel, página, zoom, modo de leitura e busca), separados
 por um espaço maior. Todos têm a mesma altura, e um campo curto não carrega texto dentro dele: "de 154" fica ao lado.
+
+## Plano com muitos assuntos
+
+- A fila do topo é uma única fileira, que rola para o lado quando não cabe, esmaecida no lado que tem mais; abre com o
+  assunto atual no meio, o seguinte com borda tracejada. No PC a roda do mouse a rola e as setas andam entre os assuntos.
+- Assuntos (Ciclo), raias (quadro) e estados (Tarefas) recolhem pelo cabeçalho, e o aparelho lembra. Uma raia ou estado
+  recolhido continua recebendo o card arrastado, que vai para o fim.
+- A busca (nome de assunto ou tarefa, ID, `#tag`, marcador; sem acentos) vale no Ciclo e em Tarefas e mostra aberto o
+  que acha. Abaixo de 600 dp os filtros ficam atrás de "Filtros".
 
 ## Largura das raias do quadro
 

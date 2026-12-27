@@ -7,18 +7,24 @@
 package com.luk3rr.mind.ui.app
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.planning.DueFilter
 import com.luk3rr.mind.core.planning.PlanFilter
 import com.luk3rr.mind.core.planning.PlanView
 import com.luk3rr.mind.core.planning.filterOptions
 import com.luk3rr.mind.core.planning.within
+import com.luk3rr.mind.ui.controls.OutlinedButton
+import com.luk3rr.mind.ui.controls.OutlinedTextField
 import com.luk3rr.mind.ui.controls.TextButton
 import com.luk3rr.mind.ui.theme.Space
 
@@ -32,10 +38,71 @@ private fun dueName(due: DueFilter?): String = when (due) {
     DueFilter.NONE -> "Sem prazo"
 }
 
-/** The filters of the tasks, which combine; they stay while the person goes between the screens of the planning. */
+private val NARROW_BELOW = 600.dp
+private val SEARCH_WIDTH = 420.dp
+
+/**
+ * The search and the filters of the tasks, which combine; they stay while the person goes between the screens of the
+ * planning. A narrow screen keeps the filters behind a button. [foldKeys] are what "Recolher tudo" folds.
+ */
 @Composable
-internal fun PlanFilterBar(model: PlanningModel, plan: PlanView) {
+internal fun PlanFilterBar(model: PlanningModel, plan: PlanView, foldKeys: List<String>) {
     val filter = model.filter.within(plan)
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val narrow = maxWidth < NARROW_BELOW
+        Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
+            OutlinedTextField(
+                model.search,
+                { model.search = it },
+                Modifier.widthIn(max = SEARCH_WIDTH).fillMaxWidth().testTag("plan-search"),
+                placeholder = { Text("Buscar assunto, tarefa, ID ou #tag") },
+                singleLine = true,
+            )
+            if (!narrow) Choosers(model, plan, filter)
+            FlowRow(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(Space.s),
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (narrow) FiltersToggle(model, filter)
+                // A narrow row only has room for it while there is something to clear.
+                val clearable = filter != PlanFilter() || model.search.isNotEmpty()
+                if (!narrow || clearable) ClearButton(model, clearable)
+                TextButton({ model.folds.foldAll(foldKeys) }, Modifier.testTag("plan-fold-all")) {
+                    Text("Recolher tudo")
+                }
+                TextButton({ model.folds.openAll(foldKeys) }, Modifier.testTag("plan-open-all")) {
+                    Text("Expandir tudo")
+                }
+            }
+            if (narrow && model.filtersOpen) Choosers(model, plan, filter)
+        }
+    }
+}
+
+@Composable
+private fun ClearButton(model: PlanningModel, enabled: Boolean) {
+    TextButton(
+        {
+            model.filter = PlanFilter()
+            model.search = ""
+        },
+        Modifier.testTag("filter-clear"),
+        enabled = enabled,
+    ) { Text("Limpar filtros") }
+}
+
+@Composable
+private fun FiltersToggle(model: PlanningModel, filter: PlanFilter) {
+    val chosen = with(filter) { listOfNotNull(subjectUid, collectionUid, lane, tag, due, parentUid).size }
+    val count = if (chosen == 0) "" else " ($chosen)"
+    OutlinedButton({ model.filtersOpen = !model.filtersOpen }, Modifier.testTag("filters-toggle")) {
+        Text("Filtros$count ${if (model.filtersOpen) "▴" else "▾"}")
+    }
+}
+
+@Composable
+private fun Choosers(model: PlanningModel, plan: PlanView, filter: PlanFilter) {
     val options = plan.filterOptions()
     fun choose(change: PlanFilter.() -> PlanFilter) {
         model.filter = filter.change()
@@ -84,11 +151,6 @@ internal fun PlanFilterBar(model: PlanningModel, plan: PlanView) {
                     Choice(cardName(parent.id, parent.title)) { choose { copy(parentUid = parent.uid) } }
                 },
         )
-        TextButton(
-            { model.filter = PlanFilter() },
-            Modifier.testTag("filter-clear"),
-            enabled = filter != PlanFilter(),
-        ) { Text("Limpar filtros") }
     }
 }
 

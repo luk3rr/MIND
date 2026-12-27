@@ -7,16 +7,14 @@
 package com.luk3rr.mind.ui.app
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.FlowRowScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -24,19 +22,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.planning.PlanView
-import com.luk3rr.mind.core.planning.SubjectView
 import com.luk3rr.mind.ui.controls.OutlinedButton
-import com.luk3rr.mind.ui.controls.TOUCH_TARGET
 import com.luk3rr.mind.ui.controls.TextButton
-import com.luk3rr.mind.ui.theme.Corners
 import com.luk3rr.mind.ui.theme.LocalPalette
 import com.luk3rr.mind.ui.theme.Space
 import kotlinx.coroutines.launch
+
+private val BUTTONS_BESIDE_FROM = 600.dp
 
 const val PLAN_BAND_TAG: String = "plan-band"
 
@@ -50,7 +45,8 @@ internal fun seenLabel(days: Int?): String = when (days) {
 
 /**
  * The queue over the screens of the planning: the subjects in order, the current one standing out, and the button that
- * moves on. It wraps into lines and never scrolls sideways, and folds into one line. Nothing while there is no subject.
+ * moves on. It is one row that scrolls sideways when it does not fit, and folds into one line. Nothing while there is
+ * no subject.
  */
 @Composable
 internal fun PlanBand(model: PlanningModel, openBoard: (String) -> Unit) {
@@ -58,21 +54,30 @@ internal fun PlanBand(model: PlanningModel, openBoard: (String) -> Unit) {
     if (plan.subjects.isEmpty()) return
     val palette = LocalPalette.current
     Column(Modifier.fillMaxWidth().background(palette.frame).testTag(PLAN_BAND_TAG)) {
-        FlowRow(
-            Modifier.fillMaxWidth().padding(horizontal = Space.m, vertical = Space.s),
-            horizontalArrangement = Arrangement.spacedBy(Space.s),
-            verticalArrangement = Arrangement.spacedBy(Space.s),
-            itemVerticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (plan.queue.isEmpty()) {
-                Text("A fila acabou: todos os assuntos foram concluídos.", Modifier.weight(1f), color = palette.muted)
-                TextButton(model::organize, Modifier.testTag("band-organize"), enabled = model.canWrite) {
-                    Text("Organizar fila")
+        val around = Modifier.fillMaxWidth().padding(horizontal = Space.m, vertical = Space.s)
+        if (plan.queue.isNotEmpty() && !model.bandFolded) {
+            Unfolded(model, plan, openBoard, around)
+        } else {
+            FlowRow(
+                around,
+                horizontalArrangement = Arrangement.spacedBy(Space.s),
+                verticalArrangement = Arrangement.spacedBy(Space.s),
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (plan.queue.isEmpty()) {
+                    Text(
+                        "A fila acabou: todos os assuntos foram concluídos.",
+                        Modifier.weight(1f),
+                        color = palette.muted,
+                    )
+                    TextButton(model::organize, Modifier.testTag("band-organize"), enabled = model.canWrite) {
+                        Text("Organizar fila")
+                    }
+                    Undo(model)
+                } else {
+                    Folded(plan, openBoard)
+                    Moves(model)
                 }
-                Undo(model)
-            } else {
-                if (model.bandFolded) Folded(plan, openBoard) else Unfolded(plan, openBoard)
-                Moves(model)
             }
         }
         model.problem?.takeIf { !model.organizing && model.deleting == null && !model.boards.dialogOpen }?.let {
@@ -86,12 +91,33 @@ internal fun PlanBand(model: PlanningModel, openBoard: (String) -> Unit) {
     }
 }
 
+/** The whole queue, with the buttons beside it where there is room and under it on a narrow screen. */
 @Composable
-private fun FlowRowScope.Unfolded(plan: PlanView, openBoard: (String) -> Unit) {
-    plan.queue.forEachIndexed { index, subject ->
-        BandSubject(subject, openBoard)
-        Text(if (index < plan.queue.lastIndex) "→" else "↻", color = LocalPalette.current.muted)
+private fun Unfolded(model: PlanningModel, plan: PlanView, openBoard: (String) -> Unit, modifier: Modifier) {
+    BoxWithConstraints(modifier) {
+        if (maxWidth < BUTTONS_BESIDE_FROM) {
+            Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
+                QueueRow(plan, openBoard, Modifier.fillMaxWidth())
+                Buttons(model)
+            }
+        } else {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Space.s),
+            ) {
+                QueueRow(plan, openBoard, Modifier.weight(1f))
+                Buttons(model)
+            }
+        }
     }
+}
+
+@Composable
+private fun Buttons(model: PlanningModel) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(Space.s),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) { Moves(model) }
 }
 
 /** The band in one line: the current subject and the one after it. */
@@ -131,25 +157,5 @@ private fun Undo(model: PlanningModel) {
             Modifier.testTag("plan-undo"),
             enabled = model.canWrite,
         ) { Text("Desfazer (${last.title})") }
-    }
-}
-
-@Composable
-private fun BandSubject(subject: SubjectView, openBoard: (String) -> Unit) {
-    val palette = LocalPalette.current
-    val shape = RoundedCornerShape(Corners.control)
-    Column(
-        Modifier.clip(shape).background(if (subject.current) palette.raised else palette.panel)
-            .border(if (subject.current) 2.dp else 1.dp, if (subject.current) palette.accent else palette.line, shape)
-            .clickable(role = Role.Button) { openBoard(subject.uid) }
-            .heightIn(min = TOUCH_TARGET).padding(horizontal = Space.m, vertical = Space.xs)
-            .testTag("band-${subject.uid}"),
-    ) {
-        Text(
-            if (subject.current) "● atual" else seenLabel(subject.daysSinceSeen),
-            color = if (subject.current) palette.accent else palette.muted,
-            style = MaterialTheme.typography.bodySmall,
-        )
-        Text(subject.title, style = MaterialTheme.typography.bodyMedium)
     }
 }

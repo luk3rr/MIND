@@ -37,13 +37,15 @@ import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.planning.LaneState
 import com.luk3rr.mind.core.planning.LaneView
 import com.luk3rr.mind.core.planning.PlacedTask
+import com.luk3rr.mind.core.planning.PlanSearch
 import com.luk3rr.mind.core.planning.PlanView
 import com.luk3rr.mind.core.planning.TaskView
-import com.luk3rr.mind.core.planning.matches
+import com.luk3rr.mind.core.planning.foundTasks
 import com.luk3rr.mind.core.planning.placedTasks
 import com.luk3rr.mind.core.planning.within
 import com.luk3rr.mind.ui.controls.Button
 import com.luk3rr.mind.ui.controls.Card
+import com.luk3rr.mind.ui.controls.FoldButton
 import com.luk3rr.mind.ui.theme.Corners
 import com.luk3rr.mind.ui.theme.LocalPalette
 import com.luk3rr.mind.ui.theme.Space
@@ -52,6 +54,8 @@ import com.luk3rr.mind.ui.theme.Space
 private val COLUMNS_FROM = 720.dp
 
 private const val GAP = "gap"
+
+private val STATE_FOLDS = LaneState.entries.map(::stateFold)
 
 private fun columnName(state: LaneState): String = when (state) {
     LaneState.TODO -> "A fazer"
@@ -70,7 +74,9 @@ internal fun TarefasScreen(model: PlanningModel) {
             return@Column
         }
         val all = remember(plan) { plan.placedTasks() }
-        val found = remember(all, model.filter) { all.filter(model.filter.within(plan)::matches) }
+        val found = remember(all, model.filter, model.search) {
+            plan.foundTasks(model.filter.within(plan), PlanSearch(model.search, plan.markers))
+        }
         PlanTitle("Tarefas") {
             Text(
                 "${found.size} de ${all.size}",
@@ -111,12 +117,12 @@ private fun ByState(model: PlanningModel, plan: PlanView, found: List<PlacedTask
         if (maxWidth < COLUMNS_FROM) {
             // One list: the states are too far apart to drag between, so "Mover para" moves.
             LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(Space.s)) {
-                item("filters") { PlanFilterBar(model, plan) }
+                item("filters") { PlanFilterBar(model, plan, STATE_FOLDS) }
                 LaneState.entries.forEach { state -> column(model, drag, state, states[state].orEmpty()) }
             }
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(Space.m)) {
-                PlanFilterBar(model, plan)
+                PlanFilterBar(model, plan, STATE_FOLDS)
                 Columns(model, plan, drag, states)
             }
         }
@@ -162,6 +168,7 @@ private fun StateColumn(
     modifier: Modifier,
 ) {
     val list = rememberLazyListState()
+    val open = model.stateOpen(state)
     val gap = drag.slot?.takeIf { drag.task != null && it.laneUid == state.name }?.index
     // The place a card will land in is brought into sight, so that it settles where it will be.
     LaunchedEffect(gap) {
@@ -172,9 +179,11 @@ private fun StateColumn(
     } else {
         Modifier
     }
-    Card(modifier.fillMaxHeight().then(drag.lane(state.name)).then(target)) {
+    // A folded column is only as tall as its head.
+    val height = if (open) Modifier.fillMaxHeight() else Modifier
+    Card(modifier.then(height).then(drag.lane(state.name)).then(target)) {
         LazyColumn(
-            Modifier.fillMaxSize().padding(Space.s),
+            Modifier.then(if (open) Modifier.fillMaxSize() else Modifier.fillMaxWidth()).padding(Space.s),
             state = list,
             verticalArrangement = Arrangement.spacedBy(Space.s),
         ) { column(model, drag, state, tasks) }
@@ -183,6 +192,7 @@ private fun StateColumn(
 
 /** The tasks of one state, drawn only as they come into sight, with the space where a carried card would land. */
 private fun LazyListScope.column(model: PlanningModel, drag: BoardDrag, state: LaneState, tasks: List<PlacedTask>) {
+    val open = model.stateOpen(state)
     val shown = tasks.filter { it.task.uid != drag.task?.uid }
     val gap = drag.slot?.takeIf { drag.task != null && it.laneUid == state.name }?.index?.coerceAtMost(shown.size)
     item("title-$state") {
@@ -191,9 +201,20 @@ private fun LazyListScope.column(model: PlanningModel, drag: BoardDrag, state: L
             horizontalArrangement = Arrangement.spacedBy(Space.s),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            FoldButton(
+                open,
+                columnName(state),
+                { model.folds.toggle(stateFold(state)) },
+                Modifier.testTag("fold-state-$state"),
+                enabled = model.search.isBlank(),
+            )
             Text(columnName(state), style = MaterialTheme.typography.titleMedium)
             Text("${tasks.size}", color = LocalPalette.current.muted, style = MaterialTheme.typography.bodySmall)
         }
+    }
+    if (!open) {
+        if (gap != null) item(GAP) { DragGap(drag) }
+        return
     }
     if (tasks.isEmpty() && gap == null) {
         item("empty-$state") {

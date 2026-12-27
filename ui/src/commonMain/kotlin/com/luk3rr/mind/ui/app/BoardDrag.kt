@@ -51,6 +51,9 @@ internal class BoardDrag {
      */
     var placed: ((TaskView, String) -> Int?)? = null
 
+    /** Whether a lane shows none of its cards, so that the carried one goes to its end. */
+    var folded: (String) -> Boolean = { false }
+
     /** The part of the board in sight, and where the carried card is drawn from. */
     var viewport: Rect = Rect.Zero
     var origin: Offset = Offset.Zero
@@ -124,6 +127,7 @@ internal class BoardDrag {
     private fun placeIn(carried: TaskView, lane: LaneView): Slot? {
         val fixed = placed
         if (fixed != null) return fixed(carried, lane.uid)?.let { Slot(lane.uid, it) }
+        if (folded(lane.uid)) return Slot(lane.uid, lane.tasks.count { it.uid != carried.uid })
         val before = lane.tasks.count { other ->
             other.uid != carried.uid && cardAreas[other.uid]?.let { it.center.y < pointer.y } == true
         }

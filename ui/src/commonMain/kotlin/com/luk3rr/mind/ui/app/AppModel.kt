@@ -367,7 +367,7 @@ class AppModel(
         val api = openCore(dataDir)
         core = api
         acervo.attach()
-        planning = PlanningModel(api.planning, api.mentions) {
+        planning = PlanningModel(api.planning, api.mentions, memory) {
             (api.listWorkspaces() as? Result.Ok)?.data?.workspaces.orEmpty()
         }
         emptyDir = dataDir.takeIf { api.dataFolder.isEmpty() }

@@ -169,6 +169,21 @@ class BoardScreensTest {
         onNodeWithTag("task-dialog").assertDoesNotExist()
     }
 
+    @Test
+    fun aFoldedLaneStillTakesADraggedCardAtItsEnd() = runComposeUiTest {
+        openBoard(task = "Ler")
+        addTask("Resumir")
+        press("move-t1")
+        press("move-t1-s0-l1")
+        press("fold-s0-l1")
+
+        dragWithMouse("task-t0", bounds("lane-s0-l1").center)
+
+        press("fold-s0-l1")
+        assertTaskIn("s0-l1", "Ler")
+        assertOrder("task-t1", "task-t0")
+    }
+
     private fun ComposeUiTest.bounds(tag: String): Rect = onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot
 
     /** Where [to] is, seen from the top left corner of the card [from]. */

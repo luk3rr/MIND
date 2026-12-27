@@ -45,6 +45,7 @@ import com.luk3rr.mind.core.planning.SubjectView
 import com.luk3rr.mind.ui.controls.BackLink
 import com.luk3rr.mind.ui.controls.Button
 import com.luk3rr.mind.ui.controls.Card
+import com.luk3rr.mind.ui.controls.FoldButton
 import com.luk3rr.mind.ui.controls.HorizontalScrollbar
 import com.luk3rr.mind.ui.controls.OutlinedButton
 import com.luk3rr.mind.ui.controls.Pill
@@ -77,7 +78,10 @@ private fun stateColor(state: LaneState): Color = when (state) {
 @Composable
 internal fun BoardScreen(model: PlanningModel, subject: SubjectView, openWorkspace: (Int) -> Unit) {
     val drag = remember(model, subject.uid) { BoardDrag() }
-    SideEffect { drag.lanes = subject.lanes }
+    SideEffect {
+        drag.lanes = subject.lanes
+        drag.folded = { model.folds.isFolded(laneFold(it)) }
+    }
     val scroll = rememberScrollState()
     val across = rememberScrollState()
     AutoScroll(drag, scroll)
@@ -93,6 +97,7 @@ internal fun BoardScreen(model: PlanningModel, subject: SubjectView, openWorkspa
             BackLink("Ciclo", "board-back", onBack = model::closeBoard)
             BoardHeader(model, subject, openWorkspace)
             SubjectProgress(subject)
+            FoldAll(model, subject.lanes.map { laneFold(it.uid) })
             Lanes(model, subject, drag, across)
         }
         HorizontalScrollbar(across, Modifier.align(Alignment.BottomCenter).fillMaxWidth().testTag("board-scrollbar"))
@@ -135,6 +140,15 @@ private fun BoardHeader(model: PlanningModel, subject: SubjectView, openWorkspac
             Modifier.testTag("board-new-task"),
             enabled = model.canWrite,
         ) { Text("Nova tarefa") }
+    }
+}
+
+/** Folds or opens every lane of the board at once. */
+@Composable
+private fun FoldAll(model: PlanningModel, keys: List<String>) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+        TextButton({ model.folds.foldAll(keys) }, Modifier.testTag("board-fold-all")) { Text("Recolher tudo") }
+        TextButton({ model.folds.openAll(keys) }, Modifier.testTag("board-open-all")) { Text("Expandir tudo") }
     }
 }
 
@@ -205,6 +219,7 @@ private fun Lane(model: PlanningModel, subject: SubjectView, lane: LaneView, dra
     } else {
         Modifier
     }
+    val open = !model.folds.isFolded(laneFold(lane.uid))
     Card(Modifier.width(width).then(drag.lane(lane.uid)).then(target).testTag("lane-${lane.uid}")) {
         Column(Modifier.padding(Space.s), verticalArrangement = Arrangement.spacedBy(Space.s)) {
             Row(
@@ -212,15 +227,32 @@ private fun Lane(model: PlanningModel, subject: SubjectView, lane: LaneView, dra
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Space.s),
             ) {
+                FoldButton(
+                    open,
+                    lane.title,
+                    { model.folds.toggle(laneFold(lane.uid)) },
+                    Modifier.testTag("fold-${lane.uid}"),
+                )
                 Text(lane.title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                Text(
+                    "${lane.tasks.size}",
+                    Modifier.testTag("lane-count-${lane.uid}"),
+                    color = LocalPalette.current.muted,
+                    style = MaterialTheme.typography.bodySmall,
+                )
                 Pill(stateName(lane.state), stateColor(lane.state))
             }
-            LaneTasks(model, subject, lane, drag)
-            TextButton(
-                { model.boards.newTask(subject.uid, lane.uid) },
-                Modifier.testTag("lane-add-${lane.uid}"),
-                enabled = model.canWrite,
-            ) { Text("+ Tarefa") }
+            if (open) {
+                LaneTasks(model, subject, lane, drag)
+                TextButton(
+                    { model.boards.newTask(subject.uid, lane.uid) },
+                    Modifier.testTag("lane-add-${lane.uid}"),
+                    enabled = model.canWrite,
+                ) { Text("+ Tarefa") }
+            } else if (drag.slot?.laneUid == lane.uid) {
+                // A folded lane still takes a card, which goes to its end.
+                DragGap(drag)
+            }
         }
     }
 }
