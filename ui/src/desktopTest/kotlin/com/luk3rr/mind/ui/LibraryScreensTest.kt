@@ -186,6 +186,28 @@ class LibraryScreensTest {
     }
 
     @Test
+    fun aPdfSaysWhereTheReadingStoppedAsABookDoes() = runComposeUiTest {
+        val read = material(1, "Lido").copy(pageCount = 12, lastPage = 5)
+        val fresh = material(2, "Novo").copy(pageCount = 8)
+        val text = material(3, "Notas").copy(kind = "text")
+        open(ScriptedLibrary(mutableListOf(read, fresh, text)))
+        onNodeWithTag("material-progress-1", useUnmergedTree = true).assertTextEquals("Página 5 de 12")
+        onNodeWithTag("material-progress-2", useUnmergedTree = true).assertTextEquals("8 páginas")
+        onNodeWithTag("material-progress-3", useUnmergedTree = true).assertDoesNotExist()
+        chooseFromMenu("more-material-1", "details-1")
+        onNodeWithText("Progresso").assertExists()
+    }
+
+    @Test
+    fun aPageRememberedByTheReaderShowsInTheListAtOnce() = runTest {
+        val library = ScriptedLibrary(mutableListOf(material(1, "Aula").copy(pageCount = 12)))
+        val model = BibliotecaModel(ScriptedCore(ScriptedStudy(cards(1)), library = library), 1)
+        model.load()
+        model.placed(1, 7)
+        assertEquals(7, model.materials.single().lastPage)
+    }
+
+    @Test
     fun aWebPageIsAddedByItsAddressAndABadOneIsExplained() = runComposeUiTest {
         val library = ScriptedLibrary()
         val materials = ScriptedMaterials(library)

@@ -69,6 +69,15 @@ class MaterialViewsTest {
     }
 
     @Test
+    fun theLastPageReadIsShownForAPdfInsideItsPages() {
+        val read = row().copy(pageCount = 10, lastPage = 4)
+        assertEquals(4, viewOf(read).lastPage)
+        assertEquals(10, viewOf(read.copy(lastPage = 30)).lastPage)
+        assertNull(viewOf(read.copy(lastPage = null)).lastPage)
+        assertNull(viewOf(read.copy(kind = "docx")).lastPage)
+    }
+
+    @Test
     fun aSearchQueryBecomesQuotedTermsJoinedByOr() {
         assertEquals("\"célula\" OR \"energia\"", matchQuery("  célula, energia! "))
         assertNull(matchQuery("?!..."))

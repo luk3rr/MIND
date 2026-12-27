@@ -26,7 +26,8 @@ private const val MATERIAL_COLUMNS =
         "m.subject_inferred, m.analyzed_at, m.created_at, " +
         "ij.state, ij.progress, ij.error_code, ij.error_detail, " +
         "aj.state, aj.progress, aj.error_code, aj.error_detail, " +
-        "(SELECT COUNT(*) FROM live_chunk c WHERE c.material_id = m.id) " +
+        "(SELECT COUNT(*) FROM live_chunk c WHERE c.material_id = m.id), " +
+        "(SELECT value FROM meta WHERE key = 'reader.lastPage.' || m.uid) " +
         "FROM live_material m LEFT JOIN job ij ON ij.id = m.job_id LEFT JOIN job aj ON aj.id = m.analysis_job_id "
 
 private const val CHUNK_COLUMNS =
@@ -110,6 +111,7 @@ private fun materialOf(cursor: SqlCursor): MaterialRow = with(Columns(cursor)) {
         importJob = job(),
         analysisJob = job(),
         chunkCount = checkNotNull(int()),
+        lastPage = text()?.toIntOrNull(),
     )
 }
 

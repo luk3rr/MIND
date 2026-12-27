@@ -78,6 +78,9 @@ internal fun viewOf(row: MaterialRow, pretestEligible: Int? = null): MaterialVie
         chunkCount = row.chunkCount,
         pretestEligible = pretestEligible,
         tags = row.tags,
+        lastPage = row.lastPage?.takeIf { row.kind == "pdf" }?.let { page ->
+            row.pageCount?.let { page.coerceIn(1, it) } ?: page
+        },
     )
 }
 

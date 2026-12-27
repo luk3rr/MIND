@@ -132,6 +132,9 @@ class AppModel(
         showHere(pdfs.tab(PdfKey.Book(book.uid), "Acervo", book.title))
     }
 
+    /** Set by the screens of the open workspace, to hear of the pages remembered by the tabs of the reader. */
+    var materialPlaced: (workspaceId: Int, materialId: Int, page: Int) -> Unit = { _, _, _ -> }
+
     /** Opens a material of the open workspace [workspace] in a tab; a page asked for is read anew. */
     fun openMaterial(workspace: WorkspaceInfo, target: ReaderTarget) {
         val key = PdfKey.Material(workspace.id, target.materialId)
@@ -151,11 +154,15 @@ class AppModel(
 
             is PdfKey.Material -> {
                 val mode = ReadingMode(initial = pdf.continuous ?: readingMode.continuous, general = readingMode)
+                val source = MaterialSource(api, key.workspaceId, key.materialId) {
+                    materialPlaced(key.workspaceId, key.materialId, it)
+                }
                 val model = ReaderModel(
                     api,
                     key.workspaceId,
                     asked ?: ReaderTarget(key.materialId),
                     mode,
+                    source,
                     leftZoom = pdf.zoom,
                 )
                 PdfSession(model, NovoItemModel(api, key.workspaceId))

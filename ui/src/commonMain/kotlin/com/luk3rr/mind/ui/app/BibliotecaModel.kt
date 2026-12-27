@@ -194,6 +194,11 @@ class BibliotecaModel(
         search()
     }
 
+    /** The reader remembered [page] of a material. */
+    fun placed(id: Int, page: Int) {
+        materials = materials.map { if (it.id == id) it.copy(lastPage = page) else it }
+    }
+
     /** Takes what the library answered as the list now. */
     private fun adopt(list: MaterialList) {
         materials = list.materials

@@ -69,7 +69,14 @@ internal fun MaterialCard(material: MaterialView, handlers: MaterialHandlers, mo
                 )
             }
         },
-    )
+    ) {
+        val progress = materialProgressLabel(material)
+        // The line is kept without a text, so the cards of a row stay the same height.
+        CoverProgress(
+            progress.orEmpty(),
+            if (progress == null) Modifier else Modifier.testTag("material-progress-${material.id}"),
+        )
+    }
 }
 
 /** One line, never wrapped: the import, the analysis or the file that is not here. */

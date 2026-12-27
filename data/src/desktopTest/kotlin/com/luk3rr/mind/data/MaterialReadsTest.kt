@@ -50,18 +50,24 @@ class MaterialReadsTest {
                 "SELECT 'More ' || n, 'text', 'a.txt', 'files/x/' || n, 'indexed', '2026-02-01T00:00:00.000Z' FROM s",
             "INSERT INTO material_tag (uid, material_id, title, created_at) " +
                 "SELECT uid || ':t' || (id % 5), id, 'T' || (id % 5), '2026-02-01T00:00:00.000Z' FROM material",
+            "INSERT INTO meta (key, value) SELECT 'reader.lastPage.' || uid, id % 9 + 1 FROM material WHERE id % 2 = 0",
         )
         val driver = writableDriver(database.path)
         try {
-            val expected = driver.rows(PREVIOUS_LIST) { cursor -> (0 until FIRST_COLUMNS).map { cursor.getString(it) } }
+            val expected = driver.rows(PREVIOUS_LIST) { cursor ->
+                (0 until PREVIOUS_COLUMNS).map { cursor.getString(it) }
+            }
             val reads = SqlLibraryReads(driver, Mutex())
             val elapsed = measureTime {
                 val rows = runBlocking { reads.materials() }
                 assertEquals(expected.size, rows.size)
                 assertEquals(expected.map { it[0] }, rows.map { it.id.toString() })
                 assertEquals(expected.map { it[1] }, rows.map { it.title })
+                assertEquals(expected.map { it[6] }, rows.map { it.pageCount?.toString() })
                 assertEquals(expected.map { it[16] }, rows.map { it.createdAt })
+                assertEquals(expected.map { it[25] }, rows.map { it.chunkCount.toString() })
                 assertTrue(rows.all { it.tags.size == 1 })
+                assertTrue(rows.all { it.lastPage == (it.id % 9 + 1).takeIf { _ -> it.id % 2 == 0 } })
             }
             assertTrue(elapsed < LIMIT, "listing took $elapsed")
         } finally {
@@ -70,6 +76,6 @@ class MaterialReadsTest {
     }
 
     private companion object {
-        const val FIRST_COLUMNS = 17
+        const val PREVIOUS_COLUMNS = 26
     }
 }

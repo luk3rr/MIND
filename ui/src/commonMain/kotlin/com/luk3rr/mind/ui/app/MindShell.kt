@@ -51,7 +51,11 @@ fun MindShell(
             model.planning,
             model.readingMode,
             { screen -> model.filterStore(workspace.id, screen) },
-        ) { target -> model.openMaterial(workspace, target) }
+        ) { target -> model.openMaterial(workspace, target) }.also { models ->
+            model.materialPlaced = { workspaceId, materialId, page ->
+                if (workspaceId == models.workspaceId) models.biblioteca.placed(materialId, page)
+            }
+        }
     }
     val sections = Section.entries.filter {
         (it != Section.DISPOSITIVOS || sync != null) && (it != Section.ACERVO || model.acervo.available)

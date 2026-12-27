@@ -36,15 +36,7 @@ internal fun bookStatusLabel(status: String): String? = when (status) {
 }
 
 /** Where the person is in a book, in words. */
-internal fun bookProgressLabel(book: BookView): String {
-    val length = book.pages?.let { if (it == 1) "1 página" else "$it páginas" }
-    return when {
-        length == null -> if (book.page == null) "Não aberto" else "Página ${book.page}"
-        book.page == null -> length
-        book.finished -> "Terminado · $length"
-        else -> "Página ${book.page} de ${book.pages}"
-    }
-}
+internal fun bookProgressLabel(book: BookView): String = readingProgressLabel(book.page, book.pages)
 
 /** What can be done with a book of the card, behind the "Mais" button. */
 internal class BookActions(
@@ -105,11 +97,7 @@ internal fun BookCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Text(
-            bookProgressLabel(book),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        CoverProgress(bookProgressLabel(book))
         CopyState(book, model, transfer, actions.fetch)
     }
 }

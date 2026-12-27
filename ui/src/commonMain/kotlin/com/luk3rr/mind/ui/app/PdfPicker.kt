@@ -70,7 +70,7 @@ internal data class PdfGroup(val title: String, val choices: List<PdfChoice>)
 internal fun bookChoices(books: List<BookView>): List<PdfChoice> = books
     .filter { !it.hidden && it.here && (it.status == BookStatus.OK || it.status == BookStatus.NEW) }
     .map { book ->
-        val place = book.page?.let { page -> "pág. $page" + book.pages?.let { " de $it" }.orEmpty() }
+        val place = readingPlaceLabel(book.page, book.pages)
         val detail = listOfNotNull("Acervo", book.author.ifBlank { null }, place).joinToString(" · ")
         PdfChoice(PdfKey.Book(book.uid), book.title, detail, book.author, book)
     }
@@ -82,7 +82,11 @@ internal fun materialChoices(
     missing: List<Int>,
 ): List<PdfChoice> = materials
     .filter { it.kind == "pdf" && it.id !in missing }
-    .map { PdfChoice(PdfKey.Material(workspace.id, it.id), it.title, "${workspace.name} · material") }
+    .map {
+        val place = readingPlaceLabel(it.lastPage, it.pageCount)
+        val detail = listOfNotNull("${workspace.name} · material", place).joinToString(" · ")
+        PdfChoice(PdfKey.Material(workspace.id, it.id), it.title, detail)
+    }
 
 /**
  * What the picker lists under [query]: first the last PDFs shown on this device that are closed by now ([recent], most

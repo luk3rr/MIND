@@ -71,7 +71,7 @@ class ShellModels(
     private val unfinished = mutableStateMapOf<Int, PretestModel>()
 
     /** The readers that are open in windows of their own. */
-    val windows = ReaderWindows(core, workspaceId, reading)
+    val windows = ReaderWindows(core, workspaceId, reading, biblioteca::placed)
 
     /** Whether this device can show PDF files. */
     val readsPdf: Boolean get() = core.reader.available

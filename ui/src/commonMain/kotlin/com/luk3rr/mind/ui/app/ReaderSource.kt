@@ -73,8 +73,13 @@ interface ReaderSource {
 }
 
 /** The original PDF of a material of the open workspace. */
-class MaterialSource(private val core: CoreApi, private val workspaceId: Int, private val materialId: Int) :
-    ReaderSource {
+class MaterialSource(
+    private val core: CoreApi,
+    private val workspaceId: Int,
+    private val materialId: Int,
+    /** Told each page that was remembered, so the lists show it without reading them again. */
+    private val placed: (Int) -> Unit = {},
+) : ReaderSource {
     private var saved: Int? = null
 
     override val canGenerate get() = true
@@ -104,7 +109,7 @@ class MaterialSource(private val core: CoreApi, private val workspaceId: Int, pr
     override suspend fun savePosition(page: Int, zoom: Float?, continuous: Boolean) {
         if (page == saved) return
         saved = page
-        core.reader.savePosition(ReaderPageInput(workspaceId, materialId, page))
+        if (core.reader.savePosition(ReaderPageInput(workspaceId, materialId, page)) is Result.Ok) placed(page)
     }
 
     override suspend fun interact() {

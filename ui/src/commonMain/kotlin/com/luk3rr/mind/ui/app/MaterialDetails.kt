@@ -47,6 +47,10 @@ internal fun MaterialDetails(material: MaterialView, handlers: MaterialHandlers,
                 }, Modifier.testTag("details-chunks")) { Text("Ver trechos") }
             }
         }
+        if (material.kind == "pdf") {
+            material.pageCount?.let { Fact("Páginas") { Text(it.toString()) } }
+        }
+        materialProgressLabel(material)?.let { Fact("Progresso") { Text(it) } }
         Fact("Importado") { Text(material.createdAt.take(DATE_CHARS)) }
         OriginalFact(material, handlers)
         PretestOffer(material, write, handlers.pretests)

@@ -33,6 +33,8 @@ data class MaterialRow(
     val chunkCount: Int,
     /** Its tags, by name without regard to case, in alphabetical order. */
     val tags: List<String> = emptyList(),
+    /** The last page read in the app, as it was saved; `null` while it was never read. */
+    val lastPage: Int? = null,
 )
 
 /** A row of `chunk`; [startsUnit] is 1, 0 or `null` as the table has it. */

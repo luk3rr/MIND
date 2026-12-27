@@ -47,9 +47,10 @@ class DetachedReader(
     private val workspaceId: Int,
     target: ReaderTarget,
     private val reading: ReadingMode,
+    private val placed: (materialId: Int, page: Int) -> Unit = { _, _ -> },
 ) {
     val materialId = target.materialId
-    var model by mutableStateOf(ReaderModel(core, workspaceId, target, reading))
+    var model by mutableStateOf(modelAt(target))
         private set
     val novo = NovoItemModel(core, workspaceId)
 
@@ -64,9 +65,14 @@ class DetachedReader(
     fun show(target: ReaderTarget) {
         if (target.page != null) {
             novo.close()
-            model = ReaderModel(core, workspaceId, target, reading)
+            model = modelAt(target)
         }
         raised += 1
+    }
+
+    private fun modelAt(target: ReaderTarget): ReaderModel {
+        val source = MaterialSource(core, workspaceId, materialId) { placed(materialId, it) }
+        return ReaderModel(core, workspaceId, target, reading, source)
     }
 }
 
@@ -75,6 +81,7 @@ class ReaderWindows(
     private val core: CoreApi,
     private val workspaceId: Int,
     private val reading: ReadingMode = ReadingMode(),
+    private val placed: (materialId: Int, page: Int) -> Unit = { _, _ -> },
 ) {
     val open = mutableStateListOf<DetachedReader>()
 
@@ -84,7 +91,7 @@ class ReaderWindows(
 
     fun show(target: ReaderTarget) {
         open.firstOrNull { it.materialId == target.materialId }?.show(target)
-            ?: open.add(DetachedReader(core, workspaceId, target, reading))
+            ?: open.add(DetachedReader(core, workspaceId, target, reading, placed))
     }
 
     fun close(reader: DetachedReader) {

@@ -112,6 +112,8 @@ data class MaterialView(
     val pretestEligible: Int? = null,
     /** The tags of the material, in alphabetical order. */
     val tags: List<String> = emptyList(),
+    /** The last page read of a PDF, inside its pages; `null` while it was never read. */
+    val lastPage: Int? = null,
 )
 
 /** The materials of a workspace and the tags in use (alphabetical, one spelling each). */
