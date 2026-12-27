@@ -45,16 +45,15 @@ private val KEY_WIDTH = 150.dp
 private val TOOLTIP_WIDTH = 380.dp
 
 /**
- * A discreet "?" that lists [groups] in a tooltip while the pointer is over it. It reads [description] for screen
- * readers, so the list is not only a hover.
+ * A discreet "?" that lists [groups] with a click or a touch, and also while the pointer is over it. It reads
+ * [description] for screen readers.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HelpHint(description: String, groups: List<HelpGroup>, modifier: Modifier = Modifier) {
-    HelpTooltip(rememberTooltipState(isPersistent = true), modifier, {
-        groups.forEach { group -> HelpGroupView(group) }
-    }) {
-        QuestionMark(Modifier.semantics { contentDescription = description })
+    val state = rememberTooltipState(isPersistent = true)
+    HelpTooltip(state, modifier, { groups.forEach { group -> HelpGroupView(group) } }) {
+        QuestionTarget(description, state)
     }
 }
 
@@ -66,15 +65,21 @@ fun HelpHint(description: String, groups: List<HelpGroup>, modifier: Modifier = 
 @Composable
 fun HelpButton(description: String, text: String, modifier: Modifier = Modifier) {
     val state = rememberTooltipState(isPersistent = true)
-    val scope = rememberCoroutineScope()
     HelpTooltip(state, modifier, { Text(text, style = MaterialTheme.typography.bodySmall) }) {
-        Box(
-            Modifier.size(TOUCH_TARGET).clip(CircleShape)
-                .clickable(role = Role.Button) { scope.launch { state.show() } }
-                .semantics { contentDescription = description },
-            contentAlignment = Alignment.Center,
-        ) { QuestionMark() }
+        QuestionTarget(description, state)
     }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun QuestionTarget(description: String, state: TooltipState) {
+    val scope = rememberCoroutineScope()
+    Box(
+        Modifier.size(TOUCH_TARGET).clip(CircleShape)
+            .clickable(role = Role.Button) { scope.launch { state.show() } }
+            .semantics { contentDescription = description },
+        contentAlignment = Alignment.Center,
+    ) { QuestionMark() }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -108,10 +113,10 @@ private fun HelpTooltip(
 }
 
 @Composable
-private fun QuestionMark(modifier: Modifier = Modifier) {
+private fun QuestionMark() {
     val palette = LocalPalette.current
     Box(
-        modifier.size(ICON_SIZE)
+        Modifier.size(ICON_SIZE)
             .border(1.dp, palette.line, CircleShape)
             .background(palette.raised, CircleShape),
         contentAlignment = Alignment.Center,

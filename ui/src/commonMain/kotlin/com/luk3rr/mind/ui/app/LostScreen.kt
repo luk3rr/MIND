@@ -8,7 +8,6 @@ package com.luk3rr.mind.ui.app
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -23,7 +22,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
@@ -33,6 +31,7 @@ import com.luk3rr.mind.core.sync.LostList
 import com.luk3rr.mind.core.sync.LostVersion
 import com.luk3rr.mind.core.sync.Restoration
 import com.luk3rr.mind.core.sync.RestoreRefusal
+import com.luk3rr.mind.ui.controls.BackLink
 import com.luk3rr.mind.ui.controls.Button
 import com.luk3rr.mind.ui.controls.Card
 import com.luk3rr.mind.ui.controls.DataTable
@@ -105,20 +104,11 @@ fun LostScreen(model: SyncModel, tzOffset: TzOffset) {
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            TextButton(model::back, Modifier.heightIn(min = TOUCH_TARGET).testTag("lost-back")) {
-                Text("← Dispositivos")
-            }
-            Text(
-                "Versões substituídas",
-                Modifier.padding(start = Space.s).testTag(SCREEN_TITLE_TAG),
-                style = MaterialTheme.typography.headlineMedium,
-            )
-        }
-        Text(
+        BackLink("Dispositivos", "lost-back", onBack = model::back)
+        ScreenTitle(
+            "Versões substituídas",
             "Quando dois aparelhos mudam a mesma linha, vale a mais recente; a que perdeu fica aqui. " +
                 "Só deste aparelho. Ficam as 100 mais recentes de cada tipo.",
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         when (val state = model.lost) {
             LostState.Loading -> Text("Lendo as versões…", Modifier.testTag("lost-loading"))
@@ -130,7 +120,7 @@ fun LostScreen(model: SyncModel, tzOffset: TzOffset) {
             ) { scope.launch { model.openLost() } }
 
             is LostState.Read -> if (state.list.versions.isEmpty()) {
-                Empty("Nenhuma versão foi substituída.", "Voltar", "lost-empty-back", model::back)
+                Empty("Nenhuma versão foi substituída.")
             } else {
                 Versions(state.list, tzOffset) { version, refused ->
                     scope.launch { refused(model.restore(version)) }
@@ -141,11 +131,13 @@ fun LostScreen(model: SyncModel, tzOffset: TzOffset) {
 }
 
 @Composable
-private fun Empty(text: String, action: String, tag: String, onAction: () -> Unit) {
+private fun Empty(text: String, action: String? = null, tag: String = "", onAction: () -> Unit = {}) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(text, Modifier.testTag("lost-empty"))
-            OutlinedButton(onAction, Modifier.heightIn(min = TOUCH_TARGET).testTag(tag)) { Text(action) }
+            action?.let {
+                OutlinedButton(onAction, Modifier.heightIn(min = TOUCH_TARGET).testTag(tag)) { Text(it) }
+            }
         }
     }
 }

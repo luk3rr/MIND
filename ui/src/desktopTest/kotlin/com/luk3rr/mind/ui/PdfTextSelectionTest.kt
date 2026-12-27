@@ -12,11 +12,11 @@ import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -209,7 +209,7 @@ class PdfTextSelectionTest {
     fun theStripKeepsOnlyAHelpIconThatListsTheGesturesOnHover() = runComposeUiTest {
         open()
         onNodeWithTag("reader-position").assertTextEquals("Página 1 de 3")
-        onNodeWithTag("reader-help").assertContentDescriptionEquals("Atalhos e gestos do leitor")
+        onNodeWithContentDescription("Atalhos e gestos do leitor").assertExists()
         onNodeWithText("Alt + arrastar").assertDoesNotExist()
         mainClock.autoAdvance = false
         onNodeWithTag("reader-help").performMouseInput { moveTo(center) }

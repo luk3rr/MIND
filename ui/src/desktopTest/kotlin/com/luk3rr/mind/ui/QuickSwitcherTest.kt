@@ -41,7 +41,7 @@ class QuickSwitcherTest {
         waitForIdle()
 
         onNodeWithTag("switch-query").assertDoesNotExist()
-        onNodeWithTag(SCREEN_TITLE_TAG).assertTextContains("Estatísticas")
+        onNodeWithTag(SCREEN_TITLE_TAG).assertTextContains("Desempenho")
     }
 
     @Test
@@ -64,6 +64,6 @@ class QuickSwitcherTest {
         waitForIdle()
         onNodeWithTag("switch-query").assertDoesNotExist()
 
-        onNodeWithTag(SCREEN_TITLE_TAG).assertTextContains("Biblioteca", substring = true)
+        onNodeWithTag(SCREEN_TITLE_TAG).assertTextContains("Materiais", substring = true)
     }
 }

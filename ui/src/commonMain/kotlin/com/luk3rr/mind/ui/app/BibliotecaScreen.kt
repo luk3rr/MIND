@@ -218,7 +218,7 @@ private fun LibraryHeader(
 ) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(
-            "Biblioteca",
+            "Materiais",
             style = MaterialTheme.typography.headlineMedium,
             modifier = Modifier.testTag(SCREEN_TITLE_TAG),
         )

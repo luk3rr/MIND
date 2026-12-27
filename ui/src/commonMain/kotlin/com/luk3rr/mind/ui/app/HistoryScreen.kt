@@ -19,7 +19,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
@@ -29,13 +28,13 @@ import com.luk3rr.mind.core.sync.HistoryEntry
 import com.luk3rr.mind.core.sync.HistoryResult
 import com.luk3rr.mind.core.sync.KindSummary
 import com.luk3rr.mind.core.sync.SyncHistory
+import com.luk3rr.mind.ui.controls.BackLink
 import com.luk3rr.mind.ui.controls.Card
 import com.luk3rr.mind.ui.controls.DataTable
 import com.luk3rr.mind.ui.controls.OutlinedButton
 import com.luk3rr.mind.ui.controls.Pill
 import com.luk3rr.mind.ui.controls.TOUCH_TARGET
 import com.luk3rr.mind.ui.controls.TableColumn
-import com.luk3rr.mind.ui.controls.TextButton
 import com.luk3rr.mind.ui.theme.LocalPalette
 import com.luk3rr.mind.ui.theme.Space
 import kotlinx.coroutines.launch
@@ -58,17 +57,10 @@ fun HistoryScreen(model: SyncModel, tzOffset: TzOffset) {
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            TextButton(model::back, Modifier.heightIn(min = TOUCH_TARGET).testTag("history-back")) { Text("← Voltar") }
-            Text(
-                "Histórico da sincronização",
-                Modifier.padding(start = Space.s).testTag(SCREEN_TITLE_TAG),
-                style = MaterialTheme.typography.headlineMedium,
-            )
-        }
-        Text(
+        BackLink("Dispositivos", "history-back", onBack = model::back)
+        ScreenTitle(
+            "Histórico da sincronização",
             "Só deste aparelho. Ficam as 200 trocas mais recentes com mudanças ou falha.",
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         when (val state = model.history) {
             HistoryState.Loading -> Text("Lendo o histórico…", Modifier.testTag("history-loading"))
@@ -80,7 +72,7 @@ fun HistoryScreen(model: SyncModel, tzOffset: TzOffset) {
             ) { scope.launch { model.openHistory() } }
 
             is HistoryState.Read -> if (state.history.entries.isEmpty()) {
-                Empty("Nenhuma troca com mudanças ainda.", "Voltar", "history-empty-back", model::back)
+                Empty("Nenhuma troca com mudanças ainda.")
             } else {
                 Entries(state.history, tzOffset)
             }
@@ -89,11 +81,13 @@ fun HistoryScreen(model: SyncModel, tzOffset: TzOffset) {
 }
 
 @Composable
-private fun Empty(text: String, action: String, tag: String, onAction: () -> Unit) {
+private fun Empty(text: String, action: String? = null, tag: String = "", onAction: () -> Unit = {}) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(text, Modifier.testTag("history-empty"))
-            OutlinedButton(onAction, Modifier.heightIn(min = TOUCH_TARGET).testTag(tag)) { Text(action) }
+            action?.let {
+                OutlinedButton(onAction, Modifier.heightIn(min = TOUCH_TARGET).testTag(tag)) { Text(it) }
+            }
         }
     }
 }

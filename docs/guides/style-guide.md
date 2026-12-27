@@ -78,6 +78,7 @@ Todos em `com.luk3rr.mind.ui.controls`, com os mesmos nomes e parâmetros dos do
 | Ação discreta ou de navegação | `TextButton` | Só o texto, na cor de destaque |
 | Ação que destrói ou descarta algo | `DangerButton` | Como o `OutlinedButton`, com o texto em `danger`; com `confirm`, o botão da confirmação, preenchido em `danger` |
 | Rodapé de diálogo que também destrói | `DialogFooter` | A ação destrutiva sozinha à esquerda; "Cancelar" e a principal juntas à direita |
+| Voltar à tela de onde se veio | `BackLink` | "‹ Destino" em texto, no topo da tela |
 | Escolher uma entre muitas opções, ou uma lista que cresce (material, tópico, papel, ordem) | `Chooser`, sobre o `SelectBox` | Rebaixado, "Rótulo: valor" e seta para baixo |
 | Tags de algo, com as já existentes para escolher | `TagPicker` | Campo "Nova tag" com sugestões sem diferenciar maiúsculas (Enter adiciona, setas escolhem), as tags usadas como botões e as da coisa como "#tag ×" |
 | Escolher uma data | `DateField` | Botão com a data (ou "Escolher data") que abre o calendário embaixo; nunca se digita; "Sem data" limpa |
@@ -115,6 +116,15 @@ Regras de uso:
 - "Mais" é o único rótulo de um menu de ações (nunca "⋯"); um cartão mostra a ação do dia a dia e "Mais".
 - Escolha de uma opção: poucas e fixas em `SegmentedChoice`, muitas ou que crescem em `Chooser`. Não há chips:
   `FilterChip` é barrado por `scripts/check-ui-style.sh`. Marcar várias é com `Checkbox` ou botões de alternar.
+- O título de uma tela é o nome da sua aba (ou do menu, quando a tela não tem aba própria).
+- O caminho de volta fica sempre no topo, num `BackLink` com o nome do destino; nunca no rodapé nem com "←". Só o
+  cabeçalho do leitor usa "‹ Voltar", porque o destino varia.
+- A explicação de uma tela ou bloco fica num "?" (`HelpButton`); texto fixo de explicação só num estado vazio.
+  Permanecem à vista o que pede consentimento e o que descreve o formato do que se vai enviar.
+- Atalhos, só no desktop: a tecla vai no rótulo, entre parênteses ("Desfazer (Ctrl+Z)"; num ícone, na dica que abre
+  com o ponteiro), e um "?" (`HelpHint`) da tela lista todos.
+- Lista em páginas usa o `Pager` (ou `PageControls`, quando as páginas vêm do banco): intervalo, "Anterior" e
+  "Próxima". Passo entre meses, questões e ocorrências não é paginação de lista.
 - Só pede confirmação o que não tem volta. Descartar um item (dá para restaurar) e "Limpar a página" (tem desfazer)
   agem na hora; apagar, esquecer um aparelho, remover um livro ou uma chave, limpar o histórico e substituir dados
   perguntam antes.

@@ -137,6 +137,6 @@ class SessionMemoryTest {
         onNodeWithText("Biblioteca").assertDoesNotExist()
         onNodeWithContentDescription("Biblioteca").performClick()
         waitForIdle()
-        onNodeWithTag(SCREEN_TITLE_TAG).assertTextEquals("Biblioteca")
+        onNodeWithTag(SCREEN_TITLE_TAG).assertTextEquals("Materiais")
     }
 }

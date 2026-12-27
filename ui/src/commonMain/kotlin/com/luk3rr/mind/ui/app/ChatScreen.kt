@@ -38,6 +38,8 @@ import com.luk3rr.mind.ui.controls.TextButton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
+private const val CHAT_HELP = "A resposta usa só o que está nos seus materiais e cita a fonte."
+
 /**
  * Asks the material: answers only from the excerpts found, with verified citations. [scope] outlives the screen, so an
  * answer that is on its way is not lost when the person looks at another section.
@@ -50,18 +52,10 @@ fun ChatScreen(model: ChatModel, canWrite: Boolean, scope: CoroutineScope, onSou
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text(
-            "Chat com a base",
-            style = MaterialTheme.typography.headlineMedium,
-            modifier = Modifier.testTag(SCREEN_TITLE_TAG),
-        )
-        Text(
-            "Responde só com o que está nos seus materiais e cita a fonte.",
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        ScreenTitle("Chat", CHAT_HELP)
         QuestionCard(model, canWrite, scope)
         if (model.loaded && model.messages.isEmpty()) {
-            Text("Nenhuma pergunta ainda.", Modifier.testTag("chat-empty"))
+            Text("Nenhuma pergunta ainda. $CHAT_HELP", Modifier.testTag("chat-empty"))
         }
         model.messages.forEach { Message(it, onSource) }
         if (model.messages.isNotEmpty()) {

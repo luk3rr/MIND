@@ -35,13 +35,13 @@ import com.luk3rr.mind.core.contract.BulkAction
 import com.luk3rr.mind.core.contract.ItemStatus
 import com.luk3rr.mind.core.contract.ReviewItem
 import com.luk3rr.mind.core.contract.RunView
+import com.luk3rr.mind.ui.controls.BackLink
 import com.luk3rr.mind.ui.controls.Button
 import com.luk3rr.mind.ui.controls.Card
 import com.luk3rr.mind.ui.controls.DangerButton
 import com.luk3rr.mind.ui.controls.OutlinedButton
 import com.luk3rr.mind.ui.controls.SegmentedChoice
 import com.luk3rr.mind.ui.controls.TOUCH_TARGET
-import com.luk3rr.mind.ui.controls.TextButton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -167,7 +167,7 @@ private fun Items(model: RevisaoModel, run: RunView, canWrite: Boolean) {
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        TextButton(model::back, Modifier.testTag("review-back")) { Text("‹ Revisão") }
+        BackLink("Revisão", "review-back", onBack = model::back)
         Text(
             "Geração ${run.id} · ${runKindLabel(run)}",
             style = MaterialTheme.typography.headlineSmall,

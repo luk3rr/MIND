@@ -45,7 +45,7 @@ fun ItemsScreen(model: ItemsModel, novo: NovoItemModel, importer: ImportModel, c
     val revision = LocalDataRevision.current
     LaunchedEffect(model, importer.active, novo.created, revision) { model.load() }
     if (importer.active) {
-        ImportScreen(importer, back = "‹ Itens") {
+        ImportScreen(importer, back = "Itens") {
             scope.launch {
                 importer.close()
                 // Only what was just imported: the other filters would hide part of it.
@@ -57,11 +57,7 @@ fun ItemsScreen(model: ItemsModel, novo: NovoItemModel, importer: ImportModel, c
     val scroll = rememberScrollState()
     LaunchedEffect(model.position.page) { scroll.scrollTo(0) }
     Column(Modifier.fillMaxWidth().verticalScroll(scroll), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("Itens", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.testTag(SCREEN_TITLE_TAG))
-        Text(
-            "Todos os cards e questões, de qualquer geração. Selecione vários para agir de uma vez.",
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        ScreenTitle("Itens", "Todos os cards e questões, de qualquer geração. Selecione vários para agir de uma vez.")
         if (canWrite) NewItems(novo, importer)
         novo.created?.let { Notice(it, MaterialTheme.colorScheme.primary, Modifier.testTag("novo-created")) }
         model.error?.let { Notice(it, MaterialTheme.colorScheme.error) }

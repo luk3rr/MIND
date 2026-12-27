@@ -172,7 +172,7 @@ internal fun SectionRow(content: @Composable () -> Unit) {
 
 /** The header of the reader inside the app: the way back, the tabs, the list and what to do with this PDF. */
 @Composable
-internal fun PdfHeader(model: AppModel, pdf: OpenPdf) {
+internal fun PdfHeader(model: AppModel, pdf: OpenPdf, keyboardHints: Boolean) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val tabs = maxWidth >= TABS_WIDTH
         val back = if (maxWidth >= BACK_WIDTH) "‹ Voltar" else "‹"
@@ -202,7 +202,12 @@ internal fun PdfHeader(model: AppModel, pdf: OpenPdf) {
                 }
                 AnotherPdfButton()
             }
-            ReadingButton(model.pdfs.view, enabled = pdf.session?.model?.info != null, short = !tabs)
+            ReadingButton(
+                model.pdfs.view,
+                enabled = pdf.session?.model?.info != null,
+                keyboardHints = keyboardHints,
+                short = !tabs,
+            )
             PdfMenu()
             PdfMore(model, pdf)
         }

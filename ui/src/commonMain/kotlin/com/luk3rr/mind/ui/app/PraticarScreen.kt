@@ -39,6 +39,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.ui.controls.Button
 import com.luk3rr.mind.ui.controls.Card
+import com.luk3rr.mind.ui.controls.HelpGroup
+import com.luk3rr.mind.ui.controls.HelpHint
 import com.luk3rr.mind.ui.controls.OutlinedButton
 import com.luk3rr.mind.ui.controls.TOUCH_TARGET
 import kotlinx.coroutines.CoroutineScope
@@ -101,7 +103,7 @@ private fun Header(
 ) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(
-            "Praticar questões",
+            "Questões",
             style = MaterialTheme.typography.headlineMedium,
             modifier = Modifier.testTag(SCREEN_TITLE_TAG),
         )
@@ -269,22 +271,22 @@ private fun Buttons(
             { model.previous() },
             Modifier.heightIn(min = TOUCH_TARGET).testTag("previous"),
             enabled = model.index > 0,
-        ) { Text("Anterior") }
+        ) { Text(withKey("Anterior", "←", keyboardHints)) }
         if (entry.given == null) {
             OutlinedButton(
                 { scope.launch { model.forward() } },
                 Modifier.heightIn(min = TOUCH_TARGET).testTag("skip"),
-            ) { Text("Pular") }
+            ) { Text(withKey("Pular", "→", keyboardHints)) }
             Button(
                 { scope.launch { model.submit() } },
                 Modifier.heightIn(min = TOUCH_TARGET).testTag("answer"),
                 enabled = canWrite && entry.chosen != null,
-            ) { Text("Responder") }
+            ) { Text(withKey("Responder", "Enter", keyboardHints)) }
         } else {
             Button(
                 { scope.launch { model.forward() } },
                 Modifier.heightIn(min = TOUCH_TARGET).testTag("next"),
-            ) { Text("Próxima") }
+            ) { Text(withKey("Próxima", "Enter", keyboardHints)) }
             if (entry.feedback == null) {
                 OutlinedButton(
                     { scope.launch { model.releaseBlock() } },
@@ -292,15 +294,21 @@ private fun Buttons(
                 ) { Text("Ver o feedback agora") }
             }
         }
-        if (keyboardHints) {
-            Text(
-                "Atalhos: A a D escolhem; Enter responde; setas passam",
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.testTag("keyboard-hint"),
-            )
-        }
+        if (keyboardHints) HelpHint("Atalhos das questões", PRACTICE_KEYS, Modifier.testTag("keyboard-hint"))
     }
 }
+
+private val PRACTICE_KEYS = listOf(
+    HelpGroup(
+        "Questões",
+        listOf(
+            "A a E" to "escolher a alternativa",
+            "1 a 3" to "informar a confiança",
+            "Enter" to "responder e, depois, seguir",
+            "← →" to "questão anterior e seguinte",
+        ),
+    ),
+)
 
 private suspend fun enter(model: PraticarModel, entry: DeckEntry) {
     if (entry.given == null) model.submit() else model.forward()

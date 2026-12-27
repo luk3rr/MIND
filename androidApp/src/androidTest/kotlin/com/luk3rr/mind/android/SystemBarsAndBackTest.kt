@@ -109,7 +109,7 @@ class SystemBarsAndBackTest {
         assertTrue(appTakesBack())
 
         pressBack()
-        assertEquals("Biblioteca", title())
+        assertEquals("Materiais", title())
         pressBack()
         assertEquals("Hoje", title())
         pressBack()

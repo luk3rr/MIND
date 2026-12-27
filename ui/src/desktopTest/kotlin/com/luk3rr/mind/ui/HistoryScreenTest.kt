@@ -131,7 +131,7 @@ class HistoryScreenTest {
     fun anEmptyHistorySaysSoAndGoesBack() = runComposeUiTest {
         openHistory(ScriptedSync(status()))
         onNodeWithText("Nenhuma troca com mudanças ainda.").assertIsDisplayed()
-        onNodeWithTag("history-empty-back").performClick()
+        onNodeWithTag("history-back").performClick()
         waitForIdle()
         onNodeWithTag("sync-pair-new").assertIsDisplayed()
     }

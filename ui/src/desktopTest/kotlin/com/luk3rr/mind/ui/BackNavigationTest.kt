@@ -45,7 +45,7 @@ class BackNavigationTest {
         title("Configurações")
 
         assertTrue(escape())
-        title("Biblioteca")
+        title("Materiais")
         assertTrue(escape())
         title("Hoje")
         assertTrue(escape())
@@ -80,7 +80,7 @@ class BackNavigationTest {
         onNodeWithTag("practice-counts").assertIsDisplayed()
         // The menu entry opened its first tab (Estudar) before the tab of the practice.
         assertTrue(escape())
-        title("Estudar")
+        title("Cards")
         assertTrue(escape())
         title("Hoje")
     }
@@ -95,7 +95,7 @@ class BackNavigationTest {
 
         assertTrue(escape())
         onNodeWithTag("novo-save").assertDoesNotExist()
-        title("Estudar")
+        title("Cards")
     }
 
     @Test
@@ -108,7 +108,7 @@ class BackNavigationTest {
         waitForIdle()
         onNodeWithTag("novo-front").assertIsNotFocused().assertTextContains("meio digitado")
         escCloses("novo-save")
-        title("Estudar")
+        title("Cards")
     }
 
     @Test
@@ -122,6 +122,6 @@ class BackNavigationTest {
         onNodeWithTag("novo-save").assertExists()
         assertTrue(escape())
         onNodeWithTag("novo-save").assertDoesNotExist()
-        title("Estudar")
+        title("Cards")
     }
 }

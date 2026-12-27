@@ -45,7 +45,10 @@ import com.luk3rr.mind.core.contract.CardView
 import com.luk3rr.mind.core.contract.TodayStudy
 import com.luk3rr.mind.core.study.Rating
 import com.luk3rr.mind.ui.CardMarkdown
+import com.luk3rr.mind.ui.controls.BackLink
 import com.luk3rr.mind.ui.controls.Button
+import com.luk3rr.mind.ui.controls.HelpGroup
+import com.luk3rr.mind.ui.controls.HelpHint
 import com.luk3rr.mind.ui.controls.OutlinedButton
 import com.luk3rr.mind.ui.theme.RatingColors
 import kotlinx.coroutines.launch
@@ -89,9 +92,10 @@ fun EstudarScreen(
             },
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        if (model.state is StudyState.Empty) BackLink("Hoje", "study-back", onBack = onBack)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
-                "Estudar",
+                "Cards",
                 style = MaterialTheme.typography.headlineMedium,
                 modifier = Modifier.testTag(SCREEN_TITLE_TAG),
             )
@@ -124,7 +128,7 @@ fun EstudarScreen(
                 }
             }
 
-            is StudyState.Empty -> StudyDone(state, model, tzOffset, onBack, ::openSettings)
+            is StudyState.Empty -> StudyDone(state, model, tzOffset, ::openSettings)
         }
     }
     settings?.let { today ->
@@ -133,6 +137,17 @@ fun EstudarScreen(
         }
     }
 }
+
+private val STUDY_KEYS = listOf(
+    HelpGroup(
+        "Estudar",
+        listOf(
+            "Espaço" to "mostrar a resposta",
+            "1 a 4" to "avaliar: Errei, Difícil, Bom, Fácil",
+            "Ctrl+Z" to "desfazer a última avaliação",
+        ),
+    ),
+)
 
 private fun handleKey(
     event: androidx.compose.ui.input.key.KeyEvent,
@@ -250,7 +265,7 @@ private fun Card(
                     colors = ButtonDefaults.buttonColors(containerColor = color, contentColor = RatingColors.onRating),
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(label)
+                        Text(withKey(label, rating.value.toString(), keyboardHints))
                         Text(interval(card, rating), style = MaterialTheme.typography.labelSmall)
                     }
                 }
@@ -259,20 +274,15 @@ private fun Card(
     } else {
         Button(onClick = {
             scope.launch { model.reveal() }
-        }, modifier = Modifier.testTag("reveal")) { Text("Mostrar resposta") }
+        }, modifier = Modifier.testTag("reveal")) { Text(withKey("Mostrar resposta", "Espaço", keyboardHints)) }
     }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         OutlinedButton(onClick = {
             scope.launch { model.undo() }
         }, enabled = model.rated > 0, modifier = Modifier.testTag("undo")) {
-            Text("Desfazer")
+            Text(withKey("Desfazer", "Ctrl+Z", keyboardHints))
         }
-        if (keyboardHints) {
-            Text(
-                "Espaço mostra a resposta; 1 a 4 avaliam; Ctrl+Z desfaz",
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+        if (keyboardHints) HelpHint("Atalhos do estudo", STUDY_KEYS, Modifier.testTag("keyboard-hint"))
     }
 }
 

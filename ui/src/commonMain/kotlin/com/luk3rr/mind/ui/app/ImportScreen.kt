@@ -26,12 +26,12 @@ import com.luk3rr.mind.core.contract.RowFilter
 import com.luk3rr.mind.core.contract.RowStatus
 import com.luk3rr.mind.core.importing.ImportKind
 import com.luk3rr.mind.core.importing.TemplateFormat
+import com.luk3rr.mind.ui.controls.BackLink
 import com.luk3rr.mind.ui.controls.Button
 import com.luk3rr.mind.ui.controls.Card
 import com.luk3rr.mind.ui.controls.OutlinedButton
 import com.luk3rr.mind.ui.controls.SegmentedChoice
 import com.luk3rr.mind.ui.controls.TOUCH_TARGET
-import com.luk3rr.mind.ui.controls.TextButton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -55,13 +55,13 @@ private fun filterText(filter: RowFilter) = when (filter) {
  * returns to; [onShowImported], where there is a list to show them in, takes the person to what was just imported.
  */
 @Composable
-fun ImportScreen(model: ImportModel, back: String = "‹ Revisão", onShowImported: (() -> Unit)? = null) {
+fun ImportScreen(model: ImportModel, back: String = "Revisão", onShowImported: (() -> Unit)? = null) {
     val scope = rememberCoroutineScope()
     Column(
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        TextButton({ scope.launch { model.close() } }, Modifier.testTag("import-back")) { Text(back) }
+        BackLink(back, "import-back") { scope.launch { model.close() } }
         Text(
             "Importar planilha",
             style = MaterialTheme.typography.headlineMedium,

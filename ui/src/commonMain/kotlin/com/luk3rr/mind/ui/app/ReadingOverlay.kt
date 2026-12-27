@@ -72,8 +72,8 @@ internal fun BoxScope.ReadingOverlay(model: ReaderModel, view: ReadingView) {
 
 /** The button that enters the reading mode, in the header of the reader. */
 @Composable
-internal fun ReadingButton(view: ReadingView, enabled: Boolean, short: Boolean = false) {
+internal fun ReadingButton(view: ReadingView, enabled: Boolean, keyboardHints: Boolean, short: Boolean = false) {
     OutlinedButton(view::toggle, Modifier.testTag("reading-enter"), enabled = enabled) {
-        Text(if (short) "Leitura" else "Modo leitura")
+        Text(if (short) "Leitura" else withKey("Modo leitura", "F", keyboardHints))
     }
 }

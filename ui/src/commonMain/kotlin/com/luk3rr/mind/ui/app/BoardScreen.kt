@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.planning.LaneState
 import com.luk3rr.mind.core.planning.LaneView
 import com.luk3rr.mind.core.planning.SubjectView
+import com.luk3rr.mind.ui.controls.BackLink
 import com.luk3rr.mind.ui.controls.Button
 import com.luk3rr.mind.ui.controls.Card
 import com.luk3rr.mind.ui.controls.HorizontalScrollbar
@@ -89,7 +90,7 @@ internal fun BoardScreen(model: PlanningModel, subject: SubjectView, openWorkspa
                 .testTag("board-${subject.uid}"),
             verticalArrangement = Arrangement.spacedBy(Space.l),
         ) {
-            TextButton(model::closeBoard, Modifier.testTag("board-back")) { Text("‹ Ciclo") }
+            BackLink("Ciclo", "board-back", onBack = model::closeBoard)
             BoardHeader(model, subject, openWorkspace)
             SubjectProgress(subject)
             Lanes(model, subject, drag, across)

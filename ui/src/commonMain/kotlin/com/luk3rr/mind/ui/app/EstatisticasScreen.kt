@@ -54,7 +54,7 @@ fun EstatisticasScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Text(
-            "Estatísticas",
+            "Desempenho",
             style = MaterialTheme.typography.headlineMedium,
             modifier = Modifier.testTag(SCREEN_TITLE_TAG),
         )

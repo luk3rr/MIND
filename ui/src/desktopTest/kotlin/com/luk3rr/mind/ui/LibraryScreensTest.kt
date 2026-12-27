@@ -10,6 +10,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -283,13 +284,13 @@ class LibraryScreensTest {
         open(library)
         chooseFromMenu("more-material-1", "chunks-1")
         waitForIdle()
-        onNodeWithText("5 trechos · mostrando 1 a 2").assertIsDisplayed()
+        onNodeWithTag("chunks-range").performScrollTo().assertTextEquals("1–2 de 5")
         onNodeWithTag("chunks-next").performScrollTo().performClick()
         waitForIdle()
-        onNodeWithText("5 trechos · mostrando 3 a 4").assertIsDisplayed()
+        onNodeWithTag("chunks-range").performScrollTo().assertTextEquals("3–4 de 5")
         chooseFromMenu("role-filter", "role-filter-concept")
         waitForIdle()
-        onNodeWithText("2 trechos · mostrando 1 a 2").assertIsDisplayed()
+        onNodeWithTag("chunk-range").performScrollTo().assertTextEquals("2 trechos")
         assertTrue(library.calls.any { it.endsWith(":concept") })
     }
 
@@ -329,7 +330,7 @@ class LibraryScreensTest {
         onNodeWithText("Biologia celular · página 3 · A célula").assertIsDisplayed()
         onNodeWithTag("open-hit-13").performScrollTo().performClick()
         waitForIdle()
-        onNodeWithText("5 trechos · mostrando 3 a 4").assertIsDisplayed()
+        onNodeWithTag("chunks-range").performScrollTo().assertTextEquals("3–4 de 5")
         assertTrue(library.calls.any { it == "chunks:1:0:13:null" })
     }
 

@@ -46,7 +46,6 @@ internal fun StudyDone(
     state: StudyState.Empty,
     model: StudyRunModel,
     tzOffset: (Long) -> Int,
-    onBack: () -> Unit,
     onSettings: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
@@ -65,7 +64,6 @@ internal fun StudyDone(
             model.counts?.takeIf { it.newWaiting > 0 }?.let { counts ->
                 DailyLimit(counts, onMore = { scope.launch { model.change { moreNew() } } }, onSettings)
             }
-            OutlinedButton(onClick = onBack) { Text("Voltar a Hoje") }
         }
     }
 }

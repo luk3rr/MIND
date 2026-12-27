@@ -67,7 +67,7 @@ class LostScreenTest {
     fun withNothingReplacedTheScreenSaysSoAndGoesBack() = runComposeUiTest {
         open(ScriptedSync(status()))
         onNodeWithTag("lost-empty").assertIsDisplayed()
-        onNodeWithTag("lost-empty-back").performClick()
+        onNodeWithTag("lost-back").performClick()
         waitForIdle()
         onNodeWithTag("sync-lost").assertIsDisplayed()
     }

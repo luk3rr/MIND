@@ -28,6 +28,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.clock.localClock
 import com.luk3rr.mind.core.contract.PretestRoundInfo
+import com.luk3rr.mind.ui.controls.BackLink
 import com.luk3rr.mind.ui.controls.Button
 import com.luk3rr.mind.ui.controls.Card
 import com.luk3rr.mind.ui.controls.OutlinedButton
@@ -45,6 +46,12 @@ fun PretestScreen(model: PretestModel, title: String, tzOffset: (Long) -> Int, c
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        when (model.stage) {
+            PretestStage.Choosing -> BackLink("Desempenho", "pretest-back", onBack = onBack)
+            is PretestStage.Summary -> BackLink("Desempenho", "summary-back", onBack = onBack)
+            is PretestStage.History -> BackLink("Pré-teste", "history-back") { model.again() }
+            is PretestStage.Answering -> Unit
+        }
         Text(
             when (model.stage) {
                 is PretestStage.Summary -> "Resumo do pré-teste"
@@ -56,16 +63,16 @@ fun PretestScreen(model: PretestModel, title: String, tzOffset: (Long) -> Int, c
         )
         model.error?.let { Notice(it, MaterialTheme.colorScheme.error) }
         when (val stage = model.stage) {
-            PretestStage.Choosing -> Choosing(model, canWrite, onBack)
+            PretestStage.Choosing -> Choosing(model, canWrite)
             is PretestStage.Answering -> Answering(model, stage, canWrite)
-            is PretestStage.Summary -> Summary(model, stage, onBack)
+            is PretestStage.Summary -> Summary(model, stage)
             is PretestStage.History -> History(model, stage.rounds, tzOffset)
         }
     }
 }
 
 @Composable
-private fun Choosing(model: PretestModel, canWrite: Boolean, onBack: () -> Unit) {
+private fun Choosing(model: PretestModel, canWrite: Boolean) {
     val scope = rememberCoroutineScope()
     var count by remember { mutableStateOf(DEFAULT_COUNT) }
     Card(Modifier.fillMaxWidth()) {
@@ -96,9 +103,6 @@ private fun Choosing(model: PretestModel, canWrite: Boolean, onBack: () -> Unit)
                     { scope.launch { model.history() } },
                     Modifier.heightIn(min = TOUCH_TARGET).testTag("pretest-history"),
                 ) { Text("Histórico de pré-testes") }
-                OutlinedButton(onBack, Modifier.heightIn(min = TOUCH_TARGET).testTag("pretest-back")) {
-                    Text("Voltar")
-                }
             }
         }
     }
@@ -151,7 +155,7 @@ private fun Answering(model: PretestModel, stage: PretestStage.Answering, canWri
 }
 
 @Composable
-private fun Summary(model: PretestModel, stage: PretestStage.Summary, onBack: () -> Unit) {
+private fun Summary(model: PretestModel, stage: PretestStage.Summary) {
     val summary = stage.summary
     Text(
         "Fora das estatísticas: estas respostas não contam como prática.",
@@ -166,9 +170,6 @@ private fun Summary(model: PretestModel, stage: PretestStage.Summary, onBack: ()
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedButton({ model.again() }, Modifier.heightIn(min = TOUCH_TARGET).testTag("pretest-again")) {
             Text("Nova rodada")
-        }
-        OutlinedButton(onBack, Modifier.heightIn(min = TOUCH_TARGET).testTag("summary-back")) {
-            Text("Voltar a Estatísticas")
         }
     }
 }
@@ -199,9 +200,6 @@ private fun History(model: PretestModel, rounds: List<PretestRoundInfo>, tzOffse
                 }
             }
         }
-    }
-    OutlinedButton({ model.again() }, Modifier.heightIn(min = TOUCH_TARGET).testTag("history-back")) {
-        Text("Voltar aos pré-testes")
     }
 }
 

@@ -31,6 +31,7 @@ import com.luk3rr.mind.core.contract.AnalysisState
 import com.luk3rr.mind.core.contract.ChunkInfo
 import com.luk3rr.mind.core.contract.ChunkRole
 import com.luk3rr.mind.core.contract.SearchHit
+import com.luk3rr.mind.ui.controls.BackLink
 import com.luk3rr.mind.ui.controls.Card
 import com.luk3rr.mind.ui.controls.OutlinedButton
 import com.luk3rr.mind.ui.controls.TOUCH_TARGET
@@ -49,19 +50,20 @@ internal fun roleLabel(role: ChunkRole?) = when (role) {
     null -> "Sem papel"
 }
 
-private fun rangeText(offset: Int, shown: Int) = if (shown > 0) " · mostrando ${offset + 1} a ${offset + shown}" else ""
-
 /** The chunks of a material, a page at a time, with the roles to correct once the material was analyzed. */
 @Composable
 internal fun TrechosScreen(model: BibliotecaModel, view: LibraryView.Chunks, canWrite: Boolean) {
     val scope = rememberCoroutineScope()
     val page = model.page ?: return
     val analyzed = view.material.analysis.state == AnalysisState.DONE
+    fun go(offset: Int) {
+        scope.launch { model.goTo(offset) }
+    }
     Column(
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        TextButton(model::back, Modifier.testTag("library-back")) { Text("‹ Biblioteca") }
+        BackLink("Materiais", "library-back", onBack = model::back)
         Text(
             view.material.title,
             style = MaterialTheme.typography.headlineSmall,
@@ -78,22 +80,19 @@ internal fun TrechosScreen(model: BibliotecaModel, view: LibraryView.Chunks, can
         }
         RoleFilter(view.role) { scope.launch { model.filterRole(it) } }
         Text(
-            "${page.total} trechos" + rangeText(page.offset, page.chunks.size),
+            "${page.total} trechos",
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.testTag("chunk-range"),
         )
         page.chunks.forEach { ChunkCard(it, model, analyzed && canWrite, scope) }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(
-                { scope.launch { model.goTo(checkNotNull(page.previousOffset)) } },
-                Modifier.heightIn(min = TOUCH_TARGET).testTag("chunks-previous"),
-                enabled = page.previousOffset != null,
-            ) { Text("Anteriores") }
-            OutlinedButton(
-                { scope.launch { model.goTo(checkNotNull(page.nextOffset)) } },
-                Modifier.heightIn(min = TOUCH_TARGET).testTag("chunks-next"),
-                enabled = page.nextOffset != null,
-            ) { Text("Próximos") }
+        if (page.previousOffset != null || page.nextOffset != null) {
+            PageControls(
+                range = "${page.offset + 1}–${page.offset + page.chunks.size} de ${page.total}",
+                page = null,
+                onPrevious = page.previousOffset?.let { offset -> { go(offset) } },
+                onNext = page.nextOffset?.let { offset -> { go(offset) } },
+                tag = "chunks",
+            )
         }
     }
 }
@@ -156,7 +155,7 @@ internal fun ResultsScreen(model: BibliotecaModel, view: LibraryView.Results) {
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        TextButton(model::back, Modifier.testTag("library-back")) { Text("‹ Biblioteca") }
+        BackLink("Materiais", "library-back", onBack = model::back)
         Text(
             "Resultados para \"${view.query}\"",
             style = MaterialTheme.typography.headlineSmall,

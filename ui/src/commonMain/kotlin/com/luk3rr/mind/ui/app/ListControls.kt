@@ -80,26 +80,37 @@ internal fun NoMatches(position: ListPosition) {
 internal fun <T> Pager(position: ListPosition, slice: ListSlice<T>) {
     if (slice.matched.isEmpty()) NoMatches(position)
     if (slice.pageCount <= 1) return
+    PageControls(
+        range = "${slice.from}–${slice.to} de ${slice.matched.size}",
+        page = "Página ${slice.page} de ${slice.pageCount}",
+        onPrevious = { position.go(slice.page - 1) }.takeIf { slice.page > 1 },
+        onNext = { position.go(slice.page + 1) }.takeIf { slice.page < slice.pageCount },
+        tag = "list",
+    )
+}
+
+/**
+ * The range of what is shown and the way to the other pages; a `null` way has nowhere to go. [page] says which page it
+ * is, where the list knows it.
+ */
+@Composable
+internal fun PageControls(range: String, page: String?, onPrevious: (() -> Unit)?, onNext: (() -> Unit)?, tag: String) {
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            "${slice.from}–${slice.to} de ${slice.matched.size}",
-            Modifier.testTag("list-range"),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        Text(range, Modifier.testTag("$tag-range"), color = MaterialTheme.colorScheme.onSurfaceVariant)
         OutlinedButton(
-            { position.go(slice.page - 1) },
-            Modifier.heightIn(min = TOUCH_TARGET).testTag("list-previous"),
-            enabled = slice.page > 1,
+            { onPrevious?.invoke() },
+            Modifier.heightIn(min = TOUCH_TARGET).testTag("$tag-previous"),
+            enabled = onPrevious != null,
         ) { Text("Anterior") }
-        Text("Página ${slice.page} de ${slice.pageCount}", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        page?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         OutlinedButton(
-            { position.go(slice.page + 1) },
-            Modifier.heightIn(min = TOUCH_TARGET).testTag("list-next"),
-            enabled = slice.page < slice.pageCount,
+            { onNext?.invoke() },
+            Modifier.heightIn(min = TOUCH_TARGET).testTag("$tag-next"),
+            enabled = onNext != null,
         ) { Text("Próxima") }
     }
 }

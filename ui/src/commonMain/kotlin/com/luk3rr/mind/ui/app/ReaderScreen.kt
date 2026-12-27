@@ -147,7 +147,7 @@ private fun OpenPdf(model: ReaderModel, novo: NovoItemModel, controls: PdfContro
                     }
                     SelectionOverlay(model, novo, controls.canWrite, controls.keyboardHints, !reading)
                     if (reading) ReadingOverlay(model, view)
-                    InkBar(model.ink, model.page, view)
+                    InkBar(model.ink, model.page, view, controls.keyboardHints)
                 }
             }
             if (!reading) Position(model, controls.keyboardHints)
@@ -235,7 +235,7 @@ fun ReaderScreen(
     ) {
         // A PDF that does not open keeps its header, which is the way out of it.
         if (!view.reading || model.failure != null) {
-            if (header != null) header() else Header(model, view, scope)
+            if (header != null) header() else Header(model, view, keyboardHints, scope)
         }
         val info = model.info
         when {
@@ -268,10 +268,10 @@ private fun Modifier.takeFocusOnPress(keys: FocusRequester) = pointerInput(keys)
 }
 
 @Composable
-private fun Header(model: ReaderModel, view: ReadingView, scope: CoroutineScope) {
+private fun Header(model: ReaderModel, view: ReadingView, keyboardHints: Boolean, scope: CoroutineScope) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(model.info?.title ?: "Ler", Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, maxLines = 1)
-        ReadingButton(view, enabled = model.info != null)
+        ReadingButton(view, enabled = model.info != null, keyboardHints = keyboardHints)
         if (model.opensOriginals) {
             TextButton(
                 { scope.launch { model.openOriginal() } },

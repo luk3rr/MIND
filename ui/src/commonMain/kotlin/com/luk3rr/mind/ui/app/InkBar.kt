@@ -25,9 +25,15 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
+import androidx.compose.material3.TooltipAnchorPosition
+import androidx.compose.material3.TooltipBox
+import androidx.compose.material3.TooltipDefaults
+import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -76,7 +82,7 @@ private val TOOLS = listOf(
  * comes and goes with the bar at the top.
  */
 @Composable
-internal fun BoxScope.InkBar(ink: InkState, page: Int, view: ReadingView) {
+internal fun BoxScope.InkBar(ink: InkState, page: Int, view: ReadingView, keyboardHints: Boolean) {
     val reading = view.reading
     val wanted = ink.writing || (reading && view.controls)
     if (!ink.allowed || !wanted) return
@@ -94,11 +100,12 @@ internal fun BoxScope.InkBar(ink: InkState, page: Int, view: ReadingView) {
             horizontalArrangement = Arrangement.spacedBy(Space.xs),
         ) {
             if (reading) {
-                IconAction(InkIcon.WRITE, "Escrever", "ink-write", chosen = ink.writing) { ink.toggleWriting() }
+                val hint = withKey("Escrever", "A", keyboardHints)
+                IconAction(InkIcon.WRITE, "Escrever", "ink-write", hint, chosen = ink.writing) { ink.toggleWriting() }
             }
             if (!ink.writing) return@FlowColumn
             TOOLS.forEach { (tool, icon, name) ->
-                IconAction(icon, name, "ink-${tool.name.lowercase()}", chosen = ink.settings.tool == tool) {
+                IconAction(icon, name, "ink-${tool.name.lowercase()}", name, chosen = ink.settings.tool == tool) {
                     ink.choose(tool)
                 }
             }
@@ -108,12 +115,14 @@ internal fun BoxScope.InkBar(ink: InkState, page: Int, view: ReadingView) {
             ) {
                 Box(Modifier.size(DOT).background(InkColors.of(ink.settings.style().color), CircleShape))
             }
-            IconAction(InkIcon.UNDO, "Desfazer", "ink-undo", enabled = ink.canUndo, onClick = ink::undo)
-            IconAction(InkIcon.REDO, "Refazer", "ink-redo", enabled = ink.canRedo, onClick = ink::redo)
-            IconAction(InkIcon.CLEAR, "Limpar a página", "ink-clear") { ink.clearPage(page) }
+            val undo = withKey("Desfazer", "Ctrl+Z", keyboardHints)
+            IconAction(InkIcon.UNDO, "Desfazer", "ink-undo", undo, enabled = ink.canUndo, onClick = ink::undo)
+            val redo = withKey("Refazer", "Ctrl+Shift+Z", keyboardHints)
+            IconAction(InkIcon.REDO, "Refazer", "ink-redo", redo, enabled = ink.canRedo, onClick = ink::redo)
+            IconAction(InkIcon.CLEAR, "Limpar a página", "ink-clear", "Limpar a página") { ink.clearPage(page) }
             if (ink.selection != null) {
                 OutlinedButton(ink::deleteSelection, Modifier.testTag("ink-delete")) {
-                    Text("Apagar", color = MaterialTheme.colorScheme.error)
+                    Text(withKey("Apagar", "Delete", keyboardHints), color = MaterialTheme.colorScheme.error)
                 }
             }
         }
@@ -128,11 +137,13 @@ private fun Modifier.floating(): Modifier {
         .pointerInput(Unit) {}.padding(Space.xs)
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun IconAction(
     icon: InkIcon,
     name: String,
     tag: String,
+    hint: String,
     chosen: Boolean = false,
     enabled: Boolean = true,
     onClick: () -> Unit,
@@ -141,10 +152,17 @@ private fun IconAction(
         contentDescription = name
         selected = chosen
     }
-    if (chosen) {
-        Button(onClick, modifier, enabled) { InkIconImage(icon) }
-    } else {
-        OutlinedButton(onClick, modifier, enabled) { InkIconImage(icon) }
+    // The icon says nothing to who does not know it: its name shows under the pointer and on a long press.
+    TooltipBox(
+        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
+        tooltip = { PlainTooltip { Text(hint) } },
+        state = rememberTooltipState(),
+    ) {
+        if (chosen) {
+            Button(onClick, modifier, enabled) { InkIconImage(icon) }
+        } else {
+            OutlinedButton(onClick, modifier, enabled) { InkIconImage(icon) }
+        }
     }
 }
 

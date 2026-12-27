@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.acervo.ScanPhase
 import com.luk3rr.mind.core.acervo.ScanProgress
 import com.luk3rr.mind.core.sync.bookKey
+import com.luk3rr.mind.ui.controls.BackLink
 import com.luk3rr.mind.ui.controls.Button
 import com.luk3rr.mind.ui.controls.Card
 import com.luk3rr.mind.ui.controls.OutlinedButton
@@ -75,7 +76,7 @@ private fun Header(model: AcervoModel, onBack: (() -> Unit)?) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         onBack?.let {
-            TextButton(it, Modifier.heightIn(min = TOUCH_TARGET).testTag("acervo-back")) { Text("‹ Voltar") }
+            BackLink("Workspaces", "acervo-back", onBack = it)
         }
         Text(
             "Acervo",

@@ -21,9 +21,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import com.luk3rr.mind.ui.controls.BackLink
 import com.luk3rr.mind.ui.controls.Button
 import com.luk3rr.mind.ui.controls.Card
-import com.luk3rr.mind.ui.controls.OutlinedButton
 import com.luk3rr.mind.ui.controls.TOUCH_TARGET
 import kotlinx.coroutines.launch
 
@@ -36,6 +36,7 @@ fun PendenteScreen(model: PendenteModel, canWrite: Boolean, onBack: () -> Unit) 
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        BackLink("Questões", "pending-back", onBack = onBack)
         Text(
             "Feedback pendente",
             style = MaterialTheme.typography.headlineMedium,
@@ -77,7 +78,6 @@ fun PendenteScreen(model: PendenteModel, canWrite: Boolean, onBack: () -> Unit) 
                 }
             }
         }
-        OutlinedButton(onBack, Modifier.heightIn(min = TOUCH_TARGET).testTag("pending-back")) { Text("Voltar") }
     }
 }
 

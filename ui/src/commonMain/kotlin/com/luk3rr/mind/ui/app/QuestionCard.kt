@@ -79,7 +79,7 @@ fun ConfidencePicker(chosen: Int?, enabled: Boolean, keyboardHints: Boolean, onC
                         if (chosen == level) 2.dp else 1.dp,
                         if (chosen == level) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
                     ),
-                ) { Text(if (keyboardHints) "$level $label" else label) }
+                ) { Text(withKey(label, level.toString(), keyboardHints)) }
             }
         }
     }
