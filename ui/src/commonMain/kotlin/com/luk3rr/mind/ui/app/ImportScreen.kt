@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,6 +29,7 @@ import com.luk3rr.mind.core.importing.TemplateFormat
 import com.luk3rr.mind.ui.controls.Button
 import com.luk3rr.mind.ui.controls.Card
 import com.luk3rr.mind.ui.controls.OutlinedButton
+import com.luk3rr.mind.ui.controls.SegmentedChoice
 import com.luk3rr.mind.ui.controls.TOUCH_TARGET
 import com.luk3rr.mind.ui.controls.TextButton
 import kotlinx.coroutines.CoroutineScope
@@ -89,16 +89,13 @@ private fun Start(model: ImportModel, scope: CoroutineScope) {
         "Uma linha por item, em .csv ou .xlsx (ou um .zip com a planilha e as imagens que ela cita).",
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        ImportKind.entries.forEach {
-            FilterChip(
-                selected = model.kind == it,
-                onClick = { model.kind = it },
-                label = { Text(if (it == ImportKind.CARD) "Cards" else "Questões") },
-                modifier = Modifier.heightIn(min = TOUCH_TARGET).testTag("import-kind-${it.wire}"),
-            )
-        }
-    }
+    SegmentedChoice(
+        ImportKind.entries,
+        model.kind,
+        { model.kind = it },
+        { if (it == ImportKind.CARD) "Cards" else "Questões" },
+        { "import-kind-${it.wire}" },
+    )
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         if (saver != null) {
             TemplateFormat.entries.forEach { format ->
@@ -146,16 +143,13 @@ private fun Preview(model: ImportModel, scope: CoroutineScope) {
     preview.totals.missingImages?.takeIf { it > 0 }?.let {
         Text("$it imagens citadas não foram achadas no .zip.", color = MaterialTheme.colorScheme.error)
     }
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        RowFilter.entries.forEach {
-            FilterChip(
-                selected = model.filter == it,
-                onClick = { scope.launch { model.filterBy(it) } },
-                label = { Text(filterText(it)) },
-                modifier = Modifier.heightIn(min = TOUCH_TARGET).testTag("import-filter-${it.name.lowercase()}"),
-            )
-        }
-    }
+    SegmentedChoice(
+        RowFilter.entries,
+        model.filter,
+        { scope.launch { model.filterBy(it) } },
+        ::filterText,
+        { "import-filter-${it.name.lowercase()}" },
+    )
     if (model.rows.isNotEmpty()) ImportRows(model)
     if (model.rows.size < model.total) {
         OutlinedButton(

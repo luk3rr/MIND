@@ -7,9 +7,7 @@
 package com.luk3rr.mind.ui.app
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -17,9 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -36,7 +31,6 @@ import com.luk3rr.mind.core.contract.AnalysisState
 import com.luk3rr.mind.core.contract.ChunkInfo
 import com.luk3rr.mind.core.contract.ChunkRole
 import com.luk3rr.mind.core.contract.SearchHit
-import com.luk3rr.mind.ui.controls.Button
 import com.luk3rr.mind.ui.controls.Card
 import com.luk3rr.mind.ui.controls.OutlinedButton
 import com.luk3rr.mind.ui.controls.TOUCH_TARGET
@@ -108,22 +102,17 @@ internal fun TrechosScreen(model: BibliotecaModel, view: LibraryView.Chunks, can
 private fun RoleFilter(current: String?, onPick: (String?) -> Unit) {
     val options = listOf<Pair<String?, String>>(null to "Todos") +
         ChunkRole.entries.map { it.wire to roleLabel(it) } + ("none" to "Sem papel")
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        options.forEach { (key, label) ->
-            FilterChip(
-                selected = current == key,
-                onClick = { onPick(key) },
-                label = { Text(label) },
-                modifier = Modifier.heightIn(min = TOUCH_TARGET).testTag("role-filter-${key ?: "all"}"),
-            )
-        }
-    }
+    Chooser(
+        "role-filter",
+        "Papel",
+        options.first { it.first == current }.second,
+        options.map { (key, label) -> Choice(label, key ?: "all") { onPick(key) } },
+    )
 }
 
 @Composable
 private fun ChunkCard(chunk: ChunkInfo, model: BibliotecaModel, editable: Boolean, scope: CoroutineScope) {
     var problem: String? by remember(chunk.id) { mutableStateOf(null) }
-    var menu by remember(chunk.id) { mutableStateOf(false) }
     Card(Modifier.fillMaxWidth().testTag("chunk-${chunk.id}")) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             val where = listOfNotNull(chunk.page?.let { "página $it" }, chunk.section).joinToString(" · ")
@@ -133,25 +122,17 @@ private fun ChunkCard(chunk: ChunkInfo, model: BibliotecaModel, editable: Boolea
             )
             Text(chunk.text)
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box {
-                    OutlinedButton(
-                        { menu = true },
-                        Modifier.heightIn(min = TOUCH_TARGET).testTag("role-${chunk.id}"),
-                        enabled = editable,
-                    ) { Text("Papel: ${roleLabel(chunk.role)}") }
-                    DropdownMenu(menu, { menu = false }) {
-                        ChunkRole.entries.forEach { role ->
-                            DropdownMenuItem(
-                                { Text(roleLabel(role)) },
-                                {
-                                    menu = false
-                                    scope.launch { problem = model.label(chunk.id, role, null) }
-                                },
-                                Modifier.testTag("role-${chunk.id}-${role.wire}"),
-                            )
+                Chooser(
+                    "role-${chunk.id}",
+                    "Papel",
+                    roleLabel(chunk.role),
+                    ChunkRole.entries.map { role ->
+                        Choice(roleLabel(role), role.wire) {
+                            scope.launch { problem = model.label(chunk.id, role, null) }
                         }
-                    }
-                }
+                    },
+                    enabled = editable,
+                )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(
                         chunk.startsUnit == true,
@@ -219,7 +200,7 @@ private fun HitCard(hit: SearchHit, onOpen: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(hit.text)
-            Button(onOpen, Modifier.heightIn(min = TOUCH_TARGET).testTag("open-hit-${hit.chunkId}")) {
+            OutlinedButton(onOpen, Modifier.heightIn(min = TOUCH_TARGET).testTag("open-hit-${hit.chunkId}")) {
                 Text("Ver no material")
             }
         }

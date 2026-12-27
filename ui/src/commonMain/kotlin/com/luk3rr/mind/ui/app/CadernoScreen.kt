@@ -32,7 +32,7 @@ import com.luk3rr.mind.ui.controls.OutlinedButton
 import com.luk3rr.mind.ui.controls.TOUCH_TARGET
 import kotlinx.coroutines.launch
 
-private const val ALL_TOPICS = "Todos os tópicos"
+private const val ALL_TOPICS = "Todos"
 
 /** The error notebook: what was got wrong, by topic, with ways to redo the questions and study the cards. */
 @Composable
@@ -88,14 +88,13 @@ private fun Ready(
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.testTag("caderno-counts"),
     )
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        TopicChip(ALL_TOPICS, model.topicId == null, "topic-all") { scope.launch { model.filter(null) } }
-        list.topics.forEach { topic ->
-            TopicChip(topic.name, model.topicId == topic.id, "topic-${topic.id}") {
-                scope.launch { model.filter(topic.id) }
-            }
-        }
-    }
+    Chooser(
+        "caderno-topic",
+        "Tópico",
+        list.topics.firstOrNull { it.id == model.topicId }?.name ?: ALL_TOPICS,
+        listOf(Choice(ALL_TOPICS, "all") { scope.launch { model.filter(null) } }) +
+            list.topics.map { Choice(it.name, it.id.toString()) { scope.launch { model.filter(it.id) } } },
+    )
     Entries(model, list.entries)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Button(
@@ -124,17 +123,6 @@ private fun Entries(model: CadernoModel, entries: List<ErrorEntry>) {
         }
     }
     Pager(model.position, slice)
-}
-
-@Composable
-private fun TopicChip(label: String, selected: Boolean, tag: String, onClick: () -> Unit) {
-    val border = if (selected) 2.dp else 1.dp
-    val color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
-    OutlinedButton(
-        onClick,
-        Modifier.heightIn(min = TOUCH_TARGET).testTag(tag),
-        border = androidx.compose.foundation.BorderStroke(border, color),
-    ) { Text(label) }
 }
 
 @Composable

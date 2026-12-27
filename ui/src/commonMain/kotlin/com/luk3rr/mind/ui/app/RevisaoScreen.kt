@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,6 +39,7 @@ import com.luk3rr.mind.ui.controls.Button
 import com.luk3rr.mind.ui.controls.Card
 import com.luk3rr.mind.ui.controls.DangerButton
 import com.luk3rr.mind.ui.controls.OutlinedButton
+import com.luk3rr.mind.ui.controls.SegmentedChoice
 import com.luk3rr.mind.ui.controls.TOUCH_TARGET
 import com.luk3rr.mind.ui.controls.TextButton
 import kotlinx.coroutines.CoroutineScope
@@ -150,7 +150,9 @@ private fun RunCard(run: RunView, onOpen: () -> Unit) {
                 },
                 modifier = Modifier.testTag("pending-${run.id}"),
             )
-            Button(onOpen, Modifier.heightIn(min = TOUCH_TARGET).testTag("open-run-${run.id}")) { Text("Revisar") }
+            OutlinedButton(onOpen, Modifier.heightIn(min = TOUCH_TARGET).testTag("open-run-${run.id}")) {
+                Text("Revisar")
+            }
         }
     }
 }
@@ -210,18 +212,13 @@ private fun StatusFilter(
         ItemStatus.DISCARDED to "Descartados (${counts.discarded})",
         null to "Todos",
     )
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        options.forEach { (status, label) ->
-            FilterChip(
-                selected = model.filter == status,
-                onClick = { scope.launch { model.filterBy(status) } },
-                label = { Text(label) },
-                modifier = Modifier.heightIn(
-                    min = TOUCH_TARGET,
-                ).testTag("status-${status?.name?.lowercase() ?: "all"}"),
-            )
-        }
-    }
+    SegmentedChoice(
+        options.map { it.first },
+        model.filter,
+        { scope.launch { model.filterBy(it) } },
+        { status -> options.first { it.first == status }.second },
+        { "status-${it?.name?.lowercase() ?: "all"}" },
+    )
 }
 
 @Composable
@@ -324,7 +321,7 @@ private fun ItemActions(
         if (!canWrite) return@FlowRow
         when (item.status) {
             "draft" -> {
-                Button(
+                OutlinedButton(
                     { scope.launch { model.approve(item.id) } },
                     Modifier.heightIn(min = TOUCH_TARGET).testTag("approve-${item.id}"),
                 ) { Text("Aprovar") }

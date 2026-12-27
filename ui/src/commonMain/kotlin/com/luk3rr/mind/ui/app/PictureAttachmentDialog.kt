@@ -8,13 +8,11 @@ package com.luk3rr.mind.ui.app
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.contract.ReviewItem
 import com.luk3rr.mind.ui.controls.Button
 import com.luk3rr.mind.ui.controls.OutlinedTextField
+import com.luk3rr.mind.ui.controls.SegmentedChoice
 import com.luk3rr.mind.ui.controls.TOUCH_TARGET
 import com.luk3rr.mind.ui.controls.TextButton
 import kotlinx.coroutines.launch
@@ -94,14 +93,12 @@ private fun FieldChoice(model: PictureAttachment, item: ReviewItem) {
     Text(item.front.ifBlank { "(só imagem)" }, maxLines = SHOWN_LINES, overflow = TextOverflow.Ellipsis)
     TextButton(model::chooseAnother, Modifier.testTag("attach-another")) { Text("Escolher outro item") }
     Text("Campo", style = MaterialTheme.typography.labelLarge)
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        pictureFields(item).forEach {
-            FilterChip(
-                model.field == it.name,
-                { model.field = it.name },
-                { Text(it.label) },
-                Modifier.heightIn(min = TOUCH_TARGET).testTag("attach-field-${it.name}"),
-            )
-        }
-    }
+    val fields = pictureFields(item)
+    SegmentedChoice(
+        fields.map { it.name },
+        model.field,
+        { model.field = it },
+        { name -> fields.first { it.name == name }.label },
+        { "attach-field-$it" },
+    )
 }

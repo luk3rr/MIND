@@ -58,11 +58,9 @@ class NotebookAndTopicsScreensTest {
         onNodeWithTag("caderno-counts").assertIsDisplayed()
         onNodeWithText("Card do erro 1").assertIsDisplayed()
         onNodeWithText("Card do erro 2").assertIsDisplayed()
-        onNodeWithTag("topic-2").performClick()
-        waitForIdle()
+        chooseFromMenu("caderno-topic", "caderno-topic-2")
         onNodeWithText("Card do erro 2").assertIsDisplayed()
-        onNodeWithTag("topic-all").performClick()
-        waitForIdle()
+        chooseFromMenu("caderno-topic", "caderno-topic-all")
         onNodeWithText("Card do erro 1").assertIsDisplayed()
     }
 
@@ -121,7 +119,8 @@ class NotebookAndTopicsScreensTest {
         waitForIdle()
         assertEquals("Química orgânica", topics.topics.last().name)
         chooseFromMenu("more-topic-3", "merge-3")
-        onNodeWithTag("target-1").performClick()
+        onNodeWithTag("topic-target").performClick()
+        onNodeWithTag("topic-target-1").performClick()
         onNodeWithTag("topic-confirm").performClick()
         waitForIdle()
         assertEquals(listOf("Biologia", "Física"), topics.topics.map { it.name })

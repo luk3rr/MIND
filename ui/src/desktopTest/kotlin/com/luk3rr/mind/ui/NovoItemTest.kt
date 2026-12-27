@@ -8,6 +8,8 @@ package com.luk3rr.mind.ui
 
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -133,7 +135,9 @@ class NovoItemTest {
         open(authoring)
         onNodeWithTag("novo-open").performClick()
         onNodeWithTag("novo-kind-question").performClick()
-        onNodeWithTag("novo-sub-certo_errado").performClick()
+        onNodeWithTag("novo-sub-certo_errado").performClick().assertIsSelected()
+        onNodeWithTag("novo-kind-question").assertIsSelected()
+        onNodeWithTag("novo-kind-card").assertIsNotSelected()
         onNodeWithTag("novo-statement").performTextReplacement("A célula é a unidade da vida.")
         onNodeWithTag("novo-answer-E").performScrollTo().performClick()
         onNodeWithTag("novo-explanation").performScrollTo().performTextReplacement("Errado.")

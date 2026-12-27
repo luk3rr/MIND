@@ -16,15 +16,10 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -36,6 +31,7 @@ import com.luk3rr.mind.core.contract.QuestionSubtype
 import com.luk3rr.mind.ui.controls.Button
 import com.luk3rr.mind.ui.controls.OutlinedButton
 import com.luk3rr.mind.ui.controls.OutlinedTextField
+import com.luk3rr.mind.ui.controls.SegmentedChoice
 import com.luk3rr.mind.ui.controls.TOUCH_TARGET
 import com.luk3rr.mind.ui.controls.TextButton
 import kotlinx.coroutines.launch
@@ -74,7 +70,7 @@ internal fun NovoItemDialog(model: NovoItemModel) {
 internal fun NovoItemForm(model: NovoItemModel) {
     val scope = rememberCoroutineScope()
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        KindChips(model)
+        KindChoices(model)
         if (model.isQuestion) QuestionForm(model) else CardForm(model)
         TopicField(model.topic, "novo-topic", "Tópico (opcional)") { model.topic = it }
         AssistForm(model, scope)
@@ -105,30 +101,30 @@ private fun TextField(
 }
 
 @Composable
-private fun Chip(label: String, selected: Boolean, tag: String, onClick: () -> Unit) {
-    FilterChip(selected, onClick, { Text(label) }, Modifier.heightIn(min = TOUCH_TARGET).testTag(tag))
-}
-
-@Composable
-private fun KindChips(model: NovoItemModel) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Chip("Card", !model.isQuestion, "novo-kind-card") { model.isQuestion = false }
-        Chip("Questão", model.isQuestion, "novo-kind-question") { model.isQuestion = true }
-    }
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (model.isQuestion) {
-            QuestionSubtype.entries.forEach {
-                Chip(questionSubtypeLabel(it), model.questionSubtype == it, "novo-sub-${it.name.lowercase()}") {
-                    model.chooseQuestionSubtype(it)
-                }
-            }
-        } else {
-            CardSubtype.entries.forEach {
-                Chip(cardSubtypeLabel(it), model.cardSubtype == it, "novo-sub-${it.name.lowercase()}") {
-                    model.cardSubtype = it
-                }
-            }
-        }
+private fun KindChoices(model: NovoItemModel) {
+    SegmentedChoice(
+        listOf(false, true),
+        model.isQuestion,
+        { model.isQuestion = it },
+        { if (it) "Questão" else "Card" },
+        { if (it) "novo-kind-question" else "novo-kind-card" },
+    )
+    if (model.isQuestion) {
+        SegmentedChoice(
+            QuestionSubtype.entries,
+            model.questionSubtype,
+            model::chooseQuestionSubtype,
+            ::questionSubtypeLabel,
+            { "novo-sub-${it.name.lowercase()}" },
+        )
+    } else {
+        SegmentedChoice(
+            CardSubtype.entries,
+            model.cardSubtype,
+            { model.cardSubtype = it },
+            ::cardSubtypeLabel,
+            { "novo-sub-${it.name.lowercase()}" },
+        )
     }
 }
 
@@ -168,14 +164,18 @@ private fun QuestionForm(model: NovoItemModel) {
         }
     }
     Text("Resposta correta")
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        val keys = if (model.questionSubtype == QuestionSubtype.CERTO_ERRADO) {
-            listOf("C" to "Certo", "E" to "Errado")
-        } else {
-            model.options.map { it.key to it.key }
-        }
-        keys.forEach { (key, label) -> Chip(label, model.answer == key, "novo-answer-$key") { model.answer = key } }
+    val keys = if (model.questionSubtype == QuestionSubtype.CERTO_ERRADO) {
+        listOf("C" to "Certo", "E" to "Errado")
+    } else {
+        model.options.map { it.key to it.key }
     }
+    SegmentedChoice(
+        keys.map { it.first },
+        model.answer,
+        { model.answer = it },
+        { key -> keys.first { it.first == key }.second },
+        { "novo-answer-$it" },
+    )
     PictureEditor(model.images, "explanation", "comentário", {
         TextField("Comentário", model.explanation, "novo-explanation") { model.explanation = it }
     }) { model.images = it }
@@ -183,23 +183,14 @@ private fun QuestionForm(model: NovoItemModel) {
 
 @Composable
 private fun SourceForm(model: NovoItemModel, scope: kotlinx.coroutines.CoroutineScope) {
-    var menu by remember { mutableStateOf(false) }
     Text("Fonte (opcional)", style = MaterialTheme.typography.titleSmall)
-    OutlinedButton({ menu = true }, Modifier.heightIn(min = TOUCH_TARGET).testTag("novo-material")) {
-        Text(model.materials.firstOrNull { it.id == model.materialId }?.title ?: "Sem material")
-    }
-    DropdownMenu(menu, { menu = false }) {
-        DropdownMenuItem({ Text("Sem material") }, {
-            model.materialId = null
-            menu = false
-        })
-        model.materials.forEach {
-            DropdownMenuItem({ Text(it.title) }, {
-                model.materialId = it.id
-                menu = false
-            }, Modifier.testTag("novo-material-${it.id}"))
-        }
-    }
+    Chooser(
+        "novo-material",
+        "Material",
+        model.materials.firstOrNull { it.id == model.materialId }?.title ?: "Sem material",
+        listOf(Choice("Sem material", "none") { model.materialId = null }) +
+            model.materials.map { Choice(it.title, it.id.toString()) { model.materialId = it.id } },
+    )
     if (model.materialId != null) {
         TextField("Página (vazio se o material não tem páginas)", model.page, "novo-page", singleLine = true) {
             model.page = it

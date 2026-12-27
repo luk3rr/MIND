@@ -11,11 +11,9 @@ package com.luk3rr.mind.ui.app
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -40,7 +38,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.listing.sliceOf
 import com.luk3rr.mind.ui.controls.OutlinedTextField
-import com.luk3rr.mind.ui.controls.TOUCH_TARGET
+import com.luk3rr.mind.ui.controls.PanelRow
 import com.luk3rr.mind.ui.controls.TextButton
 
 /**
@@ -133,12 +131,7 @@ private fun SwitchDialog(sections: List<Section>, onClose: () -> Unit, onGo: (Se
                 LaunchedEffect(Unit) { focus.requestFocus() }
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     matches.forEachIndexed { index, section ->
-                        FilterChip(
-                            index == chosen,
-                            { onGo(section) },
-                            { Text(pathOf(section)) },
-                            Modifier.fillMaxWidth().heightIn(min = TOUCH_TARGET).testTag("switch-${section.name}"),
-                        )
+                        PanelRow(pathOf(section), index == chosen, "switch-${section.name}", { onGo(section) })
                     }
                 }
             }

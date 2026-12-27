@@ -27,6 +27,25 @@ import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.ui.theme.LocalPalette
 import com.luk3rr.mind.ui.theme.Space
 
+/** A [Segmented] over values rather than positions; nothing is filled when [selected] is none of them. */
+@Composable
+fun <T> SegmentedChoice(
+    choices: List<T>,
+    selected: T,
+    onSelect: (T) -> Unit,
+    label: (T) -> String,
+    tag: (T) -> String,
+    modifier: Modifier = Modifier,
+) {
+    Segmented(
+        choices.map(label),
+        choices.indexOf(selected),
+        { onSelect(choices[it]) },
+        { tag(choices[it]) },
+        modifier,
+    )
+}
+
 /**
  * A choice among a few, all of them in sight in one sunken frame, the chosen one filled: it reads as an option and not
  * as a text or as a button that acts. The segments go to another line when they do not fit.

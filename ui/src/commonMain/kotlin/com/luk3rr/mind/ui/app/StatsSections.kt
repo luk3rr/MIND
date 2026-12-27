@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,6 +32,7 @@ import com.luk3rr.mind.core.contract.TimeStats
 import com.luk3rr.mind.ui.controls.Button
 import com.luk3rr.mind.ui.controls.Card
 import com.luk3rr.mind.ui.controls.OutlinedTextField
+import com.luk3rr.mind.ui.controls.SegmentedChoice
 import com.luk3rr.mind.ui.controls.TOUCH_TARGET
 import com.luk3rr.mind.ui.controls.TextButton
 import kotlinx.coroutines.launch
@@ -104,14 +104,13 @@ internal fun TimeSection(model: StatsModel) {
     val scope = rememberCoroutineScope()
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         Text("Tempo de estudo", style = MaterialTheme.typography.titleLarge)
-        TIME_PERIODS.forEach { days ->
-            FilterChip(
-                model.period == days,
-                { scope.launch { model.showPeriod(days) } },
-                { Text("$days dias") },
-                Modifier.heightIn(min = TOUCH_TARGET).testTag("period-$days"),
-            )
-        }
+        SegmentedChoice(
+            TIME_PERIODS,
+            model.period,
+            { scope.launch { model.showPeriod(it) } },
+            { "$it dias" },
+            { "period-$it" },
+        )
     }
     val time = model.time ?: return
     if (time.totalSeconds == 0) {

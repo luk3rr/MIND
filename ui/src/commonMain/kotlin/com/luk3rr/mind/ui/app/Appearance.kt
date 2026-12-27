@@ -9,12 +9,9 @@ package com.luk3rr.mind.ui.app
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -28,7 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.ui.controls.Card
-import com.luk3rr.mind.ui.controls.TOUCH_TARGET
+import com.luk3rr.mind.ui.controls.SegmentedChoice
 
 /** The theme the person wants; dark is what the app starts with. */
 enum class ThemeChoice(val label: String) {
@@ -113,27 +110,21 @@ internal fun AppearanceCard() {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Aparência", style = MaterialTheme.typography.titleMedium)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ThemeChoice.entries.forEach { choice ->
-                    FilterChip(
-                        appearance.theme == choice,
-                        { appearance.choose(choice) },
-                        { Text(choice.label) },
-                        Modifier.heightIn(min = TOUCH_TARGET).testTag("theme-${choice.name}"),
-                    )
-                }
-            }
+            SegmentedChoice(
+                ThemeChoice.entries,
+                appearance.theme,
+                appearance::choose,
+                { it.label },
+                { "theme-${it.name}" },
+            )
             Text("Tamanho do texto", style = MaterialTheme.typography.titleSmall)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextSize.entries.forEach { size ->
-                    FilterChip(
-                        appearance.textSize == size,
-                        { appearance.choose(size) },
-                        { Text(size.label) },
-                        Modifier.heightIn(min = TOUCH_TARGET).testTag("text-size-${size.name}"),
-                    )
-                }
-            }
+            SegmentedChoice(
+                TextSize.entries,
+                appearance.textSize,
+                appearance::choose,
+                { it.label },
+                { "text-size-${it.name}" },
+            )
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Animações do card", style = MaterialTheme.typography.titleSmall)
                 Switch(

@@ -18,6 +18,12 @@ if grep -rnE "^import androidx\.compose\.material3\.($wrapped)\$" commonMain and
   status=1
 fi
 
+# A choice of one is a segmented control or a box of choice, and nothing of the app is marked with chips.
+if grep -rnE '^import androidx\.compose\.material3\.(Elevated)?FilterChip$' commonMain androidMain desktopMain; then
+  echo "Use SegmentedChoice for a short choice of one and SelectBox for a long one (see the style guide)." >&2
+  status=1
+fi
+
 if grep -rnE 'Color\(0x' commonMain androidMain desktopMain | grep -v '/ui/theme/'; then
   echo "Colors belong to the palette in ui/theme (see the style guide)." >&2
   status=1

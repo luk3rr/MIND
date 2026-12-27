@@ -12,11 +12,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,7 +33,7 @@ import com.luk3rr.mind.core.contract.ReviewDetail
 import com.luk3rr.mind.core.contract.ReviewItem
 import com.luk3rr.mind.ui.controls.Button
 import com.luk3rr.mind.ui.controls.OutlinedTextField
-import com.luk3rr.mind.ui.controls.TOUCH_TARGET
+import com.luk3rr.mind.ui.controls.SegmentedChoice
 import com.luk3rr.mind.ui.controls.TextButton
 import kotlinx.coroutines.launch
 
@@ -239,16 +237,7 @@ private fun QuestionFields(
         pictures(option.key)
     }
     Text("Resposta correta")
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        options.forEach {
-            FilterChip(
-                selected = answer == it.key,
-                onClick = { onAnswer(it.key) },
-                label = { Text(it.key) },
-                modifier = Modifier.heightIn(min = TOUCH_TARGET).testTag("edit-answer-${it.key}"),
-            )
-        }
-    }
+    SegmentedChoice(options.map { it.key }, answer, onAnswer, { it }, { "edit-answer-$it" })
 }
 
 /** What the dialog knows about the item having changed in another device while it is open. */

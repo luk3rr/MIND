@@ -8,7 +8,6 @@
 
 package com.luk3rr.mind.ui.app
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -31,7 +30,6 @@ import com.luk3rr.mind.core.contract.TopicInfo
 import com.luk3rr.mind.core.contract.TopicStat
 import com.luk3rr.mind.ui.controls.Card
 import com.luk3rr.mind.ui.controls.DangerButton
-import com.luk3rr.mind.ui.controls.OutlinedButton
 import com.luk3rr.mind.ui.controls.OutlinedTextField
 import com.luk3rr.mind.ui.controls.TOUCH_TARGET
 import com.luk3rr.mind.ui.controls.TextButton
@@ -109,17 +107,13 @@ private fun MergeTargets(
     onPick: (TopicInfo) -> Unit,
 ) {
     Text("Mesclar \"${action.topic.name}\" em:")
-    topics.filter { it.id != action.topic.id }.forEach { other ->
-        val chosen = target?.id == other.id
-        OutlinedButton(
-            { onPick(other) },
-            Modifier.fillMaxWidth().heightIn(min = TOUCH_TARGET).testTag("target-${other.id}"),
-            border = BorderStroke(
-                if (chosen) 2.dp else 1.dp,
-                if (chosen) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
-            ),
-        ) { Text(other.name) }
-    }
+    Chooser(
+        "topic-target",
+        "Tópico",
+        target?.name.orEmpty(),
+        topics.filter { it.id != action.topic.id }
+            .map { other -> Choice(other.name, other.id.toString()) { onPick(other) } },
+    )
 }
 
 @Composable

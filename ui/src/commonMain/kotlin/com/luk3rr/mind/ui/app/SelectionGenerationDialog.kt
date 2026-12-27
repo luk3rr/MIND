@@ -10,13 +10,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,8 +28,9 @@ import com.luk3rr.mind.core.contract.CardDraft
 import com.luk3rr.mind.core.contract.QuestionDraft
 import com.luk3rr.mind.ui.controls.Button
 import com.luk3rr.mind.ui.controls.Card
+import com.luk3rr.mind.ui.controls.OutlinedButton
 import com.luk3rr.mind.ui.controls.OutlinedTextField
-import com.luk3rr.mind.ui.controls.TOUCH_TARGET
+import com.luk3rr.mind.ui.controls.SegmentedChoice
 import com.luk3rr.mind.ui.controls.TextButton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -46,23 +45,23 @@ private val QUESTION_CHOICES = listOf(
 )
 
 @Composable
-private fun Chip(label: String, selected: Boolean, tag: String, onClick: () -> Unit) {
-    FilterChip(selected, onClick, { Text(label) }, Modifier.heightIn(min = TOUCH_TARGET).testTag(tag))
-}
-
-@Composable
 private fun Choices(model: SelectionGeneration) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Chip("Cards", model.kind == "card", "gen-kind-card") { model.chooseKind("card") }
-        Chip("Questões", model.kind == "question", "gen-kind-question") { model.chooseKind("question") }
-    }
+    SegmentedChoice(
+        listOf("card", "question"),
+        model.kind,
+        model::chooseKind,
+        { if (it == "card") "Cards" else "Questões" },
+        { "gen-kind-$it" },
+    )
     Text("Tipo (opcional)", style = MaterialTheme.typography.labelLarge)
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Chip("O modelo escolhe", model.subtype == null, "gen-type-auto") { model.subtype = null }
-        (if (model.kind == "card") CARD_TYPES.toList() else QUESTION_CHOICES).forEach { (value, label) ->
-            Chip(label, model.subtype == value, "gen-type-$value") { model.subtype = value }
-        }
-    }
+    val choices = if (model.kind == "card") CARD_TYPES.toList() else QUESTION_CHOICES
+    SegmentedChoice(
+        listOf<String?>(null) + choices.map { it.first },
+        model.subtype,
+        { model.subtype = it },
+        { value -> choices.firstOrNull { it.first == value }?.second ?: "O modelo escolhe" },
+        { "gen-type-${it ?: "auto"}" },
+    )
 }
 
 @Composable
@@ -117,7 +116,7 @@ private fun Draft(model: SelectionGeneration, row: DraftRow, scope: CoroutineSco
                 Text(if (row.linked) "Salvo e aprovado" else "Salvo e aprovado (sem o atalho Ver no PDF)")
             } else {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button({ scope.launch { model.save(row) } }, Modifier.testTag("gen-save-${row.id}")) {
+                    OutlinedButton({ scope.launch { model.save(row) } }, Modifier.testTag("gen-save-${row.id}")) {
                         Text("Salvar")
                     }
                     TextButton({ onEdit(row) }, Modifier.testTag("gen-edit-${row.id}")) { Text("Editar") }

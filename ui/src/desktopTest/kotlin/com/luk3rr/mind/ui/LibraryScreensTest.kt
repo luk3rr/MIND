@@ -287,7 +287,7 @@ class LibraryScreensTest {
         onNodeWithTag("chunks-next").performScrollTo().performClick()
         waitForIdle()
         onNodeWithText("5 trechos · mostrando 3 a 4").assertIsDisplayed()
-        onNodeWithTag("role-filter-concept").performScrollTo().performClick()
+        chooseFromMenu("role-filter", "role-filter-concept")
         waitForIdle()
         onNodeWithText("2 trechos · mostrando 1 a 2").assertIsDisplayed()
         assertTrue(library.calls.any { it.endsWith(":concept") })
