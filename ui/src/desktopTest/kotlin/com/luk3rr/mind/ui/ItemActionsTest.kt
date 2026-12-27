@@ -25,6 +25,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
+private val ANSWERS = listOf("reveal", "rate-1", "rate-2", "rate-3", "rate-4", "answer", "next", "skip", "previous")
+
 /** Fixing the item on the screen while studying and practicing. */
 @OptIn(ExperimentalTestApi::class)
 @Suppress("TooManyFunctions") // one test per behaviour
@@ -49,7 +51,10 @@ class ItemActionsTest {
         ScriptedCore(ScriptedStudy(cards(7)), practice = practice, review = review, readOnly = readOnly)
 
     private fun ComposeUiTest.tap(tag: String) {
-        onNodeWithTag(tag).performScrollTo().performClick()
+        val node = onNodeWithTag(tag)
+        // The answers are fixed under the content, outside what scrolls.
+        if (tag !in ANSWERS) node.performScrollTo()
+        node.performClick()
         waitForIdle()
     }
 

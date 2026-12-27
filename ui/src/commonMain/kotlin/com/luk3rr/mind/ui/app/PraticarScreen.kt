@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -71,14 +70,15 @@ fun PraticarScreen(
     }
     LaunchedEffect(model, created) { if (created != null) model.itemAdded() }
     val scroll = rememberScrollState()
-    // The next question, and what comes after a block, start at the top, wherever the last button was.
-    LaunchedEffect(model.index, model.block == null) { scroll.scrollTo(0) }
-    Column(
-        Modifier.fillMaxWidth().verticalScroll(scroll).testTag(PRACTICE_SCREEN_TAG)
-            .focusRequester(focus).focusable().onPreviewKeyEvent { keyPressed(it, model, keyboardHints, scope) },
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+    val controls = rememberStudyControls()
+    val entry = model.entry.takeIf { model.loaded && model.block == null }
+    StudyScaffold(
+        scroll,
+        Modifier.fillMaxWidth().testTag(PRACTICE_SCREEN_TAG).focusRequester(focus).focusable()
+            .onPreviewKeyEvent { keyPressed(it, model, keyboardHints, scope) },
+        actions = entry?.let { shown -> { Buttons(model, shown, keyboardHints, canWrite, scope) } },
     ) {
-        Header(model, onSettings = { showSettings = true }, onPending = onPending, newItem, scope)
+        Header(model, controls, onSettings = { showSettings = true }, onPending = onPending, newItem, scope)
         model.error?.let { Notice(it, MaterialTheme.colorScheme.error) }
         if (!canWrite) {
             Notice(
@@ -86,7 +86,8 @@ fun PraticarScreen(
                 MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Body(model, keyboardHints, canWrite, scope)
+        val shown = if (model.block != null) "block" else entry?.question?.item?.id
+        StudyItem(scroll, shown) { Body(model, keyboardHints, canWrite, scope) }
     }
     val current = model.settings
     if (showSettings && current != null) {
@@ -97,18 +98,35 @@ fun PraticarScreen(
 @Composable
 private fun Header(
     model: PraticarModel,
+    controls: StudyControls,
     onSettings: () -> Unit,
     onPending: () -> Unit,
     newItem: (@Composable () -> Unit)?,
     scope: CoroutineScope,
 ) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
         Text(
             "Questões",
             style = MaterialTheme.typography.headlineMedium,
             modifier = Modifier.testTag(SCREEN_TITLE_TAG),
         )
         newItem?.invoke()
+        StudyControlsToggle(controls)
+    }
+    if (!controls.open) {
+        model.facets?.let {
+            val redo = if (model.redo) " · refazendo certas" else ""
+            Text(
+                queueSummary(it, model.filter, model.mixChoice) + redo,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.testTag("study-summary"),
+            )
+        }
+        return
     }
     model.counts?.let {
         Text(
@@ -239,8 +257,6 @@ private fun QuestionPanel(
                     MaterialTheme.colorScheme.tertiary,
                 )
             }
-            Buttons(model, entry, keyboardHints, canWrite, scope)
-            // Below the way forward, so that it stays where it is.
             if (canWrite) QuestionActions(model, entry)
         }
     }
@@ -272,7 +288,11 @@ private fun Buttons(
     canWrite: Boolean,
     scope: CoroutineScope,
 ) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
         OutlinedButton(
             { model.previous() },
             Modifier.heightIn(min = TOUCH_TARGET).testTag("previous"),

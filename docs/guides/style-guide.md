@@ -207,6 +207,18 @@ Ações com o mesmo efeito têm o mesmo nome e a mesma ordem em toda lista: "Atr
   tela toda (sem as barras do Android; janela em tela cheia no PC). Esc e o voltar do Android saem dos dois antes de
   fechar o leitor. Nada disso é lembrado.
 
+## Telas de estudar
+
+Cards e Questões têm a mesma montagem (`StudyScaffold`) em todo tamanho:
+
+- **"Filtros ▾ / ▴"**, ao lado do título, mostra e esconde os filtros e os ajustes da fila. Fechado, ficam o título,
+  "Novo item" e uma linha com o que está ativo ("Todos · como nos ajustes"). A escolha é do aparelho; antes dela,
+  começa fechado quando a janela tem menos de 600 dp de largura ou de altura.
+- **Responder e avaliar** ("Mostrar resposta", as quatro notas, "Anterior", "Pular", "Responder", "Próxima") vêm logo
+  abaixo do conteúdo enquanto ele cabe e ficam presos no pé da tela quando não cabe. "Desfazer", "Editar" e
+  "Descartar" ficam junto do card ou da questão, na área que rola.
+- **O próximo card ou questão** aparece sem rolar: se não estiver inteiro à vista, a tela vai para o começo dele.
+
 ## PC e Android
 
 | Elemento | PC | Tablet deitado | Tablet em pé ou tela estreita |

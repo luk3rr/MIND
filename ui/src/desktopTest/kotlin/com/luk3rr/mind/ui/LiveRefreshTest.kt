@@ -95,7 +95,7 @@ class LiveRefreshTest {
         show(ScriptedCore(ScriptedStudy(cards(7)), review = review), sync = sync)
         onNodeWithTag("study-now").performScrollTo().performClick()
         waitForIdle()
-        onNodeWithTag("reveal").performScrollTo().performClick()
+        onNodeWithTag("reveal").performClick()
         waitForIdle()
         onNodeWithTag("item-edit").performScrollTo().performClick()
         waitForIdle()

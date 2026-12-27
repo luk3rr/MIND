@@ -50,6 +50,9 @@ private const val MENU = "menu"
 private const val COLLAPSED = "collapsed"
 private const val CARD_ANIMATION = "card-animation"
 private const val OFF = "off"
+private const val STUDY_CONTROLS = "study-controls"
+private const val OPEN = "open"
+private const val FOLDED = "folded"
 
 /** How the app looks on this device, kept in [memory] where there is one. */
 class Appearance(private val memory: SessionMemory?) {
@@ -65,6 +68,15 @@ class Appearance(private val memory: SessionMemory?) {
     /** Whether the card of the Study screen turns over and the next one slides in. */
     var cardAnimations by mutableStateOf(memory?.preference(CARD_ANIMATION) != OFF)
         private set
+
+    /** Whether the study screens show their filters and settings; `null` before the person chooses. */
+    var studyControls by mutableStateOf(memory?.preference(STUDY_CONTROLS)?.let { it == OPEN })
+        private set
+
+    fun showStudyControls(show: Boolean) {
+        studyControls = show
+        memory?.savePreference(STUDY_CONTROLS, if (show) OPEN else FOLDED)
+    }
 
     fun animateCards(animate: Boolean) {
         cardAnimations = animate

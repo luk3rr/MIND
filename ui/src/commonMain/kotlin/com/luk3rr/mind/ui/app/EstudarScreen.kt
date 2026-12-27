@@ -9,14 +9,12 @@ package com.luk3rr.mind.ui.app
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -46,23 +44,13 @@ import com.luk3rr.mind.core.contract.TodayStudy
 import com.luk3rr.mind.core.study.Rating
 import com.luk3rr.mind.ui.CardMarkdown
 import com.luk3rr.mind.ui.controls.BackLink
-import com.luk3rr.mind.ui.controls.Button
 import com.luk3rr.mind.ui.controls.HelpGroup
 import com.luk3rr.mind.ui.controls.HelpHint
 import com.luk3rr.mind.ui.controls.OutlinedButton
-import com.luk3rr.mind.ui.theme.RatingColors
 import kotlinx.coroutines.launch
 
 /** Test tag of the Study screen, the one that listens to the keyboard shortcuts. */
 const val STUDY_SCREEN_TAG: String = "study-screen"
-
-private val NOTES =
-    listOf(
-        Triple(Rating.AGAIN, "Errei", RatingColors.again),
-        Triple(Rating.HARD, "Difícil", RatingColors.hard),
-        Triple(Rating.GOOD, "Bom", RatingColors.good),
-        Triple(Rating.EASY, "Fácil", RatingColors.easy),
-    )
 
 /** The Study screen: one card at a time, the answer on request, and four notes with their next interval. */
 @Composable
@@ -85,56 +73,82 @@ fun EstudarScreen(
     LaunchedEffect(model) { focus.requestFocus() }
     // Also when another device changed something: the card being answered stays, what waits is read again.
     LaunchedEffect(model, revision, created) { model.open() }
-    Column(
-        Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
-            .testTag(STUDY_SCREEN_TAG).focusRequester(focus).focusable().onPreviewKeyEvent { event ->
-                handleKey(event, model, scope)
-            },
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+    val scroll = rememberScrollState()
+    val controls = rememberStudyControls()
+    val card = (model.state as? StudyState.Answer)?.card ?: (model.state as? StudyState.Question)?.card
+    StudyScaffold(
+        scroll,
+        Modifier.fillMaxWidth().testTag(STUDY_SCREEN_TAG).focusRequester(focus).focusable()
+            .onPreviewKeyEvent { event -> handleKey(event, model, scope) },
+        actions = card?.let { shown ->
+            { AnswerActions(shown, model, model.state is StudyState.Answer, keyboardHints, scope) }
+        },
     ) {
         if (model.state is StudyState.Empty) BackLink("Hoje", "study-back", onBack = onBack)
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(
-                "Cards",
-                style = MaterialTheme.typography.headlineMedium,
-                modifier = Modifier.testTag(SCREEN_TITLE_TAG),
-            )
-            model.counts?.let { Text("${it.toStudy} restantes", color = MaterialTheme.colorScheme.onSurfaceVariant) }
-            OutlinedButton(onClick = ::openSettings) { Text("Ajustes") }
-            newItem?.invoke()
-        }
-        model.queue.facets?.let { facets ->
-            QueueFilterRow(
-                facets,
-                model.queue.filter,
-                model.queue.mix,
-                onFilter = { scope.launch { model.change { choose(it) } } },
-                onMix = { scope.launch { model.change { choose(it) } } },
-            )
-        }
+        Header(model, controls, ::openSettings, newItem, scope)
         model.saveError?.let { SaveError(it) { scope.launch { model.retry() } } }
-        when (val state = model.state) {
-            StudyState.Loading -> Text("Carregando…", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        StudyItem(scroll, model.turn.takeIf { card != null }) {
+            when (val state = model.state) {
+                StudyState.Loading -> Text("Carregando…", color = MaterialTheme.colorScheme.onSurfaceVariant)
 
-            is StudyState.Failed -> Text(state.message, color = MaterialTheme.colorScheme.error)
+                is StudyState.Failed -> Text(state.message, color = MaterialTheme.colorScheme.error)
 
-            // One place in the screen for both sides of a card, or the card could not turn from one to the other.
-            is StudyState.Question, is StudyState.Answer -> {
-                val revealed = state is StudyState.Answer
-                val card = (state as? StudyState.Answer)?.card ?: (state as StudyState.Question).card
-                Card(card, model, revealed, keyboardHints, scope)
-                if (revealed && canWrite) {
-                    ItemActions(model.fix, card.itemId, { model.next(it.id) }, { model.next() })
-                }
+                // One place in the screen for both sides of a card, or the card could not turn from one to the other.
+                is StudyState.Question, is StudyState.Answer ->
+                    Card(checkNotNull(card), model, state is StudyState.Answer)
+
+                is StudyState.Empty -> StudyDone(state, model, tzOffset, ::openSettings)
             }
-
-            is StudyState.Empty -> StudyDone(state, model, tzOffset, ::openSettings)
+        }
+        if (card != null) {
+            UndoRow(model, keyboardHints, scope)
+            if (model.state is StudyState.Answer && canWrite) {
+                ItemActions(model.fix, card.itemId, { model.next(it.id) }, { model.next() })
+            }
         }
     }
     settings?.let { today ->
         StudySettingsDialog(today, onClose = { settings = null }, onSave = model::saveSettings) {
             scope.launch { model.next() }
         }
+    }
+}
+
+/** The title and, when the person wants them, the settings and filters of the queue. */
+@Composable
+private fun Header(
+    model: StudyRunModel,
+    controls: StudyControls,
+    onSettings: () -> Unit,
+    newItem: (@Composable () -> Unit)?,
+    scope: kotlinx.coroutines.CoroutineScope,
+) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text("Cards", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.testTag(SCREEN_TITLE_TAG))
+        model.counts?.let { Text("${it.toStudy} restantes", color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        if (controls.open) OutlinedButton(onClick = onSettings) { Text("Ajustes") }
+        newItem?.invoke()
+        StudyControlsToggle(controls)
+    }
+    val facets = model.queue.facets ?: return
+    if (controls.open) {
+        QueueFilterRow(
+            facets,
+            model.queue.filter,
+            model.queue.mix,
+            onFilter = { scope.launch { model.change { choose(it) } } },
+            onMix = { scope.launch { model.change { choose(it) } } },
+        )
+    } else {
+        Text(
+            queueSummary(facets, model.queue.filter, model.queue.mix),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.testTag("study-summary"),
+        )
     }
 }
 
@@ -232,13 +246,7 @@ private fun CardBack(heading: String?, card: CardView) {
 }
 
 @Composable
-private fun Card(
-    card: CardView,
-    model: StudyRunModel,
-    revealed: Boolean,
-    keyboardHints: Boolean,
-    scope: kotlinx.coroutines.CoroutineScope,
-) {
+private fun Card(card: CardView, model: StudyRunModel, revealed: Boolean) {
     val heading =
         model.counts?.let { counts ->
             listOfNotNull(
@@ -256,26 +264,10 @@ private fun Card(
             back = { CardBack(heading, card) },
         )
     }
-    if (revealed) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            NOTES.forEach { (rating, label, color) ->
-                Button(
-                    onClick = { scope.launch { model.rate(rating) } },
-                    modifier = Modifier.weight(1f).testTag("rate-${rating.value}"),
-                    colors = ButtonDefaults.buttonColors(containerColor = color, contentColor = RatingColors.onRating),
-                ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(withKey(label, rating.value.toString(), keyboardHints))
-                        Text(interval(card, rating), style = MaterialTheme.typography.labelSmall)
-                    }
-                }
-            }
-        }
-    } else {
-        Button(onClick = {
-            scope.launch { model.reveal() }
-        }, modifier = Modifier.testTag("reveal")) { Text(withKey("Mostrar resposta", "Espaço", keyboardHints)) }
-    }
+}
+
+@Composable
+private fun UndoRow(model: StudyRunModel, keyboardHints: Boolean, scope: kotlinx.coroutines.CoroutineScope) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         OutlinedButton(onClick = {
             scope.launch { model.undo() }
@@ -284,11 +276,4 @@ private fun Card(
         }
         if (keyboardHints) HelpHint("Atalhos do estudo", STUDY_KEYS, Modifier.testTag("keyboard-hint"))
     }
-}
-
-private fun interval(card: CardView, rating: Rating): String = when (rating) {
-    Rating.AGAIN -> card.previews.again
-    Rating.HARD -> card.previews.hard
-    Rating.GOOD -> card.previews.good
-    Rating.EASY -> card.previews.easy
 }

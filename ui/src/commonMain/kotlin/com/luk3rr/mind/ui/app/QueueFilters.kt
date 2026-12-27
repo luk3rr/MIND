@@ -102,6 +102,17 @@ private fun List<Facet>.current(selected: (Facet) -> Boolean): String = firstOrN
 private fun List<Facet>.choices(all: () -> Unit, pick: (Facet) -> Unit): List<Choice> =
     listOf(Choice("Todos", pick = all)) + map { facet -> Choice(facet.described()) { pick(facet) } }
 
+/** What a folded queue filter says about itself: what is chosen, or that nothing is, and the mix. */
+internal fun queueSummary(facets: StudyFacets, filter: StudyFilter, mix: MixChoice): String {
+    val chosen =
+        listOfNotNull(
+            facets.topics.firstOrNull { it.number() != null && it.number() == filter.topicId }?.described(),
+            facets.materials.firstOrNull { it.number() != null && it.number() == filter.materialId }?.described(),
+            facets.subtypes.firstOrNull { it.text() != null && it.text() == filter.subtype }?.described(),
+        )
+    return if (filter == StudyFilter()) "Todos · ${mixLabel(mix)}" else chosen.joinToString(" · ")
+}
+
 /** What a queue is restricted to (topic, material and type) and how its groups alternate. */
 @Composable
 internal fun QueueFilterRow(
