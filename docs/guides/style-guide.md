@@ -143,6 +143,16 @@ Regras de uso:
   linha pela base.
 - Comparar "antes" e "proposta" é um bloco para cada um, com nome em `Pill` e um traço da cor (`danger` e `success`).
 
+## Rótulos em qualquer escala
+
+Vale para as três letras do app, o tamanho de fonte e de exibição do sistema e qualquer largura de janela.
+
+- Uma palavra de um rótulo de botão ou segmento nunca quebra ao meio; `ui/controls` garante isso (`wholeWords`).
+- Sem espaço para uma linha, quem cede é o entorno: o botão cresce, a coluna de texto encolhe, o rodapé e os segmentos
+  passam para a linha de baixo. Um rótulo com várias palavras pode quebrar entre elas; rótulo de ação não usa
+  reticências. Reticências ficam para nomes e conteúdo (título de um livro, valor de um `SelectBox`).
+- Botão não tem largura nem altura fixa. Largura que contém texto usa `withLetters()`, e altura mínima usa `heightIn`.
+
 ## Tabelas
 
 - Cada coluna diz a largura de que precisa, se cresce com o espaço que sobra e se é **principal**.
@@ -155,7 +165,6 @@ Regras de uso:
 - As larguras das colunas crescem junto com a letra escolhida.
 - A coluna dos botões da linha é uma `actionColumn`: ela nunca é mais estreita que o botão escrito em uma linha; se
   faltar espaço, cedem as colunas que crescem ou saem as secundárias.
-- Uma palavra de um rótulo de botão nunca quebra ao meio; os controles de `ui/controls` já garantem isso.
 
 ## Seleção em lote
 

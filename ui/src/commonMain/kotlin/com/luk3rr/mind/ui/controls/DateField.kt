@@ -15,7 +15,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.relocation.BringIntoViewRequester
@@ -133,7 +133,7 @@ private fun Day(month: CalendarMonth, day: Int, days: Days, modifier: Modifier) 
     val fill = if (chosen) Modifier.background(palette.accent) else Modifier
     val ring = if (date == days.today) Modifier.border(1.dp, palette.accent, CONTROL_SHAPE) else Modifier
     Box(
-        modifier.height(TOUCH_TARGET).clip(CONTROL_SHAPE).then(fill).then(ring)
+        modifier.heightIn(min = TOUCH_TARGET).clip(CONTROL_SHAPE).then(fill).then(ring)
             .clickable(role = Role.Button) { days.pick(date) }
             .semantics { selected = chosen }
             .testTag("${days.tag}-day-$day"),

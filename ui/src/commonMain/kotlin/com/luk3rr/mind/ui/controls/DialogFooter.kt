@@ -27,7 +27,10 @@ fun DialogFooter(destructive: (@Composable () -> Unit)?, actions: @Composable ()
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         Row { destructive?.invoke() }
-        Row(horizontalArrangement = Arrangement.spacedBy(Space.s), verticalAlignment = Alignment.CenterVertically) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(Space.s),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
             actions()
         }
     }

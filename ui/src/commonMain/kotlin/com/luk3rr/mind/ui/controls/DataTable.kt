@@ -16,10 +16,10 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.ui.theme.LocalPalette
-import com.luk3rr.mind.ui.theme.LocalTextScale
 import com.luk3rr.mind.ui.theme.Space
 
 private val NARROWEST_COLUMN = 40.dp
@@ -98,9 +98,9 @@ fun <T> DataTable(
     onRow: (T) -> (() -> Unit)? = { null },
 ) {
     val line = LocalPalette.current.line
-    val textScale = LocalTextScale.current
+    val textScale = letterScale()
     // What the content of the columns that fit turned out to need, by their place; it is measured with the letters.
-    val fitted = remember(textScale) { mutableStateMapOf<Int, Dp>() }
+    val fitted = remember(textScale, LocalDensity.current) { mutableStateMapOf<Int, Dp>() }
     val needs = { column: TableColumn<T>, width: Dp ->
         val place = columns.indexOf(column)
         if (width > (fitted[place] ?: 0.dp)) fitted[place] = width

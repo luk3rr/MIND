@@ -17,7 +17,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.ui.theme.Corners
 import com.luk3rr.mind.ui.theme.LocalPalette
@@ -31,16 +30,6 @@ private val PADDING = PaddingValues(horizontal = Space.m, vertical = Space.xs)
 private val LINK_PADDING = PaddingValues(horizontal = Space.s, vertical = Space.xs)
 private const val DISABLED_FILL = 0.5f
 private const val DISABLED_TEXT = 0.45f
-
-/** Past this, what has no space in it is not a word but something like an address, which may break. */
-private val LONGEST_WORD = 200.dp
-
-/** A word of a label is never broken: the button is as wide as its longest one, even if its place is narrower. */
-private fun Modifier.wholeWords() = layout { measurable, constraints ->
-    val word = minOf(measurable.minIntrinsicWidth(constraints.maxHeight), LONGEST_WORD.roundToPx())
-    val placeable = measurable.measure(constraints.copy(maxWidth = maxOf(constraints.maxWidth, word)))
-    layout(placeable.width, placeable.height) { placeable.place(0, 0) }
-}
 
 private fun Modifier.control() = wholeWords().defaultMinSize(minWidth = TOUCH_TARGET, minHeight = TOUCH_TARGET)
 

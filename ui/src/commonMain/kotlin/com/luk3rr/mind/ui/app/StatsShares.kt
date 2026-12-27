@@ -22,6 +22,7 @@ import com.luk3rr.mind.ui.controls.DataTable
 import com.luk3rr.mind.ui.controls.Meter
 import com.luk3rr.mind.ui.controls.OutlinedButton
 import com.luk3rr.mind.ui.controls.TableColumn
+import com.luk3rr.mind.ui.controls.actionColumn
 import com.luk3rr.mind.ui.controls.textColumn
 import com.luk3rr.mind.ui.theme.LocalPalette
 import com.luk3rr.mind.ui.theme.Space
@@ -66,7 +67,7 @@ internal fun WeakTopicsCard(weakest: List<TopicStat>, canWrite: Boolean, onTrain
         TableColumn<TopicStat>("Acerto", ACCURACY_WIDTH, numeric = true, primary = true) {
             Accuracy(it.accuracy, false)
         },
-        TableColumn<TopicStat>("", ACTION_WIDTH, primary = true) { topic ->
+        actionColumn<TopicStat>(ACTION_WIDTH) { topic ->
             OutlinedButton({ onTrain(checkNotNull(topic.topicId)) }, Modifier.testTag("weak-train-${topic.topicId}")) {
                 Text("Treinar")
             }

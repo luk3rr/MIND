@@ -11,12 +11,14 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.CoreApi
 import com.luk3rr.mind.core.NotebookApi
@@ -762,12 +764,16 @@ fun ComposeUiTest.show(
     pdfKeys: com.luk3rr.mind.ui.app.PdfKeys? = null,
     fullscreen: ((Boolean) -> Unit)? = null,
     mcp: com.luk3rr.mind.core.mcp.McpControl? = null,
+    density: Density? = null,
 ) {
     val esc = back ?: TestBack()
     shownBack = esc
     setContent {
         esc.Attach()
-        CompositionLocalProvider(LocalWindowFullscreen provides fullscreen) {
+        CompositionLocalProvider(
+            LocalWindowFullscreen provides fullscreen,
+            LocalDensity provides (density ?: LocalDensity.current),
+        ) {
             Box(Modifier.width(width.dp).fillMaxHeight()) {
                 MindApp(
                     { core },

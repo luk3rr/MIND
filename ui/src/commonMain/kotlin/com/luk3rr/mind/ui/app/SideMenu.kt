@@ -37,6 +37,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.ui.controls.TOUCH_TARGET
+import com.luk3rr.mind.ui.controls.withLetters
 import com.luk3rr.mind.ui.theme.Corners
 import com.luk3rr.mind.ui.theme.LocalPalette
 import com.luk3rr.mind.ui.theme.Space
@@ -67,7 +68,7 @@ internal fun SideMenu(
     val appearance = LocalAppearance.current
     val collapsed = appearance?.menuCollapsed == true
     Column(
-        Modifier.width(if (collapsed) COLLAPSED_WIDTH else MENU_WIDTH).fillMaxHeight()
+        Modifier.width(if (collapsed) COLLAPSED_WIDTH else MENU_WIDTH.withLetters()).fillMaxHeight()
             .background(LocalPalette.current.frame).padding(horizontal = Space.s, vertical = Space.m)
             .testTag(NAV_RAIL_TAG),
         verticalArrangement = Arrangement.spacedBy(Space.s),

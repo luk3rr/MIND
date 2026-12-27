@@ -69,7 +69,7 @@ fun Segmented(
         options.forEachIndexed { index, label ->
             val chosen = index == selected
             Box(
-                Modifier.clip(CONTROL_SHAPE).background(if (chosen) colors.primary else Color.Transparent)
+                Modifier.wholeWords().clip(CONTROL_SHAPE).background(if (chosen) colors.primary else Color.Transparent)
                     .selectable(chosen, role = Role.RadioButton) { onSelect(index) }
                     .heightIn(min = TOUCH_TARGET).padding(horizontal = Space.m).testTag(tag(index)),
                 contentAlignment = Alignment.Center,
