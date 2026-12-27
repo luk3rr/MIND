@@ -10,6 +10,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -62,9 +63,9 @@ class WorkspacesScreenTest {
         openFolder(core())
         onNodeWithTag("workspace-new").performClick()
         escCloses("workspace-name")
-        onNodeWithTag("rename-2").performClick()
+        chooseFromMenu("workspace-more-2", "rename-2")
         escCloses("workspace-name")
-        onNodeWithTag("delete-2").performClick()
+        chooseFromMenu("workspace-more-2", "delete-2")
         escCloses("workspace-confirm")
     }
 
@@ -84,7 +85,7 @@ class WorkspacesScreenTest {
     fun aWorkspaceIsRenamed() = runComposeUiTest {
         val registry = twoWorkspaces()
         openFolder(core(registry))
-        onNodeWithTag("rename-2").performClick()
+        chooseFromMenu("workspace-more-2", "rename-2")
         onNodeWithTag("workspace-name").performTextReplacement("Cálculo II")
         onNodeWithTag("workspace-confirm").performClick()
         waitForIdle()
@@ -96,7 +97,7 @@ class WorkspacesScreenTest {
     fun deletingOnlyWorksAfterTypingTheName() = runComposeUiTest {
         val registry = twoWorkspaces()
         openFolder(core(registry))
-        onNodeWithTag("delete-2").performClick()
+        chooseFromMenu("workspace-more-2", "delete-2")
         onNodeWithText("Isso não pode ser desfeito.", substring = true).assertIsDisplayed()
         onNodeWithTag("workspace-confirm").assertIsNotEnabled()
         onNodeWithTag("workspace-name").performTextReplacement("Cálcu")
@@ -137,6 +138,11 @@ class WorkspacesScreenTest {
     @Test
     fun aWorkspaceCardAnswersToTheRightButtonAndToALongTouch() = runComposeUiTest {
         openFolder(core(twoWorkspaces()))
+        // The card itself offers only "Abrir" and "Mais".
+        onNodeWithTag("open-2").assertIsDisplayed()
+        onNodeWithTag("rename-2").assertDoesNotExist()
+        onNodeWithTag("delete-2").assertDoesNotExist()
+        onNodeWithTag("workspace-more-2").assertTextContains("Mais")
         onNodeWithTag("context-rename-2").assertDoesNotExist()
         onNodeWithText("Cálculo").performMouseInput { rightClick() }
         waitForIdle()

@@ -67,7 +67,7 @@ class BackupScreenTest {
             write(sink)
             true
         })
-        onNodeWithTag("export-1").performClick()
+        chooseFromMenu("workspace-more-1", "export-1")
         waitForIdle()
         assertEquals(listOf("mind-biologia-2026-03-10.zip:zip"), written)
         onNodeWithTag("backup-notice").assertTextContains("Backup salvo.", substring = true)
@@ -81,7 +81,7 @@ class BackupScreenTest {
             })
             true
         })
-        onNodeWithTag("export-1").performClick()
+        chooseFromMenu("workspace-more-1", "export-1")
         waitForIdle()
         onNodeWithTag("backup-error").assertTextContains("Este aparelho não grava backups.", substring = true)
     }

@@ -118,7 +118,6 @@ private fun CollectionLine(
                         },
                     ),
                     "collection-more-${collection.uid}",
-                    "⋯",
                 )
             }
         }

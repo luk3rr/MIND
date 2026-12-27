@@ -33,6 +33,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.contract.WorkspaceInfo
 import com.luk3rr.mind.core.listing.sliceOf
+import com.luk3rr.mind.ui.controls.ActionMenu
 import com.luk3rr.mind.ui.controls.Button
 import com.luk3rr.mind.ui.controls.Card
 import com.luk3rr.mind.ui.controls.ContextMenuArea
@@ -258,6 +259,14 @@ private fun WorkspaceCard(
     onGroup: () -> Unit,
     onExport: (() -> Unit)?,
 ) {
+    val more = listOfNotNull(
+        onExport?.let { MenuAction("Exportar", "export-${workspace.id}", run = it) },
+        MenuAction("Coleções…", "collections-${workspace.id}", run = onGroup).takeIf { canGroup },
+        MenuAction("Renomear", "rename-${workspace.id}") { onAction(WorkspaceAction.Rename(workspace)) },
+        MenuAction("Apagar", "delete-${workspace.id}", destructive = true) {
+            onAction(WorkspaceAction.Delete(workspace))
+        },
+    )
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(workspace.name, style = MaterialTheme.typography.titleMedium)
@@ -269,30 +278,11 @@ private fun WorkspaceCard(
                 )
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Button(
+                OutlinedButton(
                     { onPick(workspace) },
                     Modifier.heightIn(min = TOUCH_TARGET).testTag("open-${workspace.id}"),
                 ) { Text("Abrir") }
-                if (onExport != null) {
-                    OutlinedButton(
-                        onExport,
-                        Modifier.heightIn(min = TOUCH_TARGET).testTag("export-${workspace.id}"),
-                    ) { Text("Exportar") }
-                }
-                if (canGroup) {
-                    OutlinedButton(
-                        onGroup,
-                        Modifier.heightIn(min = TOUCH_TARGET).testTag("collections-${workspace.id}"),
-                    ) { Text("Coleções…") }
-                }
-                OutlinedButton(
-                    { onAction(WorkspaceAction.Rename(workspace)) },
-                    Modifier.heightIn(min = TOUCH_TARGET).testTag("rename-${workspace.id}"),
-                ) { Text("Renomear") }
-                DangerButton(
-                    { onAction(WorkspaceAction.Delete(workspace)) },
-                    Modifier.heightIn(min = TOUCH_TARGET).testTag("delete-${workspace.id}"),
-                ) { Text("Apagar") }
+                ActionMenu(more, "workspace-more-${workspace.id}")
             }
         }
     }

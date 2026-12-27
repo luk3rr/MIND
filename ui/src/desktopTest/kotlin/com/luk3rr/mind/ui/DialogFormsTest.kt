@@ -59,7 +59,7 @@ class DialogFormsTest {
     @Test
     fun theDoneKeyOfATouchKeyboardRenamesAWorkspace() = runComposeUiTest {
         openFolder()
-        onNodeWithTag("rename-1").performClick()
+        chooseFromMenu("workspace-more-1", "rename-1")
         onNodeWithTag("workspace-name").performTextReplacement("Botânica")
         onNodeWithTag("workspace-name").performImeAction()
         waitForIdle()
@@ -81,7 +81,7 @@ class DialogFormsTest {
     @Test
     fun enterDoesNotDeleteAWorkspaceEvenWithItsNameTyped() = runComposeUiTest {
         openFolder()
-        onNodeWithTag("delete-1").performClick()
+        chooseFromMenu("workspace-more-1", "delete-1")
         onNodeWithTag("workspace-name").performTextInput("Biologia")
         enter("workspace-name")
 

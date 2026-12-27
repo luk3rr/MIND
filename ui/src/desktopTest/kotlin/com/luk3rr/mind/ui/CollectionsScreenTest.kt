@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -103,7 +104,7 @@ class CollectionsScreenTest {
     fun aCollectionIsRenamedAndDeletedLeavingItsWorkspaces() = runComposeUiTest {
         val data = collections()
         openFolder(core(data))
-        onNodeWithTag("collection-more-c1").performClick()
+        onNodeWithTag("collection-more-c1").assertTextContains("Mais").performClick()
         onNodeWithTag("collection-rename-c1").performClick()
         onNodeWithTag("collection-name").performTextReplacement("Concurso Z")
         onNodeWithTag("collection-confirm").performClick()
@@ -122,7 +123,7 @@ class CollectionsScreenTest {
     fun theCollectionsOfAWorkspaceAreMarkedInOneDialog() = runComposeUiTest {
         val data = collections()
         openFolder(core(data))
-        onNodeWithTag("collections-3").performClick()
+        chooseFromMenu("workspace-more-3", "collections-3")
         onNodeWithTag("assign-c2").performClick()
         onNodeWithTag("collection-name").performTextReplacement("Nova")
         onNodeWithTag("assign-confirm").performClick()
@@ -142,7 +143,7 @@ class CollectionsScreenTest {
         onNodeWithTag("collection-more-c1").performClick()
         onNodeWithTag("collection-delete-c1").performClick()
         escCloses("collection-delete-confirm")
-        onNodeWithTag("collections-3").performClick()
+        chooseFromMenu("workspace-more-3", "collections-3")
         escCloses("assign-confirm")
     }
 
@@ -166,11 +167,13 @@ class CollectionsScreenTest {
         openFolder(core(collections().also { it.writable = false }))
         onNodeWithTag("collection-readonly").assertIsDisplayed()
         onAllNodesWithTag("collection-new").assertCountEquals(0)
-        onAllNodesWithTag("collections-1").assertCountEquals(0)
         onAllNodesWithTag("collection-more-c1").assertCountEquals(0)
         onNodeWithTag("collection-c1").performClick()
         waitForIdle()
         onNodeWithTag("open-1").assertIsDisplayed()
+        onNodeWithTag("workspace-more-1").performClick()
+        onNodeWithTag("rename-1").assertExists()
+        onAllNodesWithTag("collections-1").assertCountEquals(0)
     }
 
     @Test

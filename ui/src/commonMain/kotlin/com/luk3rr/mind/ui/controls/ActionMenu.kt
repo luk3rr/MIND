@@ -39,14 +39,14 @@ class MenuAction(
 )
 
 /** The labels of the buttons that only say there is more: their context menu needs no title. */
-private val PLAIN_LABELS = setOf("Mais", "⋯")
+private const val PLAIN_LABEL = "Mais"
 
 /**
  * The less used actions of a thing, behind one button that opens their list. Inside a [ContextMenuArea] they are also
  * its context menu.
  */
 @Composable
-fun ActionMenu(actions: List<MenuAction>, tag: String, label: String = "Mais") {
+fun ActionMenu(actions: List<MenuAction>, tag: String, label: String = PLAIN_LABEL) {
     // Outside a card or a row, the button itself is the thing with the context menu.
     if (LocalContextMenu.current == null) {
         ContextMenuArea { MenuButton(actions, tag, label) }
@@ -62,7 +62,7 @@ private fun MenuButton(actions: List<MenuAction>, tag: String, label: String) {
     if (host != null) {
         SideEffect {
             host.actions = actions
-            host.title = label.takeUnless { it in PLAIN_LABELS }
+            host.title = label.takeUnless { it == PLAIN_LABEL }
         }
         DisposableEffect(host) { onDispose { host.actions = emptyList() } }
     }

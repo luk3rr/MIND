@@ -85,7 +85,7 @@ class CollectionsScreenshots {
             }
             runComposeUiTest {
                 draw(dark, width)
-                onNodeWithTag("collections-2").performClick()
+                chooseFromMenu("workspace-more-2", "collections-2")
                 waitForIdle()
                 save("colecoes-marcar-$suffix", dialog = true)
             }
