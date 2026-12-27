@@ -14,6 +14,7 @@ import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -22,11 +23,13 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.ui.app.PLAN_BAND_TAG
 import com.luk3rr.mind.ui.app.SCREEN_TITLE_TAG
 import com.luk3rr.mind.ui.app.Section
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 @OptIn(ExperimentalTestApi::class)
 @Suppress("TooManyFunctions") // one test per behaviour
@@ -259,6 +262,22 @@ class PlanningScreensTest {
         assertEquals(true, planning.folded)
         press("plan-fold")
         onNodeWithTag("band-s1").assertIsDisplayed()
+    }
+
+    @Test
+    fun onAPhoneTheFoldedBandIsOneLineNoTallerThanAFingerWhateverTheNames() = runComposeUiTest {
+        val long = "Genética e hereditariedade mendeliana dos organismos diploides"
+        openPlan(ScriptedPlanning(long to null, "$long dois" to null), width = 384)
+        press("plan-advance")
+
+        press("plan-fold")
+
+        val band = onNodeWithTag(PLAN_BAND_TAG).getUnclippedBoundsInRoot()
+        assertTrue(band.bottom - band.top <= 48.dp, "the folded band is ${band.bottom - band.top} tall")
+        onNodeWithText("depois:", substring = true).assertDoesNotExist()
+        onNodeWithTag("plan-advance").assertIsDisplayed()
+        onNodeWithTag("plan-undo").assertIsDisplayed().assertTextContains("Desfazer")
+        onNodeWithTag("plan-fold").assertIsDisplayed()
     }
 
     @Test

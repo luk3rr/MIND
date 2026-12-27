@@ -241,6 +241,8 @@ por um espaço maior. Todos têm a mesma altura, e um campo curto não carrega t
 
 ## Plano com muitos assuntos
 
+- A faixa da fila, recolhida, é uma linha só, da altura de um botão (48 no toque): o assunto atual com reticências,
+  "Desfazer" quando há, "Avançar" e "▾". A partir de 600 dp a linha mostra também o "depois: …".
 - A fila do topo é uma única fileira, que rola para o lado quando não cabe, esmaecida no lado que tem mais; abre com o
   assunto atual no meio, o seguinte com borda tracejada. No PC a roda do mouse a rola e as setas andam entre os assuntos.
 - Assuntos (Ciclo), raias (quadro) e estados (Tarefas) recolhem pelo cabeçalho, e o aparelho lembra. Uma raia ou estado
