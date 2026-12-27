@@ -70,9 +70,7 @@ private fun columns(actions: MaterialActions) = listOf(
     count("Estudados") { it.studied },
     count("Novos") { it.unseen },
     count("Vencidos", primary = true) { it.due },
-    TableColumn("Acerto", ACCURACY_WIDTH, numeric = true, primary = true) {
-        Accuracy(it.accuracy, it.smallSample && it.events > 0)
-    },
+    accuracyColumn({ it.accuracy }, { it.smallSample && it.events > 0 }),
     actionColumn(ACTIONS_WIDTH) { Buttons(it, actions) },
 )
 

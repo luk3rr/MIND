@@ -19,7 +19,7 @@ import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.contract.TopicStat
 import com.luk3rr.mind.ui.controls.Card
 import com.luk3rr.mind.ui.controls.DataTable
-import com.luk3rr.mind.ui.controls.Meter
+import com.luk3rr.mind.ui.controls.MeterValue
 import com.luk3rr.mind.ui.controls.OutlinedButton
 import com.luk3rr.mind.ui.controls.TableColumn
 import com.luk3rr.mind.ui.controls.actionColumn
@@ -31,7 +31,7 @@ import kotlin.math.roundToInt
 private const val PERCENT = 100
 private val NAME_WIDTH = 130.dp
 private val NUMBER_WIDTH = 84.dp
-private val BAR_WIDTH = 60.dp
+private val PART_WIDTH = 120.dp
 private val ACTION_WIDTH = 100.dp
 
 private class Share(val name: String, val seconds: Int, val fraction: Double)
@@ -43,10 +43,9 @@ internal fun Shares(title: String, rows: List<Pair<String, Int>>, total: Int) {
     val columns = listOf(
         textColumn<Share>("Nome", NAME_WIDTH, grow = 1f, primary = true) { it.name },
         textColumn("Tempo", NUMBER_WIDTH, numeric = true, primary = true) { formatDuration(it.seconds) },
-        textColumn("Parte", NUMBER_WIDTH, numeric = true, primary = true) {
-            "${(it.fraction * PERCENT).roundToInt()}%"
+        TableColumn("Parte", PART_WIDTH, numeric = true, primary = true, wide = true) {
+            MeterValue(it.fraction, "${(it.fraction * PERCENT).roundToInt()}%", LocalPalette.current.accent)
         },
-        TableColumn("", BAR_WIDTH) { Meter(it.fraction, LocalPalette.current.accent) },
     )
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(Space.l), verticalArrangement = Arrangement.spacedBy(Space.m)) {
@@ -64,9 +63,7 @@ internal fun WeakTopicsCard(weakest: List<TopicStat>, canWrite: Boolean, onTrain
     val columns = listOfNotNull(
         textColumn<TopicStat>("Tópico", NAME_WIDTH, grow = 1f, primary = true) { it.name.orEmpty() },
         textColumn("Eventos", NUMBER_WIDTH, numeric = true) { it.events.toString() },
-        TableColumn<TopicStat>("Acerto", ACCURACY_WIDTH, numeric = true, primary = true) {
-            Accuracy(it.accuracy, false)
-        },
+        accuracyColumn<TopicStat>({ it.accuracy }),
         actionColumn<TopicStat>(ACTION_WIDTH) { topic ->
             OutlinedButton({ onTrain(checkNotNull(topic.topicId)) }, Modifier.testTag("weak-train-${topic.topicId}")) {
                 Text("Treinar")

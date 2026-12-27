@@ -49,12 +49,10 @@ internal fun TopicsTable(rows: List<TopicRow>, handlers: TopicHandlers) {
         textColumn("Cards", COUNT_WIDTH, numeric = true) { it.cards.toString() },
         textColumn("Questões", COUNT_WIDTH, numeric = true) { it.questions.toString() },
         textColumn("Respostas", COUNT_WIDTH, numeric = true) { it.answers.toString() },
-        TableColumn("Acerto", ACCURACY_WIDTH, numeric = true, primary = true) { row ->
-            Accuracy(
-                row.figure?.accuracy?.takeIf { row.answers > 0 },
-                row.answers > 0 && row.figure?.smallSample == true,
-            )
-        },
+        accuracyColumn(
+            { row -> row.figure?.accuracy?.takeIf { row.answers > 0 } },
+            { row -> row.answers > 0 && row.figure?.smallSample == true },
+        ),
         TableColumn("", ACTIONS_WIDTH, grow = 1f, primary = true) { Actions(it.topic, handlers) },
     )
     DataTable(columns, rows, { it.topic?.id ?: WITHOUT_TOPIC }, rowTag = { "topic-${it.topic?.id ?: "none"}" })

@@ -33,7 +33,8 @@ private val STACKS_BELOW = 600.dp
  * One column of a [DataTable]. [width] is the room it needs with letters of the normal size, and [grow] its share of
  * what is left over, or of what is missing. Numbers are [numeric] and line up on the right; [primary] columns stay
  * however narrow the window is. A column that [fit]s is never narrower than its content written in one line. In a
- * stacked row a [leading] column, such as the one that marks the row, stays beside the text.
+ * stacked row a [leading] column, such as the one that marks the row, stays beside the text, and a [wide] one, such as
+ * a bar, takes a line of its own, after its title.
  */
 class TableColumn<T>(
     val title: String,
@@ -43,6 +44,7 @@ class TableColumn<T>(
     val primary: Boolean = false,
     val fit: Boolean = false,
     val leading: Boolean = false,
+    val wide: Boolean = false,
     val cell: @Composable (T) -> Unit,
 )
 

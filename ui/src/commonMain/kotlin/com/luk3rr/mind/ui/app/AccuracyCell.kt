@@ -13,29 +13,32 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
-import com.luk3rr.mind.ui.controls.Meter
+import com.luk3rr.mind.ui.controls.MeterValue
+import com.luk3rr.mind.ui.controls.TableColumn
 import com.luk3rr.mind.ui.theme.LocalPalette
 
 private const val GOOD_ACCURACY = 0.8
 private const val FAIR_ACCURACY = 0.6
 
-/** The width of a column of accuracy. */
-internal val ACCURACY_WIDTH = 96.dp
+private val ACCURACY_WIDTH = 96.dp
 
-/** An accuracy as a number and a short bar in its color, with a warning while there are few answers. */
+/** The column of the accuracy of each row, drawn the same in every table: a bar and its number in one line. */
+internal fun <T> accuracyColumn(of: (T) -> Double?, fewData: (T) -> Boolean = { false }): TableColumn<T> =
+    TableColumn("Acerto", ACCURACY_WIDTH, numeric = true, primary = true, wide = true) { row ->
+        Accuracy(of(row), fewData(row))
+    }
+
+/** An accuracy as a bar in its color and a number, with a warning while there are few answers. */
 @Composable
-internal fun Accuracy(rate: Double?, fewData: Boolean) {
+private fun Accuracy(rate: Double?, fewData: Boolean) {
     val palette = LocalPalette.current
     Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(percent(rate))
-        rate?.let {
-            val color = when {
-                it >= GOOD_ACCURACY -> palette.success
-                it >= FAIR_ACCURACY -> palette.warning
-                else -> palette.danger
-            }
-            Meter(it, color)
+        val color = when {
+            rate == null || rate >= GOOD_ACCURACY -> palette.success
+            rate >= FAIR_ACCURACY -> palette.warning
+            else -> palette.danger
         }
+        MeterValue(rate, percent(rate), color)
         if (fewData) {
             Text(
                 "poucos dados",

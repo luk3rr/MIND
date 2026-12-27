@@ -163,6 +163,8 @@ Vale para as três letras do app, o tamanho de fonte e de exibição do sistema 
   da linha tocada. Uma tabela nunca rola para o lado: nada fica escondido fora da vista.
 - São principais o que identifica a linha, o que se compara com mais frequência e as ações dela.
 - Números vão à direita, com algarismos de mesma largura.
+- Uma taxa (acerto, parte do tempo) é uma barra com o número ao lado, numa linha só (`MeterValue`; o acerto usa
+  `accuracyColumn`). Na linha empilhada ela ocupa a largura toda, depois do nome da coluna (`wide`).
 - Quando a linha é uma coisa que se edita ou abre, tocar na linha faz isso; as colunas escondidas abrem pela seta.
   As demais ações da linha ficam no "Mais".
 - As larguras das colunas crescem junto com a letra escolhida.

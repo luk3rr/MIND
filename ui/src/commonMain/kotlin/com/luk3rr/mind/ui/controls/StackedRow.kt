@@ -59,16 +59,19 @@ internal fun <T> Stacked(layout: TableLayout<T>, row: T, expander: @Composable (
 @Composable
 private fun <T> Fact(column: TableColumn<T>, row: T) {
     Row(
-        horizontalArrangement = Arrangement.spacedBy(Space.xs),
+        if (column.wide) Modifier.fillMaxWidth() else Modifier,
+        horizontalArrangement = Arrangement.spacedBy(if (column.wide) Space.s else Space.xs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (column.numeric && column.title.isNotEmpty()) {
             Text(
                 column.title,
+                // By the first line of a wide cell, which may have another under it.
+                if (column.wide) Modifier.alignByBaseline() else Modifier,
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Cell(column, row)
+        if (column.wide) Box(Modifier.weight(1f).alignByBaseline()) { Cell(column, row) } else Cell(column, row)
     }
 }
