@@ -187,7 +187,7 @@ private fun SectionContent(
 
         Section.GERAR -> GerarSection(models, canWrite, onSection)
 
-        Section.CHAT -> ChatSection(models, canWrite, onSection, longScope)
+        Section.CHAT -> ChatScreen(models.chat, canWrite, longScope)
 
         Section.REVISAO, Section.ITENS -> ItemsSections(section, models, canWrite)
 
@@ -279,17 +279,6 @@ private fun GerarSection(models: ShellModels, canWrite: Boolean, onSection: (Sec
         scope.launch {
             models.revisao.open(run)
             onSection(Section.REVISAO)
-        }
-    }
-}
-
-/** The chat; a cited source opens in the library. */
-@Composable
-private fun ChatSection(models: ShellModels, canWrite: Boolean, onSection: (Section) -> Unit, scope: CoroutineScope) {
-    ChatScreen(models.chat, canWrite, scope) { citation ->
-        scope.launch {
-            models.biblioteca.openSource(citation.materialId, citation.chunkId)
-            onSection(Section.BIBLIOTECA)
         }
     }
 }

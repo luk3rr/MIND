@@ -126,7 +126,7 @@ fun FeedbackCard(feedback: Feedback, modifier: Modifier = Modifier) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            SeeInPdf(pdfTarget(feedback.pdfSource), "see-pdf-feedback")
+            SourceActions(pdfTarget(feedback.pdfSource), "feedback")
         }
     }
 }

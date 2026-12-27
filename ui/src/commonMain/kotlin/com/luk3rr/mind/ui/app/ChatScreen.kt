@@ -8,6 +8,7 @@ package com.luk3rr.mind.ui.app
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -28,7 +29,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.contract.ChatReply
-import com.luk3rr.mind.core.contract.CitationInfo
 import com.luk3rr.mind.ui.controls.Button
 import com.luk3rr.mind.ui.controls.Card
 import com.luk3rr.mind.ui.controls.DangerButton
@@ -45,7 +45,7 @@ private const val CHAT_HELP = "A resposta usa só o que está nos seus materiais
  * answer that is on its way is not lost when the person looks at another section.
  */
 @Composable
-fun ChatScreen(model: ChatModel, canWrite: Boolean, scope: CoroutineScope, onSource: (CitationInfo) -> Unit) {
+fun ChatScreen(model: ChatModel, canWrite: Boolean, scope: CoroutineScope) {
     LaunchedEffect(model, LocalDataRevision.current) { model.load() }
     var confirming by remember { mutableStateOf(false) }
     Column(
@@ -57,7 +57,7 @@ fun ChatScreen(model: ChatModel, canWrite: Boolean, scope: CoroutineScope, onSou
         if (model.loaded && model.messages.isEmpty()) {
             Text("Nenhuma pergunta ainda. $CHAT_HELP", Modifier.testTag("chat-empty"))
         }
-        model.messages.forEach { Message(it, onSource) }
+        model.messages.forEach { Message(it) }
         if (model.messages.isNotEmpty()) {
             DangerButton(
                 { confirming = true },
@@ -102,7 +102,7 @@ private fun QuestionCard(model: ChatModel, canWrite: Boolean, scope: CoroutineSc
 }
 
 @Composable
-private fun Message(reply: ChatReply, onSource: (CitationInfo) -> Unit) {
+private fun Message(reply: ChatReply) {
     Card(Modifier.fillMaxWidth().testTag("chat-message-${reply.id}")) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(reply.question, style = MaterialTheme.typography.titleMedium)
@@ -116,16 +116,19 @@ private fun Message(reply: ChatReply, onSource: (CitationInfo) -> Unit) {
             }
             reply.citations.forEachIndexed { index, citation ->
                 Text("“${citation.quote}”", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                TextButton({ onSource(citation) }, Modifier.testTag("chat-source-${reply.id}-$index")) {
-                    Text(
-                        "Abrir trecho: ${citation.materialTitle}" + citation.page?.let { ", página $it" }.orEmpty(),
+                Text(
+                    citation.materialTitle + citation.page?.let { ", página $it" }.orEmpty(),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                FlowRow {
+                    // Only PDF files have pages, so a page is enough to know there is one to see.
+                    SourceActions(
+                        citation.page?.let { ReaderTarget(citation.materialId, it, citation.quote) },
+                        "chat-${reply.id}-$index",
+                        chunk = ChunkTarget(citation.materialId, citation.chunkId),
+                        chunkTag = "chat-source-${reply.id}-$index",
                     )
                 }
-                // Only PDF files have pages, so a page is enough to know there is one to see.
-                SeeInPdf(
-                    citation.page?.let { ReaderTarget(citation.materialId, it, citation.quote) },
-                    "see-pdf-chat-${reply.id}-$index",
-                )
             }
         }
     }

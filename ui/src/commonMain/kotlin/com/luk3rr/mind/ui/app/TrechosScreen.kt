@@ -8,24 +8,30 @@ package com.luk3rr.mind.ui.app
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.contract.AnalysisState
 import com.luk3rr.mind.core.contract.ChunkInfo
@@ -33,8 +39,6 @@ import com.luk3rr.mind.core.contract.ChunkRole
 import com.luk3rr.mind.core.contract.SearchHit
 import com.luk3rr.mind.ui.controls.BackLink
 import com.luk3rr.mind.ui.controls.Card
-import com.luk3rr.mind.ui.controls.OutlinedButton
-import com.luk3rr.mind.ui.controls.TOUCH_TARGET
 import com.luk3rr.mind.ui.controls.TextButton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -84,7 +88,7 @@ internal fun TrechosScreen(model: BibliotecaModel, view: LibraryView.Chunks, can
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.testTag("chunk-range"),
         )
-        page.chunks.forEach { ChunkCard(it, model, analyzed && canWrite, scope) }
+        page.chunks.forEach { ChunkCard(it, model, analyzed && canWrite, it.id == view.focus, scope) }
         if (page.previousOffset != null || page.nextOffset != null) {
             PageControls(
                 range = "${page.offset + 1}–${page.offset + page.chunks.size} de ${page.total}",
@@ -110,9 +114,27 @@ private fun RoleFilter(current: String?, onPick: (String?) -> Unit) {
 }
 
 @Composable
-private fun ChunkCard(chunk: ChunkInfo, model: BibliotecaModel, editable: Boolean, scope: CoroutineScope) {
+private fun ChunkCard(
+    chunk: ChunkInfo,
+    model: BibliotecaModel,
+    editable: Boolean,
+    focused: Boolean,
+    scope: CoroutineScope,
+) {
     var problem: String? by remember(chunk.id) { mutableStateOf(null) }
-    Card(Modifier.fillMaxWidth().testTag("chunk-${chunk.id}")) {
+    val requester = remember { BringIntoViewRequester() }
+    if (focused) {
+        LaunchedEffect(chunk.id) {
+            // The card has to be measured before the list can be scrolled to it.
+            withFrameNanos { }
+            requester.bringIntoView()
+        }
+    }
+    Card(
+        Modifier.fillMaxWidth().bringIntoViewRequester(requester).testTag("chunk-${chunk.id}")
+            .semantics { if (focused) selected = true },
+        highlighted = focused,
+    ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             val where = listOfNotNull(chunk.page?.let { "página $it" }, chunk.section).joinToString(" · ")
             Text(
@@ -166,7 +188,9 @@ internal fun ResultsScreen(model: BibliotecaModel, view: LibraryView.Results) {
         if (model.hits.isEmpty()) {
             Text("Nada encontrado.", Modifier.testTag("no-hits"), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        model.hits.forEach { hit -> HitCard(hit) { scope.launch { model.openHit(hit) } } }
+        model.hits.forEach { hit ->
+            HitCard(hit, model.pdfOf(hit))
+        }
     }
 }
 
@@ -190,7 +214,7 @@ private fun SearchSummary(model: BibliotecaModel, view: LibraryView.Results, sco
 }
 
 @Composable
-private fun HitCard(hit: SearchHit, onOpen: () -> Unit) {
+private fun HitCard(hit: SearchHit, pdf: ReaderTarget?) {
     Card(Modifier.fillMaxWidth().testTag("hit-${hit.chunkId}")) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             val where = listOfNotNull(hit.page?.let { "página $it" }, hit.section).joinToString(" · ")
@@ -199,8 +223,13 @@ private fun HitCard(hit: SearchHit, onOpen: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(hit.text)
-            OutlinedButton(onOpen, Modifier.heightIn(min = TOUCH_TARGET).testTag("open-hit-${hit.chunkId}")) {
-                Text("Ver no material")
+            FlowRow {
+                SourceActions(
+                    pdf,
+                    "hit-${hit.chunkId}",
+                    chunk = ChunkTarget(hit.materialId, hit.chunkId),
+                    chunkTag = "open-hit-${hit.chunkId}",
+                )
             }
         }
     }

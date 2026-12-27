@@ -56,7 +56,7 @@ internal fun ShellContent(
     val models = screen.models
     val pdf = model.pdfs.visible
     val setup = models.setup.step != null
-    ReaderEntries(pictures, models) {
+    ReaderEntries(pictures, models, screen.section, model::goTo) {
         PdfPickerHost(model, screen.workspace, screen.keyboardHints)
         val bare = model.readsBare
         Column(modifier) {

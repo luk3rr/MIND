@@ -203,7 +203,7 @@ private fun CardSource(card: CardView) {
         "Fonte: ${card.sourceTitle}" + card.sourcePage?.let { " · página $it" }.orEmpty(),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    SeeInPdf(pdfTarget(card.pdfSource), "see-pdf-card")
+    SourceActions(pdfTarget(card.pdfSource), "card")
 }
 
 /** The question side. */

@@ -34,6 +34,9 @@ import kotlinx.coroutines.withContext
 
 /** How many covers are kept drawn: a few screens of them, however many materials there are. */
 private const val KEPT_COVERS = 120
+
+/** The most chunks one read brings, when looking for the one that holds a passage. */
+private const val CHUNKS_PER_READ = 200
 private const val MEGABYTE = 1024.0 * 1024.0
 private const val TENTH = 10
 
@@ -47,8 +50,8 @@ internal fun megabytes(bytes: Long): String {
 sealed interface LibraryView {
     data object Materials : LibraryView
 
-    /** The chunks of a material; [role] is a role name, `none` or `null` for all. */
-    data class Chunks(val material: MaterialView, val role: String?) : LibraryView
+    /** The chunks of a material; [role] is a role name, `none` or `null` for all, [focus] the chunk asked for. */
+    data class Chunks(val material: MaterialView, val role: String?, val focus: Int? = null) : LibraryView
 
     /** The hits of a search; [within] says which tags narrowed it, empty when it looked everywhere. */
     data class Results(val query: String, val within: String = "") : LibraryView
@@ -453,7 +456,7 @@ class BibliotecaModel(
         when (val result = core.library.chunks(input)) {
             is Result.Ok -> {
                 page = result.data
-                view = LibraryView.Chunks(result.data.material, role)
+                view = LibraryView.Chunks(result.data.material, role, chunkId)
                 error = null
             }
 
@@ -479,7 +482,10 @@ class BibliotecaModel(
 
             is Result.Ok -> {
                 val shown = view as? LibraryView.Chunks
-                if (shown != null) openChunks(shown.material, shown.role, page?.offset ?: 0)
+                if (shown != null) {
+                    openChunks(shown.material, shown.role, page?.offset ?: 0)
+                    (view as? LibraryView.Chunks)?.let { view = it.copy(focus = shown.focus) }
+                }
                 null
             }
         }
@@ -501,22 +507,40 @@ class BibliotecaModel(
         }
     }
 
-    /** Opens the chunk of a search hit in its material, on the page that holds it. */
-    suspend fun openHit(hit: SearchHit) {
-        val material = materials.firstOrNull { it.id == hit.materialId } ?: return
-        openChunks(material, null, 0, hit.chunkId)
+    /** The page of the PDF that holds a search hit; `null` when there is no PDF of it to see here. */
+    fun pdfOf(hit: SearchHit): ReaderTarget? {
+        val material = materials.firstOrNull { it.id == hit.materialId }?.takeIf { it.kind == "pdf" } ?: return null
+        return hit.page?.takeIf { material.id !in missing }?.let { ReaderTarget(material.id, it, hit.text) }
     }
 
-    /** Shows the chunks of a material around one of them, as when the chat cites it. */
-    suspend fun openSource(materialId: Int, chunkId: Int) {
+    /** Shows the chunks of a material around one passage, as when a search, the chat or a card points at it. */
+    suspend fun openSource(target: ChunkTarget) {
         if (!loaded) load()
-        val material = materials.firstOrNull { it.id == materialId }
+        val material = materials.firstOrNull { it.id == target.materialId }
         if (material == null) {
             error = "O material citado não existe mais."
         } else {
-            openChunks(material, null, 0, chunkId)
+            openChunks(material, chunkId = target.chunkId ?: chunkHolding(target))
         }
     }
+
+    /** The chunk of the page that holds the quote, or else the first one of the page. */
+    private suspend fun chunkHolding(target: ChunkTarget): Int? {
+        val quote = words(target.quote.orEmpty())
+        var offset: Int? = 0
+        var onPage: Int? = null
+        while (offset != null) {
+            val input = ChunksInput(workspaceId, target.materialId, offset = offset, limit = CHUNKS_PER_READ)
+            val read = (core.library.chunks(input) as? Result.Ok)?.data ?: break
+            val here = read.chunks.filter { it.page == target.page }
+            here.firstOrNull { quote in words(it.text) }?.let { return it.id }
+            onPage = onPage ?: here.firstOrNull()?.id
+            offset = read.nextOffset
+        }
+        return onPage
+    }
+
+    private fun words(text: String) = text.lowercase().split(Regex("\\s+")).filter { it.isNotEmpty() }.joinToString(" ")
 
     fun back() {
         view = LibraryView.Materials

@@ -83,7 +83,8 @@ Todos em `com.luk3rr.mind.ui.controls`, com os mesmos nomes e parâmetros dos do
 | Tags de algo, com as já existentes para escolher | `TagPicker` | Campo "Nova tag" com sugestões sem diferenciar maiúsculas (Enter adiciona, setas escolhem), as tags usadas como botões e as da coisa como "#tag ×" |
 | Escolher uma data | `DateField` | Botão com a data (ou "Escolher data") que abre o calendário embaixo; nunca se digita; "Sem data" limpa |
 | Digitar | `OutlinedTextField` | Rótulo acima e caixa compacta; em buscas e filtros, só o `placeholder` |
-| Agrupar conteúdo | `Card` | Painel com borda fina |
+| Agrupar conteúdo | `Card` | Painel com borda fina; o que a pessoa pediu para ver numa lista ganha `highlighted` (borda grossa na cor de destaque) e a lista abre rolada até ele |
+| Ir à fonte de um trecho (busca, Chat, Estudar, Praticar, Revisão, Caderno) | `SourceActions` | "Ver trecho" (a lista de trechos, no trecho) e "Ver no PDF" (o leitor, na página; só com PDF cujo arquivo está no aparelho) |
 | Ligar e desligar | `Checkbox` ou `Switch` do Material | |
 | As ações menos usadas de uma linha ou cartão | `ActionMenu` com `MenuAction` | "Mais" com seta; a ação destrutiva em `danger` |
 | O menu de contexto de um cartão, linha ou aba | `ContextMenuArea` em volta dele | As mesmas ações, abertas onde se pressionou |

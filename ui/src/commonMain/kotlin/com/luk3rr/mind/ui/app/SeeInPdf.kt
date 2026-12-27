@@ -30,14 +30,36 @@ internal fun pdfTarget(source: JsonElement?): ReaderTarget? {
     return ReaderTarget(material, page, (fields["quote"] as? JsonPrimitive)?.content)
 }
 
-/** "Ver no PDF": shown only when there is a page to see and a reader to show it. */
+/** A passage of a material to be shown in its list of chunks: by its chunk, or else by its page and quote. */
+data class ChunkTarget(val materialId: Int, val chunkId: Int? = null, val page: Int? = null, val quote: String? = null)
+
+/** Shows the list of chunks of a material scrolled to a passage; `null` where that screen cannot be reached. */
+val LocalChunkViewer = staticCompositionLocalOf<((ChunkTarget) -> Unit)?> { null }
+
+/** The materials whose original is not on this device, so there is no PDF of theirs to see. */
+val LocalMissingOriginals = staticCompositionLocalOf<Set<Int>> { emptySet() }
+
+/**
+ * The two ways to a cited passage, the same everywhere: "Ver trecho" (the list of chunks, at the passage) and "Ver no
+ * PDF" (the reader, on its page). [pdf] is `null` when the passage has no page of a PDF; [chunk] is needed only when
+ * the passage is not the one of [pdf].
+ */
 @Composable
-internal fun SeeInPdf(target: ReaderTarget?, tag: String) {
+internal fun SourceActions(
+    pdf: ReaderTarget?,
+    tag: String,
+    chunk: ChunkTarget? = pdf?.let { ChunkTarget(it.materialId, page = it.page, quote = it.quote) },
+    chunkTag: String = "see-chunk-$tag",
+) {
+    val view = LocalChunkViewer.current
+    if (view != null && chunk != null) {
+        TextButton({ view(chunk) }, Modifier.heightIn(min = TOUCH_TARGET).testTag(chunkTag)) { Text("Ver trecho") }
+    }
     val open = LocalPdfReader.current
-    if (target == null || open == null) return
-    TextButton({ open(target) }, Modifier.heightIn(min = TOUCH_TARGET).testTag(tag)) { Text("Ver no PDF") }
+    if (pdf == null || open == null || pdf.materialId in LocalMissingOriginals.current) return
+    TextButton({ open(pdf) }, Modifier.heightIn(min = TOUCH_TARGET).testTag("see-pdf-$tag")) { Text("Ver no PDF") }
     LocalPdfWindow.current?.let { window ->
-        TextButton({ window(target) }, Modifier.heightIn(min = TOUCH_TARGET).testTag("$tag-window")) {
+        TextButton({ window(pdf) }, Modifier.heightIn(min = TOUCH_TARGET).testTag("see-pdf-$tag-window")) {
             Text("Abrir em nova janela")
         }
     }

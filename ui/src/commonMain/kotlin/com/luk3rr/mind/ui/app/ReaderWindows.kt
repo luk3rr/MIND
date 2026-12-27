@@ -19,6 +19,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -26,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.CoreApi
+import kotlinx.coroutines.launch
 
 /**
  * Puts [content] in a window of its own, where the platform has windows: [raise] changes each time the window is asked
@@ -136,7 +138,22 @@ internal fun DetachedReaders(windows: ReaderWindows, pictures: PictureLoader, ca
 
 /** What the screens inside need to show pictures and to open PDFs, here or in a window of their own. */
 @Composable
-internal fun ReaderEntries(pictures: PictureLoader, models: ShellModels, content: @Composable () -> Unit) {
+internal fun ReaderEntries(
+    pictures: PictureLoader,
+    models: ShellModels,
+    section: Section,
+    onSection: (Section) -> Unit,
+    content: @Composable () -> Unit,
+) {
+    val scope = rememberCoroutineScope()
+    val chunks: (ChunkTarget) -> Unit = { target ->
+        scope.launch {
+            models.biblioteca.openSource(target)
+            onSection(Section.BIBLIOTECA)
+        }
+    }
+    // Which originals are here changes with synchronization, so it is asked again on each section.
+    LaunchedEffect(models, section) { models.biblioteca.loadMissing() }
     val here: ((ReaderTarget) -> Unit)? = remember(models) { models::openReader.takeIf { models.readsPdf } }
     val apart: ((ReaderTarget) -> Unit)? =
         if (LocalReaderWindows.current != null && models.readsPdf) models.windows::show else null
@@ -146,6 +163,8 @@ internal fun ReaderEntries(pictures: PictureLoader, models: ShellModels, content
         LocalTopicSource provides models.topicSource,
         LocalPdfReader provides here,
         LocalPdfWindow provides apart,
+        LocalChunkViewer provides chunks,
+        LocalMissingOriginals provides models.biblioteca.missing,
         content = content,
     )
 }

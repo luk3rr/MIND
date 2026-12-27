@@ -137,6 +137,6 @@ private fun Entry(entry: ErrorEntry) {
                 if (entry.imageCount ?: 0 > 0) "${entry.imageCount} imagens" else null,
             )
         Text(parts.joinToString(" · "), color = MaterialTheme.colorScheme.onSurfaceVariant)
-        SeeInPdf(pdfTarget(entry.pdfSource), "see-pdf-entry-${entry.itemId}")
+        SourceActions(pdfTarget(entry.pdfSource), "entry-${entry.itemId}")
     }
 }

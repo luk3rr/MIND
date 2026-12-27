@@ -19,14 +19,17 @@ import androidx.compose.material3.Card as MaterialCard
 
 private val SHAPE = RoundedCornerShape(Corners.panel)
 
-/** A panel of the screen, set off from the background by its color and a thin line. */
+/** A panel of the screen, set off from the background by its color and a thin line; [highlighted] marks it out. */
 @Composable
-fun Card(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+fun Card(modifier: Modifier = Modifier, highlighted: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
     MaterialCard(
         modifier,
         shape = SHAPE,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        border = BorderStroke(
+            if (highlighted) 2.dp else 1.dp,
+            if (highlighted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+        ),
         content = content,
     )
 }
