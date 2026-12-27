@@ -30,6 +30,8 @@ import com.luk3rr.mind.core.llm.AppModelBook
 import com.luk3rr.mind.core.llm.GuardedProvider
 import com.luk3rr.mind.core.llm.LlmProvider
 import com.luk3rr.mind.core.llm.OpenRouterProvider
+import com.luk3rr.mind.core.mentions.MentionsApi
+import com.luk3rr.mind.core.mentions.NoMentions
 import com.luk3rr.mind.core.settings.HttpFetch
 import com.luk3rr.mind.core.settings.KeyStore
 import com.luk3rr.mind.core.settings.OPENROUTER_URL
@@ -138,6 +140,9 @@ interface CoreApi {
 
     /** The study planning, above the workspaces. */
     val planning: PlanningApi get() = NoPlanning
+
+    /** What a description can mention: materials, books, cards and subjects. */
+    val mentions: MentionsApi get() = NoMentions
 
     /** The newest migration each database of the data folder knows, by database (app, workspace, planning...). */
     val schemaVersions: Map<String, String> get() = emptyMap()
@@ -409,6 +414,9 @@ class DefaultCoreApi(
             ),
         ),
     )
+    override val mentions: MentionsApi =
+        com.luk3rr.mind.core.mentions.MentionCatalog(factory, dataDir, stores, identities, { planning }, { acervo })
+
     private val backups: BackupService by lazy {
         BackupService(
             registry,
