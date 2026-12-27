@@ -26,10 +26,14 @@ private val NARROWEST_COLUMN = 40.dp
 internal val COLUMN_GAP = Space.m
 internal const val STRIPE = 0.35f
 
+/** Below this width a table with no room for its main text stacks its rows instead of squeezing it. */
+private val STACKS_BELOW = 600.dp
+
 /**
  * One column of a [DataTable]. [width] is the room it needs with letters of the normal size, and [grow] its share of
  * what is left over, or of what is missing. Numbers are [numeric] and line up on the right; [primary] columns stay
- * however narrow the window is. A column that [fit]s is never narrower than its content written in one line.
+ * however narrow the window is. A column that [fit]s is never narrower than its content written in one line. In a
+ * stacked row a [leading] column, such as the one that marks the row, stays beside the text.
  */
 class TableColumn<T>(
     val title: String,
@@ -38,6 +42,7 @@ class TableColumn<T>(
     val numeric: Boolean = false,
     val primary: Boolean = false,
     val fit: Boolean = false,
+    val leading: Boolean = false,
     val cell: @Composable (T) -> Unit,
 )
 
@@ -48,6 +53,8 @@ internal class TableLayout<T>(
     val hidden: List<TableColumn<T>>,
     /** Whether the rows open even when no column is left out. */
     private val opens: Boolean = false,
+    /** The column whose text takes a line of its own, when the rows are stacked. */
+    val main: TableColumn<T>? = null,
 ) {
     val total: Dp
         get() = widths.fold(0.dp) { sum, width -> sum + width } + COLUMN_GAP * (widths.size + 1) +
@@ -56,7 +63,8 @@ internal class TableLayout<T>(
 
 /**
  * Fits [columns] in the room there is: while they do not fit, the last one that is not primary leaves the header and
- * opens under the row that is pressed, so nothing is ever out of sight to the side.
+ * opens under the row that is pressed, so nothing is ever out of sight to the side. When that is not enough and the
+ * window is narrow, the rows stack: the main text on top and the other columns under it, so the text is never squeezed.
  */
 internal fun <T> layoutOf(
     columns: List<TableColumn<T>>,
@@ -76,11 +84,27 @@ internal fun <T> layoutOf(
         natural = TableLayout(shown, shown.map(::needed), hidden, opens)
     }
     val spare = available - natural.total
+    val main = mainOf(shown)
     val shares = shown.fold(0f) { sum, column -> sum + column.grow }
-    if (shares == 0f) return natural
-    val widths = shown.map { (needed(it) + spare * (it.grow / shares)).coerceAtLeast(NARROWEST_COLUMN) }
-    return TableLayout(shown, widths, hidden, opens)
+    return when {
+        spare < 0.dp && available < STACKS_BELOW && main != null ->
+            TableLayout(shown, natural.widths, hidden, opens, main)
+
+        shares == 0f -> natural
+
+        else -> {
+            val widths = shown.map { (needed(it) + spare * (it.grow / shares)).coerceAtLeast(NARROWEST_COLUMN) }
+            TableLayout(shown, widths, hidden, opens)
+        }
+    }
 }
+
+/**
+ * The column that names each row: the first of the primary running text that grows the most or, with none that grows,
+ * the first of the primary running text.
+ */
+private fun <T> mainOf(columns: List<TableColumn<T>>): TableColumn<T>? =
+    columns.filter { it.primary && !it.numeric && !it.fit && !it.leading }.maxByOrNull { it.grow }
 
 /**
  * Data to be compared, one thing in each row and one fact in each column, under a header. [rowKey] tells the rows apart
@@ -108,8 +132,11 @@ fun <T> DataTable(
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val layout = layoutOf(columns, maxWidth, textScale, detail != null, fitted)
         Column(Modifier.fillMaxWidth()) {
-            TableHeader(layout)
-            HorizontalDivider(color = line)
+            // A stacked row has no columns to head.
+            if (layout.main == null) {
+                TableHeader(layout)
+                HorizontalDivider(color = line)
+            }
             rows.forEachIndexed { index, row ->
                 key(rowKey(row)) {
                     val striped = LocalPalette.current.raised.copy(alpha = STRIPE)

@@ -9,6 +9,7 @@ package com.luk3rr.mind.ui.app
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -126,9 +127,14 @@ private fun Header(
             onMix = { scope.launch { model.setMix(it) } },
         )
     }
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Checkbox(model.redo, { scope.launch { model.toggleRedo() } }, Modifier.testTag("redo"))
-        Text("Refazer certas")
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Checkbox(model.redo, { scope.launch { model.toggleRedo() } }, Modifier.testTag("redo"))
+            Text("Refazer certas")
+        }
         OutlinedButton(onSettings, Modifier.heightIn(min = TOUCH_TARGET).testTag("practice-settings")) {
             Text("Ajustes das práticas")
         }

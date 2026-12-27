@@ -19,6 +19,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
+import androidx.compose.ui.unit.width
 import com.luk3rr.mind.ui.controls.DataTable
 import com.luk3rr.mind.ui.controls.TableColumn
 import com.luk3rr.mind.ui.theme.MindTheme
@@ -26,6 +27,7 @@ import kotlin.test.Test
 import kotlin.test.assertTrue
 
 private const val NARROW = 240
+private const val PHONE = 360
 private const val WIDE = 900
 private const val HEIGHT = 400
 private const val LARGE = 1.3f
@@ -72,5 +74,36 @@ class DataTableTest {
         setContent { MindTheme(darkTheme = true, textScale = LARGE) { DataTable(narrow, listOf("Editar"), { it }) } }
         // In a column that stayed at its width, the word would break and the cell would be two lines tall.
         assertTrue(onNodeWithTag("cell").getBoundsInRoot().height < TWO_LINES)
+    }
+
+    private val narrowList = listOf(
+        TableColumn<String>("", 32.dp, primary = true, leading = true) { Text("x", Modifier.testTag("mark")) },
+        TableColumn("Item", 180.dp, grow = 1f, primary = true) { Text(it, Modifier.testTag("text"), maxLines = 2) },
+        TableColumn("Itens", 160.dp, numeric = true, primary = true) { Text("3/5", Modifier.testTag("count")) },
+    )
+
+    private fun list(width: Int, check: DesktopComposeUiTest.() -> Unit) = runDesktopComposeUiTest(width, HEIGHT) {
+        setContent {
+            MindTheme(darkTheme = true) { DataTable(narrowList, listOf("Qual a função da mitocôndria?"), { it }) }
+        }
+        check()
+    }
+
+    @Test
+    fun aNarrowTableWithNoRoomForItsTextStacksTheRowsInsteadOfSqueezingIt() = list(PHONE) {
+        val text = onNodeWithTag("text", useUnmergedTree = true).getBoundsInRoot()
+        val count = onNodeWithTag("count", useUnmergedTree = true).getBoundsInRoot()
+
+        assertTrue(text.width > 180.dp)
+        assertTrue(count.top >= text.bottom)
+        onNodeWithText("Itens").assertIsDisplayed()
+        onNodeWithText("ITEM").assertDoesNotExist()
+    }
+
+    @Test
+    fun aTableWithRoomForItsTextKeepsItsColumns() = list(WIDE) {
+        onNodeWithText("ITEM").assertIsDisplayed()
+        val text = onNodeWithTag("text", useUnmergedTree = true).getBoundsInRoot()
+        assertTrue(onNodeWithTag("count", useUnmergedTree = true).getBoundsInRoot().top < text.bottom)
     }
 }

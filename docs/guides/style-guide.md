@@ -89,6 +89,7 @@ Todos em `com.luk3rr.mind.ui.controls`, com os mesmos nomes e parâmetros dos do
 | As ações menos usadas de uma linha ou cartão | `ActionMenu` com `MenuAction` | "Mais" com seta; a ação destrutiva em `danger` |
 | O menu de contexto de um cartão, linha ou aba | `ContextMenuArea` em volta dele | As mesmas ações, abertas onde se pressionou |
 | Comparar dados | `DataTable` com `TableColumn` | Cabeçalho discreto em maiúsculas, linhas listradas, números à direita |
+| Números de destaque lado a lado (Hoje, Estatísticas) | `FigureRow` | Um cartão por número; abaixo de 600 dp, dois por linha |
 | Mudar várias coisas de uma vez | `BulkBar` com `BulkAction` | Painel logo acima da lista; ver "Seleção em lote" |
 | Escolher uma entre poucas opções fixas (tipo, situação, tema, período, resposta) | `SegmentedChoice` (ou `Segmented`, por posição) | Todas à vista numa moldura rebaixada, a escolhida preenchida; quebra linha quando não cabe (Gerar itens, "Novo item", filtros da Revisão e da Importação, Aparência; "Renderizado" e "Texto" na descrição da tarefa, que tem alça de altura no diálogo largo, com "Expandir") |
 | Explicar um campo ou um bloco | `HelpButton`, ao lado do rótulo | "?" discreto que abre o texto no clique e no toque; a tela não traz parágrafos de instrução, só os erros |
@@ -166,6 +167,9 @@ Vale para as três letras do app, o tamanho de fonte e de exibição do sistema 
 - As larguras das colunas crescem junto com a letra escolhida.
 - A coluna dos botões da linha é uma `actionColumn`: ela nunca é mais estreita que o botão escrito em uma linha; se
   faltar espaço, cedem as colunas que crescem ou saem as secundárias.
+- Texto corrido em tabela nunca se espreme: abaixo de 600 dp, quando as colunas principais não cabem, a linha vira duas
+  camadas, o texto que a identifica em cima e as demais colunas embaixo, sem cabeçalho e com o nome antes de cada
+  número. Nos Itens, o texto tem no máximo duas linhas, com reticências, e o "Editar" passa para dentro do "Mais".
 
 ## Seleção em lote
 
@@ -209,7 +213,7 @@ Ações com o mesmo efeito têm o mesmo nome e a mesma ordem em toda lista: "Atr
 | Controles | 30 | 48 | 48 |
 | Menu | Lateral | Lateral, recolhível | Abas embaixo |
 | Painel lateral de uma tela | Fixo | Fixo, com botão para esconder | Gaveta sobre o conteúdo |
-| Tabelas | As colunas que couberem | As colunas que couberem | As principais; o resto abre sob a linha |
+| Tabelas | As colunas que couberem | As colunas que couberem | As principais; o resto abre sob a linha; no celular, linha em duas camadas |
 | Barra de status | Visível | Visível | Oculta; o cronômetro vai para o topo |
 | Dicas de teclado | Sim | Não | Não |
 

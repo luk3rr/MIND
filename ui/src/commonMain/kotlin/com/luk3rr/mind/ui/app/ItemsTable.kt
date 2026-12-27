@@ -26,6 +26,7 @@ import com.luk3rr.mind.core.study.clozePlain
 import com.luk3rr.mind.ui.controls.ActionMenu
 import com.luk3rr.mind.ui.controls.Card
 import com.luk3rr.mind.ui.controls.DataTable
+import com.luk3rr.mind.ui.controls.LocalStackedRow
 import com.luk3rr.mind.ui.controls.MenuAction
 import com.luk3rr.mind.ui.controls.Pill
 import com.luk3rr.mind.ui.controls.TableColumn
@@ -37,6 +38,7 @@ import kotlinx.coroutines.launch
 
 private const val ROW_TEXT = 140
 private const val LINES = 3
+private const val STACKED_LINES = 2
 private val CHECK_WIDTH = 32.dp
 private val ITEM_WIDTH = 180.dp
 private val NAME_WIDTH = 96.dp
@@ -77,15 +79,18 @@ internal fun ItemsTable(items: List<ItemInfo>, model: ItemsModel, canWrite: Bool
     }
 }
 
-private fun selection(model: ItemsModel) = TableColumn<ItemInfo>("", CHECK_WIDTH, primary = true) { item ->
-    Checkbox(item.id in model.selected, { model.toggle(item.id) }, Modifier.testTag("catalog-select-${item.id}"))
-}
+private fun selection(model: ItemsModel) =
+    TableColumn<ItemInfo>("", CHECK_WIDTH, primary = true, leading = true) { item ->
+        Checkbox(item.id in model.selected, { model.toggle(item.id) }, Modifier.testTag("catalog-select-${item.id}"))
+    }
 
 private fun actions(model: ItemsModel) = actionColumn<ItemInfo>(ACTIONS_WIDTH) { item ->
     val scope = rememberCoroutineScope()
     val discarded = item.status == "discarded"
+    // A stacked row has no room for two buttons: "Editar" goes into "Mais", and a press on the row edits too.
+    val stacked = LocalStackedRow.current
     Row(verticalAlignment = Alignment.CenterVertically) {
-        if (!discarded) {
+        if (!discarded && !stacked) {
             TextButton({ scope.launch { model.fix.open(item.id) } }, Modifier.testTag("catalog-edit-${item.id}")) {
                 Text("Editar")
             }
@@ -99,7 +104,10 @@ private fun actions(model: ItemsModel) = actionColumn<ItemInfo>(ACTIONS_WIDTH) {
                 scope.launch { model.one(item.id, BulkAction.DISCARD) }
             })
         }
-        ActionMenu(listOf(action), "catalog-more-${item.id}")
+        val edit = MenuAction("Editar", "catalog-edit-${item.id}", run = {
+            scope.launch { model.fix.open(item.id) }
+        })
+        ActionMenu(listOfNotNull(edit.takeIf { stacked && !discarded }, action), "catalog-more-${item.id}")
     }
 }
 
@@ -119,7 +127,7 @@ private fun Front(item: ItemInfo) {
     val text = clozePlain(item.front)
     Text(
         if (text.length > ROW_TEXT) text.take(ROW_TEXT) + "…" else text,
-        maxLines = LINES,
+        maxLines = if (LocalStackedRow.current) STACKED_LINES else LINES,
         overflow = TextOverflow.Ellipsis,
     )
 }

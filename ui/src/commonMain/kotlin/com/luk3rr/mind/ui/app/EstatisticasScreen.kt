@@ -8,7 +8,6 @@ package com.luk3rr.mind.ui.app
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -22,6 +21,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.contract.MaterialFocus
 import com.luk3rr.mind.ui.controls.Card
+import com.luk3rr.mind.ui.controls.FigureRow
 import kotlin.math.roundToInt
 
 private const val PERCENT = 100
@@ -87,12 +87,12 @@ private fun StatsReady(
     onTrain: (Int) -> Unit,
 ) {
     val summary = data.overview.summary
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Figure("Sequência", days(summary.currentStreak), Modifier.weight(1f))
-        Figure("Maior sequência", days(summary.longestStreak), Modifier.weight(1f))
-        Figure("Retenção", percent(data.overview.retention.rate), Modifier.weight(1f))
-        Figure("Revisões", summary.totalReviews.toString(), Modifier.weight(1f))
-    }
+    FigureRow(
+        { Figure("Sequência", days(summary.currentStreak), it) },
+        { Figure("Maior sequência", days(summary.longestStreak), it) },
+        { Figure("Retenção", percent(data.overview.retention.rate), it) },
+        { Figure("Revisões", summary.totalReviews.toString(), it) },
+    )
     TodayCard(summary, model, canWrite)
     RetentionChart(data.overview.retention)
     ActivityChart(data.overview.activity)

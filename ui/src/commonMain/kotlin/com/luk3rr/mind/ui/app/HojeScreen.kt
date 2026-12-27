@@ -25,6 +25,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.ui.controls.Button
 import com.luk3rr.mind.ui.controls.Card
+import com.luk3rr.mind.ui.controls.FigureRow
 import com.luk3rr.mind.ui.controls.OutlinedButton
 
 private const val SECONDS_PER_MINUTE = 60
@@ -86,12 +87,12 @@ private fun NothingYet(onLibrary: () -> Unit) {
 private fun Ready(data: TodayData, onStudy: () -> Unit, onPending: () -> Unit, actions: TodayActions) {
     if (data.library.pendingFeedback > 0) PendingFeedback(data.library.pendingFeedback, onPending)
     Button(onClick = onStudy, modifier = Modifier.testTag("study-now")) { Text("Estudar agora") }
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Figure("Vencidos", data.counts.review, Modifier.weight(1f))
-        Figure("Aprendendo", data.counts.learning, Modifier.weight(1f))
-        Figure("Novos", data.counts.newAvailable, Modifier.weight(1f))
-        Figure("Feitos hoje", data.counts.reviewedToday, Modifier.weight(1f))
-    }
+    FigureRow(
+        { Figure("Vencidos", data.counts.review, it) },
+        { Figure("Aprendendo", data.counts.learning, it) },
+        { Figure("Novos", data.counts.newAvailable, it) },
+        { Figure("Feitos hoje", data.counts.reviewedToday, it) },
+    )
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             val goal = data.settings.dailyGoal

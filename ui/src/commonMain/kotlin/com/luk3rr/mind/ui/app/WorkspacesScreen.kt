@@ -11,6 +11,7 @@ package com.luk3rr.mind.ui.app
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -196,7 +197,8 @@ private fun AbsentNote(collections: CollectionsModel, uid: String) {
 private fun ListActions(model: AppModel, onNew: () -> Unit, onBackup: () -> Unit, onProblem: (String?) -> Unit) {
     val scope = rememberCoroutineScope()
     val chooser = LocalBackupChooser.current
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    // They go to the next line when the window is too narrow, instead of squeezing each other.
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Button(onNew, Modifier.heightIn(min = TOUCH_TARGET).testTag("workspace-new")) { Text("Novo workspace") }
         if (chooser != null) {
             OutlinedButton(

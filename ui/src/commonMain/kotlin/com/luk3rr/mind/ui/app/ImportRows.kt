@@ -37,7 +37,7 @@ private val STATUS_WIDTH = 80.dp
 @Composable
 internal fun ImportRows(model: ImportModel) {
     val columns = listOf(
-        TableColumn<PreviewRow>("Incluir", CHECK_WIDTH, primary = true) { row ->
+        TableColumn<PreviewRow>("Incluir", CHECK_WIDTH, primary = true, leading = true) { row ->
             if (row.status == RowStatus.DUPLICATE) {
                 Checkbox(
                     row.line in model.included,

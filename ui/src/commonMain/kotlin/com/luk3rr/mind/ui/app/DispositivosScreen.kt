@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
@@ -44,6 +45,7 @@ import com.luk3rr.mind.ui.controls.OutlinedTextField
 import com.luk3rr.mind.ui.controls.Pill
 import com.luk3rr.mind.ui.controls.TOUCH_TARGET
 import com.luk3rr.mind.ui.controls.TextButton
+import com.luk3rr.mind.ui.controls.withLetters
 import com.luk3rr.mind.ui.theme.LocalPalette
 import kotlinx.coroutines.launch
 
@@ -58,6 +60,8 @@ internal fun clockOf(epochMs: Long, tzOffset: (Long) -> Int): String {
 }
 
 /** The devices this one paired with: turn synchronization on, pair, choose what goes where, exchange. */
+private val ACTIONS_LINE = 360.dp
+
 @Composable
 fun DispositivosScreen(model: SyncModel, tzOffset: (Long) -> Int, workspaceId: Int? = null) {
     val status by model.status.collectAsState()
@@ -119,7 +123,11 @@ private fun Header(enabled: Boolean, model: SyncModel, workspaceId: Int?, scope:
             Modifier.testTag(SCREEN_TITLE_TAG),
             style = MaterialTheme.typography.headlineMedium,
         )
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        // Where they do not fit beside the title, they take the next line whole.
+        FlowRow(
+            Modifier.widthIn(min = ACTIONS_LINE.withLetters()),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
             TextButton(
                 { scope.launch { model.openLost(workspaceId) } },
                 Modifier.heightIn(min = TOUCH_TARGET).padding(end = 8.dp).testTag("sync-lost"),
@@ -128,8 +136,11 @@ private fun Header(enabled: Boolean, model: SyncModel, workspaceId: Int?, scope:
                 { scope.launch { model.openHistory() } },
                 Modifier.heightIn(min = TOUCH_TARGET).padding(end = 8.dp).testTag("sync-history"),
             ) { Text("Histórico") }
-            Text("Sincronização", Modifier.padding(end = 8.dp))
-            Switch(enabled, { scope.launch { model.setEnabled(it) } }, Modifier.testTag("sync-switch"))
+            // The label never parts from its switch.
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Sincronização", Modifier.padding(end = 8.dp))
+                Switch(enabled, { scope.launch { model.setEnabled(it) } }, Modifier.testTag("sync-switch"))
+            }
         }
     }
 }

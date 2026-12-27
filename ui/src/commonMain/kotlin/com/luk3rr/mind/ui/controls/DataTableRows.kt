@@ -77,23 +77,7 @@ internal fun <T> TableRow(
     // A row with an ActionMenu has it as its context menu too.
     ContextMenuArea {
         Column(if (tag == null) pressed else pressed.testTag(tag)) {
-            Row(
-                Modifier.heightIn(min = TOUCH_TARGET).padding(horizontal = COLUMN_GAP, vertical = Space.xs),
-                horizontalArrangement = Arrangement.spacedBy(COLUMN_GAP),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                layout.shown.forEachIndexed { index, column ->
-                    Box(
-                        Modifier.width(layout.widths[index]),
-                        contentAlignment = if (column.numeric) Alignment.CenterEnd else Alignment.CenterStart,
-                    ) {
-                        if (column.fit) {
-                            Box(Modifier.reportingWidth { needs(column, it) }) { Cell(column, row) }
-                        } else {
-                            Cell(column, row)
-                        }
-                    }
-                }
+            val expander: @Composable () -> Unit = {
                 if (expands) {
                     Icon(
                         openIcon,
@@ -105,9 +89,39 @@ internal fun <T> TableRow(
                     )
                 }
             }
+            if (layout.main == null) Line(layout, row, needs, expander) else Stacked(layout, row, expander)
             if (open && layout.hidden.isNotEmpty()) Details(layout.hidden, row)
             if (open) detail?.invoke(row)
         }
+    }
+}
+
+/** The row of a table that fits: one cell under each column. */
+@Composable
+private fun <T> Line(
+    layout: TableLayout<T>,
+    row: T,
+    needs: (TableColumn<T>, Dp) -> Unit,
+    expander: @Composable () -> Unit,
+) {
+    Row(
+        Modifier.heightIn(min = TOUCH_TARGET).padding(horizontal = COLUMN_GAP, vertical = Space.xs),
+        horizontalArrangement = Arrangement.spacedBy(COLUMN_GAP),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        layout.shown.forEachIndexed { index, column ->
+            Box(
+                Modifier.width(layout.widths[index]),
+                contentAlignment = if (column.numeric) Alignment.CenterEnd else Alignment.CenterStart,
+            ) {
+                if (column.fit) {
+                    Box(Modifier.reportingWidth { needs(column, it) }) { Cell(column, row) }
+                } else {
+                    Cell(column, row)
+                }
+            }
+        }
+        expander()
     }
 }
 
@@ -119,7 +133,7 @@ private fun Modifier.reportingWidth(report: (Dp) -> Unit) = layout { measurable,
 }
 
 @Composable
-private fun <T> Cell(column: TableColumn<T>, row: T) {
+internal fun <T> Cell(column: TableColumn<T>, row: T) {
     val style = MaterialTheme.typography.bodyMedium
     // Digits of the same width, so that numbers of different rows line up.
     ProvideTextStyle(if (column.numeric) style.copy(fontFeatureSettings = "tnum") else style) { column.cell(row) }
