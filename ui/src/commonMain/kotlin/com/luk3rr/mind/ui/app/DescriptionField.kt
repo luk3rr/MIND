@@ -27,6 +27,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -40,8 +41,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.luk3rr.mind.ui.CardMarkdown
-import com.luk3rr.mind.ui.controls.OutlinedTextField
 import com.luk3rr.mind.ui.controls.Segmented
 import com.luk3rr.mind.ui.controls.TOUCH_TARGET
 import com.luk3rr.mind.ui.theme.Corners
@@ -62,7 +61,9 @@ private const val RAW = 1
  * text when there is nothing yet. It follows its text until the handle under it is dragged, which sets its height.
  */
 @Composable
-internal fun DescriptionField(editor: TaskEditor) {
+internal fun DescriptionField(model: PlanningModel, editor: TaskEditor) {
+    val revision = LocalDataRevision.current
+    LaunchedEffect(model, editor, revision) { model.mentions.refresh() }
     var mode by remember(editor) { mutableStateOf(if (editor.description.isBlank()) RAW else RENDERED) }
     var shown by remember { mutableFloatStateOf(MIN_HEIGHT) }
     val density = LocalDensity.current
@@ -83,15 +84,15 @@ internal fun DescriptionField(editor: TaskEditor) {
             Segmented(MODES, mode, { mode = it }, { MODE_TAGS[it] })
         }
         if (mode == RAW) {
-            OutlinedTextField(
-                editor.description,
-                { editor.description = it },
+            MentionField(
+                model,
+                editor,
                 box.testTag("task-description"),
                 minLines = DESCRIPTION_LINES,
                 tall = dragged != null || editor.expanded,
             )
         } else {
-            Rendered(editor.description, box, scrolls = dragged != null)
+            Rendered(model.mentions, editor, box, scrolls = dragged != null)
         }
         ResizeHandle { delta ->
             val from = editor.descriptionHeight ?: shown
@@ -114,17 +115,17 @@ private fun ResizeHandle(onDrag: (Float) -> Unit) {
 }
 
 @Composable
-private fun Rendered(text: String, size: Modifier, scrolls: Boolean) {
+private fun Rendered(mentions: MentionsModel, editor: TaskEditor, size: Modifier, scrolls: Boolean) {
     val palette = LocalPalette.current
     val scroll = if (scrolls) Modifier.verticalScroll(rememberScrollState()) else Modifier
     Box(
         size.border(1.dp, palette.line, RoundedCornerShape(Corners.control)).heightIn(min = Space.xl * 2)
             .then(scroll).padding(Space.s).testTag("task-description-rendered"),
     ) {
-        if (text.isBlank()) {
+        if (editor.description.isBlank()) {
             Text("Sem descrição.", color = palette.muted)
         } else {
-            CardMarkdown(text, keepLineBreaks = true)
+            MentionMarkdown(mentions, editor.description) { editor.description = it }
         }
     }
 }

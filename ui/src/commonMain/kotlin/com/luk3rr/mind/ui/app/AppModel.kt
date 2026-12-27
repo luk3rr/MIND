@@ -124,12 +124,20 @@ class AppModel(
         memory?.savePreference(entry.first, entry.second)
     }
 
+    /** Whether the person is inside the workspace [workspaceId]. */
+    internal fun isInside(workspaceId: Int): Boolean = openWorkspaceId == workspaceId
+
     /** The id of the workspace the person is inside, if any. */
     private val openWorkspaceId: Int? get() = (stage as? Stage.Inside)?.workspace?.id
 
-    internal fun openBook(book: BookView) {
-        if (acervo.raiseWindow(book.uid)) return
-        showHere(pdfs.tab(PdfKey.Book(book.uid), "Acervo", book.title))
+    /** A passage a mention asked for, shown by the screens of its workspace once they are there. */
+    var pendingChunks: ChunkTarget? by mutableStateOf(null)
+
+    internal fun openBook(book: BookView) = openBook(book.uid, book.title)
+
+    internal fun openBook(uid: String, title: String) {
+        if (acervo.raiseWindow(uid)) return
+        showHere(pdfs.tab(PdfKey.Book(uid), "Acervo", title))
     }
 
     /** Set by the screens of the open workspace, to hear of the pages remembered by the tabs of the reader. */
@@ -329,7 +337,7 @@ class AppModel(
         val api = openCore(dataDir)
         core = api
         acervo.attach()
-        planning = PlanningModel(api.planning) {
+        planning = PlanningModel(api.planning, api.mentions) {
             (api.listWorkspaces() as? Result.Ok)?.data?.workspaces.orEmpty()
         }
         emptyDir = dataDir.takeIf { api.dataFolder.isEmpty() }

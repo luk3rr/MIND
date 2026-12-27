@@ -46,7 +46,7 @@ val LocalPdfWindow = staticCompositionLocalOf<((ReaderTarget) -> Unit)?> { null 
 /** One material open in a window of its own. */
 class DetachedReader(
     private val core: CoreApi,
-    private val workspaceId: Int,
+    val workspaceId: Int,
     target: ReaderTarget,
     private val reading: ReadingMode,
     private val placed: (materialId: Int, page: Int) -> Unit = { _, _ -> },
@@ -89,12 +89,17 @@ class ReaderWindows(
 
     val anyFocused get() = open.any { it.focused }
 
-    fun has(materialId: Int) = open.any { it.materialId == materialId }
+    fun has(materialId: Int) = find(workspaceId, materialId) != null
 
-    fun show(target: ReaderTarget) {
-        open.firstOrNull { it.materialId == target.materialId }?.show(target)
-            ?: open.add(DetachedReader(core, workspaceId, target, reading, placed))
+    /** Opens a material, of this workspace or of [from], which the core must have open. */
+    fun show(target: ReaderTarget, from: Int = workspaceId) {
+        val here: (Int, Int) -> Unit = if (from == workspaceId) placed else { _, _ -> }
+        find(from, target.materialId)?.show(target)
+            ?: open.add(DetachedReader(core, from, target, reading, here))
     }
+
+    private fun find(from: Int, materialId: Int) =
+        open.firstOrNull { it.workspaceId == from && it.materialId == materialId }
 
     fun close(reader: DetachedReader) {
         open.remove(reader)
@@ -113,7 +118,7 @@ private fun Watched(reader: DetachedReader) {
 internal fun DetachedReaders(windows: ReaderWindows, pictures: PictureLoader, canWrite: Boolean, hints: Boolean) {
     val host = LocalReaderWindows.current ?: return
     windows.open.forEach { reader ->
-        key(reader.materialId) {
+        key(reader.workspaceId, reader.materialId) {
             val view = remember { ReadingView() }
             val title = reader.model.info?.title ?: "MIND · Leitor"
             host.Open(title, reader.raised, { windows.close(reader) }) {

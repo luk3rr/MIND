@@ -11,6 +11,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
@@ -56,7 +57,13 @@ fun isWebLink(url: String): Boolean = WEB_LINK.containsMatchIn(url)
  * [keepLineBreaks] each line of the text is a line on the screen, as for a text written as plain notes.
  */
 @Composable
-fun CardMarkdown(markdown: String, modifier: Modifier = Modifier, keepLineBreaks: Boolean = false) {
+fun CardMarkdown(
+    markdown: String,
+    modifier: Modifier = Modifier,
+    keepLineBreaks: Boolean = false,
+    /** Hears a click on a `<mark>` of the text, with its attributes and where it is in the window. */
+    onMarkClick: ((Map<String, String>, Rect?) -> Unit)? = null,
+) {
     val uriHandler = LocalUriHandler.current
     // Read at once: the library reads a string in the background, and a card that grows after it is shown moves the
     // buttons under it just as the person reaches for them.
@@ -75,6 +82,9 @@ fun CardMarkdown(markdown: String, modifier: Modifier = Modifier, keepLineBreaks
         MarkdownInteractions(
             // An address the system has no program for is left where it is.
             onLinkClick = { url -> if (isWebLink(url)) runCatching { uriHandler.openUri(url) } },
+            onInlineElementClick = onMarkClick?.let { heard ->
+                { event -> heard(event.attributes, event.anchorBoundsInWindow) }
+            },
         ),
         components =
         MarkdownComponents(

@@ -63,6 +63,7 @@ fun MindShell(
     // A section remembered from a run that could synchronize may not exist in this one.
     val section = model.section.takeIf { it in sections } ?: Section.HOJE
     val scope = rememberCoroutineScope()
+    ShowAskedPassage(model, models)
     KeepTimer(core, workspace.id, enabled = !model.readOnly) { models.windows.anyFocused }
     val pictures = remember(core, workspace.id) { PictureLoader(core, workspace.id) }
     LaunchedEffect(core, workspace.id, model.readOnly) {
@@ -96,6 +97,16 @@ fun MindShell(
     DetachedReaders(models.windows, pictures, !model.readOnly, keyboardHints)
     if (model.askingToClaim) {
         ClaimDialog(model.claimToUpdate != null, { scope.launch { model.claim() } }, model::cancelClaim)
+    }
+}
+
+/** Shows the passage a mention asked for, once the screens of its workspace are there. */
+@Composable
+private fun ShowAskedPassage(model: AppModel, models: ShellModels) {
+    LaunchedEffect(models, model.pendingChunks) {
+        val asked = model.pendingChunks ?: return@LaunchedEffect
+        models.biblioteca.openSource(asked)
+        model.pendingChunks = null
     }
 }
 

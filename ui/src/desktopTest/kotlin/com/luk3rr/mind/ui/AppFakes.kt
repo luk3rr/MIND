@@ -680,6 +680,8 @@ class ScriptedCore(
     override val collections: com.luk3rr.mind.core.CollectionsApi = ScriptedCollections(),
     override val acervo: com.luk3rr.mind.core.AcervoApi = object : com.luk3rr.mind.core.AcervoApi {},
     override val ink: ScriptedInk = ScriptedInk(),
+    override val mentions: com.luk3rr.mind.core.mentions.MentionsApi =
+        object : com.luk3rr.mind.core.mentions.MentionsApi {},
 ) : CoreApi {
     var claimed = 0
 

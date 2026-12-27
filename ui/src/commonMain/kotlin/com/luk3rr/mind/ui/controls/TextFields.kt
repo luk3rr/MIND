@@ -38,7 +38,9 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.ui.theme.Space
@@ -113,6 +115,53 @@ fun OutlinedTextField(
         interactionSource = interaction,
         cursorBrush = SolidColor(colors.primary),
         decorationBox = { text -> Decoration(around, value.isEmpty(), line, isError, tall, text) },
+    )
+}
+
+/**
+ * A field of several lines whose cursor and selection are the screen's to read and set. [overlay] is composed over the
+ * text, in its coordinates, for what follows the cursor or the text.
+ */
+@Suppress("LongParameterList") // the parts of the field of text that the description needs
+@Composable
+fun OutlinedTextArea(
+    value: TextFieldValue,
+    onValueChange: (TextFieldValue) -> Unit,
+    modifier: Modifier = Modifier,
+    visualTransformation: VisualTransformation = VisualTransformation.None,
+    onTextLayout: (TextLayoutResult) -> Unit = {},
+    minLines: Int = 1,
+    tall: Boolean = false,
+    textModifier: Modifier = Modifier,
+    overlay: @Composable () -> Unit = {},
+) {
+    val interaction = remember { MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
+    val colors = MaterialTheme.colorScheme
+    val line = if (focused) colors.primary else colors.outline
+    val focus = LocalFocusManager.current
+    BasicTextField(
+        value,
+        onValueChange,
+        modifier.width(DEFAULT_WIDTH).onKeyEvent { event ->
+            val leave = event.key == Key.Escape && event.type == KeyEventType.KeyDown
+            if (leave) focus.clearFocus()
+            leave
+        },
+        textStyle = MaterialTheme.typography.bodyMedium.copy(color = colors.onSurface),
+        minLines = minLines,
+        visualTransformation = visualTransformation,
+        onTextLayout = onTextLayout,
+        interactionSource = interaction,
+        cursorBrush = SolidColor(colors.primary),
+        decorationBox = { text ->
+            Decoration(Around(null, null, null, null, null), value.text.isEmpty(), line, false, tall) {
+                Box(textModifier) {
+                    text()
+                    overlay()
+                }
+            }
+        },
     )
 }
 

@@ -11,6 +11,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.luk3rr.mind.core.PlanningApi
 import com.luk3rr.mind.core.contract.Result
+import com.luk3rr.mind.core.mentions.MentionRef
+import com.luk3rr.mind.core.mentions.MentionSyntax
 import com.luk3rr.mind.core.planning.LaneState
 import com.luk3rr.mind.core.planning.LaneView
 import com.luk3rr.mind.core.planning.PlanView
@@ -42,6 +44,8 @@ class BoardActions(
     private val api: PlanningApi,
     /** Runs one change of the planning; `true` when it was made. */
     private val change: suspend (suspend () -> Result<PlanView>) -> Boolean,
+    /** The current name of what a description mentions, to keep the names written in it up to date. */
+    private val names: (MentionRef) -> String?,
     /** Forgets the problem shown, so that a dialog opens clean. */
     private val quiet: () -> Unit,
 ) {
@@ -94,20 +98,61 @@ class BoardActions(
         markers = null
     }
 
+    /** The cards left under the one that was opened from a mention, the last one on top. */
+    private val under = mutableListOf<TaskEditor>()
+
+    /** What was being written when the person went to see something mentioned, and the board it was over. */
+    private var held: Held? = null
+
+    private class Held(val editor: TaskEditor, val under: List<TaskEditor>, val board: String?)
+
+    /** Closes what is open; a card opened from another one gives the place back to it. */
     fun close() {
         quiet()
-        editor = null
+        editor = under.removeLastOrNull()
         lanes = null
         markers = null
         prefix = null
     }
 
+    /** Closes everything that is open, as when the person leaves the board; what was set aside stays. */
+    fun closeAll() {
+        under.clear()
+        close()
+    }
+
+    /** Opens a card over the one being written, which comes back when this one closes. */
+    fun openOver(task: TaskView) {
+        editor?.let { under += it }
+        open(task)
+    }
+
+    /** Puts the card being written out of sight, unsaved, while something else is looked at. */
+    fun setAside(board: String?) {
+        val written = editor ?: return
+        held = Held(written, under.toList(), board)
+        under.clear()
+        editor = null
+    }
+
+    /** Brings back the card set aside, once the person is where it was or out of any board. */
+    fun resume(board: String?) {
+        val waiting = held ?: return
+        if (editor != null || (board != null && board != waiting.board)) return
+        held = null
+        under.clear()
+        under += waiting.under
+        editor = waiting.editor
+    }
+
     suspend fun save() {
         val written = editor ?: return
+        val draft = written.draft()
+        val dated = draft.copy(description = MentionSyntax.relabel(draft.description, names))
         val saved = change {
-            written.taskUid?.let { api.editTask(it, written.draft()) } ?: api.createTask(written.draft())
+            written.taskUid?.let { api.editTask(it, dated) } ?: api.createTask(dated)
         }
-        if (saved) editor = null
+        if (saved) editor = under.removeLastOrNull()
     }
 
     suspend fun addMarker(title: String): Boolean = change { api.addMarker(title) }
@@ -126,7 +171,7 @@ class BoardActions(
 
     suspend fun delete() {
         val uid = editor?.taskUid ?: return
-        if (change { api.deleteTask(uid) }) editor = null
+        if (change { api.deleteTask(uid) }) editor = under.removeLastOrNull()
     }
 
     suspend fun move(taskUid: String, laneUid: String) {

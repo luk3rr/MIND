@@ -7,10 +7,13 @@
 package com.luk3rr.mind.ui.app
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 
 /** The dialogs of the planning, which open over any of its screens. */
 @Composable
 internal fun PlanDialogs(model: PlanningModel) {
+    // A card set aside to see something mentioned comes back here.
+    LaunchedEffect(model, model.board) { model.boards.resume(model.board) }
     if (model.organizing) QueueDialog(model)
     model.backup.offer?.let { ImportPlanDialog(model, it) }
     model.deleting?.let { DeleteSubjectDialog(model, it) }

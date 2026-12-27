@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -97,7 +98,8 @@ private fun PlanHeader(screen: ShellScreen) {
         screen.choose(Section.PLANO)
         planning.openBoard(subject)
     }
-    PlanDialogs(planning)
+    val opener = rememberMentionOpener(screen)
+    CompositionLocalProvider(LocalMentionOpener provides opener) { PlanDialogs(planning) }
 }
 
 /** A narrow window has neither the side menu nor the status bar: the way back and the stopwatch go over the screen. */

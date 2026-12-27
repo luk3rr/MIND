@@ -12,6 +12,7 @@ import androidx.compose.runtime.setValue
 import com.luk3rr.mind.core.PlanningApi
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.WorkspaceInfo
+import com.luk3rr.mind.core.mentions.MentionsApi
 import com.luk3rr.mind.core.planning.AdvanceUndo
 import com.luk3rr.mind.core.planning.PlanFilter
 import com.luk3rr.mind.core.planning.PlanView
@@ -32,6 +33,7 @@ sealed interface PlanningState {
 @Suppress("TooManyFunctions") // a state holder: one small function per thing the person can do
 class PlanningModel(
     private val api: PlanningApi,
+    mentionsApi: MentionsApi = object : MentionsApi {},
     /** The workspaces a subject can be linked to. */
     val workspaces: suspend () -> List<WorkspaceInfo> = { emptyList() },
 ) {
@@ -65,7 +67,10 @@ class PlanningModel(
     val canWrite: Boolean get() = plan?.writable == true && !saving && !backup.busy
 
     /** What the person does with lanes and tasks. */
-    val boards = BoardActions(api, ::change) { problem = null }
+    val boards = BoardActions(api, ::change, { mentions.index?.name(it) }) { problem = null }
+
+    /** What the descriptions of the cards can mention. */
+    val mentions = MentionsModel(mentionsApi)
 
     /** What the person chose to see of the tasks, in the cycle and in the list of all of them. */
     var filter by mutableStateOf(PlanFilter())
@@ -89,7 +94,7 @@ class PlanningModel(
     }
 
     fun closeBoard() {
-        boards.close()
+        boards.closeAll()
         board = null
     }
 
