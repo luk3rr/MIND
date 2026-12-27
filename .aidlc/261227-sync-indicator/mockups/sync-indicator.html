@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<title>Indicador de sincronização</title>
+<style>
+.m{--bg:#282A36;--panel:#21222C;--frame:#191A21;--raised:#343746;--line:#44475A;--text:#F8F8F2;--muted:#A7ABBE;--accent:#BD93F9;--ok:#50FA7B;--warn:#FFB86C;--danger:#FF5555;--info:#8BE9FD;font:13.5px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--text);padding:16px;border-radius:10px}
+.m.light{--bg:#FFFBEB;--panel:#F5F0DC;--frame:#EBE6D1;--raised:#fff;--line:#D9D4C0;--text:#1F1F1F;--muted:#5F5A45;--accent:#644AC9;--ok:#14710A;--warn:#A34D14;--danger:#CB3A2A;--info:#036A96}
+.m nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.m button{font:inherit;color:var(--text);background:var(--raised);border:1px solid var(--line);border-radius:4px;padding:3px 10px;cursor:pointer}
+.m button[aria-pressed=true]{background:var(--accent);color:var(--panel);border-color:var(--accent)}
+.win{border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-bottom:14px}
+.body{height:300px;position:relative;background:var(--bg)}
+.pop{position:absolute;right:120px;bottom:6px;width:310px;background:var(--panel);border:1px solid var(--line);border-radius:6px;box-shadow:0 8px 24px #0007;padding:12px}
+.pop h4{margin:0 0 6px;font-size:14.5px;display:flex;align-items:center;gap:8px}
+.sec{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.04em;margin:10px 0 2px}
+.l{display:flex;justify-content:space-between;gap:8px}.s{color:var(--muted);font-size:12.5px}
+.act{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}.act .link{background:none;border:0;color:var(--accent);margin-left:auto;padding:3px 0}
+.bar{display:flex;align-items:center;gap:18px;background:var(--frame);border-top:1px solid var(--line);padding:0 14px;height:32px;color:var(--muted);font-size:12.5px}
+.sp{flex:1}
+.ic{display:inline-flex;width:18px;height:18px}
+.ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn{padding:4px 5px;border-radius:4px;cursor:pointer}.btn.on{background:var(--raised)}
+.spin svg{animation:sp 1.6s linear infinite;transform-origin:center}@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin svg{animation:none}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px}
+.st{display:flex;gap:10px;align-items:center;background:var(--frame);border:1px solid var(--line);border-radius:4px;padding:6px 10px;cursor:pointer}
+.st.on{border-color:var(--accent)}
+.top{display:flex;align-items:center;gap:8px;background:var(--frame);padding:4px 8px}
+.tab{padding:8px 14px;border-radius:6px 6px 0 0}.tab.c{background:var(--bg)}
+.tabs{display:flex;justify-content:space-around;background:var(--frame);border-top:1px solid var(--line);padding:12px 4px;color:var(--muted)}
+.narrow{width:360px;max-width:100%}
+.narrow .body{height:110px;padding:14px;color:var(--muted)}
+.cap{color:var(--muted);font-size:12.5px;margin:0 0 6px}
+</style>
+<div class="m" id="m">
+<nav><button id="theme">Tema claro/escuro</button></nav>
+<p class="cap">Estados do ícone (clique para ver a barra e o popup). Cada um tem forma própria, não só cor.</p>
+<div class="grid" id="states"></div>
+<p class="cap" style="margin-top:14px">PC e tablet deitado (≥ 840 dp): na barra de status, ao lado do tema.</p>
+<div class="win">
+  <div class="body"><div class="pop" id="pop"></div></div>
+  <div class="bar"><span>v1.18.0</span><span>Provedor: OpenRouter</span><span class="sp"></span>
+    <span class="btn on" id="barbtn"></span><span>☾ Tema escuro</span><span>Ir para… (Ctrl+S)</span></div>
+</div>
+<p class="cap">Tablet em pé / tela estreita (sem barra de status). Proposta A: canto superior direito, na linha das abas.</p>
+<div class="win narrow"><div class="top"><span class="tab c">Materiais</span><span class="tab" style="color:var(--muted)">Acervo</span><span class="sp"></span><span class="btn" data-ic></span></div><div class="body">Conteúdo da tela</div><div class="tabs"><span>Hoje</span><span>Plano</span><span>Biblioteca</span><span>Gerar</span><span>…</span></div></div>
+<p class="cap">Proposta B: fixo à direita das abas de baixo.</p>
+<div class="win narrow"><div class="body">Conteúdo da tela</div><div class="tabs"><span>Hoje</span><span>Plano</span><span>Biblioteca</span><span>Gerar</span><span class="btn" data-ic style="padding:0"></span></div></div>
+</div>
+<script>
+const P={sync:'M20 11a8 8 0 0 0-14-4L4 9 M4 4v5h5 M4 13a8 8 0 0 0 14 4l2-2 M20 20v-5h-5',
+off:'M20 11a8 8 0 0 0-14-4L4 9 M4 4v5h5 M4 13a8 8 0 0 0 14 4l2-2 M20 20v-5h-5 M3 3l18 18',
+search:'M17 11a6 6 0 1 0-12 0a6 6 0 1 0 12 0 M16 16l5 5',
+ok:'M7 18h10a4 4 0 0 0 0-8a6 6 0 0 0-11-1a4.5 4.5 0 0 0 1 9 M9 13l2 2l4-4',
+done:'M4 12l5 5L20 6',
+warn:'M12 3L22 20H2Z M12 9v5 M12 17v.5',
+pause:'M9 5v14 M15 5v14'};
+const hist='<div class="sec">Últimas atualizações</div><div class="l"><span>↓ Recebido: 3 cards, 1 material</span><span class="s">hoje 10:42</span></div><div class="l"><span>↑ Enviado: 12 revisões</span><span class="s">hoje 10:40</span></div><div class="l"><span>↓ Recebido: 2 tarefas</span><span class="s">ontem 21:10</span></div>';
+const dev=(on,extra)=>'<div class="sec">Aparelhos</div><div class="l"><span>'+(on?'● Tablet':'○ Tablet')+'</span><span class="s">'+(on?'online':'fora da rede')+' · última troca '+(extra||'10:42')+'</span></div>';
+const acts=(p)=>'<div class="act"><button>Sincronizar agora</button><button>'+(p?'Retomar':'Pausar')+'</button><button class="link">Configurações ›</button></div>';
+const only=(label)=>'<div class="act">'+(label?'<button>'+label+'</button>':'')+'<button class="link">Configurações ›</button></div>';
+const S=[
+['off','off','muted','Desligada','Sincronização desligada','<div class="s">Este aparelho não abre nenhuma porta de rede.</div>'+only('Ligar a sincronização')],
+['nopair','off','muted','Sem pareamento','Nenhum aparelho pareado','<div class="s">Pareie o tablet ou o PC para trocar dados.</div>'+only('Parear aparelho')],
+['search','search','muted','Sem aparelho por perto','Procurando aparelho',dev(false,'ontem 21:10')+hist+acts()],
+['ok','ok','muted','Em dia','Em dia',dev(true)+hist+acts()],
+['sync','sync','info','Sincronizando','Sincronizando…',dev(true)+'<div class="sec">Arquivos</div><div class="l"><span>Baixando Apostila.pdf, 40%</span><span class="s">2 na fila</span></div>'+hist+acts()],
+['done','done','ok','Concluída (3 s)','Sincronizado agora',dev(true,'agora')+hist+acts()],
+['warn','warn','danger','Erro / atenção','A última troca falhou',dev(true,'09:15')+'<div style="color:var(--danger);margin-top:6px">Tablet: a sincronização está desligada no outro aparelho.</div>'+hist+acts()],
+['pause','pause','warn','Pausada','Sincronização pausada',dev(true)+'<div class="s" style="margin-top:6px">Nada é trocado sozinho. 2 arquivos na fila.</div>'+hist+acts(true)]];
+const svg=k=>'<span class="ic"><svg viewBox="0 0 24 24"><path d="'+P[k]+'"/></svg></span>';
+const ico=s=>'<span style="color:var(--'+s[2]+')" class="'+(s[0]=='sync'?'spin':'')+'" role="img" aria-label="Sincronização: '+s[3]+'" title="Sincronização: '+s[3]+'">'+svg(s[1])+'</span>';
+function show(id){const s=S.find(x=>x[0]==id);
+document.querySelectorAll('.st').forEach(e=>e.classList.toggle('on',e.dataset.id==id));
+pop.innerHTML='<h4>'+ico(s)+s[4]+'</h4>'+s[5];pop.style.display='';
+barbtn.innerHTML=ico(s);document.querySelectorAll('[data-ic]').forEach(e=>e.innerHTML=ico(s))}
+S.forEach(s=>{const d=document.createElement('div');d.className='st';d.dataset.id=s[0];d.innerHTML=ico(s)+s[3];d.onclick=()=>show(s[0]);states.appendChild(d)});
+barbtn.onclick=()=>pop.style.display=pop.style.display?'':'none';
+theme.onclick=()=>m.classList.toggle('light');
+show('ok');
+</script>
+</html>
