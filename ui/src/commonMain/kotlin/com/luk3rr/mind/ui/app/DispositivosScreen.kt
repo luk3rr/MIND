@@ -227,7 +227,7 @@ private fun Device(
             )
             if (!device.online) AddressRow(device, model, scope)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(
+                OutlinedButton(
                     { scope.launch { model.syncNow(device.deviceId) } },
                     Modifier.heightIn(min = TOUCH_TARGET).testTag("sync-now-${device.deviceId}"),
                     enabled = !model.busy,

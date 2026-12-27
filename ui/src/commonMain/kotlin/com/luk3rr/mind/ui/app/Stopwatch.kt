@@ -25,7 +25,6 @@ import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.contract.Facet
 import com.luk3rr.mind.core.contract.TimeState
 import com.luk3rr.mind.core.contract.TimeStatus
-import com.luk3rr.mind.ui.controls.Button
 import com.luk3rr.mind.ui.controls.Card
 import com.luk3rr.mind.ui.controls.OutlinedButton
 import kotlinx.coroutines.launch
@@ -70,15 +69,17 @@ internal fun Stopwatch(model: TimeModel, data: TimeData, extra: Int, canWrite: B
                     }
 
                     TimeStatus.RUNNING ->
-                        TimerButton("Pausar", "timer-pause", canWrite, outlined = true) {
+                        TimerButton("Pausar", "timer-pause", canWrite) {
                             scope.launch { model.pause() }
                         }
 
                     TimeStatus.PAUSED ->
-                        TimerButton("Retomar", "timer-resume", canWrite) { scope.launch { model.resume() } }
+                        TimerButton("Retomar", "timer-resume", canWrite) {
+                            scope.launch { model.resume() }
+                        }
                 }
                 if (state.status != TimeStatus.IDLE) {
-                    TimerButton("Encerrar", "timer-stop", canWrite, outlined = true) { scope.launch { model.stop() } }
+                    TimerButton("Encerrar", "timer-stop", canWrite) { scope.launch { model.stop() } }
                 }
             }
             if (!canWrite) {
@@ -104,12 +105,8 @@ private fun TopicChooser(topics: List<Facet>, chosen: Facet?, onChoose: (Facet?)
     )
 }
 
+/** A button of the stopwatch: never the main one, as the screen it is on has its own. */
 @Composable
-private fun TimerButton(label: String, tag: String, enabled: Boolean, outlined: Boolean = false, onClick: () -> Unit) {
-    val modifier = Modifier.testTag(tag)
-    if (outlined) {
-        OutlinedButton(onClick, modifier, enabled) { Text(label) }
-    } else {
-        Button(onClick, modifier, enabled) { Text(label) }
-    }
+private fun TimerButton(label: String, tag: String, enabled: Boolean, onClick: () -> Unit) {
+    OutlinedButton(onClick, Modifier.testTag(tag), enabled) { Text(label) }
 }

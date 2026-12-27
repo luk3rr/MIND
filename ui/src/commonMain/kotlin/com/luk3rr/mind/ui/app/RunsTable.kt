@@ -22,7 +22,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.contract.RunView
-import com.luk3rr.mind.ui.controls.Button
 import com.luk3rr.mind.ui.controls.Card
 import com.luk3rr.mind.ui.controls.DataTable
 import com.luk3rr.mind.ui.controls.OutlinedButton
@@ -112,7 +111,9 @@ private fun Act(run: RunView, handlers: RunHandlers) {
             enabled = handlers.canWrite,
         ) { Text("Cancelar") }
     } else {
-        Button({ handlers.review(run) }, Modifier.testTag("generation-review-${run.id}")) { Text(reviewLabel(run)) }
+        OutlinedButton({ handlers.review(run) }, Modifier.testTag("generation-review-${run.id}")) {
+            Text(reviewLabel(run))
+        }
     }
 }
 

@@ -225,7 +225,7 @@ private fun LibraryHeader(
         model.error?.let { Notice(it, MaterialTheme.colorScheme.error) }
         model.addNotice?.let { Notice(it, MaterialTheme.colorScheme.primary, Modifier.testTag("library-add-notice")) }
         AddFailures(model.addFailures)
-        SearchBox(model, scope)
+        SearchBox(model, scope, main = false)
         AddButtons(model, canWrite, scope, onPage)
         TagFilter(model.narrowing, model::toggleTag, model::clearFilter)
         FilterSummary(model.narrowing, model.visibleMaterials.size)
@@ -300,7 +300,7 @@ private fun AddFailures(failures: List<String>) {
 private fun AddFile(model: BibliotecaModel, canWrite: Boolean, scope: CoroutineScope) {
     val chooser = LocalMultiFileChooser.current
     if (!canWrite || chooser == null) return
-    OutlinedButton(
+    Button(
         { scope.launch { model.addFiles(chooser(model.extensions)) } },
         Modifier.heightIn(min = TOUCH_TARGET).testTag("library-add"),
         enabled = !model.adding,
@@ -344,7 +344,7 @@ private fun RepeatedDialog(pending: PendingAdd, model: BibliotecaModel, scope: C
 }
 
 @Composable
-internal fun SearchBox(model: BibliotecaModel, scope: CoroutineScope) {
+internal fun SearchBox(model: BibliotecaModel, scope: CoroutineScope, main: Boolean = true) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         OutlinedTextField(
             model.query,
@@ -353,11 +353,13 @@ internal fun SearchBox(model: BibliotecaModel, scope: CoroutineScope) {
             placeholder = { Text("Buscar no texto dos materiais") },
             singleLine = true,
         )
-        Button(
-            { scope.launch { model.search() } },
-            Modifier.heightIn(min = TOUCH_TARGET).testTag("library-search"),
-            enabled = model.query.isNotBlank(),
-        ) { Text("Buscar") }
+        val search: () -> Unit = { scope.launch { model.search() } }
+        val button = Modifier.heightIn(min = TOUCH_TARGET).testTag("library-search")
+        if (main) {
+            Button(search, button, enabled = model.query.isNotBlank()) { Text("Buscar") }
+        } else {
+            OutlinedButton(search, button, enabled = model.query.isNotBlank()) { Text("Buscar") }
+        }
     }
 }
 
