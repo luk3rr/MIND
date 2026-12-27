@@ -4,6 +4,8 @@
  * Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
  */
 
+@file:Suppress("MatchingDeclarationName") // the actions of an item, and the model behind them
+
 package com.luk3rr.mind.ui.app
 
 import androidx.compose.foundation.layout.Arrangement
@@ -14,6 +16,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -27,10 +30,6 @@ import com.luk3rr.mind.ui.controls.DangerButton
 import com.luk3rr.mind.ui.controls.TOUCH_TARGET
 import com.luk3rr.mind.ui.controls.TextButton
 import kotlinx.coroutines.launch
-
-private const val DISCARD_BODY =
-    "Ele sai do estudo e da prática. O histórico de respostas é mantido e você pode restaurá-lo na aba " +
-        "Descartados da revisão."
 
 /** Fixing the item on the screen while studying or practicing: editing its text, or discarding it. */
 class ItemFix(private val core: CoreApi, private val workspaceId: Int) {
@@ -74,20 +73,27 @@ class ItemFix(private val core: CoreApi, private val workspaceId: Int) {
 internal fun ItemActions(
     fix: ItemFix,
     itemId: Int,
+    kind: String,
     onEdited: suspend (ReviewItem) -> Unit,
     onDiscarded: suspend () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
+    var discarding by remember(itemId) { mutableStateOf(false) }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         TextButton({ scope.launch { fix.open(itemId) } }, Modifier.heightIn(min = TOUCH_TARGET).testTag("item-edit")) {
             Text("Editar")
         }
         DangerButton(
-            { scope.launch { if (fix.discard(itemId)) onDiscarded() } },
+            { discarding = true },
             Modifier.heightIn(min = TOUCH_TARGET).testTag("item-discard"),
         ) { Text("Descartar") }
     }
     fix.problem?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("item-problem")) }
+    if (discarding) {
+        DiscardDialog(discardName(kind), many = false, {
+            scope.launch { if (fix.discard(itemId)) onDiscarded() }
+        }) { discarding = false }
+    }
     fix.editing?.let { item ->
         EditDialog(
             item,
@@ -106,5 +112,5 @@ internal fun ItemActions(
 @Composable
 internal fun QuestionActions(model: PraticarModel, entry: DeckEntry) {
     val itemId = entry.feedback?.itemId?.takeIf { entry.given != null } ?: return
-    ItemActions(model.fix, itemId, { model.showEdited(it) }, { model.drop(itemId) })
+    ItemActions(model.fix, itemId, "question", { model.showEdited(it) }, { model.drop(itemId) })
 }

@@ -223,6 +223,7 @@ private fun StatusFilter(
 
 @Composable
 private fun ReviewBulkBar(model: RevisaoModel, scope: CoroutineScope, pages: Int, onTopic: () -> Unit) {
+    var discarding by remember { mutableStateOf(false) }
     fun apply(action: BulkAction) {
         scope.launch { model.bulk(action) }
     }
@@ -238,7 +239,11 @@ private fun ReviewBulkBar(model: RevisaoModel, scope: CoroutineScope, pages: Int
         BulkAction("Remover tópico", "bulk-no-topic") { apply(BulkAction.TOPIC) }
         BulkAction("Aprovar", "bulk-approve") { apply(BulkAction.APPROVE) }
         BulkAction("Restaurar", "bulk-restore") { apply(BulkAction.RESTORE) }
-        BulkAction("Descartar", "bulk-discard", destructive = true) { apply(BulkAction.DISCARD) }
+        BulkAction("Descartar", "bulk-discard", destructive = true) { discarding = true }
+    }
+    if (discarding) {
+        val count = model.selected.size
+        DiscardDialog(discardSelection(count), count > 1, { apply(BulkAction.DISCARD) }) { discarding = false }
     }
 }
 
@@ -311,6 +316,14 @@ private fun ItemActions(
     scope: CoroutineScope,
     onEdit: (ReviewItem) -> Unit,
 ) {
+    var discarding by remember(item.id) { mutableStateOf(false) }
+    if (discarding) {
+        DiscardDialog(discardName(item.kind), many = false, {
+            scope.launch {
+                if (item.status == "draft") model.discard(item.id) else model.discardApproved(item.id)
+            }
+        }) { discarding = false }
+    }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         if (item.chunkId != null) {
             OutlinedButton(
@@ -326,13 +339,13 @@ private fun ItemActions(
                     Modifier.heightIn(min = TOUCH_TARGET).testTag("approve-${item.id}"),
                 ) { Text("Aprovar") }
                 DangerButton(
-                    { scope.launch { model.discard(item.id) } },
+                    { discarding = true },
                     Modifier.heightIn(min = TOUCH_TARGET).testTag("discard-${item.id}"),
                 ) { Text("Descartar") }
             }
 
             "approved" -> DangerButton(
-                { scope.launch { model.discardApproved(item.id) } },
+                { discarding = true },
                 Modifier.heightIn(min = TOUCH_TARGET).testTag("discard-approved-${item.id}"),
             ) { Text("Descartar") }
 

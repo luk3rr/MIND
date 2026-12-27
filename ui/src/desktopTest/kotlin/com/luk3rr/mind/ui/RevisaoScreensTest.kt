@@ -80,6 +80,7 @@ class RevisaoScreensTest {
         waitForIdle()
         onNodeWithTag("review-notice").assertTextContains("1 aprovado.")
         onNodeWithTag("discard-2").performClick()
+        onNodeWithTag("discard-confirm").performClick()
         waitForIdle()
         onNodeWithText("Rascunhos (1)").assertIsDisplayed()
         assertEquals(listOf("approved:1", "discarded:2"), review.calls)
@@ -103,6 +104,7 @@ class RevisaoScreensTest {
         onNodeWithTag("status-all").performClick()
         waitForIdle()
         onNodeWithTag("discard-approved-4").performScrollTo().performClick()
+        onNodeWithTag("discard-confirm").performClick()
         waitForIdle()
         onNodeWithTag("restore-5").performScrollTo().performClick()
         waitForIdle()
@@ -120,6 +122,22 @@ class RevisaoScreensTest {
         waitForIdle()
         onNodeWithTag("review-notice").assertTextContains("2 itens mudaram.")
         assertEquals(listOf("bulk:approve:1,2:null"), review.calls)
+    }
+
+    @Test
+    fun discardingTheSelectionAsksFirst() = runTallUiTest {
+        val review = review()
+        open(review, runId = 1)
+        onNodeWithTag("select-1").performClick()
+        onNodeWithTag("bulk-discard").performClick()
+        onNodeWithText("Descartar 1 item?").assertIsDisplayed()
+        onNodeWithTag("discard-cancel").performClick()
+        waitForIdle()
+        assertTrue(review.calls.isEmpty())
+        onNodeWithTag("bulk-discard").performClick()
+        onNodeWithTag("discard-confirm").performClick()
+        waitForIdle()
+        assertEquals(listOf("bulk:discard:1:null"), review.calls)
     }
 
     @Test

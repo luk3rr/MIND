@@ -103,7 +103,7 @@ fun EstudarScreen(
         if (card != null) {
             UndoRow(model, keyboardHints, scope)
             if (model.state is StudyState.Answer && canWrite) {
-                ItemActions(model.fix, card.itemId, { model.next(it.id) }, { model.next() })
+                ItemActions(model.fix, card.itemId, "card", { model.next(it.id) }, { model.next() })
             }
         }
     }

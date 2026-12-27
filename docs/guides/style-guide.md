@@ -129,9 +129,10 @@ Regras de uso:
   com o ponteiro), e um "?" (`HelpHint`) da tela lista todos.
 - Lista em páginas usa o `Pager` (ou `PageControls`, quando as páginas vêm do banco): intervalo, "Anterior" e
   "Próxima". Passo entre meses, questões e ocorrências não é paginação de lista.
-- Só pede confirmação o que não tem volta. Descartar um item (dá para restaurar) e "Limpar a página" (tem desfazer)
-  agem na hora; apagar, esquecer um aparelho, remover um livro ou uma chave, limpar o histórico e substituir dados
-  perguntam antes.
+- Só pede confirmação o que não tem volta, com uma exceção: **todo "Descartar" de item confirma** (`DiscardDialog`:
+  no Estudar, nos Itens, na Revisão e em lote), porque um toque por engano é fácil, mesmo o item podendo ser restaurado.
+  "Limpar a página" (tem desfazer) age na hora; apagar, esquecer um aparelho, remover um livro ou uma chave, limpar o
+  histórico e substituir dados perguntam antes.
 - Todo botão destrutivo é um `DangerButton`, o que abre a confirmação e o que confirma; num menu, é o `MenuAction`
   destrutivo.
 - Vocabulário: **Apagar** destrói o dado (nunca "Excluir"); **Remover** tira de um lugar, e a coisa continua em outro;

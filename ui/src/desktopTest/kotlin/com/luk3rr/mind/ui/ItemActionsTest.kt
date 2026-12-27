@@ -95,10 +95,21 @@ class ItemActionsTest {
     }
 
     @Test
-    fun aCardIsDiscardedAtOnceSinceItCanBeRestored() = runComposeUiTest {
+    fun aCardIsDiscardedOnlyOnceItIsConfirmed() = runComposeUiTest {
         study(core())
         tap("reveal")
         tap("item-discard")
+        onNodeWithTag("discard-text").assertTextContains("Ele sai do estudo", substring = true)
+        press("discard-cancel")
+        assertTrue(review.calls.isEmpty())
+        onNodeWithTag("discard-text").assertDoesNotExist()
+
+        tap("item-discard")
+        escCloses("discard-confirm")
+        assertTrue(review.calls.isEmpty())
+
+        tap("item-discard")
+        press("discard-confirm")
 
         assertEquals(listOf("discardApproved:7"), review.calls)
     }
@@ -131,6 +142,8 @@ class ItemActionsTest {
         onNodeWithText("Enunciado corrigido?").assertExists()
 
         tap("item-discard")
+        onNodeWithText("Descartar esta questão?").assertExists()
+        press("discard-confirm")
         assertEquals("discardApproved:1", review.calls.last())
         assertEquals(listOf(emptyList(), emptyList()), practice.requests.map { it.exclude.orEmpty() })
         onNodeWithTag("position").assertTextContains("Questão 1 de 1", substring = true)

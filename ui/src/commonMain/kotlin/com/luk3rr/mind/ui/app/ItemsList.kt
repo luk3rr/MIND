@@ -46,6 +46,7 @@ internal fun ItemCatalogList(model: ItemsModel, canWrite: Boolean) {
 private fun ItemsBulkBar(model: ItemsModel, slice: ListSlice<ItemInfo>) {
     val scope = rememberCoroutineScope()
     var topicDialog by remember { mutableStateOf(false) }
+    var discarding by remember { mutableStateOf(false) }
     fun apply(action: BulkAction) {
         scope.launch { model.bulk(action) }
     }
@@ -61,7 +62,11 @@ private fun ItemsBulkBar(model: ItemsModel, slice: ListSlice<ItemInfo>) {
         BulkAction("Remover tópico", "items-no-topic") { apply(BulkAction.TOPIC) }
         BulkAction("Aprovar", "items-approve") { apply(BulkAction.APPROVE) }
         BulkAction("Restaurar", "items-restore") { apply(BulkAction.RESTORE) }
-        BulkAction("Descartar", "items-discard", destructive = true) { apply(BulkAction.DISCARD) }
+        BulkAction("Descartar", "items-discard", destructive = true) { discarding = true }
     }
     if (topicDialog) TopicDialog({ model.bulk(BulkAction.TOPIC, it) }) { topicDialog = false }
+    if (discarding) {
+        val count = model.selected.size
+        DiscardDialog(discardSelection(count), count > 1, { apply(BulkAction.DISCARD) }) { discarding = false }
+    }
 }

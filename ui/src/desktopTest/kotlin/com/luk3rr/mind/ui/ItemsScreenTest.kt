@@ -21,6 +21,7 @@ import com.luk3rr.mind.core.contract.ItemInfo
 import com.luk3rr.mind.ui.app.Section
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 private fun catalogItem(
     id: Int,
@@ -130,6 +131,11 @@ class ItemsScreenTest {
         tap("catalog-select-2")
 
         tap("items-discard")
+        onNodeWithText("Descartar 2 itens?").assertExists()
+        press("discard-cancel")
+        assertTrue(review.calls.isEmpty())
+        tap("items-discard")
+        press("discard-confirm")
 
         assertEquals(listOf("bulk:discard:1,2:null"), review.calls)
         onNodeWithTag("items-notice").assertTextContains("2 itens mudaram.")
@@ -202,6 +208,8 @@ class ItemsScreenTest {
 
         tap("catalog-more-2")
         press("catalog-discard-2")
+        assertTrue(review.calls.isEmpty())
+        press("discard-confirm")
 
         assertEquals(listOf("bulk:discard:2:null"), review.calls)
         onNodeWithTag("items-selected").assertTextContains("1 selecionado")

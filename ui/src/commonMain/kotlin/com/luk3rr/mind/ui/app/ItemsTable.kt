@@ -13,7 +13,11 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -89,6 +93,12 @@ private fun actions(model: ItemsModel) = actionColumn<ItemInfo>(ACTIONS_WIDTH) {
     val discarded = item.status == "discarded"
     // A stacked row has no room for two buttons: "Editar" goes into "Mais", and a press on the row edits too.
     val stacked = LocalStackedRow.current
+    var discarding by remember(item.id) { mutableStateOf(false) }
+    if (discarding) {
+        DiscardDialog(discardName(item.kind), many = false, {
+            scope.launch { model.one(item.id, BulkAction.DISCARD) }
+        }) { discarding = false }
+    }
     Row(verticalAlignment = Alignment.CenterVertically) {
         if (!discarded && !stacked) {
             TextButton({ scope.launch { model.fix.open(item.id) } }, Modifier.testTag("catalog-edit-${item.id}")) {
@@ -100,9 +110,7 @@ private fun actions(model: ItemsModel) = actionColumn<ItemInfo>(ACTIONS_WIDTH) {
                 scope.launch { model.one(item.id, BulkAction.RESTORE) }
             })
         } else {
-            MenuAction("Descartar", "catalog-discard-${item.id}", destructive = true, run = {
-                scope.launch { model.one(item.id, BulkAction.DISCARD) }
-            })
+            MenuAction("Descartar", "catalog-discard-${item.id}", destructive = true, run = { discarding = true })
         }
         val edit = MenuAction("Editar", "catalog-edit-${item.id}", run = {
             scope.launch { model.fix.open(item.id) }
