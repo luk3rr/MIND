@@ -311,7 +311,10 @@ class CollectionsScreenTest {
         onNodeWithTag("collections-import").performClick()
         waitForIdle()
         escCloses("collections-import-cancel")
-        onNodeWithTag("collections-backup").performClick()
+        // Giving up the preview goes back to the dialog of the backup, which the next Esc closes.
+        waitUntil(timeoutMillis = 5_000) {
+            onAllNodesWithTag("collections-backup-close").fetchSemanticsNodes().isNotEmpty()
+        }
         escCloses("collections-backup-close")
     }
 
