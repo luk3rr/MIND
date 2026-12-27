@@ -18,9 +18,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlin.concurrent.Volatile
 
 private const val AUTO_SYNC_GAP_MS = 30_000L
 private const val CHANGE_BUFFER = 16
@@ -97,6 +99,9 @@ class SyncEngine(
     private var port: Int? = null
     private var watching: Job? = null
     private var last: LastExchange? = null
+
+    @Volatile
+    private var exchanging = false
     private val history = ExchangeHistory(kept, ids, nowMs)
     private val cleanup = Cleanup(state, catalog)
     private val deletions = DeletionNotes(history) { changes.tryEmit(it) }
@@ -415,7 +420,7 @@ class SyncEngine(
                 hello = connector.connect(it, device.fingerprint).hello()
             }
             address = reached
-            runner.exchange(device, reached, checkNotNull(hello))
+            whileExchanging { runner.exchange(device, reached, checkNotNull(hello)) }
         } catch (error: SyncException) {
             unexchanged(device, refusalText(error), error.code)
         } catch (error: PeerUnreachableException) {
@@ -428,6 +433,18 @@ class SyncEngine(
         if (outcome.problem != null) history.failed(Subject(device.deviceId, device.name), unreached(outcome))
         remember(device, address, outcome)
         return outcome
+    }
+
+    /** Tells the screens that data is moving while [block] runs; finding the device is not part of it. */
+    private suspend fun <T> whileExchanging(block: suspend () -> T): T {
+        exchanging = true
+        mutableStatus.update { it.copy(exchanging = true) }
+        return try {
+            block()
+        } finally {
+            exchanging = false
+            mutableStatus.update { it.copy(exchanging = false) }
+        }
     }
 
     private fun unexchanged(device: PairedDevice, problem: String, refusal: SyncErrorCode? = null) =
@@ -570,7 +587,7 @@ class SyncEngine(
         }
         val own = port?.let { listening -> localHost()?.let { PeerAddress(it, listening) } }
         mutableStatus.value =
-            SyncStatus(state.enabled(), identity.name, port, devices, around, last, liveState, own)
+            SyncStatus(state.enabled(), identity.name, port, devices, around, last, liveState, own, exchanging)
     }
 
     /** What [LiveSync] needs to know and do about the paired devices. */

@@ -76,6 +76,8 @@ data class SyncStatus(
     val live: LiveState = LiveState.OFF,
     /** Where this device listens, for the person to type on another one; `null` when closed or off the network. */
     val address: PeerAddress? = null,
+    /** Whether this device is exchanging data with a paired one right now. */
+    val exchanging: Boolean = false,
 )
 
 data class LastExchange(val deviceName: String, val atMs: Long, val workspaces: List<String>)

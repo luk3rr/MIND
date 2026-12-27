@@ -90,7 +90,7 @@ fun MindShell(
         }
     }
     CompositionLocalProvider(LocalDataRevision provides model.revision) {
-        val chrome = chromeOf(model, workspace, core, models)
+        val chrome = chromeOf(model, workspace, core, models, syncBarOf(models.sync, tzOffset, choose))
         ShellFrame(section, choose, chrome, menuOf(sections), model.readsBare, content)
     }
     QuickSwitcher(inMenuOrder(sections), choose)

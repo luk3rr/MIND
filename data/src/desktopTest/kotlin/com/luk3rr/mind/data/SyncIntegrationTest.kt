@@ -26,6 +26,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
@@ -151,6 +152,22 @@ class SyncIntegrationTest {
             }).data()
         }
         assertTrue("Chemistry" in b.topicsOf(restored.id), "the backup has the data of the workspace")
+        a.stop()
+        b.stop()
+    }
+
+    @Test
+    fun theStatusSaysWhenDataIsMoving() = test {
+        val (a, b) = pairedDevices()
+        a.rename("Chemistry", "Chemistry from a")
+        val seen = mutableListOf<Boolean>()
+        val watching = CoroutineScope(Dispatchers.Unconfined).launch {
+            b.engine.status.collect { seen += it.exchanging }
+        }
+        b.sync(a)
+        eventually("the exchange ended") { !b.engine.status.value.exchanging }
+        watching.cancel()
+        assertTrue(true in seen, "$seen")
         a.stop()
         b.stop()
     }

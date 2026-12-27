@@ -95,6 +95,7 @@ Todos em `com.luk3rr.mind.ui.controls`, com os mesmos nomes e parâmetros dos do
 | Estado de algo | `Pill` | Etiqueta na cor do estado; nunca se clica |
 | Comparar uma taxa | `Meter`, junto do número | Barra curta |
 | Andamento em duas partes (feito e em andamento) | `SplitMeter`, junto da contagem em texto | Barra curta com o feito e o em andamento em tons diferentes |
+| Botão só de ícone numa barra, ou que abre um resumo | `BarIconButton` e `BarPanelButton` | Ícone centrado num alvo largo (48) na altura da barra, com dica no ponteiro; o painel é ancorado a ele como a lista do "Mais", e Esc, voltar ou clique fora fecham só o painel |
 | Painel ao lado de uma tela | `SidePanelLayout`, com `PanelTabs` e `PanelRow` | Fixo ao lado; sem espaço (menos de 700 dp), gaveta sobre o conteúdo; as abas do painel seguem o padrão das abas da moldura: a atual na cor do painel, unida ao conteúdo, e as demais recuadas na barra da cor `frame`, com cantos só em cima |
 | Coleções de workspaces | `CollectionPanel` em um `SidePanelLayout` (tela Workspaces) | "Todos os workspaces", "Sem coleção" e cada coleção com a contagem; o menu "Mais" tem Renomear e Apagar; os cartões mostram as coleções e têm "Abrir" e "Mais" (Exportar, Coleções…, Renomear, Apagar) |
 | Coisas com capa (Materiais e Acervo) | `CoverCard` numa grade `CoverColumns` | Colunas pela largura, no mínimo duas; capa em retrato (ou a inicial do título sobre `surfaceVariant` enquanto não há capa), título em duas linhas, uma linha discreta (tipo ou autor), a situação em uma `Pill` só quando há o que dizer, e "Mais" embaixo. O clique abre a leitura. A grade tem barra de rolagem arrastável (`GridScrollbar`, só no desktop) e, longe do topo, o botão "↑ Voltar ao topo" no canto de baixo. Todo PDF mostra onde a leitura parou na mesma linha (`CoverProgress`): "Página X de Y", "Terminado · Y páginas" ou "Y páginas" antes de ser aberto; o que não é PDF deixa a linha vazia, e "Detalhes" repete em "Progresso". No Acervo, o cartão mostra ainda "Oculto" e onde está o arquivo, e esmaece quando o livro não abre |
@@ -181,7 +182,11 @@ Ações com o mesmo efeito têm o mesmo nome e a mesma ordem em toda lista: "Atr
   (40 recolhido); o workspace recolhido é um sinal de troca, nunca a primeira letra do nome. A entrada atual é
   elevada e marcada com um traço na cor de destaque.
 - **Abas:** no topo, como as de um editor; a atual tem a cor da tela.
-- **Barra de status:** versão, provedor, cronômetro, tema e "Ir para".
+- **Barra de status:** versão, provedor, cronômetro, sincronização, tema e "Ir para".
+- **Sincronização na barra** (`SyncIndicatorButton`): só ícone, como o botão do tema (lua ou sol), com um desenho por estado: desligada ou sem pareamento
+  (setas riscadas), sem aparelho (lupa), em dia (nuvem com marca), sincronizando (setas girando, `info`), concluída
+  (marca, `success`, por 3 s), atenção (triângulo, `danger`) e pausada (`warning`). Só gira enquanto há dados em
+  andamento. Abaixo de 840 dp não há barra: a sincronização fica em Configurações → Dispositivos.
 - **PDFs abertos:** dentro do leitor, o cabeçalho é uma faixa na cor `frame` com "‹ Voltar", as abas dos PDFs
   (iguais às de um editor; abaixo de 600 dp só o título), um "+" logo depois delas (fica à vista quando as abas deslizam), o botão
   "Abertos (n)" e o menu "Mais" do PDF. O "+" (Ctrl+T no PC) e o item "+ Abrir outro PDF" no topo de "Abertos"

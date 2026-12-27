@@ -18,7 +18,7 @@ private const val VIEW = 24f
 private const val STROKE = 2f
 
 /** A drawing of lines on a 24 by 24 grid; the place that shows it chooses the color. */
-private fun lines(path: String): ImageVector = ImageVector.Builder("nav", VIEW.dp, VIEW.dp, VIEW, VIEW)
+internal fun lines(path: String): ImageVector = ImageVector.Builder("nav", VIEW.dp, VIEW.dp, VIEW, VIEW)
     .addPath(
         addPathNodes(path),
         stroke = SolidColor(Color.Black),
@@ -49,3 +49,10 @@ internal val collapseIcon: ImageVector by lazy { lines("M11 7 L6 12 L11 17 M18 7
 internal val expandIcon: ImageVector by lazy { lines("M6 7 L11 12 L6 17 M13 7 L18 12 L13 17") }
 internal val openIcon: ImageVector by lazy { lines("M6 9 L12 15 L18 9") }
 internal val switchIcon: ImageVector by lazy { lines("M7 9 L12 4 L17 9 M7 15 L12 20 L17 15") }
+internal val moonIcon: ImageVector by lazy { lines("M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z") }
+internal val sunIcon: ImageVector by lazy {
+    lines(
+        "M16 12a4 4 0 1 0-8 0a4 4 0 1 0 8 0 M12 2v2 M12 20v2 M2 12h2 M20 12h2 " +
+            "M5 5l1.5 1.5 M17.5 17.5L19 19 M19 5l-1.5 1.5 M6.5 17.5L5 19",
+    )
+}

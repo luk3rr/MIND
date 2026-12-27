@@ -8,8 +8,8 @@ package com.luk3rr.mind.ui
 
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
 import com.luk3rr.mind.core.contract.TimeStatus
@@ -42,10 +42,10 @@ class ShellExtrasTest {
         val switch = QuickSwitch()
         show(ScriptedCore(ScriptedStudy(cards(1))), quickSwitch = switch)
         onNodeWithTag(STATUS_BAR_TAG).assertIsDisplayed()
-        onNodeWithText("☾ Tema escuro").assertIsDisplayed()
+        onNodeWithContentDescription("Tema escuro").assertIsDisplayed()
         onNodeWithTag("bar-theme").performClick()
         waitForIdle()
-        onNodeWithText("☀ Tema claro").assertIsDisplayed()
+        onNodeWithContentDescription("Tema claro").assertIsDisplayed()
         onNodeWithTag("bar-switch").performClick()
         waitForIdle()
         onNodeWithTag("switch-query").assertIsDisplayed()

@@ -43,10 +43,11 @@ internal class ShellChrome(
 )
 
 /** What a wide window has around the screens: the open workspace on the menu and the status bar. */
-internal fun chromeOf(model: AppModel, workspace: WorkspaceInfo, core: CoreApi, models: ShellModels) = ShellChrome(
-    switcher = { collapsed -> WorkspaceMenu(model, workspace, collapsed) },
-    statusBar = { StatusBar(core, workspace.id, models.configuracoes, enabled = !model.readOnly) },
-)
+internal fun chromeOf(model: AppModel, workspace: WorkspaceInfo, core: CoreApi, models: ShellModels, sync: SyncBar?) =
+    ShellChrome(
+        switcher = { collapsed -> WorkspaceMenu(model, workspace, collapsed) },
+        statusBar = { StatusBar(core, workspace.id, models.configuracoes, enabled = !model.readOnly, sync) },
+    )
 
 /**
  * The menu around the screen: in a wide window a menu at the side and a status bar under everything; below that width,
