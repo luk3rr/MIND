@@ -28,17 +28,15 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.round
-import androidx.compose.ui.window.Popup
-import androidx.compose.ui.window.PopupProperties
 import com.luk3rr.mind.core.mentions.MentionKind
 import com.luk3rr.mind.core.mentions.MentionTarget
+import com.luk3rr.mind.ui.controls.CursorPopup
 import com.luk3rr.mind.ui.controls.TOUCH_TARGET
 import com.luk3rr.mind.ui.theme.Corners
 import com.luk3rr.mind.ui.theme.LocalPalette
@@ -57,14 +55,14 @@ private val MentionKind.label: String
     }
 
 /**
- * The list under the cursor of what can be mentioned. It never takes the focus, so what is typed keeps going to the
- * description; the keys that move and choose are the field's.
+ * The list by the cursor of what can be mentioned, under it or over it, never under the keyboard. It never takes the
+ * focus, so what is typed keeps going to the description; the keys that move and choose are the field's.
  */
 @Composable
-internal fun MentionList(at: Offset, targets: List<MentionTarget>, chosen: Int, pick: (MentionTarget) -> Unit) {
+internal fun MentionList(cursor: Rect, targets: List<MentionTarget>, chosen: Int, pick: (MentionTarget) -> Unit) {
     val palette = LocalPalette.current
     val shape = RoundedCornerShape(Corners.control)
-    Popup(offset = at.round(), properties = PopupProperties(focusable = false)) {
+    CursorPopup(cursor) { room ->
         Surface(
             Modifier.width(LIST_WIDTH).border(1.dp, palette.line, shape).testTag("mention-list"),
             shape = shape,
@@ -73,7 +71,7 @@ internal fun MentionList(at: Offset, targets: List<MentionTarget>, chosen: Int, 
             val scroll = rememberScrollState()
             val row = remember { IntArray(1) }
             LaunchedEffect(chosen, targets) { scroll.animateScrollTo(chosen * row[0]) }
-            Column(Modifier.heightIn(max = LIST_HEIGHT).verticalScroll(scroll)) {
+            Column(Modifier.heightIn(max = minOf(LIST_HEIGHT, room)).verticalScroll(scroll)) {
                 if (targets.isEmpty()) {
                     Text("Nada encontrado.", Modifier.padding(Space.m), color = palette.muted)
                 }

@@ -207,7 +207,7 @@ internal fun MentionField(
         if (open && result != null) {
             val cursor = display.originalToTransformed(typing.value.selection.start)
                 .coerceAtMost(result.layoutInput.text.length)
-            MentionList(result.getCursorRect(cursor).bottomLeft, found, typing.chosen, ::pick)
+            MentionList(result.getCursorRect(cursor), found, typing.chosen, ::pick)
         }
         menu?.let { (asked, at) -> FieldMenu(mentions, typing, asked, at) { menu = null } }
     }
