@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>first-run-sync</title>
+<style>
+body{margin:0;background:transparent;font-family:var(--font-sans,system-ui);color:var(--foreground,#171717);font-size:14px}
+.bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.bar button{font:inherit;padding:6px 10px;border-radius:var(--radius,6px);border:1px solid var(--border,#ddd);background:var(--secondary,#eee);color:var(--secondary-foreground,#171717);cursor:pointer}
+.bar button.on{background:var(--primary,#171717);color:var(--primary-foreground,#fff)}
+#app{--bg:#282A36;--panel:#21222C;--raised:#343746;--line:#44475A;--text:#F8F8F2;--mut:#A7ABBE;--acc:#BD93F9;--onacc:#21222C;--err:#FF5555;
+ background:var(--bg);color:var(--text);padding:24px;border-radius:var(--radius,8px);min-height:420px}
+#app.light{--bg:#FFFBEB;--panel:#F5F0DC;--raised:#FFF;--line:#D9D4C0;--text:#1F1F1F;--mut:#5F5A45;--acc:#644AC9;--onacc:#FFF;--err:#CB3A2A}
+h1{font-size:24px;margin:0 0 8px}h2{font-size:16px;margin:0 0 6px}.mut{color:var(--mut);margin:0 0 12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px;margin-bottom:12px}
+.b{display:inline-block;font:inherit;border:1px solid var(--line);background:var(--raised);color:var(--text);border-radius:4px;padding:9px 14px;cursor:pointer}
+.p{background:var(--acc);color:var(--onacc);border-color:var(--acc)}.t{border:0;background:none;color:var(--acc);padding:9px 0;cursor:pointer;font:inherit}
+.row{display:flex;gap:8px;flex-wrap:wrap}.f{display:block;width:100%;box-sizing:border-box;margin:2px 0 10px;padding:9px;background:var(--bg);border:1px solid var(--line);border-radius:4px;color:var(--mut)}
+.n{border:1px solid var(--acc);border-radius:6px;padding:10px 12px;margin-bottom:12px}.e{border-color:var(--err);color:var(--err)}
+.col{max-width:560px}
+</style></head><body>
+<div class="bar" id="tabs"></div>
+<div id="app"><div class="col" id="v"></div></div>
+<script>
+const go=i=>{cur=i;document.getElementById('v').innerHTML=S[i][1];[...tabs.children].forEach((b,j)=>b.classList.toggle('on',j===i))};
+const join=(extra)=>`<button class="t" onclick="go(0)">‹ Voltar</button><h1>Sincronizar com outro aparelho</h1>
+<p class="mut">No aparelho que já tem os seus dados, abra <b>Dispositivos</b> e toque em <b>Parear novo</b>.</p>${extra}`;
+const form=(near)=>`<div class="card"><button class="b p" onclick="go(5)">Ler QR code</button> <span class="mut">(só no tablet)</span>
+<h2 style="margin-top:14px">Aparelhos na rede</h2>${near}
+Código do outro aparelho<span class="f">XXXX-XXXX</span>Endereço (IP:porta)<span class="f">192.168.0.10:47653</span>
+<button class="b p" onclick="go(5)">Parear</button></div>`;
+const S=[
+['1. Primeira tela',`<h1>MIND</h1><p class="mut">Como você quer começar?</p>
+<div class="card"><h2>Já uso o MIND em outro aparelho</h2><p class="mut">Traga para cá os workspaces, o plano e o acervo pela rede local.</p><button class="b p" onclick="go(1)">Sincronizar com outro aparelho</button></div>
+<div class="card"><h2>Primeira vez</h2><p class="mut">Comece vazio neste aparelho.</p><button class="b" onclick="go(6)">Começar do zero</button></div>
+<button class="t">Usar outra pasta de dados… (só no PC)</button>`],
+['2. Conectar',join(form('<p><button class="b">PC-da-sala (192.168.0.10)</button></p>'))],
+['Procurando',join(form('<p class="mut">Procurando aparelhos… Se o outro não aparecer, digite o código e o endereço que ele mostra.</p>'))],
+['Sem rede',join(`<div class="n e">Este aparelho não está em uma rede local. Conecte-o ao mesmo Wi-Fi (ou cabo) do outro aparelho.</div>`+form('<p class="mut">Sem rede.</p>'))],
+['Recusado',join(`<div class="n e">O outro aparelho recusou o pareamento. Confira o código ou gere um novo nele: cada código vale por 2 minutos.</div>`+form('<p><button class="b">PC-da-sala (192.168.0.10)</button></p>'))],
+['3. Recebendo',`<h1>Workspaces</h1><div class="n">Pareado com PC-da-sala. Recebendo os workspaces…</div>
+<div class="card"><h2>Biologia</h2><button class="b">Abrir</button></div><p class="mut">Os outros aparecem aqui conforme chegam.</p>`],
+['Lista vazia',`<h1>Workspaces</h1><div class="card"><p>Crie seu primeiro workspace ou traga os de outro aparelho.</p>
+<div class="row"><button class="b p">Novo workspace</button><button class="b" onclick="go(1)">Sincronizar com outro aparelho</button></div></div>
+<div class="row"><button class="b">Importar backup</button><button class="b">Backup das coleções…</button><button class="b">Trocar de pasta</button><button class="b">Acervo</button><button class="b">Dispositivos</button></div>`],
+];
+let cur=0;const tabs=document.getElementById('tabs');
+S.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s[0];b.onclick=()=>go(i);tabs.appendChild(b)});
+const th=document.createElement('button');th.textContent='Claro / escuro';th.onclick=()=>document.getElementById('app').classList.toggle('light');
+go(0);tabs.appendChild(th);
+</script></body></html>
