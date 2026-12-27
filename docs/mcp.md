@@ -72,6 +72,7 @@ Dois aparelhos sem contato podem dar o mesmo número: na sincronização o card 
 | `list_plan_subjects` | nenhum | Assuntos não apagados com `prefix`, as colunas (`uid`, `name`, `state` todo/doing/done, `taskCount`) e os nomes dos marcadores |
 | `list_plan_tasks` | todos opcionais: `subjectUid` ou `subject` (título), `prefix` (ex.: PORT), `lane` (nome), `state`, `marker`, `tag`, `dueFrom`, `dueTo` (yyyy-mm-dd), `includeSubtasks` (padrão true), `parentUid`, `limit` (padrão 100, até 300), `offset` | `total` e `tasks` com `uid`, `id`, `title`, `description` completa, `subject`, `lane`, `state`, `position` (1 é o topo da coluna), `markers`, `tags`, `dueDate`, `overdue`, `parentUid`, `subtasks` |
 | `get_plan_task` | `taskUid` | Uma tarefa com as `subtasks` |
+| `search_link_targets` | todos opcionais: `query`, `type` (material, book, card, subject), `workspaceId` (seus materiais vêm primeiro), `limit` (padrão 30, até 100) | `targets` com `type`, `name`, `where`, `ref` (para `add_plan_task_links`) e, em geral, `markdown` (a menção pronta para a descrição) |
 
 ### Plano (escrita)
 
@@ -86,6 +87,7 @@ Dois aparelhos sem contato podem dar o mesmo número: na sincronização o card 
 | `create_plan_task` | `title`, `subjectUid` ou `subject`; opcionais: `lane` (nome) ou `state`, `description` (markdown, várias linhas), `dueDate`, `markers` (nomes), `tags`, `parentUid`, e um de `position` (`start`/`end`), `afterTaskUid`, `beforeTaskUid` | Cria a tarefa (padrão: primeira coluna todo, no fim) e devolve `{"task": ...}` com o uid |
 | `create_plan_tasks` | `tasks` (lista de objetos com `title` e opcionais `description`, `dueDate`, `markers`, `tags`, `parentUid`, `lane`, `state`), `subjectUid` ou `subject`, `lane`/`state` para o lote e o mesmo local (`position`, `afterTaskUid`, `beforeTaskUid`) | Cria de 1 a 50 tarefas, **tudo ou nada**, na ordem dada; devolve `{"tasks": [...]}` na mesma ordem |
 | `update_plan_task` | `taskUid`; opcionais `title`, `description`, `dueDate` (`""` limpa), `markers`, `tags` (listas inteiras novas) | Muda só o que foi dado |
+| `add_plan_task_links` | `taskUid`, `links` (lista: `ref` de `search_link_targets`, ou `material:<workspaceId>:<materialId>`) | Escreve cada menção no fim da descrição, uma vez só, e devolve a tarefa |
 | `move_plan_task` | `taskUid`; `lane` ou `state`, e/ou `position`, `afterTaskUid` ou `beforeTaskUid` | Muda de coluna (vai ao fim se não houver posição) e/ou de lugar na coluna |
 | `reorder_plan_tasks` | `taskUids` (lista), `laneUid` (opcional, padrão a coluna da primeira) | As tarefas listadas tomam, na ordem dada, os lugares que já ocupavam; as outras da coluna não se mexem |
 | `complete_plan_task` | `taskUid` | Leva ao fim da primeira coluna done do assunto |
@@ -99,6 +101,22 @@ devolve o uid novo (`restoredFrom` diz o antigo); o arquivado continua arquivado
 
 Os marcadores (Teoria, Questões) são os do app; um nome desconhecido é erro. As colunas se escolhem pelo nome (sem
 diferenciar maiúsculas) ou pelo estado.
+
+### Menções na descrição
+
+A descrição de um card liga materiais, livros do Acervo, cards e assuntos; no app eles aparecem como `@Nome` e abrem com
+um clique. Para pôr um material num card, use `add_plan_task_links` (ou escreva o `markdown` de `search_link_targets`
+dentro da `description`) em vez de citar o nome do arquivo. A menção é um link Markdown com esquema próprio, guardado por
+identificador, por isso renomear ou mover não a quebra:
+
+```text
+[@Guia de crase](mind://material/<workspace>/<material>)
+[@Gramática](mind://book/<uid>)   [@PORT-7 Exercícios](mind://card/<uid>)   [@Português](mind://subject/<uid>)
+```
+
+Toda resposta com uma tarefa que tem menções traz a descrição com os nomes atuais e a lista `links` (`type`, `name`,
+`status`: `found`, `missing` ou `unreadable`, `ref` e, quando há, `workspaceId` e `materialId`, que servem para
+`material_chunks`).
 
 ### Estudo (por workspace)
 

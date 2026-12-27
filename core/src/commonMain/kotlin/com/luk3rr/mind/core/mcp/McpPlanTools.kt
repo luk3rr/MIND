@@ -24,7 +24,9 @@ private fun McpToolKit.planTool(
     writes: Boolean,
     call: suspend (JsonObject) -> Result<JsonElement>,
 ): McpTool {
-    val resolving: suspend (JsonObject) -> Result<JsonElement> = { call(withUids(it)) }
+    val resolving: suspend (JsonObject) -> Result<JsonElement> = { args ->
+        call(withUids(args)).map { withLinks(it) }
+    }
     return McpTool(
         name,
         description,
@@ -107,6 +109,22 @@ internal fun McpToolKit.planReadTools(): List<McpTool> = listOf(
             }
         }
     },
+)
+
+internal fun McpToolKit.linkReadTools(): List<McpTool> = listOf(
+    planTool(
+        "search_link_targets",
+        "Find what a task description can link to: materials of any workspace, books, cards of the plan and " +
+            "subjects. Each target has a 'ref' for add_plan_task_links and, mostly, the 'markdown' that writes the " +
+            "link inside a description.",
+        schemaOf(
+            Arg("query", STR, "Words of the name; empty lists everything", false),
+            Arg("type", STR, "material, book, card or subject", false),
+            Arg("workspaceId", INT, "List the materials of this workspace first", false),
+            Arg("limit", INT, "Most targets (default 30, up to 100)", false),
+        ),
+        writes = false,
+    ) { args -> decode<LinkSearch>(args) { searchLinkTargets(it) } },
 )
 
 internal fun McpToolKit.planWriteTools(): List<McpTool> =
@@ -249,6 +267,22 @@ private fun McpToolKit.planChangeTools(): List<McpTool> = listOf(
         ),
         writes = true,
     ) { args -> decode<PlanTaskChange>(args) { updateTask(it) } },
+    planTool(
+        "add_plan_task_links",
+        "Link things to a task: each link is written at the end of its description, where the person can open it. " +
+            "Use this instead of writing the name of a file. Answers the task as it is now.",
+        schemaOf(
+            Arg("taskUid", STR, "The task"),
+            Arg(
+                "links",
+                ARR,
+                "Each a 'ref' from search_link_targets, or material:<workspaceId>:<materialId> (see list_materials)",
+                true,
+                LIST_OF_TEXT,
+            ),
+        ),
+        writes = true,
+    ) { args -> decode<LinksAdded>(args) { addLinks(it) } },
     planTool(
         "move_plan_task",
         "Move a task to another column (by name or state) and/or to another place in its column. Without a column " +

@@ -19,7 +19,8 @@ class McpToolbox(private val core: CoreApi) {
     private val kit = McpToolKit(core)
 
     val tools: List<McpTool> =
-        kit.readTools() + kit.studyTools() + kit.planReadTools() + kit.writeTools() + kit.planWriteTools()
+        kit.readTools() + kit.studyTools() + kit.planReadTools() + kit.linkReadTools() + kit.writeTools() +
+            kit.planWriteTools()
 
     /** The versions of the databases, for `server_info`. */
     fun schemaVersions(): Map<String, String> = core.schemaVersions
