@@ -78,7 +78,7 @@ Todos em `com.luk3rr.mind.ui.controls`, com os mesmos nomes e parâmetros dos do
 | Ação discreta ou de navegação | `TextButton` | Só o texto, na cor de destaque |
 | Ação que destrói ou descarta algo | `DangerButton` | Como o `OutlinedButton`, com o texto em `danger`; com `confirm`, o botão da confirmação, preenchido em `danger` |
 | Rodapé de diálogo que também destrói | `DialogFooter` | A ação destrutiva sozinha à esquerda; "Cancelar" e a principal juntas à direita |
-| Escolher uma entre várias opções | `SelectBox` | Rebaixado, "Rótulo: valor" e seta para baixo |
+| Escolher uma entre muitas opções, ou uma lista que cresce (material, tópico, papel, ordem) | `Chooser`, sobre o `SelectBox` | Rebaixado, "Rótulo: valor" e seta para baixo |
 | Tags de algo, com as já existentes para escolher | `TagPicker` | Campo "Nova tag" com sugestões sem diferenciar maiúsculas (Enter adiciona, setas escolhem), as tags usadas como botões e as da coisa como "#tag ×" |
 | Escolher uma data | `DateField` | Botão com a data (ou "Escolher data") que abre o calendário embaixo; nunca se digita; "Sem data" limpa |
 | Digitar | `OutlinedTextField` | Rótulo acima e caixa compacta; em buscas e filtros, só o `placeholder` |
@@ -88,13 +88,13 @@ Todos em `com.luk3rr.mind.ui.controls`, com os mesmos nomes e parâmetros dos do
 | O menu de contexto de um cartão, linha ou aba | `ContextMenuArea` em volta dele | As mesmas ações, abertas onde se pressionou |
 | Comparar dados | `DataTable` com `TableColumn` | Cabeçalho discreto em maiúsculas, linhas listradas, números à direita |
 | Mudar várias coisas de uma vez | `BulkBar` com `BulkAction` | Painel logo acima da lista; ver "Seleção em lote" |
-| Escolher uma entre poucas opções | `Segmented` | Todas à vista numa moldura rebaixada, a escolhida preenchida; quebra linha quando não cabe (Gerar itens; "Renderizado" e "Texto" na descrição da tarefa, que tem alça de altura no diálogo largo, com "Expandir") |
+| Escolher uma entre poucas opções fixas (tipo, situação, tema, período, resposta) | `SegmentedChoice` (ou `Segmented`, por posição) | Todas à vista numa moldura rebaixada, a escolhida preenchida; quebra linha quando não cabe (Gerar itens, "Novo item", filtros da Revisão e da Importação, Aparência; "Renderizado" e "Texto" na descrição da tarefa, que tem alça de altura no diálogo largo, com "Expandir") |
 | Explicar um campo ou um bloco | `HelpButton`, ao lado do rótulo | "?" discreto que abre o texto no clique e no toque; a tela não traz parágrafos de instrução, só os erros |
 | Estado de algo | `Pill` | Etiqueta na cor do estado; nunca se clica |
 | Comparar uma taxa | `Meter`, junto do número | Barra curta |
 | Andamento em duas partes (feito e em andamento) | `SplitMeter`, junto da contagem em texto | Barra curta com o feito e o em andamento em tons diferentes |
 | Painel ao lado de uma tela | `SidePanelLayout`, com `PanelTabs` e `PanelRow` | Fixo ao lado; sem espaço (menos de 700 dp), gaveta sobre o conteúdo; as abas do painel seguem o padrão das abas da moldura: a atual na cor do painel, unida ao conteúdo, e as demais recuadas na barra da cor `frame`, com cantos só em cima |
-| Coleções de workspaces | `CollectionPanel` em um `SidePanelLayout` (tela Workspaces) | "Todos os workspaces", "Sem coleção" e cada coleção com a contagem; o menu (⋯) tem Renomear e Apagar; os cartões mostram as coleções e têm "Coleções…" |
+| Coleções de workspaces | `CollectionPanel` em um `SidePanelLayout` (tela Workspaces) | "Todos os workspaces", "Sem coleção" e cada coleção com a contagem; o menu "Mais" tem Renomear e Apagar; os cartões mostram as coleções e têm "Abrir" e "Mais" (Exportar, Coleções…, Renomear, Apagar) |
 | Coisas com capa (Materiais e Acervo) | `CoverCard` numa grade `CoverColumns` | Colunas pela largura, no mínimo duas; capa em retrato (ou a inicial do título sobre `surfaceVariant` enquanto não há capa), título em duas linhas, uma linha discreta (tipo ou autor), a situação em uma `Pill` só quando há o que dizer, e "Mais" embaixo. O clique abre a leitura. A grade tem barra de rolagem arrastável (`GridScrollbar`, só no desktop) e, longe do topo, o botão "↑ Voltar ao topo" no canto de baixo. No Acervo, o cartão mostra ainda "Oculto", o progresso e onde está o arquivo, e esmaece quando o livro não abre |
 | Faixa de filtro de uma lista de materiais | `TagFilter` (Biblioteca e Gerar itens) | As tags como botões; a tag ativa é preenchida e leva ×; várias somam com E; "Limpar filtro" aparece enquanto algo filtra |
 | "Detalhes" de um material ou livro | `DetailsDialog` com `Fact` | O nome no título, rótulos numa coluna, "Fechar" em texto e "Abrir" como ação principal |
@@ -103,12 +103,18 @@ Todos em `com.luk3rr.mind.ui.controls`, com os mesmos nomes e parâmetros dos do
 
 Regras de uso:
 
-- **Menu de contexto:** tudo que tem "Mais" ou "⋯" responde ao botão direito e ao toque longo, com o menu no ponteiro.
+- **Menu de contexto:** tudo que tem "Mais" responde ao botão direito e ao toque longo, com o menu no ponteiro.
   Onde segurar o dedo já significa outra coisa (arrastar no quadro), só o botão direito. Abas fecham com o botão do meio.
 - **Abrir:** "Abrir", "Abrir em nova janela" e "Abrir no sistema", sempre com esses nomes.
 - Esc no PC e o voltar do Android fecham só o que está por cima, nesta ordem: menu, diálogo ou pergunta aberta, campo
   (só tira o foco), tela. Quem abre algo por cima sem usar `Dialog` ou menu registra o próprio `SystemBack`.
 - Uma `Button` por área. Duas ações principais lado a lado é erro.
+- Ação que se repete por linha ou por cartão ("Abrir", "Revisar", "Aprovar", "Salvar") é `OutlinedButton`: a
+  principal é a da área ("Novo workspace", "Adicionar arquivos", "Aprovar os N rascunhos"). O cronômetro nunca é a
+  ação principal.
+- "Mais" é o único rótulo de um menu de ações (nunca "⋯"); um cartão mostra a ação do dia a dia e "Mais".
+- Escolha de uma opção: poucas e fixas em `SegmentedChoice`, muitas ou que crescem em `Chooser`. Não há chips:
+  `FilterChip` é barrado por `scripts/check-ui-style.sh`. Marcar várias é com `Checkbox` ou botões de alternar.
 - Só pede confirmação o que não tem volta. Descartar um item (dá para restaurar) e "Limpar a página" (tem desfazer)
   agem na hora; apagar, esquecer um aparelho, remover um livro ou uma chave, limpar o histórico e substituir dados
   perguntam antes.
