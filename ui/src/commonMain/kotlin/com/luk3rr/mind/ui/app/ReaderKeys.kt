@@ -123,8 +123,8 @@ internal class ReaderKeys(
     }
 
     private fun zoomShortcut(key: Key): (() -> Unit)? = when (key) {
-        Key.Equals, Key.Plus, Key.NumPadAdd -> { -> model.zoomBy(ZOOM_STEP, zoom()) }
-        Key.Minus, Key.NumPadSubtract -> { -> model.zoomBy(-ZOOM_STEP, zoom()) }
+        Key.Equals, Key.Plus, Key.NumPadAdd -> { -> model.zoomBy(true, zoom()) }
+        Key.Minus, Key.NumPadSubtract -> { -> model.zoomBy(false, zoom()) }
         Key.Zero, Key.NumPad0 -> model::fit
         else -> null
     }

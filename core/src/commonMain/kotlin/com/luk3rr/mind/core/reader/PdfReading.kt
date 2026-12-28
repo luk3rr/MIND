@@ -35,7 +35,7 @@ private const val CACHED_PAGES = 12
 private const val HUNDREDTHS = 100
 
 /** The scale to draw an area of [points] square points, lowered when the picture would pass [MAX_PIXELS]. */
-internal fun safeScale(asked: Double, points: Double) = min(asked, sqrt(MAX_PIXELS / max(points, 1.0)))
+fun safeScale(asked: Double, points: Double) = min(asked, sqrt(MAX_PIXELS / max(points, 1.0)))
 
 /**
  * A readable PDF: where it is, its title and the size of its pages. [version] says which state of the file this is, so

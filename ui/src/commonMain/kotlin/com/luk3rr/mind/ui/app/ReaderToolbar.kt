@@ -92,9 +92,13 @@ private fun Group(content: @Composable () -> Unit) {
 
 @Composable
 private fun Zoom(model: ReaderModel, shown: ShownZoom) {
-    Action("−", "reader-zoom-out", shown.value > MIN_ZOOM) { model.zoomBy(-ZOOM_STEP, shown.value) }
+    Action("−", "reader-zoom-out", shown.value > model.zoomBounds.min) {
+        model.zoomBy(false, shown.value)
+    }
     Text("${(shown.value * PERCENT).toInt()}%", Modifier.testTag("reader-zoom"))
-    Action("+", "reader-zoom-in", shown.value < MAX_ZOOM) { model.zoomBy(ZOOM_STEP, shown.value) }
+    Action("+", "reader-zoom-in", shown.value < model.zoomBounds.max) {
+        model.zoomBy(true, shown.value)
+    }
     Action("Ajustar à largura", "reader-fit", model.zoom != null, model::fit)
 }
 

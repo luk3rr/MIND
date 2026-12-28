@@ -65,12 +65,13 @@ import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.contract.PageBox
 import com.luk3rr.mind.core.contract.PageSize
 import com.luk3rr.mind.core.contract.ReaderInfo
+import com.luk3rr.mind.core.reader.safeScale
 import com.luk3rr.mind.ui.theme.PageMarks
 import kotlin.math.exp
+import kotlin.math.min
 import kotlin.math.roundToInt
 
 private val GAP = 16.dp
-private val MARGIN = 32.dp
 
 /** Where a cited passage or a found text sits on screen: this far down the area, never above its page. */
 private const val CITED_LINE = 0.3f
@@ -80,15 +81,21 @@ private const val READ_LINE = 0.25f
 
 /** Pages are drawn at twentieths of a pixel per point, so small changes of width reuse a drawing. */
 private const val SCALE_STEPS = 20.0
-private const val MIN_SCALE = 0.25
-private const val MAX_SCALE = 4.0
+private const val MIN_SCALE = 0.1
 private const val WHEEL_ZOOM = 0.1f
 
 /** The sizes of the area and of the pages in it. */
-private class Layout(val info: ReaderInfo, val width: Dp, val height: Dp, private val chosen: Float?) {
+private class Layout(
+    val info: ReaderInfo,
+    val width: Dp,
+    val height: Dp,
+    private val chosen: Float?,
+    private val density: Float,
+) {
     /** A fixed zoom for every page, or each page as wide as the area (pages of other widths included). */
-    fun zoomOf(page: Int): Float =
-        chosen ?: ((width - MARGIN).value / info.pages[page - 1].width.toFloat()).coerceIn(MIN_ZOOM, MAX_ZOOM)
+    fun zoomOf(page: Int): Float = info.pages[page - 1].let {
+        min(chosen ?: fitWidthZoom(it, width.value), measurableZoom(it, density))
+    }
 
     val widest: Dp get() = (1..info.pageCount).maxOf { info.pages[it - 1].width.toFloat() * zoomOf(it) }.dp
 
@@ -163,8 +170,12 @@ internal fun ReaderPages(
                 model.geometry.areaHeight = it.size.height.toFloat()
             }.testTag("reader-area"),
     ) {
-        val layout = Layout(info, maxWidth, maxHeight, model.zoom)
+        val layout = Layout(info, maxWidth, maxHeight, model.zoom, density)
         val zoom = layout.zoomOf(model.page)
+        val bounds = remember(info, maxWidth, maxHeight, density) {
+            zoomBounds(info.pages, maxWidth.value, maxHeight.value, density)
+        }
+        LaunchedEffect(model, bounds) { model.zoomBounds = bounds }
         LaunchedEffect(zoom) {
             shown.value = zoom
             touch.shown = zoom
@@ -324,7 +335,11 @@ private fun ContinuousPages(model: ReaderModel, layout: Layout, zoom: Float) {
 @Composable
 private fun PageView(model: ReaderModel, size: PageSize, number: Int, zoom: Float) {
     val density = LocalDensity.current.density
-    val scale = ((zoom * density * SCALE_STEPS).roundToInt() / SCALE_STEPS).coerceIn(MIN_SCALE, MAX_SCALE)
+    // Sharp up to the largest picture that is drawn; past it the same picture is stretched instead of drawn again.
+    val scale = safeScale(
+        ((zoom * density * SCALE_STEPS).roundToInt() / SCALE_STEPS).coerceAtLeast(MIN_SCALE),
+        size.width * size.height,
+    )
     var picture: ImageBitmap? by remember(model, number) { mutableStateOf(null) }
     LaunchedEffect(model, number, scale) {
         model.image(number, scale)?.let { drawn -> picture = decodePicture(drawn.png) }

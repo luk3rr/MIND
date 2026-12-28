@@ -26,11 +26,6 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlin.math.roundToInt
-
-internal const val MIN_ZOOM = 0.5f
-internal const val MAX_ZOOM = 3f
-internal const val ZOOM_STEP = 0.25f
 
 /** The longest passage that can be asked to be found on a page. */
 private const val LONGEST_QUOTE = 2000
@@ -90,6 +85,9 @@ class ReaderModel(
     /** The chosen zoom (1 is a point for each dp), or `null` to fit the width. */
     var zoom: Float? by mutableStateOf(null)
         private set
+
+    /** The zooms this document can be seen at, which the pages report from their sizes and the area's. */
+    internal var zoomBounds by mutableStateOf(ZoomBounds())
 
     /** Whether the pages are scrolled one after the other; the person's choice for every PDF. */
     val continuous: Boolean get() = reading.continuous
@@ -202,7 +200,8 @@ class ReaderModel(
                 cited = locate()
                 outline = (source.outline() as? Result.Ok)?.data?.entries.orEmpty()
                 source.savedContinuous?.let(reading::restore)
-                zoom = (source.savedZoom ?: leftZoom)?.coerceIn(MIN_ZOOM, MAX_ZOOM)
+                // Not held to the bounds: they are only known once the pages are on screen.
+                zoom = (source.savedZoom ?: leftZoom)?.takeIf { it > 0f && it.isFinite() }
                 page = first
                 spot.page = first
                 jump = PageJump(first, cited.minOfOrNull { it.y })
@@ -228,12 +227,12 @@ class ReaderModel(
         if (next in 1..total) page = next
     }
 
-    /** Moves the zoom to the next quarter from [shown], the zoom on screen. */
-    fun zoomBy(delta: Float, shown: Float) = zoomTo(((shown + delta) / ZOOM_STEP).roundToInt() * ZOOM_STEP)
+    /** Moves the zoom one step closer or farther from [shown], the zoom on screen. */
+    fun zoomBy(closer: Boolean, shown: Float) = zoomTo(zoomStep(shown, closer))
 
     /** The pages keep the point on screen: the screen rescales its scroll, so there is no jump to ask for. */
     fun zoomTo(value: Float) {
-        zoom = value.coerceIn(MIN_ZOOM, MAX_ZOOM)
+        zoom = value.coerceIn(zoomBounds.min, zoomBounds.max)
     }
 
     fun fit() {

@@ -231,7 +231,7 @@ internal class ReaderTouch(
             if (down.size < 2) break
             val apart = (down[0].position - down[1].position).getDistance().coerceAtLeast(CLOSEST_PINCH)
             if (from == 0f) from = apart
-            val factor = (apart / from).coerceIn(MIN_ZOOM / shown, MAX_ZOOM / shown)
+            val factor = (apart / from).coerceIn(model.zoomBounds.min / shown, model.zoomBounds.max / shown)
             pinch = Pinch(factor, (down[0].position + down[1].position) / 2f)
             event = awaitPointerEvent(PointerEventPass.Initial)
         }
