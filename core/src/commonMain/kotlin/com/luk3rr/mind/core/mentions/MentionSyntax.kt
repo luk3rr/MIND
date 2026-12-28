@@ -12,6 +12,10 @@ enum class MentionKind(val wire: String) {
     BOOK("book"),
     CARD("card"),
     SUBJECT("subject"),
+    ;
+
+    /** Whether what it points to may have pages: a book, or a material that is a PDF. */
+    val paged: Boolean get() = this == MATERIAL || this == BOOK
 }
 
 /**
@@ -20,13 +24,17 @@ enum class MentionKind(val wire: String) {
  */
 data class MentionRef(val kind: MentionKind, val uid: String, val workspaceUid: String? = null)
 
-/** A mention as it is written: what it points to and the name it had when it was last saved. */
-data class Mention(val ref: MentionRef, val label: String)
+/**
+ * A mention as it is written: what it points to, the name it had when it was last saved and, for a book or a material,
+ * the page it cites.
+ */
+data class Mention(val ref: MentionRef, val label: String, val page: Int? = null)
 
 /** A mention found in a text, taking the characters [start] (inclusive) to [end] (exclusive). */
 data class FoundMention(val start: Int, val end: Int, val mention: Mention)
 
 private const val SCHEME = "mind://"
+private const val PAGE = "page"
 private const val HEX = 16
 private const val BYTE = 0xFF
 
@@ -37,10 +45,13 @@ private const val ESCAPED = "\\[]*_`~<>"
 
 /**
  * A mention in the Markdown of a description: a link with its own scheme, `[@Name](mind://card/<uid>)`, which other
- * readers of Markdown show as a link with the last known name.
+ * readers of Markdown show as a link with the last known name. A cited page is an empty link right after it,
+ * `[](mind://page/12)`: versions that do not know it still read the mention, and it shows nothing when rendered.
  */
 object MentionSyntax {
-    private val LINK = Regex("""\[@?((?:\\.|[^\\\[\]\n])*)]\(mind://([a-z]+)/([^()\s]+)\)""")
+    private val LINK = Regex(
+        """\[@?((?:\\.|[^\\\[\]\n])*)]\(mind://([a-z]+)/([^()\s]+)\)(?:\[]\(mind://$PAGE/([^()\s]*)\))?""",
+    )
     private val CODE = Regex("""(?m)^(```|~~~)[\s\S]*?(^\1|\z)|(`+)[^\n]*?\3""")
 
     fun uri(ref: MentionRef): String {
@@ -61,15 +72,21 @@ object MentionSyntax {
         }
     }
 
-    fun markdown(mention: Mention): String = "[@${escape(mention.label)}](${uri(mention.ref)})"
+    fun markdown(mention: Mention): String {
+        val page = mention.page?.takeIf { it > 0 && mention.ref.kind.paged }
+        val mark = page?.let { "[]($SCHEME$PAGE/$it)" }.orEmpty()
+        return "[@${escape(mention.label)}](${uri(mention.ref)})$mark"
+    }
 
     /** The mentions of a text, in order; what is written as code is left as it is. */
     fun find(text: String): List<FoundMention> {
         val code = CODE.findAll(text).map { it.range }.toList()
         return LINK.findAll(text).filter { match -> code.none { match.range.first in it } }.mapNotNull { match ->
             val (label, kind, path) = match.destructured
+            val mark = match.groupValues.last()
             val ref = parseUri("$SCHEME$kind/$path") ?: return@mapNotNull null
-            FoundMention(match.range.first, match.range.last + 1, Mention(ref, unescape(label)))
+            val page = mark.toIntOrNull()?.takeIf { it > 0 && ref.kind.paged }
+            FoundMention(match.range.first, match.range.last + 1, Mention(ref, unescape(label), page))
         }.toList()
     }
 
@@ -87,7 +104,7 @@ object MentionSyntax {
 
     /** The text with the names of its mentions brought up to date; a name that is not known stays. */
     fun relabel(text: String, name: (MentionRef) -> String?): String = replace(text) { found ->
-        name(found.mention.ref)?.takeIf { it != found.mention.label }?.let { markdown(Mention(found.mention.ref, it)) }
+        name(found.mention.ref)?.takeIf { it != found.mention.label }?.let { markdown(found.mention.copy(label = it)) }
     }
 
     /** The text without one mention, and without the space it leaves doubled. */

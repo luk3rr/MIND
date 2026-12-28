@@ -138,9 +138,16 @@ class AppModel(
 
     internal fun openBook(book: BookView) = openBook(book.uid, book.title)
 
-    internal fun openBook(uid: String, title: String) {
-        if (acervo.raiseWindow(uid)) return
-        showHere(pdfs.tab(PdfKey.Book(uid), "Acervo", title))
+    /** Opens a book in its tab, or its window when it has one; [page] is only visited. */
+    internal fun openBook(uid: String, title: String, page: Int? = null) {
+        if (acervo.raiseWindow(uid, page)) return
+        val tab = pdfs.tab(PdfKey.Book(uid), "Acervo", title)
+        showHere(tab)
+        visit(tab, page)
+    }
+
+    private fun visit(pdf: OpenPdf, page: Int?) {
+        if (page != null) pdf.session?.model?.visit(page)
     }
 
     /** Set by the screens of the open workspace, to hear of the pages remembered by the tabs of the reader. */
@@ -181,8 +188,10 @@ class AppModel(
         }
     }
 
-    /** Shows a tab, entering the workspace of its material when the person is somewhere else. */
-    suspend fun selectPdf(pdf: OpenPdf) {
+    /**
+     * Shows a tab, entering the workspace of its material when the person is somewhere else; [page] is only visited.
+     */
+    suspend fun selectPdf(pdf: OpenPdf, page: Int? = null) {
         val key = pdf.key
         if (key is PdfKey.Material && openWorkspaceId != key.workspaceId) {
             val listed = (core?.listWorkspaces() as? Result.Ok)?.data?.workspaces ?: return
@@ -193,6 +202,7 @@ class AppModel(
             goTo(Section.BIBLIOTECA)
         }
         showHere(pdf)
+        visit(pdf, page)
     }
 
     /** The tab [by] places away; with the reader out of sight, brings back the one that was there. */

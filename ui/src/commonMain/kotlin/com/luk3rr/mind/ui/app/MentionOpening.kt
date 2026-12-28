@@ -23,15 +23,15 @@ internal fun rememberMentionOpener(screen: ShellScreen): MentionOpener {
     val models = screen.models
     val windows = LocalPdfWindow.current != null
     return remember(model, models, windows) {
-        MentionOpener(windows) { target, inWindow ->
+        MentionOpener(windows) { target, page, inWindow ->
             scope.launch {
-                if (inWindow) openApart(model, models, target) else openHere(model, target)
+                if (inWindow) openApart(model, models, target, page) else openHere(model, target, page)
             }
         }
     }
 }
 
-private suspend fun openHere(model: AppModel, target: MentionTarget) {
+private suspend fun openHere(model: AppModel, target: MentionTarget, page: Int?) {
     when (target.kind) {
         MentionKind.CARD -> {
             val planning = model.planning
@@ -46,28 +46,28 @@ private suspend fun openHere(model: AppModel, target: MentionTarget) {
             model.planning.openBoard(target.uid)
         }
 
-        MentionKind.BOOK -> openMentionedBook(model, target)
+        MentionKind.BOOK -> openMentionedBook(model, target, page)
 
-        MentionKind.MATERIAL -> openMaterial(model, target)
+        MentionKind.MATERIAL -> openMaterial(model, target, page)
     }
 }
 
-private fun openMentionedBook(model: AppModel, target: MentionTarget) {
+private fun openMentionedBook(model: AppModel, target: MentionTarget, page: Int?) {
     // A book already in a window of its own only has to come forward; the card stays where it is.
-    if (model.acervo.raiseWindow(target.uid)) return
+    if (model.acervo.raiseWindow(target.uid, page)) return
     val boards = model.planning.boards
     boards.setAside(model.planning.board)
-    model.openBook(target.uid, target.name)
+    model.openBook(target.uid, target.name, page)
     if (model.pdfs.visible == null) boards.resume(model.planning.board)
 }
 
-private suspend fun openMaterial(model: AppModel, target: MentionTarget) {
+private suspend fun openMaterial(model: AppModel, target: MentionTarget, page: Int?) {
     val id = target.materialId ?: return
     val workspace = workspaceOf(model, target) ?: return
     val boards = model.planning.boards
     boards.setAside(model.planning.board)
-    if (target.isPdf) {
-        model.selectPdf(model.pdfs.tab(PdfKey.Material(workspace.id, id), workspace.name, "PDF"))
+    if (target.paged) {
+        model.selectPdf(model.pdfs.tab(PdfKey.Material(workspace.id, id), workspace.name, "PDF"), page)
     } else {
         model.pendingChunks = ChunkTarget(id)
         if (!model.isInside(workspace.id)) model.open(workspace)
@@ -81,17 +81,17 @@ private suspend fun openMaterial(model: AppModel, target: MentionTarget) {
 }
 
 /** A window of its own leaves the card where it is. */
-private suspend fun openApart(model: AppModel, models: ShellModels, target: MentionTarget) {
+private suspend fun openApart(model: AppModel, models: ShellModels, target: MentionTarget, page: Int?) {
     if (target.kind == MentionKind.BOOK) {
         val root = model.acervo.root
         val books = (model.core?.acervo?.load(root) as? Result.Ok)?.data?.books.orEmpty()
-        books.firstOrNull { it.uid == target.uid }?.let { model.acervo.openWindow(it) }
+        books.firstOrNull { it.uid == target.uid }?.let { model.acervo.openWindow(it, page) }
         return
     }
     val id = target.materialId ?: return
     val workspace = workspaceOf(model, target) ?: return
     if (workspace.id != models.workspaceId && model.core?.openWorkspace(workspace.id) !is Result.Ok) return
-    models.windows.show(ReaderTarget(id), from = workspace.id)
+    models.windows.show(ReaderTarget(id), from = workspace.id, visit = page)
 }
 
 private suspend fun workspaceOf(model: AppModel, target: MentionTarget): WorkspaceInfo? =

@@ -42,6 +42,7 @@ import com.luk3rr.mind.ui.controls.SidePanelLayout
 import com.luk3rr.mind.ui.controls.TOUCH_TARGET
 import com.luk3rr.mind.ui.controls.TextButton
 import com.luk3rr.mind.ui.controls.hasRoomForSidePanel
+import com.luk3rr.mind.ui.theme.LocalPalette
 import com.luk3rr.mind.ui.theme.Space
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
@@ -159,6 +160,7 @@ private fun OpenPdf(model: ReaderModel, novo: NovoItemModel, controls: PdfContro
 @Composable
 private fun Outcomes(model: ReaderModel, novo: NovoItemModel) {
     model.error?.let { Notice(it, MaterialTheme.colorScheme.error) }
+    model.notice?.let { Notice(it, LocalPalette.current.warning) }
     novo.created?.let { Text(it, Modifier.testTag("reader-created")) }
     if (model.selection.attached) Text("Imagem anexada ao item.", Modifier.testTag("reader-attached"))
 }

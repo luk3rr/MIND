@@ -9,6 +9,7 @@ package com.luk3rr.mind.ui
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
@@ -37,15 +38,18 @@ import kotlin.test.assertEquals
 
 private val OTHER_CARD = MentionRef(MentionKind.CARD, "t1")
 private val DELETED_CARD = MentionRef(MentionKind.CARD, "gone")
+private val BOOK = MentionRef(MentionKind.BOOK, "b1")
 
 @OptIn(ExperimentalTestApi::class)
 @Suppress("TooManyFunctions") // one test per behaviour, and the steps they share
 class MentionScreensTest {
+    private val reader = ScriptedReader(pages = 3).apply { lastPage = 1 }
     private val mentions = object : MentionsApi {
         override suspend fun index() = Result.Ok(
             MentionIndex(
                 listOf(
                     MentionTarget(MentionKind.CARD, "t1", "Crase e regência", "Álgebra"),
+                    MentionTarget(MentionKind.BOOK, "b1", "Gramática", "Acervo", pages = 300),
                     MentionTarget(MentionKind.SUBJECT, "s0", "Álgebra", "Plano"),
                     MentionTarget(MentionKind.SUBJECT, "s1", "Biologia", "Plano"),
                     MentionTarget(
@@ -58,6 +62,17 @@ class MentionScreensTest {
                         materialId = 1,
                         materialKind = "md",
                     ),
+                    MentionTarget(
+                        MentionKind.MATERIAL,
+                        "m2",
+                        "Atlas",
+                        "Biologia",
+                        workspaceUid = "w",
+                        workspaceId = 1,
+                        materialId = 1,
+                        materialKind = "pdf",
+                        pages = 3,
+                    ),
                 ),
             ),
         )
@@ -69,7 +84,14 @@ class MentionScreensTest {
             planning.createTask(TaskDraft("s0", "s0-l0", "um", description = description))
             planning.createTask(TaskDraft("s0", "s0-l0", "dois"))
         }
-        show(ScriptedCore(ScriptedStudy(cards(1)), planning = planning, mentions = mentions), width = 1100)
+        val core = ScriptedCore(
+            ScriptedStudy(cards(1)),
+            planning = planning,
+            mentions = mentions,
+            library = library(),
+            reader = reader,
+        )
+        show(core, width = 1100)
         goTo(Section.PLANO)
         waitForIdle()
         press("band-s0")
@@ -107,6 +129,35 @@ class MentionScreensTest {
         onNodeWithTag("mention-list").assertDoesNotExist()
         onNode(hasText("ler @Crase e regência", substring = true), true).assertExists()
         assertEquals("ler ${MentionSyntax.markdown(Mention(OTHER_CARD, "Crase e regência"))} ", saved(planning))
+    }
+
+    @Test
+    fun aPageTypedAfterTheNameIsWrittenWithTheMention() = runComposeUiTest {
+        val planning = open("")
+        onNodeWithTag("task-description").performScrollTo().performTextInput("@gram:999")
+        waitForIdle()
+        // Beyond the last page is the last page, and the row says which will be written.
+        onNode(hasText("p. 300") and hasAnyAncestor(hasTestTag("mention-list")), true).assertExists()
+        onNodeWithTag("task-description").performKeyInput { pressKey(Key.Enter) }
+        waitForIdle()
+
+        onNode(hasText("@Gramática · p. 300", substring = true), true).assertExists()
+        assertEquals("${MentionSyntax.markdown(Mention(BOOK, "Gramática", 300))} ", saved(planning))
+    }
+
+    @Test
+    fun thePageOfAMentionIsSetFromItsMenu() = runComposeUiTest {
+        val planning = open(MentionSyntax.markdown(Mention(BOOK, "Gramática")))
+        val rendered = hasText("@Gramática", substring = true) and
+            hasAnyAncestor(hasTestTag("task-description-rendered"))
+        onNode(rendered, true).performTouchInput { click(centerLeft + percentOffset(0.02f, 0f)) }
+        waitForIdle()
+        press("mention-page")
+        onNodeWithTag("mention-page-field").performTextInput("42")
+        press("mention-page-confirm")
+
+        onNode(hasText("@Gramática · p. 42", substring = true), true).assertExists()
+        assertEquals(MentionSyntax.markdown(Mention(BOOK, "Gramática", 42)), saved(planning))
     }
 
     @Test
@@ -176,6 +227,17 @@ class MentionScreensTest {
 
     private fun ComposeUiTest.assertCardBack() {
         onNode(hasText("um") and hasAnyAncestor(hasTestTag("task-window")), true).assertExists()
+    }
+
+    @Test
+    fun openingAMentionWithAPageShowsThatPageAndKeepsWhereThePersonStopped() = runComposeUiTest {
+        open(MentionSyntax.markdown(Mention(MentionRef(MentionKind.MATERIAL, "m2", "w"), "Atlas", 2)))
+        openMention("Atlas · p. 2")
+        mainClock.advanceTimeBy(2_000)
+        waitForIdle()
+
+        onNodeWithTag("reader-position").assertTextContains("Página 2 de 3")
+        assertEquals(emptyList(), reader.saved.toList())
     }
 
     @Test

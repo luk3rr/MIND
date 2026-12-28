@@ -59,7 +59,13 @@ private val MentionKind.label: String
  * focus, so what is typed keeps going to the description; the keys that move and choose are the field's.
  */
 @Composable
-internal fun MentionList(cursor: Rect, targets: List<MentionTarget>, chosen: Int, pick: (MentionTarget) -> Unit) {
+internal fun MentionList(
+    cursor: Rect,
+    targets: List<MentionTarget>,
+    chosen: Int,
+    page: (MentionTarget) -> Int?,
+    pick: (MentionTarget) -> Unit,
+) {
     val palette = LocalPalette.current
     val shape = RoundedCornerShape(Corners.control)
     CursorPopup(cursor) { room ->
@@ -91,6 +97,8 @@ internal fun MentionList(cursor: Rect, targets: List<MentionTarget>, chosen: Int
                             Text(target.kind.label, style = MaterialTheme.typography.labelSmall, color = palette.muted)
                         }
                         Text(target.name, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        // Apart from the name, so a long one never cuts it off.
+                        page(target)?.let { Text("p. $it", color = palette.accent, maxLines = 1) }
                         Text(
                             target.where,
                             style = MaterialTheme.typography.bodySmall,
@@ -98,6 +106,14 @@ internal fun MentionList(cursor: Rect, targets: List<MentionTarget>, chosen: Int
                             maxLines = 1,
                         )
                     }
+                }
+                if (targets.any { it.paged && page(it) == null }) {
+                    Text(
+                        "Termine com :12 para citar uma página.",
+                        Modifier.padding(Space.s),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = palette.muted,
+                    )
                 }
             }
         }

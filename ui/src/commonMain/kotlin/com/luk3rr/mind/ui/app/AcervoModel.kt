@@ -292,7 +292,7 @@ class AcervoModel(
     var detached: (String) -> Unit = {}
 
     /** Opens a book in a window of its own, or brings its window to the front. */
-    fun openWindow(book: BookView) {
+    fun openWindow(book: BookView, page: Int? = null) {
         val folder = root ?: return
         val api = core() ?: return
         val shown = windows.firstOrNull { it.book.uid == book.uid }
@@ -302,6 +302,7 @@ class AcervoModel(
             windows.add(DetachedBook(book, readerOf(book.uid, folder, api), NovoItemModel(api, 0)))
         }
         detached(book.uid)
+        if (page != null) windows.firstOrNull { it.book.uid == book.uid }?.model?.visit(page)
     }
 
     fun closeWindow(window: DetachedBook) {
@@ -327,9 +328,10 @@ class AcervoModel(
     }
 
     /** The window of a book, when it has one, comes to the front; `false` when it has none. */
-    fun raiseWindow(uid: String): Boolean {
+    fun raiseWindow(uid: String, page: Int? = null): Boolean {
         val shown = windows.firstOrNull { it.book.uid == uid } ?: return false
         shown.raised += 1
+        if (page != null) shown.model.visit(page)
         return true
     }
 

@@ -12,7 +12,11 @@ data class EditedText(val text: String, val start: Int, val end: Int = start)
 /** What was typed after an `@` that opens the list of things to mention; [at] is where the `@` is. */
 data class MentionQuery(val at: Int, val text: String)
 
+/** What was typed after the `@`, apart from the page asked for at its end, as in `grammar:12`. */
+data class PagedQuery(val name: String, val page: Int?)
+
 private const val MAX_QUERY = 60
+private val PAGE_SUFFIX = Regex("""^(.*?)\s*:\s*(\d{0,6})$""")
 
 /** The rules that make a mention one block while the text around it is typed. */
 object MentionEditing {
@@ -83,6 +87,17 @@ object MentionEditing {
         val inMention = MentionSyntax.find(text).any { at >= it.start && at < it.end }
         return MentionQuery(at, typed).takeIf { startsWord && plainText && !inMention }
     }
+
+    /** Splits the `:12` typed at the end of a query; a `:` still without digits is left out of the name. */
+    fun paged(query: String): PagedQuery {
+        val match = PAGE_SUFFIX.find(query) ?: return PagedQuery(query, null)
+        val (name, page) = match.destructured
+        return PagedQuery(name, page.toIntOrNull()?.takeIf { it > 0 })
+    }
+
+    /** The text with one mention written again as [mention]. */
+    fun change(text: String, found: FoundMention, mention: Mention): String =
+        text.substring(0, found.start) + MentionSyntax.markdown(mention) + text.substring(found.end)
 
     /** The text with the `@` and what was typed after it replaced by the mention, followed by a space. */
     fun insert(text: String, query: MentionQuery, mention: Mention): EditedText {

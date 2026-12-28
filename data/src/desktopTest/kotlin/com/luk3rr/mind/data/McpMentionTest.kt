@@ -13,6 +13,7 @@ import com.luk3rr.mind.core.contract.WorkspaceOnlyInput
 import com.luk3rr.mind.core.ingestion.MaterialFile
 import com.luk3rr.mind.core.mcp.McpServer
 import com.luk3rr.mind.core.mcp.McpToolbox
+import com.luk3rr.mind.core.mentions.MentionSyntax
 import com.luk3rr.mind.core.planning.TaskDraft
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
@@ -21,6 +22,7 @@ import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import java.io.File
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -53,6 +55,49 @@ class McpMentionTest {
     }
 
     private fun JsonObject.of(name: String) = this[name]!!.jsonPrimitive.content
+
+    private suspend fun refused(tool: String, arguments: String): String {
+        val request = """{"jsonrpc":"2.0","id":1,"method":"tools/call",""" +
+            """"params":{"name":"$tool","arguments":$arguments}}"""
+        val result = Json.parseToJsonElement(server.handle(request)!!).jsonObject["result"]!!.jsonObject
+        assertTrue(result["isError"]!!.jsonPrimitive.boolean)
+        return result["content"]!!.jsonArray.single().jsonObject["text"]!!.jsonPrimitive.content
+    }
+
+    @Test
+    fun aPageOfAPdfIsFoundLinkedAndRead() = runBlocking {
+        core.dataFolder.start()
+        core.workspaces.create(WorkspaceCreateInput("Biologia")).data()
+        val workspace = core.listWorkspaces().data().workspaces.single().id
+        core.openWorkspace(workspace).data()
+        val original = File(root, "Atlas.pdf").also { writeSyntheticPdf(it, pages = 3) }
+        core.materials.importFiles(workspace, listOf(MaterialFile(original.name, original.readBytes()))).data()
+        core.materials.awaitJobs()
+        val subject = core.planning.createSubject("Citologia").data().queue.single()
+        core.planning.createTask(TaskDraft(subject.uid, subject.lanes.first().uid, "Ler")).data()
+        val task = core.planning.load().data().queue.single().tasks.single().uid
+
+        val found = call("search_link_targets", """{"query":"atlas","page":2}""")["targets"]!!
+            .jsonArray.single().jsonObject
+        assertEquals("3", found.of("pages"))
+        assertEquals("2", found.of("page"))
+        val ref = found.of("ref")
+        val one = """{"taskUid":"$task","links":["$ref"]"""
+        assertTrue("3 pages" in refused("add_plan_task_links", """$one,"page":4}"""))
+        assertTrue("starts at 1" in refused("add_plan_task_links", """$one,"page":0}"""))
+        assertTrue(
+            "one link" in refused("add_plan_task_links", """{"taskUid":"$task","links":["$ref","$ref"],"page":1}"""),
+        )
+
+        call("add_plan_task_links", """$one,"page":2}""")
+        // The same page again writes nothing; without a page it is another link.
+        val linked = core.planning.load().data().queue.single().tasks.single().description
+        val material = MentionSyntax.find(linked).single().mention
+        call("add_plan_task_links", """{"taskUid":"$task","links":["${MentionSyntax.uri(material.ref)}"],"page":2}""")
+        val read = call("get_plan_task", """{"taskUid":"$task"}""")
+        assertEquals("2", read["links"]!!.jsonArray.single().jsonObject.of("page"))
+        assertTrue(read.of("description").endsWith("[](mind://page/2)"))
+    }
 
     @Test
     fun aMaterialIsLinkedByItsIdentifierAndReadByItsCurrentName() = runBlocking {

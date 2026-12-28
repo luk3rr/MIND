@@ -40,6 +40,12 @@ data class ReaderTarget(val materialId: Int, val page: Int? = null, val quote: S
  */
 class PageJump(val page: Int, val top: Double? = null, val toEnd: Boolean = false)
 
+/**
+ * A look at one page: while the person stays on [landed], where they had stopped is not written over. [asked] is the
+ * page that was wanted, which a PDF that got shorter may not have.
+ */
+private class Visit(val asked: Int, var landed: Int = 0)
+
 /** The reader of the PDF of one material: the page being read, the zoom, the search and the cited passage. */
 @Suppress("TooManyFunctions") // one small function per thing the person can do in the reader
 class ReaderModel(
@@ -80,6 +86,12 @@ class ReaderModel(
     /** The panel at the side of the pages. */
     internal val side = ReaderSide()
     var jump: PageJump? by mutableStateOf(null)
+        private set
+
+    private var visit: Visit? = null
+
+    /** Why the page on screen is not the one asked for; gone once the person leaves it. */
+    var notice: String? by mutableStateOf(null)
         private set
 
     /** The chosen zoom (1 is a point for each dp), or `null` to fit the width. */
@@ -196,7 +208,9 @@ class ReaderModel(
 
             is Result.Ok -> {
                 info = result.data
-                val first = (target.page ?: result.data.lastPage ?: 1).coerceIn(1, result.data.pageCount)
+                val asked = visit?.asked ?: target.page ?: result.data.lastPage ?: 1
+                val first = asked.coerceIn(1, result.data.pageCount)
+                visit?.let { land(it, first) }
                 cited = locate()
                 outline = (source.outline() as? Result.Ok)?.data?.entries.orEmpty()
                 source.savedContinuous?.let(reading::restore)
@@ -206,6 +220,33 @@ class ReaderModel(
                 spot.page = first
                 jump = PageJump(first, cited.minOfOrNull { it.y })
             }
+        }
+    }
+
+    /**
+     * Shows [asked] because something pointed to it, such as a mention: it does not count as where the person stopped
+     * until they go to another page. A page the PDF does not have becomes the last one.
+     */
+    fun visit(asked: Int) {
+        val look = Visit(asked)
+        visit = look
+        if (total == 0) return
+        page = asked.coerceIn(1, total)
+        spot.page = page
+        jump = PageJump(page)
+        land(look, page)
+    }
+
+    private fun land(look: Visit, shown: Int) {
+        look.landed = shown
+        notice = "O PDF tem $total páginas; abri na última.".takeIf { look.asked > total }
+    }
+
+    /** The person is on [next]: leaving the page that was visited makes it reading like any other. */
+    private fun moved(next: Int) {
+        if (visit?.let { it.landed != next } == true) {
+            visit = null
+            notice = null
         }
     }
 
@@ -219,12 +260,16 @@ class ReaderModel(
     fun goTo(next: Int, toEnd: Boolean = false) {
         if (total == 0) return
         page = next.coerceIn(1, total)
+        moved(page)
         jump = PageJump(page, toEnd = toEnd)
     }
 
     /** The page the person scrolled to. */
     fun seen(next: Int) {
-        if (next in 1..total) page = next
+        if (next in 1..total) {
+            page = next
+            moved(next)
+        }
     }
 
     /** Moves the zoom one step closer or farther from [shown], the zoom on screen. */
@@ -272,6 +317,7 @@ class ReaderModel(
         hitIndex = index
         val hit = found?.hits?.getOrNull(index) ?: return
         page = hit.page
+        moved(page)
         jump = PageJump(hit.page, hit.rects.minOfOrNull { it.y })
     }
 
@@ -288,7 +334,7 @@ class ReaderModel(
     }
 
     suspend fun savePosition() {
-        if (total > 0) source.savePosition(page, zoom, continuous)
+        if (total > 0 && visit == null) source.savePosition(page, zoom, continuous)
     }
 
     /** What the person does in the reader counts as reading time while the automatic counting is on. */

@@ -45,6 +45,7 @@ import com.luk3rr.mind.core.mentions.MentionKind
 import com.luk3rr.mind.core.mentions.MentionQuery
 import com.luk3rr.mind.core.mentions.MentionSyntax
 import com.luk3rr.mind.core.mentions.MentionTarget
+import com.luk3rr.mind.core.mentions.PagedQuery
 import com.luk3rr.mind.ui.controls.OutlinedTextArea
 import com.luk3rr.mind.ui.theme.LocalPalette
 import com.luk3rr.mind.ui.theme.Palette
@@ -180,16 +181,19 @@ internal fun MentionField(
     typing.follow()
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
     var menu by remember { mutableStateOf<Pair<FoundMention, Offset>?>(null) }
+    var paging by remember { mutableStateOf<FoundMention?>(null) }
     val display = shown(typing.value.text, mentions, LocalPalette.current)
     val query = typing.query
-    val found = query?.let { listed(model, editor, it) }.orEmpty()
+    val asked = query?.let { MentionEditing.paged(it.text) }
+    val found = asked?.let { listed(model, editor, it) }.orEmpty()
     val open = query != null && (found.isNotEmpty() || !query.text.endsWith(' '))
     LaunchedEffect(query?.at) { if (query != null) mentions.refresh() }
     LaunchedEffect(query) { typing.chosen = 0 }
 
     fun pick(target: MentionTarget) {
-        val asked = typing.query ?: return
-        scope.launch { mentions.link(target)?.let { typing.insert(asked, it) } }
+        val at = typing.query ?: return
+        val page = pageOf(MentionEditing.paged(at.text), target)
+        scope.launch { mentions.link(target)?.let { typing.insert(at, it.copy(page = page)) } }
     }
 
     OutlinedTextArea(
@@ -207,9 +211,15 @@ internal fun MentionField(
         if (open && result != null) {
             val cursor = display.originalToTransformed(typing.value.selection.start)
                 .coerceAtMost(result.layoutInput.text.length)
-            MentionList(result.getCursorRect(cursor), found, typing.chosen, ::pick)
+            MentionList(result.getCursorRect(cursor), found, typing.chosen, { pageOf(asked, it) }, ::pick)
         }
-        menu?.let { (asked, at) -> FieldMenu(mentions, typing, asked, at) { menu = null } }
+        menu?.let { (chip, at) -> FieldMenu(mentions, typing, chip, at, { paging = chip }) { menu = null } }
+        paging?.let { chip ->
+            MentionPageDialog(mentions, chip.mention, { paging = null }) {
+                val text = MentionEditing.change(typing.value.text, chip, it)
+                typing.write(text, chip.start + MentionSyntax.markdown(it).length)
+            }
+        }
     }
 }
 
@@ -219,12 +229,14 @@ private fun FieldMenu(
     typing: MentionTyping,
     asked: FoundMention,
     at: Offset,
+    setPage: () -> Unit,
     close: () -> Unit,
 ) {
-    val actions = mentions.actionsOf(asked.mention, LocalMentionOpener.current) {
+    val remove = {
         val text = MentionSyntax.remove(typing.value.text, asked)
         typing.write(text, asked.start.coerceAtMost(text.length))
     }
+    val actions = mentions.actionsOf(asked.mention, LocalMentionOpener.current, remove, setPage)
     MentionMenu(at, actions, close)
 }
 
@@ -242,10 +254,17 @@ private fun Modifier.onChipTap(
 }
 
 /** What is listed for what was typed; the card being written is not listed to itself. */
-private fun listed(model: PlanningModel, editor: TaskEditor, query: MentionQuery): List<MentionTarget> {
+private fun listed(model: PlanningModel, editor: TaskEditor, query: PagedQuery): List<MentionTarget> {
     val preferred = model.plan?.subject(editor.subjectUid)?.workspace?.id
-    return model.mentions.index?.search(query.text, preferred).orEmpty()
+    return model.mentions.index?.search(query.name, preferred).orEmpty()
         .filterNot { it.kind == MentionKind.CARD && it.uid == editor.taskUid }
+}
+
+/** The page a target gets from what was typed: none when the digits are part of its name. */
+private fun pageOf(typed: PagedQuery?, target: MentionTarget): Int? {
+    val asked = typed?.page ?: return null
+    val whole = "${typed.name}:$asked".replace(" ", "")
+    return target.pageFor(asked).takeUnless { target.name.replace(" ", "").contains(whole, ignoreCase = true) }
 }
 
 private fun TextLayoutResult.covers(chip: Chip, at: Offset): Boolean =

@@ -27,6 +27,7 @@ import kotlinx.serialization.json.put
 private const val MATERIAL_BY_NUMBER = "material:"
 private const val DEFAULT_TARGETS = 30
 private const val MAX_TARGETS = 100
+private const val PAGE_FROM_ONE = "'page' starts at 1."
 
 @Serializable
 internal data class LinkSearch(
@@ -34,19 +35,26 @@ internal data class LinkSearch(
     val type: String? = null,
     val workspaceId: Int? = null,
     val limit: Int? = null,
+    val page: Int? = null,
 )
 
 @Serializable
-internal data class LinksAdded(val taskUid: String, val links: List<String>)
+internal data class LinksAdded(val taskUid: String, val links: List<String>, val page: Int? = null)
 
-/** A target as the client reads it: [ref] is what `add_plan_task_links` takes. */
-private fun targetJson(target: MentionTarget): JsonObject = buildJsonObject {
+/**
+ * A target as the client reads it: [ref] is what `add_plan_task_links` takes. A page asked for is in `page` and in the
+ * markdown of the targets that have that page.
+ */
+private fun targetJson(target: MentionTarget, asked: Int?): JsonObject = buildJsonObject {
+    val page = asked?.takeIf { target.pageFor(it) == it }
+    target.pages?.let { put("pages", it) }
+    page?.let { put("page", it) }
     put("type", target.kind.wire)
     put("name", target.name)
     put("where", target.where)
     val ref = target.ref
     put("ref", ref?.let { MentionSyntax.uri(it) } ?: "$MATERIAL_BY_NUMBER${target.workspaceId}:${target.materialId}")
-    ref?.let { put("markdown", MentionSyntax.markdown(Mention(it, target.name))) }
+    ref?.let { put("markdown", MentionSyntax.markdown(Mention(it, target.name, page))) }
     target.workspaceId?.let { put("workspaceId", it) }
     target.materialId?.let { put("materialId", it) }
 }
@@ -56,11 +64,12 @@ internal suspend fun McpToolKit.searchLinkTargets(input: LinkSearch): Result<Jso
         MentionKind.entries.firstOrNull { it.wire == type.lowercase() }
             ?: return invalid("Unknown type '$type'. Types: ${MentionKind.entries.joinToString { it.wire }}.")
     }
+    if (input.page != null && input.page < 1) return invalid(PAGE_FROM_ONE)
     return core.mentions.index().map { index ->
         val kinds = kind?.let { setOf(it) } ?: MentionKind.entries.toSet()
         val limit = (input.limit ?: DEFAULT_TARGETS).coerceIn(1, MAX_TARGETS)
         val found = index.search(input.query, input.workspaceId, kinds, limit)
-        buildJsonObject { put("targets", JsonArray(found.map(::targetJson))) }
+        buildJsonObject { put("targets", JsonArray(found.map { targetJson(it, input.page) })) }
     }
 }
 
@@ -81,24 +90,44 @@ private suspend fun McpToolKit.mentionOf(target: MentionTarget): Result<Mention>
     return core.mentions.link(target)
 }
 
+/** Why [page] cannot be cited on [target], or `null` when it can or none was asked. */
+private fun pageProblem(target: MentionTarget, page: Int?): String? = when {
+    page == null -> null
+    page < 1 -> PAGE_FROM_ONE
+    !target.paged -> "'${target.name}' has no pages: only books and PDF materials do."
+    target.pageFor(page) != page -> "'${target.name}' has ${target.pages} pages."
+    else -> null
+}
+
+/** Why the links asked for cannot be taken as they are, or `null`. */
+private fun requestProblem(input: LinksAdded): String? = when {
+    input.links.isEmpty() -> "Give at least one link (see search_link_targets)."
+    input.page != null && input.links.size > 1 -> "Give one link at a time with 'page'."
+    else -> null
+}
+
 /** Writes the mentions at the end of the description of a task, each once. */
 internal suspend fun McpToolKit.addLinks(input: LinksAdded): Result<JsonElement> = loaded { plan ->
     val task = plan.findTask(input.taskUid) ?: return@loaded noTask()
-    if (input.links.isEmpty()) return@loaded invalid("Give at least one link (see search_link_targets).")
+    requestProblem(input)?.let { return@loaded invalid(it) }
     val index = when (val read = core.mentions.index()) {
         is Result.Fail -> return@loaded read
         is Result.Ok -> read.data
     }
-    val there = MentionSyntax.find(task.description).map { it.mention.ref }.toMutableSet()
+    // The same thing on another page is another link.
+    val there = MentionSyntax.find(task.description).map { it.mention.ref to it.mention.page }.toMutableSet()
     val added = mutableListOf<String>()
     for (asked in input.links) {
         val target = index.targetOf(asked)
             ?: return@loaded invalid("There is nothing to link at '$asked' (see search_link_targets).")
+        pageProblem(target, input.page)?.let { return@loaded invalid(it) }
         val mention = when (val made = mentionOf(target)) {
             is Result.Fail -> return@loaded made
             is Result.Ok -> made.data
         }
-        if (there.add(mention.ref)) added += MentionSyntax.markdown(mention)
+        if (there.add(mention.ref to input.page)) {
+            added += MentionSyntax.markdown(mention.copy(page = input.page))
+        }
     }
     val lines = listOf(task.description.trimEnd()).filter { it.isNotEmpty() } + added
     val draft = TaskDraft(
@@ -158,6 +187,7 @@ private fun linkJson(mention: Mention, index: MentionIndex): JsonObject {
         put("name", resolved.target?.name ?: mention.label)
         put("status", resolved.status.name.lowercase())
         put("ref", MentionSyntax.uri(mention.ref))
+        mention.page?.let { put("page", it) }
         resolved.target?.workspaceId?.let { put("workspaceId", it) }
         resolved.target?.materialId?.let { put("materialId", it) }
     }

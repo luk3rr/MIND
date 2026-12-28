@@ -22,8 +22,9 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.unit.round
+import com.luk3rr.mind.core.mentions.FoundMention
 import com.luk3rr.mind.core.mentions.Mention
-import com.luk3rr.mind.core.mentions.MentionKind
+import com.luk3rr.mind.core.mentions.MentionEditing
 import com.luk3rr.mind.core.mentions.MentionStatus
 import com.luk3rr.mind.core.mentions.MentionSyntax
 import com.luk3rr.mind.core.mentions.MentionTarget
@@ -40,7 +41,7 @@ private const val HEX = 16
 private const val HEX_DIGITS = 6
 
 /** Opens what a mention points to; [windows] says whether it can go to a window of its own. */
-class MentionOpener(val windows: Boolean, val open: (MentionTarget, inWindow: Boolean) -> Unit)
+class MentionOpener(val windows: Boolean, val open: (MentionTarget, page: Int?, inWindow: Boolean) -> Unit)
 
 /** `null` where the things mentioned cannot be reached. */
 internal val LocalMentionOpener = staticCompositionLocalOf<MentionOpener?> { null }
@@ -56,20 +57,25 @@ internal fun MentionsModel.look(mention: Mention, palette: Palette): MentionLook
         else -> palette.muted
     }
     return MentionLook(
-        "@" + (resolved?.target?.name ?: mention.label),
+        "@" + (resolved?.target?.name ?: mention.label) + pageLabel(mention.page),
         ink,
         lerp(palette.panel, ink, TINT),
         resolved?.status == MentionStatus.MISSING,
     )
 }
 
-/** Whether a PDF is behind a target, which is what a window of its own shows. */
-internal val MentionTarget.isPdf: Boolean get() = kind == MentionKind.BOOK || materialKind == "pdf"
+/** How a cited page follows a name; nothing without one. */
+internal fun pageLabel(page: Int?): String = page?.let { " · p. $it" }.orEmpty()
 
 /** What can be done with a mention: open what it points to, or take it out when there is nothing to open. */
 internal class MentionActions(val title: String?, val actions: List<MenuAction>)
 
-internal fun MentionsModel.actionsOf(mention: Mention, opener: MentionOpener?, remove: () -> Unit): MentionActions {
+internal fun MentionsModel.actionsOf(
+    mention: Mention,
+    opener: MentionOpener?,
+    remove: () -> Unit,
+    setPage: () -> Unit,
+): MentionActions {
     val resolved = index?.resolve(mention.ref) ?: return MentionActions(null, emptyList())
     val take = MenuAction("Remover menção", "mention-remove", destructive = true, run = remove)
     val target = resolved.target
@@ -84,9 +90,10 @@ internal fun MentionsModel.actionsOf(mention: Mention, opener: MentionOpener?, r
         else -> MentionActions(
             null,
             listOfNotNull(
-                MenuAction("Abrir", "mention-open") { opener.open(target, false) },
-                MenuAction("Abrir em nova janela", "mention-open-window") { opener.open(target, true) }
-                    .takeIf { opener.windows && target.isPdf },
+                MenuAction("Abrir", "mention-open") { opener.open(target, mention.page, false) },
+                MenuAction("Abrir em nova janela", "mention-open-window") { opener.open(target, mention.page, true) }
+                    .takeIf { opener.windows && target.paged },
+                MenuAction("Definir página…", "mention-page", run = setPage).takeIf { target.paged },
             ),
         )
     }
@@ -106,6 +113,7 @@ internal fun MentionMarkdown(mentions: MentionsModel, text: String, changed: (St
     val opener = LocalMentionOpener.current
     val found = remember(text) { MentionSyntax.find(text) }
     var asked by remember(text) { mutableStateOf<Pair<Int, Offset>?>(null) }
+    var paging by remember(text) { mutableStateOf<FoundMention?>(null) }
     var origin by remember { mutableStateOf(Offset.Zero) }
     var next = 0
     val marked = MentionSyntax.replace(text) {
@@ -118,8 +126,18 @@ internal fun MentionMarkdown(mentions: MentionsModel, text: String, changed: (St
         }
         asked?.let { (index, at) ->
             val chosen = found.getOrNull(index) ?: return@let
-            val actions = mentions.actionsOf(chosen.mention, opener) { changed(MentionSyntax.remove(text, chosen)) }
+            val actions = mentions.actionsOf(
+                chosen.mention,
+                opener,
+                remove = { changed(MentionSyntax.remove(text, chosen)) },
+                setPage = { paging = chosen },
+            )
             MentionMenu(at, actions) { asked = null }
+        }
+        paging?.let { chosen ->
+            MentionPageDialog(mentions, chosen.mention, { paging = null }) {
+                changed(MentionEditing.change(text, chosen, it))
+            }
         }
     }
 }

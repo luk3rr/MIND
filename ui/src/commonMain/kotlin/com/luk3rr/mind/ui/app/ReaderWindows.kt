@@ -91,11 +91,15 @@ class ReaderWindows(
 
     fun has(materialId: Int) = find(workspaceId, materialId) != null
 
-    /** Opens a material, of this workspace or of [from], which the core must have open. */
-    fun show(target: ReaderTarget, from: Int = workspaceId) {
+    /**
+     * Opens a material, of this workspace or of [from], which the core must have open. [visit] is a page to look at
+     * without it counting as where the person stopped.
+     */
+    fun show(target: ReaderTarget, from: Int = workspaceId, visit: Int? = null) {
         val here: (Int, Int) -> Unit = if (from == workspaceId) placed else { _, _ -> }
-        find(from, target.materialId)?.show(target)
-            ?: open.add(DetachedReader(core, from, target, reading, here))
+        val reader = find(from, target.materialId)?.also { it.show(target) }
+            ?: DetachedReader(core, from, target, reading, here).also { open.add(it) }
+        visit?.let { reader.model.visit(it) }
     }
 
     private fun find(from: Int, materialId: Int) =
@@ -161,7 +165,11 @@ internal fun ReaderEntries(
     LaunchedEffect(models, section) { models.biblioteca.loadMissing() }
     val here: ((ReaderTarget) -> Unit)? = remember(models) { models::openReader.takeIf { models.readsPdf } }
     val apart: ((ReaderTarget) -> Unit)? =
-        if (LocalReaderWindows.current != null && models.readsPdf) models.windows::show else null
+        if (LocalReaderWindows.current != null && models.readsPdf) {
+            { models.windows.show(it) }
+        } else {
+            null
+        }
     CompositionLocalProvider(
         LocalPictures provides pictures,
         LocalItemAssist provides models.itemAssist,
