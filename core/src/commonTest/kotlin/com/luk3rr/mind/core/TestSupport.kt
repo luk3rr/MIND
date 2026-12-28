@@ -70,6 +70,10 @@ internal class MemoryApp {
             return id
         }
 
+        override fun archiveWorkspace(id: Int, at: String?) {
+            rows.replaceAll { if (it.id == id) it.copy(archivedAt = at) else it }
+        }
+
         override fun renameWorkspace(id: Int, name: String, nameKey: String) {
             rows.replaceAll { if (it.id == id) it.copy(name = name) else it }
             keys[id] = nameKey

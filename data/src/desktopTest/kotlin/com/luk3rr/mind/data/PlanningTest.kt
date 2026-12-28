@@ -309,7 +309,7 @@ class PlanningTest {
         val task = read.queue[0].tasks[1]
         assertEquals(setOf("marker-theory", marker), task.markers)
         assertEquals("linha um\nlinha dois", task.description)
-        assertEquals(listOf("base", "Prova"), task.tags)
+        assertEquals(listOf("BASE", "PROVA"), task.tags)
         assertEquals("2026-12-05", task.due?.date)
         assertEquals("pai", task.parent?.title)
         planningDb(dir) {

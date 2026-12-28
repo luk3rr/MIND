@@ -10,8 +10,17 @@ CREATE TABLE workspace (
   created_at TEXT NOT NULL
 );
 
+-- When a workspace was archived is kept in `setting`, so that `app.db` keeps its shape.
 selectAll:
-SELECT id, name, name_key, folder, created_at FROM workspace ORDER BY name_key ASC;
+SELECT id, name, name_key, folder, created_at,
+  (SELECT max(value) FROM setting WHERE key = 'workspace.archivedAt.' || workspace.id) AS archived_at
+FROM workspace ORDER BY name_key ASC;
+
+archive:
+INSERT OR REPLACE INTO setting (key, value) VALUES ('workspace.archivedAt.' || :id, :at);
+
+unarchive:
+DELETE FROM setting WHERE key = 'workspace.archivedAt.' || :id;
 
 nameKeyTaken:
 SELECT COUNT(*) FROM workspace WHERE name_key = :nameKey AND (:exceptId IS NULL OR id != :exceptId);

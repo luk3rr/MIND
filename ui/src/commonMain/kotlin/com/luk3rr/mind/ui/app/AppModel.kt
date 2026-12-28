@@ -39,7 +39,7 @@ private const val OPEN_PDFS = "openPdfs"
 sealed interface Stage {
     data object Folder : Stage
 
-    data class Workspaces(val list: List<WorkspaceInfo>) : Stage
+    data class Workspaces(val list: List<WorkspaceInfo>, val archived: List<WorkspaceInfo> = emptyList()) : Stage
 
     data class Inside(val workspace: WorkspaceInfo) : Stage
 }
@@ -194,7 +194,7 @@ class AppModel(
     suspend fun selectPdf(pdf: OpenPdf, page: Int? = null) {
         val key = pdf.key
         if (key is PdfKey.Material && openWorkspaceId != key.workspaceId) {
-            val listed = (core?.listWorkspaces() as? Result.Ok)?.data?.workspaces ?: return
+            val listed = (core?.listWorkspaces() as? Result.Ok)?.data?.all() ?: return
             val workspace = listed.firstOrNull { it.id == key.workspaceId } ?: return dropPdf(pdf)
             open(workspace)
             // It did not open: it is asking to be claimed first.
@@ -329,6 +329,7 @@ class AppModel(
                     }
                     backToWorkspaces()
                 } else if (change.workspaceId == null || change.workspaceId == open) {
+                    if ("meta" in change.entities) refreshOpenName()
                     bump()
                 }
             }
@@ -336,18 +337,28 @@ class AppModel(
     }
 
     /**
-     * Whether [change] adds a workspace to the list on screen or deletes one that is listed or [open]: the list is
-     * read again (and the deleted workspace left).
+     * Whether [change] adds a workspace to the list on screen, may have renamed or archived one, or deletes one that
+     * is listed or [open]: the list is read again (and the deleted workspace left).
      */
     private fun workspacesChanged(change: DataChanged, open: Int?): Boolean {
         val id = change.workspaceId ?: return false
         val deleted = WORKSPACE_DELETED in change.entities
         val listed = (stage as? Stage.Workspaces)?.list ?: return deleted && id == open
-        return deleted || listed.none { it.id == id }
+        return deleted || "meta" in change.entities || listed.none { it.id == id }
     }
 
     /** Something outside the screens (an AI client of the MCP server) changed the data: the screens read it again. */
-    suspend fun dataChangedOutside() = bump()
+    suspend fun dataChangedOutside() {
+        if (stage is Stage.Workspaces) backToWorkspaces() else refreshOpenName()
+        bump()
+    }
+
+    /** The open workspace may have been renamed from outside the screens. */
+    private suspend fun refreshOpenName() {
+        val open = (stage as? Stage.Inside)?.workspace ?: return
+        val listed = (core?.listWorkspaces() as? Result.Ok)?.data?.all().orEmpty()
+        listed.firstOrNull { it.id == open.id && it.name != open.name }?.let { stage = Stage.Inside(it) }
+    }
 
     /** At once when it has been quiet, and at most once per [REFRESH_GAP_MS] otherwise. */
     private suspend fun bump() {
@@ -391,8 +402,8 @@ class AppModel(
         when (val result = api.listWorkspaces()) {
             is Result.Ok -> {
                 collections.refresh()
-                forgetPdfsOfGoneWorkspaces(result.data.workspaces)
-                show(Stage.Workspaces(result.data.workspaces))
+                forgetPdfsOfGoneWorkspaces(result.data.all())
+                show(Stage.Workspaces(result.data.workspaces, result.data.archived))
             }
 
             is Result.Fail -> error = result.error.message
@@ -503,7 +514,7 @@ class AppModel(
     /** Goes to the workspace a subject of the planning leads to; [openId] is the one already open. */
     suspend fun openLinked(workspaceId: Int, openId: Int) {
         if (workspaceId == openId) return goTo(Section.HOJE)
-        val listed = (core?.listWorkspaces() as? Result.Ok)?.data?.workspaces.orEmpty()
+        val listed = (core?.listWorkspaces() as? Result.Ok)?.data?.all().orEmpty()
         listed.firstOrNull { it.id == workspaceId }?.let { open(it) }
     }
 
@@ -547,8 +558,8 @@ class AppModel(
             is Result.Ok -> {
                 collections.refresh()
                 if (stage is Stage.Inside) hidePdf()
-                forgetPdfsOfGoneWorkspaces(result.data.workspaces)
-                show(Stage.Workspaces(result.data.workspaces))
+                forgetPdfsOfGoneWorkspaces(result.data.all())
+                show(Stage.Workspaces(result.data.workspaces, result.data.archived))
             }
 
             is Result.Fail -> error = result.error.message
@@ -571,6 +582,10 @@ class AppModel(
     }
 
     suspend fun deleteWorkspace(id: Int): String? = changeWorkspaces { it.workspaces.delete(WorkspaceDeleteInput(id)) }
+
+    suspend fun archiveWorkspace(id: Int): String? = changeWorkspaces { it.workspaces.archive(id) }
+
+    suspend fun restoreWorkspace(id: Int): String? = changeWorkspaces { it.workspaces.restore(id) }
 
     /** What the last backup or restore did, to tell the person on the list of workspaces. */
     var backupNotice: String? by mutableStateOf(null)

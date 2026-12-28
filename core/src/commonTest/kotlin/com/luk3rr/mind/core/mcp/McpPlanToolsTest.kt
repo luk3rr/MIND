@@ -102,7 +102,7 @@ class McpPlanToolsTest {
         assertEquals("linha 1\nlinha 2", made["description"]!!.jsonPrimitive.content)
         assertEquals("2026-03-20", made["dueDate"]!!.jsonPrimitive.content)
         assertEquals(listOf("Teoria"), made["markers"]!!.jsonArray.map { it.jsonPrimitive.content })
-        assertEquals(listOf("leitura"), made["tags"]!!.jsonArray.map { it.jsonPrimitive.content })
+        assertEquals(listOf("LEITURA"), made["tags"]!!.jsonArray.map { it.jsonPrimitive.content })
         val again = ok("get_plan_task", """{"taskUid":"${made.uid()}"}""")
         assertEquals(made.uid(), again.uid())
     }

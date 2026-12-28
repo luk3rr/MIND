@@ -28,11 +28,6 @@ internal data class TextImport(val workspaceId: Int, val name: String, val text:
 internal data class SubjectNew(val title: String)
 
 internal fun McpToolKit.readTools(): List<McpTool> = listOf(
-    plain<com.luk3rr.mind.core.contract.WorkspaceList>(
-        "list_workspaces",
-        "List the workspaces of the data folder.",
-        schemaOf(),
-    ) { core.listWorkspaces() },
     tool<WorkspaceOnlyInput, com.luk3rr.mind.core.contract.ItemList>(
         "list_items",
         "List the cards and questions of a workspace.",

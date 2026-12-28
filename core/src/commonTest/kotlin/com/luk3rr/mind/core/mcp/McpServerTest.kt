@@ -64,13 +64,16 @@ class McpServerTest {
                 "restore_plan_subject", "create_plan_lane", "create_plan_task", "create_plan_tasks", "update_plan_task",
                 "move_plan_task", "reorder_plan_tasks", "complete_plan_task", "archive_plan_task", "restore_plan_task",
                 "set_plan_subject_prefix", "search_link_targets", "add_plan_task_links",
+                "create_workspace", "rename_workspace", "archive_workspace", "restore_workspace",
+                "set_material_tags", "add_material_tags", "remove_material_tags", "set_plan_subject_workspace",
             ),
             names,
         )
         val forbidden = listOf("delete", "remove", "sync", "backup", "generate", "key", "setting", "pair")
-        assertTrue(names.none { name -> forbidden.any { it in name } })
+        // Taking a tag away from a material only marks it, and it can be written again.
+        assertTrue((names - "remove_material_tags").none { name -> forbidden.any { it in name } })
         assertEquals(
-            setOf("restore_plan_task", "restore_plan_subject"),
+            setOf("restore_plan_task", "restore_plan_subject", "restore_workspace"),
             names.filter { "restore" in it }.toSet(),
         )
     }

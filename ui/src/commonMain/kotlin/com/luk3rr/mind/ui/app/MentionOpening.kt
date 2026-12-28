@@ -95,4 +95,4 @@ private suspend fun openApart(model: AppModel, models: ShellModels, target: Ment
 }
 
 private suspend fun workspaceOf(model: AppModel, target: MentionTarget): WorkspaceInfo? =
-    (model.core?.listWorkspaces() as? Result.Ok)?.data?.workspaces?.firstOrNull { it.id == target.workspaceId }
+    (model.core?.listWorkspaces() as? Result.Ok)?.data?.all()?.firstOrNull { it.id == target.workspaceId }

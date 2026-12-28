@@ -45,15 +45,15 @@ class MaterialTagTest {
     private fun problem(result: Result<*>) = assertIs<Result.Fail>(result).error.message
 
     @Test
-    fun tagsAreAddedOnceWithoutRegardToCaseAndKeepTheSpellingInUse() = library {
+    fun tagsAreAddedOnceWithoutRegardToCaseAndKeptInCapitals() = library {
         val (one, two) = all().materials.take(2).map { it.id }
         materialTags.changeTags(MaterialTagsInput(WS, listOf(one), add = listOf("Exam", "exam", " list ")))
-        assertEquals(listOf("Exam", "list"), all().materials.first { it.id == one }.tags)
+        assertEquals(listOf("EXAM", "LIST"), all().materials.first { it.id == one }.tags)
         val again = assertIs<Result.Ok<MaterialList>>(
             materialTags.changeTags(MaterialTagsInput(WS, listOf(two), add = listOf("EXAM"))),
         ).data
-        assertEquals(listOf("Exam"), again.materials.first { it.id == two }.tags)
-        assertEquals(listOf("Exam", "list"), again.tags)
+        assertEquals(listOf("EXAM"), again.materials.first { it.id == two }.tags)
+        assertEquals(listOf("EXAM", "LIST"), again.tags)
     }
 
     @Test
@@ -67,7 +67,7 @@ class MaterialTagTest {
         val back = assertIs<Result.Ok<MaterialList>>(
             materialTags.changeTags(MaterialTagsInput(WS, listOf(one), add = listOf("Exam"))),
         ).data
-        assertEquals(listOf("Exam"), back.materials.first { it.id == one }.tags)
+        assertEquals(listOf("EXAM"), back.materials.first { it.id == one }.tags)
     }
 
     @Test

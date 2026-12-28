@@ -12,7 +12,9 @@ import com.luk3rr.mind.core.contract.fail
 import com.luk3rr.mind.core.planning.PlanView
 import com.luk3rr.mind.core.planning.SubjectView
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 
 internal inline fun <reified T> McpToolKit.decode(
     args: JsonObject,
@@ -67,4 +69,24 @@ internal suspend fun McpToolKit.withSubject(
         else -> return@loaded invalid("Say the subject with subjectUid or subject.")
     }
     if (found == null) noSubject() else use(found)
+}
+
+internal suspend fun McpToolKit.linkWorkspace(input: PlanSubjectWorkspace): Result<JsonElement> {
+    val id = input.workspaceId
+    val problem = id?.let { notInUse(it) }
+    return problem ?: changed(core.planning.linkWorkspace(input.subjectUid, id)) { plan ->
+        plan.subject(input.subjectUid)?.let { subject ->
+            // A dry run links a workspace without an identity by a stand-in, which the view cannot lead back to it.
+            val shown = id?.let { JsonPrimitive(it) } ?: JsonNull
+            Result.Ok(JsonObject(subjectJson(plan, subject) + ("workspaceId" to shown)))
+        } ?: noSubject()
+    }
+}
+
+/** Why the plan cannot be linked to the workspace [id], or `null` when it can. */
+private suspend fun McpToolKit.notInUse(id: Int): Result.Fail? = when (val list = workspaces()) {
+    is Result.Fail -> list
+
+    is Result.Ok -> invalid("workspaceId: there is no workspace $id in use (archived ones cannot be linked).")
+        .takeIf { list.data.workspaces.none { it.id == id } }
 }

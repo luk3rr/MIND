@@ -45,11 +45,8 @@ fun suggestTags(known: List<String>, selected: List<String>, typed: String): Lis
     return starting + containing
 }
 
-/** The tag to keep for what was typed: the spelling that already exists, if any, or the text trimmed. */
-fun canonicalTag(known: List<String>, typed: String): String {
-    val text = typed.trim()
-    return known.firstOrNull { it.equals(text, ignoreCase = true) } ?: text
-}
+/** The tag to keep for what was typed: tags are kept in capitals, so what is on the thing already looks saved. */
+fun canonicalTag(typed: String): String = typed.trim().uppercase()
 
 /**
  * The tags of a thing, to choose among those [known] with one click or while typing, and to type new ones. Pure state
@@ -73,7 +70,7 @@ fun TagPicker(
     val suggestions = suggestTags(known, selected, typed)
     var chosen by remember(typed, selected) { mutableIntStateOf(NONE) }
     fun add(tag: String) {
-        val tagged = canonicalTag(known, tag)
+        val tagged = canonicalTag(tag)
         if (tagged.isNotEmpty() &&
             selected.none { it.equals(tagged, ignoreCase = true) }
         ) {

@@ -1,4 +1,4 @@
-# MIND LAN sync protocol, version 8
+# MIND LAN sync protocol, version 9
 
 This document is the contract of the local-network synchronization between MIND devices. It is neutral: any implementation that follows the rules and passes the test vectors in `fixtures/sync/vectors.json` interoperates. The vectors are a static JSON file, written once and independent of any implementation; the Kotlin tests read them as they are.
 
@@ -19,7 +19,7 @@ This document is the contract of the local-network synchronization between MIND 
 
 ### Rows and changes
 
-The synced tables of a workspace are, in this order (each after the ones its rows point to): `topic`, `material_folder`, `material`, `material_tag`, `ink`, `chunk`, `generation_run`, `item`, `card_state`, `review_log`, `attempt`, `pretest_attempt`, `study_session`, `chat_message`, `image`, `meta` (only the study settings and the reading positions). The columns of each that travel are those of the workspace format; local numbers (`id`, job ids) never travel.
+The synced tables of a workspace are, in this order (each after the ones its rows point to): `topic`, `material_folder`, `material`, `material_tag`, `ink`, `chunk`, `generation_run`, `item`, `card_state`, `review_log`, `attempt`, `pretest_attempt`, `study_session`, `chat_message`, `image`, `meta` (only the study settings, the reading positions and the name and archiving of the workspace). The columns of each that travel are those of the workspace format; local numbers (`id`, job ids) never travel.
 
 - A row is told apart on every device by its **uid**: its own column `uid`; for `card_state`, the uid of its item; for `image`, the hash; for `meta`, the key.
 - A column that points at another row travels as that row's uid. So do the `chunkId` and `materialId` inside the citations of a chat answer; a citation of something that is no longer in the sender's database holds `null` on the wire and `0` in a database.
@@ -27,6 +27,10 @@ The synced tables of a workspace are, in this order (each after the ones its row
 - Rows are never removed: deleting writes `deleted_at`.
 
 A change is `{ entity, uid, stamp, device, values }`, where `values` holds every column of the row that travels. A batch is `{ logId, since, upTo, changes }`.
+
+### The name and the archiving of a workspace
+
+Two keys of `meta` carry what the device-local registry shows: `workspace.name` and `workspace.archivedAt` (an instant; empty means in use). They are written when the person renames, archives or restores a workspace, and they merge like any setting: the greater stamp stays. A workspace never renamed nor archived has neither key, and each device keeps the name it had. After every exchange a device brings its registry up to these keys; when the name belongs to another workspace of the device, it is shown with a number (`Name (2)`) and the row is not rewritten. A workspace imported from a backup as a new one takes the name it is given there and is in use.
 
 ### The planning
 
@@ -104,7 +108,7 @@ All bodies are JSON (UTF-8) unless stated. Errors are `{ "code": "...", "message
 | Request                                                             | Response                                                                                |
 | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
 | `POST /v1/pair` `{ proof, deviceId, name, certFingerprint, port? }` | `{ deviceId, name, proof }`                                                             |
-| `GET /v1/hello`                                                     | `{ protocol: 8, deviceId, name, appVersion, nowMs }`                                    |
+| `GET /v1/hello`                                                     | `{ protocol: 9, deviceId, name, appVersion, nowMs }`                                    |
 | `GET /v1/workspaces`                                                | `[{ syncId, name, schemaRevision, log: <log head>, sinceMs }]`: every workspace of the device, and `planning`, `collections` and `acervo` if there are any; `sinceMs` is when the workspace appeared on that device (`0` for the three) |
 | `POST /v1/deletions` `{ deleted: { <syncId>: <ms> } }`             | the same shape: the workspaces deleted on the receiver, after it applied the caller's (section 8) |
 | `POST /v1/workspaces/{syncId}/changes` `{ reader, since, nowMs }`   | a batch: the changes after `since`, or the whole content if `null`; `reader` asks       |

@@ -37,3 +37,6 @@ fun trimJs(text: String): String {
     while (end > start && isJsSpace(text[end - 1])) end--
     return text.substring(start, end)
 }
+
+/** A tag as it is kept, whether it is of a material or of a task: in capitals, its spaces collapsed. */
+fun capitalTag(typed: String): String = collapseSpaces(typed).uppercase()

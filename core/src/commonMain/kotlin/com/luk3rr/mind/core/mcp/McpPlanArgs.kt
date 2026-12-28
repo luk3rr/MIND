@@ -188,3 +188,6 @@ internal fun PlanView.markerUids(names: List<String>): Result<Set<String>> {
     }
     return Result.Ok(uids.toSet())
 }
+
+@Serializable
+internal data class PlanSubjectWorkspace(val subjectUid: String, val workspaceId: Int?)

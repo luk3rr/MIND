@@ -119,7 +119,11 @@ internal class PlanningSession(
     /** Gets the identifier by which a subject can lead to a workspace; `null` for no workspace. */
     suspend fun identify(workspaceId: Int?): Result<String?> = lock.withLock {
         if (!writable()) return@withLock fail(ErrorCode.VALIDATION_ERROR, NOT_WRITABLE)
-        guarded("Não foi possível ligar o workspace") { Result.Ok(workspaceId?.let { device.identify(it) }) }
+        guarded("Não foi possível ligar o workspace") {
+            // A dry run gives no identity to a workspace that has none: a stand-in goes into the undone change.
+            val dry = currentCoroutineContext()[PlanningDryRun] != null
+            Result.Ok(workspaceId?.let { if (dry) device.existing(it) ?: "dry-run-$it" else device.identify(it) })
+        }
     }
 
     suspend fun saveBandCollapsed(collapsed: Boolean): Result<Unit> = lock.withLock {

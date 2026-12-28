@@ -301,7 +301,7 @@ internal class SqlLibraryWriter(private val driver: SqlDriver) : LibraryWriter {
                 "INSERT INTO material_tag (uid, material_id, title, created_at) VALUES " +
                     "((SELECT uid FROM live_material WHERE id = ?) || ':' || ?, ?, ?, ?) " +
                     "ON CONFLICT (uid) DO UPDATE SET deleted_at = NULL, title = excluded.title " +
-                    "WHERE material_tag.deleted_at IS NOT NULL",
+                    "WHERE material_tag.deleted_at IS NOT NULL OR material_tag.title <> excluded.title",
                 listOf(materialId, title.lowercase(), materialId, title, at),
             )
         }

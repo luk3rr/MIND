@@ -8,6 +8,8 @@
 
 package com.luk3rr.mind.core.contract
 
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.UseSerializers
@@ -19,15 +21,32 @@ import kotlinx.serialization.json.JsonObject
 class WorkspaceListInput
 
 /** A workspace as `workspace:list` answers it. */
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
-data class WorkspaceInfo(val id: Int, val name: String, val createdAt: String) {
+data class WorkspaceInfo(
+    val id: Int,
+    val name: String,
+    val createdAt: String,
+    /** When it was archived; `null` for one in use. */
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val archivedAt: String? = null,
+) {
     init {
         require(id >= 1) { "workspace id starts at 1" }
     }
 }
 
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
-data class WorkspaceList(val workspaces: List<WorkspaceInfo>)
+data class WorkspaceList(
+    val workspaces: List<WorkspaceInfo>,
+    /** The archived ones: out of the lists, with everything they have kept. */
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val archived: List<WorkspaceInfo> = emptyList(),
+) {
+    /** Every workspace on this device, for what still leads into an archived one. */
+    fun all(): List<WorkspaceInfo> = workspaces + archived
+}
 
 /** `items:list` input. */
 @Serializable

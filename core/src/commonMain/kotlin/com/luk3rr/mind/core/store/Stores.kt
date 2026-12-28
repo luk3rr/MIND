@@ -14,7 +14,14 @@ import kotlinx.coroutines.flow.emptyFlow
 const val WORKSPACE_SYNC_ID_KEY: String = "sync.workspace_id"
 
 /** A row of the `workspace` table of `app.db`. */
-data class WorkspaceRow(val id: Int, val name: String, val folder: String, val createdAt: String)
+data class WorkspaceRow(
+    val id: Int,
+    val name: String,
+    val folder: String,
+    val createdAt: String,
+    /** When it was archived; `null` for one in use. */
+    val archivedAt: String? = null,
+)
 
 /** An item of `workspace.db` joined with what the catalog shows (topic, material, PDF origin). */
 data class ItemRow(
@@ -158,6 +165,9 @@ interface AppWriter : SettingsWriter {
     fun insertWorkspace(name: String, nameKey: String, folder: String, createdAt: String): Int
 
     fun renameWorkspace(id: Int, name: String, nameKey: String)
+
+    /** Marks a workspace as archived at [at], or as in use again when `null`. */
+    fun archiveWorkspace(id: Int, at: String?)
 
     fun deleteWorkspace(id: Int)
 }

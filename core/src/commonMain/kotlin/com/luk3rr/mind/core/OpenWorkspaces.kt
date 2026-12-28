@@ -148,6 +148,23 @@ internal class OpenWorkspaces(
     suspend fun <T> swapping(workspaceId: Int, block: suspend () -> T): T =
         swaps.getOrPut(workspaceId) { Mutex() }.withLock { block() }
 
+    /**
+     * Runs [block] over a writable connection to the workspace of [row]: the open one, or one opened for it and
+     * closed afterwards. `null`, without running it, when this app cannot write that database.
+     */
+    suspend fun <T> withWritable(row: WorkspaceRow, block: suspend (WritableWorkspaceStore) -> T): T? =
+        swapping(row.id) {
+            (open[row.id]?.store as? WritableWorkspaceStore)?.let { return@swapping block(it) }
+            if (!factory.workspaceExists(dataDir, row.folder)) return@swapping null
+            upgradeWorkspace(row.folder)
+            val store = factory.openWritableWorkspace(dataDir, row.folder)
+            try {
+                if (migrationProblem(store.appliedMigrations(), known.workspace) == null) block(store) else null
+            } finally {
+                store.close()
+            }
+        }
+
     /** The folder of an open workspace, or `null` when it is not open. */
     fun folderOf(workspaceId: Int): String? = open[workspaceId]?.folder
 

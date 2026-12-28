@@ -55,6 +55,8 @@ private class MemoryApp : AppWritableStore {
     private val writer = object : AppWriter {
         override fun insertWorkspace(name: String, nameKey: String, folder: String, createdAt: String) = 1
 
+        override fun archiveWorkspace(id: Int, at: String?) = Unit
+
         override fun renameWorkspace(id: Int, name: String, nameKey: String) = Unit
 
         override fun deleteWorkspace(id: Int) = Unit

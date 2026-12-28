@@ -123,6 +123,7 @@ internal class MentionCatalog(
                 material.id,
                 material.kind,
                 pages = material.pageCount,
+                archived = row.archivedAt != null,
             )
         }
         return WorkspaceRead(identity, targets)

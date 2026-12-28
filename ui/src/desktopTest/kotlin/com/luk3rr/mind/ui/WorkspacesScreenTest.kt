@@ -33,6 +33,7 @@ private fun twoWorkspaces() = ScriptedWorkspaces(
 )
 
 @OptIn(ExperimentalTestApi::class)
+@Suppress("TooManyFunctions") // one test per behaviour
 class WorkspacesScreenTest {
     private fun core(registry: ScriptedWorkspaces = twoWorkspaces()) =
         ScriptedCore(ScriptedStudy(cards(1)), workspaces = registry)
@@ -91,6 +92,24 @@ class WorkspacesScreenTest {
         waitForIdle()
         onNodeWithText("Cálculo II").assertIsDisplayed()
         assertEquals("Cálculo II", registry.rows.last().name)
+    }
+
+    @Test
+    fun anArchivedWorkspaceLeavesTheListAndIsRestoredFromTheFoldedOnes() = runComposeUiTest {
+        val registry = twoWorkspaces()
+        openFolder(core(registry))
+        onNodeWithTag("archived-fold").assertDoesNotExist()
+        chooseFromMenu("workspace-more-2", "archive-2")
+        waitForIdle()
+        onNodeWithTag("open-2").assertDoesNotExist()
+        onNodeWithText("Arquivados (1)").assertIsDisplayed()
+        onNodeWithTag("restore-2").assertDoesNotExist()
+        onNodeWithTag("archived-fold").performClick()
+        onNodeWithTag("restore-2").performClick()
+        waitForIdle()
+        onNodeWithTag("open-2").assertIsDisplayed()
+        onNodeWithTag("archived-fold").assertDoesNotExist()
+        assertEquals(null, registry.rows.last().archivedAt)
     }
 
     @Test

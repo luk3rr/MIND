@@ -129,7 +129,7 @@ internal fun McpToolKit.linkReadTools(): List<McpTool> = listOf(
 )
 
 internal fun McpToolKit.planWriteTools(): List<McpTool> =
-    planSubjectTools() + planLaneTools() + planCreateTools() + planChangeTools() + planArchiveTools()
+    planSubjectTools() + planLinkTools() + planLaneTools() + planCreateTools() + planChangeTools() + planArchiveTools()
 
 private fun McpToolKit.planSubjectTools(): List<McpTool> = listOf(
     planTool(
@@ -171,6 +171,27 @@ private fun McpToolKit.planSubjectTools(): List<McpTool> = listOf(
             }
         }
     },
+)
+
+private fun McpToolKit.planLinkTools(): List<McpTool> = listOf(
+    planTool(
+        "set_plan_subject_workspace",
+        "Link a subject of the plan to a workspace, so its board leads there; workspaceId null takes the link away. " +
+            "Answers the subject.",
+        schemaOf(
+            Arg("subjectUid", STR, "The subject"),
+            Arg(
+                "workspaceId",
+                INT,
+                "The workspace (see list_workspaces), or null",
+                true,
+                JsonObject(
+                    mapOf("type" to JsonArray(listOf(JsonPrimitive("integer"), JsonPrimitive("null")))),
+                ),
+            ),
+        ),
+        writes = true,
+    ) { args -> decode<PlanSubjectWorkspace>(args) { linkWorkspace(it) } },
 )
 
 private fun McpToolKit.planLaneTools(): List<McpTool> = listOf(

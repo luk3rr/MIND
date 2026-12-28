@@ -461,7 +461,12 @@ class DefaultCoreApi(
             if (writable) stores.upgradeApp()
             val store = stores.appStore()
             stores.appMigrationProblem(store.appliedMigrations())
-                ?: Result.Ok(WorkspaceList(store.workspaces().map { WorkspaceInfo(it.id, it.name, it.createdAt) }))
+                ?: run {
+                    val (archived, active) = store.workspaces()
+                        .map { WorkspaceInfo(it.id, it.name, it.createdAt, it.archivedAt) }
+                        .partition { it.archivedAt != null }
+                    Result.Ok(WorkspaceList(active, archived))
+                }
         }
     }
 

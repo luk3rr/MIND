@@ -34,7 +34,7 @@ computador (nunca sincroniza).
 
 Toda ferramenta de workspace recebe o `workspaceId` (veja `list_workspaces`). As do **Plano** não têm workspace: o
 planejamento é um só, acima dos workspaces. O que a IA muda aparece na janela do app na hora, também no quadro do Plano.
-Nenhuma ferramenta apaga de verdade: "arquivar" marca a linha como apagada, como o app faz.
+Nenhuma ferramenta apaga de verdade: "arquivar" só marca, e o que foi marcado continua no banco.
 
 ### Controles de toda escrita
 
@@ -78,6 +78,7 @@ Dois aparelhos sem contato podem dar o mesmo número: na sincronização o card 
 
 | Ferramenta | Argumentos | O que faz |
 |---|---|---|
+| `set_plan_subject_workspace` | `subjectUid`, `workspaceId` (número ou `null`) | Liga o assunto a um workspace em uso (ou tira a ligação); devolve o assunto |
 | `create_plan_subject` | `title` | Cria o assunto no fim da fila, com A fazer, Fazendo e Feito; devolve o assunto |
 | `set_plan_subject_prefix` | `subjectUid`, `prefix` | Define, troca ou (`""`) remove o prefixo dos IDs do quadro |
 | `rename_plan_subject` | `subjectUid`, `title` | Renomeia |
@@ -121,9 +122,42 @@ Toda resposta com uma tarefa que tem menções traz a descrição com os nomes a
 `material_chunks`). Para citar uma página em `add_plan_task_links`, passe `page` com um único link: página menor que 1,
 além do total ou num alvo sem páginas é recusada, e o mesmo alvo em outra página é outra menção.
 
+### Workspaces
+
+| Ferramenta | Argumentos | O que faz |
+|---|---|---|
+| `list_workspaces` | `includeArchived` (opcional, padrão false) | `workspaces` (`id`, `name`, `createdAt`) e, com `includeArchived`, `archived` (também com `archivedAt`) |
+| `create_workspace` | `name` | Cria um workspace vazio; devolve o workspace |
+| `rename_workspace` | `workspaceId`, `name` | Renomeia; devolve o workspace |
+| `archive_workspace` | `workspaceId` | Tira o workspace das listas; devolve-o com `archivedAt` |
+| `restore_workspace` | `workspaceId` | Traz o arquivado de volta, o mesmo, sem cópia |
+
+O nome tem até 80 caracteres e é único sem diferenciar maiúsculas; o de um arquivado continua ocupado.
+
+**Arquivar um workspace não apaga nada.** Materiais, arquivos, cards, histórico de estudo, coleções e a ligação dos
+assuntos do Plano ficam como estão. Ele sai da tela Workspaces (onde aparece em "Arquivados", com "Restaurar"), das
+listas do MCP e das sugestões de menção e de vínculo; as menções já escritas continuam abrindo, e as ferramentas que
+recebem o `workspaceId` dele continuam funcionando.
+
+**Nome e arquivamento sincronizam** entre os aparelhos pareados (protocolo 9; vale o gravado por último). Um workspace
+que nunca foi renomeado mantém o nome que cada aparelho já tinha. Se o nome que chega já é de outro workspace daquele
+aparelho, ele aparece lá como "Nome (2)".
+
+### Etiquetas dos materiais
+
+| Ferramenta | Argumentos | O que faz |
+|---|---|---|
+| `set_material_tags` | `workspaceId`, `materialId`, `tags` (lista inteira; `[]` tira todas) | Troca as etiquetas de um material |
+| `add_material_tags` | `workspaceId`, `tags`, `materialIds` (opcional; sem ele, todos os materiais) | Adiciona, tudo ou nada |
+| `remove_material_tags` | `workspaceId`, `tags`, `materialIds` (opcional) | Tira (a marca pode ser escrita de novo) |
+
+As três devolvem `{"materials": [...]}` com os materiais como ficaram. Etiquetas são **sempre gravadas em maiúsculas**,
+pelo MCP e pelo app, nos materiais e nas tarefas do Plano; escrever de novo uma que estava em minúsculas a converte.
+Cada uma tem até 40 caracteres e um material até 30.
+
 ### Estudo (por workspace)
 
-Leitura: `list_workspaces`, `list_items`, `get_card`, `list_topics`, `list_materials`, `material_chunks`,
+Leitura: `list_items`, `get_card`, `list_topics`, `list_materials`, `material_chunks`,
 `search_library`, `study_today`, `study_summary`, `study_next`, `review_runs`, `review_list`, `notebook_errors`.
 
 Escrita: `create_item` (card ou questão, sempre com origem `manual`), `study_rate` (nota de um card), `notebook_make_card`,

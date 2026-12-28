@@ -94,8 +94,8 @@ open class SqlAppStore(private val driver: SqlDriver) :
     internal val database = AppDatabase(driver)
 
     override suspend fun workspaces(): List<WorkspaceRow> =
-        database.workspaceQueries.selectAll { id, name, _, folder, createdAt ->
-            WorkspaceRow(id.toInt(), name, folder, createdAt)
+        database.workspaceQueries.selectAll { id, name, _, folder, createdAt, archivedAt ->
+            WorkspaceRow(id.toInt(), name, folder, createdAt, archivedAt)
         }.executeAsList()
 
     override suspend fun nameKeyTaken(key: String, exceptId: Int?): Boolean =
@@ -129,7 +129,16 @@ private class SqlAppWriter(private val database: AppDatabase, driver: SqlDriver)
         database.workspaceQueries.rename(name, nameKey, id.toLong())
     }
 
+    override fun archiveWorkspace(id: Int, at: String?) {
+        if (at == null) {
+            database.workspaceQueries.unarchive(id.toString())
+        } else {
+            database.workspaceQueries.archive(id.toString(), at)
+        }
+    }
+
     override fun deleteWorkspace(id: Int) {
+        database.workspaceQueries.unarchive(id.toString())
         database.workspaceQueries.delete(id.toLong())
     }
 }

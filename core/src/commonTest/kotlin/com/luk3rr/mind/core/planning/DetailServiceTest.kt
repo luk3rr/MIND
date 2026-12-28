@@ -64,12 +64,12 @@ class DetailServiceTest {
         assertEquals(listOf("Teoria", "Questões"), tasks.plan.markers.map { it.title })
         assertEquals(setOf("marker-theory"), task.markers)
         assertEquals("parei aqui\nna metade", task.description)
-        assertEquals(listOf("base", "prova"), task.tags)
+        assertEquals(listOf("BASE", "PROVA"), task.tags)
         assertEquals("2026-12-05", task.due?.date)
 
         val edited = tasks.edit(task) { copy(markers = setOf("marker-questions"), tags = listOf("Base")) }
         assertEquals(setOf("marker-questions"), edited.markers)
-        assertEquals(listOf("Base"), edited.tags)
+        assertEquals(listOf("BASE"), edited.tags)
         assertEquals("", edited.description)
         assertNull(edited.due)
     }

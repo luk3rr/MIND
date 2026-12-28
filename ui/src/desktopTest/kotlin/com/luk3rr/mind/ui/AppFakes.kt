@@ -550,7 +550,7 @@ internal object NoTopics : TopicsApi {
     override suspend fun delete(input: TopicDeleteInput) = unused
 }
 
-/** The registry of workspaces: a list that creating, renaming and deleting change, as the real core does. */
+/** The registry of workspaces: a list that creating, renaming, archiving and deleting change, as the real core does. */
 class ScriptedWorkspaces(
     val rows: MutableList<WorkspaceInfo> = mutableListOf(WorkspaceInfo(1, "Biologia", "2026-03-10T15:00:00.000Z")),
 ) : WorkspacesApi {
@@ -586,6 +586,19 @@ class ScriptedWorkspaces(
         val at = rows.indexOfFirst { it.id == input.id }
         rows[at] = rows[at].copy(name = input.name.trim())
         return Result.Ok(rows[at])
+    }
+
+    override suspend fun checkName(name: String, id: Int?): Result<String> = refused(name, id) ?: Result.Ok(name.trim())
+
+    override suspend fun archive(id: Int): Result<WorkspaceInfo> = mark(id, "2026-03-11T15:00:00.000Z")
+
+    override suspend fun restore(id: Int): Result<WorkspaceInfo> = mark(id, null)
+
+    private fun mark(id: Int, at: String?): Result<WorkspaceInfo> {
+        refusal?.let { return fail(ErrorCode.VALIDATION_ERROR, it) }
+        val row = rows.indexOfFirst { it.id == id }
+        rows[row] = rows[row].copy(archivedAt = at)
+        return Result.Ok(rows[row])
     }
 
     override suspend fun delete(input: WorkspaceDeleteInput): Result<EmptyOutput> {
@@ -692,7 +705,10 @@ class ScriptedCore(
     var catalog: List<com.luk3rr.mind.core.contract.ItemInfo> = emptyList()
     private val workspace get() = workspaces.rows.first()
 
-    override suspend fun listWorkspaces() = Result.Ok(WorkspaceList(workspaces.rows.toList()))
+    override suspend fun listWorkspaces(): Result<WorkspaceList> {
+        val (archived, active) = workspaces.rows.partition { it.archivedAt != null }
+        return Result.Ok(WorkspaceList(active, archived))
+    }
 
     override suspend fun openWorkspace(workspaceId: Int): Result<WorkspaceSession> {
         if (olderUnclaimed) return Result.Fail(ErrorInfo(ErrorCode.ARCHIVE_INCOMPATIBLE, "Versão anterior."))

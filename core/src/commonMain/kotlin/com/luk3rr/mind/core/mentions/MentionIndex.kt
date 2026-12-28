@@ -37,6 +37,8 @@ data class MentionTarget(
     val aliases: List<String> = emptyList(),
     /** How many pages it has, when that is known. */
     val pages: Int? = null,
+    /** Of an archived workspace: what already mentions it still opens, but it is not offered again. */
+    val archived: Boolean = false,
 ) {
     /** Whether a page of it can be cited, and a window of its own can show it: it is a PDF. */
     val paged: Boolean get() = kind == MentionKind.BOOK || materialKind == "pdf"
@@ -89,7 +91,7 @@ class MentionIndex(
         val typed = plain(query.trim())
         val words = typed.split(' ').filter { it.isNotEmpty() }
         return targets.asSequence()
-            .filter { it.kind in kinds }
+            .filter { it.kind in kinds && !it.archived }
             .filter { target ->
                 val text = plain((listOf(target.name) + target.aliases).joinToString(" "))
                 words.all { it in text }

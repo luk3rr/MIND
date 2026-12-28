@@ -27,7 +27,7 @@ internal fun checked(draft: TaskDraft): Result<CheckedTask> {
     val due = trimJs(draft.due)
     val date = due.takeIf { it.isNotEmpty() }
     if (date != null && !DueDates.isDay(date)) return invalid("due", BAD_DUE)
-    val tags = draft.tags.map { trimJs(trimJs(it).trimStart('#')) }.filter { it.isNotEmpty() }
+    val tags = draft.tags.map { trimJs(trimJs(it).trimStart('#')).uppercase() }.filter { it.isNotEmpty() }
     if (tags.any { it.length > MAX_TAG }) return invalid("tags", LONG_TAG)
     val notes = TaskNotes(trimJs(draft.description), date, draft.parentUid)
     return Result.Ok(CheckedTask(notes, draft.markers, tags.associateBy { it.lowercase() }))

@@ -42,9 +42,16 @@ internal class CoreWorkspaceCatalog(
 
     override suspend fun <T> exchanging(workspace: LocalWorkspace, block: (ChangeLog) -> T): T =
         stores.swapping(workspace.id) {
-            val open = stores[workspace.id]?.store as? ExchangingStore
-            open?.exchanging(block) ?: opening(workspace, block)
+            val open = stores[workspace.id]?.store
+            (open as? ExchangingStore)?.let { store -> mirrored(workspace, store.exchanging(block), open.meta()) }
+                ?: opening(workspace, block)
         }
+
+    /** A name or an archiving that just arrived is shown by the registry too. */
+    private suspend fun <T> mirrored(workspace: LocalWorkspace, answer: T, meta: Map<String, String>): T {
+        registry.mirror(workspace.id, meta)
+        return answer
+    }
 
     private suspend fun <T> opening(workspace: LocalWorkspace, block: (ChangeLog) -> T): T {
         stores.upgradeWorkspace(workspace.folder)
@@ -53,7 +60,8 @@ internal class CoreWorkspaceCatalog(
             if (stores.migrationProblem(store.appliedMigrations(), stores.knownWorkspace) != null) {
                 throw SyncException(SyncErrorCode.SCHEMA_NEWER, "O workspace foi criado por uma versão mais nova.")
             }
-            checkNotNull(store as? ExchangingStore) { "this store cannot exchange changes" }.exchanging(block)
+            val exchanging = checkNotNull(store as? ExchangingStore) { "this store cannot exchange changes" }
+            mirrored(workspace, exchanging.exchanging(block), store.meta())
         } finally {
             store.close()
         }

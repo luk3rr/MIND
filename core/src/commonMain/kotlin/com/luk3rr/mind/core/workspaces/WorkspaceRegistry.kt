@@ -26,17 +26,30 @@ import com.luk3rr.mind.core.store.WorkspaceRow
 import com.luk3rr.mind.core.time.TimeEngines
 
 private const val NAME_TAKEN = "Já existe um workspace com esse nome."
+private const val ALREADY_ARCHIVED = "Este workspace já está arquivado."
+private const val NOT_ARCHIVED = "Este workspace não está arquivado."
 private const val NOT_CLAIMED = "A gravação ainda não foi liberada nesta pasta."
+private const val MAX_NAME_TRIES = 50
+
+/** The keys of `meta` that carry the name and the archiving of a workspace to the other devices. */
+internal const val WORKSPACE_NAME_KEY = "workspace.name"
+internal const val WORKSPACE_ARCHIVED_KEY = "workspace.archivedAt"
 
 private fun nameTaken() = fail(ErrorCode.VALIDATION_ERROR, NAME_TAKEN, listOf(FieldError("name", "Nome já em uso.")))
+
+private fun refused(message: String) =
+    fail(ErrorCode.VALIDATION_ERROR, message, listOf(FieldError("workspaceId", message)))
+
+private fun WorkspaceRow.info() = WorkspaceInfo(id, name, createdAt, archivedAt)
 
 private fun notFound(id: Int) = fail(ErrorCode.WORKSPACE_NOT_FOUND, "Não existe workspace com id $id.")
 
 /**
- * Creating, renaming and deleting workspaces over `app.db` and the folders of the data folder. Two things change at
- * once (the registry and a folder), so a failure in between undoes what was done. Folders that are not in the registry
- * are left alone.
+ * Creating, renaming, archiving and deleting workspaces over `app.db` and the folders of the data folder. Two things
+ * change at once (the registry and a folder), so a failure in between undoes what was done. Folders that are not in
+ * the registry are left alone.
  */
+@Suppress("TooManyFunctions") // one function per thing done with the registry
 internal class WorkspaceRegistry(
     private val factory: StoreFactory,
     private val dataDir: String,
@@ -108,6 +121,7 @@ internal class WorkspaceRegistry(
             factory.prepareWorkspaceFolder(dataDir, folder)
             populate("$dataDir/workspaces/$folder")
             factory.migrate(dataDir, folder, createdAt)
+            restartSynced(folder, named.name)
             val id = store.write { insertWorkspace(named.name, named.key, folder, createdAt) }
             return Result.Ok(WorkspaceInfo(id, named.name, createdAt))
         } catch (@Suppress("TooGenericExceptionCaught") error: Exception) {
@@ -125,9 +139,86 @@ internal class WorkspaceRegistry(
     private suspend fun rename(store: AppWritableStore, id: Int, named: WorkspaceName): Result<WorkspaceInfo> {
         val current = store.workspaces().firstOrNull { it.id == id } ?: return notFound(id)
         if (store.nameKeyTaken(named.key, id)) return nameTaken()
+        // The copy that travels is written first: if it fails, nothing changed here either.
+        stores.withWritable(current) { it.write { saveMeta(WORKSPACE_NAME_KEY, named.name) } }
         store.write { renameWorkspace(id, named.name, named.key) }
         stores.rename(id, named.name)
-        return Result.Ok(WorkspaceInfo(id, named.name, current.createdAt))
+        return Result.Ok(current.copy(name = named.name).info())
+    }
+
+    override suspend fun checkName(name: String, id: Int?): Result<String> =
+        when (val named = normalizeName(name, normalizer)) {
+            is Result.Fail -> named
+
+            is Result.Ok -> changing { store ->
+                when {
+                    id != null && store.workspaces().none { it.id == id } -> notFound(id)
+                    store.nameKeyTaken(named.data.key, id) -> nameTaken()
+                    else -> Result.Ok(named.data.name)
+                }
+            }
+        }
+
+    override suspend fun archive(id: Int): Result<WorkspaceInfo> = mark(id, Iso.format(clock()))
+
+    override suspend fun restore(id: Int): Result<WorkspaceInfo> = mark(id, null)
+
+    private suspend fun mark(id: Int, at: String?): Result<WorkspaceInfo> = changing { store ->
+        val current = store.workspaces().firstOrNull { it.id == id } ?: return@changing notFound(id)
+        when {
+            at != null && current.archivedAt != null -> refused(ALREADY_ARCHIVED)
+
+            at == null && current.archivedAt == null -> refused(NOT_ARCHIVED)
+
+            else -> {
+                stores.withWritable(current) { it.write { saveMeta(WORKSPACE_ARCHIVED_KEY, at.orEmpty()) } }
+                store.write { archiveWorkspace(id, at) }
+                Result.Ok(current.copy(archivedAt = at).info())
+            }
+        }
+    }
+
+    /**
+     * Brings the registry up to the name and the archiving a synchronization left in [meta]. A workspace never
+     * renamed nor archived has no such keys and stays as it is. A name another workspace of this device has is
+     * shown numbered here, without changing what travels.
+     */
+    suspend fun mirror(id: Int, meta: Map<String, String>) {
+        val store = registry()
+        val current = store.workspaces().firstOrNull { it.id == id } ?: return
+        val named = meta[WORKSPACE_NAME_KEY]
+            ?.let { (normalizeName(it, normalizer) as? Result.Ok)?.data }
+            ?.let { free(store, id, it) }
+        if (named != null && named.name != current.name) {
+            store.write { renameWorkspace(id, named.name, named.key) }
+            stores.rename(id, named.name)
+        }
+        val archived = meta[WORKSPACE_ARCHIVED_KEY] ?: return
+        val at = archived.ifEmpty { null }
+        if (at != current.archivedAt) store.write { archiveWorkspace(id, at) }
+    }
+
+    private suspend fun free(store: AppWritableStore, id: Int, wanted: WorkspaceName): WorkspaceName? =
+        (1..MAX_NAME_TRIES).asSequence()
+            .map { if (it == 1) wanted.name else "${wanted.name} ($it)" }
+            .mapNotNull { (normalizeName(it, normalizer) as? Result.Ok)?.data }
+            .toList()
+            .firstOrNull { !store.nameKeyTaken(it.key, id) }
+
+    /** A workspace made from a backup has the name chosen now and is in use, whatever the backup said. */
+    private suspend fun restartSynced(folder: String, name: String) {
+        val store = factory.openWritableWorkspace(dataDir, folder)
+        try {
+            val meta = store.meta()
+            if (WORKSPACE_NAME_KEY in meta || WORKSPACE_ARCHIVED_KEY in meta) {
+                store.write {
+                    saveMeta(WORKSPACE_NAME_KEY, name)
+                    saveMeta(WORKSPACE_ARCHIVED_KEY, "")
+                }
+            }
+        } finally {
+            store.close()
+        }
     }
 
     override suspend fun delete(input: WorkspaceDeleteInput): Result<EmptyOutput> = changing { store ->

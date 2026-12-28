@@ -136,7 +136,7 @@ class TaskPlacingTest {
         assertEquals(listOf("pai", "filha"), now.titles())
         val copy = now.tasks.first { it.uid == restored.uid }
         assertEquals(setOf(marker.uid), copy.markers)
-        assertEquals(listOf("t1"), copy.tags)
+        assertEquals(listOf("T1"), copy.tags)
         assertEquals("linha 1\nlinha 2", copy.description)
         assertEquals(restored.uid, now.tasks.single { it.title == "filha" }.parent?.uid)
         assertIs<Result.Fail>(planning.api.restoreTask(restored.uid))

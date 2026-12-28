@@ -68,31 +68,31 @@ class TagPickerTest {
     @Test
     fun aTagOfAnotherCardIsAddedWithOneClick() = runComposeUiTest {
         val planning = openWithKnownTags()
-        onNodeWithTag("task-suggest-0").assertTextContains("#base", substring = true)
+        onNodeWithTag("task-suggest-0").assertTextContains("#BASE", substring = true)
         pressInside("task-suggest-0")
         press("task-save")
-        assertEquals(listOf("base"), planning.saved?.tags)
+        assertEquals(listOf("BASE"), planning.saved?.tags)
     }
 
     @Test
     fun typingSuggestsWithoutCaseAndTheArrowsAndEnterPick() = runComposeUiTest {
         val planning = openWithKnownTags()
         type("PRO")
-        onNodeWithTag("task-suggest-0").assertTextContains("#Prova")
+        onNodeWithTag("task-suggest-0").assertTextContains("#PROVA")
         key(listOf(Key.DirectionDown, Key.Enter))
         press("task-save")
-        assertEquals(listOf("Prova"), planning.saved?.tags)
+        assertEquals(listOf("PROVA"), planning.saved?.tags)
     }
 
     @Test
-    fun enterWithoutAChosenSuggestionCreatesTheTypedTagInTheExistingSpelling() = runComposeUiTest {
+    fun enterWithoutAChosenSuggestionCreatesTheTypedTagInCapitals() = runComposeUiTest {
         val planning = openWithKnownTags()
         type("prova")
         key(listOf(Key.Enter))
         type("nova")
         key(listOf(Key.Enter))
         press("task-save")
-        assertEquals(listOf("Prova", "nova"), planning.saved?.tags)
+        assertEquals(listOf("PROVA", "NOVA"), planning.saved?.tags)
     }
 
     @Test
@@ -100,12 +100,12 @@ class TagPickerTest {
         val planning = openWithKnownTags()
         pressInside("task-suggest-0")
         type("BASE")
-        // "base" is on the card, so nothing is offered and Enter adds nothing.
+        // "BASE" is on the card, so nothing is offered and Enter adds nothing.
         assertEquals(0, onAllNodesWithTag("task-suggestions").fetchSemanticsNodes().size)
         key(listOf(Key.Enter))
         pressInside("task-add-tag")
         press("task-save")
-        assertEquals(listOf("base"), planning.saved?.tags)
+        assertEquals(listOf("BASE"), planning.saved?.tags)
     }
 
     @Test
@@ -127,7 +127,6 @@ class TagPickerTest {
         assertEquals(listOf("pro", "xpro"), suggestTags(listOf("xpro", "pro"), emptyList(), "pro"))
         assertEquals(listOf("base"), suggestTags(known, listOf("PROVA", "Projeto"), ""))
         assertEquals(listOf("Prova"), suggestTags(listOf("base", "Prova"), emptyList(), "ov"))
-        assertEquals("Prova", canonicalTag(known, " prova "))
-        assertEquals("nova", canonicalTag(known, "nova"))
+        assertEquals("PROVA", canonicalTag(" prova "))
     }
 }

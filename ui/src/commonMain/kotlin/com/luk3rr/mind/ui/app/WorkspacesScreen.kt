@@ -39,6 +39,7 @@ import com.luk3rr.mind.ui.controls.Button
 import com.luk3rr.mind.ui.controls.Card
 import com.luk3rr.mind.ui.controls.ContextMenuArea
 import com.luk3rr.mind.ui.controls.DangerButton
+import com.luk3rr.mind.ui.controls.FoldButton
 import com.luk3rr.mind.ui.controls.MenuAction
 import com.luk3rr.mind.ui.controls.OutlinedButton
 import com.luk3rr.mind.ui.controls.OutlinedTextField
@@ -60,8 +61,8 @@ private sealed interface WorkspaceAction {
 }
 
 /**
- * The workspaces of the data folder: open one, make a new one, rename or delete (typing its name to confirm). The
- * collections sit beside them, or over them as a drawer when the width is short.
+ * The workspaces of the data folder: open one, make a new one, rename, archive or delete (typing its name to
+ * confirm). The collections sit beside them, or over them as a drawer when the width is short.
  */
 @Composable
 fun WorkspacesScreen(model: AppModel, stage: Stage.Workspaces, onPick: (WorkspaceInfo) -> Unit) {
@@ -140,21 +141,55 @@ private fun WorkspaceList(
                 onPick,
                 { action = it },
                 { ask(CollectionAction.Assign(workspace)) },
-                saver?.let { save ->
-                    {
-                        scope.launch {
-                            backupProblem =
-                                model.exportBackup(workspace.id, save)
-                        }
-                    }
-                },
+                { scope.launch { backupProblem = model.archiveWorkspace(workspace.id) } },
+                saver?.let { save -> { scope.launch { backupProblem = model.exportBackup(workspace.id, save) } } },
             )
         }
-        val create = { action = WorkspaceAction.Create }.takeIf { stage.list.isNotEmpty() }
-        ListActions(model, create, { backing = true }) { backupProblem = it }
+        ArchivedWorkspaces(model, stage.archived, { backupProblem = it }) { action = WorkspaceAction.Delete(it) }
+        ListActions(model, { action = WorkspaceAction.Create }.takeIf { stage.list.isNotEmpty() }, { backing = true }) {
+            backupProblem =
+                it
+        }
     }
     action?.let { WorkspaceDialog(it, model) { action = null } }
     if (backing) CollectionsBackupDialog(collections.backup, collections.view.writable) { backing = false }
+}
+
+/** The archived workspaces, folded away: each can be brought back, or deleted for good. */
+@Composable
+private fun ArchivedWorkspaces(
+    model: AppModel,
+    archived: List<WorkspaceInfo>,
+    onProblem: (String?) -> Unit,
+    onDelete: (WorkspaceInfo) -> Unit,
+) {
+    val scope = rememberCoroutineScope()
+    if (archived.isEmpty()) return
+    var open by remember { mutableStateOf(false) }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        FoldButton(open, "Arquivados", { open = !open }, Modifier.testTag("archived-fold"))
+        Text("Arquivados (${archived.size})", style = MaterialTheme.typography.titleMedium)
+    }
+    if (!open) return
+    archived.forEach { workspace ->
+        Card(Modifier.fillMaxWidth().testTag("archived-${workspace.id}")) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(workspace.name, style = MaterialTheme.typography.titleMedium)
+                ButtonRow {
+                    OutlinedButton(
+                        { scope.launch { onProblem(model.restoreWorkspace(workspace.id)) } },
+                        Modifier.heightIn(min = TOUCH_TARGET).testTag("restore-${workspace.id}"),
+                    ) { Text("Restaurar") }
+                    ActionMenu(
+                        listOf(
+                            MenuAction("Apagar", "delete-${workspace.id}", destructive = true) { onDelete(workspace) },
+                        ),
+                        "workspace-more-${workspace.id}",
+                    )
+                }
+            }
+        }
+    }
 }
 
 /** The workspaces whose name has every word of [query], ignoring case and accents; all of them when it is blank. */
@@ -283,6 +318,7 @@ private fun Row(
     onPick: (WorkspaceInfo) -> Unit,
     onAction: (WorkspaceAction) -> Unit,
     onGroup: () -> Unit,
+    onArchive: () -> Unit,
     onExport: (() -> Unit)?,
 ) {
     val menu = listOfNotNull(
@@ -290,12 +326,13 @@ private fun Row(
         onExport?.let { MenuAction("Exportar", "context-export-${workspace.id}", run = it) },
         MenuAction("Coleções…", "context-collections-${workspace.id}", run = onGroup).takeIf { canGroup },
         MenuAction("Renomear", "context-rename-${workspace.id}") { onAction(WorkspaceAction.Rename(workspace)) },
+        MenuAction("Arquivar", "context-archive-${workspace.id}", run = onArchive),
         MenuAction("Apagar", "context-delete-${workspace.id}", destructive = true) {
             onAction(WorkspaceAction.Delete(workspace))
         },
     )
     ContextMenuArea(actions = menu) {
-        WorkspaceCard(workspace, collections, canGroup, onPick, onAction, onGroup, onExport)
+        WorkspaceCard(workspace, collections, canGroup, onPick, onAction, onGroup, onArchive, onExport)
     }
 }
 
@@ -307,12 +344,14 @@ private fun WorkspaceCard(
     onPick: (WorkspaceInfo) -> Unit,
     onAction: (WorkspaceAction) -> Unit,
     onGroup: () -> Unit,
+    onArchive: () -> Unit,
     onExport: (() -> Unit)?,
 ) {
     val more = listOfNotNull(
         onExport?.let { MenuAction("Exportar", "export-${workspace.id}", run = it) },
         MenuAction("Coleções…", "collections-${workspace.id}", run = onGroup).takeIf { canGroup },
         MenuAction("Renomear", "rename-${workspace.id}") { onAction(WorkspaceAction.Rename(workspace)) },
+        MenuAction("Arquivar", "archive-${workspace.id}", run = onArchive),
         MenuAction("Apagar", "delete-${workspace.id}", destructive = true) {
             onAction(WorkspaceAction.Delete(workspace))
         },

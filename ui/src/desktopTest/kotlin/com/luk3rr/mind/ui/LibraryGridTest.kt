@@ -141,11 +141,11 @@ class LibraryGridTest {
         onNodeWithTag("material-new-tag").performTextReplacement("revisão")
         onNodeWithTag("material-add-tag").performClick()
         waitForIdle()
-        assertTrue("tags:[3]:+[revisão]:-[]" in tags.calls)
+        assertTrue("tags:[3]:+[REVISÃO]:-[]" in tags.calls)
         onNodeWithTag("tags-done").performClick()
         waitForIdle()
         chooseFromMenu("more-material-3", "details-3")
-        onNodeWithTag("tags-3").assertTextContains("#revisão")
+        onNodeWithTag("tags-3").assertTextContains("#REVISÃO")
     }
 
     @Test
@@ -160,7 +160,7 @@ class LibraryGridTest {
         onNodeWithTag("material-new-tag").performTextReplacement("p2")
         onNodeWithTag("material-add-tag").performClick()
         waitForIdle()
-        assertTrue("tags:[2, 3]:+[p2]:-[]" in tags.calls)
+        assertTrue("tags:[2, 3]:+[P2]:-[]" in tags.calls)
         onNodeWithTag("tags-done").performClick()
         onNodeWithTag("selection-clear").performClick()
         onNodeWithTag("selection-bar").assertDoesNotExist()

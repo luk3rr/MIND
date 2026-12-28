@@ -10,10 +10,10 @@ import com.luk3rr.mind.core.contract.MaterialList
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.store.MaterialRow
 import com.luk3rr.mind.core.store.WritableWorkspaceStore
-import com.luk3rr.mind.core.text.collapseSpaces
+import com.luk3rr.mind.core.text.capitalTag
 
-private const val MAX_TAG = 40
-private const val MAX_TAGS = 30
+internal const val MAX_TAG = 40
+internal const val MAX_TAGS = 30
 
 /** The tags of the materials. */
 internal class MaterialTagService(private val library: LibraryService) {
@@ -26,9 +26,8 @@ internal class MaterialTagService(private val library: LibraryService) {
     ): Result<MaterialList> {
         val rows = ids.distinct().map { library.get(store, it) }
         val missing = ids.distinct().zip(rows).firstOrNull { it.second == null }
-        val known = tagsInUse(store.materials())
-        val adding = add.map { canonical(known, it) }.distinctBy { it.lowercase() }
-        val removing = remove.map(::collapseSpaces).distinctBy { it.lowercase() }
+        val adding = add.map(::capitalTag).distinctBy { it.lowercase() }
+        val removing = remove.map(::capitalTag).distinctBy { it.lowercase() }
         val found = rows.filterNotNull()
         // A tag made from a long folder name can be longer than a typed one, and can still be taken away.
         val problem = when {
@@ -45,11 +44,6 @@ internal class MaterialTagService(private val library: LibraryService) {
         if (problem != null) return problem
         store.write { found.forEach { changeTags(it.id, adding, removing) } }
         return Result.Ok(library.list(store))
-    }
-
-    private fun canonical(known: List<String>, typed: String): String {
-        val text = collapseSpaces(typed)
-        return known.firstOrNull { it.equals(text, ignoreCase = true) } ?: text
     }
 
     private fun resulting(current: List<String>, adding: List<String>, removing: List<String>): List<String> =

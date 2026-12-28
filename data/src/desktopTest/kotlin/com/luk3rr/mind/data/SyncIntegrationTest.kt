@@ -12,6 +12,7 @@ import com.luk3rr.mind.core.DefaultCoreApi
 import com.luk3rr.mind.core.backup.ByteSink
 import com.luk3rr.mind.core.backup.ByteSource
 import com.luk3rr.mind.core.contract.Result
+import com.luk3rr.mind.core.contract.WorkspaceRenameInput
 import com.luk3rr.mind.core.store.FOLDER_MARKER_FILE
 import com.luk3rr.mind.core.sync.DeviceOutcome
 import com.luk3rr.mind.core.sync.Direction
@@ -152,6 +153,27 @@ class SyncIntegrationTest {
             }).data()
         }
         assertTrue("Chemistry" in b.topicsOf(restored.id), "the backup has the data of the workspace")
+        a.stop()
+        b.stop()
+    }
+
+    @Test
+    fun aRenamedAndArchivedWorkspaceIsSoOnTheOtherDeviceAndComesBack() = test {
+        val (a, b) = pairedDevices()
+        b.sync(a)
+        delay(5)
+        a.core.workspaces.rename(WorkspaceRenameInput(1, "Química 2027")).data()
+        a.core.workspaces.archive(1).data()
+        eventually("b has it archived under the new name") {
+            b.engine.syncNow(a.identity.deviceId)
+            val list = b.core.listWorkspaces().data()
+            list.workspaces.isEmpty() && list.archived.single().name == "Química 2027"
+        }
+        b.core.workspaces.restore(1).data()
+        eventually("a has it back") {
+            b.sync(a)
+            a.core.listWorkspaces().data().workspaces.single().name == "Química 2027"
+        }
         a.stop()
         b.stop()
     }

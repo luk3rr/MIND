@@ -65,7 +65,7 @@ private val OWN = Identity.Own("uid")
 private const val SYNCED_SETTINGS =
     "t.key IN ('new_per_day', 'daily_goal', 'desired_retention', 'maximum_interval', 'learning_steps', " +
         "'relearning_steps', 'enable_fuzz', 'practice.feedback', 'practice.confidence', 'study.interleave', " +
-        "'time.dailyGoalMin') OR t.key LIKE 'reader.lastPage.%'"
+        "'time.dailyGoalMin', 'workspace.name', 'workspace.archivedAt') OR t.key LIKE 'reader.lastPage.%'"
 
 /** The synced tables of a workspace, each after the ones its rows point to. */
 internal val WORKSPACE_RULES: List<EntityRules> = listOf(
