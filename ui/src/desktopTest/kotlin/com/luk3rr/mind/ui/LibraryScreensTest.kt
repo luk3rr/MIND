@@ -191,7 +191,7 @@ class LibraryScreensTest {
         val fresh = material(2, "Novo").copy(pageCount = 8)
         val text = material(3, "Notas").copy(kind = "text")
         open(ScriptedLibrary(mutableListOf(read, fresh, text)))
-        onNodeWithTag("material-progress-1", useUnmergedTree = true).assertTextEquals("Página 5 de 12")
+        onNodeWithTag("material-progress-1", useUnmergedTree = true).assertTextEquals("Pág. 5 de 12")
         onNodeWithTag("material-progress-2", useUnmergedTree = true).assertTextEquals("8 páginas")
         onNodeWithTag("material-progress-3", useUnmergedTree = true).assertDoesNotExist()
         chooseFromMenu("more-material-1", "details-1")

@@ -14,6 +14,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -50,6 +51,9 @@ internal fun MaterialCard(material: MaterialView, handlers: MaterialHandlers, mo
     val picture: ImageBitmap? by produceState(model.drawnCover(material.id), material.id, material.status, here) {
         value = model.cover(material)
     }
+    val problem = problemOf(material, model)
+    val finished = materialProgressLabel(material) != null && isFinished(material.lastPage, material.pageCount)
+    val pill = problem ?: (FINISHED_LABEL to LocalPalette.current.success).takeIf { finished }
     CoverCard(
         CoverFace(material.title, picture, "material-cover-${material.id}"),
         actionsOf(material, handlers),
@@ -59,7 +63,7 @@ internal fun MaterialCard(material: MaterialView, handlers: MaterialHandlers, mo
             .clickable(role = Role.Button) { if (model.selecting) model.toggleSelected(material.id) else main() }
             .testTag("open-material-${material.id}"),
         subtitle = { CoverSubtitle(kindLabel(material.kind)) },
-        state = { CardState(material, model) },
+        state = { CardState(material, pill) },
         overlay = {
             if (model.selecting) {
                 Checkbox(
@@ -71,6 +75,7 @@ internal fun MaterialCard(material: MaterialView, handlers: MaterialHandlers, mo
         },
     ) {
         val progress = materialProgressLabel(material)
+            ?.let { cardProgressLabel(material.lastPage, material.pageCount, pillTaken = problem != null) }
         // The line is kept without a text, so the cards of a row stay the same height.
         CoverProgress(
             progress.orEmpty(),
@@ -79,20 +84,26 @@ internal fun MaterialCard(material: MaterialView, handlers: MaterialHandlers, mo
     }
 }
 
-/** One line, never wrapped: the import, the analysis or the file that is not here. */
+/** What is wrong or under way with a material, and its color: the import, the analysis or the file that is not here. */
 @Composable
-private fun CardState(material: MaterialView, model: BibliotecaModel) {
+private fun problemOf(material: MaterialView, model: BibliotecaModel): Pair<String, Color>? {
     val palette = LocalPalette.current
-    val tag = Modifier.testTag("state-${material.id}")
     val progress = material.analysis.progress?.let { " ${(it * PERCENT).roundToInt()}%" }.orEmpty()
-    when {
-        material.status == "failed" -> Pill("Falhou", palette.danger, tag)
-        material.status != "indexed" -> Pill(statusLabel(material), palette.info, tag)
-        material.id in model.missing -> Pill("Sem o arquivo aqui", palette.warning, tag)
-        material.analysis.state == AnalysisState.ANALYZING -> Pill("Analisando$progress", palette.info, tag)
-        material.analysis.state == AnalysisState.FAILED -> Pill("Análise falhou", palette.danger, tag)
-        material.analysis.state == AnalysisState.PAUSED -> Pill("Análise pausada", palette.warning, tag)
+    return when {
+        material.status == "failed" -> "Falhou" to palette.danger
+        material.status != "indexed" -> statusLabel(material) to palette.info
+        material.id in model.missing -> "Sem o arquivo aqui" to palette.warning
+        material.analysis.state == AnalysisState.ANALYZING -> "Analisando$progress" to palette.info
+        material.analysis.state == AnalysisState.FAILED -> "Análise falhou" to palette.danger
+        material.analysis.state == AnalysisState.PAUSED -> "Análise pausada" to palette.warning
+        else -> null
     }
+}
+
+/** One line, never wrapped. */
+@Composable
+private fun CardState(material: MaterialView, pill: Pair<String, Color>?) {
+    pill?.let { (text, color) -> Pill(text, color, Modifier.testTag("state-${material.id}")) }
 }
 
 /** What a click on the cover does: read the PDF, else show the chunks, else the details. */

@@ -9,8 +9,11 @@ package com.luk3rr.mind.ui.controls
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -28,8 +31,12 @@ fun FigureRow(vararg figures: @Composable (Modifier) -> Unit) {
         val perLine = if (maxWidth < TWO_BY_TWO_BELOW) 2 else figures.size
         Column(verticalArrangement = Arrangement.spacedBy(Space.m)) {
             figures.toList().chunked(perLine).forEach { line ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.m)) {
-                    line.forEach { it(Modifier.weight(1f)) }
+                // As tall as the tallest, where a label takes two lines.
+                Row(
+                    Modifier.fillMaxWidth().height(IntrinsicSize.Max),
+                    horizontalArrangement = Arrangement.spacedBy(Space.m),
+                ) {
+                    line.forEach { it(Modifier.weight(1f).fillMaxHeight()) }
                 }
             }
         }

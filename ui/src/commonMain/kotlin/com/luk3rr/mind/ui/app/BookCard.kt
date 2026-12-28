@@ -6,12 +6,15 @@
 
 package com.luk3rr.mind.ui.app
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.ImageBitmap
@@ -23,6 +26,7 @@ import com.luk3rr.mind.core.sync.FileState
 import com.luk3rr.mind.ui.controls.MenuAction
 import com.luk3rr.mind.ui.controls.Pill
 import com.luk3rr.mind.ui.theme.LocalPalette
+import com.luk3rr.mind.ui.theme.Space
 
 private const val GONE_ALPHA = 0.55f
 
@@ -60,6 +64,7 @@ internal fun BookCard(
     canWrite: Boolean,
     actions: BookActions,
     transfer: FileState? = null,
+    copyRoom: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val reachable = model.view?.folderAvailable != false
@@ -88,24 +93,33 @@ internal fun BookCard(
             )
         },
         state = { BookState(book) },
+        // What only some books have goes over the cover, so it does not make their cards taller.
+        overlay = {
+            if (book.hidden) {
+                Pill(
+                    "Oculto",
+                    MaterialTheme.colorScheme.onSurface,
+                    Modifier.align(Alignment.TopEnd).padding(Space.xs)
+                        .background(MaterialTheme.colorScheme.surface, CircleShape)
+                        .testTag("book-hidden-${book.uid}"),
+                )
+            }
+            CopyActions(book, model, transfer, actions.fetch, Modifier.align(Alignment.BottomCenter))
+        },
     ) {
-        if (book.hidden) {
-            Text(
-                "Oculto",
-                Modifier.testTag("book-hidden-${book.uid}"),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        CoverProgress(bookProgressLabel(book))
-        CopyState(book, model, transfer, actions.fetch)
+        CoverProgress(cardProgressLabel(book.page, book.pages, pillTaken = bookStatusLabel(book.status) != null))
+        if (copyRoom) CopyText(book, model.fixed, transfer)
     }
 }
 
 @Composable
 private fun BookState(book: BookView) {
-    val label = bookStatusLabel(book.status) ?: return
     val palette = LocalPalette.current
+    val label = bookStatusLabel(book.status)
+    if (label == null) {
+        if (isFinished(book.page, book.pages)) Pill(FINISHED_LABEL, palette.success)
+        return
+    }
     val color = when (book.status) {
         BookStatus.NEW -> palette.info
         BookStatus.LOCKED -> palette.warning

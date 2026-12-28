@@ -14,7 +14,8 @@ import com.luk3rr.mind.core.contract.MaterialView
 /** All the materials as covers, under a [header] that scrolls away with them. */
 @Composable
 internal fun MaterialGrid(materials: List<MaterialView>, handlers: MaterialHandlers, header: @Composable () -> Unit) {
-    BrowsingGrid(handlers.model.grid, CoverColumns, GridTags("material-grid", "material-scrollbar", "material-top")) {
+    val tags = GridTags("material-grid", "material-scrollbar", "material-top")
+    BrowsingGrid(handlers.model.grid, coverColumns(), tags) {
         item(key = "header", span = { GridItemSpan(maxLineSpan) }) { header() }
         items(materials, key = { it.id }) { MaterialCard(it, handlers) }
     }

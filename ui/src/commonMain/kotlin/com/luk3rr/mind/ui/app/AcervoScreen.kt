@@ -253,9 +253,11 @@ private fun Books(model: AcervoModel, books: List<com.luk3rr.mind.core.acervo.Bo
     val scope = rememberCoroutineScope()
     val queue = model.queue?.collectAsState()
     val transfers = queue?.value?.files.orEmpty().associateBy { it.key }
+    // Only where some book has something to say of its file do the cards keep a room for it.
+    val copyRoom = books.any { copyLine(it, model.fixed, transfers[bookKey(it.uid)]) != null }
     BrowsingGrid(
         model.grid,
-        CoverColumns,
+        coverColumns(),
         GridTags("acervo-books", "acervo-scrollbar", "acervo-top"),
     ) {
         items(books, key = { it.uid }) { book ->
@@ -272,7 +274,7 @@ private fun Books(model: AcervoModel, books: List<com.luk3rr.mind.core.acervo.Bo
                 cancel = { scope.launch { model.copies.cancel(book) } },
                 removeCopy = { action = BookAction.RemoveCopy(book) },
             )
-            BookCard(book, model, canWrite, actions, transfers[bookKey(book.uid)])
+            BookCard(book, model, canWrite, actions, transfers[bookKey(book.uid)], copyRoom)
         }
     }
     when (val chosen = action) {

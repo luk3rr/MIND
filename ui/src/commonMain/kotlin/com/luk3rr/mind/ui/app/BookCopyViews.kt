@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -20,9 +21,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextOverflow
 import com.luk3rr.mind.core.acervo.BookView
 import com.luk3rr.mind.core.sync.FileStage
 import com.luk3rr.mind.core.sync.FileState
@@ -58,58 +61,74 @@ internal fun wishedText(book: BookView, transfer: FileState?): String = when (tr
         "Esperando " + book.elsewhere.joinToString(" ou ").ifEmpty { "um aparelho" }
 }
 
-/** The part of a card that tells where the file is and offers to fetch it. */
+/** What the card says of where the file of a book is, or `null` when there is nothing to say. */
 @Composable
-internal fun CopyState(book: BookView, model: AcervoModel, transfer: FileState?, onFetch: () -> Unit) {
+internal fun copyLine(book: BookView, fixed: Boolean, transfer: FileState?): CopyLine? {
     val palette = LocalPalette.current
-    val tag = "book-copy-${book.uid}"
-    when {
-        book.wished -> Wished(book, model, transfer)
+    return when {
+        book.wished -> CopyLine(
+            wishedText(book, transfer),
+            when (transfer?.stage) {
+                FileStage.FAILED -> palette.danger
+                FileStage.NO_SPACE -> palette.warning
+                else -> palette.info
+            },
+        )
 
-        book.here && model.fixed -> Line(CopyLine("✓ Neste aparelho", palette.success), tag)
+        book.here && fixed -> CopyLine("✓ Neste aparelho", palette.success)
 
-        book.here && book.managed -> Line(CopyLine("Baixado em ${book.relPath.substringBeforeLast('/', "")}/"), tag)
+        book.here && book.managed -> CopyLine("Baixado em ${book.relPath.substringBeforeLast('/', "")}/")
 
-        book.here -> Unit
+        book.here -> null
 
-        book.elsewhere.isEmpty() -> Line(CopyLine("Nenhum aparelho tem o arquivo", palette.warning), tag)
+        book.elsewhere.isEmpty() -> CopyLine("Nenhum aparelho tem o arquivo", palette.warning)
 
-        else -> {
-            Line(CopyLine("Em " + book.elsewhere.joinToString(", ")), tag)
-            CardButton("Baixar · ${bookSizeLabel(book.size)}", "book-fetch-${book.uid}", onFetch)
+        else -> CopyLine("Em " + book.elsewhere.joinToString(", "))
+    }
+}
+
+/** The line of where the file is: always two lines tall, with or without a text. */
+@Composable
+internal fun CopyText(book: BookView, fixed: Boolean, transfer: FileState?) {
+    val line = copyLine(book, fixed, transfer)
+    Text(
+        line?.text.orEmpty(),
+        if (line == null) Modifier else Modifier.testTag("book-copy-${book.uid}"),
+        style = MaterialTheme.typography.bodySmall,
+        color = line?.color ?: MaterialTheme.colorScheme.onSurfaceVariant,
+        minLines = 2,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+    )
+}
+
+/** What may be done about a file that is not here: fetching it, cancelling or trying again, and how far it is. */
+@Composable
+internal fun CopyActions(
+    book: BookView,
+    model: AcervoModel,
+    transfer: FileState?,
+    onFetch: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val scope = rememberCoroutineScope()
+    Column(modifier.padding(Space.xs), horizontalAlignment = Alignment.CenterHorizontally) {
+        when {
+            book.wished -> {
+                if (transfer?.stage == FileStage.FETCHING && transfer.size > 0) {
+                    LinearProgressIndicator({ transfer.done.toFloat() / transfer.size }, Modifier.fillMaxWidth())
+                }
+                if (transfer?.stage == FileStage.FAILED || transfer?.stage == FileStage.NO_SPACE) {
+                    CardButton("Tentar de novo", "book-retry-${book.uid}") { scope.launch { model.copies.ask(book) } }
+                } else {
+                    CardButton("Cancelar", "book-cancel-${book.uid}") { scope.launch { model.copies.cancel(book) } }
+                }
+            }
+
+            !book.here && book.elsewhere.isNotEmpty() ->
+                CardButton("Baixar · ${bookSizeLabel(book.size)}", "book-fetch-${book.uid}", onFetch)
         }
     }
-}
-
-/** A book that was asked for: how far it is, and what may be done about it. */
-@Composable
-private fun Wished(book: BookView, model: AcervoModel, transfer: FileState?) {
-    val palette = LocalPalette.current
-    val scope = rememberCoroutineScope()
-    if (transfer?.stage == FileStage.FETCHING && transfer.size > 0) {
-        LinearProgressIndicator({ transfer.done.toFloat() / transfer.size }, Modifier.fillMaxWidth())
-    }
-    val color = when (transfer?.stage) {
-        FileStage.FAILED -> palette.danger
-        FileStage.NO_SPACE -> palette.warning
-        else -> palette.info
-    }
-    Line(CopyLine(wishedText(book, transfer), color), "book-copy-${book.uid}")
-    if (transfer?.stage == FileStage.FAILED || transfer?.stage == FileStage.NO_SPACE) {
-        CardButton("Tentar de novo", "book-retry-${book.uid}") { scope.launch { model.copies.ask(book) } }
-    } else {
-        CardButton("Cancelar", "book-cancel-${book.uid}") { scope.launch { model.copies.cancel(book) } }
-    }
-}
-
-@Composable
-private fun Line(line: CopyLine, tag: String) {
-    Text(
-        line.text,
-        Modifier.testTag(tag),
-        style = MaterialTheme.typography.bodySmall,
-        color = line.color ?: MaterialTheme.colorScheme.onSurfaceVariant,
-    )
 }
 
 @Composable
