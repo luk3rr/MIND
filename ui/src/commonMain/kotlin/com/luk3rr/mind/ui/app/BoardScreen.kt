@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -116,7 +117,8 @@ private fun BoardHeader(model: PlanningModel, subject: SubjectView, openWorkspac
     ) {
         Text(
             subject.title,
-            Modifier.weight(1f).testTag(SCREEN_TITLE_TAG),
+            // As wide as the name asks, so that the actions go to the next line before the name is squeezed.
+            Modifier.weight(1f).width(IntrinsicSize.Max).testTag(SCREEN_TITLE_TAG),
             style = MaterialTheme.typography.headlineMedium,
         )
         SubjectActions(model, subject, concluded)

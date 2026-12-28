@@ -164,10 +164,10 @@ class PlanningScreensTest {
         press("plan-organize")
 
         press("queue-up-s1")
-        onNodeWithTag("open-board-s1").assertTextContains("1. Biologia")
+        onNodeWithTag("open-board-s1").assertTextContains("1.\u00A0Biologia")
         onNodeWithTag("queue-name-s1").performTextReplacement("Citologia")
         press("queue-close")
-        onNodeWithTag("open-board-s1").assertTextContains("1. Citologia")
+        onNodeWithTag("open-board-s1").assertTextContains("1.\u00A0Citologia")
 
         press("plan-organize")
         press("queue-delete-s0")

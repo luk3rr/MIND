@@ -44,6 +44,7 @@ import com.luk3rr.mind.ui.controls.FoldButton
 import com.luk3rr.mind.ui.controls.OutlinedButton
 import com.luk3rr.mind.ui.controls.Pill
 import com.luk3rr.mind.ui.controls.TextButton
+import com.luk3rr.mind.ui.controls.withLetters
 import com.luk3rr.mind.ui.theme.Corners
 import com.luk3rr.mind.ui.theme.LocalPalette
 import com.luk3rr.mind.ui.theme.Space
@@ -62,7 +63,7 @@ internal fun CicloScreen(model: PlanningModel) {
     }
     // Lazy, so that a large planning only draws the subjects in sight.
     LazyVerticalStaggeredGrid(
-        StaggeredGridCells.Adaptive(SUBJECT_WIDTH),
+        StaggeredGridCells.Adaptive(SUBJECT_WIDTH.withLetters()),
         Modifier.fillMaxSize().testTag("cycle"),
         state = grid,
         verticalItemSpacing = Space.m,
@@ -198,18 +199,20 @@ private fun SubjectPanel(
                 )
                 Box(Modifier.weight(1f)) {
                     TextButton({ model.openBoard(subject.uid) }, Modifier.testTag("open-board-${subject.uid}")) {
-                        Text("$position. ${subject.title}", style = MaterialTheme.typography.titleMedium)
+                        // The space that does not break keeps the number on the line of the name.
+                        Text("$position.\u00A0${subject.title}", style = MaterialTheme.typography.titleMedium)
                     }
                 }
-                if (subject.current) {
-                    Pill("atual", palette.accent)
-                } else {
-                    Text(
-                        seenLabel(subject.daysSinceSeen),
-                        color = palette.muted,
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                }
+                if (subject.current) Pill("atual", palette.accent)
+            }
+            // Under the title, so that what is secondary never takes room from it.
+            if (!subject.current) {
+                Text(
+                    seenLabel(subject.daysSinceSeen),
+                    Modifier.testTag("seen-${subject.uid}"),
+                    color = palette.muted,
+                    style = MaterialTheme.typography.bodySmall,
+                )
             }
             SubjectProgress(subject)
             if (open) tasks()
