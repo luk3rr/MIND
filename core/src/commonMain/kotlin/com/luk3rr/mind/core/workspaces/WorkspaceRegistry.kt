@@ -182,9 +182,21 @@ internal class WorkspaceRegistry(
      * Brings the registry up to the name and the archiving a synchronization left in [meta]. A workspace never
      * renamed nor archived has no such keys and stays as it is. A name another workspace of this device has is
      * shown numbered here, without changing what travels.
+     *
+     * It runs on the threads of the synchronization, so it uses a connection of its own: the one of the screens may
+     * not be shared between threads.
      */
     suspend fun mirror(id: Int, meta: Map<String, String>) {
-        val store = registry()
+        if (WORKSPACE_NAME_KEY !in meta && WORKSPACE_ARCHIVED_KEY !in meta) return
+        val store = factory.openWritableApp(dataDir)
+        try {
+            mirror(store, id, meta)
+        } finally {
+            store.close()
+        }
+    }
+
+    private suspend fun mirror(store: AppWritableStore, id: Int, meta: Map<String, String>) {
         val current = store.workspaces().firstOrNull { it.id == id } ?: return
         val named = meta[WORKSPACE_NAME_KEY]
             ?.let { (normalizeName(it, normalizer) as? Result.Ok)?.data }

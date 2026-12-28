@@ -114,7 +114,9 @@ internal class Device(
  */
 internal fun File.copyRunningFolder(target: File) {
     copyRecursively(target, true) { file, error ->
-        if (error is NoSuchFileException && (file.name.endsWith("-shm") || file.name.endsWith("-wal"))) {
+        // Windows also refuses to read the `-shm` of an open database, which is only an index rebuilt on open.
+        val gone = error is NoSuchFileException && (file.name.endsWith("-shm") || file.name.endsWith("-wal"))
+        if (gone || file.name.endsWith("-shm")) {
             OnErrorAction.SKIP
         } else {
             throw error
