@@ -7,7 +7,7 @@
 - Switches: collaborators=off reviewers=off plan_approval=on walking_skeleton=off autonomy=gated iteration=unit-major
 - Verification command: `make quality && make check`
 - Language: chat=pt-BR files=pt-BR
-- Current: etapa 2 verificada, aguardando autorização do commit   Updated: 2026-12-28
+- Current: etapa 3 verificada, aguardando autorização do commit   Updated: 2026-12-28
 - Base: origin/main 50b88ec
 
 ## Route

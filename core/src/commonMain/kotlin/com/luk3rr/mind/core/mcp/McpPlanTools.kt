@@ -131,7 +131,7 @@ internal fun McpToolKit.linkReadTools(): List<McpTool> = listOf(
 internal fun McpToolKit.planWriteTools(): List<McpTool> =
     planSubjectTools() + planQueueTools() + planLinkTools() + planLaneTools() + planCreateTools() +
         planChangeTools() + planMoveTools() +
-        planArchiveTools()
+        planBatchTools() + planColumnTools() + planArchiveTools()
 
 private fun McpToolKit.planSubjectTools(): List<McpTool> = listOf(
     planTool(

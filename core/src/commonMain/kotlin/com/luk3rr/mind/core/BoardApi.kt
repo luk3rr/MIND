@@ -11,6 +11,7 @@ import com.luk3rr.mind.core.planning.LaneState
 import com.luk3rr.mind.core.planning.PlanView
 import com.luk3rr.mind.core.planning.Restored
 import com.luk3rr.mind.core.planning.TaskDraft
+import com.luk3rr.mind.core.planning.TaskLabels
 import com.luk3rr.mind.core.planning.TaskPlace
 import com.luk3rr.mind.core.planning.TasksAdded
 
@@ -54,6 +55,15 @@ interface BoardApi {
      * the old id still finds it. Its subtasks go along; a subtask taken alone stops being one.
      */
     suspend fun moveTaskToBoard(taskUid: String, laneUid: String, place: TaskPlace): Result<PlanView> = unavailable()
+
+    /** Sets the tags and markers of several tasks, all or none; what is `null` in a change stays as it is. */
+    suspend fun labelTasks(changes: List<TaskLabels>): Result<PlanView> = unavailable()
+
+    /** Archives several tasks and their subtasks, all or none. */
+    suspend fun archiveTasks(taskUids: List<String>): Result<PlanView> = unavailable()
+
+    /** Gives the lanes listed, of one board, the order given, in the places they held. */
+    suspend fun reorderLanes(laneUids: List<String>): Result<PlanView> = unavailable()
 
     /**
      * Gives the tasks of a lane the order of [taskUids]: they take, in that order, the places the same tasks had, and

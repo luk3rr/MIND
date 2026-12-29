@@ -32,6 +32,21 @@ internal class TopicService {
     private suspend fun get(store: WorkspaceStore, topicId: Int): Result<TopicInfo> =
         list(store).topics.firstOrNull { it.id == topicId }?.let { Result.Ok(it) } ?: notFound(topicId)
 
+    suspend fun create(store: WritableWorkspaceStore, raw: String): Result<TopicInfo> {
+        val name = cleanTopic(raw)
+        val problem = when {
+            name == null -> "Informe um nome."
+            store.topicIdByLowerName(name.lowercase()) != null -> "Já existe um tópico com esse nome."
+            else -> null
+        }
+        if (problem != null || name == null) {
+            return fail(ErrorCode.VALIDATION_ERROR, problem.orEmpty(), listOf(FieldError("name", problem.orEmpty())))
+        }
+        var created = 0
+        store.write { created = insertTopic(name) }
+        return get(store, created)
+    }
+
     suspend fun rename(store: WritableWorkspaceStore, topicId: Int, raw: String): Result<TopicInfo> {
         val name = cleanTopic(raw)
         return when {

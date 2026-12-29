@@ -20,6 +20,8 @@ private const val ANCHOR_LANE = "A tarefa de referência não está na raia pedi
 private const val ANCHOR_SELF = "Uma tarefa não pode ser posta antes ou depois de si mesma."
 private const val BAD_ORDER = "Informe cada tarefa uma só vez."
 private const val SAME_BOARD = "A tarefa já está nesse quadro."
+private const val BAD_LANE_ORDER = "Informe cada raia uma só vez."
+private const val ONE_BOARD = "As raias precisam ser do mesmo quadro."
 private const val NOT_IN_LANE = "Alguma tarefa não está nesta raia."
 private const val NOT_ARCHIVED = "Esta tarefa não está arquivada."
 private const val NO_DESTINATION = "Escolha para qual raia vão as tarefas."
@@ -239,6 +241,42 @@ internal class BoardService(private val session: PlanningSession, private val id
         requireTask(taskUid)
         rows().tasks.filter { !it.deleted && it.notes.parentUid == taskUid }.forEach { deleteTask(it.uid, now) }
         deleteTask(taskUid, now)
+    }
+
+    override suspend fun labelTasks(changes: List<TaskLabels>): Result<PlanView> {
+        val checked = changes.map { change ->
+            val draft = TaskDraft("", "", "", tags = change.tags.orEmpty())
+            when (val result = checked(draft)) {
+                is Result.Fail -> return result
+                is Result.Ok -> change to result.data.tags
+            }
+        }
+        return session.changing { now ->
+            checked.forEach { (change, tags) ->
+                requireTask(change.taskUid)
+                change.markers?.let { saveMarks(change.taskUid, it, now) }
+                if (change.tags != null) saveTags(change.taskUid, tags, now)
+            }
+        }
+    }
+
+    override suspend fun archiveTasks(taskUids: List<String>): Result<PlanView> = session.changing { now ->
+        taskUids.forEach { requireTask(it) }
+        val wanted = taskUids.toSet()
+        rows().tasks.filter { !it.deleted && (it.uid in wanted || it.notes.parentUid in wanted) }
+            .forEach { deleteTask(it.uid, now) }
+    }
+
+    override suspend fun reorderLanes(laneUids: List<String>): Result<PlanView> = session.changing {
+        if (laneUids.isEmpty() || laneUids.toSet().size != laneUids.size) {
+            refuse(ErrorCode.VALIDATION_ERROR, BAD_LANE_ORDER)
+        }
+        val lanes = laneUids.map { requireLane(it) }
+        val subject = lanes.first().subjectUid
+        if (lanes.any { it.subjectUid != subject }) refuse(ErrorCode.VALIDATION_ERROR, ONE_BOARD)
+        val board = BoardRules.board(rows(), subject)
+        val places = board.filter { it.uid in laneUids }.map { view -> lanes.first { it.uid == view.uid }.rank }
+        laneUids.forEachIndexed { at, uid -> if (lanes[at].rank != places[at]) saveLaneRank(uid, places[at]) }
     }
 
     override suspend fun restoreTask(taskUid: String): Result<Restored> {

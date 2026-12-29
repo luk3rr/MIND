@@ -26,6 +26,8 @@ private const val NOW = 1_700_000_000_000L
 
 private const val OTHER_CARD = """{"kind":"card","subtype":"qa","front":"Outra?","back":"Sim"}"""
 private const val CARD = """{"kind":"card","subtype":"qa","front":"Capital da França?","back":"Paris"}"""
+private val RESTORES =
+    setOf("restore_plan_task", "restore_plan_subject", "restore_workspace", "restore_item")
 
 class McpServerTest {
     private val log = mutableListOf<McpLogEntry>()
@@ -68,6 +70,10 @@ class McpServerTest {
                 "set_material_tags", "add_material_tags", "remove_material_tags", "set_plan_subject_workspace",
                 "import_material_file", "import_materials_dir", "reorder_plan_subjects",
                 "set_current_plan_subject", "advance_plan_queue", "complete_plan_subject", "return_plan_subject",
+                "update_plan_tasks", "archive_plan_tasks",
+                "rename_plan_tag", "list_plan_tags", "rename_plan_lane", "archive_plan_lane", "reorder_plan_lanes",
+                "rename_material", "move_material", "create_topic", "rename_topic", "set_items_topic",
+                "update_item", "archive_item", "restore_item",
             ),
             names,
         )
@@ -75,7 +81,7 @@ class McpServerTest {
         // Taking a tag away from a material only marks it, and it can be written again.
         assertTrue((names - "remove_material_tags").none { name -> forbidden.any { it in name } })
         assertEquals(
-            setOf("restore_plan_task", "restore_plan_subject", "restore_workspace"),
+            RESTORES,
             names.filter { "restore" in it }.toSet(),
         )
     }

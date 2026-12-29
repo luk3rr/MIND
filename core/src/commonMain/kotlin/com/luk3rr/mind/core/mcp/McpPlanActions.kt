@@ -133,23 +133,33 @@ internal suspend fun McpToolKit.complete(ref: PlanTaskRef): Result<JsonElement> 
     }
 }
 
-internal fun tasksJson(plan: PlanView, query: PlanTaskQuery): Result<JsonElement> {
+/** The tasks the filters of [query] keep, in the order of the boards, or why a filter is not one. */
+internal fun PlanView.matching(query: PlanTaskQuery): Result<List<TaskView>> {
     val wantedState = laneState(query.state)
-    val marker = query.marker?.let { name -> plan.markers.firstOrNull { it.title.equals(name.trim(), true) }?.uid }
+    val marker = query.marker?.let { name -> markers.firstOrNull { it.title.equals(name.trim(), true) }?.uid }
     val problem = when {
         query.state != null && wantedState == null -> "state must be todo, doing or done."
 
         query.marker != null && marker == null ->
-            "Unknown marker '${query.marker}'. Markers: ${plan.markers.joinToString { it.title }}."
+            "Unknown marker '${query.marker}'. Markers: ${markers.joinToString { it.title }}."
 
         else -> null
     }
     if (problem != null) return invalid(problem)
+    return Result.Ok(
+        subjectsNamed(query.subjectUid, query.subject).flatMap { subject ->
+            subject.lanes.filter { lane -> query.keeps(lane, wantedState) }.flatMap { it.tasks }
+        }.filter { query.keeps(it, marker) },
+    )
+}
+
+internal fun tasksJson(plan: PlanView, query: PlanTaskQuery): Result<JsonElement> {
+    val found = when (val matched = plan.matching(query)) {
+        is Result.Fail -> return matched
+        is Result.Ok -> matched.data
+    }
     val offset = query.offset.coerceAtLeast(0)
     val limit = query.limit.coerceIn(1, MAX_LIMIT)
-    val found = plan.subjectsNamed(query.subjectUid, query.subject).flatMap { subject ->
-        subject.lanes.filter { lane -> query.keeps(lane, wantedState) }.flatMap { it.tasks }
-    }.filter { query.keeps(it, marker) }
     return Result.Ok(
         buildJsonObject {
             put("total", found.size)

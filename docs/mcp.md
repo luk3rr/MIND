@@ -117,6 +117,13 @@ Dois aparelhos sem contato podem dar o mesmo número: na sincronização o card 
 | `add_plan_task_links` | `taskUid`, `links` (lista: `ref` de `search_link_targets`, ou `material:<workspaceId>:<materialId>`), `page` (opcional, só com um link) | Escreve cada menção no fim da descrição, uma vez só, e devolve a tarefa |
 | `move_plan_task` | `taskUid`; `lane` ou `state`, e/ou `position`, `afterTaskUid` ou `beforeTaskUid`; `subjectUid` ou `subject` para levar a outro quadro | Muda de coluna (vai ao fim se não houver posição) e/ou de lugar. Em outro quadro o `uid` é o mesmo, o `id` é novo e o antigo continua achando o card; sem coluna pedida vai à de mesmo estado; as subtarefas vão junto; uma subtarefa levada sozinha deixa de ter mãe (`detachedFromParent`) |
 | `reorder_plan_tasks` | `taskUids` (lista), `laneUid` (opcional, padrão a coluna da primeira) | As tarefas listadas tomam, na ordem dada, os lugares que já ocupavam; as outras da coluna não se mexem |
+| `update_plan_tasks` | `taskUids` ou `filter`; `tags`, `addTags`, `removeTags`, `markers`, `addMarkers`, `removeMarkers` | Etiquetas e marcadores de vários cards, tudo ou nada; `tags`/`markers` trocam a lista inteira. Devolve `changed` e `tasks` |
+| `archive_plan_tasks` | `taskUids` ou `filter` | Arquiva vários cards com as subtarefas, tudo ou nada; devolve `archivedTaskUids` |
+| `list_plan_tags` | nenhum | Etiquetas dos cards e quantos cards têm cada (arquivados não contam) |
+| `rename_plan_tag` | `from`, `to` | Renomeia em todos os cards, em maiúsculas; quem já tem a nova fica com uma só |
+| `rename_plan_lane` | `laneUid`, `title` | Renomeia a coluna; devolve o assunto |
+| `archive_plan_lane` | `laneUid`; `destinationLaneUid` (obrigatório se há cards) | O "apagar coluna" da tela: os cards vão para o destino, a última coluna fica e **não há restaurar** |
+| `reorder_plan_lanes` | `laneUids` | As colunas listadas tomam, na ordem dada, os lugares que já ocupavam |
 | `complete_plan_task` | `taskUid` | Leva ao fim da primeira coluna done do assunto |
 | `archive_plan_task` | `taskUid` | Arquiva a tarefa e as subtarefas; devolve os uids arquivados |
 | `restore_plan_task` | `taskUid` | Volta com a tarefa arquivada **como cópia** com uid novo (marcadores, etiquetas e subtarefas arquivadas vêm junto) |
@@ -128,6 +135,9 @@ devolve o uid novo (`restoredFrom` diz o antigo); o arquivado continua arquivado
 
 Os marcadores (Teoria, Questões) são os do app; um nome desconhecido é erro. As colunas se escolhem pelo nome (sem
 diferenciar maiúsculas) ou pelo estado.
+
+`filter` é um objeto com os filtros de `list_plan_tasks` (ex.: `{"subject": "Português", "state": "done"}`), com pelo
+menos um; cada chamada em lote pega até 200 cards. `rename_plan_tag` não muda cards arquivados.
 
 ### Menções na descrição
 
@@ -169,6 +179,20 @@ recebem o `workspaceId` dele continuam funcionando.
 que nunca foi renomeado mantém o nome que cada aparelho já tinha. Se o nome que chega já é de outro workspace daquele
 aparelho, ele aparece lá como "Nome (2)".
 
+### Materiais
+
+| Ferramenta | Argumentos | O que faz |
+|---|---|---|
+| `list_materials` | `workspaceId`; opcionais `limit`, `offset`, `tags` | `total` (depois do filtro), `materials` e `tags` do workspace; `tags` exige todas |
+| `rename_material` | `workspaceId`, `materialId`, `title` | Renomeia; devolve o material |
+| `move_material` | `workspaceId`, `materialId`, `toWorkspaceId` | Copia para o destino e **apaga da origem, sem como desfazer**; devolve `material`, `removedMaterialId` e `leftBehind` |
+
+`move_material` leva o arquivo, o título, as etiquetas e o assunto informado; a leitura do texto é refeita no destino.
+**Não leva** grifos e desenhos, a pasta em que estava na Biblioteca, tempo de estudo, cards e questões feitos a partir do material (eles continuam na origem,
+sem o material) nem atualiza os links `mind://material/...` já escritos. A origem só é apagada depois de o arquivo gravado
+no destino conferir com o original. É recusado para página da web, material ainda em leitura, arquivo ausente neste
+computador ou destino que já tem o mesmo conteúdo. Use `dryRun` antes: `leftBehind.linkedItems` diz quantos itens ficam.
+
 ### Etiquetas dos materiais
 
 | Ferramenta | Argumentos | O que faz |
@@ -180,6 +204,19 @@ aparelho, ele aparece lá como "Nome (2)".
 As três devolvem `{"materials": [...]}` com os materiais como ficaram. Etiquetas são **sempre gravadas em maiúsculas**,
 pelo MCP e pelo app, nos materiais e nas tarefas do Plano; escrever de novo uma que estava em minúsculas a converte.
 Cada uma tem até 40 caracteres e um material até 30.
+
+### Tópicos e itens
+
+| Ferramenta | Argumentos | O que faz |
+|---|---|---|
+| `create_topic` | `workspaceId`, `name` | Cria um tópico vazio; devolve o tópico |
+| `rename_topic` | `workspaceId`, `topicId`, `name` | Renomeia (nome repetido é recusado) |
+| `set_items_topic` | `workspaceId`, `itemIds`, `topic` (nome ou `null`) | Move cards e questões de tópico (cria o nome novo); `null` tira do tópico |
+| `update_item` | `workspaceId`, `itemId`; `front`, `back`, `topic`, `options`, `answer` | Muda só o que foi dado; o agendamento fica. Em questão, `front` é o enunciado e `back` o comentário |
+| `archive_item` | `workspaceId`, `itemId` | O "descartar" da tela: sai do estudo, o histórico fica |
+| `restore_item` | `workspaceId`, `itemId` | Traz de volta |
+
+Valem para qualquer cartão ou questão do workspace, não só os criados pelo MCP.
 
 ### Estudo (por workspace)
 

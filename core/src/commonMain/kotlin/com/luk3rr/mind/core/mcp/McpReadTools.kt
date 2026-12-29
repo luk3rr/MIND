@@ -43,11 +43,6 @@ internal fun McpToolKit.readTools(): List<McpTool> = listOf(
         "List the topics of a workspace and how many items each has.",
         schemaOf(WORKSPACE),
     ) { core.topics.list(it) },
-    tool<WorkspaceOnlyInput, com.luk3rr.mind.core.contract.MaterialList>(
-        "list_materials",
-        "List the study materials (PDFs, notes, pages) of a workspace.",
-        schemaOf(WORKSPACE),
-    ) { core.library.list(it) },
     tool<ChunksInput, com.luk3rr.mind.core.contract.ChunkPage>(
         "material_chunks",
         "Read the text of a material by pieces.",

@@ -75,3 +75,30 @@ workspace, sem mudar o formato do `app.db`.
   sozinha deixa de ter mãe.
 - `archivedAt`: as linhas do Plano passam a ler o instante de `deleted_at`; sem migração.
 - Sem mudança de modelo de dados nem de protocolo de sincronização (continua 9).
+
+## Etapa 3
+
+| Ferramenta | Parâmetros | O que faz |
+|---|---|---|
+| `update_plan_tasks` | `taskUids` ou `filter`; `tags`, `addTags`, `removeTags`, `markers`, `addMarkers`, `removeMarkers` | Lote numa transação: tudo ou nada |
+| `archive_plan_tasks` | `taskUids` ou `filter` | Arquiva com as subtarefas, numa transação |
+| `list_plan_tags` | — | Etiquetas em uso e quantos cards |
+| `rename_plan_tag` | `from`, `to` | Em todos os cards, em maiúsculas; se o card já tem a nova, junta |
+| `rename_plan_lane` | `laneUid`, `title` | Renomeia a coluna |
+| `archive_plan_lane` | `laneUid`, `destinationLaneUid?` | Como "apagar coluna" da tela: os cards vão para o destino; não há restaurar |
+| `reorder_plan_lanes` | `laneUids` | Nova ordem das colunas de um quadro |
+| `rename_material` | `workspaceId`, `materialId`, `title` | Renomeia |
+| `move_material` | `workspaceId`, `materialId`, `toWorkspaceId` | Copia para o destino e apaga na origem (irreversível) |
+| `list_materials` | também `limit`, `offset`, `tags` | Pagina e filtra; responde `total` |
+| `create_topic`, `rename_topic` | `workspaceId`, `name` / `topicId`, `name` | Tópicos |
+| `set_items_topic` | `workspaceId`, `itemIds`, `topic` | Move itens de tópico |
+| `update_item` | `workspaceId`, `itemId`, campos a mudar | Edita cartão ou questão; o agendamento não muda |
+| `archive_item`, `restore_item` | `workspaceId`, `itemId` | Descartar e restaurar, como na tela |
+
+- `filter` usa os filtros de `list_plan_tasks` e exige ao menos um; no máximo 200 cards por chamada.
+- Sem mudança de modelo de dados nem de protocolo de sincronização.
+- A ligação tarefa–material com página (`add_plan_task_links` com `page`) já existe: só conferir com teste e documentar.
+- `move_material` (decisão do dono, ciente de que não se desfaz): copia arquivo, título, etiquetas e assunto; só apaga a
+  origem depois de conferir que o arquivo gravado no destino tem o mesmo conteúdo. Recusa páginas da web, arquivo ausente
+  neste aparelho e destino que já tem o conteúdo. Grifos, cards e tempo de estudo não vão; o `dryRun` conta o que fica.
+- Itens (decisão do dono): qualquer cartão ou questão pode ser editado e arquivado.

@@ -18,4 +18,4 @@ Verificação: `make quality && make check`.
 
 ## Etapa 3 (itens 8 a 12)
 
-- [ ] T-9 Lote, etiquetas do Plano, colunas, materiais, tópicos e itens; documentar as pendências
+- [x] T-9 Lote, etiquetas do Plano, colunas, materiais, tópicos e itens; documentar as pendências

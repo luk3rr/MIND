@@ -23,6 +23,9 @@ internal class TopicsApiImpl(private val stores: OpenWorkspaces) : TopicsApi {
     override suspend fun list(input: WorkspaceOnlyInput): Result<TopicList> =
         stores.reading(input.workspaceId) { Result.Ok(topics.list(it)) }
 
+    override suspend fun create(workspaceId: Int, name: String): Result<TopicInfo> =
+        stores.writing(workspaceId) { topics.create(it, name) }
+
     override suspend fun rename(input: TopicRenameInput): Result<TopicInfo> =
         stores.writing(input.workspaceId) { topics.rename(it, input.topicId, input.name) }
 

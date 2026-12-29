@@ -94,6 +94,9 @@ interface NotebookApi {
 interface TopicsApi {
     suspend fun list(input: WorkspaceOnlyInput): Result<TopicList>
 
+    /** Adds a topic with no items yet. */
+    suspend fun create(workspaceId: Int, name: String): Result<TopicInfo> = error("not available here")
+
     suspend fun rename(input: TopicRenameInput): Result<TopicInfo>
 
     /** Moves every item of the source to the target and removes the source topic. */

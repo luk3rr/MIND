@@ -54,6 +54,9 @@ data class MarkRow(val taskUid: String, val markerUid: String, val deleted: Bool
 /** A tag of a task; [key] is the tag in small letters, which makes it the same tag however it is typed. */
 data class TagRow(val taskUid: String, val key: String, val title: String, val deleted: Boolean = false)
 
+/** The tags and markers a task is to have; `null` leaves them as they are. */
+data class TaskLabels(val taskUid: String, val tags: List<String>? = null, val markers: Set<String>? = null)
+
 /** What the person says a task is: only the title is required. */
 data class TaskDraft(
     val subjectUid: String,
