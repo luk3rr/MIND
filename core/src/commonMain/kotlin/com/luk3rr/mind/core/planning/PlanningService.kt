@@ -15,6 +15,7 @@ import com.luk3rr.mind.core.store.PlanningWriter
 
 private const val NOT_DELETED = "Este assunto não está arquivado."
 private const val NOT_QUEUED = "Este assunto não está mais na fila."
+private const val REPEATED_SUBJECT = "Informe cada assunto uma só vez."
 private const val EMPTY_QUEUE = "A fila não tem assuntos."
 private const val BAD_PREFIX = "Use de 2 a 10 letras sem acento ou números, começando por uma letra."
 
@@ -77,6 +78,23 @@ internal class PlanningService(private val session: PlanningSession, private val
         // The pointer is written down before the order changes, so it does not depend on the old places.
         QueueRules.current(rows)?.let { if (it.uid != rows.currentUid) saveCurrent(it.uid) }
         QueueRules.moved(rows, subjectUid, up).forEach { (uid, rank) -> saveRank(uid, rank) }
+    }
+
+    /**
+     * Gives subjects of the queue the order of [subjectUids]: they take, in that order, the places the same subjects
+     * had, and the others stay where they are. The current one stays the current.
+     */
+    suspend fun reorderSubjects(subjectUids: List<String>): Result<PlanView> = session.changing {
+        if (subjectUids.isEmpty() || subjectUids.toSet().size != subjectUids.size) {
+            refuse(ErrorCode.VALIDATION_ERROR, REPEATED_SUBJECT)
+        }
+        subjectUids.forEach { requireQueued(it) }
+        val rows = rows()
+        QueueRules.current(rows)?.let { if (it.uid != rows.currentUid) saveCurrent(it.uid) }
+        val queue = QueueRules.queue(rows)
+        val places = queue.filter { it.uid in subjectUids }.map { it.rank }
+        val ranks = queue.associate { it.uid to it.rank }
+        subjectUids.forEachIndexed { at, uid -> if (ranks[uid] != places[at]) saveRank(uid, places[at]) }
     }
 
     /** Takes a subject out of the queue, keeping what it has; when it was the current, the next one becomes it. */

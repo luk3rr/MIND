@@ -19,6 +19,7 @@ private const val LAST_LANE = "O assunto precisa de ao menos uma raia."
 private const val ANCHOR_LANE = "A tarefa de referência não está na raia pedida."
 private const val ANCHOR_SELF = "Uma tarefa não pode ser posta antes ou depois de si mesma."
 private const val BAD_ORDER = "Informe cada tarefa uma só vez."
+private const val SAME_BOARD = "A tarefa já está nesse quadro."
 private const val NOT_IN_LANE = "Alguma tarefa não está nesta raia."
 private const val NOT_ARCHIVED = "Esta tarefa não está arquivada."
 private const val NO_DESTINATION = "Escolha para qual raia vão as tarefas."
@@ -121,12 +122,16 @@ internal class BoardService(private val session: PlanningSession, private val id
     /** Puts a task at the end of a lane. */
     private fun PlanningWriter.place(taskUid: String, subjectUid: String, laneUid: String) {
         val task = rows().tasks.first { it.uid == taskUid }
-        val number = task.number
-        // On another board the card gets a new number; the one it leaves behind still finds it.
-        if (task.subjectUid != subjectUid && number != null) {
-            saveNumber(taskUid, null, task.former + CardPlace(task.subjectUid, number))
-        }
+        renumber(task, subjectUid)
         saveTaskPlace(taskUid, subjectUid, laneUid, BoardRules.lastTaskRank(rows(), laneUid))
+    }
+
+    /** On another board the card gets a new number; the one it leaves behind still finds it. */
+    private fun PlanningWriter.renumber(task: TaskRow, subjectUid: String) {
+        val number = task.number
+        if (task.subjectUid != subjectUid && number != null) {
+            saveNumber(task.uid, null, task.former + CardPlace(task.subjectUid, number))
+        }
     }
 
     /** The lane a task appears in. */
@@ -196,6 +201,26 @@ internal class BoardService(private val session: PlanningSession, private val id
             val others = inOrder(lane).filter { it.uid != taskUid }
             val rank = TaskRanks.slots(others, place, 1)?.single() ?: refuse(ErrorCode.VALIDATION_ERROR, ANCHOR_LANE)
             saveTaskPlace(taskUid, task.subjectUid, lane, rank)
+        }
+
+    override suspend fun moveTaskToBoard(taskUid: String, laneUid: String, place: TaskPlace): Result<PlanView> =
+        session.changing {
+            val task = requireTask(taskUid)
+            val lane = requireLane(laneUid)
+            if (lane.subjectUid == task.subjectUid) refuse(ErrorCode.VALIDATION_ERROR, SAME_BOARD)
+            val children = rows().tasks.filter { !it.deleted && it.notes.parentUid == taskUid }
+            val rank = TaskRanks.slots(inOrder(laneUid), place, 1)?.single()
+                ?: refuse(ErrorCode.VALIDATION_ERROR, ANCHOR_LANE)
+            val states = rows().lanes.associate { it.uid to it.state }
+            val board = BoardRules.board(rows(), lane.subjectUid)
+            renumber(task, lane.subjectUid)
+            saveTaskPlace(taskUid, lane.subjectUid, laneUid, rank)
+            if (task.notes.parentUid != null) saveNotes(taskUid, task.notes.copy(parentUid = null))
+            // Each subtask keeps the state of its column, when the other board has one.
+            children.sortedBy { it.rank }.forEach { child ->
+                val state = states[child.laneUid]
+                place(child.uid, lane.subjectUid, board.firstOrNull { it.state == state }?.uid ?: laneUid)
+            }
         }
 
     override suspend fun reorderTasks(laneUid: String, taskUids: List<String>): Result<PlanView> = session.changing {

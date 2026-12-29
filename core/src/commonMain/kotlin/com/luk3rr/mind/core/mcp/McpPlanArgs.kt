@@ -83,6 +83,8 @@ internal data class PlanTaskChange(
 @Serializable
 internal data class PlanTaskMove(
     val taskUid: String,
+    val subject: String? = null,
+    val subjectUid: String? = null,
     val lane: String? = null,
     val state: String? = null,
     override val position: String? = null,
@@ -128,6 +130,7 @@ internal data class PlanTaskQuery(
     val parentUid: String? = null,
     val limit: Int = DEFAULT_LIMIT,
     val offset: Int = 0,
+    val includeArchived: Boolean = false,
 )
 
 internal val SUBJECT_ARGS = arrayOf(
@@ -191,3 +194,9 @@ internal fun PlanView.markerUids(names: List<String>): Result<Set<String>> {
 
 @Serializable
 internal data class PlanSubjectWorkspace(val subjectUid: String, val workspaceId: Int?)
+
+@Serializable
+internal data class PlanSubjectList(val includeArchived: Boolean = false)
+
+@Serializable
+internal data class PlanSubjectOrder(val subjectUids: List<String>)

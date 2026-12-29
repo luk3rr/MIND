@@ -20,6 +20,8 @@ data class SubjectRow(
     /** What the identifiers of its cards start with; `null` while they have none. */
     val prefix: String? = null,
     val createdAt: String = "",
+    /** When it was archived; `null` while it is not. */
+    val deletedAt: String? = null,
 )
 
 /** Everything the planning database holds. */
@@ -74,6 +76,8 @@ data class PlanView(
     val collections: List<CollectionRef> = emptyList(),
     /** The identifiers of the archived cards, each with the uid of the card it names. */
     val archivedIds: Map<String, String> = emptyMap(),
+    /** What was archived, which no board shows. */
+    val archived: ArchivedPlan = ArchivedPlan(),
 ) {
     /** Every subject, those in the queue first. */
     val subjects: List<SubjectView> get() = queue + concluded
@@ -89,6 +93,25 @@ data class PlanView(
             return if (at < 0 || queue.size < 2) null else queue[(at + 1) % queue.size]
         }
 }
+
+/** A subject that was archived. */
+data class ArchivedSubject(val uid: String, val title: String, val prefix: String?, val archivedAt: String?)
+
+/** A card that was archived, or that left with its archived subject. */
+data class ArchivedTask(
+    val uid: String,
+    val id: String?,
+    val title: String,
+    val subjectUid: String,
+    val subject: String,
+    val lane: String,
+    val parentUid: String?,
+    val tags: List<String>,
+    val archivedAt: String?,
+)
+
+/** What was archived in the plan. */
+data class ArchivedPlan(val subjects: List<ArchivedSubject> = emptyList(), val tasks: List<ArchivedTask> = emptyList())
 
 /** What it takes to go back from an advance. */
 data class AdvanceUndo(val subjectUid: String, val title: String, val seenAt: String?)

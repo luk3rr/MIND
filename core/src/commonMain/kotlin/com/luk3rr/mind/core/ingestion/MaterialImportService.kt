@@ -36,7 +36,12 @@ private val KINDS = mapOf(
 )
 
 /** A file the person chose to add as a material: the name it has and its bytes. */
-class MaterialFile(val name: String, val bytes: ByteArray)
+class MaterialFile(
+    val name: String,
+    val bytes: ByteArray,
+    /** The title of the material; its file name without the extension when `null`. */
+    val title: String? = null,
+)
 
 /** Reads the text of the kinds of file the platform can read beyond plain text (PDF, Word). */
 interface MaterialExtractor {
@@ -126,7 +131,7 @@ internal class MaterialImportService(
         val storedPath = "files/${ids.newId().replace("-", "")}/$filename"
         writeFile(workspaceId, storedPath, file.bytes)
         val dot = filename.lastIndexOf('.')
-        val title = if (suffix.isEmpty()) filename else filename.substring(0, dot)
+        val title = file.title ?: if (suffix.isEmpty()) filename else filename.substring(0, dot)
         val created = create(workspaceId, NewMaterial(title, kind, filename, storedPath, null))
         val (materialId, jobId) = (created as? Result.Ok)?.data ?: return created as Result.Fail
         val view = shown(workspaceId, materialId)

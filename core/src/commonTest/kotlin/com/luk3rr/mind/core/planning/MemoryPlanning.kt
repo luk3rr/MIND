@@ -127,7 +127,9 @@ internal class MemoryPlanning(val memory: Memory = Memory(MemoryWorkspace())) : 
         override fun saveTaskPlace(taskUid: String, subjectUid: String, laneUid: String, rank: String) =
             task(taskUid) { copy(subjectUid = subjectUid, laneUid = laneUid, rank = rank) }
 
-        override fun deleteTask(taskUid: String, deletedAt: String) = task(taskUid) { copy(deleted = true) }
+        override fun deleteTask(taskUid: String, deletedAt: String) = task(taskUid) {
+            copy(deleted = true, deletedAt = deletedAt)
+        }
 
         override fun saveNotes(taskUid: String, notes: TaskNotes) = task(taskUid) { copy(notes = notes) }
 
@@ -171,7 +173,9 @@ internal class MemoryPlanning(val memory: Memory = Memory(MemoryWorkspace())) : 
         override fun saveWorkspace(subjectUid: String, workspaceUid: String?) =
             edit(subjectUid) { copy(workspaceUid = workspaceUid) }
 
-        override fun deleteSubject(subjectUid: String, deletedAt: String) = edit(subjectUid) { copy(deleted = true) }
+        override fun deleteSubject(subjectUid: String, deletedAt: String) = edit(subjectUid) {
+            copy(deleted = true, deletedAt = deletedAt)
+        }
 
         private fun edit(uid: String, block: SubjectRow.() -> SubjectRow) =
             change { copy(subjects = subjects.map { if (it.uid == uid) it.block() else it }) }

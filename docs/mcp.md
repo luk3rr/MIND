@@ -28,7 +28,12 @@ computador (nunca sincroniza).
 - O **registro das chamadas** (hora, ferramenta, workspace e resultado, sem o conteúdo nem o token) aparece na tela e
   fica em `mind-mcp.log`, ao lado das configurações do app (`mind-mcp.properties`, com permissão só do seu usuário).
 - A lista de ferramentas é fechada. Nenhuma ferramenta apaga dados de verdade (arquivar só marca), sincroniza, faz ou restaura backup, gera itens com
-  o modelo (gasta dinheiro), abre arquivos pelo caminho nem lê a chave do provedor.
+  o modelo (gasta dinheiro), grava arquivos fora do app nem lê a chave do provedor.
+- **Importação de arquivos:** `import_material_file` e `import_materials_dir` leem o arquivo **no caminho informado,
+  em qualquer lugar do computador** que o seu usuário consiga abrir (decisão do dono). Só PDF, Word, Markdown ou texto,
+  até 200 MB; um atalho vale pelo arquivo para o qual aponta. O conteúdo importado fica legível pela IA
+  (`material_chunks`), então quem tem o token, ou uma IA induzida por um texto malicioso, alcança qualquer documento
+  desses tipos. **Somente leitura** desliga a importação.
 
 ## Ferramentas
 
@@ -64,13 +69,29 @@ Dois aparelhos sem contato podem dar o mesmo número: na sincronização o card 
 |---|---|---|
 | `server_info` | nenhum | Versão do app e dos bancos (`schemas`), protocolo, `readOnly`, `writeToolsEnabled` e as listas `tools` e `writeTools` do que está ligado agora |
 
+### Importar arquivos deste computador
+
+| Ferramenta | Argumentos | O que faz |
+|---|---|---|
+| `import_material_file` | `workspaceId`, `path`; opcionais `title`, `tags` | Importa o arquivo; devolve `{"material": ..., "duplicate": false}` |
+| `import_materials_dir` | `workspaceId`, `dir`; opcionais `tags`, `recursive` (padrão false) | Importa os arquivos da pasta; devolve `materials`, `duplicates` e `errors` (`file`, `reason`) |
+
+- A leitura do material segue em segundo plano: acompanhe o `status` em `list_materials`.
+- **Duplicata** é o mesmo conteúdo (SHA-256) de um material ativo do workspace. Não entra de novo, a resposta aponta o
+  material que existe (`duplicate: true` ou `duplicates[].materialId`) e as etiquetas dele não mudam. Dois arquivos
+  iguais na mesma chamada entram uma vez (`sameContentAs`).
+- O caminho tem de ser absoluto. Peça à IA só os arquivos que você quer no app.
+- `import_materials_dir` aceita no máximo 100 arquivos por chamada, ignora arquivos e pastas ocultos, não segue atalhos
+  de pasta e lista em `errors` o que não pôde entrar.
+- `dryRun` diz o que entraria, o que é duplicata e o que seria recusado, sem copiar nada.
+
 ### Plano (leitura)
 
 | Ferramenta | Argumentos | O que devolve |
 |---|---|---|
 | `study_plan` | nenhum | Os assuntos da fila em ordem (`order`, `uid`, `title`, `current`, `daysSinceSeen`), o `current` e o `next` |
-| `list_plan_subjects` | nenhum | Assuntos não apagados com `prefix`, as colunas (`uid`, `name`, `state` todo/doing/done, `taskCount`) e os nomes dos marcadores |
-| `list_plan_tasks` | todos opcionais: `subjectUid` ou `subject` (título), `prefix` (ex.: PORT), `lane` (nome), `state`, `marker`, `tag`, `dueFrom`, `dueTo` (yyyy-mm-dd), `includeSubtasks` (padrão true), `parentUid`, `limit` (padrão 100, até 300), `offset` | `total` e `tasks` com `uid`, `id`, `title`, `description` completa, `subject`, `lane`, `state`, `position` (1 é o topo da coluna), `markers`, `tags`, `dueDate`, `overdue`, `parentUid`, `subtasks` |
+| `list_plan_subjects` | opcional `includeArchived` | Assuntos não arquivados com `prefix`, as colunas (`uid`, `name`, `state` todo/doing/done, `taskCount`) e os nomes dos marcadores; com `includeArchived`, também `archived` (`uid`, `title`, `prefix`, `taskCount`, `archivedAt`) |
+| `list_plan_tasks` | todos opcionais: `subjectUid` ou `subject` (título), `prefix` (ex.: PORT), `lane` (nome), `state`, `marker`, `tag`, `dueFrom`, `dueTo` (yyyy-mm-dd), `includeSubtasks` (padrão true), `parentUid`, `limit` (padrão 100, até 300), `offset`, `includeArchived` | `total` e `tasks` com `uid`, `id`, `title`, `description` completa, `subject`, `lane`, `state`, `position` (1 é o topo da coluna), `markers`, `tags`, `dueDate`, `overdue`, `parentUid`, `subtasks`. Com `includeArchived`, também `archivedTotal` e `archived` (`uid`, `id`, `title`, `subject`, `lane`, `tags`, `parentUid`, `archivedAt`), filtrados por assunto, coluna, etiqueta, prefixo, mãe e `includeSubtasks` |
 | `get_plan_task` | `taskUid` | Uma tarefa com as `subtasks` |
 | `search_link_targets` | todos opcionais: `query`, `type` (material, book, card, subject), `workspaceId` (seus materiais vêm primeiro), `limit` (padrão 30, até 100), `page` (página a citar) | `targets` com `type`, `name`, `where`, `ref` (para `add_plan_task_links`) e, em geral, `markdown` (a menção pronta para a descrição); livros e materiais PDF trazem `pages` quando conhecido e, com `page`, a página entra no `markdown` |
 
@@ -78,6 +99,11 @@ Dois aparelhos sem contato podem dar o mesmo número: na sincronização o card 
 
 | Ferramenta | Argumentos | O que faz |
 |---|---|---|
+| `reorder_plan_subjects` | `subjectUids` | Os assuntos listados tomam, na ordem dada, os lugares que já ocupavam na fila; os outros não se mexem e o atual continua o mesmo |
+| `set_current_plan_subject` | `subjectUid` | Torna o assunto o atual, sem marcar o anterior como visto |
+| `advance_plan_queue` | nenhum | Marca o atual como visto agora e passa ao próximo |
+| `complete_plan_subject` | `subjectUid` | Conclui o assunto: sai da fila com tudo o que tem |
+| `return_plan_subject` | `subjectUid` | Devolve o assunto concluído à fila |
 | `set_plan_subject_workspace` | `subjectUid`, `workspaceId` (número ou `null`) | Liga o assunto a um workspace em uso (ou tira a ligação); devolve o assunto |
 | `create_plan_subject` | `title` | Cria o assunto no fim da fila, com A fazer, Fazendo e Feito; devolve o assunto |
 | `set_plan_subject_prefix` | `subjectUid`, `prefix` | Define, troca ou (`""`) remove o prefixo dos IDs do quadro |
@@ -89,7 +115,7 @@ Dois aparelhos sem contato podem dar o mesmo número: na sincronização o card 
 | `create_plan_tasks` | `tasks` (lista de objetos com `title` e opcionais `description`, `dueDate`, `markers`, `tags`, `parentUid`, `lane`, `state`), `subjectUid` ou `subject`, `lane`/`state` para o lote e o mesmo local (`position`, `afterTaskUid`, `beforeTaskUid`) | Cria de 1 a 50 tarefas, **tudo ou nada**, na ordem dada; devolve `{"tasks": [...]}` na mesma ordem |
 | `update_plan_task` | `taskUid`; opcionais `title`, `description`, `dueDate` (`""` limpa), `markers`, `tags` (listas inteiras novas) | Muda só o que foi dado |
 | `add_plan_task_links` | `taskUid`, `links` (lista: `ref` de `search_link_targets`, ou `material:<workspaceId>:<materialId>`), `page` (opcional, só com um link) | Escreve cada menção no fim da descrição, uma vez só, e devolve a tarefa |
-| `move_plan_task` | `taskUid`; `lane` ou `state`, e/ou `position`, `afterTaskUid` ou `beforeTaskUid` | Muda de coluna (vai ao fim se não houver posição) e/ou de lugar na coluna |
+| `move_plan_task` | `taskUid`; `lane` ou `state`, e/ou `position`, `afterTaskUid` ou `beforeTaskUid`; `subjectUid` ou `subject` para levar a outro quadro | Muda de coluna (vai ao fim se não houver posição) e/ou de lugar. Em outro quadro o `uid` é o mesmo, o `id` é novo e o antigo continua achando o card; sem coluna pedida vai à de mesmo estado; as subtarefas vão junto; uma subtarefa levada sozinha deixa de ter mãe (`detachedFromParent`) |
 | `reorder_plan_tasks` | `taskUids` (lista), `laneUid` (opcional, padrão a coluna da primeira) | As tarefas listadas tomam, na ordem dada, os lugares que já ocupavam; as outras da coluna não se mexem |
 | `complete_plan_task` | `taskUid` | Leva ao fim da primeira coluna done do assunto |
 | `archive_plan_task` | `taskUid` | Arquiva a tarefa e as subtarefas; devolve os uids arquivados |
@@ -98,7 +124,7 @@ Dois aparelhos sem contato podem dar o mesmo número: na sincronização o card 
 **Restaurar é por cópia.** Na sincronização entre aparelhos o que foi apagado fica apagado, então limpar a marca de
 apagado seria desfeito na troca seguinte. `restore_plan_*` cria uma cópia (uid novo, no fim da coluna ou da fila) e
 devolve o uid novo (`restoredFrom` diz o antigo); o arquivado continua arquivado. Guarde o uid devolvido por
-`archive_plan_*` se quiser restaurar depois: o arquivado não aparece nas listas.
+`archive_plan_*` se quiser restaurar depois, ou o ache com `includeArchived` nas listas.
 
 Os marcadores (Teoria, Questões) são os do app; um nome desconhecido é erro. As colunas se escolhem pelo nome (sem
 diferenciar maiúsculas) ou pelo estado.

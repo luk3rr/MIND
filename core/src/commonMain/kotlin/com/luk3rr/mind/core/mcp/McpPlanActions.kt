@@ -7,6 +7,7 @@
 package com.luk3rr.mind.core.mcp
 
 import com.luk3rr.mind.core.contract.Result
+import com.luk3rr.mind.core.planning.ArchivedTask
 import com.luk3rr.mind.core.planning.LaneState
 import com.luk3rr.mind.core.planning.LaneView
 import com.luk3rr.mind.core.planning.PlanView
@@ -113,29 +114,6 @@ internal suspend fun McpToolKit.updateTask(input: PlanTaskChange): Result<JsonEl
     }
 }
 
-internal suspend fun McpToolKit.moveTask(input: PlanTaskMove): Result<JsonElement> = loaded { plan ->
-    val task = plan.findTask(input.taskUid) ?: return@loaded noTask()
-    val subject = plan.subject(task.subjectUid) ?: return@loaded noSubject()
-    val place = when (val p = input.place()) {
-        is Result.Fail -> return@loaded p
-        is Result.Ok -> p.data
-    }
-    val named = input.lane != null || input.state != null
-    if (!named && place == null) return@loaded invalid("Give a column (lane or state) and/or a place.")
-    val lane = if (named) {
-        when (val l = subject.laneNamed(input.lane, input.state)) {
-            is Result.Fail -> return@loaded l
-            is Result.Ok -> l.data
-        }
-    } else {
-        null
-    }
-    val where = place ?: TaskPlace.End
-    changed(core.planning.placeTask(task.uid, lane, where)) { after ->
-        after.findTask(task.uid)?.let { Result.Ok(buildJsonObject { put("task", after.taskJson(it)) }) } ?: noTask()
-    }
-}
-
 internal suspend fun McpToolKit.reorder(input: PlanReorder): Result<JsonElement> = loaded { plan ->
     val first = input.taskUids.firstOrNull()?.let { plan.findTask(it) } ?: return@loaded noTask()
     val lane = input.laneUid ?: first.laneUid
@@ -167,25 +145,40 @@ internal fun tasksJson(plan: PlanView, query: PlanTaskQuery): Result<JsonElement
         else -> null
     }
     if (problem != null) return invalid(problem)
+    val offset = query.offset.coerceAtLeast(0)
+    val limit = query.limit.coerceIn(1, MAX_LIMIT)
     val found = plan.subjectsNamed(query.subjectUid, query.subject).flatMap { subject ->
         subject.lanes.filter { lane -> query.keeps(lane, wantedState) }.flatMap { it.tasks }
     }.filter { query.keeps(it, marker) }
-    val offset = query.offset.coerceAtLeast(0)
     return Result.Ok(
         buildJsonObject {
             put("total", found.size)
             put("offset", offset)
-            val page = found.drop(offset).take(query.limit.coerceIn(1, MAX_LIMIT))
-            put("tasks", JsonArray(page.map { plan.taskJson(it) }))
+            put("tasks", JsonArray(found.drop(offset).take(limit).map { plan.taskJson(it) }))
+            if (query.includeArchived) {
+                val gone = plan.archived.tasks.filter { query.keepsArchived(it) }
+                put("archivedTotal", gone.size)
+                put("archived", JsonArray(gone.drop(offset).take(limit).map { archivedTaskJson(it) }))
+            }
         },
     )
 }
 
-private fun PlanView.subjectsNamed(uid: String?, title: String?): List<SubjectView> = when {
+internal fun PlanView.subjectsNamed(uid: String?, title: String?): List<SubjectView> = when {
     uid != null -> listOfNotNull(subject(uid))
     title != null -> subjects.filter { it.title.equals(title.trim(), ignoreCase = true) }
     else -> subjects
 }
+
+/** The archived cards have no board to ask about: they are told apart by subject, column, tag and prefix. */
+private fun PlanTaskQuery.keepsArchived(task: ArchivedTask): Boolean =
+    (subjectUid == null || task.subjectUid == subjectUid) &&
+        (subject == null || task.subject.equals(subject.trim(), true)) &&
+        (lane == null || task.lane.equals(lane.trim(), true)) &&
+        (tag == null || task.tags.any { it.equals(tag.trim().trimStart('#'), ignoreCase = true) }) &&
+        (prefix == null || task.id?.substringBeforeLast('-').equals(prefix.trim(), ignoreCase = true)) &&
+        (parentUid == null || task.parentUid == parentUid) &&
+        (includeSubtasks || task.parentUid == null)
 
 private fun PlanTaskQuery.keeps(lane: LaneView, wanted: LaneState?): Boolean =
     (wanted == null || lane.state == wanted) && (this.lane == null || lane.title.equals(this.lane.trim(), true))

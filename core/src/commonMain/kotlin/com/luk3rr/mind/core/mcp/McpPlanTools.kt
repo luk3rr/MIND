@@ -17,7 +17,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
 /** A tool of the planning: it has no workspace; a write of it runs its dry run inside an undone transaction. */
-private fun McpToolKit.planTool(
+internal fun McpToolKit.planTool(
     name: String,
     description: String,
     schema: JsonObject,
@@ -60,16 +60,15 @@ internal fun McpToolKit.planReadTools(): List<McpTool> = listOf(
     ) { loaded { plan -> Result.Ok(queueJson(plan)) } },
     planTool(
         "list_plan_subjects",
-        "The subjects of the plan that are not deleted, each with its columns (uid, name, state todo|doing|done, " +
-            "number of tasks), and the markers there are.",
-        schemaOf(),
+        "The subjects of the plan that are not archived, each with its columns (uid, name, state todo|doing|done, " +
+            "number of tasks), and the markers there are. includeArchived adds 'archived', with archivedAt.",
+        schemaOf(Arg("includeArchived", BOOL, "Also list the archived subjects", false)),
         writes = false,
-    ) { loaded { plan -> Result.Ok(subjectsJson(plan)) } },
+    ) { args -> decode<PlanSubjectList>(args) { listSubjects(it) } },
     planTool(
         "list_plan_tasks",
-        "Tasks of the plan with id (such as PORT-12), title, full description, column, subject, markers, tags, " +
-            "due date, parent and position. Filters are optional and all must hold. A task uid may be given as " +
-            "its id. Newest answers are cut at 'limit'.",
+        "Tasks of the plan with id (such as PORT-12), title, description, column, subject, markers, tags, due " +
+            "date, parent and position. Filters are optional and all hold. An id may be given as uid. Cut at 'limit'.",
         schemaOf(
             *SUBJECT_ARGS,
             Arg("prefix", STR, "Only the cards whose id starts with this prefix, such as PORT", false),
@@ -83,6 +82,7 @@ internal fun McpToolKit.planReadTools(): List<McpTool> = listOf(
             Arg("parentUid", STR, "Only the subtasks of this task", false),
             Arg("limit", INT, "Most tasks to answer (default $DEFAULT_LIMIT, up to $MAX_LIMIT)", false),
             Arg("offset", INT, "Tasks to skip", false),
+            Arg("includeArchived", BOOL, "Also answer the archived cards, in 'archived'", false),
         ),
         writes = false,
     ) { args -> decode<PlanTaskQuery>(args) { query -> loaded { plan -> tasksJson(plan, query) } } },
@@ -129,7 +129,9 @@ internal fun McpToolKit.linkReadTools(): List<McpTool> = listOf(
 )
 
 internal fun McpToolKit.planWriteTools(): List<McpTool> =
-    planSubjectTools() + planLinkTools() + planLaneTools() + planCreateTools() + planChangeTools() + planArchiveTools()
+    planSubjectTools() + planQueueTools() + planLinkTools() + planLaneTools() + planCreateTools() +
+        planChangeTools() + planMoveTools() +
+        planArchiveTools()
 
 private fun McpToolKit.planSubjectTools(): List<McpTool> = listOf(
     planTool(
@@ -306,18 +308,6 @@ private fun McpToolKit.planChangeTools(): List<McpTool> = listOf(
         ),
         writes = true,
     ) { args -> decode<LinksAdded>(args) { addLinks(it) } },
-    planTool(
-        "move_plan_task",
-        "Move a task to another column (by name or state) and/or to another place in its column. Without a column " +
-            "it stays in its own; moving to another column without a place puts it at the end.",
-        schemaOf(
-            Arg("taskUid", STR, "The task"),
-            Arg("lane", STR, "Column name", false),
-            Arg("state", STR, "Column state todo, doing or done", false),
-            *PLACE_ARGS,
-        ),
-        writes = true,
-    ) { args -> decode<PlanTaskMove>(args) { moveTask(it) } },
     planTool(
         "reorder_plan_tasks",
         "Give tasks of one column a new order: they take, in the order given, the places the same tasks had, and " +

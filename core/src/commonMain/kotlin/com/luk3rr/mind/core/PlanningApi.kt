@@ -48,6 +48,9 @@ interface PlanningApi :
     /** Moves a subject one place up or down the queue. */
     suspend fun moveSubject(subjectUid: String, up: Boolean): Result<PlanView> = unavailable()
 
+    /** Gives the subjects listed, of the queue, the order given, in the places they held. */
+    suspend fun reorderSubjects(subjectUids: List<String>): Result<PlanView> = unavailable()
+
     /** Takes a subject out of the queue, keeping what it has. */
     suspend fun completeSubject(subjectUid: String): Result<PlanView> = unavailable()
 
@@ -95,6 +98,8 @@ internal class PlanningApiImpl(
     override suspend fun setPrefix(subjectUid: String, prefix: String) = service.setPrefix(subjectUid, prefix)
 
     override suspend fun moveSubject(subjectUid: String, up: Boolean) = service.moveSubject(subjectUid, up)
+
+    override suspend fun reorderSubjects(subjectUids: List<String>) = service.reorderSubjects(subjectUids)
 
     override suspend fun completeSubject(subjectUid: String) = service.completeSubject(subjectUid)
 

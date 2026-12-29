@@ -66,6 +66,8 @@ class McpServerTest {
                 "set_plan_subject_prefix", "search_link_targets", "add_plan_task_links",
                 "create_workspace", "rename_workspace", "archive_workspace", "restore_workspace",
                 "set_material_tags", "add_material_tags", "remove_material_tags", "set_plan_subject_workspace",
+                "import_material_file", "import_materials_dir", "reorder_plan_subjects",
+                "set_current_plan_subject", "advance_plan_queue", "complete_plan_subject", "return_plan_subject",
             ),
             names,
         )

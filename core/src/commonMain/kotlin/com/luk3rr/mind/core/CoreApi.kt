@@ -360,7 +360,15 @@ class DefaultCoreApi(
             webPages,
             onIndexed = { workspaceId, materialId -> analysis.start(workspaceId, materialId, automatic = true) },
         )
-        MaterialImportApiImpl(imports, analysis, jobs)
+        MaterialImportApiImpl(imports, analysis, jobs) { workspaceId ->
+            stores.reading(workspaceId) { store ->
+                Result.Ok(
+                    store.materials().mapNotNull { material ->
+                        originalPath(workspaceId, material.storedPath)?.let { material.id to it }
+                    },
+                )
+            }
+        }
     }
     override val dataFolder: DataFolderApi by lazy { DataFolderApiImpl(factory, dataDir, folder, nowMs) }
     override val updates: UpdateApi by lazy {

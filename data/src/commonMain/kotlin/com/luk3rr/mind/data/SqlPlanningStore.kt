@@ -69,10 +69,11 @@ private fun SqlDriver.subjectRows(): List<SubjectRow> = rows(
             workspaceUid = text(),
             seenAt = text(),
             completedAt = text(),
-            deleted = text() != null,
+            deletedAt = text(),
+            deleted = false,
             prefix = text(),
             createdAt = checkNotNull(text()),
-        )
+        ).let { row -> row.copy(deleted = row.deletedAt != null) }
     }
 }
 
@@ -101,12 +102,12 @@ private fun SqlDriver.taskRows(): List<TaskRow> = rows(
             laneUid = checkNotNull(text()),
             title = checkNotNull(text()),
             rank = checkNotNull(text()),
-            deleted = text() != null,
+            deletedAt = text(),
             notes = TaskNotes(checkNotNull(text()), text(), text()),
             number = long()?.toInt(),
             former = cardPlaces(checkNotNull(text())),
             createdAt = checkNotNull(text()),
-        )
+        ).let { row -> row.copy(deleted = row.deletedAt != null) }
     }
 }
 

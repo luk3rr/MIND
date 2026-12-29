@@ -41,6 +41,8 @@ data class TaskRow(
     /** The places it had on other boards. */
     val former: List<CardPlace> = emptyList(),
     val createdAt: String = "",
+    /** When it was archived; `null` while it is not. */
+    val deletedAt: String? = null,
 )
 
 /** A marker of what was done on a task, such as "Teoria"; the markers are the same for every subject. */

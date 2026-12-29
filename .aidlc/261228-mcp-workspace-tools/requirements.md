@@ -63,3 +63,7 @@ Fora do escopo: sessões de questões; bump de versão, tag e release.
   arquivado é erro.
 - NFR-1: toda escrita aceita `dryRun` (valida com as regras reais, não grava nada) e `idempotencyKey`; erro diz o campo e o
   motivo. NFR-2: testes só com dados fictícios; `make quality` e `make check` passam.
+
+## Mudança na etapa 2 (2026-12-28)
+
+- D-8 (substitui D-4): sem pastas permitidas; a IA importa o arquivo no caminho que o dono indicar.

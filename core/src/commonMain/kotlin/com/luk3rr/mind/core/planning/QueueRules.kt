@@ -89,7 +89,31 @@ internal object QueueRules {
             today,
             context.collections,
             archivedIds(rows),
+            archived(rows),
         )
+    }
+
+    private fun archived(rows: PlanRows): ArchivedPlan {
+        val subjects = rows.subjects.associateBy { it.uid }
+        val lanes = rows.lanes.associate { it.uid to it.title }
+        val tags = rows.tags.filter { !it.deleted }.groupBy { it.taskUid }
+        val tasks = rows.tasks.mapNotNull { task ->
+            val subject = subjects[task.subjectUid] ?: return@mapNotNull null
+            if (!task.deleted && !subject.deleted) return@mapNotNull null
+            ArchivedTask(
+                task.uid,
+                CardIds.format(subject.prefix, task.number),
+                task.title,
+                subject.uid,
+                subject.title,
+                lanes[task.laneUid].orEmpty(),
+                task.notes.parentUid,
+                tags[task.uid].orEmpty().map { it.title },
+                task.deletedAt ?: subject.deletedAt,
+            )
+        }
+        val gone = rows.subjects.filter { it.deleted }.sortedWith(ORDER)
+        return ArchivedPlan(gone.map { ArchivedSubject(it.uid, it.title, it.prefix, it.deletedAt) }, tasks)
     }
 
     private fun archivedIds(rows: PlanRows): Map<String, String> {

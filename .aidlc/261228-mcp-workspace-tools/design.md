@@ -40,3 +40,38 @@ resultado sem gravar; o vínculo do Plano roda na transação desfeita sem criar
 Os gatilhos do `workspace.db` só registram como mudança as chaves de `meta` listadas neles; a migração
 `0017_sync_workspace_name.sql` inclui as duas novas. O arquivamento no `app.db` ficou numa linha de `setting` por
 workspace, sem mudar o formato do `app.db`.
+
+## Etapa 2
+
+### Importar arquivos pelo caminho (item 13)
+
+- Sem lista de pastas permitidas (D-8, substitui D-4): o caminho informado vale em qualquer lugar do computador. O dono
+  foi avisado de que o app não distingue um pedido dele de um induzido por texto malicioso.
+- Porta no `core` para ler o disco, implementada no desktop.
+- O caminho tem de ser absoluto e é resolvido para o real; só arquivo regular PDF, DOCX, Markdown ou texto, até 200 MB.
+
+| Ferramenta | Parâmetros | Retorno |
+|---|---|---|
+| `import_material_file` | `workspaceId`, `path`, `title?`, `tags?` | `{material, duplicate}`; `material.status` segue a leitura |
+| `import_materials_dir` | `workspaceId`, `dir`, `tags?`, `recursive?` (padrão false) | `{materials, duplicates, errors}`; no máximo 100 arquivos por chamada |
+
+- Duplicata: mesmo conteúdo (tamanho e SHA-256) de um material ativo do workspace não entra de novo; a resposta aponta o
+  material que já existe e não muda as etiquetas dele. Vale também entre arquivos da mesma chamada.
+- `dryRun` diz o que entraria, o que é duplicata e o que seria recusado, sem copiar nada.
+
+### Plano (itens 4 a 7)
+
+| Ferramenta | Parâmetros | Retorno |
+|---|---|---|
+| `reorder_plan_subjects` | `subjectUids` | a fila; os listados ocupam, na ordem dada, os lugares que já ocupavam |
+| `move_plan_task` (ampliada) | também `subjectUid` ou `subject` | o card, com o mesmo `uid`, o `id` novo do quadro |
+| `list_plan_subjects`, `list_plan_tasks` | `includeArchived?` | também os arquivados, com `archivedAt` |
+| `set_current_plan_subject` | `subjectUid` | a fila; não marca o anterior como visto |
+| `advance_plan_queue` | — | marca o atual como visto e passa ao próximo |
+| `complete_plan_subject`, `return_plan_subject` | `subjectUid` | conclui (sai da fila) ou devolve à fila |
+
+- Mover entre quadros: coluna pedida no quadro de destino; sem pedido, a de mesmo estado da atual (ou a primeira). O ID
+  antigo continua achando o card e as menções `mind://card/<uid>` não mudam. Subtarefas vão junto; uma subtarefa movida
+  sozinha deixa de ter mãe.
+- `archivedAt`: as linhas do Plano passam a ler o instante de `deleted_at`; sem migração.
+- Sem mudança de modelo de dados nem de protocolo de sincronização (continua 9).

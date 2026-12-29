@@ -50,6 +50,12 @@ interface BoardApi {
     suspend fun placeTask(taskUid: String, laneUid: String?, place: TaskPlace): Result<PlanView> = unavailable()
 
     /**
+     * Takes a task to [laneUid] of another subject, at [place]; it keeps its uid and gets a number of that board, and
+     * the old id still finds it. Its subtasks go along; a subtask taken alone stops being one.
+     */
+    suspend fun moveTaskToBoard(taskUid: String, laneUid: String, place: TaskPlace): Result<PlanView> = unavailable()
+
+    /**
      * Gives the tasks of a lane the order of [taskUids]: they take, in that order, the places the same tasks had, and
      * the other tasks of the lane stay where they are.
      */

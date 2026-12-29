@@ -6,6 +6,8 @@
 
 package com.luk3rr.mind.core.mcp
 
+import com.luk3rr.mind.core.planning.ArchivedSubject
+import com.luk3rr.mind.core.planning.ArchivedTask
 import com.luk3rr.mind.core.planning.PlanView
 import com.luk3rr.mind.core.planning.SubjectView
 import com.luk3rr.mind.core.planning.TaskView
@@ -76,6 +78,26 @@ internal fun subjectJson(plan: PlanView, subject: SubjectView): JsonObject = bui
             },
         ),
     )
+}
+
+internal fun archivedSubjectJson(plan: PlanView, subject: ArchivedSubject): JsonObject = buildJsonObject {
+    put("uid", subject.uid)
+    put("title", subject.title)
+    put("prefix", subject.prefix?.let { JsonPrimitive(it) } ?: JsonNull)
+    put("taskCount", plan.archived.tasks.count { it.subjectUid == subject.uid })
+    put("archivedAt", subject.archivedAt?.let { JsonPrimitive(it) } ?: JsonNull)
+}
+
+internal fun archivedTaskJson(task: ArchivedTask): JsonObject = buildJsonObject {
+    put("uid", task.uid)
+    put("id", task.id?.let { JsonPrimitive(it) } ?: JsonNull)
+    put("title", task.title)
+    put("subjectUid", task.subjectUid)
+    put("subject", task.subject)
+    put("lane", task.lane)
+    put("tags", JsonArray(task.tags.map { JsonPrimitive(it) }))
+    put("parentUid", task.parentUid?.let { JsonPrimitive(it) } ?: JsonNull)
+    put("archivedAt", task.archivedAt?.let { JsonPrimitive(it) } ?: JsonNull)
 }
 
 /** A task as the client reads it; the position counts from 1 in its column. */

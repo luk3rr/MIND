@@ -27,7 +27,7 @@ import com.luk3rr.mind.core.store.WorkspaceStore
 import com.luk3rr.mind.core.store.WritableWorkspaceStore
 import com.luk3rr.mind.core.text.collapseSpaces
 
-private const val MAX_TITLE_LENGTH = 200
+internal const val MAX_TITLE_LENGTH = 200
 private const val MAX_SUBJECT = 200
 private const val PAGE_SIZE = 20
 private const val DEFAULT_HITS = 20

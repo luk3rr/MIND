@@ -12,17 +12,19 @@ import kotlinx.serialization.json.JsonElement
 /**
  * The tools of the MCP server over the core. This list is closed on purpose: nothing here deletes data (archiving and
  * taking a tag away only mark), synchronizes,
- * makes or restores a backup, generates with the model (it spends money), opens a file by its path or reads the
+ * makes or restores a backup, generates with the model (it spends money), writes a file of the computer
+ * (it only reads the ones it imports, see [ImportFiles]) or reads the
  * settings of the provider (decision M-25). A new tool is a new line in one of the lists and one in the test of the
  * list.
  */
-class McpToolbox(private val core: CoreApi) {
+class McpToolbox(private val core: CoreApi, files: ImportFiles? = null) {
     private val kit = McpToolKit(core)
 
     val tools: List<McpTool> =
         kit.workspaceReadTools() + kit.readTools() + kit.studyTools() + kit.planReadTools() + kit.linkReadTools() +
             kit.writeTools() +
-            kit.planWriteTools() + kit.workspaceWriteTools() + kit.materialTagTools()
+            kit.planWriteTools() + kit.workspaceWriteTools() + kit.materialTagTools() +
+            kit.importTools(files)
 
     /** The versions of the databases, for `server_info`. */
     fun schemaVersions(): Map<String, String> = core.schemaVersions

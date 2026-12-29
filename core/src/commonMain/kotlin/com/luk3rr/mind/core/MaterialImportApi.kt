@@ -34,6 +34,9 @@ interface MaterialImportApi {
     /** Adds files as materials; each one shows up as `queued` and is read in the background. */
     suspend fun importFiles(workspaceId: Int, files: List<MaterialFile>): Result<MaterialImportOutput>
 
+    /** Where the original file of each material is on this device, by the id of the material. */
+    suspend fun originals(workspaceId: Int): Result<List<Pair<Int, String>>> = Result.Ok(emptyList())
+
     /** Asks the model to analyze an indexed material. */
     suspend fun analyze(input: MaterialIdInput): Result<AnalyzeOutput>
 
@@ -45,6 +48,7 @@ internal class MaterialImportApiImpl(
     private val imports: MaterialImportService,
     private val analysis: AnalysisService,
     private val jobs: JobRunner,
+    private val originalsOf: suspend (workspaceId: Int) -> Result<List<Pair<Int, String>>>,
 ) : MaterialImportApi {
     override val extensions get() = imports.extensions
 
@@ -55,6 +59,8 @@ internal class MaterialImportApiImpl(
     override suspend fun importUrl(workspaceId: Int, url: String) = imports.importUrl(workspaceId, url)
 
     override suspend fun importFiles(workspaceId: Int, files: List<MaterialFile>) = imports.import(workspaceId, files)
+
+    override suspend fun originals(workspaceId: Int) = originalsOf(workspaceId)
 
     override suspend fun analyze(input: MaterialIdInput) = analysis.start(input.workspaceId, input.id)
 

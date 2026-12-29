@@ -110,7 +110,7 @@ class McpHost(
     override fun attach(core: CoreApi?) {
         this.core = core
         current = core?.let {
-            McpServer(McpToolbox(it), appVersion, {
+            McpServer(McpToolbox(it, DiskImportFiles()), appVersion, {
                 mutable.value.readOnly
             }, McpAudit(::record), nowMs) { writes.tryEmit(Unit) }
         }
