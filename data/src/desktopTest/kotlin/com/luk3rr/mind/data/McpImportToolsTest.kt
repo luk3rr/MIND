@@ -14,6 +14,7 @@ import com.luk3rr.mind.core.mcp.McpToolbox
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
@@ -80,11 +81,14 @@ class McpImportToolsTest {
             writeText(text)
         }
 
+    /** A path as a JSON text: the separators of Windows would otherwise break the request. */
+    private fun quoted(path: String) = JsonPrimitive(path).toString()
+
     private suspend fun importFile(path: String, more: String = "") =
-        call("import_material_file", """{"workspaceId":$workspace,"path":"$path"$more}""")
+        call("import_material_file", """{"workspaceId":$workspace,"path":${quoted(path)}$more}""")
 
     private suspend fun refusedFile(path: String) =
-        refused("import_material_file", """{"workspaceId":$workspace,"path":"$path"}""")
+        refused("import_material_file", """{"workspaceId":$workspace,"path":${quoted(path)}}""")
 
     private suspend fun materials(): List<MaterialView> {
         core.openWorkspace(workspace)
@@ -158,7 +162,7 @@ class McpImportToolsTest {
         val long = "x".repeat(300)
         val title = refused(
             "import_material_file",
-            """{"workspaceId":$workspace,"path":"${file(folder, "a.txt").path}","title":"$long"}""",
+            """{"workspaceId":$workspace,"path":${quoted(file(folder, "a.txt").path)},"title":"$long"}""",
         )
         assertTrue("title: " in title, title)
     }
@@ -171,7 +175,7 @@ class McpImportToolsTest {
         file(folder, "tabela.csv")
         file(folder, ".oculto.txt")
         file(File(folder, "sub"), "c.txt", "terceiro")
-        val call = """"workspaceId":$workspace,"dir":"${folder.path}","tags":["lote"]"""
+        val call = """"workspaceId":$workspace,"dir":${quoted(folder.path)},"tags":["lote"]"""
 
         val dry = call("import_materials_dir", """{$call,"dryRun":true}""")
         assertEquals(2, dry.list("materials").size)
@@ -180,8 +184,8 @@ class McpImportToolsTest {
         val flat = call("import_materials_dir", "{$call}")
         core.materials.awaitJobs()
         assertEquals(listOf("a", "b"), flat.list("materials").map { it.of("title") })
-        assertEquals(listOf("${folder.path}/igual.txt"), flat.list("duplicates").map { it.of("file") })
-        assertEquals(listOf("${folder.path}/tabela.csv"), flat.list("errors").map { it.of("file") })
+        assertEquals(listOf(File(folder, "igual.txt").path), flat.list("duplicates").map { it.of("file") })
+        assertEquals(listOf(File(folder, "tabela.csv").path), flat.list("errors").map { it.of("file") })
 
         val deep = call("import_materials_dir", """{$call,"recursive":true}""")
         assertEquals(listOf("c"), deep.list("materials").map { it.of("title") })
