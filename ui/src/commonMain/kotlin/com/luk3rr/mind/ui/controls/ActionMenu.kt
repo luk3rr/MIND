@@ -11,6 +11,7 @@ package com.luk3rr.mind.ui.controls
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -40,6 +41,8 @@ class MenuAction(
 
 /** The labels of the buttons that only say there is more: their context menu needs no title. */
 private const val PLAIN_LABEL = "Mais"
+
+private val NAME_WIDTH = 280.dp
 
 /**
  * The less used actions of a thing, behind one button that opens their list. Inside a [ContextMenuArea] they are also
@@ -75,10 +78,21 @@ private fun MenuButton(actions: List<MenuAction>, tag: String, label: String) {
     }
 }
 
-/** The list of the actions, under what it is anchored to; [title] says what choosing one does. */
+/**
+ * The list of the actions, under what it is anchored to; [title] says what choosing one does, and [names] are those of
+ * the thing that did not fit on it.
+ */
 @Composable
-internal fun MenuList(actions: List<MenuAction>, title: String?, close: () -> Unit) {
+internal fun MenuList(actions: List<MenuAction>, title: String?, names: List<String> = emptyList(), close: () -> Unit) {
     DropdownMenu(true, close) {
+        names.forEach {
+            Text(
+                it,
+                Modifier.widthIn(max = NAME_WIDTH).padding(horizontal = Space.m, vertical = Space.xs)
+                    .testTag("menu-name"),
+                style = MaterialTheme.typography.titleSmall,
+            )
+        }
         title?.let {
             Text(
                 it,

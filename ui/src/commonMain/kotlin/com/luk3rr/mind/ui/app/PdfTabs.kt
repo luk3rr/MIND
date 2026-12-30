@@ -49,10 +49,12 @@ import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.ui.controls.ActionMenu
 import com.luk3rr.mind.ui.controls.ContextMenuArea
 import com.luk3rr.mind.ui.controls.MenuAction
+import com.luk3rr.mind.ui.controls.NameTip
 import com.luk3rr.mind.ui.controls.OutlinedButton
 import com.luk3rr.mind.ui.controls.TOUCH_TARGET
 import com.luk3rr.mind.ui.controls.TextButton
 import com.luk3rr.mind.ui.controls.onMiddleClick
+import com.luk3rr.mind.ui.controls.rememberCutText
 import com.luk3rr.mind.ui.theme.LocalPalette
 import com.luk3rr.mind.ui.theme.Space
 import kotlinx.coroutines.CoroutineScope
@@ -121,11 +123,20 @@ internal fun PdfMenu() {
                 val shown = actions.pdfs.visible === pdf
                 DropdownMenuItem(
                     {
-                        Column(Modifier.widthIn(max = 280.dp)) {
-                            val color =
-                                if (shown) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
-                            Text(pdf.title, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(placeOf(pdf), color = muted, style = MaterialTheme.typography.bodySmall, maxLines = 1)
+                        val cut = rememberCutText(pdf.title)
+                        NameTip(pdf.title, cut) {
+                            Column(Modifier.widthIn(max = 280.dp)) {
+                                val colors = MaterialTheme.colorScheme
+                                Text(
+                                    pdf.title,
+                                    color = if (shown) colors.primary else colors.onSurface,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    onTextLayout = cut::read,
+                                )
+                                val small = MaterialTheme.typography.bodySmall
+                                Text(placeOf(pdf), color = muted, style = small, maxLines = 1)
+                            }
                         }
                     },
                     {
@@ -192,13 +203,17 @@ internal fun PdfHeader(model: AppModel, pdf: OpenPdf, keyboardHints: Boolean) {
                 if (tabs) {
                     PdfTabs(model, Modifier.weight(1f, fill = false))
                 } else {
-                    Text(
-                        pdf.title,
-                        Modifier.weight(1f, fill = false).testTag("pdf-title"),
-                        style = MaterialTheme.typography.titleSmall,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                    val cut = rememberCutText(pdf.title)
+                    NameTip(pdf.title, cut, Modifier.weight(1f, fill = false)) {
+                        Text(
+                            pdf.title,
+                            Modifier.testTag("pdf-title"),
+                            style = MaterialTheme.typography.titleSmall,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            onTextLayout = cut::read,
+                        )
+                    }
                 }
                 AnotherPdfButton()
             }
@@ -272,28 +287,32 @@ private fun PdfTabs(model: AppModel, modifier: Modifier) {
             val sight = remember { BringIntoViewRequester() }
             LaunchedEffect(current) { if (current) sight.bringIntoView() }
             ContextMenuArea(actions = tabMenu(model, actions, pdf, at)) {
-                Row(
-                    Modifier.bringIntoViewRequester(sight).widthIn(max = TAB_WIDTH).clip(TAB_SHAPE)
-                        .background(if (current) palette.background else palette.panel)
-                        .selectable(current, role = Role.Tab) { actions.select(pdf) }
-                        .onMiddleClick { actions.close(pdf) }
-                        .heightIn(min = TOUCH_TARGET + Space.xs).padding(start = Space.m)
-                        .testTag("pdf-tab-$at"),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        pdf.title,
-                        Modifier.weight(1f, fill = false),
-                        color = if (current) palette.text else palette.muted,
-                        style = MaterialTheme.typography.titleSmall,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Box(
-                        closing(pdf).clickable(role = Role.Button) { actions.close(pdf) }
-                            .heightIn(min = TOUCH_TARGET).widthIn(min = TOUCH_TARGET).testTag("pdf-close-$at"),
-                        contentAlignment = Alignment.Center,
-                    ) { Text("×", color = palette.muted) }
+                val cut = rememberCutText(pdf.title)
+                NameTip(pdf.title, cut) {
+                    Row(
+                        Modifier.bringIntoViewRequester(sight).widthIn(max = TAB_WIDTH).clip(TAB_SHAPE)
+                            .background(if (current) palette.background else palette.panel)
+                            .selectable(current, role = Role.Tab) { actions.select(pdf) }
+                            .onMiddleClick { actions.close(pdf) }
+                            .heightIn(min = TOUCH_TARGET + Space.xs).padding(start = Space.m)
+                            .testTag("pdf-tab-$at"),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            pdf.title,
+                            Modifier.weight(1f, fill = false),
+                            color = if (current) palette.text else palette.muted,
+                            style = MaterialTheme.typography.titleSmall,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            onTextLayout = cut::read,
+                        )
+                        Box(
+                            closing(pdf).clickable(role = Role.Button) { actions.close(pdf) }
+                                .heightIn(min = TOUCH_TARGET).widthIn(min = TOUCH_TARGET).testTag("pdf-close-$at"),
+                            contentAlignment = Alignment.Center,
+                        ) { Text("×", color = palette.muted) }
+                    }
                 }
             }
         }

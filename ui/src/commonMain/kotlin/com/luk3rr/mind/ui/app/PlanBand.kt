@@ -33,9 +33,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.planning.PlanView
+import com.luk3rr.mind.ui.controls.NameTip
 import com.luk3rr.mind.ui.controls.OutlinedButton
 import com.luk3rr.mind.ui.controls.TOUCH_TARGET
 import com.luk3rr.mind.ui.controls.TextButton
+import com.luk3rr.mind.ui.controls.rememberCutText
 import com.luk3rr.mind.ui.theme.LocalPalette
 import com.luk3rr.mind.ui.theme.Space
 import kotlinx.coroutines.launch
@@ -172,7 +174,10 @@ private fun Folded(model: PlanningModel, plan: PlanView, openBoard: (String) -> 
 
 @Composable
 private fun OneLine(text: String, color: Color, modifier: Modifier = Modifier) {
-    Text(text, modifier, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    val cut = rememberCutText(text)
+    NameTip(text, cut, modifier) {
+        Text(text, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis, onTextLayout = cut::read)
+    }
 }
 
 @Composable

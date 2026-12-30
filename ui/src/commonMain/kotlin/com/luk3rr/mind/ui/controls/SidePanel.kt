@@ -115,7 +115,10 @@ fun PanelRow(title: String, selected: Boolean, tag: String, onClick: () -> Unit,
     PanelEntry(selected, onClick, Modifier.fillMaxWidth(), tag) {
         Row(Modifier.padding(start = INDENT * level), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
             val muted = MaterialTheme.colorScheme.onSurfaceVariant
-            Text(title, Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
+            val cut = rememberCutText(title)
+            NameTip(title, cut, Modifier.weight(1f)) {
+                Text(title, maxLines = 2, overflow = TextOverflow.Ellipsis, onTextLayout = cut::read)
+            }
             if (end.isNotEmpty()) Text(end, color = muted)
         }
     }

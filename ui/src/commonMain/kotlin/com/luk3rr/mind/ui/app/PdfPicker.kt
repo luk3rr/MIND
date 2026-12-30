@@ -45,9 +45,11 @@ import com.luk3rr.mind.core.contract.WorkspaceInfo
 import com.luk3rr.mind.core.contract.WorkspaceOnlyInput
 import com.luk3rr.mind.core.listing.sliceOf
 import com.luk3rr.mind.core.listing.sortedByName
+import com.luk3rr.mind.ui.controls.NameTip
 import com.luk3rr.mind.ui.controls.OutlinedTextField
 import com.luk3rr.mind.ui.controls.TOUCH_TARGET
 import com.luk3rr.mind.ui.controls.TextButton
+import com.luk3rr.mind.ui.controls.rememberCutText
 import com.luk3rr.mind.ui.theme.LocalPalette
 import com.luk3rr.mind.ui.theme.Space
 
@@ -250,7 +252,10 @@ private fun Choices(
                     Modifier.fillMaxWidth().then(raised).clickable { onPick(choice) }.heightIn(min = TOUCH_TARGET)
                         .padding(horizontal = Space.s, vertical = Space.xs).testTag(tagOf(choice.key)),
                 ) {
-                    Text(choice.title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    val cut = rememberCutText(choice.title)
+                    NameTip(choice.title, cut) {
+                        Text(choice.title, maxLines = 1, overflow = TextOverflow.Ellipsis, onTextLayout = cut::read)
+                    }
                     Text(
                         if (choice.key in open) "${choice.detail} · aberto" else choice.detail,
                         color = muted,

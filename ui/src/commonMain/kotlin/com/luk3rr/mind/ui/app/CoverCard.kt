@@ -39,7 +39,9 @@ import com.luk3rr.mind.ui.controls.ActionMenu
 import com.luk3rr.mind.ui.controls.Card
 import com.luk3rr.mind.ui.controls.ContextMenuArea
 import com.luk3rr.mind.ui.controls.MenuAction
+import com.luk3rr.mind.ui.controls.NameTip
 import com.luk3rr.mind.ui.controls.Pill
+import com.luk3rr.mind.ui.controls.rememberCutText
 import com.luk3rr.mind.ui.controls.withLetters
 import com.luk3rr.mind.ui.theme.Corners
 import com.luk3rr.mind.ui.theme.Space
@@ -93,14 +95,18 @@ internal fun CoverCard(
                     Cover(face)
                     overlay()
                 }
-                Text(
-                    face.title,
-                    face.titleTag?.let { Modifier.testTag(it) } ?: Modifier,
-                    style = MaterialTheme.typography.titleSmall,
-                    minLines = 2,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                val cut = rememberCutText(face.title)
+                NameTip(face.title, cut) {
+                    Text(
+                        face.title,
+                        face.titleTag?.let { Modifier.testTag(it) } ?: Modifier,
+                        style = MaterialTheme.typography.titleSmall,
+                        minLines = 2,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        onTextLayout = cut::read,
+                    )
+                }
                 subtitle()
                 Box {
                     // The room of a pill is kept without one.
@@ -119,14 +125,18 @@ internal fun CoverCard(
 /** The discreet line under the title: the kind of a material, the author of a book. */
 @Composable
 internal fun CoverSubtitle(text: String, modifier: Modifier = Modifier) {
-    Text(
-        text,
-        modifier,
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-    )
+    val cut = rememberCutText(text)
+    NameTip(text, cut) {
+        Text(
+            text,
+            modifier,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            onTextLayout = cut::read,
+        )
+    }
 }
 
 @Composable

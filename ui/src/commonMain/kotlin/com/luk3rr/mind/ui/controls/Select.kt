@@ -47,24 +47,28 @@ fun SelectBox(
     enabled: Boolean = true,
 ) {
     val colors = MaterialTheme.colorScheme
-    Row(
-        modifier.clip(CONTROL_SHAPE).background(colors.surface).border(1.dp, colors.outline, CONTROL_SHAPE)
-            .clickable(enabled = enabled, role = Role.DropdownList, onClick = onOpen).heightIn(min = TOUCH_TARGET)
-            .alpha(if (enabled) 1f else DISABLED).padding(start = 12.dp, end = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        // One text, so that it is read out, and found, as "Tipo: Todos".
-        Text(
-            buildAnnotatedString {
-                withStyle(SpanStyle(color = colors.onSurfaceVariant)) { append("$title: ") }
-                append(current)
-            },
-            Modifier.widthIn(max = LONGEST_VALUE),
-            style = MaterialTheme.typography.bodyMedium,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Icon(openIcon, contentDescription = null, Modifier.size(16.dp), tint = colors.onSurfaceVariant)
+    val cut = rememberCutText(current)
+    NameTip("$title: $current", cut) {
+        Row(
+            modifier.clip(CONTROL_SHAPE).background(colors.surface).border(1.dp, colors.outline, CONTROL_SHAPE)
+                .clickable(enabled = enabled, role = Role.DropdownList, onClick = onOpen).heightIn(min = TOUCH_TARGET)
+                .alpha(if (enabled) 1f else DISABLED).padding(start = 12.dp, end = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            // One text, so that it is read out, and found, as "Tipo: Todos".
+            Text(
+                buildAnnotatedString {
+                    withStyle(SpanStyle(color = colors.onSurfaceVariant)) { append("$title: ") }
+                    append(current)
+                },
+                Modifier.widthIn(max = LONGEST_VALUE),
+                style = MaterialTheme.typography.bodyMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                onTextLayout = cut::read,
+            )
+            Icon(openIcon, contentDescription = null, Modifier.size(16.dp), tint = colors.onSurfaceVariant)
+        }
     }
 }

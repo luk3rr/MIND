@@ -13,7 +13,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.offset
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -43,6 +45,13 @@ internal class ContextMenuHost {
     var actions by mutableStateOf<List<MenuAction>>(emptyList())
     var title by mutableStateOf<String?>(null)
     var at by mutableStateOf<Offset?>(null)
+
+    /** The names that do not fit in what has this menu, which a finger reads at the top of it. */
+    val names = mutableStateListOf<String>()
+    var touched by mutableStateOf(false)
+
+    /** Whether a long touch here opens the menu, so that nothing inside may take it. */
+    var takesLongPress = false
 }
 
 internal val LocalContextMenu = staticCompositionLocalOf<ContextMenuHost?> { null }
@@ -62,6 +71,8 @@ fun ContextMenuArea(
     val host = remember { ContextMenuHost() }
     val given by rememberUpdatedState(actions)
     val haptics = LocalHapticFeedback.current
+    val takes = longPress && (actions ?: host.actions).isNotEmpty()
+    SideEffect { host.takesLongPress = takes }
     val pressed = Modifier.pointerInput(longPress) {
         awaitEachGesture {
             val event = awaitPointerEvent(PointerEventPass.Initial)
@@ -75,6 +86,7 @@ fun ContextMenuArea(
             }
             if (asked) {
                 host.at = down.position
+                host.touched = down.type != PointerType.Mouse
                 // The rest of the gesture is the menu's: what is under it must not take it as a click or a drag.
                 down.consume()
                 swallow()
@@ -86,7 +98,8 @@ fun ContextMenuArea(
         host.at?.let { at ->
             Box(Modifier.matchParentSize()) {
                 Box(Modifier.offset { at.round() }) {
-                    MenuList(given ?: host.actions, host.title.takeIf { given == null }) { host.at = null }
+                    val names = host.names.takeIf { host.touched }.orEmpty()
+                    MenuList(given ?: host.actions, host.title.takeIf { given == null }, names) { host.at = null }
                 }
             }
         }
@@ -94,7 +107,7 @@ fun ContextMenuArea(
 }
 
 /** Whether the pointer stays down and in place for as long as a long press takes, with nothing else claiming it. */
-private suspend fun AwaitPointerEventScope.held(down: PointerInputChange): Boolean =
+internal suspend fun AwaitPointerEventScope.held(down: PointerInputChange): Boolean =
     withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
         do {
             val change = awaitPointerEvent(PointerEventPass.Final).changes.firstOrNull { it.id == down.id }
@@ -106,7 +119,7 @@ private suspend fun AwaitPointerEventScope.held(down: PointerInputChange): Boole
         false
     } == null
 
-private suspend fun AwaitPointerEventScope.swallow() {
+internal suspend fun AwaitPointerEventScope.swallow() {
     do {
         val event = awaitPointerEvent(PointerEventPass.Initial)
         event.changes.forEach { it.consume() }

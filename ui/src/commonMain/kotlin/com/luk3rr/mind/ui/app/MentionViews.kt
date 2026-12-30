@@ -103,7 +103,7 @@ internal fun MentionsModel.actionsOf(
 @Composable
 internal fun MentionMenu(at: Offset, actions: MentionActions, close: () -> Unit) {
     if (actions.actions.isEmpty()) return
-    Box(Modifier.offset { at.round() }) { MenuList(actions.actions, actions.title, close) }
+    Box(Modifier.offset { at.round() }) { MenuList(actions.actions, actions.title, close = close) }
 }
 
 /** The description as it looks, with each mention as a mark that opens its menu; [changed] takes one out. */

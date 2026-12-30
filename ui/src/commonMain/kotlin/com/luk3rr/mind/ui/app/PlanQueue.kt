@@ -59,7 +59,9 @@ import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.planning.PlanView
 import com.luk3rr.mind.core.planning.SubjectView
 import com.luk3rr.mind.ui.controls.HorizontalScrollbar
+import com.luk3rr.mind.ui.controls.NameTip
 import com.luk3rr.mind.ui.controls.TOUCH_TARGET
+import com.luk3rr.mind.ui.controls.rememberCutText
 import com.luk3rr.mind.ui.controls.withLetters
 import com.luk3rr.mind.ui.theme.Corners
 import com.luk3rr.mind.ui.theme.LocalPalette
@@ -171,12 +173,16 @@ private fun BandSubject(subject: SubjectView, next: Boolean, modifier: Modifier,
                 maxLines = 1,
             )
         }
-        Text(
-            subject.title,
-            style = MaterialTheme.typography.bodyMedium,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        val cut = rememberCutText(subject.title)
+        NameTip(subject.title, cut) {
+            Text(
+                subject.title,
+                style = MaterialTheme.typography.bodyMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                onTextLayout = cut::read,
+            )
+        }
     }
 }
 

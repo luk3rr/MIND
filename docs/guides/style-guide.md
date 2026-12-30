@@ -94,6 +94,7 @@ Todos em `com.luk3rr.mind.ui.controls`, com os mesmos nomes e parâmetros dos do
 | Mudar várias coisas de uma vez | `BulkBar` com `BulkAction` | Painel logo acima da lista; ver "Seleção em lote" |
 | Escolher uma entre poucas opções fixas (tipo, situação, tema, período, resposta) | `SegmentedChoice` (ou `Segmented`, por posição) | Todas à vista numa moldura rebaixada, a escolhida preenchida; quebra linha quando não cabe (Gerar itens, "Novo item", filtros da Revisão e da Importação, Aparência; "Renderizado" e "Texto" na descrição da tarefa, que tem alça de altura no diálogo largo, com "Expandir") |
 | Explicar um campo ou um bloco | `HelpButton`, ao lado do rótulo | "?" discreto que abre o texto no clique e no toque; a tela não traz parágrafos de instrução, só os erros |
+| Um nome que pode não caber (aba, seletor, cartão, índice, lista de PDFs, caixa de escolha, fila do Plano) | `NameTip` em volta dele, com `rememberCutText` no `onTextLayout` | Só quando o nome foi cortado: o ponteiro parado (0,5 s) abre o nome completo embaixo (ou em cima), dentro da janela, sem tomar o foco; no toque, o toque longo abre a dica, e onde há menu de contexto o nome vai no topo do menu |
 | Estado de algo | `Pill` | Etiqueta na cor do estado; nunca se clica |
 | Comparar uma taxa | `Meter`, junto do número | Barra curta |
 | Andamento em duas partes (feito e em andamento) | `SplitMeter`, junto da contagem em texto | Barra curta com o feito e o em andamento em tons diferentes |
@@ -110,6 +111,8 @@ Regras de uso:
 
 - **Menu de contexto:** tudo que tem "Mais" responde ao botão direito e ao toque longo, com o menu no ponteiro.
   Onde segurar o dedo já significa outra coisa (arrastar no quadro), só o botão direito. Abas fecham com o botão do meio.
+- **Nome cortado:** todo nome que leva reticências ganha um `NameTip`. Conteúdo (texto de item, prévia de trecho, avisos) não:
+  ele se lê abrindo a coisa. Onde o nome não aparece (menu lateral recolhido), a dica existe sempre.
 - **Abrir:** "Abrir", "Abrir em nova janela" e "Abrir no sistema", sempre com esses nomes.
 - Esc no PC e o voltar do Android fecham só o que está por cima, nesta ordem: menu, diálogo ou pergunta aberta, campo
   (só tira o foco), tela. Quem abre algo por cima sem usar `Dialog` ou menu registra o próprio `SystemBack`.

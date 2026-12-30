@@ -41,7 +41,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.WorkspaceInfo
+import com.luk3rr.mind.ui.controls.NameTip
 import com.luk3rr.mind.ui.controls.TOUCH_TARGET
+import com.luk3rr.mind.ui.controls.rememberCutText
 import com.luk3rr.mind.ui.theme.Corners
 import com.luk3rr.mind.ui.theme.LocalPalette
 import kotlinx.coroutines.launch
@@ -101,28 +103,33 @@ internal fun WorkspaceMenu(model: AppModel, workspace: WorkspaceInfo, collapsed:
 @Composable
 private fun CurrentWorkspace(name: String, collapsed: Boolean, onClick: () -> Unit) {
     val palette = LocalPalette.current
-    Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(Corners.control)).background(palette.panel)
-            .border(1.dp, palette.line, RoundedCornerShape(Corners.control))
-            .clickable(role = Role.DropdownList, onClick = onClick).heightIn(min = TOUCH_TARGET)
-            .padding(horizontal = 10.dp).testTag(WORKSPACE_MENU_TAG)
-            .semantics { contentDescription = "Workspace: $name" },
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = if (collapsed) Arrangement.Center else Arrangement.SpaceBetween,
-    ) {
-        if (collapsed) {
-            // No letter of the name says anything by itself; the arrows say that there are others to go to.
-            Icon(switchIcon, contentDescription = null, Modifier.size(18.dp), tint = palette.text)
-        } else {
-            Text(
-                name,
-                Modifier.weight(1f),
-                color = palette.text,
-                style = MaterialTheme.typography.bodyMedium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Icon(openIcon, contentDescription = null, Modifier.size(16.dp), tint = palette.muted)
+    val cut = rememberCutText(name)
+    // Collapsed, none of the name is written.
+    NameTip(name, collapsed || cut.cut) {
+        Row(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(Corners.control)).background(palette.panel)
+                .border(1.dp, palette.line, RoundedCornerShape(Corners.control))
+                .clickable(role = Role.DropdownList, onClick = onClick).heightIn(min = TOUCH_TARGET)
+                .padding(horizontal = 10.dp).testTag(WORKSPACE_MENU_TAG)
+                .semantics { contentDescription = "Workspace: $name" },
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = if (collapsed) Arrangement.Center else Arrangement.SpaceBetween,
+        ) {
+            if (collapsed) {
+                // No letter of the name says anything by itself; the arrows say that there are others to go to.
+                Icon(switchIcon, contentDescription = null, Modifier.size(18.dp), tint = palette.text)
+            } else {
+                Text(
+                    name,
+                    Modifier.weight(1f),
+                    color = palette.text,
+                    style = MaterialTheme.typography.bodyMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    onTextLayout = cut::read,
+                )
+                Icon(openIcon, contentDescription = null, Modifier.size(16.dp), tint = palette.muted)
+            }
         }
     }
 }
