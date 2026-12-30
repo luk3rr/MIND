@@ -20,6 +20,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.planning.DueFilter
 import com.luk3rr.mind.core.planning.PlanFilter
+import com.luk3rr.mind.core.planning.PlanSort
 import com.luk3rr.mind.core.planning.PlanView
 import com.luk3rr.mind.core.planning.SubjectView
 import com.luk3rr.mind.core.planning.filterOptions
@@ -40,18 +41,26 @@ private fun dueName(due: DueFilter?): String = when (due) {
     DueFilter.NONE -> "Sem prazo"
 }
 
+private fun sortName(sort: PlanSort): String = when (sort) {
+    PlanSort.MANUAL -> "Manual"
+    PlanSort.DUE_SOONEST -> "Prazo mais próximo"
+    PlanSort.DUE_LATEST -> "Prazo mais distante"
+    PlanSort.NEWEST -> "Mais recentes"
+    PlanSort.OLDEST -> "Mais antigos"
+}
+
 private val NARROW_BELOW = 600.dp
 private val SEARCH_WIDTH = 420.dp
 
 /**
  * The search and the filters of the tasks, which combine; they stay while the person goes between the screens of the
  * planning. A narrow screen keeps the filters behind a button. [foldKeys] are what "Recolher tudo" folds. On the
- * [board] of a subject there is nothing to choose about where a task is.
+ * [board] of a subject there is nothing to choose about where a task is. The order of the cards is chosen with them,
+ * and clearing the filters leaves it.
  */
 @Composable
 internal fun PlanFilterBar(model: PlanningModel, plan: PlanView, foldKeys: List<String>, board: SubjectView? = null) {
     val filter = model.filter.within(plan).let { if (board == null) it else it.onBoard() }
-    val screen = if (board == null) "plan" else "board"
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val narrow = maxWidth < NARROW_BELOW
         Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
@@ -63,23 +72,31 @@ internal fun PlanFilterBar(model: PlanningModel, plan: PlanView, foldKeys: List<
                 singleLine = true,
             )
             if (!narrow) Choosers(model, plan, filter, board)
-            FlowRow(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(Space.s),
-                itemVerticalAlignment = Alignment.CenterVertically,
-            ) {
-                if (narrow) FiltersToggle(model, filter)
-                // A narrow row only has room for it while there is something to clear.
-                val clearable = filter != PlanFilter() || model.search.isNotEmpty()
-                if (!narrow || clearable) ClearButton(model, clearable)
-                TextButton({ model.folds.foldAll(foldKeys) }, Modifier.testTag("$screen-fold-all")) {
-                    Text("Recolher tudo")
-                }
-                TextButton({ model.folds.openAll(foldKeys) }, Modifier.testTag("$screen-open-all")) {
-                    Text("Expandir tudo")
-                }
-            }
+            Actions(model, filter, foldKeys, narrow, screen = if (board == null) "plan" else "board")
             if (narrow && model.filtersOpen) Choosers(model, plan, filter, board)
+            // An order in use stays in sight even with the filters closed.
+            if (narrow && !model.filtersOpen && model.sort != PlanSort.MANUAL) SortChooser(model)
+        }
+    }
+}
+
+/** What is done to the whole list: the filters shown or cleared, everything folded or opened. */
+@Composable
+private fun Actions(model: PlanningModel, filter: PlanFilter, foldKeys: List<String>, narrow: Boolean, screen: String) {
+    FlowRow(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(Space.s),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (narrow) FiltersToggle(model, filter)
+        // A narrow row only has room for it while there is something to clear.
+        val clearable = filter != PlanFilter() || model.search.isNotEmpty()
+        if (!narrow || clearable) ClearButton(model, clearable)
+        TextButton({ model.folds.foldAll(foldKeys) }, Modifier.testTag("$screen-fold-all")) {
+            Text("Recolher tudo")
+        }
+        TextButton({ model.folds.openAll(foldKeys) }, Modifier.testTag("$screen-open-all")) {
+            Text("Expandir tudo")
         }
     }
 }
@@ -145,7 +162,18 @@ private fun Choosers(model: PlanningModel, plan: PlanView, filter: PlanFilter, b
                     Choice(cardName(parent.id, parent.title)) { choose { copy(parentUid = parent.uid) } }
                 },
         )
+        SortChooser(model)
     }
+}
+
+@Composable
+private fun SortChooser(model: PlanningModel) {
+    Chooser(
+        "plan-sort",
+        "Ordenar",
+        sortName(model.sort),
+        PlanSort.entries.map { sort -> Choice(sortName(sort)) { model.sort = sort } },
+    )
 }
 
 /** What says where a task is: its subject, the collection of the workspace and its lane. */

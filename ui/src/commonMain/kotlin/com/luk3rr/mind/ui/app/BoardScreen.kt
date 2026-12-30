@@ -43,8 +43,11 @@ import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.planning.LaneState
 import com.luk3rr.mind.core.planning.LaneView
 import com.luk3rr.mind.core.planning.PlanSearch
+import com.luk3rr.mind.core.planning.PlanSort
 import com.luk3rr.mind.core.planning.SubjectView
+import com.luk3rr.mind.core.planning.TaskView
 import com.luk3rr.mind.core.planning.foundLanes
+import com.luk3rr.mind.core.planning.inOrderOf
 import com.luk3rr.mind.core.planning.within
 import com.luk3rr.mind.ui.controls.BackLink
 import com.luk3rr.mind.ui.controls.Button
@@ -85,10 +88,12 @@ internal fun BoardScreen(model: PlanningModel, subject: SubjectView, openWorkspa
     val plan = model.plan ?: return
     val filter = model.filter.within(plan)
     // A card is carried among the cards in sight.
-    val lanes = subject.foundLanes(filter, PlanSearch(model.search, plan.markers))
+    val lanes = subject.foundLanes(filter, PlanSearch(model.search, plan.markers), model.sort)
+    val sort = model.sort
     SideEffect {
         drag.lanes = lanes
         drag.folded = { !model.laneOpen(it) }
+        drag.placed = if (sort == PlanSort.MANUAL) null else { task, lane -> sortedPlace(lanes, sort, task, lane) }
     }
     val scroll = rememberScrollState()
     val across = rememberScrollState()
@@ -109,8 +114,22 @@ internal fun BoardScreen(model: PlanningModel, subject: SubjectView, openWorkspa
             Lanes(model, subject, lanes, drag, across)
         }
         HorizontalScrollbar(across, Modifier.align(Alignment.BottomCenter).fillMaxWidth().testTag("board-scrollbar"))
-        CarriedCard(model, drag)
+        CarriedCard(model, drag) {
+            // Sorted, only the lane is chosen: the manual order keeps the card at its end.
+            if (sort == PlanSort.MANUAL) {
+                model.boards.place(it.taskUid, it.laneUid, it.place)
+            } else {
+                model.boards.move(it.taskUid, it.laneUid)
+            }
+        }
     }
+}
+
+/** Where [task] shows in a lane of a sorted board: where it is in its own, or where its date puts it in another. */
+private fun sortedPlace(lanes: List<LaneView>, sort: PlanSort, task: TaskView, laneUid: String): Int? {
+    val tasks = lanes.firstOrNull { it.uid == laneUid }?.tasks ?: return null
+    val there = if (task.laneUid == laneUid) tasks else (tasks + task).inOrderOf(sort) { it }
+    return there.indexOfFirst { it.uid == task.uid }.takeIf { it >= 0 }
 }
 
 @Composable

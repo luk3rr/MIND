@@ -74,11 +74,12 @@ fun PlanFilter.within(plan: PlanView): PlanFilter {
 fun PlanFilter.onBoard(): PlanFilter = copy(subjectUid = null, collectionUid = null, lane = null)
 
 /** The lanes of the board of a subject, each with only the tasks the filters and the search leave. */
-fun SubjectView.foundLanes(filter: PlanFilter, search: PlanSearch): List<LaneView> {
+fun SubjectView.foundLanes(filter: PlanFilter, search: PlanSearch, sort: PlanSort = PlanSort.MANUAL): List<LaneView> {
     val onBoard = filter.onBoard()
     val named = !search.active || search.finds(this)
     return lanes.map { lane ->
-        lane.copy(tasks = lane.tasks.filter { onBoard.holdsTask(it) && (named || search.finds(it)) })
+        val found = lane.tasks.filter { onBoard.holdsTask(it) && (named || search.finds(it)) }
+        lane.copy(tasks = found.inOrderOf(sort) { it })
     }
 }
 
@@ -105,9 +106,11 @@ private fun PlanFilter.holdsDue(date: DueView?): Boolean = when (due) {
 }
 
 /** The tasks the filters and the search leave, in order; a subject found by its name keeps every one of its tasks. */
-fun PlanView.foundTasks(filter: PlanFilter, search: PlanSearch): List<PlacedTask> = placedTasks()
-    .filter(filter::matches)
-    .filter { !search.active || search.finds(it.subject) || search.finds(it.task) }
+fun PlanView.foundTasks(filter: PlanFilter, search: PlanSearch, sort: PlanSort = PlanSort.MANUAL): List<PlacedTask> =
+    placedTasks()
+        .filter(filter::matches)
+        .filter { !search.active || search.finds(it.subject) || search.finds(it.task) }
+        .inOrderOf(sort) { it.task }
 
 /**
  * What the person types to find a subject or a task, ignoring case and accents: every word has to be in the name of

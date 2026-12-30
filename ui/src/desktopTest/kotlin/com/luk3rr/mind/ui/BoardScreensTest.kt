@@ -515,8 +515,9 @@ class BoardScreensTest {
     }
 
     private fun ComposeUiTest.pick(filter: String, index: Int) {
-        press("filter-$filter")
-        press("filter-$filter-$index")
+        val chooser = if (filter.startsWith("plan-")) filter else "filter-$filter"
+        press(chooser)
+        press("$chooser-$index")
     }
 
     @Test
@@ -582,5 +583,60 @@ class BoardScreensTest {
         pick("marker", 2)
         dragWithMouse("task-t1", bounds("lane-s0-l1").center)
         check(planning.placed.last() == "t1" to TaskPlace.End) { planning.placed }
+    }
+
+    /** Three cards in the first lane, in an order by hand that is neither the one of the due dates nor of creation. */
+    private fun ComposeUiTest.openDatedBoard(width: Int = 1100) {
+        planning = ScriptedPlanning("Álgebra" to null)
+        runBlocking {
+            planning.createTask(TaskDraft("s0", "s0-l0", "Funções", due = "2026-03-01"))
+            planning.createTask(TaskDraft("s0", "s0-l0", "Limites"))
+            planning.createTask(TaskDraft("s0", "s0-l0", "Domínio", due = "2026-02-01"))
+            planning.createTask(TaskDraft("s0", "s0-l1", "Séries", due = "2026-02-15"))
+        }
+        show(ScriptedCore(ScriptedStudy(cards(1)), planning = planning), width = width)
+        goTo(Section.PLANO)
+        waitForIdle()
+        press("band-s0")
+    }
+
+    @Test
+    fun theCardsAreSortedByDateAndGoBackToTheManualOrder() = runComposeUiTest {
+        openDatedBoard()
+
+        pick("plan-sort", 1)
+        assertOrder("task-t2", "task-t0", "task-t1")
+        onNodeWithTag("filter-clear").assertIsNotEnabled()
+        pick("plan-sort", 3)
+        assertOrder("task-t2", "task-t1", "task-t0")
+        pick("plan-sort", 0)
+        assertOrder("task-t0", "task-t1", "task-t2")
+    }
+
+    @Test
+    fun aCardDraggedOnASortedBoardOnlyChangesLane() = runComposeUiTest {
+        openDatedBoard()
+        pick("plan-sort", 1)
+
+        dragWithMouse("task-t2", bounds("task-t1").bottomCenter - Offset(0f, 2f))
+        assertOrder("task-t2", "task-t0", "task-t1")
+        check(planning.placed.isEmpty()) { planning.placed }
+
+        dragWithMouse("task-t0", bounds("lane-s0-l1").center)
+        assertTaskIn("s0-l1", "Funções")
+        assertOrder("task-t3", "task-t0")
+        check(planning.placed.isEmpty()) { planning.placed }
+    }
+
+    @Test
+    fun aNarrowScreenShowsTheOrderInUseWithTheFiltersClosed() = runComposeUiTest {
+        openDatedBoard(width = 400)
+        onNodeWithTag("plan-sort").assertDoesNotExist()
+        press("filters-toggle")
+        pick("plan-sort", 1)
+
+        press("filters-toggle")
+
+        onNodeWithTag("plan-sort").assertExists()
     }
 }

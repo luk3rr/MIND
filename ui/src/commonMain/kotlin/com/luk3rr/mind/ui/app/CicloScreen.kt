@@ -91,7 +91,7 @@ private fun LazyStaggeredGridScope.subjects(model: PlanningModel, plan: PlanView
     across("filters") { PlanFilterBar(model, plan, plan.queue.map { subjectFold(it.uid) }) }
     val filter = model.filter.within(plan)
     val search = PlanSearch(model.search, plan.markers)
-    val found = plan.foundTasks(filter, search).groupBy { it.subject.uid }
+    val found = plan.foundTasks(filter, search, model.sort).groupBy { it.subject.uid }
     fun seen(subject: SubjectView) = !search.active || search.finds(subject) || !found[subject.uid].isNullOrEmpty()
     if (plan.queue.isEmpty()) {
         across("finished") {

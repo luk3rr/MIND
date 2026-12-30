@@ -262,6 +262,9 @@ class ScriptedPlanning(
             tags = draft.tags,
             due = draft.due.ifEmpty { null }?.let { DueView(it, overdue = it < "2000") },
             parent = parent?.let { TaskRef(it.uid, it.title) },
+            createdAt =
+            tasks().firstOrNull { it.uid == uid }?.createdAt
+                ?: "2026-01-01T00:00:${made.toString().padStart(2, '0')}",
         )
     }
 

@@ -156,6 +156,29 @@ class PlanFiltersTest {
     }
 }
 
+class PlanSortTest {
+    private fun card(uid: String, due: String?, created: String) =
+        task(uid) { copy(due = due?.let { DueView(it, false) }, createdAt = created) }
+
+    private val cards = listOf(
+        card("sem", null, "2026-01-03"),
+        card("tarde", "2026-03-01", "2026-01-01"),
+        card("cedo", "2026-02-01", "2026-01-02"),
+        card("empate", "2026-02-01", "2026-01-02"),
+    )
+
+    private fun sorted(sort: PlanSort) = cards.inOrderOf(sort) { it }.map { it.uid }
+
+    @Test
+    fun eachOrderSortsByItsDateAndKeepsTheManualOrderOfTies() {
+        assertEquals(listOf("sem", "tarde", "cedo", "empate"), sorted(PlanSort.MANUAL))
+        assertEquals(listOf("cedo", "empate", "tarde", "sem"), sorted(PlanSort.DUE_SOONEST))
+        assertEquals(listOf("tarde", "cedo", "empate", "sem"), sorted(PlanSort.DUE_LATEST))
+        assertEquals(listOf("sem", "cedo", "empate", "tarde"), sorted(PlanSort.NEWEST))
+        assertEquals(listOf("tarde", "cedo", "empate", "sem"), sorted(PlanSort.OLDEST))
+    }
+}
+
 class PlanSearchTest {
     private val task = TaskView(
         "t",

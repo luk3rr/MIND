@@ -38,9 +38,11 @@ import com.luk3rr.mind.core.planning.LaneState
 import com.luk3rr.mind.core.planning.LaneView
 import com.luk3rr.mind.core.planning.PlacedTask
 import com.luk3rr.mind.core.planning.PlanSearch
+import com.luk3rr.mind.core.planning.PlanSort
 import com.luk3rr.mind.core.planning.PlanView
 import com.luk3rr.mind.core.planning.TaskView
 import com.luk3rr.mind.core.planning.foundTasks
+import com.luk3rr.mind.core.planning.inOrderOf
 import com.luk3rr.mind.core.planning.placedTasks
 import com.luk3rr.mind.core.planning.within
 import com.luk3rr.mind.ui.controls.Button
@@ -74,8 +76,8 @@ internal fun TarefasScreen(model: PlanningModel) {
             return@Column
         }
         val all = remember(plan) { plan.placedTasks() }
-        val found = remember(all, model.filter, model.search) {
-            plan.foundTasks(model.filter.within(plan), PlanSearch(model.search, plan.markers))
+        val found = remember(all, model.filter, model.search, model.sort) {
+            plan.foundTasks(model.filter.within(plan), PlanSearch(model.search, plan.markers), model.sort)
         }
         PlanTitle("Tarefas") {
             Text(
@@ -111,7 +113,7 @@ private fun ByState(model: PlanningModel, plan: PlanView, found: List<PlacedTask
     val drag = remember(model) { BoardDrag() }
     SideEffect {
         drag.lanes = LaneState.entries.map { state -> asLane(state, states[state].orEmpty()) }
-        drag.placed = { task, column -> placeInState(plan, found, task, LaneState.valueOf(column)) }
+        drag.placed = { task, column -> placeInState(plan, found, task, LaneState.valueOf(column), model.sort) }
     }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         if (maxWidth < COLUMNS_FROM) {
@@ -251,7 +253,13 @@ private fun PlanView.stateOf(task: TaskView): LaneState? =
  * Where a carried task would be among the tasks of [state]: after those of the subjects before its own and of the
  * lanes of its subject up to the one it would go to. `null` when its subject has no lane of that state.
  */
-private fun placeInState(plan: PlanView, found: List<PlacedTask>, task: TaskView, state: LaneState): Int? {
+private fun placeInState(
+    plan: PlanView,
+    found: List<PlacedTask>,
+    task: TaskView,
+    state: LaneState,
+    sort: PlanSort,
+): Int? {
     val order = plan.placedTasks().map { it.subject.uid }.distinct()
     val lanes = plan.subject(task.subjectUid)?.lanes.orEmpty()
     // In its own column the card stays where it is.
@@ -260,8 +268,15 @@ private fun placeInState(plan: PlanView, found: List<PlacedTask>, task: TaskView
     if (current == state) return others.indexOfFirst { it.task.uid == task.uid }.takeIf { it >= 0 }
     val lane = lanes.indexOfFirst { it.state == state }.takeIf { it >= 0 } ?: return null
     val subject = order.indexOf(task.subjectUid)
-    return others.count {
-        val at = order.indexOf(it.subject.uid)
-        at < subject || (at == subject && lanes.indexOfFirst { each -> each.uid == it.lane.uid } <= lane)
+    fun before(other: PlacedTask): Boolean {
+        val at = order.indexOf(other.subject.uid)
+        return at < subject || (at == subject && lanes.indexOfFirst { it.uid == other.lane.uid } <= lane)
     }
+    if (sort == PlanSort.MANUAL) return others.count(::before)
+    // Sorted: in the manual order first, where the card would be among the ones it ties with, and then by date.
+    val shown = others.map { it.task.uid }.toSet()
+    val manual = plan.placedTasks().filter { it.task.uid in shown }
+    val (earlier, later) = manual.partition(::before)
+    return (earlier.map { it.task } + task + later.map { it.task }).inOrderOf(sort) { it }
+        .indexOfFirst { it.uid == task.uid }
 }

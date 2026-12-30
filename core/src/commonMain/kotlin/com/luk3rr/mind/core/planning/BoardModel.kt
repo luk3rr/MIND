@@ -100,6 +100,8 @@ data class TaskView(
     val id: String? = null,
     /** The identifiers it had on other boards, which still find it. */
     val formerIds: List<String> = emptyList(),
+    /** When it was made, as written; empty where it is not known. */
+    val createdAt: String = "",
 )
 
 /** A marker as a screen shows it. */

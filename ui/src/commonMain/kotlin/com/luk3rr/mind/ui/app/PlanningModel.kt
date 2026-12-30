@@ -15,6 +15,7 @@ import com.luk3rr.mind.core.contract.WorkspaceInfo
 import com.luk3rr.mind.core.mentions.MentionsApi
 import com.luk3rr.mind.core.planning.AdvanceUndo
 import com.luk3rr.mind.core.planning.PlanFilter
+import com.luk3rr.mind.core.planning.PlanSort
 import com.luk3rr.mind.core.planning.PlanView
 import com.luk3rr.mind.core.planning.SubjectView
 
@@ -79,6 +80,9 @@ class PlanningModel(
 
     /** What was typed to find a subject or a task; it stays between the screens of the planning, like the filters. */
     var search by mutableStateOf("")
+
+    /** The order the cards are shown in; like the filters, it stays between the screens of the planning. */
+    var sort by mutableStateOf(PlanSort.MANUAL)
 
     /** Whether a narrow screen shows the filters under the search. */
     var filtersOpen by mutableStateOf(false)
@@ -210,6 +214,7 @@ class PlanningModel(
         organizing = false
         filter = PlanFilter()
         search = ""
+        sort = PlanSort.MANUAL
         closeBoard()
         show(plan)
     }

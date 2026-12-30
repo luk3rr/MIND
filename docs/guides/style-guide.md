@@ -263,6 +263,10 @@ por um espaço maior. Todos têm a mesma altura, e um campo curto não carrega t
   quadro, são os mesmos nas três telas, e a busca mostra aberto o que acha. O quadro não tem Assunto, Coleção nem Raia,
   que ele já separa, e a contagem da raia é a das tarefas à vista. Abaixo de 600 dp os filtros ficam atrás de
   "Filtros".
+- "Ordenar" (manual, prazo mais próximo ou mais distante, mais recentes ou mais antigos) fica com os filtros, vale nas
+  três telas e "Limpar filtros" não o muda. Sem prazo vai para o fim; no empate vale a ordem manual. Fora do "Manual",
+  arrastar só muda o card de raia ou de estado. Numa tela estreita, a ordem em uso aparece mesmo com os filtros
+  fechados.
 
 ## Largura das raias do quadro
 

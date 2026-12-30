@@ -59,6 +59,7 @@ internal object BoardRules {
                 number = task.number,
                 id = idOf(task),
                 formerIds = task.former.mapNotNull { CardIds.format(prefixes[it.subjectUid], it.number) },
+                createdAt = task.createdAt,
             )
         }.groupBy { it.laneUid }
         return lanes.map { LaneView(it.uid, it.title, it.state, views[it.uid].orEmpty()) }
