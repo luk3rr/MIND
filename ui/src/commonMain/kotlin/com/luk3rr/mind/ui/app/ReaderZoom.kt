@@ -7,6 +7,7 @@
 package com.luk3rr.mind.ui.app
 
 import com.luk3rr.mind.core.contract.PageSize
+import com.luk3rr.mind.core.reader.safeScale
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -33,6 +34,18 @@ private const val LONGEST_SIDE = 30_000f
 /** The largest zoom [page] can be laid out at; a larger one leaves it at this size. */
 internal fun measurableZoom(page: PageSize, density: Float): Float =
     LONGEST_SIDE / (max(max(page.width, page.height).toFloat(), 1f) * density)
+
+/** Pages are drawn at twentieths of a pixel per point, so small changes of width reuse a drawing. */
+private const val SCALE_STEPS = 20.0
+
+/**
+ * The scale [page] is drawn at to be shown at [zoom]. Sharp up to the largest picture that is drawn; past it the same
+ * picture is stretched instead of drawn again.
+ */
+internal fun drawScale(page: PageSize, zoom: Float, density: Float): Double = safeScale(
+    (zoom * density * SCALE_STEPS).roundToInt() / SCALE_STEPS,
+    page.width * page.height,
+)
 
 /** The zooms a document can be seen at. */
 internal data class ZoomBounds(val min: Float = MIN_ZOOM, val max: Float = MAX_ZOOM)

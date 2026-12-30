@@ -28,14 +28,20 @@ import kotlin.math.sqrt
 /** The largest page image drawn, in pixels (a larger zoom is lowered to fit). */
 internal const val MAX_PIXELS = 16_000_000.0
 
+/** The smallest scale a page is drawn at: below it the picture has no detail left. */
+private const val MIN_SCALE = 0.1
+
 /** The search stops collecting after this many occurrences. */
 internal const val MAX_FOUND = 500
 
 private const val CACHED_PAGES = 12
 private const val HUNDREDTHS = 100
 
-/** The scale to draw an area of [points] square points, lowered when the picture would pass [MAX_PIXELS]. */
-fun safeScale(asked: Double, points: Double) = min(asked, sqrt(MAX_PIXELS / max(points, 1.0)))
+/**
+ * The scale to draw an area of [points] square points when [asked]: the one place that limits how a PDF is drawn.
+ * It is raised to [MIN_SCALE] and then lowered when the picture would pass [MAX_PIXELS].
+ */
+fun safeScale(asked: Double, points: Double) = min(max(asked, MIN_SCALE), sqrt(MAX_PIXELS / max(points, 1.0)))
 
 /**
  * A readable PDF: where it is, its title and the size of its pages. [version] says which state of the file this is, so

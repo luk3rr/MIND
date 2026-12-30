@@ -141,7 +141,12 @@ class ReaderSelection(private val core: CoreApi, private val workspaceId: Int, p
     suspend fun cutText() {
         val chosen = passage ?: return
         val box = chosen.firstBox ?: return
-        when (val result = core.reader.cropRegion(ReaderCropInput(workspaceId, materialId, chosen.firstPage, box))) {
+        when (
+            val result =
+                answer("recortar a página") {
+                    core.reader.cropRegion(ReaderCropInput(workspaceId, materialId, chosen.firstPage, box))
+                }
+        ) {
             is Result.Ok -> picture = result.data.ref
             is Result.Fail -> problem = result.error.message
         }
@@ -150,7 +155,12 @@ class ReaderSelection(private val core: CoreApi, private val workspaceId: Int, p
     /** Cuts the picked rectangle and stores it as a picture of the workspace. */
     suspend fun cut() {
         val chosen = picked ?: return cutText()
-        when (val result = core.reader.cropRegion(ReaderCropInput(workspaceId, materialId, chosen.page, chosen.area))) {
+        when (
+            val result =
+                answer("recortar a página") {
+                    core.reader.cropRegion(ReaderCropInput(workspaceId, materialId, chosen.page, chosen.area))
+                }
+        ) {
             is Result.Ok -> picture = result.data.ref
             is Result.Fail -> problem = result.error.message
         }

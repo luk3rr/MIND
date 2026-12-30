@@ -65,7 +65,6 @@ import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.contract.PageBox
 import com.luk3rr.mind.core.contract.PageSize
 import com.luk3rr.mind.core.contract.ReaderInfo
-import com.luk3rr.mind.core.reader.safeScale
 import com.luk3rr.mind.ui.theme.PageMarks
 import kotlin.math.exp
 import kotlin.math.min
@@ -79,9 +78,6 @@ private const val CITED_LINE = 0.3f
 /** The page at this height of the area is the one being read. */
 private const val READ_LINE = 0.25f
 
-/** Pages are drawn at twentieths of a pixel per point, so small changes of width reuse a drawing. */
-private const val SCALE_STEPS = 20.0
-private const val MIN_SCALE = 0.1
 private const val WHEEL_ZOOM = 0.1f
 
 /** The sizes of the area and of the pages in it. */
@@ -175,7 +171,7 @@ internal fun ReaderPages(
         val bounds = remember(info, maxWidth, maxHeight, density) {
             zoomBounds(info.pages, maxWidth.value, maxHeight.value, density)
         }
-        LaunchedEffect(model, bounds) { model.zoomBounds = bounds }
+        LaunchedEffect(model, bounds, model.unheldZoom) { model.boundTo(bounds) }
         LaunchedEffect(zoom) {
             shown.value = zoom
             touch.shown = zoom
@@ -335,14 +331,15 @@ private fun ContinuousPages(model: ReaderModel, layout: Layout, zoom: Float) {
 @Composable
 private fun PageView(model: ReaderModel, size: PageSize, number: Int, zoom: Float) {
     val density = LocalDensity.current.density
-    // Sharp up to the largest picture that is drawn; past it the same picture is stretched instead of drawn again.
-    val scale = safeScale(
-        ((zoom * density * SCALE_STEPS).roundToInt() / SCALE_STEPS).coerceAtLeast(MIN_SCALE),
-        size.width * size.height,
-    )
+    val scale = drawScale(size, zoom, density)
     var picture: ImageBitmap? by remember(model, number) { mutableStateOf(null) }
     LaunchedEffect(model, number, scale) {
-        model.image(number, scale)?.let { drawn -> picture = decodePicture(drawn.png) }
+        model.image(number, scale)?.let { drawn ->
+            picture = survive({
+                model.drawingFailed("Não foi possível mostrar a página $number ($it).")
+                null
+            }) { decodePicture(drawn.png) }
+        }
     }
     val geometry = model.geometry
     DisposableEffect(geometry, number) { onDispose { geometry.remove(number) } }

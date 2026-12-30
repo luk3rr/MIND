@@ -37,6 +37,7 @@ import com.luk3rr.mind.core.workspaces.TextNormalizer
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
@@ -250,5 +251,19 @@ class ReaderServiceTest {
         reader().cropRegion(ReaderCropInput(1, 1, 1, PageBox(0.0, 0.0, 1.0, 1.0))).data()
         val area = checkNotNull(pdf.drawn.single().second)
         assertTrue(area.width.toDouble() * area.height <= MAX_PIXELS * 1.01, "${area.width}x${area.height}")
+    }
+
+    @Test
+    fun anyPositiveScaleIsTakenAndThePictureIsKeptWithinItsLimits() {
+        for (scale in listOf(0.001, 0.25, 4.0, 4.05, 60.0)) ReaderRenderInput(1, 1, 1, scale)
+        for (scale in listOf(0.0, -1.0, Double.NaN, Double.POSITIVE_INFINITY)) {
+            assertFailsWith<IllegalArgumentException> { ReaderRenderInput(1, 1, 1, scale) }
+        }
+        for (points in listOf(252.0 * 331, 595.0 * 842, 1600.0 * 2133, 14_400.0 * 14_400)) {
+            for (asked in listOf(0.001, 1.0, 60.0)) {
+                val scale = safeScale(asked, points)
+                assertTrue(scale > 0 && scale * scale * points <= MAX_PIXELS * 1.0001, "$points at $asked: $scale")
+            }
+        }
     }
 }

@@ -11,6 +11,7 @@ import com.luk3rr.mind.core.ingestion.Extraction
 import com.luk3rr.mind.core.ingestion.ExtractionException
 import com.luk3rr.mind.core.ingestion.Segment
 import com.luk3rr.mind.core.ingestion.reflowParagraphs
+import com.luk3rr.mind.core.reader.safeScale
 import org.apache.pdfbox.Loader
 import org.apache.pdfbox.pdmodel.PDDocument
 import org.apache.pdfbox.pdmodel.encryption.InvalidPasswordException
@@ -26,7 +27,15 @@ private const val MIN_PAGE_CHARS = 20
 private const val PARAGRAPH_GAP = 3f
 
 /** The resolution a scanned page is drawn in for the OCR. */
-private const val OCR_DPI = 200f
+private const val OCR_DPI = 200.0
+private const val POINTS_PER_INCH = 72.0
+
+/** The resolution a page is pictured at to be read, lower for a page so large that the picture would not fit. */
+internal fun ocrDpi(document: PDDocument, page: Int): Float {
+    val box = document.getPage(page - 1).cropBox
+    val points = box.width.toDouble() * box.height
+    return (safeScale(OCR_DPI / POINTS_PER_INCH, points) * POINTS_PER_INCH).toFloat()
+}
 private const val NOTHING_RECOGNIZED = "O OCR não reconheceu nenhum texto neste PDF."
 private const val CORRUPTED = "O PDF está corrompido ou não pôde ser aberto."
 private const val LOCKED = "O PDF está protegido por senha."
@@ -72,7 +81,7 @@ private fun readPage(document: PDDocument, number: Int, ocr: OcrEngine?, pages: 
         if (ocr == null) {
             pages.blank += 1
         } else {
-            val image = PDFRenderer(document).renderImageWithDPI(number - 1, OCR_DPI, ImageType.GRAY)
+            val image = PDFRenderer(document).renderImageWithDPI(number - 1, ocrDpi(document, number), ImageType.GRAY)
             val recognized = ocr.recognize(image)
             text = reflowParagraphs(recognized.text)
             if (text.isNotEmpty()) pages.confidences += recognized.confidence

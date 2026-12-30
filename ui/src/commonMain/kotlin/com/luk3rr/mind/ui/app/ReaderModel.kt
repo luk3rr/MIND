@@ -53,10 +53,13 @@ class ReaderModel(
     private val workspaceId: Int,
     val target: ReaderTarget,
     private val reading: ReadingMode = ReadingMode(),
-    private val source: ReaderSource = MaterialSource(core, workspaceId, target.materialId),
+    opened: ReaderSource = MaterialSource(core, workspaceId, target.materialId),
     /** The zoom to open at when the source keeps none of its own. */
     private val leftZoom: Float? = null,
 ) {
+    /** The document, asked through a guard: whatever goes wrong with a PDF is shown, never thrown. */
+    private val source: ReaderSource = GuardedSource(opened)
+
     var info: ReaderInfo? by mutableStateOf(null)
         private set
 
@@ -100,6 +103,14 @@ class ReaderModel(
 
     /** The zooms this document can be seen at, which the pages report from their sizes and the area's. */
     internal var zoomBounds by mutableStateOf(ZoomBounds())
+        private set
+
+    /** Whether the zoom brought back from an earlier visit still has to be held to the bounds. */
+    internal var unheldZoom by mutableStateOf(false)
+        private set
+
+    /** Why the last page that was asked for could not be drawn, while that is what [error] says. */
+    private var drawFailure: String? = null
 
     /** Whether the pages are scrolled one after the other; the person's choice for every PDF. */
     val continuous: Boolean get() = reading.continuous
@@ -214,8 +225,9 @@ class ReaderModel(
                 cited = locate()
                 outline = (source.outline() as? Result.Ok)?.data?.entries.orEmpty()
                 source.savedContinuous?.let(reading::restore)
-                // Not held to the bounds: they are only known once the pages are on screen.
+                // Held to the bounds only once the pages are on screen, which is when they are known.
                 zoom = (source.savedZoom ?: leftZoom)?.takeIf { it > 0f && it.isFinite() }
+                unheldZoom = zoom != null
                 page = first
                 spot.page = first
                 jump = PageJump(first, cited.minOfOrNull { it.y })
@@ -275,6 +287,18 @@ class ReaderModel(
     /** Moves the zoom one step closer or farther from [shown], the zoom on screen. */
     fun zoomBy(closer: Boolean, shown: Float) = zoomTo(zoomStep(shown, closer))
 
+    /**
+     * The zooms the pages can be seen at. A zoom brought back from an earlier visit that is outside them, left by
+     * another screen or an older version, is brought inside.
+     */
+    internal fun boundTo(bounds: ZoomBounds) {
+        zoomBounds = bounds
+        if (unheldZoom) {
+            unheldZoom = false
+            zoom = zoom?.coerceIn(bounds.min, bounds.max)
+        }
+    }
+
     /** The pages keep the point on screen: the screen rescales its scroll, so there is no jump to ask for. */
     fun zoomTo(value: Float) {
         zoom = value.coerceIn(zoomBounds.min, zoomBounds.max)
@@ -329,8 +353,16 @@ class ReaderModel(
     fun citedOn(number: Int): List<PageBox> = if (number == target.page) cited else emptyList()
 
     suspend fun image(number: Int, scale: Double): PageImage? = when (val result = source.page(number, scale)) {
-        is Result.Fail -> null.also { error = result.error.message }
-        is Result.Ok -> result.data
+        is Result.Fail -> null.also { drawingFailed(result.error.message) }
+
+        is Result.Ok -> result.data.also {
+            if (error != null && error == drawFailure) error = null
+        }
+    }
+
+    internal fun drawingFailed(reason: String) {
+        drawFailure = reason
+        error = reason
     }
 
     suspend fun savePosition() {

@@ -11,8 +11,6 @@ package com.luk3rr.mind.core.contract
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.UseSerializers
 
-private const val MIN_SCALE = 0.25
-private const val MAX_SCALE = 4.0
 private const val MAX_FIND = 200
 private const val MAX_QUOTE = 2000
 
@@ -58,12 +56,12 @@ data class ReaderPageInput(val workspaceId: Int, val materialId: Int, val page: 
     }
 }
 
-/** `reader:page` input. */
+/** `reader:page` input; any [scale] is taken, and `safeScale` limits the picture that is drawn. */
 @Serializable
 data class ReaderRenderInput(val workspaceId: Int, val materialId: Int, val page: Int, val scale: Double) {
     init {
         target(workspaceId, materialId, page)
-        require(scale in MIN_SCALE..MAX_SCALE) { "scale out of range" }
+        require(scale > 0 && scale.isFinite()) { "scale is a positive number" }
     }
 }
 

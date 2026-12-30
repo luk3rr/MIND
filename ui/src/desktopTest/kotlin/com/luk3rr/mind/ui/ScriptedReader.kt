@@ -53,6 +53,10 @@ private val sheet: ByteArray = BufferedImage(WIDTH, HEIGHT, BufferedImage.TYPE_I
 
 /** A PDF of A4 pages that answers from lists and remembers what it was asked. */
 class ScriptedReader(var pages: Int = 3, override var available: Boolean = true) : ReaderApi {
+    var pageSize = PageSize(595.0, 842.0)
+
+    /** What drawing a page throws, as an engine that cannot draw it would. */
+    var drawError: Throwable? = null
     var lastPage: Int? = null
     var failure: String? = null
     var hits: List<ReaderHit> = emptyList()
@@ -65,7 +69,7 @@ class ScriptedReader(var pages: Int = 3, override var available: Boolean = true)
     override suspend fun info(input: ReaderTargetInput): Result<ReaderInfo> {
         opened += input.materialId
         return failure?.let { fail(ErrorCode.PDF_PROTECTED, it) }
-            ?: Result.Ok(ReaderInfo("Apostila", pages, List(pages) { PageSize(595.0, 842.0) }, lastPage))
+            ?: Result.Ok(ReaderInfo("Apostila", pages, List(pages) { pageSize }, lastPage))
     }
 
     var contents: List<OutlineEntry> = emptyList()
@@ -74,6 +78,7 @@ class ScriptedReader(var pages: Int = 3, override var available: Boolean = true)
 
     override suspend fun page(input: ReaderRenderInput): Result<PageImage> {
         drawn += input.page to input.scale
+        drawError?.let { throw it }
         return Result.Ok(PageImage(sheet, WIDTH, HEIGHT))
     }
 

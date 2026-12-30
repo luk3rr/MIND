@@ -7,9 +7,11 @@
 package com.luk3rr.mind.core.acervo
 
 import com.luk3rr.mind.core.contract.ErrorCode
+import com.luk3rr.mind.core.contract.PageSize
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.ingestion.ExtractionException
 import com.luk3rr.mind.core.reader.PdfDocuments
+import com.luk3rr.mind.core.reader.safeScale
 import com.luk3rr.mind.core.store.AcervoRows
 import com.luk3rr.mind.core.store.AcervoWriter
 import com.luk3rr.mind.core.store.BookCopyRow
@@ -19,7 +21,6 @@ import kotlinx.coroutines.CancellationException
 
 /** The widest cover that is kept, in pixels: a cover is small, so a scanned book of hundreds of pages costs little. */
 private const val COVER_WIDTH = 360.0
-private const val MIN_SCALE = 0.05
 
 /** What this device is called while synchronization did not say. */
 private const val UNNAMED = "Este aparelho"
@@ -185,7 +186,7 @@ internal class AcervoFill(
                 pages = sizes.size
                 pdfTitle = pdfs.title(path)
                 pdfAuthor = pdfs.author(path)
-                cover = coverOf(root, relPath, sizes.firstOrNull()?.width)
+                cover = coverOf(root, relPath, sizes.firstOrNull())
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (refused: ExtractionException) {
@@ -205,11 +206,11 @@ internal class AcervoFill(
     }
 
     /** The cover as `jpg` bytes from the Calibre file or `png` bytes from the first page. */
-    private suspend fun coverOf(root: String, relPath: String, width: Double?): Pair<String, ByteArray>? {
+    private suspend fun coverOf(root: String, relPath: String, size: PageSize?): Pair<String, ByteArray>? {
         val calibre = files.calibreCover(root, relPath)
         if (calibre != null) return "jpg" to calibre
-        if (pdfs == null || width == null) return null
-        val scale = (COVER_WIDTH / width).coerceAtLeast(MIN_SCALE)
+        if (pdfs == null || size == null) return null
+        val scale = safeScale(COVER_WIDTH / size.width, size.width * size.height)
         return "png" to pdfs.draw(joinPath(root, relPath), 1, scale).png
     }
 }

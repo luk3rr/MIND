@@ -142,7 +142,6 @@ private fun load(path: String): PDDocument = try {
 }
 
 /** The resolution a scanned page is drawn in for the OCR, as in the import. */
-private const val OCR_DPI = 200f
 private const val POINTS_PER_INCH = 72.0
 
 /** A page with fewer characters than this has no text of its own: it is a picture. */
@@ -234,8 +233,12 @@ internal class PdfBoxDocuments(private val ocr: OcrEngine? = null, private val c
 
     /** The words of a page read from its picture, in points; the picture is drawn with the document, read outside. */
     private suspend fun recognize(engine: OcrEngine, path: String, page: Int): List<OcrWord> {
-        val image = with(path) { PDFRenderer(it).renderImageWithDPI(page - 1, OCR_DPI, ImageType.GRAY) }
-        val toPoints = POINTS_PER_INCH / OCR_DPI
+        var dpi = 0f
+        val image = with(path) {
+            dpi = ocrDpi(it, page)
+            PDFRenderer(it).renderImageWithDPI(page - 1, dpi, ImageType.GRAY)
+        }
+        val toPoints = POINTS_PER_INCH / dpi
         return withContext(Dispatchers.Default) {
             engine.words(image).map {
                 OcrWord(
