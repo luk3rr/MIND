@@ -82,6 +82,7 @@ internal fun viewOf(row: MaterialRow, pretestEligible: Int? = null): MaterialVie
         lastPage = row.lastPage?.takeIf { row.kind == "pdf" }?.let { page ->
             row.pageCount?.let { page.coerceIn(1, it) } ?: page
         },
+        read = row.read && row.kind == "pdf",
     )
 }
 

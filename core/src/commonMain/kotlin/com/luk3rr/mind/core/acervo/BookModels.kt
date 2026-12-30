@@ -71,10 +71,9 @@ data class BookView(
     val elsewhere: List<String> = emptyList(),
     /** Whether this device asked for the file and does not have it yet. */
     val wished: Boolean = false,
-) {
-    /** Whether the person is at the last page. */
-    val finished: Boolean get() = page != null && pages != null && page >= pages
-}
+    /** Whether the book was read: set on reaching its last page, or by hand. */
+    val read: Boolean = false,
+)
 
 /** The catalog, and whether it may be changed and whether its folder can be reached. */
 data class CatalogView(val books: List<BookView>, val canWrite: Boolean, val folderAvailable: Boolean)

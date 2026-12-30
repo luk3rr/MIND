@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import com.luk3rr.mind.core.library.ReadFilter
 import com.luk3rr.mind.ui.controls.Button
 import com.luk3rr.mind.ui.controls.OutlinedButton
 import com.luk3rr.mind.ui.controls.TextButton
@@ -47,6 +48,21 @@ internal fun TagFilter(narrowing: MaterialFilterState, onToggle: (String) -> Uni
         }
         if (narrowing.filter.active) TextButton(onClear, Modifier.testTag("filter-clear")) { Text("Limpar filtro") }
     }
+}
+
+/** What a choice of the read filter is called. */
+internal val ReadFilter.label: String
+    get() = when (this) {
+        ReadFilter.ALL -> "Todos"
+        ReadFilter.READ -> "Lidos"
+        ReadFilter.UNREAD -> "Não lidos"
+    }
+
+/** Which PDFs the list shows by whether they were read; the same in Materiais and in the Acervo. */
+@Composable
+internal fun ReadChooser(tag: String, current: ReadFilter, onPick: (ReadFilter) -> Unit) {
+    val choices = ReadFilter.entries.map { read -> Choice(read.label, read.key) { onPick(read) } }
+    Chooser(tag, "Leitura", current.label, choices)
 }
 
 /** What narrows the list and how many materials are left; empty while nothing does. */

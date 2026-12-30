@@ -58,6 +58,24 @@ class McpWorkspaceContentToolsTest {
     private fun titles(workspaceId: Int) = library.materials[workspaceId].orEmpty().map { it.title }
 
     @Test
+    fun aPdfIsMarkedAsReadAndNothingElseIs() = runTest {
+        val server = server()
+        val pdf = library.add(1, "lei", "texto", kind = "pdf")
+        val text = library.add(1, "nota", "texto")
+        fun listed(result: JsonObject) = result["materials"]!!.jsonArray.map { it.jsonObject.of("read") }
+        val ref = """"workspaceId":1,"materialId":$pdf"""
+
+        server.call("mark_material_read", """{$ref,"read":true,"dryRun":true}""")
+        assertEquals(listOf("false", "false"), listed(server.call("list_materials", """{"workspaceId":1}""")))
+        server.call("mark_material_read", """{$ref,"read":true}""")
+        assertEquals(listOf("true", "false"), listed(server.call("list_materials", """{"workspaceId":1}""")))
+        server.call("mark_material_read", """{$ref,"read":false}""")
+        assertEquals(listOf("false", "false"), listed(server.call("list_materials", """{"workspaceId":1}""")))
+        server.refused("mark_material_read", """{"workspaceId":1,"materialId":$text,"read":true}""")
+        server.refused("mark_material_read", """{"workspaceId":1,"materialId":99,"read":true}""")
+    }
+
+    @Test
     fun aMaterialIsListedRenamedAndMoved() = runTest {
         val server = server()
         val id = library.add(1, "lei", "texto")

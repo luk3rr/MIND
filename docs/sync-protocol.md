@@ -1,4 +1,4 @@
-# MIND LAN sync protocol, version 9
+# MIND LAN sync protocol, version 10
 
 This document is the contract of the local-network synchronization between MIND devices. It is neutral: any implementation that follows the rules and passes the test vectors in `fixtures/sync/vectors.json` interoperates. The vectors are a static JSON file, written once and independent of any implementation; the Kotlin tests read them as they are.
 
@@ -19,7 +19,7 @@ This document is the contract of the local-network synchronization between MIND 
 
 ### Rows and changes
 
-The synced tables of a workspace are, in this order (each after the ones its rows point to): `topic`, `material_folder`, `material`, `material_tag`, `ink`, `chunk`, `generation_run`, `item`, `card_state`, `review_log`, `attempt`, `pretest_attempt`, `study_session`, `chat_message`, `image`, `meta` (only the study settings, the reading positions and the name and archiving of the workspace). The columns of each that travel are those of the workspace format; local numbers (`id`, job ids) never travel.
+The synced tables of a workspace are, in this order (each after the ones its rows point to): `topic`, `material_folder`, `material`, `material_tag`, `ink`, `chunk`, `generation_run`, `item`, `card_state`, `review_log`, `attempt`, `pretest_attempt`, `study_session`, `chat_message`, `image`, `meta` (only the study settings, the reading positions, the read marks and the name and archiving of the workspace). The columns of each that travel are those of the workspace format; local numbers (`id`, job ids) never travel.
 
 - A row is told apart on every device by its **uid**: its own column `uid`; for `card_state`, the uid of its item; for `image`, the hash; for `meta`, the key.
 - A column that points at another row travels as that row's uid. So do the `chunkId` and `materialId` inside the citations of a chat answer; a citation of something that is no longer in the sender's database holds `null` on the wire and `0` in a database.
@@ -31,6 +31,10 @@ A change is `{ entity, uid, stamp, device, values }`, where `values` holds every
 ### The name and the archiving of a workspace
 
 Two keys of `meta` carry what the device-local registry shows: `workspace.name` and `workspace.archivedAt` (an instant; empty means in use). They are written when the person renames, archives or restores a workspace, and they merge like any setting: the greater stamp stays. A workspace never renamed nor archived has neither key, and each device keeps the name it had. After every exchange a device brings its registry up to these keys; when the name belongs to another workspace of the device, it is shown with a number (`Name (2)`) and the row is not rewritten. A workspace imported from a backup as a new one takes the name it is given there and is in use.
+
+### Read marks
+
+Whether a PDF was read is kept apart from where the person is in it, so that reading a page never takes a mark another device made. For a material it is the `meta` key `reader.read.<uid of the material>`, for a book the row of `book_read` with the uid of the book; `1` is read, `0` unmarked by the person, and the greater stamp stays. The marks made when a database is converted (a PDF already at its last page) have stamp `0` and an empty device, so anything written later wins over them.
 
 ### The planning
 
@@ -46,7 +50,7 @@ At most one live collection has a given name, compared without case. When two me
 
 ### The catalog of books
 
-The catalog of books (`acervo.db`) is one database per data folder, like the planning. Its synced tables are `book`, `book_state` (where the person is in a book, keyed by the uid of the book) `book_ink` (the drawings on its pages, see below) and `book_copy` (which device has the file: the uid of the book and the writer of the device joined by a colon, with `device_name` and `deleted_at`). The columns of a book that travel describe it (names, author, `content_hash`, `size`, `pages`, `cover_hash`, `cover_ext`); what a device knows about its own file and the books it asked for (`book_file`, `book_wish`) never travel. It goes to **every paired device**, under the sync id `acervo`, with its own schema revision, and follows the rules of this section. For `book`, deletion wins. A version that loses is not kept.
+The catalog of books (`acervo.db`) is one database per data folder, like the planning. Its synced tables are `book`, `book_state` (where the person is in a book, keyed by the uid of the book), `book_read` (whether it was read, keyed the same way), `book_ink` (the drawings on its pages, see below) and `book_copy` (which device has the file: the uid of the book and the writer of the device joined by a colon, with `device_name` and `deleted_at`). The columns of a book that travel describe it (names, author, `content_hash`, `size`, `pages`, `cover_hash`, `cover_ext`); what a device knows about its own file and the books it asked for (`book_file`, `book_wish`) never travel. It goes to **every paired device**, under the sync id `acervo`, with its own schema revision, and follows the rules of this section. For `book`, deletion wins. A version that loses is not kept.
 
 ### Which version stays
 
@@ -108,7 +112,7 @@ All bodies are JSON (UTF-8) unless stated. Errors are `{ "code": "...", "message
 | Request                                                             | Response                                                                                |
 | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
 | `POST /v1/pair` `{ proof, deviceId, name, certFingerprint, port? }` | `{ deviceId, name, proof }`                                                             |
-| `GET /v1/hello`                                                     | `{ protocol: 9, deviceId, name, appVersion, nowMs }`                                    |
+| `GET /v1/hello`                                                     | `{ protocol: 10, deviceId, name, appVersion, nowMs }`                                    |
 | `GET /v1/workspaces`                                                | `[{ syncId, name, schemaRevision, log: <log head>, sinceMs }]`: every workspace of the device, and `planning`, `collections` and `acervo` if there are any; `sinceMs` is when the workspace appeared on that device (`0` for the three) |
 | `POST /v1/deletions` `{ deleted: { <syncId>: <ms> } }`             | the same shape: the workspaces deleted on the receiver, after it applied the caller's (section 8) |
 | `POST /v1/workspaces/{syncId}/changes` `{ reader, since, nowMs }`   | a batch: the changes after `since`, or the whole content if `null`; `reader` asks       |
@@ -208,7 +212,7 @@ A version that lost a conflict is kept on the device that met it (the 100 newest
 
 ## 10. Versioning
 
-`protocol` is `8`; version 8 adds the identifiers of the cards (`subject.prefix`, `task.number` and `task.former_numbers`); version 7 adds the drawings on the pages (`ink` and `book_ink`); version 6 adds the catalog of books (the sync id `acervo`, its rows, covers and files); version 5 added the original files of the materials (`file_sha256`, `file_size`, `from` and `FILE_MISSING`); version 4 sends every workspace to every paired device and added `POST /v1/deletions` and `sinceMs`; version 3 added the collections, which a device of version 2 does not list or ask for. A device does not exchange with one that answers another number in `hello`, and a request it cannot read is answered `PROTOCOL_VERSION`. New optional fields may be added to messages; receivers ignore fields they do not know. Version 1, which exchanged whole databases ordered by version vectors, is not spoken any more.
+`protocol` is `10`; version 10 adds the read marks (`reader.read.*` and `book_read`); version 9 adds the name and the archiving of a workspace; version 8 adds the identifiers of the cards (`subject.prefix`, `task.number` and `task.former_numbers`); version 7 adds the drawings on the pages (`ink` and `book_ink`); version 6 adds the catalog of books (the sync id `acervo`, its rows, covers and files); version 5 added the original files of the materials (`file_sha256`, `file_size`, `from` and `FILE_MISSING`); version 4 sends every workspace to every paired device and added `POST /v1/deletions` and `sinceMs`; version 3 added the collections, which a device of version 2 does not list or ask for. A device does not exchange with one that answers another number in `hello`, and a request it cannot read is answered `PROTOCOL_VERSION`. New optional fields may be added to messages; receivers ignore fields they do not know. Version 1, which exchanged whole databases ordered by version vectors, is not spoken any more.
 
 ## 11. Test vectors
 

@@ -29,6 +29,8 @@ import com.luk3rr.mind.core.contract.ReaderTargetInput
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.fail
 import com.luk3rr.mind.core.images.ImageService
+import com.luk3rr.mind.core.library.readKey
+import com.luk3rr.mind.core.library.readValue
 import com.luk3rr.mind.core.store.WorkspaceStore
 import com.luk3rr.mind.core.workspaces.TextNormalizer
 import kotlinx.coroutines.CancellationException
@@ -138,13 +140,19 @@ internal class ReaderService(
             checkNotNull(reading).locate(pdf, input.page, input.quote)
         }
 
-    /** Remembers the page the person was reading, so the next visit resumes there. */
+    /** Remembers the page the person was reading, so the next visit resumes there; reaching the end marks it read. */
     suspend fun savePosition(input: ReaderPageInput): Result<EmptyOutput> {
         val found = file(input.workspaceId, input.materialId)
         if (found !is Result.Ok) return found as Result.Fail
         return stores.writing(input.workspaceId) { store ->
-            val key = checkNotNull(store.positionKeyOf(input.materialId))
-            store.write { saveMeta(key, input.page.toString()) }
+            val uid = checkNotNull(store.materialUid(input.materialId))
+            val key = positionKey(uid)
+            val before = store.meta()[key]?.toIntOrNull()
+            val reached = reachedEnd(before, input.page, store.material(input.materialId)?.pageCount)
+            store.write {
+                saveMeta(key, input.page.toString())
+                if (reached) saveMeta(readKey(uid), readValue(true))
+            }
             Result.Ok(EmptyOutput())
         }
     }

@@ -114,6 +114,37 @@ class LibraryGridTest {
     }
 
     @Test
+    fun aPdfIsMarkedAsReadFromItsMenuAndTheReadFilterNarrowsTheCovers() = runDesktopComposeUiTest(WIDE, TALL) {
+        val library = taggedLibrary().apply {
+            replace(listing().materials.map { it.copy(kind = if (it.id == 3) "text" else "pdf") })
+        }
+        show(ScriptedCore(ScriptedStudy(cards(1)), library = library), WIDE)
+        goTo(Section.BIBLIOTECA)
+        waitForIdle()
+        onNodeWithTag("open-material-1").performMouseInput { rightClick() }
+        onNodeWithTag("mark-read-1").performClick()
+        waitForIdle()
+        assertTrue("read:1:true" in library.calls)
+        onNodeWithTag("state-1", useUnmergedTree = true).assertExists()
+        onNodeWithTag("more-material-3").performClick()
+        onNodeWithTag("mark-read-3").assertDoesNotExist()
+        onNodeWithTag("details-3").performClick()
+        onNodeWithTag("details-close").performClick()
+
+        onNodeWithTag("materials-read").performClick()
+        onNodeWithTag("materials-read-read").performClick()
+        waitForIdle()
+        shown(1)
+        onNodeWithTag("materials-read").performClick()
+        onNodeWithTag("materials-read-unread").performClick()
+        waitForIdle()
+        shown(2)
+        onNodeWithTag("filter-clear").performClick()
+        waitForIdle()
+        shown(1, 2, 3)
+    }
+
+    @Test
     fun theMenuOpensWithTheRightButtonAndWithALongPress() = runDesktopComposeUiTest(WIDE, TALL) {
         open(width = WIDE)
         onNodeWithTag("details-1").assertDoesNotExist()

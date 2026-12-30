@@ -35,6 +35,7 @@ data class MaterialRow(
     val tags: List<String> = emptyList(),
     /** The last page read in the app, as it was saved; `null` while it was never read. */
     val lastPage: Int? = null,
+    val read: Boolean = false,
 )
 
 /** A row of `chunk`; [startsUnit] is 1, 0 or `null` as the table has it. */

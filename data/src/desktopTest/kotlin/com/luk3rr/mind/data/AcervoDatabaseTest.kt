@@ -37,6 +37,7 @@ private val CLASSIFIED = mapOf(
         ),
     "book_wish" to ("book_uid, asked_at" to "local"),
     "change" to ("entity, uid, seq, stamp, device" to "log"),
+    "book_read" to ("book_uid, read" to "travels"),
     "writer" to ("id, device, now_ms, last_stamp, last_seq" to "local"),
     "sync_log" to ("id, log_id, owner, born_log, born_seq" to "log"),
     "sync_peer" to ("log_id, received, seen" to "log"),
@@ -72,7 +73,7 @@ class AcervoDatabaseTest {
         create()
         assertTrue(factory.acervoExists(dir))
         assertEquals(
-            listOf("0000_init.sql", "0001_book_extras.sql", "0002_sync.sql", "0003_ink.sql"),
+            listOf("0000_init.sql", "0001_book_extras.sql", "0002_sync.sql", "0003_ink.sql", "0004_book_read.sql"),
             factory.openAcervo(dir, writable = false).use { it.appliedMigrations() },
         )
         assertFalse(File(root, "acervo.db.new").exists())
@@ -83,7 +84,7 @@ class AcervoDatabaseTest {
         create()
         val travelling = CLASSIFIED.filterValues { it.second == "travels" }
         for (rules in ACERVO_RULES) {
-            val key = if (rules.table == "book_state") "book_uid" else "uid"
+            val key = if (rules.table in setOf("book_state", "book_read")) "book_uid" else "uid"
             val sent = listOf(key) + rules.columns.map { it.name }.filter { it != key }
             val columns = travelling.getValue(rules.table).first.split(", ")
             assertEquals(columns.sorted(), sent.sorted(), rules.table)
@@ -130,7 +131,7 @@ class AcervoDatabaseTest {
         }
         factory.migrateAcervo(dir, AT)
         factory.openAcervo(dir, writable = true).use { store ->
-            assertEquals(4, store.appliedMigrations().size)
+            assertEquals(5, store.appliedMigrations().size)
             assertEquals(BOOK, store.rows().books.single())
             assertEquals(42, store.rows().states.single().page)
             store.write(NOW) {

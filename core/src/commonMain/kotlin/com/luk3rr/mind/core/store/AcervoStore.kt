@@ -74,6 +74,8 @@ data class AcervoRows(
     val wishes: Set<String> = emptySet(),
     /** Who this data folder writes as; empty while the database was never written. */
     val device: String = "",
+    /** Whether each book was read, by uid; a book with no mark was not. */
+    val read: Map<String, Boolean> = emptyMap(),
 )
 
 /** The reads and writes a use case of the catalog makes inside one transaction. */
@@ -104,6 +106,9 @@ interface AcervoWriter {
 
     /** Writes where the person is in a book, replacing what was there. */
     fun saveState(state: BookStateRow)
+
+    /** Marks a book as read, or as not read. */
+    fun saveRead(uid: String, read: Boolean)
 
     /** Writes what is known about the file of a book, replacing what was there. */
     fun saveFile(file: BookFileRow)

@@ -144,4 +144,34 @@ class BookEditsTest {
         val row = BookRow("b1", "a.pdf", "pdf", "Do arquivo", null, "t", deleted = false)
         assertEquals(null to false, row.customTitle to row.hidden)
     }
+
+    @Test
+    fun reachingTheEndMarksABookAsReadUntilThePersonUnmarksIt() = runTest {
+        book("a.pdf")
+        scan()
+        val uid = catalog().single().uid
+        suspend fun at(page: Int) = service.saveState(uid, page, null, null).ok()
+        suspend fun read() = catalog().single().read
+
+        at(9)
+        assertFalse(read())
+        at(10)
+        assertTrue(read())
+        at(3)
+        assertTrue(read())
+
+        service.setRead(uid, false).ok()
+        assertFalse(read())
+        assertEquals(3, catalog().single().page)
+        at(10)
+        assertTrue(read())
+        service.setRead(uid, false).ok()
+        at(10)
+        assertFalse(read())
+
+        service.setRead(uid, true).ok()
+        service.resetProgress(uid).ok()
+        assertFalse(read())
+        assertIs<Result.Fail>(service.setRead("nobody", true))
+    }
 }

@@ -14,6 +14,7 @@ import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.fail
 import com.luk3rr.mind.core.listing.NaturalOrder
 import com.luk3rr.mind.core.reader.PdfDocuments
+import com.luk3rr.mind.core.reader.reachedEnd
 import com.luk3rr.mind.core.store.AcervoRows
 import com.luk3rr.mind.core.store.BookFileRow
 import com.luk3rr.mind.core.store.BookRow
@@ -88,6 +89,7 @@ internal class AcervoService(
             elsewhere = rows.copies.filter { it.bookUid == book.uid && !it.deleted && it.device != rows.device }
                 .map { it.deviceName }.sortedWith(NaturalOrder),
             wished = book.uid in rows.wishes,
+            read = rows.read[book.uid] == true,
         )
         return if (file == null) onDisk else withFile(onDisk, file)
     }
@@ -175,10 +177,15 @@ internal class AcervoService(
 
     suspend fun remove(uid: String): Result<EmptyOutput> = copies.removeFromCatalog(folder, uid)
 
-    suspend fun resetProgress(uid: String): Result<EmptyOutput> =
-        session.changing { saveState(BookStateRow(uid, 1, null, null, null)) }.let {
-            if (it is Result.Fail) it else Result.Ok(EmptyOutput())
-        }
+    suspend fun resetProgress(uid: String): Result<EmptyOutput> = session.changing {
+        saveState(BookStateRow(uid, 1, null, null, null))
+        if (rows().read[uid] == true) saveRead(uid, false)
+    }.let {
+        if (it is Result.Fail) it else Result.Ok(EmptyOutput())
+    }
+
+    /** Marks a book as read, or as not read; where the person is in it stays. */
+    suspend fun setRead(uid: String, read: Boolean): Result<EmptyOutput> = changingBook(uid) { saveRead(uid, read) }
 
     suspend fun details(uid: String): Result<BookDetails> {
         val read = session.read()
@@ -288,10 +295,14 @@ internal class AcervoService(
         }
     }
 
-    /** Remembers where the person is in a book, and that it was opened now. */
+    /** Remembers where the person is in a book, and that it was opened now; reaching its end marks it as read. */
     suspend fun saveState(uid: String, page: Int, zoom: Double?, continuous: Boolean?): Result<EmptyOutput> {
         val saved = session.changing { now ->
-            if (rows().books.none { it.uid == uid && !it.deleted }) return@changing
+            val rows = rows()
+            val book = rows.books.firstOrNull { it.uid == uid && !it.deleted } ?: return@changing
+            val pages = rows.files.firstOrNull { it.bookUid == uid }?.pages ?: book.pages
+            val before = rows.states.firstOrNull { it.bookUid == uid && it.openedAt != null }?.page
+            if (reachedEnd(before, page, pages)) saveRead(uid, true)
             saveState(BookStateRow(uid, page.coerceAtLeast(1), zoom, continuous, now))
         }
         return if (saved is Result.Fail) saved else Result.Ok(EmptyOutput())

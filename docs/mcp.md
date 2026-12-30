@@ -188,6 +188,7 @@ aparelho, ele aparece lá como "Nome (2)".
 |---|---|---|
 | `list_materials` | `workspaceId`; opcionais `limit`, `offset`, `tags` | `total` (depois do filtro), `materials` e `tags` do workspace; `tags` exige todas |
 | `rename_material` | `workspaceId`, `materialId`, `title` | Renomeia; devolve o material |
+| `mark_material_read` | `workspaceId`, `materialId`, `read` | Marca um PDF como lido (ou não lido); devolve o material |
 | `move_material` | `workspaceId`, `materialId`, `toWorkspaceId` | Copia para o destino e **apaga da origem, sem como desfazer**; devolve `material`, `removedMaterialId` e `leftBehind` |
 
 `move_material` leva o arquivo, o título, as etiquetas e o assunto informado; a leitura do texto é refeita no destino.

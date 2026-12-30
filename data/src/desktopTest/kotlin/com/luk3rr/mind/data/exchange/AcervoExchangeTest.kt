@@ -98,10 +98,10 @@ private class Shelf(root: File, val name: String) {
     }
 
     private fun mark(random: Random, uid: String) = write {
-        if (random.nextBoolean()) {
-            hideBook(uid, random.nextBoolean())
-        } else {
-            saveCopy(BookCopyRow(uid, name, name, AT, deleted = random.nextBoolean()))
+        when (random.nextInt(3)) {
+            0 -> hideBook(uid, random.nextBoolean())
+            1 -> saveRead(uid, random.nextBoolean())
+            else -> saveCopy(BookCopyRow(uid, name, name, AT, deleted = random.nextBoolean()))
         }
     }
 

@@ -261,6 +261,7 @@ internal class AcervoCopies(
             removeFile(mine.book.uid)
             saveFile(mine.file.copy(bookUid = other.uid))
             if (later) saveState(BookStateRow(other.uid, state.page, state.zoom, state.continuous, state.openedAt))
+            if (rows.read[mine.book.uid] == true && other.uid !in rows.read) saveRead(other.uid, true)
             if (other.customTitle == null) mine.book.customTitle?.let { renameBook(other.uid, it) }
             if (!other.hidden && mine.book.hidden) hideBook(other.uid, true)
             deleteBook(mine.book.uid, now)

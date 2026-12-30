@@ -102,6 +102,8 @@ internal class MemoryAcervo(val planning: MemoryPlanning = MemoryPlanning()) : S
             copy(states = states.filterNot { it.bookUid == state.bookUid } + state)
         }
 
+        override fun saveRead(uid: String, read: Boolean) = change { copy(read = this.read + (uid to read)) }
+
         override fun saveFile(file: BookFileRow) = change {
             copy(files = files.filterNot { it.bookUid == file.bookUid } + file)
         }

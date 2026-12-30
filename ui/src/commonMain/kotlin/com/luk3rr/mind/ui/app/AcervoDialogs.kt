@@ -60,7 +60,7 @@ internal fun BookActionDialog(action: BookAction, model: AcervoModel, onClose: (
             "reescaneamento."
     } else {
         "“${action.book.title}” volta à página 1, com o zoom e o modo de leitura de quando foi aberto pela " +
-            "primeira vez."
+            "primeira vez." + if (action.book.read) " A marca de lido também sai." else ""
     }
     AlertDialog(
         onDismissRequest = onClose,

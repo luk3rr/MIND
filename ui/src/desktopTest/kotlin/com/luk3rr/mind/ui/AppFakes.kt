@@ -876,6 +876,13 @@ class ScriptedLibrary(
         return update(input.id) { it.copy(title = input.title.trim()) }
     }
 
+    override suspend fun setRead(
+        input: com.luk3rr.mind.core.contract.MaterialReadInput,
+    ): Result<com.luk3rr.mind.core.contract.MaterialView> {
+        calls += "read:${input.id}:${input.read}"
+        return update(input.id) { it.copy(read = input.read) }
+    }
+
     override suspend fun setSubject(
         input: com.luk3rr.mind.core.contract.MaterialSubjectInput,
     ): Result<com.luk3rr.mind.core.contract.MaterialView> {

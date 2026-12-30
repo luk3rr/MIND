@@ -101,6 +101,9 @@ interface AcervoApi {
     /** Takes the person back to the first page of a book, with the way of reading it had at the start. */
     suspend fun resetProgress(uid: String): Result<EmptyOutput> = unavailable()
 
+    /** Marks a book as read, or as not read. */
+    suspend fun setRead(uid: String, read: Boolean): Result<EmptyOutput> = unavailable()
+
     /** Gets a book ready for the reader: its file and where the person was. */
     suspend fun open(root: String, uid: String): Result<OpenedBook> = unavailable()
 
@@ -175,6 +178,8 @@ internal class AcervoApiImpl(
     override suspend fun rename(uid: String, title: String?) = service.rename(uid, title)
 
     override suspend fun setHidden(uid: String, hidden: Boolean) = service.setHidden(uid, hidden)
+
+    override suspend fun setRead(uid: String, read: Boolean) = service.setRead(uid, read)
 
     override suspend fun open(root: String, uid: String) = service.open(root, uid)
 

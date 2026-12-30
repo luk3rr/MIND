@@ -40,7 +40,7 @@ internal fun bookStatusLabel(status: String): String? = when (status) {
 }
 
 /** Where the person is in a book, in words. */
-internal fun bookProgressLabel(book: BookView): String = readingProgressLabel(book.page, book.pages)
+internal fun bookProgressLabel(book: BookView): String = readingProgressLabel(book.page, book.pages, book.read)
 
 /** What can be done with a book of the card, behind the "Mais" button. */
 internal class BookActions(
@@ -50,6 +50,7 @@ internal class BookActions(
     val rename: () -> Unit,
     val restoreName: () -> Unit,
     val toggleHidden: () -> Unit,
+    val toggleRead: () -> Unit,
     val reset: () -> Unit,
     val remove: () -> Unit,
     val fetch: () -> Unit,
@@ -107,7 +108,7 @@ internal fun BookCard(
             CopyActions(book, model, transfer, actions.fetch, Modifier.align(Alignment.BottomCenter))
         },
     ) {
-        CoverProgress(cardProgressLabel(book.page, book.pages, pillTaken = bookStatusLabel(book.status) != null))
+        CoverProgress(cardProgressLabel(book.page, book.pages, book.read, bookStatusLabel(book.status) != null))
         if (copyRoom) CopyText(book, model.fixed, transfer)
     }
 }
@@ -117,7 +118,7 @@ private fun BookState(book: BookView) {
     val palette = LocalPalette.current
     val label = bookStatusLabel(book.status)
     if (label == null) {
-        if (isFinished(book.page, book.pages)) Pill(FINISHED_LABEL, palette.success)
+        if (book.read) Pill(FINISHED_LABEL, palette.success)
         return
     }
     val color = when (book.status) {
@@ -133,6 +134,7 @@ private fun menuOf(book: BookView, readable: Boolean, fixed: Boolean, canWrite: 
         MenuAction("Abrir", "book-open-${book.uid}", readable, run = actions.open),
         MenuAction("Abrir em nova janela", "book-window-${book.uid}", readable, run = actions.openWindow)
             .takeUnless { fixed },
+        MenuAction(readMarkLabel(book.read), "book-read-${book.uid}", canWrite, run = actions.toggleRead),
         MenuAction("Detalhes", "book-details-${book.uid}", run = actions.details),
         MenuAction("Renomear", "book-rename-${book.uid}", canWrite, run = actions.rename),
         MenuAction(

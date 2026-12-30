@@ -44,4 +44,19 @@ class MaterialFilterTest {
         assertEquals(listOf(3), ids(MaterialFilter(tags = setOf("exam", "List"))))
         assertEquals(emptyList(), ids(MaterialFilter(tags = setOf("exam", "missing"))))
     }
+
+    @Test
+    fun theReadFilterShowsOnlyPdfsAndAddsUpWithTheTags() {
+        val list = listOf(
+            material(1).copy(kind = "pdf", read = true),
+            material(2, "exam").copy(kind = "pdf"),
+            material(3, "exam"),
+            material(4, "exam").copy(kind = "pdf", read = true),
+        )
+        fun ids(filter: MaterialFilter) = list.filteredBy(filter).map { it.id }
+        assertEquals(listOf(1, 4), ids(MaterialFilter(read = ReadFilter.READ)))
+        assertEquals(listOf(2), ids(MaterialFilter(read = ReadFilter.UNREAD)))
+        assertEquals(listOf(4), ids(MaterialFilter(tags = setOf("Exam"), read = ReadFilter.READ)))
+        assertEquals(listOf(1, 2, 3, 4), ids(MaterialFilter()))
+    }
 }

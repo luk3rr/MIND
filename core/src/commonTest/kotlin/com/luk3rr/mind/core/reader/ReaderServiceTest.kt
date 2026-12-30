@@ -92,7 +92,7 @@ private val accents = object : TextNormalizer {
 
 class ReaderServiceTest {
     private val rows = GenerationRows().apply {
-        materials[1] = material(1).copy(kind = "pdf")
+        materials[1] = material(1).copy(kind = "pdf", pageCount = 2)
         materials[2] = material(2)
         materials[3] = material(3).copy(kind = "pdf")
     }
@@ -205,6 +205,29 @@ class ReaderServiceTest {
         assertNull(reader.info(ReaderTargetInput(1, 1)).data().lastPage)
         assertEquals(ErrorCode.UNSUPPORTED_FILE, reader.savePosition(ReaderPageInput(1, 2, 1)).code())
         assertEquals(ErrorCode.VALIDATION_ERROR, reader(writable = false).savePosition(ReaderPageInput(1, 1, 1)).code())
+    }
+
+    @Test
+    fun reachingTheLastPageMarksTheMaterialAsReadAndLeavingItKeepsTheMark() = runTest {
+        val reader = reader()
+        suspend fun save(page: Int) = reader.savePosition(ReaderPageInput(1, 1, page)).data()
+        fun mark() = memory.settings.filterKeys { it.startsWith("reader.read.") }.values.singleOrNull()
+        save(1)
+        assertNull(mark())
+        save(2)
+        assertEquals("1", mark())
+        save(1)
+        assertEquals("1", mark())
+
+        // Unmarked by hand on the last page, it stays unmarked until the person comes to the end again.
+        save(2)
+        val key = memory.settings.keys.single { it.startsWith("reader.read.") }
+        memory.settings = memory.settings + (key to "0")
+        save(2)
+        assertEquals("0", mark())
+        save(1)
+        save(2)
+        assertEquals("1", mark())
     }
 
     @Test

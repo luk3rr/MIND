@@ -36,11 +36,11 @@ private const val LONG_TITLE = "7. Correlação Verbal, Vozes Verbais e Tudo o Q
 class CoverCardSizeTest {
     private val materials = listOf(
         material(1, "Crase").copy(pageCount = 137),
-        material(2, LONG_TITLE).copy(pageCount = 129, lastPage = 129),
+        material(2, LONG_TITLE).copy(pageCount = 129, lastPage = 129, read = true),
         material(3, "Oração").copy(pageCount = 1200, lastPage = 1023),
         material(4, "Sem páginas"),
         material(5, "Falhou", status = "failed").copy(kind = "web"),
-        material(6, "Terminado sem o arquivo aqui").copy(pageCount = 129, lastPage = 129),
+        material(6, "Terminado sem o arquivo aqui").copy(pageCount = 129, lastPage = 129, read = true),
     )
 
     private val books = listOf(

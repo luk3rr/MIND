@@ -19,6 +19,7 @@ import com.luk3rr.mind.core.contract.ChunkRole
 import com.luk3rr.mind.core.contract.ChunksInput
 import com.luk3rr.mind.core.contract.MaterialIdInput
 import com.luk3rr.mind.core.contract.MaterialList
+import com.luk3rr.mind.core.contract.MaterialReadInput
 import com.luk3rr.mind.core.contract.MaterialRenameInput
 import com.luk3rr.mind.core.contract.MaterialSubjectInput
 import com.luk3rr.mind.core.contract.MaterialTagsInput
@@ -28,6 +29,8 @@ import com.luk3rr.mind.core.contract.SearchHit
 import com.luk3rr.mind.core.contract.SearchInput
 import com.luk3rr.mind.core.contract.WorkspaceOnlyInput
 import com.luk3rr.mind.core.ingestion.MaterialFile
+import com.luk3rr.mind.core.library.ReadFilter
+import com.luk3rr.mind.core.reader.reachedEnd
 import com.luk3rr.mind.core.sync.FileStage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -187,6 +190,10 @@ class BibliotecaModel(
         narrowing.toggleTag(tag)
     }
 
+    fun showRead(read: ReadFilter) {
+        narrowing.showRead(read)
+    }
+
     fun clearFilter() {
         narrowing.clear()
     }
@@ -197,9 +204,12 @@ class BibliotecaModel(
         search()
     }
 
-    /** The reader remembered [page] of a material. */
+    /** The reader remembered [page] of a material; reaching its end marked it as read. */
     fun placed(id: Int, page: Int) {
-        materials = materials.map { if (it.id == id) it.copy(lastPage = page) else it }
+        materials = materials.map {
+            val ended = it.id == id && reachedEnd(it.lastPage, page, it.pageCount)
+            if (it.id == id) it.copy(lastPage = page, read = it.read || ended) else it
+        }
     }
 
     /** Takes what the library answered as the list now. */
@@ -406,6 +416,11 @@ class BibliotecaModel(
     /** Renames a material; the message says why it was refused, `null` when it was renamed. */
     suspend fun rename(id: Int, title: String): String? = change {
         core.library.rename(MaterialRenameInput(workspaceId, id, title))
+    }
+
+    /** Marks a PDF as read, or as not read; a refusal is shown on the screen. */
+    suspend fun setRead(id: Int, read: Boolean) {
+        change { core.library.setRead(MaterialReadInput(workspaceId, id, read)) }?.let { error = it }
     }
 
     suspend fun setSubject(id: Int, subject: String): String? = change {

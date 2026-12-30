@@ -178,7 +178,7 @@ private fun EmptyList(model: BibliotecaModel) {
     val text = if (model.materials.isEmpty()) {
         "Nenhum material ainda. Adicione um arquivo ou uma página da web para começar a gerar cards."
     } else {
-        "Nenhum material com todas as tags escolhidas."
+        "Nenhum material com o que foi escolhido nos filtros."
     }
     EmptyState {
         Text(text, Modifier.testTag("library-empty"))
@@ -278,6 +278,7 @@ private fun MarkedMaterials(model: BibliotecaModel, onTags: (List<Int>) -> Unit)
 private fun ListActions(model: BibliotecaModel, canWrite: Boolean) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         if (model.materials.size > 1) SortChooser(model)
+        if (model.materials.isNotEmpty()) ReadChooser("materials-read", model.narrowing.filter.read, model::showRead)
         if (canWrite && !model.selecting && model.materials.isNotEmpty()) {
             TextButton(model::startSelecting, Modifier.heightIn(min = TOUCH_TARGET).testTag("select-start")) {
                 Text("Selecionar")

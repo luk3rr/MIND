@@ -32,6 +32,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.acervo.ScanPhase
 import com.luk3rr.mind.core.acervo.ScanProgress
+import com.luk3rr.mind.core.library.ReadFilter
 import com.luk3rr.mind.core.sync.bookKey
 import com.luk3rr.mind.ui.controls.BackLink
 import com.luk3rr.mind.ui.controls.Button
@@ -163,25 +164,24 @@ private fun Catalog(model: AcervoModel, onDevices: (() -> Unit)?) {
     if (model.root != null && !view.folderAvailable) FolderAway(model)
     model.progress?.let { Text(progressText(it), Modifier.testTag("acervo-progress")) }
     Controls(model, view.books.isNotEmpty())
-    val shown = remember(view.books, model.query, model.order, model.filter) {
-        visibleBooks(view.books, model.query, model.order, model.filter)
+    val shown = remember(view.books, model.query, model.order, model.filter, model.readFilter) {
+        visibleBooks(view.books, model.query, model.order, model.filter, model.readFilter)
     }
     when {
         view.books.isEmpty() && !model.scanning -> EmptyCatalog(model.fixed, onDevices)
-
-        shown.isEmpty() && view.books.isNotEmpty() ->
-            Text(
-                when {
-                    model.query.isNotBlank() -> "Nenhum livro com essas palavras."
-                    model.filter == BookFilter.HIDDEN -> "Nenhum livro oculto."
-                    model.filter == BookFilter.HERE -> "Nenhum livro neste aparelho ainda."
-                    else -> "Todos os livros estão ocultos. Escolha “Mostrar: Ocultos” para vê-los."
-                },
-                Modifier.testTag("acervo-no-match"),
-            )
-
+        shown.isEmpty() && view.books.isNotEmpty() -> Text(noMatchText(model), Modifier.testTag("acervo-no-match"))
         else -> Books(model, shown, view.canWrite)
     }
+}
+
+/** Why none of the books shows. */
+private fun noMatchText(model: AcervoModel): String = when {
+    model.query.isNotBlank() -> "Nenhum livro com essas palavras."
+    model.readFilter == ReadFilter.READ -> "Nenhum livro lido no que está sendo mostrado."
+    model.readFilter == ReadFilter.UNREAD -> "Nenhum livro não lido no que está sendo mostrado."
+    model.filter == BookFilter.HIDDEN -> "Nenhum livro oculto."
+    model.filter == BookFilter.HERE -> "Nenhum livro neste aparelho ainda."
+    else -> "Todos os livros estão ocultos. Escolha “Mostrar: Ocultos” para vê-los."
 }
 
 @Composable
@@ -244,6 +244,7 @@ private fun Controls(model: AcervoModel, any: Boolean) {
             model.filter.label,
             BookFilter.entries.map { filter -> Choice(filter.label, filter.key) { model.show(filter) } },
         )
+        ReadChooser("acervo-read", model.readFilter, model::showRead)
     }
 }
 
@@ -268,6 +269,7 @@ private fun Books(model: AcervoModel, books: List<com.luk3rr.mind.core.acervo.Bo
                 rename = { action = BookAction.Rename(book) },
                 restoreName = { scope.launch { model.rename(book, null) } },
                 toggleHidden = { scope.launch { model.setHidden(book, !book.hidden) } },
+                toggleRead = { scope.launch { model.setRead(book, !book.read) } },
                 reset = { action = BookAction.Reset(book) },
                 remove = { action = BookAction.Remove(book) },
                 fetch = { action = BookAction.Fetch(book) },

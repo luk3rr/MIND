@@ -14,6 +14,7 @@ import com.luk3rr.mind.core.contract.EmptyOutput
 import com.luk3rr.mind.core.contract.ErrorCode
 import com.luk3rr.mind.core.contract.MaterialIdInput
 import com.luk3rr.mind.core.contract.MaterialList
+import com.luk3rr.mind.core.contract.MaterialReadInput
 import com.luk3rr.mind.core.contract.MaterialRenameInput
 import com.luk3rr.mind.core.contract.MaterialSubjectInput
 import com.luk3rr.mind.core.contract.MaterialView
@@ -27,13 +28,20 @@ import com.luk3rr.mind.core.library.LibraryService
 import com.luk3rr.mind.core.library.MaterialCovers
 import com.luk3rr.mind.core.library.OriginalFiles
 
-/** The library channels: `material:list`, `rename`, `setSubject`, `setChunkLabel`, `delete`, `chunks` and `search`. */
+/**
+ * The library channels: `material:list`, `rename`, `setSubject`, `setRead`, `setChunkLabel`, `delete`, `chunks` and
+ * `search`.
+ */
 interface LibraryApi {
     suspend fun list(input: WorkspaceOnlyInput): Result<MaterialList>
 
     suspend fun rename(input: MaterialRenameInput): Result<MaterialView>
 
     suspend fun setSubject(input: MaterialSubjectInput): Result<MaterialView>
+
+    /** Marks a PDF material as read, or as not read. */
+    suspend fun setRead(input: MaterialReadInput): Result<MaterialView> =
+        fail(ErrorCode.UNSUPPORTED_FILE, "Não é possível marcar materiais neste aparelho.")
 
     suspend fun setChunkLabel(input: ChunkLabelInput): Result<ChunkInfo>
 
@@ -87,6 +95,9 @@ internal class LibraryApiImpl(
 
     override suspend fun setSubject(input: MaterialSubjectInput): Result<MaterialView> =
         stores.writing(input.workspaceId) { library.setSubject(it, input.id, input.subject) }
+
+    override suspend fun setRead(input: MaterialReadInput): Result<MaterialView> =
+        stores.writing(input.workspaceId) { library.setRead(it, input.id, input.read) }
 
     override suspend fun setChunkLabel(input: ChunkLabelInput): Result<ChunkInfo> =
         stores.writing(input.workspaceId) { library.setChunkLabel(it, input) }

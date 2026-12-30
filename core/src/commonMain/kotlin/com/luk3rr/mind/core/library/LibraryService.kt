@@ -72,6 +72,22 @@ internal class LibraryService {
     private suspend fun view(store: WorkspaceStore, id: Int): Result<MaterialView> =
         get(store, id)?.let { Result.Ok(viewOf(it)) } ?: notFound(id)
 
+    /** Marks a PDF as read, or as not read; where the person is in it stays. */
+    suspend fun setRead(store: WritableWorkspaceStore, id: Int, read: Boolean): Result<MaterialView> {
+        val material = get(store, id)
+        val uid = store.materialUid(id)
+        return when {
+            material == null || uid == null -> notFound(id)
+
+            material.kind != "pdf" -> invalid("id", "Só um PDF pode ser marcado como lido.", "Escolha um PDF.")
+
+            else -> {
+                store.write { saveMeta(readKey(uid), readValue(read)) }
+                view(store, id)
+            }
+        }
+    }
+
     suspend fun rename(store: WritableWorkspaceStore, id: Int, raw: String): Result<MaterialView> {
         val title = collapseSpaces(raw)
         return when {

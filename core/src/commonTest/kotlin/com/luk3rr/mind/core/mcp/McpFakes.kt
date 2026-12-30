@@ -109,6 +109,9 @@ internal class MemoryLibrary(private val files: MemoryFiles) :
 
         override suspend fun setSubject(input: MaterialSubjectInput) = change(input.workspaceId, input.id) { it }
 
+        override suspend fun setRead(input: com.luk3rr.mind.core.contract.MaterialReadInput) =
+            change(input.workspaceId, input.id) { it.copy(read = input.read) }
+
         override suspend fun delete(input: MaterialIdInput): Result<EmptyOutput> {
             materials[input.workspaceId]?.removeAll { it.id == input.id }
             return Result.Ok(EmptyOutput())

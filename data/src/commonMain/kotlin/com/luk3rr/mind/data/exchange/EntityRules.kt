@@ -65,7 +65,8 @@ private val OWN = Identity.Own("uid")
 private const val SYNCED_SETTINGS =
     "t.key IN ('new_per_day', 'daily_goal', 'desired_retention', 'maximum_interval', 'learning_steps', " +
         "'relearning_steps', 'enable_fuzz', 'practice.feedback', 'practice.confidence', 'study.interleave', " +
-        "'time.dailyGoalMin', 'workspace.name', 'workspace.archivedAt') OR t.key LIKE 'reader.lastPage.%'"
+        "'time.dailyGoalMin', 'workspace.name', 'workspace.archivedAt') OR t.key LIKE 'reader.lastPage.%' " +
+        "OR t.key LIKE 'reader.read.%'"
 
 /** The synced tables of a workspace, each after the ones its rows point to. */
 internal val WORKSPACE_RULES: List<EntityRules> = listOf(
@@ -215,7 +216,8 @@ internal val COLLECTIONS_RULES: List<EntityRules> = listOf(
 
 /**
  * The tables of `acervo.db`. A book that was taken out of the catalog stays out whatever is written to it elsewhere;
- * where the person is in a book and which devices have its file follow the greater stamp. Nothing lost is kept:
+ * where the person is in a book, whether it was
+ * read and which devices have its file follow the greater stamp. Nothing lost is kept:
  * none of it can be brought back on a screen.
  */
 internal val ACERVO_RULES: List<EntityRules> = listOf(
@@ -233,6 +235,7 @@ internal val ACERVO_RULES: List<EntityRules> = listOf(
         whole("page") + real("zoom") + whole("continuous") + text("opened_at"),
         keepsLosers = false,
     ),
+    EntityRules("book_read", Identity.Own("book_uid"), whole("read"), keepsLosers = false),
     EntityRules(
         "book_ink",
         OWN,

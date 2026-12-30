@@ -91,10 +91,13 @@ private fun SqlDriver.copyRows(): List<BookCopyRow> =
         }
     }
 
+private fun SqlDriver.readMarks(): Map<String, Boolean> =
+    rows("SELECT book_uid, read FROM book_read") { with(Columns(it)) { checkNotNull(text()) to (int() == 1) } }.toMap()
+
 /** What `acervo.db` holds. */
 internal fun SqlDriver.acervoRows(): AcervoRows {
     val wishes = rows("SELECT book_uid FROM book_wish") { checkNotNull(Columns(it).text()) }.toSet()
-    return AcervoRows(bookRows(), stateRows(), fileRows(), copyRows(), wishes, writerDevice())
+    return AcervoRows(bookRows(), stateRows(), fileRows(), copyRows(), wishes, writerDevice(), readMarks())
 }
 
 /**
@@ -193,6 +196,15 @@ private class SqlAcervoWriter(private val driver: SqlDriver) : AcervoWriter {
                 "ON CONFLICT (book_uid) DO UPDATE SET page = excluded.page, zoom = excluded.zoom, " +
                 "continuous = excluded.continuous, opened_at = excluded.opened_at",
             listOf(state.bookUid, state.page, state.zoom, state.continuous?.let { if (it) 1 else 0 }, state.openedAt),
+        )
+    }
+
+    override fun saveRead(uid: String, read: Boolean) {
+        // Only a change is written, so a mark that stayed the same does not travel again.
+        driver.run(
+            "INSERT INTO book_read (book_uid, read) VALUES (?, ?) " +
+                "ON CONFLICT (book_uid) DO UPDATE SET read = excluded.read WHERE read IS NOT excluded.read",
+            listOf(uid, if (read) 1 else 0),
         )
     }
 

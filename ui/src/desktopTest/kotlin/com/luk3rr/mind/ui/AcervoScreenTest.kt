@@ -179,6 +179,12 @@ class ScriptedAcervo(
         return Result.Ok(EmptyOutput())
     }
 
+    override suspend fun setRead(uid: String, read: Boolean): Result<EmptyOutput> {
+        calls += "read:$uid:$read"
+        books.replaceAll { if (it.uid == uid) it.copy(read = read) else it }
+        return Result.Ok(EmptyOutput())
+    }
+
     override suspend fun resetProgress(uid: String): Result<EmptyOutput> {
         calls += "reset:$uid"
         books.replaceAll { if (it.uid == uid) it.copy(page = null) else it }
@@ -257,6 +263,32 @@ class AcervoScreenTest {
         assertEquals(listOf("b"), visibleBooks(books, "stewart", BookOrder.NAME, BookFilter.HIDDEN).map { it.uid })
         assertEquals(listOf("c", "a"), visibleBooks(books, "", BookOrder.NAME).map { it.uid })
         assertEquals(listOf("b", "c", "a"), visibleBooks(books, "", BookOrder.NAME, BookFilter.ALL).map { it.uid })
+    }
+
+    @Test
+    fun aBookIsMarkedAsReadFromItsMenuAndTheReadFilterIsKeptOnTheDevice() = runComposeUiTest {
+        val memory = Prefs().apply { chosen["acervo.folder"] = "/livros" }
+        val acervo = ScriptedAcervo(LIBRARY.toMutableList())
+        start(acervo, memory)
+        onNodeWithTag("open-acervo").performClick()
+        waitFor("book-a")
+        onNodeWithTag("book-menu-a").performClick()
+        onNodeWithTag("book-read-a").performClick()
+        waitForIdle()
+        assertTrue("read:a:true" in acervo.calls)
+
+        onNodeWithTag("acervo-read").performClick()
+        onNodeWithTag("acervo-read-read").performClick()
+        waitForIdle()
+        onNodeWithTag("book-a").assertExists()
+        onNodeWithTag("book-b").assertDoesNotExist()
+        assertEquals("read", memory.chosen["acervo.read"])
+
+        onNodeWithTag("acervo-read").performClick()
+        onNodeWithTag("acervo-read-unread").performClick()
+        waitForIdle()
+        onNodeWithTag("book-a").assertDoesNotExist()
+        onNodeWithTag("book-b").assertExists()
     }
 
     @Test

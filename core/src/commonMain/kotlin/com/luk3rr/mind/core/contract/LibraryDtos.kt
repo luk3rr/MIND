@@ -114,6 +114,8 @@ data class MaterialView(
     val tags: List<String> = emptyList(),
     /** The last page read of a PDF, inside its pages; `null` while it was never read. */
     val lastPage: Int? = null,
+    /** Whether the PDF was read: set on reaching its last page, or by hand. Never set for what is not a PDF. */
+    val read: Boolean = false,
 )
 
 /** The materials of a workspace and the tags in use (alphabetical, one spelling each). */
@@ -141,6 +143,15 @@ data class MaterialTagsInput(
         ids.forEach { positive(it, "ids") }
         require(add.size <= MAX_TAGS_PER_CALL && remove.size <= MAX_TAGS_PER_CALL) { "too many tags" }
         (add + remove).forEach { require(it.length <= MAX_TITLE) { "a tag is at most $MAX_TITLE characters" } }
+    }
+}
+
+/** `material:setRead` input: marks a PDF material as read, or as not read. */
+@Serializable
+data class MaterialReadInput(val workspaceId: Int, val id: Int, val read: Boolean) {
+    init {
+        positive(workspaceId, "workspaceId")
+        positive(id, "id")
     }
 }
 

@@ -34,13 +34,14 @@ private fun JsonObject.withoutNulls() = filterValues { it != JsonNull }
 
 /**
  * The fields the library added after the recordings were made (folders and tags of the materials, intent
- * 261206-material-folders-tags): the recordings have none of them, so an empty one counts as absent.
+ * 261206-material-folders-tags), and whether a PDF was read (intent 261230-pdf-read-state): the recordings have none of
+ * them, so an empty one counts as absent.
  */
-private val ADDED_AFTER_RECORDING = setOf("folderId", "folders", "tags")
+private val ADDED_AFTER_RECORDING = setOf("folderId", "folders", "tags", "read")
 
 private fun JsonObject.withoutEmptyAdditions(expected: JsonObject) = JsonObject(
     filterNot { (name, value) ->
-        val empty = value == JsonNull || (value is JsonArray && value.isEmpty())
+        val empty = value == JsonNull || (value is JsonArray && value.isEmpty()) || value == JsonPrimitive(false)
         name in ADDED_AFTER_RECORDING && name !in expected && empty
     },
 )

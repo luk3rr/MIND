@@ -52,8 +52,7 @@ internal fun MaterialCard(material: MaterialView, handlers: MaterialHandlers, mo
         value = model.cover(material)
     }
     val problem = problemOf(material, model)
-    val finished = materialProgressLabel(material) != null && isFinished(material.lastPage, material.pageCount)
-    val pill = problem ?: (FINISHED_LABEL to LocalPalette.current.success).takeIf { finished }
+    val pill = problem ?: (FINISHED_LABEL to LocalPalette.current.success).takeIf { material.read }
     CoverCard(
         CoverFace(material.title, picture, "material-cover-${material.id}"),
         actionsOf(material, handlers),
@@ -75,7 +74,7 @@ internal fun MaterialCard(material: MaterialView, handlers: MaterialHandlers, mo
         },
     ) {
         val progress = materialProgressLabel(material)
-            ?.let { cardProgressLabel(material.lastPage, material.pageCount, pillTaken = problem != null) }
+            ?.let { cardProgressLabel(material.lastPage, material.pageCount, material.read, problem != null) }
         // The line is kept without a text, so the cards of a row stay the same height.
         CoverProgress(
             progress.orEmpty(),
@@ -149,6 +148,9 @@ private fun actionsOf(material: MaterialView, handlers: MaterialHandlers): List<
     val write = handlers.canWrite
     val id = material.id
     return readersOf(material, handlers) + listOfNotNull(
+        MenuAction(readMarkLabel(material.read), "mark-read-$id", write) {
+            scope.launch { model.setRead(id, !material.read) }
+        }.takeIf { material.kind == "pdf" },
         MenuAction("Detalhes", "details-$id") { handlers.details(id) },
         MenuAction("Ver trechos", "chunks-$id", material.chunkCount > 0) {
             scope.launch { model.openChunks(material) }
@@ -166,6 +168,9 @@ private fun actionsOf(material: MaterialView, handlers: MaterialHandlers): List<
         },
     )
 }
+
+/** What the action that marks or unmarks a PDF is called. */
+internal fun readMarkLabel(read: Boolean): String = if (read) "Marcar como não lido" else "Marcar como lido"
 
 /** How asking for the analysis is called, for a material that has none or whose analysis did not end. */
 internal fun analyzeText(material: MaterialView): String? = when (material.analysis.state) {

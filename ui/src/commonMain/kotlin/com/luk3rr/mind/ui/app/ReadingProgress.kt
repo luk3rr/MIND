@@ -13,29 +13,31 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import com.luk3rr.mind.core.contract.MaterialView
 
-/** What a PDF read to its end is called, in a line of text or in the pill of a card. */
+/** What a PDF that was read is called, in a line of text or in the pill of a card. */
 internal const val FINISHED_LABEL = "Terminado"
 
-internal fun isFinished(page: Int?, pages: Int?): Boolean = page != null && pages != null && page >= pages
+/** Whether the length alone says it all: the PDF was read and the person did not go back into it. */
+private fun atRest(page: Int?, pages: Int?, read: Boolean): Boolean =
+    read && (page == null || (pages != null && page >= pages))
 
 /**
- * The line of progress of a card, short enough for one line. A finished PDF says so in a pill, so the line only has its
- * length; while the pill says something else ([pillTaken]), the line says that the last page was reached.
+ * The line of progress of a card, short enough for one line. A PDF that was read says so in a pill, so the line only
+ * has its length; while the pill says something else ([pillTaken]), the line says where the person is.
  */
-internal fun cardProgressLabel(page: Int?, pages: Int?, pillTaken: Boolean): String = when {
-    isFinished(page, pages) && !pillTaken -> readingProgressLabel(null, pages)
+internal fun cardProgressLabel(page: Int?, pages: Int?, read: Boolean, pillTaken: Boolean): String = when {
+    atRest(page, pages, read) && !pillTaken -> readingProgressLabel(null, pages, read = false)
     page != null && pages != null -> "Pág. ${minOf(page, pages)} de $pages"
-    else -> readingProgressLabel(page, pages)
+    else -> readingProgressLabel(page, pages, read)
 }
 
 /** Where the person is in a PDF of [pages] pages, stopped at [page], in words; the same for books and materials. */
-internal fun readingProgressLabel(page: Int?, pages: Int?): String {
+internal fun readingProgressLabel(page: Int?, pages: Int?, read: Boolean): String {
     val length = pages?.let { if (it == 1) "1 página" else "$it páginas" }
     return when {
         length == null -> if (page == null) "Não aberto" else "Página $page"
+        atRest(page, pages, read) -> "$FINISHED_LABEL · $length"
         page == null -> length
-        isFinished(page, pages) -> "$FINISHED_LABEL · $length"
-        else -> "Página $page de $pages"
+        else -> "Página ${minOf(page, pages)} de $pages"
     }
 }
 
@@ -49,7 +51,7 @@ internal fun readingPlaceLabel(page: Int?, pages: Int?): String? =
  */
 internal fun materialProgressLabel(material: MaterialView): String? =
     if (material.kind == "pdf" && (material.pageCount != null || material.lastPage != null)) {
-        readingProgressLabel(material.lastPage, material.pageCount)
+        readingProgressLabel(material.lastPage, material.pageCount, material.read)
     } else {
         null
     }
