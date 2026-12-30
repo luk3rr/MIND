@@ -21,7 +21,9 @@ import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.planning.DueFilter
 import com.luk3rr.mind.core.planning.PlanFilter
 import com.luk3rr.mind.core.planning.PlanView
+import com.luk3rr.mind.core.planning.SubjectView
 import com.luk3rr.mind.core.planning.filterOptions
+import com.luk3rr.mind.core.planning.onBoard
 import com.luk3rr.mind.core.planning.within
 import com.luk3rr.mind.ui.controls.OutlinedButton
 import com.luk3rr.mind.ui.controls.OutlinedTextField
@@ -43,11 +45,13 @@ private val SEARCH_WIDTH = 420.dp
 
 /**
  * The search and the filters of the tasks, which combine; they stay while the person goes between the screens of the
- * planning. A narrow screen keeps the filters behind a button. [foldKeys] are what "Recolher tudo" folds.
+ * planning. A narrow screen keeps the filters behind a button. [foldKeys] are what "Recolher tudo" folds. On the
+ * [board] of a subject there is nothing to choose about where a task is.
  */
 @Composable
-internal fun PlanFilterBar(model: PlanningModel, plan: PlanView, foldKeys: List<String>) {
-    val filter = model.filter.within(plan)
+internal fun PlanFilterBar(model: PlanningModel, plan: PlanView, foldKeys: List<String>, board: SubjectView? = null) {
+    val filter = model.filter.within(plan).let { if (board == null) it else it.onBoard() }
+    val screen = if (board == null) "plan" else "board"
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val narrow = maxWidth < NARROW_BELOW
         Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
@@ -55,10 +59,10 @@ internal fun PlanFilterBar(model: PlanningModel, plan: PlanView, foldKeys: List<
                 model.search,
                 { model.search = it },
                 Modifier.widthIn(max = SEARCH_WIDTH).fillMaxWidth().testTag("plan-search"),
-                placeholder = { Text("Buscar assunto, tarefa, ID ou #tag") },
+                placeholder = { Text("Buscar ${if (board == null) "assunto, " else ""}tarefa, ID ou #tag") },
                 singleLine = true,
             )
-            if (!narrow) Choosers(model, plan, filter)
+            if (!narrow) Choosers(model, plan, filter, board)
             FlowRow(
                 Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(Space.s),
@@ -68,14 +72,14 @@ internal fun PlanFilterBar(model: PlanningModel, plan: PlanView, foldKeys: List<
                 // A narrow row only has room for it while there is something to clear.
                 val clearable = filter != PlanFilter() || model.search.isNotEmpty()
                 if (!narrow || clearable) ClearButton(model, clearable)
-                TextButton({ model.folds.foldAll(foldKeys) }, Modifier.testTag("plan-fold-all")) {
+                TextButton({ model.folds.foldAll(foldKeys) }, Modifier.testTag("$screen-fold-all")) {
                     Text("Recolher tudo")
                 }
-                TextButton({ model.folds.openAll(foldKeys) }, Modifier.testTag("plan-open-all")) {
+                TextButton({ model.folds.openAll(foldKeys) }, Modifier.testTag("$screen-open-all")) {
                     Text("Expandir tudo")
                 }
             }
-            if (narrow && model.filtersOpen) Choosers(model, plan, filter)
+            if (narrow && model.filtersOpen) Choosers(model, plan, filter, board)
         }
     }
 }
@@ -94,7 +98,7 @@ private fun ClearButton(model: PlanningModel, enabled: Boolean) {
 
 @Composable
 private fun FiltersToggle(model: PlanningModel, filter: PlanFilter) {
-    val chosen = with(filter) { listOfNotNull(subjectUid, collectionUid, lane, tag, due, parentUid).size }
+    val chosen = with(filter) { listOfNotNull(subjectUid, collectionUid, lane, markerUid, tag, due, parentUid).size }
     val count = if (chosen == 0) "" else " ($chosen)"
     OutlinedButton({ model.filtersOpen = !model.filtersOpen }, Modifier.testTag("filters-toggle")) {
         Text("Filtros$count ${if (model.filtersOpen) "▴" else "▾"}")
@@ -102,10 +106,12 @@ private fun FiltersToggle(model: PlanningModel, filter: PlanFilter) {
 }
 
 @Composable
-private fun Choosers(model: PlanningModel, plan: PlanView, filter: PlanFilter) {
-    val options = plan.filterOptions()
+private fun Choosers(model: PlanningModel, plan: PlanView, filter: PlanFilter, board: SubjectView?) {
+    val options = plan.filterOptions(board)
+
+    // Over everything chosen, so that a choice made on a board keeps what the other screens filter by.
     fun choose(change: PlanFilter.() -> PlanFilter) {
-        model.filter = filter.change()
+        model.filter = model.filter.within(plan).change()
     }
     FlowRow(
         Modifier.fillMaxWidth().testTag("plan-filters"),
@@ -113,21 +119,8 @@ private fun Choosers(model: PlanningModel, plan: PlanView, filter: PlanFilter) {
         verticalArrangement = Arrangement.spacedBy(Space.s),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        Chooser(
-            "filter-subject",
-            "Assunto",
-            filter.subjectUid?.let { plan.subject(it)?.title } ?: ANY_MASCULINE,
-            listOf(Choice(ANY_MASCULINE) { choose { copy(subjectUid = null) } }) +
-                plan.subjects.map { subject -> Choice(subject.title) { choose { copy(subjectUid = subject.uid) } } },
-        )
-        CollectionChooser(plan, filter, ::choose)
-        Chooser(
-            "filter-lane",
-            "Raia",
-            filter.lane ?: ANY_FEMININE,
-            listOf(Choice(ANY_FEMININE) { choose { copy(lane = null) } }) +
-                options.lanes.map { lane -> Choice(lane) { choose { copy(lane = lane) } } },
-        )
+        if (board == null) PlaceChoosers(plan, filter, options.lanes, ::choose)
+        MarkerChooser(plan, filter, ::choose)
         Chooser(
             "filter-tag",
             "Tag",
@@ -144,7 +137,8 @@ private fun Choosers(model: PlanningModel, plan: PlanView, filter: PlanFilter) {
         Chooser(
             "filter-parent",
             "Tarefa pai",
-            options.parents.firstOrNull { it.uid == filter.parentUid }?.let { cardName(it.id, it.title) }
+            // Among all of them: the one chosen on another screen may be of another subject.
+            plan.filterOptions().parents.firstOrNull { it.uid == filter.parentUid }?.let { cardName(it.id, it.title) }
                 ?: ANY_FEMININE,
             listOf(Choice(ANY_FEMININE) { choose { copy(parentUid = null) } }) +
                 options.parents.map { parent ->
@@ -152,6 +146,44 @@ private fun Choosers(model: PlanningModel, plan: PlanView, filter: PlanFilter) {
                 },
         )
     }
+}
+
+/** What says where a task is: its subject, the collection of the workspace and its lane. */
+@Composable
+private fun PlaceChoosers(
+    plan: PlanView,
+    filter: PlanFilter,
+    lanes: List<String>,
+    choose: (PlanFilter.() -> PlanFilter) -> Unit,
+) {
+    Chooser(
+        "filter-subject",
+        "Assunto",
+        filter.subjectUid?.let { plan.subject(it)?.title } ?: ANY_MASCULINE,
+        listOf(Choice(ANY_MASCULINE) { choose { copy(subjectUid = null) } }) +
+            plan.subjects.map { subject -> Choice(subject.title) { choose { copy(subjectUid = subject.uid) } } },
+    )
+    CollectionChooser(plan, filter, choose)
+    Chooser(
+        "filter-lane",
+        "Raia",
+        filter.lane ?: ANY_FEMININE,
+        listOf(Choice(ANY_FEMININE) { choose { copy(lane = null) } }) +
+            lanes.map { lane -> Choice(lane) { choose { copy(lane = lane) } } },
+    )
+}
+
+/** The categories of the tasks; it is only there while there is one. */
+@Composable
+private fun MarkerChooser(plan: PlanView, filter: PlanFilter, choose: (PlanFilter.() -> PlanFilter) -> Unit) {
+    if (plan.markers.isEmpty()) return
+    Chooser(
+        "filter-marker",
+        "Categoria",
+        plan.markers.firstOrNull { it.uid == filter.markerUid }?.title ?: ANY_FEMININE,
+        listOf(Choice(ANY_FEMININE) { choose { copy(markerUid = null) } }) +
+            plan.markers.map { marker -> Choice(marker.title) { choose { copy(markerUid = marker.uid) } } },
+    )
 }
 
 /** The collections of the workspaces the subjects belong to; it is only there once there is a collection. */

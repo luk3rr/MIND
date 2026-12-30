@@ -499,4 +499,88 @@ class BoardScreensTest {
         press("move-t0-s0-l2")
         assertTaskIn("s0-l2", "Funções")
     }
+
+    /** Three cards in the first lane: the middle one is a question, the others are theory. */
+    private fun ComposeUiTest.openMarkedBoard(width: Int = 1100) {
+        planning = ScriptedPlanning("Álgebra" to null, "Biologia" to 5)
+        runBlocking {
+            planning.createTask(TaskDraft("s0", "s0-l0", "Funções", markers = setOf("m0")))
+            planning.createTask(TaskDraft("s0", "s0-l0", "Limites", markers = setOf("m1")))
+            planning.createTask(TaskDraft("s0", "s0-l0", "Domínio", markers = setOf("m0", "m1"), tags = listOf("base")))
+        }
+        show(ScriptedCore(ScriptedStudy(cards(1)), planning = planning), width = width)
+        goTo(Section.PLANO)
+        waitForIdle()
+        press("band-s0")
+    }
+
+    private fun ComposeUiTest.pick(filter: String, index: Int) {
+        press("filter-$filter")
+        press("filter-$filter-$index")
+    }
+
+    @Test
+    fun theBoardFiltersByCategoryWithTheOtherFiltersAndClearsThem() = runComposeUiTest {
+        openMarkedBoard()
+        onNodeWithTag("filter-subject").assertDoesNotExist()
+        onNodeWithTag("filter-lane").assertDoesNotExist()
+        onNodeWithTag("filter-clear").assertIsNotEnabled()
+
+        pick("marker", 2)
+        onNodeWithTag("task-t0").assertDoesNotExist()
+        onNodeWithTag("task-t1").assertExists()
+        onNodeWithTag("task-t2").assertExists()
+        onNodeWithTag("lane-count-s0-l0").assertTextContains("2")
+        pick("tag", 1)
+        onNodeWithTag("task-t1").assertDoesNotExist()
+        onNodeWithTag("lane-count-s0-l0").assertTextContains("1")
+
+        press("filter-clear")
+        onNodeWithTag("lane-count-s0-l0").assertTextContains("3")
+        onNodeWithTag("plan-search").performTextInput("limi")
+        waitForIdle()
+        onNodeWithTag("lane-count-s0-l0").assertTextContains("1")
+    }
+
+    @Test
+    fun aCategoryChosenOnTheBoardHoldsInTheOtherScreensAndKeepsTheirFilters() = runComposeUiTest {
+        openMarkedBoard()
+        press("board-back")
+        pick("subject", 1)
+        press("band-s0")
+
+        pick("marker", 1)
+        press("board-back")
+
+        onNodeWithTag("subject-s1").assertDoesNotExist()
+        onNodeWithTag("task-t1").assertDoesNotExist()
+        goTo(Section.TAREFAS)
+        waitForIdle()
+        onNodeWithTag("tasks-count").assertTextContains("2 de 3")
+    }
+
+    @Test
+    fun aNarrowBoardKeepsItsFiltersBehindAButton() = runComposeUiTest {
+        openMarkedBoard(width = 400)
+        onNodeWithTag("filter-marker").assertDoesNotExist()
+        press("filters-toggle")
+        pick("marker", 2)
+        onNodeWithTag("filters-toggle").assertTextContains("Filtros (1)", substring = true)
+        onNodeWithTag("task-t0").assertDoesNotExist()
+    }
+
+    @Test
+    fun aCardDraggedOnAFilteredBoardLandsAmongTheCardsInSight() = runComposeUiTest {
+        openMarkedBoard()
+        pick("marker", 1)
+
+        dragWithMouse("task-t0", bounds("task-t2").bottomCenter - Offset(0f, 2f))
+
+        check(planning.placed == listOf("t0" to TaskPlace.After("t2"))) { planning.placed }
+        // The lane only has cards out of sight: the carried one goes after them.
+        press("filter-clear")
+        pick("marker", 2)
+        dragWithMouse("task-t1", bounds("lane-s0-l1").center)
+        check(planning.placed.last() == "t1" to TaskPlace.End) { planning.placed }
+    }
 }

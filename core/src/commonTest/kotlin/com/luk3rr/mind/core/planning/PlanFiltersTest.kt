@@ -109,6 +109,48 @@ class PlanFiltersTest {
     }
 
     @Test
+    fun aCategoryKeepsTheTasksThatHaveItAndCombinesWithTheOthers() {
+        val marked = SubjectView(
+            "m",
+            "M",
+            null,
+            current = false,
+            lanes = listOf(
+                LaneView(
+                    "l",
+                    "A fazer",
+                    LaneState.TODO,
+                    listOf(
+                        task("uma") { copy(markers = setOf("t")) },
+                        task("duas") { copy(markers = setOf("t", "q"), tags = listOf("base")) },
+                        task("nenhuma"),
+                    ),
+                ),
+            ),
+        )
+        val plan = PlanView(queue = listOf(marked), markers = listOf(MarkerView("t", "Teoria")))
+        fun foundIn(filter: PlanFilter) = plan.placedTasks().filter(filter::matches).map { it.task.uid }
+
+        assertEquals(listOf("uma", "duas"), foundIn(PlanFilter(markerUid = "t")))
+        assertEquals(listOf("duas"), foundIn(PlanFilter(markerUid = "q")))
+        assertEquals(listOf("duas"), foundIn(PlanFilter(markerUid = "t", tag = "base")))
+        assertEquals(PlanFilter(markerUid = "t"), PlanFilter(markerUid = "t").within(plan))
+        assertEquals(PlanFilter(), PlanFilter(markerUid = "gone").within(plan))
+    }
+
+    @Test
+    fun aBoardKeepsEveryLaneAndIgnoresWhereTheTasksAre() {
+        fun onBoard(filter: PlanFilter, typed: String = "") =
+            FIRST.foundLanes(filter, PlanSearch(typed)).map { lane -> lane.tasks.map { it.uid } }
+
+        val elsewhere = PlanFilter(subjectUid = "b", lane = "Feito", collectionUid = "c")
+        assertEquals(FIRST.lanes.map { lane -> lane.tasks.map { it.uid } }, onBoard(elsewhere))
+        assertEquals(listOf(listOf("pai"), emptyList(), emptyList()), onBoard(PlanFilter(tag = "prova")))
+        assertEquals(listOf(emptyList(), listOf("andando"), emptyList()), onBoard(PlanFilter(), "andando"))
+        assertEquals(listOf("prova"), PLAN.filterOptions(SECOND).tags)
+    }
+
+    @Test
     fun theProgressCountsTasksByTheStateOfTheirLanes() {
         assertEquals(Progress(done = 1, doing = 1, total = 4), FIRST.progress)
     }

@@ -22,6 +22,8 @@ data class PlanFilter(
     val parentUid: String? = null,
     /** A collection of workspaces: only the subjects that lead to a workspace in it. */
     val collectionUid: String? = null,
+    /** A category of task, which the code calls a marker. */
+    val markerUid: String? = null,
 )
 
 /** A task with where it is. */
@@ -44,10 +46,12 @@ fun PlanView.placedTasks(): List<PlacedTask> = subjects.flatMap { subject ->
     subject.lanes.flatMap { lane -> lane.tasks.map { PlacedTask(subject, lane, it) } }
 }
 
-fun PlanView.filterOptions(): FilterOptions {
-    val tasks = subjects.flatMap { it.tasks }
+/** What there is to filter by: in every subject, or only in the one whose board is open. */
+fun PlanView.filterOptions(board: SubjectView? = null): FilterOptions {
+    val among = board?.let(::listOf) ?: subjects
+    val tasks = among.flatMap { it.tasks }
     return FilterOptions(
-        subjects.flatMap { it.lanes }.map { it.title }.distinctBy { it.lowercase() },
+        among.flatMap { it.lanes }.map { it.title }.distinctBy { it.lowercase() },
         tasks.flatMap { it.tags }.distinctBy { it.lowercase() }.sortedWith(NaturalOrder),
         tasks.filter { it.children > 0 },
     )
@@ -62,7 +66,20 @@ fun PlanFilter.within(plan: PlanView): PlanFilter {
         tag = tag?.takeIf { wanted -> options.tags.any { it.equals(wanted, ignoreCase = true) } },
         parentUid = parentUid?.takeIf { wanted -> options.parents.any { it.uid == wanted } },
         collectionUid = collectionUid?.takeIf { wanted -> plan.collections.any { it.uid == wanted } },
+        markerUid = markerUid?.takeIf { wanted -> plan.markers.any { it.uid == wanted } },
     )
+}
+
+/** The filter without what says where a task is, which the board of one subject already does. */
+fun PlanFilter.onBoard(): PlanFilter = copy(subjectUid = null, collectionUid = null, lane = null)
+
+/** The lanes of the board of a subject, each with only the tasks the filters and the search leave. */
+fun SubjectView.foundLanes(filter: PlanFilter, search: PlanSearch): List<LaneView> {
+    val onBoard = filter.onBoard()
+    val named = !search.active || search.finds(this)
+    return lanes.map { lane ->
+        lane.copy(tasks = lane.tasks.filter { onBoard.holdsTask(it) && (named || search.finds(it)) })
+    }
 }
 
 fun PlanFilter.matches(placed: PlacedTask): Boolean = holdsPlace(placed) && holdsTask(placed.task)
@@ -76,7 +93,8 @@ private fun PlanFilter.holdsPlace(placed: PlacedTask): Boolean {
 private fun PlanFilter.holdsTask(task: TaskView): Boolean {
     val tagHolds = tag == null || task.tags.any { it.equals(tag, ignoreCase = true) }
     val parentHolds = parentUid == null || task.parent?.uid == parentUid
-    return tagHolds && parentHolds && holdsDue(task.due)
+    val markerHolds = markerUid == null || markerUid in task.markers
+    return tagHolds && parentHolds && markerHolds && holdsDue(task.due)
 }
 
 private fun PlanFilter.holdsDue(date: DueView?): Boolean = when (due) {

@@ -259,8 +259,10 @@ por um espaço maior. Todos têm a mesma altura, e um campo curto não carrega t
   assunto atual no meio, o seguinte com borda tracejada. No PC a roda do mouse a rola e as setas andam entre os assuntos.
 - Assuntos (Ciclo), raias (quadro) e estados (Tarefas) recolhem pelo cabeçalho, e o aparelho lembra. Uma raia ou estado
   recolhido continua recebendo o card arrastado, que vai para o fim.
-- A busca (nome de assunto ou tarefa, ID, `#tag`, marcador; sem acentos) vale no Ciclo e em Tarefas e mostra aberto o
-  que acha. Abaixo de 600 dp os filtros ficam atrás de "Filtros".
+- A busca (nome de assunto ou tarefa, ID, `#tag`, marcador; sem acentos) e os filtros valem no Ciclo, em Tarefas e no
+  quadro, são os mesmos nas três telas, e a busca mostra aberto o que acha. O quadro não tem Assunto, Coleção nem Raia,
+  que ele já separa, e a contagem da raia é a das tarefas à vista. Abaixo de 600 dp os filtros ficam atrás de
+  "Filtros".
 
 ## Largura das raias do quadro
 

@@ -43,3 +43,7 @@ class PlanFolds(private val memory: SessionMemory?) {
 /** Whether a state shows its tasks: what a search finds is always shown. */
 internal fun PlanningModel.stateOpen(state: LaneState): Boolean =
     search.isNotBlank() || !folds.isFolded(stateFold(state))
+
+/** Whether a lane of a board shows its tasks, with the same rule. */
+internal fun PlanningModel.laneOpen(laneUid: String): Boolean =
+    search.isNotBlank() || !folds.isFolded(laneFold(laneUid))

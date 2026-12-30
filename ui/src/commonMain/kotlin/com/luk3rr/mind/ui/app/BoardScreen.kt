@@ -42,7 +42,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.planning.LaneState
 import com.luk3rr.mind.core.planning.LaneView
+import com.luk3rr.mind.core.planning.PlanSearch
 import com.luk3rr.mind.core.planning.SubjectView
+import com.luk3rr.mind.core.planning.foundLanes
+import com.luk3rr.mind.core.planning.within
 import com.luk3rr.mind.ui.controls.BackLink
 import com.luk3rr.mind.ui.controls.Button
 import com.luk3rr.mind.ui.controls.Card
@@ -79,9 +82,13 @@ private fun stateColor(state: LaneState): Color = when (state) {
 @Composable
 internal fun BoardScreen(model: PlanningModel, subject: SubjectView, openWorkspace: (Int) -> Unit) {
     val drag = remember(model, subject.uid) { BoardDrag() }
+    val plan = model.plan ?: return
+    val filter = model.filter.within(plan)
+    // A card is carried among the cards in sight.
+    val lanes = subject.foundLanes(filter, PlanSearch(model.search, plan.markers))
     SideEffect {
-        drag.lanes = subject.lanes
-        drag.folded = { model.folds.isFolded(laneFold(it)) }
+        drag.lanes = lanes
+        drag.folded = { !model.laneOpen(it) }
     }
     val scroll = rememberScrollState()
     val across = rememberScrollState()
@@ -98,8 +105,8 @@ internal fun BoardScreen(model: PlanningModel, subject: SubjectView, openWorkspa
             BackLink("Ciclo", "board-back", onBack = model::closeBoard)
             BoardHeader(model, subject, openWorkspace)
             SubjectProgress(subject)
-            FoldAll(model, subject.lanes.map { laneFold(it.uid) })
-            Lanes(model, subject, drag, across)
+            PlanFilterBar(model, plan, subject.lanes.map { laneFold(it.uid) }, board = subject)
+            Lanes(model, subject, lanes, drag, across)
         }
         HorizontalScrollbar(across, Modifier.align(Alignment.BottomCenter).fillMaxWidth().testTag("board-scrollbar"))
         CarriedCard(model, drag)
@@ -145,15 +152,6 @@ private fun BoardHeader(model: PlanningModel, subject: SubjectView, openWorkspac
     }
 }
 
-/** Folds or opens every lane of the board at once. */
-@Composable
-private fun FoldAll(model: PlanningModel, keys: List<String>) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
-        TextButton({ model.folds.foldAll(keys) }, Modifier.testTag("board-fold-all")) { Text("Recolher tudo") }
-        TextButton({ model.folds.openAll(keys) }, Modifier.testTag("board-open-all")) { Text("Expandir tudo") }
-    }
-}
-
 /** Where the subject stands in the queue, and what changes it. */
 @Composable
 private fun SubjectActions(model: PlanningModel, subject: SubjectView, concluded: Boolean) {
@@ -187,15 +185,21 @@ private fun SubjectActions(model: PlanningModel, subject: SubjectView, concluded
  * least are reached by scrolling across. A narrow screen stacks them instead.
  */
 @Composable
-private fun Lanes(model: PlanningModel, subject: SubjectView, drag: BoardDrag, across: ScrollState) {
+private fun Lanes(
+    model: PlanningModel,
+    subject: SubjectView,
+    lanes: List<LaneView>,
+    drag: BoardDrag,
+    across: ScrollState,
+) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         if (maxWidth < STACKED_BELOW) {
             val full = maxWidth
             Column(Modifier.dragsCards(drag, model.canWrite), verticalArrangement = Arrangement.spacedBy(Space.m)) {
-                subject.lanes.forEach { lane -> Lane(model, subject, lane, drag, full) }
+                lanes.forEach { lane -> Lane(model, subject, lanes, lane, drag, full) }
             }
         } else {
-            val count = subject.lanes.size.coerceAtLeast(1)
+            val count = lanes.size.coerceAtLeast(1)
             // Whole pixels, rounded down, so that lanes which fit never leave a pixel to scroll.
             val share = with(LocalDensity.current) {
                 ((constraints.maxWidth - Space.m.roundToPx() * (count - 1)) / count).toDp()
@@ -208,20 +212,27 @@ private fun Lanes(model: PlanningModel, subject: SubjectView, drag: BoardDrag, a
                 Modifier.horizontalScroll(across).dragsCards(drag, model.canWrite).padding(bottom = room),
                 horizontalArrangement = Arrangement.spacedBy(Space.m),
             ) {
-                subject.lanes.forEach { lane -> Lane(model, subject, lane, drag, width) }
+                lanes.forEach { lane -> Lane(model, subject, lanes, lane, drag, width) }
             }
         }
     }
 }
 
 @Composable
-private fun Lane(model: PlanningModel, subject: SubjectView, lane: LaneView, drag: BoardDrag, width: Dp) {
+private fun Lane(
+    model: PlanningModel,
+    subject: SubjectView,
+    lanes: List<LaneView>,
+    lane: LaneView,
+    drag: BoardDrag,
+    width: Dp,
+) {
     val target = if (drag.over == lane.uid) {
         Modifier.border(2.dp, LocalPalette.current.accent, RoundedCornerShape(Corners.panel))
     } else {
         Modifier
     }
-    val open = !model.folds.isFolded(laneFold(lane.uid))
+    val open = model.laneOpen(lane.uid)
     Card(Modifier.width(width).then(drag.lane(lane.uid)).then(target).testTag("lane-${lane.uid}")) {
         Column(Modifier.padding(Space.s), verticalArrangement = Arrangement.spacedBy(Space.s)) {
             Row(
@@ -245,7 +256,7 @@ private fun Lane(model: PlanningModel, subject: SubjectView, lane: LaneView, dra
                 Pill(stateName(lane.state), stateColor(lane.state))
             }
             if (open) {
-                LaneTasks(model, subject, lane, drag)
+                LaneTasks(model, lanes, lane, drag)
                 TextButton(
                     { model.boards.newTask(subject.uid, lane.uid) },
                     Modifier.testTag("lane-add-${lane.uid}"),
@@ -261,8 +272,8 @@ private fun Lane(model: PlanningModel, subject: SubjectView, lane: LaneView, dra
 
 /** The cards of a lane, with the space opened where the carried one would land. */
 @Composable
-private fun LaneTasks(model: PlanningModel, subject: SubjectView, lane: LaneView, drag: BoardDrag) {
-    val moves = CardMoves(subject.lanes, drag)
+private fun LaneTasks(model: PlanningModel, board: List<LaneView>, lane: LaneView, drag: BoardDrag) {
+    val moves = CardMoves(board, drag)
     val tasks = lane.tasks.filter { it.uid != drag.task?.uid }
     val gap = drag.slot?.takeIf { it.laneUid == lane.uid }?.index
     tasks.forEachIndexed { index, task ->

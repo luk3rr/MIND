@@ -163,7 +163,9 @@ internal class BoardDrag {
         val target = slot?.takeIf { it != home } ?: return null
         val others = lanes.firstOrNull { it.uid == target.laneUid }?.tasks?.filter { it.uid != carried.uid }.orEmpty()
         val before = others.getOrNull(target.index - 1)
-        return Landing(carried.uid, target.laneUid, before?.let { TaskPlace.After(it.uid) } ?: TaskPlace.Start)
+        // Where none is in sight, the lane may still have cards a filter hides: the carried one goes after them.
+        val first = if (others.isEmpty()) TaskPlace.End else TaskPlace.Start
+        return Landing(carried.uid, target.laneUid, before?.let { TaskPlace.After(it.uid) } ?: first)
     }
 
     fun clear() {
