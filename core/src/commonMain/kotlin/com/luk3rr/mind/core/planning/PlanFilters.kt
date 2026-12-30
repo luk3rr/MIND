@@ -6,6 +6,7 @@
 
 package com.luk3rr.mind.core.planning
 
+import com.luk3rr.mind.core.listing.NaturalOrder
 import com.luk3rr.mind.core.listing.plain
 
 /** Which due dates are wanted. */
@@ -47,7 +48,7 @@ fun PlanView.filterOptions(): FilterOptions {
     val tasks = subjects.flatMap { it.tasks }
     return FilterOptions(
         subjects.flatMap { it.lanes }.map { it.title }.distinctBy { it.lowercase() },
-        tasks.flatMap { it.tags }.distinctBy { it.lowercase() }.sortedBy { it.lowercase() },
+        tasks.flatMap { it.tags }.distinctBy { it.lowercase() }.sortedWith(NaturalOrder),
         tasks.filter { it.children > 0 },
     )
 }

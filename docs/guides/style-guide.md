@@ -175,6 +175,14 @@ Vale para as três letras do app, o tamanho de fonte e de exibição do sistema 
   camadas, o texto que a identifica em cima e as demais colunas embaixo, sem cabeçalho e com o nome antes de cada
   número. Nos Itens, o texto tem no máximo duas linhas, com reticências, e o "Editar" passa para dentro do "Mais".
 
+## Ordem por nome
+
+Toda lista ordenada por nome ou título usa a ordem natural do `core` (`NaturalKey`, `NaturalOrder`, `sortedByName`):
+números contam pelo valor ("2." antes de "10.", "Capítulo 2" antes de "Capítulo 10", "1" antes de "01"), quem começa
+com número vem antes de quem começa com letra, e maiúsculas e acentos não contam. Não ordene nomes com `lowercase()`,
+`sorted()` ou só com o `ORDER BY` do banco: o SQL pode entregar as linhas, mas a ordem que se vê é a do comparador.
+A ordem manual (fila, raias, cards, marcadores) e as ordens por data não mudam.
+
 ## Seleção em lote
 
 Listas em cartões com capa entram num modo ("Selecionar" mostra as caixas); tabelas e a Revisão têm as caixas sempre.

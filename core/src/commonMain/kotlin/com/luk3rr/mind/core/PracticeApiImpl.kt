@@ -28,6 +28,7 @@ import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.StudyFacets
 import com.luk3rr.mind.core.contract.StudyFilter
 import com.luk3rr.mind.core.contract.WorkspaceOnlyInput
+import com.luk3rr.mind.core.listing.sortedByName
 import com.luk3rr.mind.core.practice.PracticeService
 import com.luk3rr.mind.core.practice.PracticeSettingsRules
 import com.luk3rr.mind.core.store.CardFilter
@@ -79,8 +80,8 @@ internal class PracticeApiImpl(private val stores: OpenWorkspaces, clock: Clock,
 private fun StudyFilter?.toFilter() = CardFilter(this?.topicId, this?.materialId, this?.subtype)
 
 internal fun FacetCounts.toDto() = StudyFacets(
-    topics = topics.map { Facet(JsonPrimitive(it.id), it.label, it.count) },
-    materials = materials.map { Facet(JsonPrimitive(it.id), it.label, it.count) },
+    topics = topics.sortedByName { it.label }.map { Facet(JsonPrimitive(it.id), it.label, it.count) },
+    materials = materials.sortedByName { it.label }.map { Facet(JsonPrimitive(it.id), it.label, it.count) },
     subtypes = subtypes.map { Facet(JsonPrimitive(it.label), it.label, it.count) },
     cards = cards,
     questions = questions,

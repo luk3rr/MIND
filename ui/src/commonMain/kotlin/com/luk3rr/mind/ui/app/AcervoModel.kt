@@ -19,7 +19,8 @@ import com.luk3rr.mind.core.acervo.CatalogView
 import com.luk3rr.mind.core.acervo.ScanProgress
 import com.luk3rr.mind.core.acervo.ScanReport
 import com.luk3rr.mind.core.contract.Result
-import com.luk3rr.mind.core.listing.plain
+import com.luk3rr.mind.core.listing.NaturalKey
+import com.luk3rr.mind.core.listing.NaturalOrder
 import com.luk3rr.mind.core.listing.sliceOf
 import com.luk3rr.mind.core.sync.FilesStatus
 import com.luk3rr.mind.ui.reader.InkSettings
@@ -82,7 +83,7 @@ internal fun visibleBooks(
 ): List<BookView> {
     val shown = all.filter(filter::accepts)
     val found = sliceOf(shown, query, 1, shown.size.coerceAtLeast(1)) { "${it.title} ${it.author}" }.matched
-    val byName = compareBy<BookView> { plain(it.title) }.thenBy { it.relPath }
+    val byName = compareBy<BookView> { NaturalKey(it.title) }.thenBy(NaturalOrder) { it.relPath }
     return when (order) {
         BookOrder.NAME -> found.sortedWith(byName)
 

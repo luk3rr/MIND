@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.contract.MaterialView
+import com.luk3rr.mind.core.listing.sortedByName
 import com.luk3rr.mind.ui.controls.OutlinedButton
 import com.luk3rr.mind.ui.controls.TOUCH_TARGET
 
@@ -29,8 +30,8 @@ enum class MaterialOrder(val label: String) {
 
     fun sort(materials: List<MaterialView>): List<MaterialView> = when (this) {
         RECENT -> materials
-        NAME -> materials.sortedBy { it.title.lowercase() }
-        NAME_REVERSED -> materials.sortedByDescending { it.title.lowercase() }
+        NAME -> materials.sortedByName { it.title }
+        NAME_REVERSED -> materials.sortedByName { it.title }.asReversed()
     }
 }
 

@@ -7,6 +7,7 @@
 package com.luk3rr.mind.core.mcp
 
 import com.luk3rr.mind.core.contract.Result
+import com.luk3rr.mind.core.listing.sortedByName
 import com.luk3rr.mind.core.planning.PlanView
 import com.luk3rr.mind.core.planning.TaskLabels
 import com.luk3rr.mind.core.planning.TaskView
@@ -122,7 +123,7 @@ private fun tagsJson(plan: PlanView): JsonElement = buildJsonObject {
     put(
         "tags",
         JsonArray(
-            counts.entries.sortedBy { it.key }.map { (tag, count) ->
+            counts.entries.sortedByName { it.key }.map { (tag, count) ->
                 buildJsonObject {
                     put("tag", tag)
                     put("count", count)

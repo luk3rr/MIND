@@ -210,4 +210,22 @@ class StatsServiceTest {
     fun withoutMaterialsThereIsNothingToSuggest() = runTest {
         assertTrue(stats(Figures()).materials(W).data().materials.isEmpty())
     }
+
+    @Test
+    fun topicsMaterialsAndTiesAreInTheNaturalOrderOfTheirNames() = runTest {
+        val names = listOf("10. Dez", "1. Um", "2. Dois")
+        val ordered = listOf("1. Um", "2. Dois", "10. Dez")
+        val ids = names.indices.map { it + 1 }
+        val tally = ids.associate { (it as Int?) to Tally(10, 1) }
+        val topics = TopicFigures(tally, emptyMap(), ids.zip(names).toMap(), emptySet(), emptyMap())
+        val materials = MaterialFigures(ids.zip(names), emptyList(), emptyMap(), emptyMap(), emptySet())
+        val wrong = ids.zip(names).map { (id, name) -> ConfidentWrong(id, name, 1) }
+        val api = stats(Figures(topics = topics, materials = materials, wrong = wrong))
+
+        val overview = api.overview(W).data()
+        assertEquals(ordered, overview.topics.map { it.name })
+        assertEquals(ordered, overview.weakest.map { it.name })
+        assertEquals(ordered, api.materials(W).data().materials.map { it.title })
+        assertEquals(ordered, api.calibration(StatsCalibrationInput(1)).data().topics.map { it.name })
+    }
 }

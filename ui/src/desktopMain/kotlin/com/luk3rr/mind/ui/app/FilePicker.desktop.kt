@@ -6,6 +6,7 @@
 
 package com.luk3rr.mind.ui.app
 
+import com.luk3rr.mind.core.listing.sortedByName
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.awt.FileDialog
@@ -28,7 +29,7 @@ suspend fun pickFilesDialog(extensions: List<String>): List<PickedItem> = withCo
     dialog.isMultipleMode = true
     dialog.setFilenameFilter { _, name -> name.substringAfterLast('.', "").lowercase() in extensions }
     dialog.isVisible = true
-    dialog.files.filter { it.isFile }.map(::pickedItem)
+    dialog.files.filter { it.isFile }.sortedByName { it.name }.map(::pickedItem)
 }
 
 /** Asks where to save a file and writes the bytes there; `false` when the person gave up. */

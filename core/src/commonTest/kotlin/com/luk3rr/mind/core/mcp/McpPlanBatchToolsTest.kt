@@ -127,4 +127,11 @@ class McpPlanBatchToolsTest {
         assertEquals("Revisando", cards().single().of("lane"))
         refused("rename_plan_lane", """{"laneUid":"nada","title":"x"}""")
     }
+
+    @Test
+    fun theTagsOfTheBoardsAreInTheNaturalOrderOfTheirNames() = runTest {
+        card(subject(), "um", ""","tags":["10","2","1"]""")
+        assertEquals(listOf("1", "2", "10"), tags().map { it.first })
+        assertEquals(listOf("1", "2", "10"), cards().single()["tags"]!!.jsonArray.map { it.jsonPrimitive.content })
+    }
 }

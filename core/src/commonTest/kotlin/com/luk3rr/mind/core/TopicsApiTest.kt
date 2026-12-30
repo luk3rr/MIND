@@ -95,4 +95,11 @@ class TopicsApiTest {
         assertEquals("", collapseSpaces(" \n "))
         assertEquals("já", collapseSpaces("já"))
     }
+
+    @Test
+    fun topicsThatStartWithANumberAreListedByItsValue() = runTest {
+        val memory = MemoryWorkspace().apply { topics = mapOf(1 to "10. Dez", 2 to "1. Um", 3 to "2. Dois") }
+        val listed = openCore(memory).topics.list(WorkspaceOnlyInput(1)).data().topics
+        assertEquals(listOf("1. Um", "2. Dois", "10. Dez"), listed.map { it.name })
+    }
 }

@@ -6,6 +6,8 @@
 
 package com.luk3rr.mind.core.planning
 
+import com.luk3rr.mind.core.listing.NaturalOrder
+
 private val LANE_ORDER = compareBy<LaneRow>({ it.rank }, { it.uid })
 private val TASK_ORDER = compareBy<TaskRow>({ it.rank }, { it.uid })
 private val MARKER_ORDER = compareBy<MarkerRow>({ it.rank }, { it.uid })
@@ -49,7 +51,7 @@ internal object BoardRules {
                 title = task.title,
                 markers = marked[task.uid].orEmpty(),
                 description = task.notes.description,
-                tags = tagged[task.uid].orEmpty().sortedBy { it.key }.map { it.title },
+                tags = tagged[task.uid].orEmpty().map { it.title }.sortedWith(NaturalOrder),
                 due = task.notes.dueDate?.let { DueView(it, it < today && lane.state != LaneState.DONE, it < today) },
                 parent = parents[task.uid]?.let { TaskRef(it.uid, it.title, idOf(it)) },
                 children = own.size,

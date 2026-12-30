@@ -144,4 +144,15 @@ class StudyApiTest {
         }
         assertTrue(core.study.rate(StudyRateInput(1, 1, 3)) is Result.Fail)
     }
+
+    @Test
+    fun theFacetsOfTheQueueAreInTheNaturalOrderOfTheirNames() = runTest {
+        val names = listOf("10. Dez", "1. Um", "2. Dois").mapIndexed { at, name -> NamedCount(at + 1, name, 1) }
+        val reads = object : StudyReads by TwoCards() {
+            override suspend fun facets() = FacetCounts(names, names, emptyList(), 0, 0)
+        }
+        val facets = open(cards(reads)).study.today(StudyTodayInput(1)).data().facets
+        assertEquals(listOf("1. Um", "2. Dois", "10. Dez"), facets.topics.map { it.label })
+        assertEquals(listOf("1. Um", "2. Dois", "10. Dez"), facets.materials.map { it.label })
+    }
 }

@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.contract.TopicInfo
+import com.luk3rr.mind.core.listing.NaturalOrder
 import com.luk3rr.mind.core.listing.sliceOf
 import com.luk3rr.mind.ui.controls.OutlinedButton
 import com.luk3rr.mind.ui.controls.OutlinedTextField
@@ -34,9 +35,13 @@ private const val SUGGESTIONS = 6
 val LocalTopicSource = staticCompositionLocalOf<(suspend () -> List<TopicInfo>)?> { null }
 
 /** The topics worth suggesting for what was typed, the ones with more items first. */
-private fun suggestions(topics: List<TopicInfo>, typed: String, all: Boolean): List<TopicInfo> {
+internal fun suggestions(topics: List<TopicInfo>, typed: String, all: Boolean): List<TopicInfo> {
     if (typed.isBlank() && !all) return emptyList()
-    val ordered = topics.sortedWith(compareByDescending<TopicInfo> { it.cards + it.questions }.thenBy { it.name })
+    val ordered = topics.sortedWith(
+        compareByDescending<TopicInfo> {
+            it.cards + it.questions
+        }.thenBy(NaturalOrder) { it.name },
+    )
     if (all) return ordered
     return sliceOf(ordered, typed, 1, SUGGESTIONS) { it.name }.items.filter { it.name != typed }
 }

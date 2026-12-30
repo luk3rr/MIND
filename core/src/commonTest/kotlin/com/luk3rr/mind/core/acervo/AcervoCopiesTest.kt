@@ -245,4 +245,13 @@ class AcervoCopiesTest {
         files.put("mine.pdf", size = 101, content = "changed")
         assertEquals(null, copies.served(ROOT, "sha:mine"))
     }
+
+    @Test
+    fun theOtherDevicesThatHaveABookAreInTheNaturalOrderOfTheirNames() = runTest {
+        remote("r1", "other")
+        edit {
+            copy(copies = listOf("PC 10", "PC 2").map { BookCopyRow("r1", it, it, AT) })
+        }
+        assertEquals(listOf("PC 2", "PC 10"), views().getValue("r1").elsewhere)
+    }
 }

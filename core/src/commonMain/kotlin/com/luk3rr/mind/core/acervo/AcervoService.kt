@@ -12,6 +12,7 @@ import com.luk3rr.mind.core.contract.EmptyOutput
 import com.luk3rr.mind.core.contract.ErrorCode
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.fail
+import com.luk3rr.mind.core.listing.NaturalOrder
 import com.luk3rr.mind.core.reader.PdfDocuments
 import com.luk3rr.mind.core.store.AcervoRows
 import com.luk3rr.mind.core.store.BookFileRow
@@ -85,7 +86,7 @@ internal class AcervoService(
             renamed = book.customTitle != null,
             here = false,
             elsewhere = rows.copies.filter { it.bookUid == book.uid && !it.deleted && it.device != rows.device }
-                .map { it.deviceName }.sorted(),
+                .map { it.deviceName }.sortedWith(NaturalOrder),
             wished = book.uid in rows.wishes,
         )
         return if (file == null) onDisk else withFile(onDisk, file)

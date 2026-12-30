@@ -43,8 +43,8 @@ import com.luk3rr.mind.core.contract.MaterialView
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.WorkspaceInfo
 import com.luk3rr.mind.core.contract.WorkspaceOnlyInput
-import com.luk3rr.mind.core.listing.plain
 import com.luk3rr.mind.core.listing.sliceOf
+import com.luk3rr.mind.core.listing.sortedByName
 import com.luk3rr.mind.ui.controls.OutlinedTextField
 import com.luk3rr.mind.ui.controls.TOUCH_TARGET
 import com.luk3rr.mind.ui.controls.TextButton
@@ -106,7 +106,7 @@ internal fun pdfGroups(
     val above = lately.map { it.key }.toSet()
     fun found(choices: List<PdfChoice>) =
         sliceOf(choices, query, 1, choices.size.coerceAtLeast(1)) { "${it.title} ${it.author}" }.matched
-    fun rest(choices: List<PdfChoice>) = found(choices.filter { it.key !in above }).sortedBy { plain(it.title) }
+    fun rest(choices: List<PdfChoice>) = found(choices.filter { it.key !in above }).sortedByName { it.title }
     return listOf(
         PdfGroup("Recentes", found(lately)),
         PdfGroup("Materiais de ${workspace.orEmpty()}", rest(materials)),

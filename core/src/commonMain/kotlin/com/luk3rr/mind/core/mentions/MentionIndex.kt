@@ -6,6 +6,7 @@
 
 package com.luk3rr.mind.core.mentions
 
+import com.luk3rr.mind.core.listing.NaturalKey
 import com.luk3rr.mind.core.listing.plain
 
 /** Whether what a mention points to can be reached from this device. */
@@ -99,7 +100,7 @@ class MentionIndex(
             .sortedWith(
                 compareBy<MentionTarget> { preferred == null || it.workspaceId != preferred }
                     .thenBy { !plain(it.name).startsWith(typed) }
-                    .thenBy { plain(it.name) },
+                    .thenBy { NaturalKey(it.name) },
             )
             .take(limit)
             .toList()

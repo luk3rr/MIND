@@ -192,4 +192,11 @@ class McpImportToolsTest {
         assertEquals(listOf("a", "b", "c"), materials().map { it.title })
         assertEquals(listOf(listOf("LOTE")), materials().map { it.tags }.distinct())
     }
+
+    @Test
+    fun theFilesOfAFolderAreImportedInTheNaturalOrderOfTheirNames() {
+        listOf("10. dez.txt", "1. um.txt", "2. dois.txt").forEach { file(folder, "numerados/$it") }
+        val listed = DiskImportFiles().folder("${folder.path}/numerados", recursive = false) as Result.Ok
+        assertEquals(listOf("1. um.txt", "2. dois.txt", "10. dez.txt"), listed.data.files.map { it.name })
+    }
 }

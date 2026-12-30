@@ -12,6 +12,7 @@ import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.WorkspaceOnlyInput
 import com.luk3rr.mind.core.library.MAX_TAG
 import com.luk3rr.mind.core.library.MAX_TAGS
+import com.luk3rr.mind.core.listing.NaturalOrder
 import com.luk3rr.mind.core.text.capitalTag
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
@@ -37,7 +38,7 @@ private class TagPlan(val material: MaterialView, val add: List<String>, val rem
     val result: List<String>
         get() {
             val gone = (remove + add).map { it.lowercase() }.toSet()
-            return (material.tags.filter { it.lowercase() !in gone } + add).sortedBy { it.lowercase() }
+            return (material.tags.filter { it.lowercase() !in gone } + add).sortedWith(NaturalOrder)
         }
 }
 

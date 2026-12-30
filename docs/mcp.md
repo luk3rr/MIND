@@ -69,6 +69,9 @@ Dois aparelhos sem contato podem dar o mesmo número: na sincronização o card 
 |---|---|---|
 | `server_info` | nenhum | Versão do app e dos bancos (`schemas`), protocolo, `readOnly`, `writeToolsEnabled` e as listas `tools` e `writeTools` do que está ligado agora |
 
+As listas ordenadas por nome (workspaces, tópicos, etiquetas) saem em ordem natural: "2." antes de "10.", números
+antes de letras, sem diferenciar maiúsculas nem acentos.
+
 ### Importar arquivos deste computador
 
 | Ferramenta | Argumentos | O que faz |
@@ -81,7 +84,7 @@ Dois aparelhos sem contato podem dar o mesmo número: na sincronização o card 
   material que existe (`duplicate: true` ou `duplicates[].materialId`) e as etiquetas dele não mudam. Dois arquivos
   iguais na mesma chamada entram uma vez (`sameContentAs`).
 - O caminho tem de ser absoluto. Peça à IA só os arquivos que você quer no app.
-- `import_materials_dir` aceita no máximo 100 arquivos por chamada, ignora arquivos e pastas ocultos, não segue atalhos
+- `import_materials_dir` importa em ordem natural de caminho, aceita no máximo 100 arquivos por chamada, ignora arquivos e pastas ocultos, não segue atalhos
   de pasta e lista em `errors` o que não pôde entrar.
 - `dryRun` diz o que entraria, o que é duplicata e o que seria recusado, sem copiar nada.
 

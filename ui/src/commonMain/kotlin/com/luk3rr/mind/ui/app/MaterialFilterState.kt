@@ -13,6 +13,7 @@ import com.luk3rr.mind.core.contract.MaterialList
 import com.luk3rr.mind.core.contract.MaterialView
 import com.luk3rr.mind.core.library.MaterialFilter
 import com.luk3rr.mind.core.library.filteredBy
+import com.luk3rr.mind.core.listing.NaturalOrder
 
 /** The tags in use in a workspace and the ones the person chose to see; shared by the screens that list materials. */
 class MaterialFilterState {
@@ -47,7 +48,7 @@ class MaterialFilterState {
     fun apply(materials: List<MaterialView>): List<MaterialView> = materials.filteredBy(filter)
 
     /** "tags #prova #lista", what narrows the list; empty when nothing does. */
-    fun description(): String = filter.tags.sortedBy { it.lowercase() }.takeIf { it.isNotEmpty() }
+    fun description(): String = filter.tags.sortedWith(NaturalOrder).takeIf { it.isNotEmpty() }
         ?.joinToString(" ") { "#$it" }?.let { (if (filter.tags.size == 1) "tag " else "tags ") + it }.orEmpty()
 
     /** "2 de 9 materiais" while the list is narrowed; `null` when it is not. */

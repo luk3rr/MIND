@@ -139,4 +139,12 @@ class WorkspacesApiTest {
         assertIs<Result.Fail>(core.workspaces.delete(WorkspaceDeleteInput(1)))
         assertEquals(1, factory.app.rows.size)
     }
+
+    @Test
+    fun workspacesThatStartWithANumberAreListedByItsValue() = runTest {
+        val core = openCore(MemoryWorkspace(), counting(), MemoryApp())
+        listOf("10. Dez", "1. Um", "2. Dois").forEach { core.workspaces.create(WorkspaceCreateInput(it)).data() }
+        val listed = core.listWorkspaces().data().workspaces.map { it.name }
+        assertEquals(listOf("1. Um", "2. Dois", "10. Dez", "One"), listed)
+    }
 }

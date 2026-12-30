@@ -19,6 +19,7 @@ import com.luk3rr.mind.core.contract.TopicInfo
 import com.luk3rr.mind.core.contract.WorkspaceOnlyInput
 import com.luk3rr.mind.core.listing.ItemFilter
 import com.luk3rr.mind.core.listing.ListSlice
+import com.luk3rr.mind.core.listing.sortedByName
 import com.luk3rr.mind.core.study.clozePlain
 
 private const val ITEMS_PER_PAGE = 20
@@ -57,7 +58,7 @@ class ItemsModel(private val core: CoreApi, private val workspaceId: Int) {
     val materials: List<Pair<Int, String>>
         get() = all.mapNotNull { item -> item.materialId?.let { it to item.material.orEmpty() } }
             .distinctBy { it.first }
-            .sortedBy { it.second.lowercase() }
+            .sortedByName { it.second }
 
     /** How many items still in use have no topic. */
     val withoutTopic: Int get() = all.count { it.topicId == null && it.status != "discarded" }

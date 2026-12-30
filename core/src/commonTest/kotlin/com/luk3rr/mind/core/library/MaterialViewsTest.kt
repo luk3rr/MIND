@@ -84,4 +84,11 @@ class MaterialViewsTest {
         assertEquals(32, matchQuery((1..40).joinToString(" ") { "t$it" })?.split(" OR ")?.size)
         assertEquals("\"rochas\" OR \"ígneas\" OR \"OR\"", matchQuery("rochas \"ígneas\" OR"))
     }
+
+    @Test
+    fun theTagsAreListedInTheNaturalOrderOfTheirNames() {
+        val tagged = row().copy(tags = listOf("Aula 10", "aula 2", "Ética", "1"))
+        assertEquals(listOf("1", "aula 2", "Aula 10", "Ética"), tagsInUse(listOf(tagged)))
+        assertEquals(listOf("1", "aula 2", "Aula 10", "Ética"), viewOf(tagged).tags)
+    }
 }

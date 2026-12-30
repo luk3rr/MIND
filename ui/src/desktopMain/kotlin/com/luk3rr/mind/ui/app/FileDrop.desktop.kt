@@ -17,6 +17,7 @@ import androidx.compose.ui.draganddrop.DragAndDropEvent
 import androidx.compose.ui.draganddrop.DragAndDropTarget
 import androidx.compose.ui.draganddrop.DragData
 import androidx.compose.ui.draganddrop.dragData
+import com.luk3rr.mind.core.listing.sortedByName
 import java.io.File
 import java.net.URI
 import java.nio.file.Files
@@ -45,7 +46,8 @@ fun droppedTree(paths: List<File>, extensions: List<String>, limit: Int = MAX_DR
                 .onEnter { !Files.isSymbolicLink(it.toPath()) }
                 .filter { it.isFile && !Files.isSymbolicLink(it.toPath()) }
                 .filter { it.extension.lowercase() in extensions }
-                .sortedBy { it.path }
+                .toList()
+                .sortedByName { it.path }
                 .forEach(::take)
         }
     }

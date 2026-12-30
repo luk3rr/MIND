@@ -247,4 +247,15 @@ class CollectionsServiceTest {
         assertEquals(ErrorCode.OPEN_FAILED, failure(NoCollections.create("A")).code)
         assertEquals(ErrorCode.OPEN_FAILED, failure(NoCollections.setMembership(1, emptySet())).code)
     }
+
+    @Test
+    fun collectionsThatStartWithANumberAreListedByItsValue() = runTest {
+        val collections = Collections()
+
+        collections.api.create("10. Dez").data()
+        collections.api.create("1. Um").data()
+        val view = collections.api.create("2. Dois").data()
+
+        assertEquals(listOf("1. Um", "2. Dois", "10. Dez"), view.names())
+    }
 }

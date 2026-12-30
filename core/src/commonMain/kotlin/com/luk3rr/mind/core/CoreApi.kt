@@ -26,6 +26,7 @@ import com.luk3rr.mind.core.importing.ImportFormats
 import com.luk3rr.mind.core.importing.ImportService
 import com.luk3rr.mind.core.ingestion.MaterialImportService
 import com.luk3rr.mind.core.jobs.JobRunner
+import com.luk3rr.mind.core.listing.sortedByName
 import com.luk3rr.mind.core.llm.AppModelBook
 import com.luk3rr.mind.core.llm.GuardedProvider
 import com.luk3rr.mind.core.llm.LlmProvider
@@ -194,7 +195,7 @@ class DefaultCoreApi(
     known: KnownMigrations,
     tzOffset: TzOffset = UTC,
     ids: IdSource = RandomIds,
-    normalizer: TextNormalizer = TextNormalizer.None,
+    private val normalizer: TextNormalizer = TextNormalizer.None,
     formats: ImportFormats = ImportFormats.None,
     private val appVersion: String = "0.0.0",
     private val http: HttpFetch = HttpFetch.None,
@@ -471,6 +472,8 @@ class DefaultCoreApi(
             stores.appMigrationProblem(store.appliedMigrations())
                 ?: run {
                     val (archived, active) = store.workspaces()
+                        // The compatibility forms of letters (full width, ligatures) sort as the plain ones.
+                        .sortedByName { normalizer.nfkc(it.name) }
                         .map { WorkspaceInfo(it.id, it.name, it.createdAt, it.archivedAt) }
                         .partition { it.archivedAt != null }
                     Result.Ok(WorkspaceList(active, archived))

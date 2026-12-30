@@ -72,4 +72,12 @@ class DroppedTreeTest {
         val result = droppedTree(listOf(File(root, "a.pdf")), listOf("pdf"))
         assertEquals("a", result.items.single().read().decodeToString())
     }
+
+    @Test
+    fun theFilesOfADroppedFolderComeInTheNaturalOrderOfTheirNames() {
+        val root = Files.createTempDirectory("multi-order").toFile().also { temporary += it }
+        listOf("10. dez.pdf", "1. um.pdf", "2. dois.pdf").forEach { File(root, it).writeText("x") }
+        val result = droppedTree(listOf(root), listOf("pdf"))
+        assertEquals(listOf("1. um.pdf", "2. dois.pdf", "10. dez.pdf"), result.items.map { it.name })
+    }
 }

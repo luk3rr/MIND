@@ -11,6 +11,7 @@ import com.luk3rr.mind.core.contract.AnalysisState
 import com.luk3rr.mind.core.contract.MaterialView
 import com.luk3rr.mind.core.contract.SubjectInfo
 import com.luk3rr.mind.core.contract.SubjectSource
+import com.luk3rr.mind.core.listing.NaturalOrder
 import com.luk3rr.mind.core.store.MaterialRow
 import com.luk3rr.mind.core.text.collapseSpaces
 
@@ -77,7 +78,7 @@ internal fun viewOf(row: MaterialRow, pretestEligible: Int? = null): MaterialVie
         progress = if (importing) row.importJob?.progress else null,
         chunkCount = row.chunkCount,
         pretestEligible = pretestEligible,
-        tags = row.tags,
+        tags = row.tags.sortedWith(NaturalOrder),
         lastPage = row.lastPage?.takeIf { row.kind == "pdf" }?.let { page ->
             row.pageCount?.let { page.coerceIn(1, it) } ?: page
         },
@@ -86,4 +87,4 @@ internal fun viewOf(row: MaterialRow, pretestEligible: Int? = null): MaterialVie
 
 /** The tags in use, one spelling of each (without regard to case), alphabetical. */
 internal fun tagsInUse(rows: List<MaterialRow>): List<String> =
-    rows.flatMap { it.tags }.distinctBy { it.lowercase() }.sortedBy { it.lowercase() }
+    rows.flatMap { it.tags }.distinctBy { it.lowercase() }.sortedWith(NaturalOrder)

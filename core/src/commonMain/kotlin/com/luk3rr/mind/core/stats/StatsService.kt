@@ -22,6 +22,8 @@ import com.luk3rr.mind.core.contract.StatsOverview
 import com.luk3rr.mind.core.contract.StatsSummary
 import com.luk3rr.mind.core.contract.TopicStat
 import com.luk3rr.mind.core.fsrs.Iso
+import com.luk3rr.mind.core.listing.NaturalKey
+import com.luk3rr.mind.core.store.ConfidentWrong
 import com.luk3rr.mind.core.store.MaterialFigures
 import com.luk3rr.mind.core.store.Tally
 import com.luk3rr.mind.core.store.WorkspaceStore
@@ -104,27 +106,13 @@ internal class StatsService(private val clock: Clock, private val tz: TzOffset) 
                 questionAccuracy = ratio(questions.good, questions.total),
                 smallSample = events < MIN_EVENTS,
             )
-        }.sortedWith { a, b ->
-            when {
-                (a.name == null) != (b.name == null) -> if (a.name == null) 1 else -1
-                (a.name ?: "").lowercase() < (b.name ?: "").lowercase() -> -1
-                else -> 1
-            }
-        }
+        }.sortedWith(compareBy<TopicStat> { it.name == null }.thenBy { NaturalKey(it.name.orEmpty()) })
     }
 
     /** Topics below the weak-accuracy line among those with enough events, lowest first. */
     private fun weakestTopics(topics: List<TopicStat>): List<TopicStat> = topics
         .filter { it.name != null && it.events >= MIN_EVENTS && (it.accuracy ?: 1.0) < WEAK_ACCURACY }
-        .sortedWith { a, b ->
-            val difference = (a.accuracy ?: 0.0) - (b.accuracy ?: 0.0)
-            when {
-                difference < 0 -> -1
-                difference > 0 -> 1
-                (a.name ?: "") < (b.name ?: "") -> -1
-                else -> 1
-            }
-        }
+        .sortedWith(compareBy<TopicStat> { it.accuracy ?: 0.0 }.thenBy { NaturalKey(it.name.orEmpty()) })
         .take(WEAKEST_LIMIT)
 
     /** Share of reviews of mature cards (already in review) rated "Hard" or better. */
@@ -162,7 +150,11 @@ internal class StatsService(private val clock: Clock, private val tz: TzOffset) 
                     below != null && rate != null && answers >= MIN_CALIBRATION_ANSWERS && rate < below
                 CalibrationLevel(level, answers, correct, rate, if (flagged) CalibrationFlag.OVERCONFIDENT else null)
             }
-        val topics = store.confidentWrong(first, WEAKEST_LIMIT).map { CalibrationTopic(it.topicId, it.name, it.count) }
+        // Every topic is read, so that ties at the limit are broken by the same order of names as in the lists.
+        val topics = store.confidentWrong(first, Int.MAX_VALUE)
+            .sortedWith(compareByDescending<ConfidentWrong> { it.count }.thenBy { NaturalKey(it.name) })
+            .take(WEAKEST_LIMIT)
+            .map { CalibrationTopic(it.topicId, it.name, it.count) }
         return Calibration(levels.any { it.answers > 0 }, levels, topics)
     }
 
@@ -216,15 +208,7 @@ internal class StatsService(private val clock: Clock, private val tz: TzOffset) 
         val figures = store.materialFigures(Iso.format(clock()))
         val stats = figures.materials.map { (id, title) -> materialStat(figures, id, title) }
         val sorted =
-            stats.sortedWith { a, b ->
-                val difference = b.priority - a.priority
-                when {
-                    difference < 0 -> -1
-                    difference > 0 -> 1
-                    a.title.lowercase() < b.title.lowercase() -> -1
-                    else -> 1
-                }
-            }
+            stats.sortedWith(compareByDescending<MaterialStat> { it.priority }.thenBy { NaturalKey(it.title) })
         return sorted.mapIndexed { index, stat ->
             if (index == 0 &&
                 stat.priority > 0

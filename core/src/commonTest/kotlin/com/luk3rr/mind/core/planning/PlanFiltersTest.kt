@@ -143,4 +143,13 @@ class PlanSearchTest {
         assertFalse(PlanSearch("#logico").finds(subject))
         assertFalse(PlanSearch("  ").active)
     }
+
+    @Test
+    fun theTagsToFilterByAreInTheNaturalOrderOfTheirNames() {
+        val tasks =
+            listOf(task("a") { copy(tags = listOf("10. Dez", "2. Dois")) }, task("b") { copy(tags = listOf("1")) })
+        val lanes = listOf(LaneView("l", "A fazer", LaneState.TODO, tasks))
+        val plan = PlanView(queue = listOf(SubjectView("s", "S", null, current = true, lanes = lanes)))
+        assertEquals(listOf("1", "2. Dois", "10. Dez"), plan.filterOptions().tags)
+    }
 }

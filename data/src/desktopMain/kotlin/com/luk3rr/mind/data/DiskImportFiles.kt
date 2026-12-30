@@ -12,6 +12,7 @@ import com.luk3rr.mind.core.contract.MaterialFileError
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.fail
 import com.luk3rr.mind.core.ingestion.DEFAULT_MAX_UPLOAD_MB
+import com.luk3rr.mind.core.listing.sortedByName
 import com.luk3rr.mind.core.mcp.ImportFiles
 import com.luk3rr.mind.core.mcp.ImportListing
 import com.luk3rr.mind.core.mcp.ImportSource
@@ -55,7 +56,7 @@ internal class DiskImportFiles(private val maxBytes: Long = DEFAULT_MAX_UPLOAD_M
         if (files.size > MAX_FILES) {
             return refused("dir", "it has ${files.size} files; at most $MAX_FILES per call. Import its subfolders.")
         }
-        return Result.Ok(ImportListing(files.sortedBy { it.path }.distinctBy { it.path }, errors))
+        return Result.Ok(ImportListing(files.sortedByName { it.path }.distinctBy { it.path }, errors))
     }
 
     override fun size(path: String): Long? = runCatching { Files.size(Path.of(path)) }.getOrNull()
@@ -114,7 +115,7 @@ internal class DiskImportFiles(private val maxBytes: Long = DEFAULT_MAX_UPLOAD_M
                 override fun visitFileFailed(file: Path, exc: IOException) = FileVisitResult.CONTINUE
             },
         )
-        return found.sorted()
+        return found.sortedByName { it.toString() }
     }
 
     private fun hidden(path: Path) = path.fileName?.toString()?.startsWith(".") == true

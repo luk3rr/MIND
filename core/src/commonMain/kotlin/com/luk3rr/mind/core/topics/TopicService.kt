@@ -13,6 +13,7 @@ import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.TopicInfo
 import com.luk3rr.mind.core.contract.TopicList
 import com.luk3rr.mind.core.contract.fail
+import com.luk3rr.mind.core.listing.sortedByName
 import com.luk3rr.mind.core.store.WorkspaceStore
 import com.luk3rr.mind.core.store.WritableWorkspaceStore
 import com.luk3rr.mind.core.text.collapseSpaces
@@ -26,8 +27,9 @@ internal fun cleanTopic(raw: String): String? = collapseSpaces(raw).take(MAX_TOP
 
 /** Topic management: list, rename, merge and delete. */
 internal class TopicService {
-    suspend fun list(store: WorkspaceStore): TopicList =
-        TopicList(store.topicList().map { TopicInfo(it.id, it.name, it.cards, it.questions) })
+    suspend fun list(store: WorkspaceStore): TopicList = TopicList(
+        store.topicList().sortedByName { it.name }.map { TopicInfo(it.id, it.name, it.cards, it.questions) },
+    )
 
     private suspend fun get(store: WorkspaceStore, topicId: Int): Result<TopicInfo> =
         list(store).topics.firstOrNull { it.id == topicId }?.let { Result.Ok(it) } ?: notFound(topicId)

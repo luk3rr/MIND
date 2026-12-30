@@ -9,7 +9,9 @@ package com.luk3rr.mind.core.collections
 import com.luk3rr.mind.core.IdSource
 import com.luk3rr.mind.core.contract.ErrorCode
 import com.luk3rr.mind.core.contract.Result
+import com.luk3rr.mind.core.listing.NaturalKey
 import com.luk3rr.mind.core.planning.refuse
+import com.luk3rr.mind.core.store.CollectionRow
 import com.luk3rr.mind.core.store.CollectionRows
 import com.luk3rr.mind.core.store.CollectionsWriter
 
@@ -36,8 +38,9 @@ private fun CollectionsWriter.setLinks(
     (current - wanted).forEach { saveLink(it, workspaceUid, false, now) }
 }
 
-private fun live(rows: CollectionRows) =
-    rows.collections.filter { !it.deleted }.sortedWith(compareBy({ it.name.lowercase() }, { it.uid }))
+private fun live(rows: CollectionRows) = rows.collections.filter {
+    !it.deleted
+}.sortedWith(compareBy<CollectionRow> { NaturalKey(it.name) }.thenBy { it.uid })
 
 private fun workspacesOf(rows: CollectionRows, collectionUid: String): Set<String> =
     rows.links.filter { it.collectionUid == collectionUid && !it.deleted }.mapTo(mutableSetOf()) { it.workspaceUid }
