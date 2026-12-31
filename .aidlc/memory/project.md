@@ -35,6 +35,7 @@
 - M-43: Todo teste que cria arquivos ou pastas temporárias apaga o que criou. [estudo 261203-sync-live-feasibility, aprovado em 2026-12-04]
 - M-45: Toda ação que substitui ou converte dados da pessoa guarda antes uma cópia recuperável, não age se a cópia falhar e é provada com a interrupção simulada. [retrospectiva da intent 261205-planning-backup, 2026-12-05]
 - M-44: Mudança no formato do banco ou nas consultas compara as leituras com o código anterior, num workspace grande fictício, antes do commit. [retrospectiva da intent 261204-sync-format-conversion, 2026-12-05] (movida para as regras ativas em 2026-12-05, pelo dono)
+- M-46: Quando a resposta estiver nos dados do dono, oferecer uma conferência somente de leitura (com autorização explícita, só o necessário e só totais nos documentos) e perguntar em palavras simples, sem pedir que ele procure na tela. [gate 2.9, intent book-formats, 2026-12-31]
 
 ## Retired
 

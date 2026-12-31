@@ -1,0 +1,107 @@
+<!doctype html>
+<!--
+Filename: acervo-formats.html
+Created on: December 31, 2026
+Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+-->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acervo: outros formatos (mockup)</title>
+<style>
+.m{--bg:#282A36;--panel:#21222C;--raised:#343746;--line:#44475A;--text:#F8F8F2;--muted:#A7ABBE;--accent:#BD93F9;--on:#21222C;--ok:#50FA7B;--warn:#FFB86C;
+  background:var(--bg);color:var(--text);font:14px system-ui,sans-serif;padding:16px;border-radius:10px}
+.m.light{--bg:#FFFBEB;--panel:#F5F0DC;--raised:#FFFFFF;--line:#D9D4C0;--text:#1F1F1F;--muted:#5F5A45;--accent:#644AC9;--on:#FFFFFF;--ok:#14710A;--warn:#A34D14}
+body{margin:0}
+button{font:inherit;color:var(--text);background:var(--raised);border:1px solid var(--line);border-radius:6px;padding:6px 10px;cursor:pointer}
+button.on{background:var(--accent);color:var(--on);border-color:var(--accent)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.muted{color:var(--muted)}
+.screen{display:none}.screen.on{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,150px);gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;width:150px;height:290px;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.cover{height:190px;background:var(--raised);display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;color:var(--muted);position:relative}
+.chips{position:absolute;left:6px;bottom:6px;display:flex;gap:3px}
+.chip{font-size:10px;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:1px 4px;color:var(--muted)}
+.chip.open{color:var(--accent);border-color:var(--accent)}
+.info{padding:6px 8px;display:flex;flex-direction:column;gap:2px}
+.info b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{font-size:11px;border:1px solid currentColor;border-radius:99px;padding:0 7px;align-self:flex-start}
+.menu{position:absolute;top:30px;right:6px;background:var(--raised);border:1px solid var(--line);border-radius:8px;padding:6px;z-index:2;width:190px}
+.menu div{padding:5px 8px}
+.dev{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:0 auto;display:flex;flex-direction:column}
+.bar{display:flex;gap:6px;align-items:center;padding:8px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.bar .t{flex:1;min-width:80px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.page{background:var(--bg);margin:12px auto;padding:22px;border:1px solid var(--line);font-family:Georgia,serif;line-height:1.6}
+.foot{text-align:center;padding:8px;border-top:1px solid var(--line)}
+.panelbox{border-top:1px solid var(--line);padding:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+</style>
+</head>
+<body>
+<div class="m" id="m">
+  <div class="tabs">
+    <button class="on" data-s="shelf">Acervo</button>
+    <button data-s="menu">Abrir como…</button>
+    <button data-s="tablet">Leitor (PC/tablet)</button>
+    <button data-s="phone">Leitor (celular)</button>
+    <button data-s="states">Não abre</button>
+    <button id="theme">Claro / escuro</button>
+  </div>
+
+  <section class="screen on" id="shelf">
+    <p class="muted">5 livros em /pasta/de/exemplo · o formato destacado é o que abre ao tocar</p>
+    <div class="grid">
+      <div class="card"><div class="cover">A Cidade de Vidro<div class="chips"><span class="chip open">PDF</span><span class="chip">EPUB</span></div></div><div class="info"><b>A Cidade de Vidro</b><span class="muted">M. Exemplo</span><span class="muted">p. 40 de 310</span></div></div>
+      <div class="card"><div class="cover">Cartas do Farol<div class="chips"><span class="chip open">EPUB</span><span class="chip">MOBI</span></div></div><div class="info"><b>Cartas do Farol</b><span class="muted">J. Fictícia</span><span class="muted">42%</span></div></div>
+      <div class="card"><div class="cover">O Jardim Mecânico<div class="chips"><span class="chip open">EPUB</span></div></div><div class="info"><b>O Jardim Mecânico</b><span class="muted">R. Inventado</span><span class="muted">100%</span><span class="pill" style="color:var(--ok)">Terminado</span></div></div>
+      <div class="card"><div class="cover">Mapas de Lugar Nenhum<div class="chips"><span class="chip open">MOBI</span></div></div><div class="info"><b>Mapas de Lugar Nenhum</b><span class="muted">A. Autora</span><span class="muted">Não aberto</span></div></div>
+      <div class="card"><div class="cover">Atlas Antigo<div class="chips"><span class="chip">DJVU</span></div></div><div class="info"><b>Atlas Antigo</b><span class="muted">S. Alguém</span><span class="pill" style="color:var(--warn)">Formato ainda não aberto</span></div></div>
+    </div>
+  </section>
+
+  <section class="screen" id="menu">
+    <p class="muted">Menu "Mais" (ou botão direito / toque longo) de um livro com vários formatos</p>
+    <div style="position:relative;width:240px;height:330px">
+      <div class="card"><div class="cover">Cartas do Farol<div class="chips"><span class="chip open">EPUB</span><span class="chip">MOBI</span></div></div><div class="info"><b>Cartas do Farol</b><span class="muted">J. Fictícia</span><span class="muted">42%</span></div></div>
+      <div class="menu"><div>Abrir</div><div class="muted">Abrir como</div><div>✓ EPUB · 1,2 MB</div><div>MOBI · 1,6 MB (baixar)</div><div>Abrir em nova janela</div><div>Marcar como lido</div><div>Detalhes</div><div>Renomear</div></div>
+    </div>
+  </section>
+
+  <section class="screen" id="tablet">
+    <div class="dev" style="max-width:640px">
+      <div class="bar"><button>← Voltar</button><span class="t">Cartas do Farol</span><button>Sumário</button><button>Buscar</button><button class="on">Aa</button><button>Contínuo</button><button>Modo leitura</button></div>
+      <div class="panelbox"><span class="muted">Letra</span><button>A−</button><span id="size">16</span><button>A+</button><span class="muted">Página</span><button class="on">Tema do app</button><button>Clara</button><button>Escura</button></div>
+      <div class="page" style="width:70%" id="text"><h3>Capítulo 3</h3><p>O farol acendia antes de anoitecer, e quem passava pela estrada contava os clarões sem perceber que contava.</p><p>Naquela tarde a carta chegou molhada. A tinta tinha escorrido, mas o nome no alto ainda se lia.</p></div>
+      <div class="foot muted">‹ &nbsp; 42% · Capítulo 3 · p. 57 de 136 nesta tela &nbsp; ›</div>
+    </div>
+  </section>
+
+  <section class="screen" id="phone">
+    <div class="dev" style="width:300px">
+      <div class="bar"><button>←</button><span class="t">Cartas do Farol</span><button>Aa</button><button>⋮</button></div>
+      <div class="page" style="margin:0;border:0;font-size:16px"><h3>Capítulo 3</h3><p>O farol acendia antes de anoitecer, e quem passava pela estrada contava os clarões sem perceber que contava.</p><p>Naquela tarde a carta chegou molhada.</p></div>
+      <div class="foot muted">‹ &nbsp; 42% · Capítulo 3 &nbsp; ›</div>
+    </div>
+    <p class="muted" style="text-align:center">Toque nas laterais vira a página; no ⋮ ficam sumário, busca e modo contínuo.</p>
+  </section>
+
+  <section class="screen" id="states">
+    <div class="grid">
+      <div class="card"><div class="cover">Atlas Antigo<div class="chips"><span class="chip">DJVU</span></div></div><div class="info"><b>Atlas Antigo</b><span class="pill" style="color:var(--warn)">Formato ainda não aberto</span></div></div>
+      <div class="card"><div class="cover">Livro Fechado<div class="chips"><span class="chip">AZW3</span></div></div><div class="info"><b>Livro Fechado</b><span class="pill" style="color:var(--warn)">Formato ainda não aberto</span></div></div>
+      <div class="card"><div class="cover">Livro Trancado<div class="chips"><span class="chip">EPUB</span></div></div><div class="info"><b>Livro Trancado</b><span class="pill" style="color:var(--warn)">Protegido (DRM)</span></div></div>
+      <div class="card"><div class="cover">Livro Quebrado<div class="chips"><span class="chip">EPUB</span></div></div><div class="info"><b>Livro Quebrado</b><span class="pill" style="color:#FF5555">Não foi possível abrir</span></div></div>
+    </div>
+  </section>
+</div>
+<script>
+const m = document.getElementById('m');
+document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => {
+  document.querySelectorAll('[data-s]').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === b.dataset.s));
+});
+document.getElementById('theme').onclick = () => m.classList.toggle('light');
+</script>
+</body>
+</html>

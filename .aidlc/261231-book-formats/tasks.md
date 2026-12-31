@@ -1,0 +1,62 @@
+# Tarefas: outros formatos de livro no Acervo
+
+## 2.9 Delivery plan
+
+Verificação: `make quality && make check`
+
+Cada bolt termina com a verificação verde e pode virar release. Sem walking skeleton separado (projeto existente).
+Testes só com livros fictícios gerados no teste. Emulador: nunca o `emulator-5580` / AVD `mind_s24fe`.
+
+| Bolt | Units | Entrega | Estimativa (tempo de agente) | Pronto quando |
+|---|---|---|---|---|
+| BOLT-1 | UNIT-1 | Todos os livros na lista | 3 a 4 h | 1 cartão por livro, progresso antigo intacto, sincronização em 11 |
+| BOLT-2 | UNIT-2 e UNIT-3 | Ler EPUB no computador | 6 a 10 h | fluxo ler, fechar e voltar; lido; posição sincronizada |
+| BOLT-3 | UNIT-4 | Tablet e celular | 2 a 3 h | baixar e ler nos emuladores |
+| BOLT-4 | UNIT-5 | MOBI | 1 a 2 h | MOBI fictício lido |
+
+As estimativas são aproximadas, incluem esperar o CI e não incluem os testes do dono em aparelhos reais. A UNIT-2 é a
+mais incerta (MuPDF no Windows).
+
+## Tasks
+
+### UNIT-1: todos os livros na lista
+
+- [ ] T-1.1 Migração `acervo/0005` (`book_format`, `book_position`, chaves por formato, cópia antes, interrupção) — FR-3, NFR-6; teste de migração com catálogo fictício
+- [ ] T-1.2 Listagem de todos os formatos e proteção de pasta não montada — FR-1, NFR-4; `FolderBookFilesTest`
+- [ ] T-1.3 Varredura que agrupa formatos e acompanha adição, remoção, edição e mudança de lugar — FR-2, FR-6; testes da varredura
+- [ ] T-1.4 Título, autor, capa (`metadata.opf`, `cover.jpg`) e estados sem abrir o arquivo — FR-7, FR-16; testes do núcleo
+- [ ] T-1.5 Cópia e nomes de arquivo com a extensão certa (hoje sempre `.pdf`) — FR-17; testes de cópia
+- [ ] T-1.6 Sincronização das tabelas novas, protocolo 11 e recusa de versão — FR-18, NFR-7; testes com dois aparelhos e sequências de semente fixa [mem: M-42]
+- [ ] T-1.7 Cartões com selos de formato e tamanho igual, resumo sem "ignorados" — FR-4; teste de tela
+- [ ] T-1.8 Links de página (menções e MCP) só para livro com PDF; documentos e codekb — testes do MCP
+
+### UNIT-2: motor MuPDF
+
+- [ ] T-2.1 Dependência Android `fitz`, teste no emulador de abrir e desenhar um EPUB fictício — NFR-3
+- [ ] T-2.2 Build dos natives no CI (Linux e Windows), tag fixa, cache, sem fontes CJK se não fizer falta — ADR-2, NFR-5
+- [ ] T-2.3 Porta `ReflowDocuments` e implementação comum, com trava por documento — FR-8; testes no computador
+- [ ] T-2.4 Posição por texto pela ligação Java, cores por tema, sumário e busca — FR-9 a FR-12; testes com letras e telas diferentes
+- [ ] T-2.5 Livros hostis: script, rede, zip-bomba, caminho com `..`, DRM, arquivo quebrado, proteção contra queda — NFR-1; testes
+- [ ] T-2.6 `LICENSES.md`, tamanhos dos instaladores e do APK, metas de tempo e memória — NFR-2, NFR-3, NFR-5
+
+Portão: se o motor não abrir nos três sistemas ou não cumprir as metas, parar e voltar ao dono.
+
+### UNIT-3: ler EPUB no computador
+
+- [ ] T-3.1 Fonte do leitor para livro fluido: diagramação pelo tamanho da janela e posição — FR-8, FR-12; testes do núcleo
+- [ ] T-3.2 Painel "Aa", preferências do aparelho — FR-11; teste de tela
+- [ ] T-3.3 Sumário, busca, abas, modo leitura, contínuo; sem seleção e caneta — FR-9, FR-10; testes de tela
+- [ ] T-3.4 Continuar, porcentagem e marca de lido automática e manual — FR-12 a FR-14, FR-18; testes
+- [ ] T-3.5 "Abrir como…" e formato lembrado — FR-5; teste de tela
+- [ ] T-3.6 Título, autor e capa de dentro do arquivo para livro solto — FR-7; teste
+
+### UNIT-4: tablet e celular
+
+- [ ] T-4.1 Leitor com layout de telefone e tablet, toque nas laterais, barra e menu — FR-8, FR-11; testes de tela
+- [ ] T-4.2 Baixar, cancelar e remover por formato — FR-17; testes de cópia
+- [ ] T-4.3 Prova nos emuladores (nunca `mind_s24fe`), memória com livro grande — NFR-2, NFR-3
+
+### UNIT-5: MOBI
+
+- [ ] T-5.1 MOBI pelo mesmo leitor, DRM e ausência de sumário tratados — FR-15; testes com MOBI fictício
+- [ ] T-5.2 AZW3 com "Formato ainda não aberto"; documentos — FR-16; teste
