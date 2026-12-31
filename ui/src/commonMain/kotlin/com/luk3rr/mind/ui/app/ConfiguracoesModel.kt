@@ -20,7 +20,6 @@ import com.luk3rr.mind.core.contract.SettingsView
 private const val MONTHS = 12
 private const val YEAR_CHARS = 4
 private const val MONTH_START = 5
-private const val CENTS = 100
 
 /** The model of a month as the settings show it: "2026-03" to its year and number. */
 private fun monthOf(text: String): Pair<Int, Int> = text.take(YEAR_CHARS).toInt() to text.drop(MONTH_START).toInt()
@@ -33,12 +32,6 @@ internal fun monthLabel(text: String): String {
     )
     val (year, month) = monthOf(text)
     return "${names[month - 1]} de $year"
-}
-
-/** "US$ 1,23" for 1.2345. */
-internal fun dollars(value: Double): String {
-    val cents = Math.round(value * 100)
-    return "US$ ${cents / CENTS},${(cents % CENTS).toString().padStart(2, '0')}"
 }
 
 private const val CALLS_PER_PAGE = 15

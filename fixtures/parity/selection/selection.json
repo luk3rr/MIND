@@ -719,7 +719,7 @@
     "channel": "selection:generate",
     "error": {
       "code": "MONTHLY_LIMIT_REACHED",
-      "message": "Gasto de US$ 1.44 de US$ 1.00 em 2026-03."
+      "message": "Gasto de US$ 1,44 de US$ 1,00 em 2026-03."
     },
     "input": {
       "kind": "card",

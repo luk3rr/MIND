@@ -7,6 +7,7 @@
 package com.luk3rr.mind.core.llm
 
 import com.luk3rr.mind.core.contract.ErrorCode
+import com.luk3rr.mind.core.text.dollars
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 
@@ -38,13 +39,6 @@ interface ModelBook {
     suspend fun record(provider: String, model: String, purpose: String, usage: Usage): Double
 }
 
-private const val CENTS = 100
-
-private fun twoDecimals(value: Double): String {
-    val cents = Math.round(value * CENTS)
-    return "${cents / CENTS}.${(cents % CENTS).toString().padStart(2, '0')}"
-}
-
 /** Throws a stable refusal when a model call would be refused: key, consent or limit. */
 suspend fun ModelBook.ensureReady(provider: LlmProvider) {
     if (provider.requiresConsent) {
@@ -64,7 +58,7 @@ private suspend fun ModelBook.checkLimit() {
     if (spent >= limit) {
         throw LlmException(
             ErrorCode.MONTHLY_LIMIT_REACHED,
-            "Gasto de US$ ${twoDecimals(spent)} de US$ ${twoDecimals(limit)} em ${month()}.",
+            "Gasto de ${dollars(spent)} de ${dollars(limit)} em ${month()}.",
         )
     }
 }

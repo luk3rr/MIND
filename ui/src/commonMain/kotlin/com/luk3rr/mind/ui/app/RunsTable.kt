@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.contract.RunView
+import com.luk3rr.mind.core.text.fineDollars
 import com.luk3rr.mind.ui.controls.Card
 import com.luk3rr.mind.ui.controls.DataTable
 import com.luk3rr.mind.ui.controls.OutlinedButton
@@ -40,7 +41,7 @@ private val DATE_WIDTH = 92.dp
 private val KIND_WIDTH = 100.dp
 private val STATUS_WIDTH = 110.dp
 private val ITEMS_WIDTH = 52.dp
-private val COST_WIDTH = 84.dp
+private val COST_WIDTH = 108.dp
 private val ACTION_WIDTH = 120.dp
 
 /** What the rows of the table of generations need to act on them. */

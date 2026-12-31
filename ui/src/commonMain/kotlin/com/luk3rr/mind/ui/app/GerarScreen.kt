@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.contract.AnalysisState
 import com.luk3rr.mind.core.contract.MaterialView
 import com.luk3rr.mind.core.contract.RunView
+import com.luk3rr.mind.core.text.fineDollars
 import com.luk3rr.mind.ui.controls.Button
 import com.luk3rr.mind.ui.controls.Card
 import com.luk3rr.mind.ui.controls.HelpButton

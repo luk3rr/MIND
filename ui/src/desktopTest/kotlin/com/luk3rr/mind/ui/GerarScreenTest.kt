@@ -23,7 +23,7 @@ import androidx.compose.ui.test.v2.runSkikoComposeUiTest
 import com.luk3rr.mind.core.contract.AnalysisState
 import com.luk3rr.mind.core.contract.DiscardNote
 import com.luk3rr.mind.core.contract.FieldError
-import com.luk3rr.mind.ui.app.fineDollars
+import com.luk3rr.mind.core.text.fineDollars
 import com.luk3rr.mind.ui.app.pagesText
 import com.luk3rr.mind.ui.app.reasonText
 import com.luk3rr.mind.ui.app.shortfallText

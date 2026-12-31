@@ -9,6 +9,7 @@ package com.luk3rr.mind.ui.app
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.contract.CostLine
+import com.luk3rr.mind.core.text.dollars
 import com.luk3rr.mind.ui.controls.DataTable
 import com.luk3rr.mind.ui.controls.textColumn
 
@@ -17,7 +18,7 @@ private val DATE_WIDTH = 90.dp
 private val USE_WIDTH = 100.dp
 private val MODEL_WIDTH = 140.dp
 private val TOKENS_WIDTH = 80.dp
-private val COST_WIDTH = 80.dp
+private val COST_WIDTH = 108.dp
 
 /** The paid calls, one in each row. */
 @Composable

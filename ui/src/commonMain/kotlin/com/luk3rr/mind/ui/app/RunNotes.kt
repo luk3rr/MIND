@@ -7,16 +7,6 @@
 package com.luk3rr.mind.ui.app
 
 import com.luk3rr.mind.core.contract.RunView
-import kotlin.math.roundToLong
-
-private const val FINE_UNITS = 10_000L
-private const val FINE_DIGITS = 4
-
-/** "US$ 0,0123": the small amounts of a generation, with four decimals. */
-internal fun fineDollars(value: Double): String {
-    val units = (value * FINE_UNITS).roundToLong()
-    return "US$ ${units / FINE_UNITS},${(units % FINE_UNITS).toString().padStart(FINE_DIGITS, '0')}"
-}
 
 private fun counted(count: Int, one: String, many: String) =
     if (count == 0) null else "$count ${if (count == 1) one else many}"

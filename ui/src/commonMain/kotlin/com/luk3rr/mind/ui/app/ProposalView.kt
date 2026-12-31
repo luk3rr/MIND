@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.assist.ProposedField
 import com.luk3rr.mind.core.text.DiffKind
 import com.luk3rr.mind.core.text.DiffSegment
+import com.luk3rr.mind.core.text.dollars
 import com.luk3rr.mind.core.text.wordDiff
 import com.luk3rr.mind.ui.controls.Button
 import com.luk3rr.mind.ui.controls.Card
@@ -46,7 +47,6 @@ import com.luk3rr.mind.ui.theme.LocalPalette
 import com.luk3rr.mind.ui.theme.Space
 
 private const val CHANGED_BACKGROUND = 0.18f
-private const val CENT = 0.01
 private val STRIPE_WIDTH = 3.dp
 
 /** One side of the comparison: the text without the pieces of the other side, with its own changes marked. */
@@ -81,7 +81,7 @@ internal fun ProposalView(
         Text("Proposta do modelo", style = MaterialTheme.typography.titleMedium)
         if (fields.isEmpty()) Text("O modelo não propôs nenhuma mudança.")
         fields.forEach { FieldChange(it, tag, onAccept) }
-        cost?.let { Text("Custo da consulta: " + if (it < CENT / 2) "menos de US$ 0,01" else dollars(it)) }
+        cost?.let { Text("Custo da consulta: ${dollars(it)}") }
     }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         if (fields.isNotEmpty()) {

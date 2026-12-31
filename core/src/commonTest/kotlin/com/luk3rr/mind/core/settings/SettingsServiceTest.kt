@@ -18,6 +18,7 @@ import com.luk3rr.mind.core.store.AppWritableStore
 import com.luk3rr.mind.core.store.AppWriter
 import com.luk3rr.mind.core.store.CostRow
 import com.luk3rr.mind.core.store.WorkspaceRow
+import com.luk3rr.mind.core.text.dollars
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -27,6 +28,8 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 private const val NOW = 1_773_576_000_000L // 2026-03-15T12:00:00Z
+private const val TINY_CALLS = 3
+private const val TOLERANCE = 1e-12
 
 /** `app.db` in memory: the settings, the consent, the prices and the costs. */
 private class MemoryApp : AppWritableStore {
@@ -204,6 +207,17 @@ class SettingsServiceTest {
         assertEquals("2026-03-31T23:59:59.999Z", march.lines.first().at)
         assertEquals(6.0, assertIs<Result.Ok<SettingsView>>(service().get(app)).data.spentThisMonth)
         assertEquals("2027-01-01T00:00:00.000Z", monthBounds(2026, 12).second)
+    }
+
+    @Test
+    fun costsUnderACentAddUpBeforeAnyRounding() = runTest {
+        app.costs += List(TINY_CALLS) { CostRow("2026-03-10T10:00:00.000Z", "openrouter", "m", "judge", 1, 1, 0.004) }
+        val march = assertIs<Result.Ok<com.luk3rr.mind.core.contract.CostOutput>>(
+            service().cost(app, CostInput(2026, 3)),
+        ).data
+        // Rounded to cents one by one they would add up to zero.
+        assertEquals("US$ 0,01", dollars(march.total))
+        assertEquals(TINY_CALLS * 0.004, march.total, TOLERANCE)
     }
 
     @Test

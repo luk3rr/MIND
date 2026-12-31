@@ -34,6 +34,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.contract.CostLine
 import com.luk3rr.mind.core.contract.KeySource
+import com.luk3rr.mind.core.text.dollars
 import com.luk3rr.mind.ui.controls.Button
 import com.luk3rr.mind.ui.controls.Card
 import com.luk3rr.mind.ui.controls.DangerButton

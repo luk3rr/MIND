@@ -61,7 +61,7 @@ class GuardedProviderTest {
         assertEquals(ErrorCode.CONSENT_REQUIRED, code(FakeBook(consent = false)).code)
         val over = code(FakeBook(limit = 1.0, spent = 1.444))
         assertEquals(ErrorCode.MONTHLY_LIMIT_REACHED, over.code)
-        assertEquals("Gasto de US$ 1.44 de US$ 1.00 em 2026-03.", over.message)
+        assertEquals("Gasto de US$ 1,44 de US$ 1,00 em 2026-03.", over.message)
         FakeBook().ensureReady(Echo())
         FakeBook(key = false, consent = false).ensureReady(Echo(requiresConsent = false))
     }
