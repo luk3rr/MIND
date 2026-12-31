@@ -32,6 +32,11 @@ private fun joinedInto(uid: String, into: Map<String, String>): String {
     return if (next == null) path.last() else path.subList(path.indexOf(next), path.size).min()
 }
 
+private fun SqlDriver.joins(): Map<String, String> =
+    rows("SELECT uid, merged_into FROM collection WHERE merged_into IS NOT NULL") {
+        with(Columns(it)) { checkNotNull(text()) to checkNotNull(text()) }
+    }.toMap()
+
 /**
  * What `collections.db` holds. A collection that was joined into another is deleted, and what was put in it counts
  * as put in the one it went into (once, when both had it).
@@ -116,5 +121,26 @@ private class SqlCollectionsWriter(private val driver: SqlDriver) : CollectionsW
                 "VALUES (?, ?, ?, ?, ?) ON CONFLICT (uid) DO UPDATE SET deleted_at = excluded.deleted_at",
             listOf(linkUid(collectionUid, workspaceUid), collectionUid, workspaceUid, at, at.takeUnless { present }),
         )
+        if (!present) takeOutOfJoined(collectionUid, workspaceUid, at)
+    }
+
+    /**
+     * What was put in a collection that was joined into [collectionUid] counts as put in it, so taking the workspace
+     * out marks those rows too.
+     */
+    private fun takeOutOfJoined(collectionUid: String, workspaceUid: String, at: String) {
+        val into = driver.joins()
+        if (into.isEmpty()) return
+        driver.rows(
+            "SELECT collection_uid FROM collection_workspace WHERE workspace_uid = ? AND deleted_at IS NULL",
+            listOf(workspaceUid),
+        ) { with(Columns(it)) { checkNotNull(text()) } }
+            .filter { joinedInto(it, into) == collectionUid }
+            .forEach {
+                driver.run(
+                    "UPDATE collection_workspace SET deleted_at = ? WHERE uid = ?",
+                    listOf(at, linkUid(it, workspaceUid)),
+                )
+            }
     }
 }

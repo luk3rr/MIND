@@ -126,6 +126,28 @@ class CollectionsTest {
     }
 
     @Test
+    fun takingAWorkspaceOutOfACollectionThatAbsorbedAnotherTakesEffect() = runBlocking {
+        val (dir, core) = folder("joined")
+        val math = core.workspace("Matemática")
+        val kept = core.collections.create("Concurso A").data().collections.single().uid
+        val joined = core.collections.create("Concurso B").data().collections.first { it.name == "Concurso B" }.uid
+        core.collections.setMembership(math, setOf(joined)).data()
+        // What a synchronization leaves when two devices made the same collection.
+        writableDriver(File(dir, "collections.db").path).use {
+            it.run(
+                "UPDATE collection SET deleted_at = '2026-03-09T00:00:00.000Z', merged_into = '$kept' " +
+                    "WHERE uid = '$joined'",
+            )
+        }
+        assertEquals(listOf(math), core.collections.load().data().collection(kept)?.workspaceIds)
+
+        val view = core.collections.setMembership(math, emptySet()).data()
+
+        assertEquals(emptyList(), view.collection(kept)?.workspaceIds)
+        core.close()
+    }
+
+    @Test
     fun thePlanningFiltersBySubjectsWhoseWorkspaceIsInTheCollection() = runBlocking {
         val (_, core) = folder("plan")
         val math = core.workspace("Matemática")
