@@ -22,10 +22,12 @@ internal fun McpToolKit.planTool(
     description: String,
     schema: JsonObject,
     writes: Boolean,
+    /** Shapes the answer once its links are written, which change its size. */
+    shape: (JsonObject, JsonElement) -> JsonElement = { _, answer -> answer },
     call: suspend (JsonObject) -> Result<JsonElement>,
 ): McpTool {
     val resolving: suspend (JsonObject) -> Result<JsonElement> = { args ->
-        call(withUids(args)).map { withLinks(it) }
+        call(withUids(args)).map { shape(args, withLinks(it)) }
     }
     return McpTool(
         name,
@@ -68,7 +70,9 @@ internal fun McpToolKit.planReadTools(): List<McpTool> = listOf(
     planTool(
         "list_plan_tasks",
         "Tasks of the plan with id (such as PORT-12), title, description, column, subject, markers, tags, due " +
-            "date, parent and position. Filters are optional and all hold. An id may be given as uid. Cut at 'limit'.",
+            "date, parent and position. Filters are optional and all hold. An id may be given as uid. Cut at 'limit' " +
+            "and at the size of an answer: then 'truncated' is true and 'nextOffset' is the offset to ask next. " +
+            "summary true leaves out descriptions and links.",
         schemaOf(
             *SUBJECT_ARGS,
             Arg("prefix", STR, "Only the cards whose id starts with this prefix, such as PORT", false),
@@ -83,33 +87,41 @@ internal fun McpToolKit.planReadTools(): List<McpTool> = listOf(
             Arg("limit", INT, "Most tasks to answer (default $DEFAULT_LIMIT, up to $MAX_LIMIT)", false),
             Arg("offset", INT, "Tasks to skip", false),
             Arg("includeArchived", BOOL, "Also answer the archived cards, in 'archived'", false),
+            Arg("summary", BOOL, "Default false; true leaves out each description and its links", false),
         ),
         writes = false,
+        shape = ::fitTaskList,
     ) { args -> decode<PlanTaskQuery>(args) { query -> loaded { plan -> tasksJson(plan, query) } } },
-    planTool(
-        "get_plan_task",
-        "One task of the plan with its subtasks.",
-        schemaOf(Arg("taskUid", STR, "The task: its uid or its id, such as PORT-12")),
-        writes = false,
-    ) { args ->
-        decode<PlanTaskRef>(args) { ref ->
-            loaded { plan ->
-                val task = plan.findTask(ref.taskUid) ?: return@loaded noTask()
-                Result.Ok(
+    planTaskTool(),
+)
+
+private fun McpToolKit.planTaskTool(): McpTool = planTool(
+    "get_plan_task",
+    "One task of the plan with its subtasks, named by taskUid or by id (PORT-12, or just the number with its " +
+        "subject).",
+    schemaOf(
+        Arg("taskUid", STR, "The task: its uid or its id, such as PORT-12", false),
+        Arg("id", STR, "Or the id shown on the card: PORT-12, or 12 together with the subject", false),
+        *SUBJECT_ARGS,
+    ),
+    writes = false,
+    shape = { _, answer -> fitTask(answer) },
+) { args ->
+    decode<PlanTaskFind>(args) { wanted ->
+        loaded { plan ->
+            when (val found = plan.findOne(wanted)) {
+                is Result.Fail -> found
+
+                is Result.Ok -> Result.Ok(
                     JsonObject(
-                        plan.taskJson(task) + (
-                            "subtasks" to JsonArray(
-                                plan.subtasksOf(task).map {
-                                    plan.taskJson(it)
-                                },
-                            )
-                            ),
+                        plan.taskJson(found.data) +
+                            ("subtasks" to JsonArray(plan.subtasksOf(found.data).map { plan.taskJson(it) })),
                     ),
                 )
             }
         }
-    },
-)
+    }
+}
 
 internal fun McpToolKit.linkReadTools(): List<McpTool> = listOf(
     planTool(

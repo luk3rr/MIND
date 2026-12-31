@@ -94,9 +94,19 @@ antes de letras, sem diferenciar maiúsculas nem acentos.
 |---|---|---|
 | `study_plan` | nenhum | Os assuntos da fila em ordem (`order`, `uid`, `title`, `current`, `daysSinceSeen`), o `current` e o `next` |
 | `list_plan_subjects` | opcional `includeArchived` | Assuntos não arquivados com `prefix`, as colunas (`uid`, `name`, `state` todo/doing/done, `taskCount`) e os nomes dos marcadores; com `includeArchived`, também `archived` (`uid`, `title`, `prefix`, `taskCount`, `archivedAt`) |
-| `list_plan_tasks` | todos opcionais: `subjectUid` ou `subject` (título), `prefix` (ex.: PORT), `lane` (nome), `state`, `marker`, `tag`, `dueFrom`, `dueTo` (yyyy-mm-dd), `includeSubtasks` (padrão true), `parentUid`, `limit` (padrão 100, até 300), `offset`, `includeArchived` | `total` e `tasks` com `uid`, `id`, `title`, `description` completa, `subject`, `lane`, `state`, `position` (1 é o topo da coluna), `markers`, `tags`, `dueDate`, `overdue`, `parentUid`, `subtasks`. Com `includeArchived`, também `archivedTotal` e `archived` (`uid`, `id`, `title`, `subject`, `lane`, `tags`, `parentUid`, `archivedAt`), filtrados por assunto, coluna, etiqueta, prefixo, mãe e `includeSubtasks` |
-| `get_plan_task` | `taskUid` | Uma tarefa com as `subtasks` |
+| `list_plan_tasks` | todos opcionais: `subjectUid` ou `subject` (título), `prefix` (ex.: PORT), `lane` (nome), `state`, `marker`, `tag`, `dueFrom`, `dueTo` (yyyy-mm-dd), `includeSubtasks` (padrão true), `parentUid`, `limit` (padrão 100, até 300), `offset`, `includeArchived`, `summary` | `total` e `tasks` com `uid`, `id`, `title`, `description` completa, `subject`, `lane`, `state`, `position` (1 é o topo da coluna), `markers`, `tags`, `dueDate`, `overdue`, `parentUid`, `subtasks`. Com `includeArchived`, também `archivedTotal` e `archived` (`uid`, `id`, `title`, `subject`, `lane`, `tags`, `parentUid`, `archivedAt`), filtrados por assunto, coluna, etiqueta, prefixo, mãe e `includeSubtasks` |
+| `get_plan_task` | `taskUid` ou `id`; opcionais `subjectUid` ou `subject` | Uma tarefa com as `subtasks` |
 | `search_link_targets` | todos opcionais: `query`, `type` (material, book, card, subject), `workspaceId` (seus materiais vêm primeiro), `limit` (padrão 30, até 100), `page` (página a citar) | `targets` com `type`, `name`, `where`, `ref` (para `add_plan_task_links`) e, em geral, `markdown` (a menção pronta para a descrição); livros e materiais PDF trazem `pages` quando conhecido e, com `page`, a página entra no `markdown` |
+
+**Tamanho da resposta.** Uma resposta de `list_plan_tasks` nunca passa de 60000 caracteres nem sai cortada no meio: quando
+não cabe tudo, vão só tarefas inteiras, com `truncated: true` e `nextOffset` (o `offset` da próxima chamada; vale também
+para `archived`). Uma tarefa que não cabe nem sozinha vem sem o texto, com `descriptionOmitted: true`. `summary: true`
+deixa de fora `description` e `links`. Em `get_plan_task`, se a resposta for grande demais, as subtarefas vêm sem o texto
+(e, em último caso, a própria tarefa), com `descriptionOmitted`.
+
+**Achar um card pelo ID.** `get_plan_task` recebe um só entre `taskUid` e `id`. O `id` é o mostrado no card (`ESTAT-3`), ou
+só o número junto de `subject`/`subjectUid`. Um assunto informado junto tem de ser o do card; quando o nome vale para mais
+de um card, o erro lista os uids.
 
 ### Plano (escrita)
 
@@ -165,8 +175,8 @@ além do total ou num alvo sem páginas é recusada, e o mesmo alvo em outra pá
 
 | Ferramenta | Argumentos | O que faz |
 |---|---|---|
-| `list_workspaces` | `includeArchived` (opcional, padrão false) | `workspaces` (`id`, `name`, `createdAt`) e, com `includeArchived`, `archived` (também com `archivedAt`) |
-| `create_workspace` | `name` | Cria um workspace vazio; devolve o workspace |
+| `list_workspaces` | `includeArchived` (opcional, padrão false) | `workspaces` (`id`, `name`, `createdAt`, `collections` com `uid` e `name`) e, com `includeArchived`, `archived` (também com `archivedAt`) |
+| `create_workspace` | `name`; opcional `collection` (nome ou uid) | Cria um workspace vazio, já na coleção dada, que precisa existir; devolve o workspace |
 | `rename_workspace` | `workspaceId`, `name` | Renomeia; devolve o workspace |
 | `archive_workspace` | `workspaceId` | Tira o workspace das listas; devolve-o com `archivedAt` |
 | `restore_workspace` | `workspaceId` | Traz o arquivado de volta, o mesmo, sem cópia |
@@ -181,6 +191,28 @@ recebem o `workspaceId` dele continuam funcionando.
 **Nome e arquivamento sincronizam** entre os aparelhos pareados (protocolo 9; vale o gravado por último). Um workspace
 que nunca foi renomeado mantém o nome que cada aparelho já tinha. Se o nome que chega já é de outro workspace daquele
 aparelho, ele aparece lá como "Nome (2)".
+
+Se as coleções não puderem ser lidas (criadas por uma versão mais nova, por exemplo), `list_workspaces` vem sem o campo
+`collections` e com `collectionsUnavailable` dizendo o motivo. Se o workspace for criado e a coleção não puder ser gravada
+em seguida, a resposta traz `collectionError`.
+
+### Coleções
+
+Grupos de workspaces: um workspace pode estar em várias ou em nenhuma. A coleção é indicada por `collectionUid` ou por
+`collection` (o nome, sem diferenciar maiúsculas), um dos dois.
+
+| Ferramenta | Argumentos | O que faz |
+|---|---|---|
+| `list_collections` | `includeArchived` (opcional, padrão false) | `collections` (`uid`, `name`, `workspaces` com `id`, `name`, `uid`, e `notOnThisDevice`); com `includeArchived`, os workspaces arquivados também (`archivedAt`) |
+| `create_collection` | `name` | Cria uma coleção vazia; devolve `uid` e `name` |
+| `rename_collection` | `collectionUid` ou `collection`; `name` (o novo) | Renomeia; devolve `uid` e `name` |
+| `add_workspace_to_collection` | `collectionUid` ou `collection`; `workspaceId` | Põe o workspace na coleção, sem tirar das outras |
+| `remove_workspace_from_collection` | `collectionUid` ou `collection`; `workspaceId` | Tira o workspace da coleção; o workspace continua |
+
+`add_` e `remove_` devolvem `collection`, `workspaceId`, `inCollection` e `changed`: repetir não muda nada
+(`changed: false`). A saída só marca, e pôr de novo reaproveita a mesma linha, por isso sincroniza. O nome tem até 80
+caracteres e é único entre as coleções. Não há ferramenta para apagar uma coleção. `notOnThisDevice` conta os workspaces
+da coleção que este aparelho não tem.
 
 ### Materiais
 

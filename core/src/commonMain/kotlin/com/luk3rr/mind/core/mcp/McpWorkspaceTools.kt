@@ -8,7 +8,6 @@ package com.luk3rr.mind.core.mcp
 
 import com.luk3rr.mind.core.contract.ErrorCode
 import com.luk3rr.mind.core.contract.Result
-import com.luk3rr.mind.core.contract.WorkspaceCreateInput
 import com.luk3rr.mind.core.contract.WorkspaceInfo
 import com.luk3rr.mind.core.contract.WorkspaceList
 import com.luk3rr.mind.core.contract.WorkspaceRenameInput
@@ -22,9 +21,6 @@ import kotlinx.serialization.json.put
 
 @Serializable
 internal data class WorkspacesQuery(val includeArchived: Boolean = false)
-
-@Serializable
-internal data class WorkspaceNew(val name: String)
 
 @Serializable
 internal data class WorkspaceNewName(val workspaceId: Int, val name: String)
@@ -84,15 +80,24 @@ private suspend fun McpToolKit.checkMark(id: Int, archiving: Boolean): Result<Js
 internal fun McpToolKit.workspaceReadTools(): List<McpTool> = listOf(
     McpTool(
         "list_workspaces",
-        "List the workspaces of the data folder. With includeArchived, also the archived ones, in 'archived'.",
+        "List the workspaces of the data folder, each with the collections it is in. With includeArchived, also " +
+            "the archived ones, in 'archived'.",
         schemaOf(Arg("includeArchived", BOOL, "Default false", false)),
         writes = false,
     ) { args ->
         decode<WorkspacesQuery>(args) { query ->
+            val collections = core.collections.load()
             workspaces().map { list ->
+                fun shown(workspace: WorkspaceInfo): JsonElement {
+                    val json = workspaceJson(workspace) as JsonObject
+                    val view = (collections as? Result.Ok)?.data ?: return json
+                    return JsonObject(json + ("collections" to view.refsOf(workspace.id)))
+                }
                 buildJsonObject {
-                    put("workspaces", JsonArray(list.workspaces.map { workspaceJson(it) }))
-                    if (query.includeArchived) put("archived", JsonArray(list.archived.map { workspaceJson(it) }))
+                    put("workspaces", JsonArray(list.workspaces.map(::shown)))
+                    if (query.includeArchived) put("archived", JsonArray(list.archived.map(::shown)))
+                    // The workspaces are still listed when the collections cannot be read.
+                    if (collections is Result.Fail) put("collectionsUnavailable", collections.error.message)
                 }
             }
         }
@@ -100,14 +105,7 @@ internal fun McpToolKit.workspaceReadTools(): List<McpTool> = listOf(
 )
 
 internal fun McpToolKit.workspaceWriteTools(): List<McpTool> = listOf(
-    registryTool<WorkspaceNew>(
-        "create_workspace",
-        "Create an empty workspace. The name must not be in use (archived workspaces count). Answers it.",
-        schemaOf(Arg("name", STR, "Up to 80 characters")),
-        check = { input ->
-            core.workspaces.checkName(input.name).map { name -> buildJsonObject { put("name", name) } }
-        },
-    ) { core.workspaces.create(WorkspaceCreateInput(it.name)) },
+    createWorkspaceTool(),
     registryTool<WorkspaceNewName>(
         "rename_workspace",
         "Rename a workspace; the new name syncs to the other devices. Answers the workspace.",

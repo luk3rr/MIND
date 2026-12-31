@@ -131,6 +131,15 @@ internal data class PlanTaskQuery(
     val limit: Int = DEFAULT_LIMIT,
     val offset: Int = 0,
     val includeArchived: Boolean = false,
+    val summary: Boolean = false,
+)
+
+@Serializable
+internal data class PlanTaskFind(
+    val taskUid: String? = null,
+    val id: String? = null,
+    val subject: String? = null,
+    val subjectUid: String? = null,
 )
 
 internal val SUBJECT_ARGS = arrayOf(

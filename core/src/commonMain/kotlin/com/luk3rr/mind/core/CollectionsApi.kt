@@ -40,6 +40,13 @@ interface CollectionsApi : CollectionsBackupApi {
 
     /** Makes a collection and puts the workspace in it, besides the collections it is already in. */
     suspend fun createAndAssign(workspaceId: Int, name: String): Result<CollectionsView> = collectionsUnavailable()
+
+    /** Puts a workspace in one collection or takes it out, leaving the others; answers whether something changed. */
+    suspend fun setLink(workspaceId: Int, collectionUid: String, present: Boolean): Result<Boolean> =
+        collectionsUnavailable()
+
+    /** The identity across devices of a workspace; `null` when it has none, which gives it none. */
+    suspend fun workspaceUid(workspaceId: Int): String? = null
 }
 
 /** For cores without collections. */
@@ -60,6 +67,11 @@ internal class CollectionsApiImpl(private val service: CollectionsService, backu
         service.setMembership(workspaceId, collectionUids)
 
     override suspend fun createAndAssign(workspaceId: Int, name: String) = service.createAndAssign(workspaceId, name)
+
+    override suspend fun setLink(workspaceId: Int, collectionUid: String, present: Boolean) =
+        service.setLink(workspaceId, collectionUid, present)
+
+    override suspend fun workspaceUid(workspaceId: Int) = service.workspaceUid(workspaceId)
 }
 
 /** Workspaces that, once one is deleted, also leave the collections it was in. */

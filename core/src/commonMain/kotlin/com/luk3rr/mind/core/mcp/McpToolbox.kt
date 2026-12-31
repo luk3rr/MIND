@@ -21,13 +21,14 @@ class McpToolbox(private val core: CoreApi, files: ImportFiles? = null) {
     private val kit = McpToolKit(core)
 
     val tools: List<McpTool> =
-        kit.workspaceReadTools() + kit.readTools() + kit.studyTools() + kit.planReadTools() + kit.linkReadTools() +
+        kit.workspaceReadTools() + kit.collectionReadTools() +
+            kit.readTools() + kit.studyTools() + kit.planReadTools() + kit.linkReadTools() +
             kit.writeTools() +
             kit.planWriteTools() + kit.workspaceWriteTools() + kit.materialTagTools() +
             kit.importTools(files) +
             kit.materialListTools() + kit.materialRenameTools() + kit.materialMoveTools(files) + kit.topicTools() +
             kit.itemTools() +
-            kit.planTagReadTools()
+            kit.planTagReadTools() + kit.collectionWriteTools()
 
     /** The versions of the databases, for `server_info`. */
     fun schemaVersions(): Map<String, String> = core.schemaVersions

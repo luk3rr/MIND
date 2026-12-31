@@ -46,6 +46,7 @@ private fun workspacesOf(rows: CollectionRows, collectionUid: String): Set<Strin
     rows.links.filter { it.collectionUid == collectionUid && !it.deleted }.mapTo(mutableSetOf()) { it.workspaceUid }
 
 /** The use cases of the collections; each one answers the collections as they are after it. */
+@Suppress("TooManyFunctions") // one function per use case
 internal class CollectionsService(
     private val session: CollectionsSession,
     private val identity: WorkspaceIdentity,
@@ -94,6 +95,27 @@ internal class CollectionsService(
             setLinks(rows, workspaceUid, current.toSet() + uid, now, unseen = setOf(uid))
         }
     }
+
+    /**
+     * Puts a workspace of this device in one collection, or takes it out of it, and leaves the others alone. Answers
+     * whether something changed. Taking out a workspace that has no identity gives it none.
+     */
+    suspend fun setLink(workspaceId: Int, collectionUid: String, present: Boolean): Result<Boolean> {
+        val known = if (present) identity.identify(workspaceId) else identity.existing(workspaceId)
+        return session.changing { now ->
+            val rows = rows()
+            rows.requireLive(collectionUid)
+            if (known == null) return@changing false
+            val linked = rows.links.any {
+                it.collectionUid == collectionUid && it.workspaceUid == known && !it.deleted
+            }
+            if (linked != present) saveLink(collectionUid, known, present, now)
+            linked != present
+        }
+    }
+
+    /** The identity across devices of a workspace of this device; `null` when it has none, which gives it none. */
+    suspend fun workspaceUid(workspaceId: Int): String? = identity.existing(workspaceId)
 
     /** Takes a workspace out of every collection, when it is deleted; nothing is made when there are no collections. */
     suspend fun forgetWorkspace(workspaceUid: String): Result<CollectionsView> {

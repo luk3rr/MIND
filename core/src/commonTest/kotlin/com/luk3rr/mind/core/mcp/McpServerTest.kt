@@ -75,12 +75,15 @@ class McpServerTest {
                 "mark_material_read", "rename_material", "move_material", "create_topic", "rename_topic",
                 "set_items_topic",
                 "update_item", "archive_item", "restore_item",
+                "list_collections", "create_collection", "rename_collection", "add_workspace_to_collection",
+                "remove_workspace_from_collection",
             ),
             names,
         )
         val forbidden = listOf("delete", "remove", "sync", "backup", "generate", "key", "setting", "pair")
-        // Taking a tag away from a material only marks it, and it can be written again.
-        assertTrue((names - "remove_material_tags").none { name -> forbidden.any { it in name } })
+        // Taking a tag or a collection away only marks it, and it can be written again.
+        val marking = setOf("remove_material_tags", "remove_workspace_from_collection")
+        assertTrue((names - marking).none { name -> forbidden.any { it in name } })
         assertEquals(
             RESTORES,
             names.filter { "restore" in it }.toSet(),
