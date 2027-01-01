@@ -66,15 +66,19 @@ if [[ $library == *.so ]]; then
 else
     vswhere="/c/Program Files (x86)/Microsoft Visual Studio/Installer/vswhere.exe"
     msbuild="$("$vswhere" -latest -requires Microsoft.Component.MSBuild -find 'MSBuild\**\Bin\MSBuild.exe' | head -1)"
-    # A solution filter builds the binding and what it links, each project as the solution configures it.
-    projects=(javaviewerlib libmupdf libpkcs7 libresources bin2coff libthirdparty libtesseract libleptonica
+    # A solution filter builds what the binding links, each project as the solution configures it.
+    projects=(libmupdf libpkcs7 libresources bin2coff libthirdparty libtesseract libleptonica
         libextract libharfbuzz libmubarcode libzxing)
     list="$(printf '"%s.vcxproj",' "${projects[@]}")"
     filter="$src/platform/win32/mind.slnf"
     echo "{\"solution\":{\"path\":\"mupdf.sln\",\"projects\":[${list%,}]}}" > "$filter"
     # CL is read by the compiler of Visual Studio, for every project of the solution.
-    CL="${DEFINES[*]/#//D}" MSYS_NO_PATHCONV=1 "$msbuild" "$(cygpath -w "$filter")" \
-        /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=v143 /m /v:minimal /nologo
+    export CL="${DEFINES[*]/#//D}"
+    options=(/p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=v143 /m /v:minimal /nologo)
+    MSYS_NO_PATHCONV=1 "$msbuild" "$(cygpath -w "$filter")" "${options[@]}"
+    # The solution does not build the binding itself, so its project is built apart, over the libraries above.
+    MSYS_NO_PATHCONV=1 "$msbuild" "$(cygpath -w "$src/platform/win32/javaviewerlib.vcxproj")" "${options[@]}" \
+        /p:BuildProjectReferences=false "/p:SolutionDir=$(cygpath -w "$src/platform/win32")\\"
     cp "$src/platform/win32/x64/Release/javaviewerlib64.dll" "$out/$library"
 fi
 
