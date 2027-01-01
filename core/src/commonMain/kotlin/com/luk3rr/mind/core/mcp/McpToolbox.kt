@@ -28,8 +28,8 @@ class McpToolbox(private val core: CoreApi, files: ImportFiles? = null) {
             kit.importTools(files) +
             kit.materialListTools() + kit.materialRenameTools() + kit.materialMoveTools(files) + kit.topicTools() +
             kit.itemTools() +
-            kit.planTagReadTools() + kit.collectionWriteTools() + kit.readingTools() + kit.paceTools() +
-            kit.studyTimeTools()
+            kit.planTagReadTools() + kit.planHistoryTools() + kit.collectionWriteTools() + kit.readingTools() +
+            kit.paceTools() + kit.studyTimeTools()
 
     /** The versions of the databases, for `server_info`. */
     fun schemaVersions(): Map<String, String> = core.schemaVersions

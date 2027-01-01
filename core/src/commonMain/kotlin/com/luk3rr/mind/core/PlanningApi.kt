@@ -12,6 +12,7 @@ import com.luk3rr.mind.core.contract.fail
 import com.luk3rr.mind.core.planning.AdvanceUndo
 import com.luk3rr.mind.core.planning.Advanced
 import com.luk3rr.mind.core.planning.BoardService
+import com.luk3rr.mind.core.planning.CardHistory
 import com.luk3rr.mind.core.planning.DetailService
 import com.luk3rr.mind.core.planning.PlanView
 import com.luk3rr.mind.core.planning.PlanningService
@@ -66,6 +67,15 @@ interface PlanningApi :
     /** Links a subject to a workspace of this device; `null` removes the link. */
     suspend fun linkWorkspace(subjectUid: String, workspaceId: Int?): Result<PlanView> = unavailable()
 
+    /**
+     * The history of every card, archived ones included. [from] and [to] (a day `yyyy-mm-dd` of this device, both
+     * included, or an ISO instant) keep only the time spent between them.
+     */
+    suspend fun cardHistories(from: String? = null, to: String? = null): Result<List<CardHistory>> = unavailable()
+
+    /** The instants, in epoch milliseconds, that [cardHistories] reads [from] and [to] as. */
+    suspend fun period(from: String?, to: String?): Result<Pair<Long?, Long?>> = unavailable()
+
     /** Folds the queue over the screens into one line, or opens it, and remembers it on this device. */
     suspend fun foldBand(collapsed: Boolean): Result<PlanView> = unavailable()
 }
@@ -113,4 +123,8 @@ internal class PlanningApiImpl(
         service.linkWorkspace(subjectUid, workspaceId)
 
     override suspend fun foldBand(collapsed: Boolean) = service.foldBand(collapsed)
+
+    override suspend fun cardHistories(from: String?, to: String?) = service.cardHistories(from, to)
+
+    override suspend fun period(from: String?, to: String?) = service.period(from, to)
 }

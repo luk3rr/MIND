@@ -171,6 +171,10 @@ internal class PlanningService(private val session: PlanningSession, private val
         }
     }
 
+    suspend fun cardHistories(from: String?, to: String?): Result<List<CardHistory>> = session.histories(from, to)
+
+    suspend fun period(from: String?, to: String?): Result<Pair<Long?, Long?>> = session.period(from, to)
+
     /** Folds or unfolds the band on this device. */
     suspend fun foldBand(collapsed: Boolean): Result<PlanView> {
         val saved = session.saveBandCollapsed(collapsed)

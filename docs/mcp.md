@@ -108,6 +108,29 @@ deixa de fora `description` e `links`. Em `get_plan_task`, se a resposta for gra
 só o número junto de `subject`/`subjectUid`. Um assunto informado junto tem de ser o do card; quando o nome vale para mais
 de um card, o erro lista os uids.
 
+### Plano (histórico e fluxo, só leitura)
+
+Cada card guarda o que aconteceu com ele: criado, movido (de qual coluna para qual, também entre assuntos), alterado
+(**quais** campos: título, descrição, prazo, card pai, marcadores ou etiquetas; nunca o conteúdo), arquivado e
+restaurado, com data, hora e origem: `manual` (feito na tela) ou `mcp` (feito por uma IA, com `client` quando o pedido
+traz `User-Agent`). Reordenar dentro da coluna e renomear coluna não contam. O histórico sincroniza entre os aparelhos.
+
+| Ferramenta | Argumentos | O que devolve |
+|---|---|---|
+| `get_plan_task_history` | `taskUid` ou `id`; opcionais `subjectUid` ou `subject`, `limit`, `offset` | Um card (arquivado também): `timeInLanes` (`lane`, `state`, `seconds`, `current` na coluna atual), `createdAt`, `startedAt` (primeira vez numa coluna doing), `completedAt` (enquanto estiver em done), `leadTimeSeconds` (criação até a conclusão) e `events`, do mais novo para o mais antigo |
+| `list_plan_history` | todos opcionais: `from`, `to`, `subjectUid` ou `subject`, `lane` (a de saída ou a de chegada), `origin`, `kind` (created, moved, edited, archived, restored), `limit`, `offset` | `total` e `events` de todos os cards, do mais novo para o mais antigo, com `taskUid`, `id`, `title` e `subject` |
+| `list_plan_flow` | todos opcionais: `from`, `to`, `subjectUid` ou `subject`, `lane`, `state` (a coluna atual), `limit`, `offset` | `cards` com o tempo em cada coluna, conclusão e lead time; `totals` (segundos e cards por coluna), `completed` e `averageLeadTimeSeconds` |
+
+- `from` e `to` são um dia `yyyy-mm-dd` deste computador (os dois incluídos) ou um instante ISO em UTC. Com período,
+  `list_plan_flow` conta só o tempo dentro dele e só as conclusões dentro dele; `createdAt`, `startedAt` e
+  `leadTimeSeconds` continuam sendo os do card.
+- **Nada é estimado.** Um card que já existia antes do histórico tem `historyComplete: false`: o tempo começa a contar
+  no primeiro movimento registrado, e um card que já estava concluído não tem `completedAt`.
+- Um card restaurado é uma cópia: o histórico dele inclui o do arquivado (`restoredFrom`), sem contar o tempo em que
+  ficou arquivado, e o arquivado não é contado de novo em `list_plan_flow`.
+- As respostas não passam de 60000 caracteres: vão só entradas inteiras, com `truncated: true` e `nextOffset`. `limit`
+  é 100 por padrão, até 300.
+
 ### Plano (escrita)
 
 | Ferramenta | Argumentos | O que faz |

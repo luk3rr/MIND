@@ -27,6 +27,9 @@ import kotlinx.coroutines.sync.withLock
 
 internal const val MAX_PLAN_TITLE = 120
 
+private const val MINUTE_MS = 60_000L
+private const val DAY_MS = 86_400_000L
+
 private const val NOT_WRITABLE = "O planejamento está somente para leitura: nada foi alterado."
 private const val NO_PLANNING_TO_CHECK = "Não há planejamento ainda: não dá para simular uma alteração nele."
 private const val NO_SUBJECT = "Este assunto não existe mais."
@@ -107,13 +110,31 @@ internal class PlanningSession(
         }
     }
 
-    /** The planning as it is stored, with the history of its cards. */
-    suspend fun history(): Result<Pair<PlanRows, List<TaskEvent>>> = lock.withLock {
+    /** The history of every card, counting the time between [from] and [to] when given. */
+    suspend fun histories(from: String?, to: String?): Result<List<CardHistory>> = lock.withLock {
         guarded("Não foi possível abrir o histórico") {
-            if (!database.exists()) return@guarded Result.Ok(PlanRows() to emptyList())
+            val (since, until) = window(from, to)
+            if (!database.exists()) return@guarded Result.Ok(emptyList())
             val store = database.store(writable())
-            Result.Ok(store.rows() to store.events())
+            Result.Ok(CardTimeline.of(store.rows(), store.events(), nowMs(), since, until))
         }
+    }
+
+    suspend fun period(from: String?, to: String?): Result<Pair<Long?, Long?>> =
+        guarded("Não foi possível ler o período") { Result.Ok(window(from, to)) }
+
+    private fun window(from: String?, to: String?): Pair<Long?, Long?> =
+        from?.let { instant(it, "from", endOfDay = false) } to to?.let { instant(it, "to", endOfDay = true) }
+
+    /** A day of this device, from its first instant or to its last, or an ISO instant as it is. */
+    private fun instant(text: String, field: String, endOfDay: Boolean): Long {
+        val day = DueDates.isDay(text)
+        val written = if (day) "${text}T00:00:00.000Z" else text
+        val parsed = runCatching { Iso.parse(written) }.getOrNull()
+            ?: refuse(ErrorCode.VALIDATION_ERROR, "$field: use yyyy-mm-dd or an ISO instant in UTC.")
+        if (!day) return parsed
+        val start = parsed + tz(parsed) * MINUTE_MS
+        return if (endOfDay) start + DAY_MS else start
     }
 
     /** Whether this device has a planning. */

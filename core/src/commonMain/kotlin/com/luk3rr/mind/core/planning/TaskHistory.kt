@@ -90,6 +90,9 @@ internal object TaskHistory {
         return events
     }
 
+    /** Where each card that is there appears. */
+    fun spots(rows: PlanRows): Map<String, LaneSpot> = cards(rows).mapValues { it.value.spot }
+
     private fun changed(old: Card, new: Card): Set<EditedField> = buildSet {
         if (old.title != new.title) add(EditedField.TITLE)
         if (old.notes.description != new.notes.description) add(EditedField.DESCRIPTION)

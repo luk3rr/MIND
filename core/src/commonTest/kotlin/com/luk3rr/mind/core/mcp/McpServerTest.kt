@@ -78,6 +78,7 @@ class McpServerTest {
                 "update_item", "archive_item", "restore_item",
                 "list_collections", "create_collection", "rename_collection", "add_workspace_to_collection",
                 "remove_workspace_from_collection",
+                "get_plan_task_history", "list_plan_history", "list_plan_flow",
             ),
             names,
         )

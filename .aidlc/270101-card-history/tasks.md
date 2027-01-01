@@ -8,8 +8,8 @@ Verificação: `make check` (cabeçalhos, estilo, Spotless, detekt, testes, cobe
 - [x] T-1.3 troca entre aparelhos, protocolo 13, vetores e `docs/sync-protocol.md`
 
 ## UNIT-2 tempo e MCP
-- [ ] T-2.1 cálculo de tempo com relógio simulado
-- [ ] T-2.2 três ferramentas e `docs/mcp.md`
+- [x] T-2.1 cálculo de tempo com relógio simulado
+- [x] T-2.2 três ferramentas e `docs/mcp.md`
 
 ## UNIT-3 tela
 - [ ] T-3.1 janela Histórico e acesso nos cards
