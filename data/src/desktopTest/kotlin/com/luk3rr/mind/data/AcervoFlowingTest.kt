@@ -125,6 +125,8 @@ class AcervoFlowingTest {
         reader.openWith(uid, "epub")
         assertTrue(reader.info(root, uid).value().flowing)
         assertTrue(reader.arrange(root, uid, DESKTOP).value().info.pageCount > 2)
+        val lines = reader.layout(root, uid, 1).value().lines
+        assertTrue(lines.any { "Paragraph 1 of part 1" in it.text }, "$lines")
         reader.openWith(uid, null)
         assertFalse(reader.info(root, uid).value().flowing)
         core.close()

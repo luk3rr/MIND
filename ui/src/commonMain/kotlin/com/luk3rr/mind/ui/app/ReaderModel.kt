@@ -68,7 +68,7 @@ class ReaderModel(
     var info: ReaderInfo? by mutableStateOf(null)
         private set
 
-    /** Whether the text flows: the zoom is the size of its letter, and there is no selection or drawing. */
+    /** Whether the text flows: the zoom is the size of its letter, and there is no drawing and no area to cut. */
     var flowing by mutableStateOf(false)
         private set
 
@@ -209,7 +209,6 @@ class ReaderModel(
 
     /** The lines of a page and their characters; read once, then kept. `null` when the page cannot be read. */
     internal suspend fun layoutOf(number: Int): PageLayout? {
-        if (flowing) return null
         layouts[number]?.let { return it }
         return layoutLock.withLock {
             layouts[number] ?: run {
@@ -275,6 +274,8 @@ class ReaderModel(
     private suspend fun arranged(laid: BookArrangement) {
         val contents = (source.outline() as? Result.Ok)?.data?.entries.orEmpty()
         layouts.clear()
+        // What was selected is a place in the pages that went.
+        selection.clear()
         // The results are places in the pages, which changed: the same text is searched in the new ones.
         found = found?.let { (source.search(searched) as? Result.Ok)?.data }
         hitIndex = found?.hits?.indexOfFirst { it.page >= laid.page }?.coerceAtLeast(0) ?: 0

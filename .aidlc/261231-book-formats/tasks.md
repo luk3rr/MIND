@@ -83,6 +83,8 @@ escolhido não vale para os links de página, que seguem o PDF.
 
 Depois da entrega (2027-01-01, pedido do dono): os atalhos de zoom (Ctrl + e −, Ctrl 0, Ctrl + roda) e a pinça mudam o
 tamanho da letra em EPUB e MOBI; o toque duplo não mexe na letra.
+Em seguida, também a pedido: selecionar e copiar texto em EPUB e MOBI (sem recorte de área; a seleção se desfaz quando
+a página é diagramada de novo). Criar cards e questões do trecho continua no BL-123.
 
 ### UNIT-4: tablet e celular
 

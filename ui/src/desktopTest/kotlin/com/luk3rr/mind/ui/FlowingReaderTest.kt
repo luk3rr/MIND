@@ -20,6 +20,7 @@ import androidx.compose.ui.test.SkikoComposeUiTest
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.doubleClick
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
@@ -30,6 +31,7 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.test.withKeyDown
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.acervo.BookArrangement
+import com.luk3rr.mind.core.contract.LayoutLine
 import com.luk3rr.mind.core.contract.OutlineEntry
 import com.luk3rr.mind.core.contract.PageImage
 import com.luk3rr.mind.core.contract.PageLayout
@@ -75,7 +77,11 @@ private class FlowingSource : ReaderSource {
 
     override suspend fun page(number: Int, scale: Double) = Result.Ok(PageImage(ByteArray(0), 1, 1))
 
-    override suspend fun layout(number: Int): Result<PageLayout> = error("a flowing book is not selected")
+    override suspend fun layout(number: Int): Result<PageLayout> {
+        val text = "the quiet harbour"
+        val line = LayoutLine(text, List(text.length + 1) { 20.0 + it * 10.0 }, 40.0, 16.0)
+        return Result.Ok(PageLayout(asked.last().first.width, asked.last().first.height, listOf(line), false))
+    }
 
     override suspend fun search(text: String): Result<ReaderSearch> {
         // Each layout puts the text on another page.
@@ -171,6 +177,24 @@ class FlowingReaderTest {
         onNodeWithTag("reader-area").performTouchInput { doubleClick(center) }
         waitForIdle()
         assertEquals(28, model.letters.letter)
+    }
+
+    @Test
+    fun aWordHeldIsSelectedToBeCopiedUntilTheBookIsLaidOutAgain() = runComposeUiTest {
+        read()
+        val scale = onNodeWithTag("reader-page-3").fetchSemanticsNode().size.width / source.asked.last().first.width
+        onNodeWithTag("reader-page-3").performTouchInput {
+            longClick(Offset((150 * scale).toFloat(), (48 * scale).toFloat()))
+        }
+        waitUntil(timeoutMillis = 5_000) { model.selection.passage != null }
+        assertEquals("harbour", model.selection.passage?.text)
+        onNodeWithTag("selection-copy").assertIsDisplayed()
+        onNodeWithTag("selection-card").assertDoesNotExist()
+        onNodeWithTag("selection-cut").assertDoesNotExist()
+        model.letters.resize(20)
+        waitUntil(timeoutMillis = 5_000) { model.total == 20 }
+        waitForIdle()
+        assertEquals(null, model.selection.passage)
     }
 
     @Test

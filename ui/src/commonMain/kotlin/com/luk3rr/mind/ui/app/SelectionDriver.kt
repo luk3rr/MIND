@@ -78,13 +78,11 @@ internal class SelectionDriver(
 
     /** The pointer went down at ([x], [y]) of the area at [time] (milliseconds). */
     fun press(x: Float, y: Float, time: Long, alt: Boolean, shift: Boolean) {
-        // The text of a flowing book moves with the screen: nothing of it is selected yet.
-        if (model.flowing) return
         val spot = geometry.locate(x, y) ?: return
         pointerX = x
         pointerY = y
         selection.withoutText = null
-        if (alt) {
+        if (alt && !model.flowing) {
             selection.select(null)
             gesture = Drawing(spot.page, spot)
             latest = gesture
@@ -99,7 +97,6 @@ internal class SelectionDriver(
 
     /** A finger held at ([x], [y]): the word there is selected, or an area is drawn where there is no text. */
     fun hold(x: Float, y: Float) {
-        if (model.flowing) return
         val spot = geometry.locate(x, y) ?: return
         pointerX = x
         pointerY = y
@@ -112,7 +109,7 @@ internal class SelectionDriver(
             if (latest !== held || layout == null) return@launch
             if (isOverText(layout, spot.x, spot.y)) {
                 begin(held)
-            } else if (gesture === held) {
+            } else if (gesture === held && !model.flowing) {
                 selection.select(null)
                 selection.withoutText = spot.page.takeIf { layout.lines.isEmpty() }
                 gesture = Drawing(spot.page, spot)
@@ -137,13 +134,16 @@ internal class SelectionDriver(
         startEdgeScroll()
     }
 
+    /** The page to say has no text to select; a flowing book has only text, and nothing to cut instead. */
+    private fun withoutText(page: Int, layout: PageLayout?): Int? = page.takeIf { layout != null && !model.flowing }
+
     private suspend fun begin(texting: Texting) {
         val layout = model.layoutOf(texting.press.page)
         if (latest !== texting) return
         val place = layout?.let { placeAt(it, texting.press.page, texting.press.x, texting.press.y) }
         if (layout == null || place == null) {
             selection.select(null)
-            selection.withoutText = texting.press.page.takeIf { layout != null }
+            selection.withoutText = withoutText(texting.press.page, layout)
             return
         }
         val previous = selection.text?.takeUnless { it.isEmpty }
