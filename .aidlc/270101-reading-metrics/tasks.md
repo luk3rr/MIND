@@ -12,8 +12,8 @@ Verificação: `make check` local e o CI verde na `main` ao fim de cada unidade.
 - [x] T-2.2 `list_materials` com `readAt`, `status`, `read`; docs/mcp.md (FR-3, D-2)
 
 ## U3: ritmo, projeção e tempo
-- [ ] T-3.1 `reading_pace` (FR-4, NFR-2)
-- [ ] T-3.2 `study_time` (FR-5)
+- [x] T-3.1 `reading_pace` (FR-4, NFR-2)
+- [x] T-3.2 `study_time` (FR-5)
 
 ## U4: revisões e acerto
 - [ ] T-4.1 `due_reviews` (FR-6)

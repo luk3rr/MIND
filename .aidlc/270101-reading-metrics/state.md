@@ -3,5 +3,5 @@
 - Intent: reading-metrics
 - Profile: feature · Depth: standard · Tests: obrigatórios por requisito
 - Route: 1.1, 1.4, 2.1 (leitura dirigida), 2.3, 2.7, 2.9, 3.x por unidade
-- Status: Construction, U2
+- Status: Construction, U3
 - Language: chat=pt-BR files=pt-BR

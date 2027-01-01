@@ -28,7 +28,8 @@ flowchart LR
 |---|---|
 | `reading_log` | Série diária bruta (FR-2) |
 | `list_materials` | `readAt`, filtros `status` e `read` |
-| `reading_pace` | Ritmo 7/14/28 dias, restantes e projeção por workspace e card (FR-4) |
+| `reading_pace` | Ritmo 7/14/28 dias, restantes e projeção por workspace (FR-4) |
+| `card_progress` | Restantes, tempo e ritmo necessário por card (FR-4) |
 | `study_time` | Dia, semana ou mês; fontes; sequência e meta (FR-5) |
 | `due_reviews` | FR-6 |
 | `study_accuracy` | FR-7 |
@@ -37,7 +38,7 @@ flowchart LR
 
 - Dia de estudo: vira às 4h locais. Semana: segunda a domingo.
 - Páginas/h = páginas registradas / tempo de leitura dos mesmos alvos, só a partir do primeiro dia com registro; sem dados, `null`.
-- Restante de um material: `total - última página` (0 se lido; total inteiro se nunca aberto; desconhecido sem `pageCount`). Totais do workspace contam cada material uma vez.
+- Restante de um material: total menos o maior entre a última posição (menos 1) e a maior página registrada antes do fim (0 se lido; total inteiro se nunca aberto; desconhecido sem `pageCount`). Totais do workspace contam cada material uma vez.
 - Card de Teoria: alvos são os materiais e livros citados, sempre o documento inteiro; a marca de página e qualquer intervalo escrito na descrição são ignorados. Card em coluna "feito" resta 0. Nos totais cada documento conta uma vez.
 - Ritmo necessário: restantes / dias de hoje até a data-alvo (a data-alvo não conta).
 

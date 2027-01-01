@@ -265,6 +265,62 @@ Acervo; `title`, `format`), `pages`, `firstPage`, `lastPage`, `seconds` e `minut
 
 Exemplo: `{"name": "reading_log", "arguments": {"days": 7, "workspaceId": 3}}`.
 
+### Ritmo, projeção e tempo de estudo
+
+Somente leitura. "Hoje" é o dia de estudo atual (vira às 4h) e **entra** nas contas, mesmo ainda em andamento.
+
+| Ferramenta | Argumentos (todos opcionais) | O que devolve |
+|---|---|---|
+| `reading_pace` | `targetDate`; `marker` (padrão `Teoria`; `""` para todos os cards); `workspaceId`, `materialId`, `bookUid` ou um card (`taskUid` ou `id`, com `subject`/`subjectUid`) | Ritmo de 7, 14 e 28 dias, páginas que faltam por workspace e, com data, a projeção |
+| `card_progress` | Os mesmos, mais `includeDone`, `limit` (padrão 500, até 2000), `offset` | Os cards de teoria, com os documentos citados e o que falta em cada um |
+| `study_time` | `from`, `to` ou `days` (padrão 28); `groupBy` (`day`, `week` padrão, `month`); `workspaceId`, `dailyGoalMinutes`, `weeklyGoalHours`, `includeArchived`, `limit`, `offset` | Tempo de estudo por período e fonte, meta e sequências |
+
+**Páginas que faltam.** Contam o documento inteiro, só PDFs. O que já se fez é o maior entre a última posição
+(menos 1) e a maior página registrada antes do fim; marcado como lido, falta 0. Um card cita o material ou livro inteiro:
+a marca de página (`mind://page/N`) e intervalos escritos na descrição são ignorados. Cada documento conta uma vez nos
+totais. Documento sem número de páginas (por exemplo ainda importando) aparece em `documentsWithUnknownPages` e não
+entra em `remainingPages`.
+
+**Ritmo.** Cada item de `windows` tem `days` (7, 14 ou 28), `from`, `to`, `measuredDays` (dias da janela desde
+`pagesTrackedSince`), `pages`, `seconds`, `pagesPerHour`, `pagesPerDay` e `minutesPerDay`. Só entram PDFs e dias com
+registro de páginas, então logo no começo há poucos dias medidos e, sem dados, os valores são `null`.
+
+**`reading_pace`** devolve `windows`, `materials` (todos os PDFs), `theory` (os documentos dos cards ainda não
+concluídos), `cards`, `cardsDone` e `workspaces` (o mesmo, um por workspace não arquivado, com os livros que os cards dele
+citam). Pedindo um material, livro ou card, devolve só `windows` e `selection`. Cada grupo tem `remainingPages`,
+`documents`, `documentsWithUnknownPages` e, com `targetDate` (no futuro), `projection`:
+
+| Campo | Significado |
+|---|---|
+| `daysLeft` | Dias de hoje até a data-alvo (a data-alvo não conta) |
+| `requiredPagesPerDay`, `requiredMinutesPerDay` | O necessário para acabar a tempo |
+| `currentPagesPerDay` | Ritmo dos últimos 14 dias naquele grupo |
+| `paceRatio`, `onPace` | Atual dividido pelo necessário; `onPace` quando alcança |
+| `projectedFinish` | Quando acaba no ritmo atual; `null` sem ritmo |
+
+Os minutos usam as páginas/h do próprio grupo (`pagesPerHourFrom: "own"`) ou, se ele não teve leitura nos 14 dias, as de
+tudo o que foi lido (`"overall"`).
+
+**`card_progress`** devolve `cards`: `uid`, `cardId`, `title`, `subject`, `workspaceId`, `done`, `remainingPages` (0 em
+card concluído; `null` se desconhecido), `documentsWithUnknownPages`, `documentsNotFound` (menções que já não existem),
+`documents` (`pages`, `pagesBehind`, `remainingPages`, `read`, `readAt`), `totalSeconds`, `secondsLast14Days`,
+`pagesLast14Days` e, com data, `requiredPagesPerDay`. A marca é o marcador do Plano; cards sem ela ficam de fora.
+
+**`study_time`** devolve `periods` com `start`, `end`, `days`, `seconds`, `hours`, `readingSeconds`, `cardsSeconds`,
+`practiceSeconds`, `manualSeconds`, `practiceTotalSeconds` (cards e questões juntos), `studiedDays`, `goalDays` e, por
+semana e com `weeklyGoalHours`, `weeklyGoalRatio` (semana cortada pelo intervalo compara com a meta inteira). Semanas vão
+de segunda a domingo. O topo traz `totalSeconds`, `averageHoursPerWeek`, `currentStreakDays`, `longestStreakDays` (dias com
+estudo) e `currentGoalStreakDays`, `longestGoalStreakDays` (dias com a meta batida), calculadas sobre todo o histórico; o
+dia de hoje ainda sem estudo não quebra a sequência. A meta diária é a do argumento, senão a do workspace pedido, senão 60
+(`dailyGoalFrom` diz qual). Livros do Acervo não têm workspace e contam em todos.
+
+Exemplos:
+
+```json
+{"name": "reading_pace", "arguments": {"targetDate": "2027-04-11"}}
+{"name": "study_time", "arguments": {"days": 56, "weeklyGoalHours": 20}}
+```
+
 ### Etiquetas dos materiais
 
 | Ferramenta | Argumentos | O que faz |
