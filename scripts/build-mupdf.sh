@@ -46,6 +46,8 @@ if [[ "$(git -C "$src" rev-parse HEAD 2>/dev/null || true)" != "$COMMIT" ]]; the
     git -C "$src" fetch -q --depth 1 origin "$COMMIT"
     git -C "$src" -c advice.detachedHead=false checkout -q FETCH_HEAD
 fi
+# The Visual Studio projects compile some libraries that the Linux build leaves out.
+[[ $library == *.dll ]] && SUBMODULES+=(leptonica tesseract zint zxing-cpp)
 git -C "$src" submodule update -q --init --depth 1 "${SUBMODULES[@]/#/thirdparty/}"
 
 jobs="$(nproc 2>/dev/null || echo 4)"
@@ -64,9 +66,15 @@ if [[ $library == *.so ]]; then
 else
     vswhere="/c/Program Files (x86)/Microsoft Visual Studio/Installer/vswhere.exe"
     msbuild="$("$vswhere" -latest -requires Microsoft.Component.MSBuild -find 'MSBuild\**\Bin\MSBuild.exe' | head -1)"
+    # A solution filter builds the binding and what it links, each project as the solution configures it.
+    projects=(javaviewerlib libmupdf libpkcs7 libresources bin2coff libthirdparty libtesseract libleptonica
+        libextract libharfbuzz libmubarcode libzxing)
+    list="$(printf '"%s.vcxproj",' "${projects[@]}")"
+    filter="$src/platform/win32/mind.slnf"
+    echo "{\"solution\":{\"path\":\"mupdf.sln\",\"projects\":[${list%,}]}}" > "$filter"
     # CL is read by the compiler of Visual Studio, for every project of the solution.
-    CL="${DEFINES[*]/#//D}" MSYS_NO_PATHCONV=1 "$msbuild" "$(cygpath -w "$src/platform/win32/mupdf.sln")" \
-        /t:javaviewerlib /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=v143 /m /v:minimal /nologo
+    CL="${DEFINES[*]/#//D}" MSYS_NO_PATHCONV=1 "$msbuild" "$(cygpath -w "$filter")" \
+        /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=v143 /m /v:minimal /nologo
     cp "$src/platform/win32/x64/Release/javaviewerlib64.dll" "$out/$library"
 fi
 
