@@ -43,6 +43,7 @@ import com.luk3rr.mind.ui.controls.FoldButton
 import com.luk3rr.mind.ui.controls.MenuAction
 import com.luk3rr.mind.ui.controls.OutlinedButton
 import com.luk3rr.mind.ui.controls.OutlinedTextField
+import com.luk3rr.mind.ui.controls.PanelResize
 import com.luk3rr.mind.ui.controls.SidePanelLayout
 import com.luk3rr.mind.ui.controls.TOUCH_TARGET
 import com.luk3rr.mind.ui.controls.TextButton
@@ -84,6 +85,7 @@ fun WorkspacesScreen(model: AppModel, stage: Stage.Workspaces, onPick: (Workspac
                 ) { if (overlay) drawer = false }
             },
             modifier = Modifier.fillMaxSize(),
+            resize = PanelResize(model.collectionsWidth, "collections-panel"),
         ) {
             WorkspaceList(model, stage, onPick, { collectionAction = it }, if (overlay) ({ drawer = true }) else null)
         }

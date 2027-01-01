@@ -38,6 +38,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.ui.controls.HelpGroup
 import com.luk3rr.mind.ui.controls.HelpHint
+import com.luk3rr.mind.ui.controls.PanelResize
 import com.luk3rr.mind.ui.controls.SidePanelLayout
 import com.luk3rr.mind.ui.controls.TOUCH_TARGET
 import com.luk3rr.mind.ui.controls.TextButton
@@ -145,6 +146,7 @@ private fun OpenPdf(model: ReaderModel, novo: NovoItemModel, controls: PdfContro
                 dismiss = { model.side.shown = false },
                 panel = { ReaderSidePanel(model) { if (overlay) model.side.shown = false } },
                 Modifier.weight(1f).fillMaxWidth(),
+                resize = PanelResize(model.panelWidth, "reader-panel"),
             ) {
                 ArrangedBook(model, Modifier.fillMaxSize()) {
                     ReaderPages(model, info, controls.shown, Modifier.fillMaxSize()) {

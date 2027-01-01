@@ -247,6 +247,16 @@ class ReaderServiceTest {
     }
 
     @Test
+    fun miniaturesDoNotPushThePagesBeingReadOutOfTheCache() = runTest {
+        val reader = reader()
+        reader.page(ReaderRenderInput(1, 1, 1, 2.0)).data()
+        // More miniatures than the pages the cache holds.
+        (1..20).forEach { reader.page(ReaderRenderInput(1, 1, 1, 0.2 + it / 100.0)).data() }
+        reader.page(ReaderRenderInput(1, 1, 1, 2.0)).data()
+        assertEquals(1, pdf.drawn.count { it.first == 2.0 })
+    }
+
+    @Test
     fun aRectangleOfAPageBecomesAStoredPicture() = runTest {
         val cut = reader().cropRegion(ReaderCropInput(1, 1, 1, PageBox(0.9, 0.5, 0.5, 0.25))).data()
         assertEquals("image/png", cut.info.mime)

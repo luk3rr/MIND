@@ -24,6 +24,7 @@ import com.luk3rr.mind.core.sync.COLLECTIONS_SYNC_ID
 import com.luk3rr.mind.core.sync.DataChanged
 import com.luk3rr.mind.core.sync.SyncApi
 import com.luk3rr.mind.core.sync.WORKSPACE_DELETED
+import com.luk3rr.mind.ui.controls.PanelWidth
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -103,6 +104,9 @@ class AppModel(
     /** How the person scrolls the PDFs, kept between runs. */
     val readingMode = ReadingMode(memory)
 
+    /** How wide the panel of the collections is. */
+    val collectionsWidth = PanelWidth(memory, "collections-panel-width")
+
     /** The books of the device, above the workspaces; the same screen inside and outside a workspace. */
     val acervo =
         AcervoModel(
@@ -114,6 +118,7 @@ class AppModel(
             transfers = { sync?.api?.files },
             pens = readingMode.pens,
             letters = readingMode.letters,
+            panelWidth = readingMode.panelWidth,
         )
 
     /** The PDFs open in the reader, from books and materials of any workspace. */

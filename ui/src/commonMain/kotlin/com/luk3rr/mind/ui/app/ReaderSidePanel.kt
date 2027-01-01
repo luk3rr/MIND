@@ -9,17 +9,13 @@ package com.luk3rr.mind.ui.app
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import com.luk3rr.mind.ui.controls.Card
-import com.luk3rr.mind.ui.controls.PanelRow
 import com.luk3rr.mind.ui.controls.PanelTabs
 import com.luk3rr.mind.ui.theme.Space
 
@@ -53,22 +49,8 @@ internal fun ReaderSidePanel(model: ReaderModel, onPicked: () -> Unit) {
         Column(Modifier.padding(Space.s)) {
             when (tab) {
                 SideTab.OUTLINE -> ReaderOutlinePanel(model, ::go)
-                SideTab.PAGES -> Pages(model, ::go)
+                SideTab.PAGES -> ReaderPageList(model, ::go)
             }
-        }
-    }
-}
-
-@Composable
-private fun Pages(model: ReaderModel, go: (Int) -> Unit) {
-    val list = rememberLazyListState()
-    LaunchedEffect(model.page) {
-        val visible = list.layoutInfo.visibleItemsInfo
-        if (visible.none { it.index == model.page - 1 }) list.scrollToItem((model.page - 1).coerceAtLeast(0))
-    }
-    LazyColumn(Modifier.fillMaxSize().padding(top = Space.s).testTag("reader-page-list"), state = list) {
-        items(model.total) { index ->
-            PanelRow("${index + 1}", index + 1 == model.page, "reader-page-link-${index + 1}", { go(index + 1) })
         }
     }
 }

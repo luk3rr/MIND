@@ -22,6 +22,7 @@ import com.luk3rr.mind.core.contract.ReaderInfo
 import com.luk3rr.mind.core.contract.ReaderSearch
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.reader.ReflowSpec
+import com.luk3rr.mind.ui.controls.PanelWidth
 import com.luk3rr.mind.ui.reader.InkState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -76,6 +77,9 @@ class ReaderModel(
     var arrangement by mutableStateOf(0)
         private set
     private val arranging = Mutex()
+
+    /** How wide the side panel is. */
+    val panelWidth: PanelWidth get() = reading.panelWidth
 
     /** The letter and the colors of flowing books. */
     val letters: FlowingSettings get() = reading.letters
@@ -440,6 +444,14 @@ class ReaderModel(
         is Result.Ok -> result.data.also {
             if (error != null && error == drawFailure) error = null
         }
+    }
+
+    /** One miniature at a time, so that they wait behind the pages being read. */
+    private val miniatures = Mutex()
+
+    /** The small picture of a page for the list of pages; `null`, without complaint, when it cannot be drawn. */
+    internal suspend fun miniature(number: Int, scale: Double): PageImage? = miniatures.withLock {
+        (source.page(number, scale) as? Result.Ok)?.data
     }
 
     internal fun drawingFailed(reason: String) {

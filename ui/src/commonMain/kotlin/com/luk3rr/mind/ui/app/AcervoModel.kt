@@ -24,6 +24,7 @@ import com.luk3rr.mind.core.listing.NaturalKey
 import com.luk3rr.mind.core.listing.NaturalOrder
 import com.luk3rr.mind.core.listing.sliceOf
 import com.luk3rr.mind.core.sync.FilesStatus
+import com.luk3rr.mind.ui.controls.PanelWidth
 import com.luk3rr.mind.ui.reader.InkSettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -124,6 +125,8 @@ class AcervoModel(
     private val pens: InkSettings = InkSettings(memory),
     /** The letter and the colors of the flowing books. */
     private val letters: FlowingSettings = FlowingSettings(memory),
+    /** How wide the side panel of the reader is. */
+    private val panelWidth: PanelWidth = PanelWidth(),
 ) {
     /** Whether this device keeps a catalog of books. */
     val available: Boolean get() = core()?.acervo?.available == true
@@ -292,7 +295,7 @@ class AcervoModel(
         api,
         0,
         ReaderTarget(0),
-        ReadingMode(initial = scrolling(), pens = pens, letters = letters),
+        ReadingMode(initial = scrolling(), pens = pens, letters = letters, panelWidth = panelWidth),
         BookSource(api, folder, uid, memory?.preference(openingKey(uid))),
     )
 

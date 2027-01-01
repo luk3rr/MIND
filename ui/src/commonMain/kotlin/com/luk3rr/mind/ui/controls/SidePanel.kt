@@ -10,11 +10,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
@@ -40,7 +42,6 @@ import com.luk3rr.mind.ui.theme.Corners
 import com.luk3rr.mind.ui.theme.LocalPalette
 import com.luk3rr.mind.ui.theme.Space
 
-private val SIDE_PANEL_WIDTH = 230.dp
 private val ROOM_FOR_BOTH = 700.dp
 private val INDENT = 14.dp
 private val TAB_SHAPE = RoundedCornerShape(topStart = Corners.tab, topEnd = Corners.tab)
@@ -50,10 +51,14 @@ private const val FOUND = 0.35f
 /** Whether a side panel fits beside the content; with less room than this it opens over it, as a drawer. */
 fun hasRoomForSidePanel(width: Dp): Boolean = width >= ROOM_FOR_BOTH
 
+/** A panel whose edge can be dragged: where its [width] is kept, and the [tag] that names its handle for tests. */
+class PanelResize(val width: PanelWidth, val tag: String)
+
 /**
  * The [panel] of a screen beside its [content] or, as an [overlay], over it; pressing outside of a panel that covers
- * the content asks to [dismiss] it.
+ * the content asks to [dismiss] it. With [resize] the edge of the panel is dragged to make it wider or narrower.
  */
+@Suppress("LongParameterList") // the parts of the layout of a screen with a panel
 @Composable
 fun SidePanelLayout(
     open: Boolean,
@@ -61,23 +66,39 @@ fun SidePanelLayout(
     dismiss: () -> Unit,
     panel: @Composable () -> Unit,
     modifier: Modifier = Modifier,
+    resize: PanelResize? = null,
     content: @Composable () -> Unit,
 ) {
-    val sized = Modifier.width(SIDE_PANEL_WIDTH).fillMaxHeight()
-    if (overlay) {
-        Box(modifier) {
-            content()
-            if (open) {
-                SystemBack(enabled = true, dismiss)
-                val shade = LocalPalette.current.frame.copy(alpha = SCRIM)
-                Box(Modifier.fillMaxSize().background(shade).clickable(onClick = dismiss))
-                Box(sized) { panel() }
-            }
+    BoxWithConstraints(modifier) {
+        val room = maxWidth
+        // A panel over the content leaves a stretch of it to press to close it, past its handle.
+        val most = if (overlay) room - HANDLE_WIDTH - TOUCH_TARGET else PanelWidth.beside(room)
+        val width = resize?.width?.shown(most) ?: DEFAULT_PANEL_WIDTH
+        val sized = Modifier.width(width).fillMaxHeight()
+        val handle: @Composable (Modifier) -> Unit = { at ->
+            resize?.let { ResizeHandle(it.width, width, most, "${it.tag}-resize", at) }
         }
-    } else {
-        Row(modifier, horizontalArrangement = Arrangement.spacedBy(Space.m)) {
-            if (open) Box(sized) { panel() }
-            Box(Modifier.weight(1f).fillMaxHeight()) { content() }
+        if (overlay) {
+            Box(Modifier.fillMaxSize()) {
+                content()
+                if (open) {
+                    SystemBack(enabled = true, dismiss)
+                    val shade = LocalPalette.current.frame.copy(alpha = SCRIM)
+                    Box(Modifier.fillMaxSize().background(shade).clickable(onClick = dismiss))
+                    Box(sized) { panel() }
+                    handle(Modifier.offset(x = width))
+                }
+            }
+        } else {
+            // The handle is the gap between the panel and the content.
+            val gap = if (resize == null || !open) Space.m else 0.dp
+            Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(gap)) {
+                if (open) {
+                    Box(sized) { panel() }
+                    handle(Modifier)
+                }
+                Box(Modifier.weight(1f).fillMaxHeight()) { content() }
+            }
         }
     }
 }

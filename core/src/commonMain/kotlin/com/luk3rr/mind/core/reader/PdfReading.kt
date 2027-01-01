@@ -35,6 +35,10 @@ private const val MIN_SCALE = 0.1
 internal const val MAX_FOUND = 500
 
 private const val CACHED_PAGES = 12
+private const val CACHED_MINIATURES = 48
+
+/** Pictures smaller than this are miniatures, kept apart so a list of them does not push the pages out. */
+private const val SMALL_PIXELS = 300_000
 private const val HUNDREDTHS = 100
 
 /**
@@ -50,7 +54,7 @@ fun safeScale(asked: Double, points: Double) = min(max(asked, MIN_SCALE), sqrt(M
 internal class OpenPdf(val path: String, val title: String, val pages: List<PageSize>, val version: String = "")
 
 /** The last drawn pages, so going back and forth does not draw the same page again. */
-private class PageCache {
+private class PageCache(private val size: Int) {
     private val entries = linkedMapOf<String, PageImage>()
     private val guard = Mutex()
 
@@ -59,7 +63,7 @@ private class PageCache {
         val drawn = draw()
         guard.withLock {
             entries[key] = drawn
-            while (entries.size > CACHED_PAGES) entries.remove(entries.keys.first())
+            while (entries.size > size) entries.remove(entries.keys.first())
         }
         return drawn
     }
@@ -67,7 +71,8 @@ private class PageCache {
 
 /** What the reader does with a PDF whatever the place it came from: a material of a workspace or a book. */
 internal class PdfReading(private val documents: PdfDocuments, private val normalizer: TextNormalizer) {
-    private val cache = PageCache()
+    private val cache = PageCache(CACHED_PAGES)
+    private val miniatures = PageCache(CACHED_MINIATURES)
 
     /** Runs [block] over the PDF at [path]; [page], when given, must exist in it. */
     suspend fun <T> with(
@@ -96,7 +101,8 @@ internal class PdfReading(private val documents: PdfDocuments, private val norma
         val size = pdf.pages[number - 1]
         val key = "${pdf.path}|${pdf.version}:$number:${(asked * HUNDREDTHS).roundToInt()}"
         val scale = safeScale(asked, size.width * size.height)
-        return Result.Ok(cache.get(key) { documents.draw(pdf.path, number, scale) })
+        val held = if (size.width * size.height * scale * scale < SMALL_PIXELS) miniatures else cache
+        return Result.Ok(held.get(key) { documents.draw(pdf.path, number, scale) })
     }
 
     /** The lines of a page with the place of every character, read from the picture when the page has no text. */
