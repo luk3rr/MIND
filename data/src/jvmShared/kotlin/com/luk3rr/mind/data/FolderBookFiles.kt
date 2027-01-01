@@ -7,10 +7,11 @@
 package com.luk3rr.mind.data
 
 import com.luk3rr.mind.core.acervo.BookFiles
+import com.luk3rr.mind.core.acervo.BookFormats
 import com.luk3rr.mind.core.acervo.FoundFile
 import com.luk3rr.mind.core.acervo.Listing
-import com.luk3rr.mind.core.acervo.OTHER_BOOK_FORMATS_NAMES
 import com.luk3rr.mind.core.acervo.extensionOf
+import com.luk3rr.mind.core.acervo.fileStem
 import com.luk3rr.mind.core.acervo.isHiddenName
 import com.luk3rr.mind.core.sync.ByteSink
 import com.luk3rr.mind.core.sync.Incoming
@@ -28,6 +29,7 @@ import java.nio.file.SimpleFileVisitor
 import java.nio.file.attribute.BasicFileAttributes
 import java.security.MessageDigest
 
+private const val METADATA = "metadata.opf"
 private const val MAX_OPF_BYTES = 2L shl 20
 private const val MAX_COVER_BYTES = 20L shl 20
 private val OPF_TITLE =
@@ -45,10 +47,9 @@ private const val INCOMING = ".incoming"
 private const val MAX_NAME = 120
 private val UNSAFE_NAME = Regex("[\\\\/:*?\"<>|\\p{Cntrl}]")
 
-/** A name a file can have on every platform, taken from [name], without folders and without `.pdf`. */
+/** A name a file can have on every platform, taken from [name], without folders and without its extension. */
 private fun safeStem(name: String): String {
-    val base = name.trim().substringAfterLast('/').substringAfterLast('\\')
-    val stem = if (extensionOf(base) == "pdf") base.dropLast(".pdf".length) else base
+    val stem = fileStem(name.trim().substringAfterLast('\\'))
     return stem.replace(UNSAFE_NAME, " ").trim().trimStart('.').take(MAX_NAME).trim().ifEmpty { "livro" }
 }
 
@@ -67,7 +68,7 @@ private class Growing(private val file: File) : Incoming {
 }
 
 /**
- * The folder of the books of a device: it lists the PDFs without opening them, follows no link to a folder and enters
+ * The folder of the books of a device: it lists the books without opening them, follows no link to a folder and enters
  * no hidden one, and reads nothing else but the Calibre files beside a book. What arrives from another device or is
  * added goes to [receivedFolder] under it, as a new file; nothing that was there is ever written over. Covers are
  * kept under `cache/acervo` of the data folder; they are made again when missing.
@@ -91,8 +92,9 @@ internal class FolderBookFiles(
     override suspend fun list(root: String): Listing? = withContext(Dispatchers.IO) {
         val top = File(root).toPath()
         if (!Files.isDirectory(top) || !Files.isReadable(top)) return@withContext null
-        val pdfs = mutableListOf<FoundFile>()
-        val others = sortedMapOf<String, Int>()
+        val books = mutableListOf<FoundFile>()
+        val folders = mutableSetOf<String>()
+        fun relative(path: Path) = top.relativize(path).joinToString("/") { it.toString() }
         Files.walkFileTree(
             top,
             object : SimpleFileVisitor<Path>() {
@@ -105,33 +107,26 @@ internal class FolderBookFiles(
 
                 override fun visitFile(path: Path, attrs: BasicFileAttributes): FileVisitResult {
                     val name = path.fileName.toString()
-                    val extension = extensionOf(name)
                     val regular = attrs.isRegularFile || (attrs.isSymbolicLink && Files.isRegularFile(path))
                     if (!regular || isHiddenName(name)) return FileVisitResult.CONTINUE
-                    if (extension == "pdf") {
-                        val real = if (attrs.isSymbolicLink) {
-                            Files.readAttributes(
-                                path,
-                                BasicFileAttributes::class.java,
-                            )
-                        } else {
-                            attrs
-                        }
-                        pdfs += FoundFile(
-                            top.relativize(path).joinToString("/") { it.toString() },
-                            real.size(),
-                            real.lastModifiedTime().toMillis(),
-                        )
-                    } else if (extension in OTHER_BOOK_FORMATS_NAMES) {
-                        others.merge(extension, 1, Int::plus)
-                    }
+                    if (name == METADATA) folders += relative(path.parent)
+                    if (extensionOf(name) in BookFormats.ALL) books += found(path, attrs)
                     return FileVisitResult.CONTINUE
+                }
+
+                private fun found(path: Path, attrs: BasicFileAttributes): FoundFile {
+                    val real = if (attrs.isSymbolicLink) {
+                        Files.readAttributes(path, BasicFileAttributes::class.java)
+                    } else {
+                        attrs
+                    }
+                    return FoundFile(relative(path), real.size(), real.lastModifiedTime().toMillis())
                 }
 
                 override fun visitFileFailed(path: Path, error: IOException): FileVisitResult = FileVisitResult.CONTINUE
             },
         )
-        Listing(pdfs, others)
+        Listing(books, folders)
     }
 
     override suspend fun stat(root: String, relPath: String): FoundFile? = withContext(Dispatchers.IO) {
@@ -157,8 +152,9 @@ internal class FolderBookFiles(
     private fun keep(root: String, source: File, name: String): FoundFile {
         val folder = File(root, receivedFolder).apply { mkdirs() }
         val stem = safeStem(name)
+        val extension = extensionOf(name.trim()).takeIf { it in BookFormats.ALL } ?: BookFormats.PDF
         val target = generateSequence(1) { it + 1 }
-            .map { File(folder, if (it == 1) "$stem.pdf" else "$stem ($it).pdf") }
+            .map { File(folder, if (it == 1) "$stem.$extension" else "$stem ($it).$extension") }
             .first { !it.exists() }
         // Without replacing: a file that appeared under the name meanwhile is the person's and stays.
         Files.move(source.toPath(), target.toPath())
@@ -220,7 +216,7 @@ internal class FolderBookFiles(
 
     /** The text of `metadata.opf` beside a book, when there is one of a sane size. */
     private fun opfText(root: String, relPath: String): String? {
-        val opf = File(file(root, relPath).parentFile, "metadata.opf")
+        val opf = File(file(root, relPath).parentFile, METADATA)
         if (!opf.isFile || opf.length() > MAX_OPF_BYTES) return null
         return try {
             opf.readText()

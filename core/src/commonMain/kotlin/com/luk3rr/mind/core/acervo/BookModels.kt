@@ -25,6 +25,9 @@ object BookStatus {
 
     /** The PDF cannot be read. */
     const val BROKEN = "broken"
+
+    /** The book has its file here and no format of it can be opened by the app. Only a view says it. */
+    const val UNSUPPORTED = "unsupported"
 }
 
 /** Where the name of a book came from, by priority: the Calibre file, the metadata of the PDF, the name of the file. */
@@ -37,11 +40,14 @@ object TitleSource {
     const val CUSTOM = "custom"
 }
 
-/** A PDF seen in the folder: where it is (relative, with `/`), its size and when it was last changed. */
+/** A book file seen in the folder: where it is (relative, with `/`), its size and when it was last changed. */
 data class FoundFile(val relPath: String, val size: Long, val modifiedMs: Long)
 
-/** What a walk of the folder found: the PDFs, and how many files of other book formats, by extension. */
-data class Listing(val pdfs: List<FoundFile>, val others: Map<String, Int>)
+/**
+ * What a walk of the folder found: the files of books of every format, and the folders (relative, with `/`, the folder
+ * itself being empty) that have a `metadata.opf`, each of which holds one book.
+ */
+data class Listing(val files: List<FoundFile>, val bookFolders: Set<String> = emptySet())
 
 /** A book as the screen shows it. */
 data class BookView(
@@ -73,6 +79,8 @@ data class BookView(
     val wished: Boolean = false,
     /** Whether the book was read: set on reaching its last page, or by hand. */
     val read: Boolean = false,
+    /** The formats the book has, on any device, the one that opens first. */
+    val formats: List<String> = listOf(BookFormats.PDF),
 )
 
 /** The catalog, and whether it may be changed and whether its folder can be reached. */
@@ -90,7 +98,6 @@ data class ScanReport(
     val changed: List<String>,
     val moved: List<String>,
     val missing: List<String>,
-    val otherFormats: Map<String, Int>,
     val folderUnavailable: Boolean = false,
 )
 

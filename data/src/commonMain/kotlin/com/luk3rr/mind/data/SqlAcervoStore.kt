@@ -13,6 +13,8 @@ import com.luk3rr.mind.core.store.AcervoStore
 import com.luk3rr.mind.core.store.AcervoWriter
 import com.luk3rr.mind.core.store.BookCopyRow
 import com.luk3rr.mind.core.store.BookFileRow
+import com.luk3rr.mind.core.store.BookFormatRow
+import com.luk3rr.mind.core.store.BookPositionRow
 import com.luk3rr.mind.core.store.BookRow
 import com.luk3rr.mind.core.store.BookStateRow
 import com.luk3rr.mind.core.store.InkRow
@@ -59,7 +61,7 @@ private fun SqlDriver.stateRows(): List<BookStateRow> =
 
 private fun SqlDriver.fileRows(): List<BookFileRow> = rows(
     "SELECT book_uid, size, modified_ms, status, pages, cover_name, title_source, seen_at, rel_path, hash, " +
-        "managed FROM book_file ORDER BY book_uid",
+        "managed, format FROM book_file ORDER BY book_uid, format",
 ) {
     with(Columns(it)) {
         BookFileRow(
@@ -74,12 +76,34 @@ private fun SqlDriver.fileRows(): List<BookFileRow> = rows(
             relPath = checkNotNull(text()),
             hash = text(),
             managed = int() == 1,
+            format = checkNotNull(text()),
         )
     }
 }
 
+private fun SqlDriver.formatRows(): List<BookFormatRow> = rows(
+    "SELECT book_uid, format, size, content_hash, file_name, deleted_at FROM book_format ORDER BY uid",
+) {
+    with(Columns(it)) {
+        BookFormatRow(checkNotNull(text()), checkNotNull(text()), long(), text(), checkNotNull(text()), text())
+    }
+}
+
+private fun SqlDriver.positionRows(): List<BookPositionRow> =
+    rows("SELECT book_uid, format, chapter, char_offset, fraction FROM book_position ORDER BY uid") {
+        with(Columns(it)) {
+            BookPositionRow(
+                checkNotNull(text()),
+                checkNotNull(text()),
+                checkNotNull(int()),
+                checkNotNull(int()),
+                checkNotNull(real()),
+            )
+        }
+    }
+
 private fun SqlDriver.copyRows(): List<BookCopyRow> =
-    rows("SELECT book_uid, device, device_name, created_at, deleted_at FROM book_copy ORDER BY uid") {
+    rows("SELECT book_uid, device, device_name, created_at, deleted_at, format FROM book_copy ORDER BY uid") {
         with(Columns(it)) {
             BookCopyRow(
                 checkNotNull(text()),
@@ -87,6 +111,7 @@ private fun SqlDriver.copyRows(): List<BookCopyRow> =
                 checkNotNull(text()),
                 checkNotNull(text()),
                 text() != null,
+                checkNotNull(text()),
             )
         }
     }
@@ -94,10 +119,26 @@ private fun SqlDriver.copyRows(): List<BookCopyRow> =
 private fun SqlDriver.readMarks(): Map<String, Boolean> =
     rows("SELECT book_uid, read FROM book_read") { with(Columns(it)) { checkNotNull(text()) to (int() == 1) } }.toMap()
 
+/** The copies of the PDF keep the uid they had before a book had formats. */
+private fun copyUid(copy: BookCopyRow): String {
+    val base = "${copy.bookUid}:${copy.device}"
+    return if (copy.format == "pdf") base else "$base:${copy.format}"
+}
+
 /** What `acervo.db` holds. */
 internal fun SqlDriver.acervoRows(): AcervoRows {
     val wishes = rows("SELECT book_uid FROM book_wish") { checkNotNull(Columns(it).text()) }.toSet()
-    return AcervoRows(bookRows(), stateRows(), fileRows(), copyRows(), wishes, writerDevice(), readMarks())
+    return AcervoRows(
+        bookRows(),
+        stateRows(),
+        fileRows(),
+        copyRows(),
+        wishes,
+        writerDevice(),
+        readMarks(),
+        formatRows(),
+        positionRows(),
+    )
 }
 
 /**
@@ -162,11 +203,55 @@ private class SqlAcervoWriter(private val driver: SqlDriver) : AcervoWriter {
         )
     }
 
+    override fun saveOpening(uid: String, format: String) {
+        driver.run("UPDATE book SET format = ? WHERE uid = ? AND format IS NOT ?", listOf(format, uid, format))
+    }
+
+    override fun saveFormat(format: BookFormatRow) {
+        driver.run(
+            "INSERT INTO book_format (uid, book_uid, format, size, content_hash, file_name, deleted_at) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT (uid) DO UPDATE SET size = excluded.size, " +
+                "content_hash = excluded.content_hash, file_name = excluded.file_name, " +
+                "deleted_at = excluded.deleted_at WHERE size IS NOT excluded.size OR " +
+                "content_hash IS NOT excluded.content_hash OR file_name IS NOT excluded.file_name OR " +
+                "(deleted_at IS NULL) != (excluded.deleted_at IS NULL)",
+            listOf(
+                "${format.bookUid}:${format.format}",
+                format.bookUid,
+                format.format,
+                format.size,
+                format.contentHash,
+                format.fileName,
+                format.deletedAt,
+            ),
+        )
+    }
+
+    override fun savePosition(position: BookPositionRow) {
+        driver.run(
+            "INSERT INTO book_position (uid, book_uid, format, chapter, char_offset, fraction) " +
+                "VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (uid) DO UPDATE SET chapter = excluded.chapter, " +
+                "char_offset = excluded.char_offset, fraction = excluded.fraction",
+            listOf(
+                "${position.bookUid}:${position.format}",
+                position.bookUid,
+                position.format,
+                position.chapter,
+                position.offset,
+                position.fraction,
+            ),
+        )
+    }
+
     override fun deleteBook(uid: String, deletedAt: String) {
         driver.run("UPDATE book SET deleted_at = ? WHERE uid = ?", listOf(deletedAt, uid))
         driver.run("DELETE FROM book_file WHERE book_uid = ?", listOf(uid))
         driver.run(
             "UPDATE book_state SET page = 1, zoom = NULL, continuous = NULL, opened_at = NULL WHERE book_uid = ?",
+            listOf(uid),
+        )
+        driver.run(
+            "UPDATE book_position SET chapter = 0, char_offset = 0, fraction = 0 WHERE book_uid = ?",
             listOf(uid),
         )
     }
@@ -212,7 +297,7 @@ private class SqlAcervoWriter(private val driver: SqlDriver) : AcervoWriter {
         driver.run(
             "INSERT OR REPLACE INTO book_file " +
                 "(book_uid, size, modified_ms, status, pages, cover_name, title_source, seen_at, rel_path, hash, " +
-                "managed) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                "managed, format) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             listOf(
                 file.bookUid,
                 file.size,
@@ -225,12 +310,17 @@ private class SqlAcervoWriter(private val driver: SqlDriver) : AcervoWriter {
                 file.relPath,
                 file.hash,
                 if (file.managed) 1 else 0,
+                file.format,
             ),
         )
     }
 
-    override fun removeFile(uid: String) {
-        driver.run("DELETE FROM book_file WHERE book_uid = ?", listOf(uid))
+    override fun removeFile(uid: String, format: String?) {
+        if (format == null) {
+            driver.run("DELETE FROM book_file WHERE book_uid = ?", listOf(uid))
+        } else {
+            driver.run("DELETE FROM book_file WHERE book_uid = ? AND format = ?", listOf(uid, format))
+        }
     }
 
     override fun describeBook(uid: String, size: Long?, pages: Int?, coverHash: String?, coverExt: String?) {
@@ -244,18 +334,19 @@ private class SqlAcervoWriter(private val driver: SqlDriver) : AcervoWriter {
 
     override fun saveCopy(copy: BookCopyRow) {
         driver.run(
-            "INSERT INTO book_copy (uid, book_uid, device, device_name, created_at, deleted_at) " +
-                "VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (uid) DO UPDATE SET device_name = excluded.device_name, " +
+            "INSERT INTO book_copy (uid, book_uid, device, device_name, created_at, deleted_at, format) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT (uid) DO UPDATE SET device_name = excluded.device_name, " +
                 "deleted_at = excluded.deleted_at " +
                 "WHERE device_name IS NOT excluded.device_name OR " +
                 "(deleted_at IS NULL) != (excluded.deleted_at IS NULL)",
             listOf(
-                "${copy.bookUid}:${copy.device}",
+                copyUid(copy),
                 copy.bookUid,
                 copy.device,
                 copy.deviceName,
                 copy.createdAt,
                 if (copy.deleted) copy.createdAt else null,
+                copy.format,
             ),
         )
     }

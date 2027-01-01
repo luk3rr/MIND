@@ -134,7 +134,12 @@ internal fun McpToolKit.linkReadTools(): List<McpTool> = listOf(
             Arg("type", STR, "material, book, card or subject", false),
             Arg("workspaceId", INT, "List the materials of this workspace first", false),
             Arg("limit", INT, "Most targets (default 30, up to 100)", false),
-            Arg("page", INT, "Page to cite: the markdown of books and PDF materials that have it goes to it", false),
+            Arg(
+                "page",
+                INT,
+                "Page to cite: the markdown of books with a PDF and PDF materials that have it goes to it",
+                false,
+            ),
         ),
         writes = false,
     ) { args -> decode<LinkSearch>(args) { searchLinkTargets(it) } },

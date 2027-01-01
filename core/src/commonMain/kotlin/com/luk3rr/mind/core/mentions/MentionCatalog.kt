@@ -42,7 +42,14 @@ internal class MentionCatalog(
         val books = acervo()
         when (val catalog = if (books.available) books.load(null) else null) {
             is Result.Ok -> targets += catalog.data.books.map {
-                MentionTarget(MentionKind.BOOK, it.uid, it.title, CATALOG, pages = it.pages)
+                MentionTarget(
+                    MentionKind.BOOK,
+                    it.uid,
+                    it.title,
+                    CATALOG,
+                    materialKind = it.format,
+                    pages = it.pages,
+                )
             }
 
             else -> unreadable += MentionKind.BOOK

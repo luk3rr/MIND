@@ -69,7 +69,7 @@ class ReadMarksTest {
     fun theBooksAlreadyAtTheirLastPageStartAsRead() = runBlocking {
         val path = File(root, "acervo.db").absolutePath
         File(path).createNewFile()
-        migrateDatabase(path, GeneratedMigrations.acervo.dropLast(1), AT)
+        migrateDatabase(path, GeneratedMigrations.acervo.take(4), AT)
         writableDriver(path).use { driver ->
             listOf("ended" to 9, "half" to 4).forEach { (uid, page) ->
                 driver.run(

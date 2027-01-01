@@ -13,9 +13,8 @@ import com.luk3rr.mind.core.ingestion.ExtractionException
 import com.luk3rr.mind.core.reader.PdfDocuments
 import com.luk3rr.mind.core.reader.safeScale
 import com.luk3rr.mind.core.store.AcervoRows
-import com.luk3rr.mind.core.store.AcervoWriter
-import com.luk3rr.mind.core.store.BookCopyRow
 import com.luk3rr.mind.core.store.BookFileRow
+import com.luk3rr.mind.core.store.BookFormatRow
 import com.luk3rr.mind.core.store.BookRow
 import kotlinx.coroutines.CancellationException
 
@@ -23,21 +22,24 @@ import kotlinx.coroutines.CancellationException
 private const val COVER_WIDTH = 360.0
 
 /** What this device is called while synchronization did not say. */
-private const val UNNAMED = "Este aparelho"
+internal const val UNNAMED = "Este aparelho"
 
-/** A book with its file on this device. */
-internal class Held(val book: BookRow, val file: BookFileRow) {
+/** One file of a book on this device, with what the catalog says of its format. */
+internal class Held(val book: BookRow, val file: BookFileRow, val format: BookFormatRow?) {
     val path get() = pathOf(book, file)
 
-    /** Whether the file is known to hold something else than the book does now. */
-    fun isOtherVersion(): Boolean = file.hash != null && book.contentHash != null && file.hash != book.contentHash
+    /** Whether the file is known to hold something else than the format of the book does now. */
+    fun isOtherVersion(): Boolean = file.hash != null && format?.contentHash != null && file.hash != format.contentHash
 }
 
-/** The live books whose file is on this device. */
+/** The files of the live books that are on this device, the one that stands for each book first. */
 internal fun AcervoRows.held(): List<Held> {
-    val fileOf = files.associateBy { it.bookUid }
-    return books.filter { !it.deleted }.mapNotNull { book ->
-        fileOf[book.uid]?.takeIf { it.status != BookStatus.MISSING }?.let { Held(book, it) }
+    val catalog = CatalogRows(this)
+    return books.filter { !it.deleted }.flatMap { book ->
+        val present = catalog.present(book.uid)
+        BookFormats.ordered(present.map { it.format }).mapNotNull { name ->
+            present.firstOrNull { it.format == name }
+        }.map { Held(book, it, catalog.liveFormats(book.uid).firstOrNull { row -> row.format == it.format }) }
     }
 }
 
@@ -54,23 +56,32 @@ internal class AcervoFill(
 
     private suspend fun rows(): AcervoRows? = (session.read() as? Result.Ok)?.data?.first
 
-    /** Reads, one book at a time, what the scan found: names and covers. */
+    /** Whether a file has to be read: it is new, or the picture of its cover is gone. */
+    private suspend fun unread(file: BookFileRow): Boolean = when {
+        file.status == BookStatus.NEW -> true
+        file.status != BookStatus.OK -> false
+        file.coverName == null -> file.format == BookFormats.PDF
+        else -> !files.hasCover(file.coverName)
+    }
+
+    /** Reads, one file at a time, what the scan found: names and covers. */
     suspend fun readNewBooks(root: String, onProgress: (ScanProgress) -> Unit = {}) {
         val held = rows()?.held() ?: return
-        val todo = held.filter {
-            val file = it.file
-            file.status == BookStatus.NEW ||
-                (file.status == BookStatus.OK && (file.coverName == null || !files.hasCover(file.coverName)))
-        }
+        val primaries = held.distinctBy { it.book.uid }.map { it.book.uid to it.file.format }.toSet()
+        val todo = held.filter { unread(it.file) }
         // Books read before the author was kept get it now, without drawing their cover again.
-        val authorless = held.filter { it.book.author == null && !it.file.managed && it !in todo }
+        val authorless = held.filter {
+            it.book.author == null && !it.file.managed &&
+                it.book.uid to it.file.format in primaries
+        }
+            .filter { entry -> todo.none { it.book.uid == entry.book.uid } }
         val total = todo.size + authorless.size
         todo.forEachIndexed { index, entry ->
             onProgress(ScanProgress(ScanPhase.READING, index, total))
             val read = readBook(root, entry)
             session.changing { now ->
-                // What came from another device keeps the name and the author it came with.
-                if (!entry.file.managed) {
+                // Name and author come from the primary file; what came from another device keeps its own.
+                if (!entry.file.managed && entry.book.uid to entry.file.format in primaries) {
                     updateBook(entry.book.uid, entry.book.relPath, read.title, entry.book.contentHash)
                     saveAuthor(entry.book.uid, read.author)
                 }
@@ -79,15 +90,16 @@ internal class AcervoFill(
         }
         authorless.forEachIndexed { index, entry ->
             onProgress(ScanProgress(ScanPhase.READING, todo.size + index, total))
-            val author = authorOf(files.calibreAuthor(root, entry.path), pdfAuthor(joinPath(root, entry.path)))
+            val pdf = if (entry.file.format == BookFormats.PDF) pdfAuthor(joinPath(root, entry.path)) else null
+            val author = authorOf(files.calibreAuthor(root, entry.path), pdf)
             session.changing { saveAuthor(entry.book.uid, author) }
         }
         onProgress(ScanProgress(ScanPhase.READING, total, total))
     }
 
     /**
-     * Gives every book of this device whose file was not read yet its hash, one at a time; a book that had none takes
-     * it as its content. Answers whether anything was read.
+     * Gives every file of this device that was not read yet its hash, one at a time; a format that had none takes it
+     * as its content. Answers whether anything was read.
      */
     suspend fun identify(root: String): Boolean {
         val todo = rows()?.held().orEmpty().filter { it.file.hash == null }
@@ -99,8 +111,9 @@ internal class AcervoFill(
                 val hash = files.hash(root, entry.path)
                 session.changing {
                     saveFile(entry.file.copy(hash = hash))
-                    if (entry.book.contentHash == null) {
-                        updateBook(entry.book.uid, entry.book.relPath, entry.book.title, hash)
+                    val format = entry.format ?: formatOfFile(entry)
+                    if (format.contentHash == null) {
+                        saveFormat(format.copy(size = entry.file.size, contentHash = hash))
                     }
                 }
                 read = true
@@ -109,48 +122,19 @@ internal class AcervoFill(
         return read
     }
 
-    /** Writes what the other devices need to show each book of this one, and that this device has its file. */
+    /** Writes what the other devices need to show each book of this one, and which formats this device has. */
     suspend fun describe() {
         val rows = rows() ?: return
         val covers = rows.held().filter { it.book.coverHash == null && it.file.coverName != null }
+            .distinctBy { it.book.uid }
             .mapNotNull { entry ->
                 val name = checkNotNull(entry.file.coverName)
                 files.readCover(name)?.let { entry.book.uid to (files.digest(it) to extensionOf(name)) }
             }.toMap()
-        val missing = rows.held().any { it.book.size == null || (it.book.pages == null && it.file.pages != null) }
-        if (covers.isEmpty() && !missing && copiesToWrite(rows).isEmpty()) return
+        if (CatalogWrites(rows, covers, deviceName).pending("").isEmpty()) return
         session.changing { now ->
-            val current = rows()
-            current.held().forEach { describeOne(it, covers[it.book.uid]) }
-            copiesToWrite(current).forEach { (uid, mine) ->
-                saveCopy(BookCopyRow(uid, current.device, deviceName, now, deleted = !mine))
-            }
-        }
-    }
-
-    private fun AcervoWriter.describeOne(entry: Held, cover: Pair<String, String>?) {
-        val book = entry.book
-        // A file that is not the version of the book says nothing about it.
-        if (entry.isOtherVersion()) return
-        describeBook(
-            book.uid,
-            book.size ?: entry.file.size.takeIf { it > 0 },
-            book.pages ?: entry.file.pages,
-            book.coverHash ?: cover?.first,
-            book.coverExt ?: cover?.second,
-        )
-    }
-
-    /** The books whose note of this device having the file is wrong, with whether it has it. */
-    private fun copiesToWrite(rows: AcervoRows): List<Pair<String, Boolean>> {
-        val held = rows.held().map { it.book.uid }.toSet()
-        val mine = rows.copies.filter { it.device == rows.device }.associateBy { it.bookUid }
-        return rows.books.filter { !it.deleted }.mapNotNull { book ->
-            val here = book.uid in held
-            val note = mine[book.uid]?.takeIf { !it.deleted }
-            // A note made before the device had a name is written again with it.
-            val renamed = here && note != null && deviceName != UNNAMED && note.deviceName != deviceName
-            (book.uid to here).takeIf { here != (note != null) || renamed }
+            val writer = this
+            CatalogWrites(rows(), covers, deviceName).pending(now).forEach { it(writer) }
         }
     }
 
@@ -170,39 +154,56 @@ internal class AcervoFill(
 
     private class Read(val title: String, val author: String, val file: BookFileRow)
 
+    private class Contents(
+        val status: String = BookStatus.OK,
+        val title: String? = null,
+        val author: String? = null,
+        val pages: Int? = null,
+        val cover: Pair<String, ByteArray>? = null,
+    )
+
     private suspend fun readBook(root: String, entry: Held): Read {
         val relPath = entry.path
-        val calibre = files.calibreTitle(root, relPath)
-        val path = joinPath(root, relPath)
         entry.file.coverName?.let { files.deleteCover(it) }
-        var status = BookStatus.OK
-        var pdfTitle: String? = null
-        var pdfAuthor: String? = null
-        var pages: Int? = null
-        var cover: Pair<String, ByteArray>? = null
-        if (pdfs != null) {
-            try {
-                val sizes = pdfs.pageSizes(path)
-                pages = sizes.size
-                pdfTitle = pdfs.title(path)
-                pdfAuthor = pdfs.author(path)
-                cover = coverOf(root, relPath, sizes.firstOrNull())
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (refused: ExtractionException) {
-                status = if (refused.code == ErrorCode.PDF_PROTECTED) BookStatus.LOCKED else BookStatus.BROKEN
-            } finally {
-                pdfs.release(path)
-            }
+        val contents = if (entry.file.format == BookFormats.PDF) {
+            pdfContents(root, relPath)
+        } else {
+            Contents(cover = coverOf(root, relPath, null))
         }
-        val name = cover?.let { (extension, bytes) ->
+        val name = contents.cover?.let { (extension, bytes) ->
             coverName(entry.book.uid, entry.file.size, entry.file.modifiedMs, extension)
                 .also { files.saveCover(it, bytes) }
         }
-        val (title, source) = titleOf(calibre, pdfTitle, relPath)
-        val author = authorOf(files.calibreAuthor(root, relPath), pdfAuthor)
-        val file = entry.file.copy(status = status, pages = pages, coverName = name, titleSource = source)
+        val (title, source) = titleOf(files.calibreTitle(root, relPath), contents.title, relPath)
+        val author = authorOf(files.calibreAuthor(root, relPath), contents.author)
+        val file = entry.file.copy(
+            status = contents.status,
+            pages = contents.pages,
+            coverName = name,
+            titleSource = source,
+        )
         return Read(title, author, file)
+    }
+
+    private suspend fun pdfContents(root: String, relPath: String): Contents {
+        val engine = pdfs ?: return Contents()
+        val path = joinPath(root, relPath)
+        return try {
+            val sizes = engine.pageSizes(path)
+            Contents(
+                BookStatus.OK,
+                engine.title(path),
+                engine.author(path),
+                sizes.size,
+                coverOf(root, relPath, sizes.firstOrNull()),
+            )
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (refused: ExtractionException) {
+            Contents(if (refused.code == ErrorCode.PDF_PROTECTED) BookStatus.LOCKED else BookStatus.BROKEN)
+        } finally {
+            engine.release(path)
+        }
     }
 
     /** The cover as `jpg` bytes from the Calibre file or `png` bytes from the first page. */

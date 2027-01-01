@@ -123,11 +123,9 @@ private fun Additions(model: AcervoModel) {
     }
 }
 
-/** The sentence under the title: how many books, from which folder and what was left out. */
+/** The sentence under the title: how many books and from which folder. */
 private fun summaryOf(model: AcervoModel): String {
     val total = model.view?.books?.size ?: 0
-    val ignored = model.report?.otherFormats.orEmpty().entries.sortedBy { it.key }
-        .joinToString(", ") { "${it.value} ${it.key.uppercase()}" }
     val books = if (total == 1) "1 livro" else "$total livros"
     val hidden = model.view?.books?.count { it.hidden } ?: 0
     return buildString {
@@ -143,12 +141,11 @@ private fun summaryOf(model: AcervoModel): String {
             else -> append("$books em ${model.root}")
         }
         if (hidden > 0) append(if (hidden == 1) " · 1 oculto" else " · $hidden ocultos")
-        if (ignored.isNotEmpty()) append(" · outros formatos ignorados: $ignored")
     }
 }
 
 private fun progressText(progress: ScanProgress) = when (progress.phase) {
-    ScanPhase.LISTING -> "Procurando PDFs na pasta…"
+    ScanPhase.LISTING -> "Procurando livros na pasta…"
     ScanPhase.COMPARING -> "Comparando com o catálogo…"
     ScanPhase.READING -> "Lendo os livros novos: ${progress.done} de ${progress.total}"
 }
@@ -195,7 +192,7 @@ private fun EmptyCatalog(fixed: Boolean, onDevices: (() -> Unit)?) {
             onDevices?.let { OutlinedButton(it, Modifier.testTag("acervo-devices")) { Text("Dispositivos") } }
         } else {
             Text(
-                "Não há PDFs nesta pasta (ou nas pastas dentro dela). Use “Reescanear” depois de colocar " +
+                "Não há livros nesta pasta (ou nas pastas dentro dela). Use “Reescanear” depois de colocar " +
                     "livros nela.",
             )
         }

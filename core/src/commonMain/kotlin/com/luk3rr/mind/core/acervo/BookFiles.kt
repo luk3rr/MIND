@@ -26,8 +26,8 @@ interface BookFiles {
     suspend fun accessible(root: String): Boolean
 
     /**
-     * The PDFs under [root], in all of its subfolders but the hidden ones, and the files of other book formats by
-     * extension; `null` when the folder cannot be read. Nothing but names, sizes and dates is read.
+     * The book files of every format under [root], in all of its subfolders but the hidden ones, and the folders with
+     * a `metadata.opf`; `null` when the folder cannot be read. Nothing but names, sizes and dates is read.
      */
     suspend fun list(root: String): Listing?
 
@@ -86,18 +86,21 @@ interface BookFiles {
     suspend fun delete(root: String, relPath: String)
 }
 
-/** The extensions of the book formats that are not read yet, so a scan can say they were seen. */
-val OTHER_BOOK_FORMATS_NAMES = setOf("epub", "mobi", "azw", "azw3", "djvu", "fb2", "cbz", "cbr", "lit")
-
 /** Whether a folder or file is hidden: its name starts with a dot. */
 fun isHiddenName(name: String): Boolean = name.startsWith(".")
 
 /** The extension of a file name in lowercase, without the dot; empty when there is none. */
 fun extensionOf(name: String): String = name.substringAfterLast('.', "").lowercase()
 
-/** The name a book has when nothing else says: the file name without `.pdf` (and without its folders). */
-fun fileTitle(relPath: String): String =
-    relPath.substringAfterLast('/').removeSuffix(".pdf").removeSuffix(".PDF").trim()
+/** The name of a file without the extension of its book format (and without its folders). */
+fun fileStem(relPath: String): String {
+    val name = relPath.substringAfterLast('/')
+    val extension = extensionOf(name)
+    return if (extension in BookFormats.ALL) name.dropLast(extension.length + 1) else name
+}
+
+/** The name a book has when nothing else says: [fileStem], trimmed. */
+fun fileTitle(relPath: String): String = fileStem(relPath).trim()
 
 /** What the name of a book is, and where it came from: Calibre, then the metadata of the PDF, then the file name. */
 fun titleOf(calibre: String?, pdf: String?, relPath: String): Pair<String, String> {

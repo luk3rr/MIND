@@ -17,7 +17,7 @@ cards e as questões, a revisão espaçada e o registro do que você errou. A in
 
 ### O que dá para fazer
 
-- **Ler** PDFs e navegar pelos seus livros no **Acervo**.
+- **Ler** PDFs e navegar pelos seus livros no **Acervo**, um cartão por livro com todos os formatos dele (os que não são PDF ainda não abrem no app).
 - **Organizar** os materiais em workspaces e coleções, com pastas, tags e busca no texto.
 - **Planejar** com um ciclo de estudos e quadros de tarefas.
 - **Estudar** com cards e questões, repetição espaçada, caderno de erros e estatísticas.

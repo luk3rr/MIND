@@ -159,7 +159,7 @@ class AcervoModel(
     var scanning by mutableStateOf(false)
         private set
 
-    /** What the last scan found, with the formats that are not read. */
+    /** What the last scan found. */
     var report: ScanReport? by mutableStateOf(null)
         private set
     var details: BookDetails? by mutableStateOf(null)

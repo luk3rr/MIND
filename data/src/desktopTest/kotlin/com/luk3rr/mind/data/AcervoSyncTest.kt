@@ -140,6 +140,39 @@ class AcervoSyncTest {
     }
 
     @Test
+    fun aBookWithSeveralFormatsIsOneCardOnBothDevicesAndTheTabletFetchesTheOneThatOpens() = runBlocking<Unit> {
+        val books = folder("library")
+        val calibre = File(books, "Author/Title (1)").apply { mkdirs() }
+        File(calibre, "metadata.opf").writeText("<package><dc:title>Fictitious Title</dc:title></package>")
+        val pdf = File(calibre, "Title.pdf").also { writeSyntheticPdf(it, pages = 4) }
+        File(calibre, "Title.epub").writeText("fictitious epub")
+        File(books, "Only Epub.epub").writeText("another fictitious epub")
+        val pc = computer(claimed("pc"), books)
+        val tabletData = claimed("tablet")
+        val tablet = tablet(tabletData)
+        pc.core.acervo.scan(books.path).value()
+        assertEquals(2, pc.books().size)
+        pc.engine.setEnabled(true)
+        tablet.engine.setEnabled(true)
+        tablet.engine.pair(pc.engine.offerPairing().qrText)
+        eventually("both books with their formats on the tablet") {
+            tablet.engine.syncNow(pc.identity.deviceId)
+            tablet.books().map { it.formats }.sortedBy { it.size } ==
+                listOf(listOf("epub"), listOf("pdf", "epub"))
+        }
+        val both = tablet.books().single { it.formats.size == 2 }
+        assertEquals("Fictitious Title" to "pdf", both.title to both.format)
+        tablet.core.acervo.ask(both.uid).value()
+        eventually("the book on the tablet") {
+            tablet.engine.syncNow(pc.identity.deviceId)
+            tablet.books().single { it.uid == both.uid }.here
+        }
+        val received = File(tabletData, "books").walk().filter { it.isFile && !it.name.endsWith(".part") }.toList()
+        assertEquals(listOf("pdf"), received.map { it.extension })
+        assertContentEquals(pdf.readBytes(), received.single().readBytes())
+    }
+
+    @Test
     fun aBookAddedOnTheTabletGoesToTheComputerAndRemovingItFromTheCatalogSparesThePersonsFiles() = runBlocking<Unit> {
         val books = folder("library")
         val own = File(books, "Own Book.pdf").also { writeSyntheticPdf(it, pages = 3) }

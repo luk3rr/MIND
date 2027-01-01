@@ -29,13 +29,15 @@ private val CLASSIFIED = mapOf(
             "pages, cover_hash, cover_ext" to "travels"
         ),
     "book_state" to ("book_uid, page, zoom, continuous, opened_at" to "travels"),
-    "book_copy" to ("uid, book_uid, device, device_name, created_at, deleted_at" to "travels"),
+    "book_copy" to ("uid, book_uid, device, device_name, created_at, deleted_at, format" to "travels"),
+    "book_format" to ("uid, book_uid, format, size, content_hash, file_name, deleted_at" to "travels"),
+    "book_position" to ("uid, book_uid, format, chapter, char_offset, fraction" to "travels"),
     "book_ink" to ("uid, book_uid, page, data, created_at, deleted_at" to "travels"),
     "book_file" to (
-        "book_uid, size, modified_ms, status, pages, cover_name, title_source, seen_at, rel_path, hash, managed"
-            to "local"
+        "book_uid, format, size, modified_ms, status, pages, cover_name, title_source, seen_at, rel_path, hash, " +
+            "managed" to "local"
         ),
-    "book_wish" to ("book_uid, asked_at" to "local"),
+    "book_wish" to ("book_uid, asked_at, format" to "local"),
     "change" to ("entity, uid, seq, stamp, device" to "log"),
     "book_read" to ("book_uid, read" to "travels"),
     "writer" to ("id, device, now_ms, last_stamp, last_seq" to "local"),
@@ -73,7 +75,14 @@ class AcervoDatabaseTest {
         create()
         assertTrue(factory.acervoExists(dir))
         assertEquals(
-            listOf("0000_init.sql", "0001_book_extras.sql", "0002_sync.sql", "0003_ink.sql", "0004_book_read.sql"),
+            listOf(
+                "0000_init.sql",
+                "0001_book_extras.sql",
+                "0002_sync.sql",
+                "0003_ink.sql",
+                "0004_book_read.sql",
+                "0005_book_formats.sql",
+            ),
             factory.openAcervo(dir, writable = false).use { it.appliedMigrations() },
         )
         assertFalse(File(root, "acervo.db.new").exists())
@@ -131,7 +140,7 @@ class AcervoDatabaseTest {
         }
         factory.migrateAcervo(dir, AT)
         factory.openAcervo(dir, writable = true).use { store ->
-            assertEquals(5, store.appliedMigrations().size)
+            assertEquals(6, store.appliedMigrations().size)
             assertEquals(BOOK, store.rows().books.single())
             assertEquals(42, store.rows().states.single().page)
             store.write(NOW) {
@@ -146,7 +155,10 @@ class AcervoDatabaseTest {
             store.write(NOW + 1) { renameBook("b1", null) }
             assertEquals(null, store.rows().books.single().customTitle)
         }
-        assertEquals(listOf("book|b1", "book_state|b1"), texts("SELECT entity, uid FROM change ORDER BY entity"))
+        assertEquals(
+            listOf("book|b1", "book_format|b1:pdf", "book_state|b1"),
+            texts("SELECT entity, uid FROM change ORDER BY entity"),
+        )
     }
 
     @Test

@@ -14,8 +14,10 @@ import com.luk3rr.mind.core.contract.fail
 import com.luk3rr.mind.core.ingestion.ExtractionException
 import com.luk3rr.mind.core.reader.PdfDocuments
 import com.luk3rr.mind.core.store.AcervoRows
+import com.luk3rr.mind.core.store.AcervoWriter
 import com.luk3rr.mind.core.store.BookCopyRow
 import com.luk3rr.mind.core.store.BookFileRow
+import com.luk3rr.mind.core.store.BookFormatRow
 import com.luk3rr.mind.core.store.BookRow
 import com.luk3rr.mind.core.store.BookStateRow
 import com.luk3rr.mind.core.sync.ByteSink
@@ -60,21 +62,23 @@ internal class AcervoCopies(
         if (file.managed && untouched(root, relPath, file)) files.delete(root, relPath)
     }
 
-    /** Takes a book out of the catalog; the file goes with it only when the app made it and it did not change. */
+    /** Takes a book out of the catalog; a file goes with it only when the app made it and it did not change. */
     suspend fun removeFromCatalog(root: String?, uid: String): Result<EmptyOutput> {
         val read = session.read()
         if (read !is Result.Ok) return read as Result.Fail
         val rows = read.data.first
         val book = rows.books.firstOrNull { it.uid == uid && !it.deleted }
             ?: return fail(ErrorCode.VALIDATION_ERROR, NOT_FOUND)
-        val file = rows.files.firstOrNull { it.bookUid == uid }
+        val own = rows.files.filter { it.bookUid == uid }
         val removed = session.changing { now ->
             deleteBook(uid, now)
             saveWish(uid, null)
         }
         if (removed is Result.Fail) return removed
-        file?.coverName?.let { files.deleteCover(it) }
-        if (root != null && file != null) deleteIfApps(root, pathOf(book, file), file)
+        own.forEach { file ->
+            file.coverName?.let { files.deleteCover(it) }
+            if (root != null) deleteIfApps(root, pathOf(book, file), file)
+        }
         return Result.Ok(EmptyOutput())
     }
 
@@ -90,7 +94,7 @@ internal class AcervoCopies(
         return if (saved is Result.Fail) saved else Result.Ok(EmptyOutput())
     }
 
-    /** Deletes the copy the app keeps on this device; the book stays in the catalog, with where the person was. */
+    /** Deletes the copies the app keeps on this device; the book stays in the catalog, with where the person was. */
     suspend fun removeCopy(root: String?, uid: String): Result<EmptyOutput> {
         val read = session.read()
         if (read !is Result.Ok) return read as Result.Fail
@@ -98,14 +102,18 @@ internal class AcervoCopies(
         val rows = read.data.first
         val book = rows.books.firstOrNull { it.uid == uid && !it.deleted }
             ?: return fail(ErrorCode.VALIDATION_ERROR, NOT_FOUND)
-        val file = rows.files.firstOrNull { it.bookUid == uid }?.takeIf { it.managed }
-        if (root == null || file == null) return fail(ErrorCode.VALIDATION_ERROR, NOT_MANAGED)
-        if (!untouched(root, pathOf(book, file), file)) return fail(ErrorCode.VALIDATION_ERROR, CHANGED)
-        keepCover(book, file)
-        files.delete(root, pathOf(book, file))
+        val own = rows.files.filter { it.bookUid == uid && it.managed }
+        if (root == null || own.isEmpty()) return fail(ErrorCode.VALIDATION_ERROR, NOT_MANAGED)
+        if (own.any { !untouched(root, pathOf(book, it), it) }) return fail(ErrorCode.VALIDATION_ERROR, CHANGED)
+        own.forEach { file ->
+            keepCover(book, file)
+            files.delete(root, pathOf(book, file))
+        }
         val saved = session.changing { now ->
-            removeFile(uid)
-            saveCopy(BookCopyRow(uid, device(), fill.deviceName, now, deleted = true))
+            own.forEach { file ->
+                removeFile(uid, file.format)
+                saveCopy(BookCopyRow(uid, device(), fill.deviceName, now, deleted = true, file.format))
+            }
         }
         return if (saved is Result.Fail) saved else Result.Ok(EmptyOutput())
     }
@@ -132,17 +140,14 @@ internal class AcervoCopies(
         var duplicate = false
         val saved = session.changing { now ->
             val rows = rows()
-            val same = rows.books.firstOrNull { !it.deleted && it.contentHash == hash }
+            val same = rows.withContent(hash).firstOrNull()
             val uid = same?.uid ?: ids.newId()
-            duplicate = same != null && rows.held().any { it.book.uid == same.uid }
+            duplicate = same != null && rows.files.any { it.bookUid == uid && it.format == BookFormats.PDF }
             added = AddedBook(uid, known = same != null)
             if (!duplicate) {
-                if (same == null) {
-                    val shown = title?.trim()?.takeIf { it.isNotEmpty() } ?: fileTitle(name)
-                    insertBook(BookRow(uid, name, "pdf", shown, hash, now, deleted = false, size = found.size))
-                }
-                saveFile(arrived(uid, found, hash, now))
-                saveWish(uid, null)
+                val shown = title?.trim()?.takeIf { it.isNotEmpty() } ?: fileTitle(name)
+                if (same == null) insertBook(newBook(uid, name, shown, found, now))
+                keepAdded(uid, name, found, hash, now)
             }
         }
         if (saved is Result.Fail || duplicate) files.delete(root, found.relPath)
@@ -150,6 +155,18 @@ internal class AcervoCopies(
         fill.readNewBooks(root)
         fill.describe()
         return Result.Ok(checkNotNull(added))
+    }
+
+    private fun newBook(uid: String, name: String, title: String, found: FoundFile, now: String) =
+        BookRow(uid, name, BookFormats.PDF, title, null, now, deleted = false, size = found.size)
+
+    /** Makes the new file of a PDF the one of the book [uid]. */
+    private fun AcervoWriter.keepAdded(uid: String, name: String, found: FoundFile, hash: String, now: String) {
+        if (!hasFormat(uid, BookFormats.PDF)) {
+            saveFormat(BookFormatRow(uid, BookFormats.PDF, found.size, hash, name))
+        }
+        saveFile(arrived(uid, found, hash, now))
+        saveWish(uid, null)
     }
 
     private fun arrived(uid: String, found: FoundFile, hash: String, now: String) = BookFileRow(
@@ -164,7 +181,17 @@ internal class AcervoCopies(
         found.relPath,
         hash,
         managed = true,
+        format = formatOf(found.relPath),
     )
+
+    /** The live books with a format of the content [hash]. */
+    private fun AcervoRows.withContent(hash: String): List<BookRow> {
+        val uids = formats.filter { it.deletedAt == null && it.contentHash == hash }.map { it.bookUid }.toSet()
+        return books.filter { !it.deleted && it.uid in uids }
+    }
+
+    private fun AcervoWriter.hasFormat(uid: String, format: String) =
+        CatalogRows(rows()).liveFormats(uid).any { it.format == format }
 
     private suspend fun pdfTitle(path: String): String? {
         val engine = pdfs ?: return null
@@ -184,8 +211,12 @@ internal class AcervoCopies(
      * is read and the other devices are told this one has it.
      */
     suspend fun receive(root: String, uid: String, found: FoundFile, hash: String) {
-        val before = rows()?.held()?.firstOrNull { it.book.uid == uid }
+        val format = formatOf(found.relPath)
+        val before = rows()?.held()?.firstOrNull { it.book.uid == uid && it.file.format == format }
         val saved = session.changing { now ->
+            if (!hasFormat(uid, format)) {
+                saveFormat(BookFormatRow(uid, format, found.size, hash, found.relPath.substringAfterLast('/')))
+            }
             saveFile(arrived(uid, found, hash, now))
             saveWish(uid, null)
         }
@@ -214,58 +245,87 @@ internal class AcervoCopies(
     /** The files of books that were removed: they move to a book with that content, or go when the app made them. */
     private suspend fun dropRemoved(root: String) {
         val rows = rows() ?: return
+        val catalog = CatalogRows(rows)
         val live = rows.books.filter { !it.deleted }
-        val taken = rows.files.map { it.bookUid }.toMutableSet()
+        val taken = rows.files.map { it.bookUid to it.format }.toMutableSet()
         val gone = rows.books.filter { it.deleted }.associateBy { it.uid }
         for (file in rows.files.filter { it.bookUid in gone }) {
             val book = gone.getValue(file.bookUid)
-            val twin = live.firstOrNull { it.uid !in taken && file.hash != null && it.contentHash == file.hash }
+            val twin = live.firstOrNull { other ->
+                (other.uid to file.format) !in taken && file.hash != null &&
+                    catalog.format(other.uid, file.format)?.contentHash == file.hash
+            }
             val saved = session.changing {
-                removeFile(book.uid)
+                removeFile(book.uid, file.format)
                 twin?.let { saveFile(file.copy(bookUid = it.uid)) }
                 saveWish(book.uid, null)
             }
             if (saved is Result.Fail) continue
-            if (twin != null) taken += twin.uid else deleteIfApps(root, pathOf(book, file), file)
+            if (twin != null) taken += twin.uid to file.format else deleteIfApps(root, pathOf(book, file), file)
         }
         rows.wishes.filter { it in gone }.forEach { uid -> session.changing { saveWish(uid, null) } }
     }
 
     /**
-     * Two books with one content, each on its own devices, become one: the device that has the file of the one with
-     * the greater identifier gives it to the other and removes its own, with the later reading kept. Only that device
-     * acts, so two devices never remove each other's.
+     * Two books with one content, each on its own devices, become one: the device that has the files of the one with
+     * the greater identifier gives them to the other and removes its own, with the later reading kept. Only that
+     * device acts, so two devices never remove each other's.
      */
     private suspend fun uniteSameContent() {
-        val rows = rows() ?: return
-        val live = rows.books.filter { !it.deleted }
-        for (mine in rows.held()) {
-            val hash = mine.book.contentHash ?: continue
-            val holders = rows.holdersOf(mine.book.uid)
-            val other = live.firstOrNull { book ->
-                book.uid < mine.book.uid && book.contentHash == hash &&
-                    rows.files.none { it.bookUid == book.uid } && rows.holdersOf(book.uid).none { it in holders }
-            }
-            if (mine.file.hash == hash && other != null) unite(rows, mine, other)
+        var rows = rows() ?: return
+        for ((uid, entries) in rows.held().groupBy { it.book.uid }) {
+            val other = twinOf(rows, uid, entries) ?: continue
+            unite(rows, entries.first().book, other)
+            rows = rows() ?: return
+        }
+    }
+
+    /** The book with a smaller identifier, on other devices only, that holds a content of the files of [uid]. */
+    private fun twinOf(rows: AcervoRows, uid: String, entries: List<Held>): BookRow? {
+        val catalog = CatalogRows(rows)
+        val contents = entries.filter { it.file.hash != null && it.format?.contentHash == it.file.hash }
+            .map { it.file.format to it.file.hash }.toSet()
+        val holders = rows.holdersOf(uid)
+        return rows.books.firstOrNull { book ->
+            !book.deleted && book.uid < uid && catalog.files(book.uid).isEmpty() &&
+                rows.holdersOf(book.uid).none { it in holders } &&
+                catalog.liveFormats(book.uid).any { (it.format to it.contentHash) in contents }
         }
     }
 
     private fun AcervoRows.holdersOf(uid: String): Set<String> =
         copies.filter { it.bookUid == uid && !it.deleted }.map { it.device }.toSet()
 
-    private suspend fun unite(rows: AcervoRows, mine: Held, other: BookRow) {
-        val state = rows.states.firstOrNull { it.bookUid == mine.book.uid }
+    private suspend fun unite(rows: AcervoRows, mine: BookRow, other: BookRow) {
+        val state = rows.states.firstOrNull { it.bookUid == mine.uid }
         val theirs = rows.states.firstOrNull { it.bookUid == other.uid }
         val later = state?.openedAt != null && state.openedAt > theirs?.openedAt.orEmpty()
         session.changing { now ->
-            removeFile(mine.book.uid)
-            saveFile(mine.file.copy(bookUid = other.uid))
+            moveFiles(rows, mine.uid, other.uid)
             if (later) saveState(BookStateRow(other.uid, state.page, state.zoom, state.continuous, state.openedAt))
-            if (rows.read[mine.book.uid] == true && other.uid !in rows.read) saveRead(other.uid, true)
-            if (other.customTitle == null) mine.book.customTitle?.let { renameBook(other.uid, it) }
-            if (!other.hidden && mine.book.hidden) hideBook(other.uid, true)
-            deleteBook(mine.book.uid, now)
+            movePositions(rows, mine.uid, other.uid, later)
+            if (rows.read[mine.uid] == true && other.uid !in rows.read) saveRead(other.uid, true)
+            if (other.customTitle == null) mine.customTitle?.let { renameBook(other.uid, it) }
+            if (!other.hidden && mine.hidden) hideBook(other.uid, true)
+            deleteBook(mine.uid, now)
         }
+    }
+
+    /** Gives the files of [from], and the formats [to] lacks, to [to]. */
+    private fun AcervoWriter.moveFiles(rows: AcervoRows, from: String, to: String) {
+        val catalog = CatalogRows(rows)
+        val files = catalog.files(from)
+        removeFile(from)
+        files.forEach { saveFile(it.copy(bookUid = to)) }
+        val there = catalog.liveFormats(to).map { it.format }
+        catalog.liveFormats(from).filter { it.format !in there }.forEach { saveFormat(it.copy(bookUid = to)) }
+    }
+
+    /** The places in the flowing formats go too: the ones [to] lacks, and every one when [from] was read [later]. */
+    private fun AcervoWriter.movePositions(rows: AcervoRows, from: String, to: String, later: Boolean) {
+        val there = rows.positions.filter { it.bookUid == to }.map { it.format }
+        rows.positions.filter { it.bookUid == from && (later || it.format !in there) }
+            .forEach { savePosition(it.copy(bookUid = to)) }
     }
 
     /** A copy the app made of a version the book no longer is gets asked again. */
@@ -278,14 +338,17 @@ internal class AcervoCopies(
     /** The books asked for that are not here as the book is now, and whose content and size are known. */
     suspend fun wanted(): List<WantedBook> {
         val rows = rows() ?: return emptyList()
-        val held = rows.held().associateBy { it.book.uid }
+        val catalog = CatalogRows(rows)
         return rows.books.filter { !it.deleted && it.uid in rows.wishes }.mapNotNull { book ->
-            val hash = book.contentHash
-            val size = book.size
-            if (hash == null || size == null || held[book.uid]?.file?.hash == hash) {
+            val opening = BookFormats.opening(catalog.liveFormats(book.uid).map { it.format })
+            val format = opening?.let { catalog.format(book.uid, it) }
+            val hash = format?.contentHash
+            val size = format?.size
+            val here = catalog.present(book.uid).any { it.format == opening && it.hash == hash }
+            if (hash == null || size == null || here) {
                 null
             } else {
-                WantedBook(book.uid, shownTitle(book), hash, size, book.relPath.substringAfterLast('/'))
+                WantedBook(book.uid, shownTitle(book), hash, size, format.fileName)
             }
         }
     }
@@ -300,7 +363,7 @@ internal class AcervoCopies(
     suspend fun cover(hash: String): ByteArray? {
         val rows = rows() ?: return null
         val book = rows.books.firstOrNull { !it.deleted && it.coverHash == hash } ?: return null
-        val local = rows.files.firstOrNull { it.bookUid == book.uid }?.coverName
+        val local = rows.files.firstOrNull { it.bookUid == book.uid && it.coverName != null }?.coverName
         val bytes = local?.let { files.readCover(it) } ?: coverOfOthers(book)?.let { files.readCover(it) }
         return bytes?.takeIf { files.digest(it) == hash }
     }

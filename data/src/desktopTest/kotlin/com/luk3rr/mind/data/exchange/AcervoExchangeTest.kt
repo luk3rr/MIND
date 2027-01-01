@@ -11,6 +11,8 @@ import com.luk3rr.mind.core.store.AcervoStore
 import com.luk3rr.mind.core.store.AcervoWriter
 import com.luk3rr.mind.core.store.BookCopyRow
 import com.luk3rr.mind.core.store.BookFileRow
+import com.luk3rr.mind.core.store.BookFormatRow
+import com.luk3rr.mind.core.store.BookPositionRow
 import com.luk3rr.mind.core.store.BookRow
 import com.luk3rr.mind.core.store.BookStateRow
 import com.luk3rr.mind.core.sync.ChangeLog
@@ -38,6 +40,7 @@ private const val LARGE = 5_000
 private fun setting(name: String, otherwise: Int) = System.getenv(name)?.toIntOrNull() ?: otherwise
 
 /** A fictitious `acervo.db` in a data folder of its own, with its own writer and clock. */
+@Suppress("TooManyFunctions") // the exchange of one device and the things done on it
 private class Shelf(root: File, val name: String) {
     val dir = File(root, name)
     var now = SHELF_START
@@ -80,7 +83,7 @@ private class Shelf(root: File, val name: String) {
     fun act(random: Random) {
         val books = rows().books.filter { !it.deleted }.map { it.uid }.sorted()
         val uid = books.randomOrNull(random)
-        when (random.nextInt(7)) {
+        when (random.nextInt(8)) {
             0 -> "$name-${++made}".let { id ->
                 write { insertBook(BookRow(id, "$id.pdf", "pdf", id, null, AT, deleted = false)) }
             }
@@ -93,7 +96,25 @@ private class Shelf(root: File, val name: String) {
 
             5 -> uid?.let { describe(random, it) }
 
-            else -> uid?.takeIf { random.nextInt(4) == 0 }?.let { write { deleteBook(it, AT) } }
+            6 -> uid?.let { format(random, it) }
+
+            else -> remove(random, uid)
+        }
+    }
+
+    private fun remove(random: Random, uid: String?) {
+        if (uid != null && random.nextInt(4) == 0) write { deleteBook(uid, AT) }
+    }
+
+    /** A format of a book comes, goes or changes, and the person gets further in it. */
+    private fun format(random: Random, uid: String) = write {
+        val format = listOf("epub", "mobi").random(random)
+        if (random.nextBoolean()) {
+            val gone = AT.takeIf { random.nextInt(3) == 0 }
+            saveFormat(BookFormatRow(uid, format, random.nextLong(1, 9), "h${random.nextInt(3)}", "a.$format", gone))
+            saveOpening(uid, format)
+        } else {
+            savePosition(BookPositionRow(uid, format, random.nextInt(9), random.nextInt(99), random.nextDouble()))
         }
     }
 
@@ -150,6 +171,9 @@ class AcervoExchangeTest {
             saveState(BookStateRow("b1", 7, 1.5, true, AT))
             saveFile(BookFileRow("b1", 100, 5, "ok", 9, "c.jpg", "file", AT, "autores/livro.pdf", "hash"))
             saveCopy(BookCopyRow("b1", "pc", "PC", AT))
+            saveCopy(BookCopyRow("b1", "pc", "PC", AT, format = "epub"))
+            saveFormat(BookFormatRow("b1", "epub", 50, "epub-hash", "livro.epub"))
+            savePosition(BookPositionRow("b1", "epub", 2, 30, 0.25))
             saveWish("other", AT)
         }
         tablet.pull(pc)
@@ -157,6 +181,9 @@ class AcervoExchangeTest {
         assertEquals(pc.rows().books, there.books)
         assertEquals(pc.rows().states, there.states)
         assertEquals(pc.rows().copies, there.copies)
+        assertEquals(2, there.copies.size)
+        assertEquals(pc.rows().formats, there.formats)
+        assertEquals(pc.rows().positions, there.positions)
         assertTrue(there.files.isEmpty() && there.wishes.isEmpty())
     }
 

@@ -8,6 +8,10 @@ package com.luk3rr.mind.ui.app
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
@@ -20,6 +24,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import com.luk3rr.mind.core.acervo.BookFormats
 import com.luk3rr.mind.core.acervo.BookStatus
 import com.luk3rr.mind.core.acervo.BookView
 import com.luk3rr.mind.core.sync.FileState
@@ -36,6 +41,7 @@ internal fun bookStatusLabel(status: String): String? = when (status) {
     BookStatus.LOCKED -> "Protegido por senha"
     BookStatus.BROKEN -> "Não foi possível abrir"
     BookStatus.NEW -> "Lendo o livro…"
+    BookStatus.UNSUPPORTED -> "Formato ainda não aberto"
     else -> null
 }
 
@@ -69,10 +75,10 @@ internal fun BookCard(
     modifier: Modifier = Modifier,
 ) {
     val reachable = model.view?.folderAvailable != false
-    val readable = book.here && reachable
+    val readable = book.here && reachable && book.status != BookStatus.UNSUPPORTED
     // A book of another device is not a problem: only one whose file should be here and cannot be read is faded.
     val dimmed = book.status == BookStatus.MISSING || (book.here && !reachable)
-    // Touching a book that is elsewhere offers to fetch it.
+    // Touching a book that is elsewhere offers to fetch it; one that is here and cannot be opened only says why.
     val fetchable = !book.here && !book.wished && book.elsewhere.isNotEmpty() && canWrite
     val picture: ImageBitmap? by produceState<ImageBitmap?>(null, book.uid, book.coverReady, book.modifiedMs) {
         value = model.cover(book)
@@ -105,11 +111,35 @@ internal fun BookCard(
                         .testTag("book-hidden-${book.uid}"),
                 )
             }
-            CopyActions(book, model, transfer, actions.fetch, Modifier.align(Alignment.BottomCenter))
+            Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
+                FormatMarks(book)
+                CopyActions(book, model, transfer, actions.fetch, Modifier.align(Alignment.CenterHorizontally))
+            }
         },
     ) {
         CoverProgress(cardProgressLabel(book.page, book.pages, book.read, bookStatusLabel(book.status) != null))
         if (copyRoom) CopyText(book, model.fixed, transfer)
+    }
+}
+
+/** The formats the book has, the one that opens when it is touched standing out. */
+@Composable
+private fun FormatMarks(book: BookView) {
+    FlowRow(
+        Modifier.padding(Space.xs).testTag("book-formats-${book.uid}"),
+        horizontalArrangement = Arrangement.spacedBy(Space.xs),
+        verticalArrangement = Arrangement.spacedBy(Space.xs),
+    ) {
+        book.formats.forEach { format ->
+            val opens = format == book.format && format in BookFormats.READABLE
+            val scheme = MaterialTheme.colorScheme
+            Pill(
+                format.uppercase(),
+                if (opens) scheme.primary else scheme.onSurfaceVariant,
+                Modifier.background(scheme.surface, CircleShape)
+                    .testTag(if (opens) "book-format-open-${book.uid}" else "book-format-$format-${book.uid}"),
+            )
+        }
     }
 }
 
@@ -123,7 +153,7 @@ private fun BookState(book: BookView) {
     }
     val color = when (book.status) {
         BookStatus.NEW -> palette.info
-        BookStatus.LOCKED -> palette.warning
+        BookStatus.LOCKED, BookStatus.UNSUPPORTED -> palette.warning
         else -> palette.danger
     }
     Pill(label, color, Modifier.testTag("book-status-${book.uid}"))

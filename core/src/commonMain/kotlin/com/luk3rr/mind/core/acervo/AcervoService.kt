@@ -17,12 +17,14 @@ import com.luk3rr.mind.core.reader.PdfDocuments
 import com.luk3rr.mind.core.reader.reachedEnd
 import com.luk3rr.mind.core.store.AcervoRows
 import com.luk3rr.mind.core.store.BookFileRow
+import com.luk3rr.mind.core.store.BookFormatRow
 import com.luk3rr.mind.core.store.BookRow
 import com.luk3rr.mind.core.store.BookStateRow
 import kotlinx.coroutines.sync.Mutex
 
 internal const val NOT_FOUND = "O livro não está no acervo."
 private const val FILE_GONE = "Arquivo não encontrado."
+private const val NOT_OPENED_YET = "Este formato ainda não é aberto pelo MIND."
 private const val BUSY = "O acervo já está sendo reescaneado."
 private const val UNREADABLE_FOLDER = "A pasta do acervo não está acessível."
 private const val EMPTY_NAME = "O nome do livro não pode ficar vazio."
@@ -64,22 +66,32 @@ internal class AcervoService(
 
     suspend fun freeSpace(): Long? = folder?.takeIf { files.accessible(it) }?.let { files.free(it) }
 
-    private suspend fun view(book: BookRow, rows: AcervoRows): BookView {
-        val file = rows.files.firstOrNull { it.bookUid == book.uid }
+    private suspend fun view(book: BookRow, catalog: CatalogRows): BookView {
+        val rows = catalog.rows
+        val own = catalog.files(book.uid)
+        val primary = catalog.primary(book.uid)
+        val formats = catalog.formatNames(book)
+        val format = primary?.format ?: BookFormats.opening(formats) ?: book.format
         val state = rows.states.firstOrNull { it.bookUid == book.uid }
-        val pages = file?.pages ?: book.pages
+        val pages = own.firstOrNull { it.format == BookFormats.PDF }?.pages ?: book.pages
         val opened = state?.takeIf { it.openedAt != null }
         val onDisk = BookView(
             uid = book.uid,
             title = shownTitle(book),
-            relPath = pathOf(book, file),
-            format = book.format,
+            relPath = pathOf(book, primary),
+            format = format,
             status = BookStatus.REMOTE,
-            size = book.size ?: 0,
+            size = catalog.format(book.uid, format)?.size ?: book.size ?: 0,
             modifiedMs = 0,
             pages = pages,
-            coverReady = hasCover(book, file),
-            titleSource = if (book.customTitle != null) TitleSource.CUSTOM else file?.titleSource ?: TitleSource.FILE,
+            coverReady = hasCover(book, own),
+            titleSource = if (book.customTitle !=
+                null
+            ) {
+                TitleSource.CUSTOM
+            } else {
+                primary?.titleSource ?: TitleSource.FILE
+            },
             page = opened?.page?.let { if (pages != null) it.coerceIn(1, pages) else it },
             openedAt = opened?.openedAt,
             author = book.author.orEmpty(),
@@ -87,27 +99,33 @@ internal class AcervoService(
             renamed = book.customTitle != null,
             here = false,
             elsewhere = rows.copies.filter { it.bookUid == book.uid && !it.deleted && it.device != rows.device }
-                .map { it.deviceName }.sortedWith(NaturalOrder),
+                .map { it.deviceName }.distinct().sortedWith(NaturalOrder),
             wished = book.uid in rows.wishes,
             read = rows.read[book.uid] == true,
+            formats = formats,
         )
-        return if (file == null) onDisk else withFile(onDisk, file)
+        return if (primary == null) onDisk else withFiles(onDisk, primary, catalog.present(book.uid))
     }
 
-    /** What a book that this device has, or had, shows from its file. */
-    private fun withFile(view: BookView, file: BookFileRow): BookView {
-        val here = file.status != BookStatus.MISSING
+    /** What a book that this device has, or had, shows from its files. */
+    private fun withFiles(view: BookView, primary: BookFileRow, present: List<BookFileRow>): BookView {
+        val here = present.isNotEmpty()
+        val status = when {
+            !here -> BookStatus.MISSING
+            primary.format !in BookFormats.READABLE -> BookStatus.UNSUPPORTED
+            else -> primary.status
+        }
         return view.copy(
-            status = file.status,
-            size = file.size.takeIf { it > 0 } ?: view.size,
-            modifiedMs = file.modifiedMs,
+            status = status,
+            size = primary.size.takeIf { it > 0 } ?: view.size,
+            modifiedMs = primary.modifiedMs,
             here = here,
-            managed = here && file.managed,
+            managed = present.any { it.managed },
         )
     }
 
-    private suspend fun hasCover(book: BookRow, file: BookFileRow?): Boolean =
-        file?.coverName != null || coverOfOthers(book)?.let { files.hasCover(it) } == true
+    private suspend fun hasCover(book: BookRow, own: List<BookFileRow>): Boolean =
+        own.any { it.coverName != null } || coverOfOthers(book)?.let { files.hasCover(it) } == true
 
     suspend fun load(root: String?): Result<CatalogView> {
         val read = session.read()
@@ -115,7 +133,8 @@ internal class AcervoService(
         val (rows, canWrite) = read.data
         val root = root ?: folder
         val available = root != null && files.accessible(root)
-        return Result.Ok(CatalogView(rows.books.filter { !it.deleted }.map { view(it, rows) }, canWrite, available))
+        val catalog = CatalogRows(rows)
+        return Result.Ok(CatalogView(rows.books.filter { !it.deleted }.map { view(it, catalog) }, canWrite, available))
     }
 
     suspend fun scan(root: String, onProgress: (ScanProgress) -> Unit): Result<ScanReport> {
@@ -146,8 +165,8 @@ internal class AcervoService(
         val withFile = rows.files.map { it.bookUid }.toSet()
         val live = rows.books.count { !it.deleted && it.uid in withFile }
         // A mount point with nothing in it is what a disk that is not mounted looks like: trust nothing then.
-        if (listing.pdfs.isEmpty() && live > 0) return Result.Ok(unavailable(live, listing))
-        onProgress(ScanProgress(ScanPhase.COMPARING, 0, listing.pdfs.size))
+        if (listing.files.isEmpty() && live > 0) return Result.Ok(unavailable(live))
+        onProgress(ScanProgress(ScanPhase.COMPARING, 0, listing.files.size))
         val plan = scan.plan(root, rows, listing)
         return when (val applied = session.changing { now -> plan.actions.forEach { it(this, now) } }) {
             is Result.Fail -> applied
@@ -158,19 +177,21 @@ internal class AcervoService(
                     fill.describe()
                 }
                 val books = live - plan.missing.size + plan.added.size
-                Result.Ok(ScanReport(books, plan.added, plan.changed, plan.moved, plan.missing, listing.others))
+                Result.Ok(ScanReport(books, plan.added, plan.changed, plan.moved, plan.missing))
             }
         }
     }
 
-    private fun unavailable(live: Int, listing: Listing) =
-        ScanReport(live, emptyList(), emptyList(), emptyList(), emptyList(), listing.others, folderUnavailable = true)
+    private fun unavailable(live: Int) =
+        ScanReport(live, emptyList(), emptyList(), emptyList(), emptyList(), folderUnavailable = true)
 
     suspend fun cover(uid: String): Result<ByteArray?> {
         val read = session.read()
         if (read !is Result.Ok) return read as Result.Fail
         val rows = read.data.first
-        val name = rows.files.firstOrNull { it.bookUid == uid }?.coverName
+        val catalog = CatalogRows(rows)
+        val name = catalog.primary(uid)?.coverName
+            ?: catalog.files(uid).firstNotNullOfOrNull { it.coverName }
             ?: rows.books.firstOrNull { it.uid == uid }?.let(::coverOfOthers)
         return Result.Ok(name?.let { files.readCover(it) })
     }
@@ -194,8 +215,20 @@ internal class AcervoService(
         val book =
             rows.books.firstOrNull { it.uid == uid && !it.deleted }
                 ?: return fail(ErrorCode.VALIDATION_ERROR, NOT_FOUND)
-        val view = view(book, rows)
-        return Result.Ok(BookDetails(view, book.contentHash, view.titleSource))
+        val catalog = CatalogRows(rows)
+        val view = view(book, catalog)
+        return Result.Ok(BookDetails(view, catalog.format(uid, view.format)?.contentHash, view.titleSource))
+    }
+
+    /** The file of a book the reader opens, and why there is none when there is not. */
+    private fun readableFile(catalog: CatalogRows, uid: String): Result<BookFileRow> {
+        val readable = catalog.files(uid).filter { it.format in BookFormats.READABLE }
+        val file = readable.firstOrNull { it.status != BookStatus.MISSING } ?: readable.firstOrNull()
+        return when {
+            file != null -> Result.Ok(file)
+            catalog.present(uid).isEmpty() -> fail(ErrorCode.FILE_MISSING, FILE_GONE)
+            else -> fail(ErrorCode.UNSUPPORTED_FILE, NOT_OPENED_YET)
+        }
     }
 
     /**
@@ -209,31 +242,23 @@ internal class AcervoService(
         val book =
             rows.books.firstOrNull { it.uid == uid && !it.deleted }
                 ?: return fail(ErrorCode.VALIDATION_ERROR, NOT_FOUND)
-        val file = rows.files.firstOrNull { it.bookUid == uid }
+        val catalog = CatalogRows(rows)
+        val chosen = readableFile(catalog, uid)
+        if (chosen !is Result.Ok) return chosen as Result.Fail
+        val file = chosen.data
         val relPath = pathOf(book, file)
-        val found = file?.let { files.stat(root, relPath) } ?: return fail(ErrorCode.FILE_MISSING, FILE_GONE)
+        val found = files.stat(root, relPath) ?: return fail(ErrorCode.FILE_MISSING, FILE_GONE)
         val edited = file.size != found.size || file.modifiedMs != found.modifiedMs
-        val known = book.contentHash.takeUnless { edited }
-        val hash = known ?: files.hash(root, relPath)
-        if (hash != book.contentHash || edited) {
+        val format = catalog.format(uid, file.format)
+        val known = format?.contentHash.takeUnless { edited }
+        if (known == null) {
+            val hash = files.hash(root, relPath)
+            val row = BookFormatRow(uid, file.format, found.size, hash, relPath.substringAfterLast('/'))
             session.changing { now ->
-                updateBook(uid, book.relPath, book.title, hash)
+                saveFormat(row)
                 if (edited) {
                     describeBook(uid, null, null, null, null)
-                    saveFile(
-                        BookFileRow(
-                            uid,
-                            found.size,
-                            found.modifiedMs,
-                            BookStatus.NEW,
-                            null,
-                            null,
-                            TitleSource.FILE,
-                            now,
-                            relPath,
-                            hash,
-                        ),
-                    )
+                    saveFile(edited(file, found, now, relPath, hash))
                 } else {
                     saveFile(file.copy(hash = hash))
                 }
@@ -252,6 +277,20 @@ internal class AcervoService(
         )
     }
 
+    private fun edited(file: BookFileRow, found: FoundFile, now: String, relPath: String, hash: String) = BookFileRow(
+        file.bookUid,
+        found.size,
+        found.modifiedMs,
+        BookStatus.NEW,
+        null,
+        null,
+        TitleSource.FILE,
+        now,
+        relPath,
+        hash,
+        format = file.format,
+    )
+
     /** Where a book is on disk now and which state of the file this is, without reading the file. */
     suspend fun locate(root: String, uid: String): Result<BookLocation> {
         val read = session.read()
@@ -259,9 +298,10 @@ internal class AcervoService(
         val rows = read.data.first
         val book = rows.books.firstOrNull { it.uid == uid && !it.deleted }
             ?: return fail(ErrorCode.VALIDATION_ERROR, NOT_FOUND)
-        val file = rows.files.firstOrNull { it.bookUid == uid }
-        val relPath = pathOf(book, file)
-        val found = file?.let { files.stat(root, relPath) } ?: return fail(ErrorCode.FILE_MISSING, FILE_GONE)
+        val chosen = readableFile(CatalogRows(rows), uid)
+        if (chosen !is Result.Ok) return chosen as Result.Fail
+        val relPath = pathOf(book, chosen.data)
+        val found = files.stat(root, relPath) ?: return fail(ErrorCode.FILE_MISSING, FILE_GONE)
         val version = "${found.size}-${found.modifiedMs}"
         return Result.Ok(BookLocation(joinPath(root, relPath), shownTitle(book), version))
     }
@@ -300,7 +340,8 @@ internal class AcervoService(
         val saved = session.changing { now ->
             val rows = rows()
             val book = rows.books.firstOrNull { it.uid == uid && !it.deleted } ?: return@changing
-            val pages = rows.files.firstOrNull { it.bookUid == uid }?.pages ?: book.pages
+            val pdf = rows.files.firstOrNull { it.bookUid == uid && it.format == BookFormats.PDF }
+            val pages = pdf?.pages ?: book.pages
             val before = rows.states.firstOrNull { it.bookUid == uid && it.openedAt != null }?.page
             if (reachedEnd(before, page, pages)) saveRead(uid, true)
             saveState(BookStateRow(uid, page.coerceAtLeast(1), zoom, continuous, now))

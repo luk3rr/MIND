@@ -11,6 +11,7 @@ import com.luk3rr.mind.core.contract.ErrorCode
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.store.AcervoRows
 import com.luk3rr.mind.core.store.BookCopyRow
+import com.luk3rr.mind.core.store.BookFormatRow
 import com.luk3rr.mind.core.store.BookRow
 import com.luk3rr.mind.core.store.BookStateRow
 import kotlinx.coroutines.test.runTest
@@ -60,7 +61,8 @@ class AcervoCopiesTest {
             pages = 10,
             author = "Someone",
         )
-        copy(books = books + book, copies = copies + BookCopyRow(uid, device, "PC", AT))
+        val format = BookFormatRow(uid, "pdf", content.length.toLong(), "sha:$content", "$uid.pdf")
+        copy(books = books + book, formats = formats + format, copies = copies + BookCopyRow(uid, device, "PC", AT))
     }
 
     private suspend fun views() = service.load(ROOT).ok().books.associateBy { it.uid }
@@ -185,7 +187,7 @@ class AcervoCopiesTest {
         val mine = views().keys.single()
         edit {
             copy(
-                books = books.map { it.copy(contentHash = "sha:same", customTitle = "My name") },
+                books = books.map { it.copy(customTitle = "My name") },
                 states = listOf(BookStateRow(mine, 5, null, null, LATER)),
             )
         }
@@ -204,7 +206,6 @@ class AcervoCopiesTest {
         files.put("mine.pdf", size = 4, content = "same")
         pdfs.add("mine.pdf")
         service.scan(ROOT) {}.ok()
-        edit { copy(books = books.map { it.copy(contentHash = "sha:same") }) }
         remote("z9", "same")
         copies.settle(ROOT)
         assertEquals(2, views().size)
@@ -215,7 +216,7 @@ class AcervoCopiesTest {
         service.folder = ROOT
         remote("r1", "old")
         arrive("r1", "old")
-        edit { copy(books = books.map { it.copy(contentHash = "sha:newer", size = 5) }) }
+        edit { copy(formats = formats.map { it.copy(contentHash = "sha:newer", size = 5) }) }
         copies.settle(ROOT)
         assertEquals(listOf("sha:newer"), copies.wanted().map { it.hash })
         assertTrue(views().getValue("r1").here)
@@ -238,7 +239,7 @@ class AcervoCopiesTest {
         assertFalse(fill.identify(ROOT))
         assertEquals(1, files.hashes)
         val book = rows.books.single()
-        assertEquals("sha:mine", book.contentHash)
+        assertEquals("sha:mine", rows.formats.single().contentHash)
         assertEquals(100L to 3, book.size to book.pages)
         assertEquals("mine.pdf", copies.served(ROOT, "sha:mine")?.relPath)
         assertEquals(book.coverHash?.let { copies.cover(it)?.size }, files.cache.values.single().size)

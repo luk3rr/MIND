@@ -21,14 +21,21 @@ mais incerta (MuPDF no Windows).
 
 ### UNIT-1: todos os livros na lista
 
-- [ ] T-1.1 Migração `acervo/0005` (`book_format`, `book_position`, chaves por formato, cópia antes, interrupção) — FR-3, NFR-6; teste de migração com catálogo fictício
-- [ ] T-1.2 Listagem de todos os formatos e proteção de pasta não montada — FR-1, NFR-4; `FolderBookFilesTest`
-- [ ] T-1.3 Varredura que agrupa formatos e acompanha adição, remoção, edição e mudança de lugar — FR-2, FR-6; testes da varredura
-- [ ] T-1.4 Título, autor, capa (`metadata.opf`, `cover.jpg`) e estados sem abrir o arquivo — FR-7, FR-16; testes do núcleo
-- [ ] T-1.5 Cópia e nomes de arquivo com a extensão certa (hoje sempre `.pdf`) — FR-17; testes de cópia
-- [ ] T-1.6 Sincronização das tabelas novas, protocolo 11 e recusa de versão — FR-18, NFR-7; testes com dois aparelhos e sequências de semente fixa [mem: M-42]
-- [ ] T-1.7 Cartões com selos de formato e tamanho igual, resumo sem "ignorados" — FR-4; teste de tela
-- [ ] T-1.8 Links de página (menções e MCP) só para livro com PDF; documentos e codekb — testes do MCP
+- [x] T-1.1 Migração `acervo/0005` (`book_format`, `book_position`, chaves por formato, cópia antes, interrupção) — FR-3, NFR-6; teste de migração com catálogo fictício
+- [x] T-1.2 Listagem de todos os formatos e proteção de pasta não montada — FR-1, NFR-4; `FolderBookFilesTest`
+- [x] T-1.3 Varredura que agrupa formatos e acompanha adição, remoção, edição e mudança de lugar — FR-2, FR-6; testes da varredura
+- [x] T-1.4 Título, autor, capa (`metadata.opf`, `cover.jpg`) e estados sem abrir o arquivo — FR-7, FR-16; testes do núcleo
+- [x] T-1.5 Cópia e nomes de arquivo com a extensão certa (hoje sempre `.pdf`) — FR-17; testes de cópia
+- [x] T-1.6 Sincronização das tabelas novas, protocolo 11 e recusa de versão — FR-18, NFR-7; testes com dois aparelhos e sequências de semente fixa [mem: M-42]
+- [x] T-1.7 Cartões com selos de formato e tamanho igual, resumo sem "ignorados" — FR-4; teste de tela
+- [x] T-1.8 Links de página (menções e MCP) só para livro com PDF; documentos e codekb — testes do MCP
+
+**UNIT-1 verificada em 2026-12-31** (`make quality && make check`). Arquivos principais: `data/migrations/acervo/0005_book_formats.sql`,
+`core/.../acervo/{AcervoScan,AcervoFill,CatalogWrites,CatalogRows,BookFormats,AcervoCopies,AcervoService}.kt`,
+`SqlAcervoStore.kt`, `FolderBookFiles.kt`, `BookCard.kt`. Desvios do desenho: (1) o hash e o tamanho de cada arquivo ficam só em
+`book_format`; `book.content_hash` não é mais escrito. (2) `BookFormats.READABLE` diz o que abre (só PDF até a UNIT-3).
+(3) O pedido e a remoção de cópia ainda valem para o livro inteiro (o formato que abre); por formato é a T-4.2.
+(4) "Protegido (DRM)" entra com o motor (T-2.5).
 
 ### UNIT-2: motor MuPDF
 

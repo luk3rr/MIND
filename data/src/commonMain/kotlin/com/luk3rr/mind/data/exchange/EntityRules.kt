@@ -237,6 +237,18 @@ internal val ACERVO_RULES: List<EntityRules> = listOf(
     ),
     EntityRules("book_read", Identity.Own("book_uid"), whole("read"), keepsLosers = false),
     EntityRules(
+        "book_format",
+        OWN,
+        text("book_uid", "format") + whole("size") + text("content_hash", "file_name", "deleted_at"),
+        keepsLosers = false,
+    ),
+    EntityRules(
+        "book_position",
+        OWN,
+        text("book_uid", "format") + whole("chapter", "char_offset") + real("fraction"),
+        keepsLosers = false,
+    ),
+    EntityRules(
         "book_ink",
         OWN,
         text("book_uid") + whole("page") + text("data", "created_at", "deleted_at"),
@@ -245,7 +257,7 @@ internal val ACERVO_RULES: List<EntityRules> = listOf(
     EntityRules(
         "book_copy",
         OWN,
-        text("book_uid", "device", "device_name", "created_at", "deleted_at"),
+        text("book_uid", "device", "device_name", "created_at", "deleted_at", "format"),
         keepsLosers = false,
     ),
 )

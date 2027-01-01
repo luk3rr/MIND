@@ -74,6 +74,9 @@ class AcervoScreenshots {
                 book("e", "Física Básica", BookStatus.MISSING),
                 book("f", "Manual protegido", BookStatus.LOCKED),
                 book("g", "Arquivo quebrado", BookStatus.BROKEN),
+                book("i", "Cartas do Farol", BookStatus.UNSUPPORTED)
+                    .copy(format = "epub", formats = listOf("epub", "mobi")),
+                book("j", "A Cidade de Vidro", page = 40).copy(formats = listOf("pdf", "epub")),
             )
             ).toMutableList(),
     ).apply { withCover += listOf("a", "c", "d", "b") }

@@ -39,7 +39,7 @@ class FolderBookFilesTest {
         files.appendPart(root, hash).use { it.write("arri") }
         assertEquals(4L, files.partLength(root, hash))
         assertEquals(listOf(hash), files.parts(root))
-        assertEquals(listOf("MIND/Book.pdf"), files.list(root)?.pdfs?.map { it.relPath })
+        assertEquals(listOf("MIND/Book.pdf"), files.list(root)?.files?.map { it.relPath })
         files.appendPart(root, hash).use { it.write("ved") }
         val found = files.finishPart(root, hash, 7, "../../Book.pdf")
         assertEquals("MIND/Book (2).pdf", found?.relPath)
@@ -54,7 +54,7 @@ class FolderBookFilesTest {
         files.appendPart(root, hash).use { it.write("wrong") }
         assertNull(files.finishPart(root, hash, 5, "x.pdf"))
         assertEquals(0L, files.partLength(root, hash))
-        assertEquals(emptyList(), files.list(root)?.pdfs)
+        assertEquals(emptyList(), files.list(root)?.files)
     }
 
     @Test
@@ -66,6 +66,28 @@ class FolderBookFilesTest {
         assertEquals("a b c.pdf", found.relPath)
         assertEquals(7L, found.size)
         tablet.delete(fixed, found.relPath)
-        assertEquals(emptyList(), tablet.list(fixed)?.pdfs)
+        assertEquals(emptyList(), tablet.list(fixed)?.files)
+    }
+
+    @Test
+    fun everyBookFormatIsListedWithTheFoldersThatHoldOneBook() = runBlocking {
+        File(library, "A/Title").mkdirs()
+        File(library, "A/Title/metadata.opf").writeText("<package/>")
+        listOf("A/Title/t.pdf", "A/Title/t.EPUB", "A/Title/cover.jpg", "b.mobi", "c.azw3", "d.djvu", "e.txt")
+            .forEach { File(library, it).writeText("x") }
+        val listing = checkNotNull(files.list(root))
+        assertEquals(
+            listOf("A/Title/t.EPUB", "A/Title/t.pdf", "b.mobi", "c.azw3", "d.djvu"),
+            listing.files.map { it.relPath }.sorted(),
+        )
+        assertEquals(setOf("A/Title"), listing.bookFolders)
+    }
+
+    @Test
+    fun aDownloadedFileKeepsTheExtensionOfItsFormat() = runBlocking {
+        File(library, "MIND").mkdirs()
+        val hash = hashOf("epub bytes")
+        files.appendPart(root, hash).use { it.write("epub bytes") }
+        assertEquals("MIND/Um livro.epub", files.finishPart(root, hash, 10, "Um livro.epub")?.relPath)
     }
 }

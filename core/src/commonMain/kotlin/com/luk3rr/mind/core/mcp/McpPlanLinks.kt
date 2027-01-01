@@ -94,7 +94,7 @@ private suspend fun McpToolKit.mentionOf(target: MentionTarget): Result<Mention>
 private fun pageProblem(target: MentionTarget, page: Int?): String? = when {
     page == null -> null
     page < 1 -> PAGE_FROM_ONE
-    !target.paged -> "'${target.name}' has no pages: only books and PDF materials do."
+    !target.paged -> "'${target.name}' has no pages: only books with a PDF and PDF materials do."
     target.pageFor(page) != page -> "'${target.name}' has ${target.pages} pages."
     else -> null
 }

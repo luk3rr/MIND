@@ -1,13 +1,13 @@
 # AI-DLC State — book-formats
 
 - Intent: 261231-book-formats
-- Status: PAUSED (Inception approved; Construction is a separate task, UNIT-1 first)
+- Status: CONSTRUCTION em andamento (UNIT-1 verificada)
 - Profile: custom (Inception only)   Depth: Standard   Tests: Standard
 - Project type: brownfield   Repos: MIND
 - Switches: collaborators=off reviewers=off plan_approval=on autonomy=gated
 - Verification command: `make quality && make check` (approved 2026-12-31)
 - Language: chat=pt-BR files=pt-BR
-- Current: phase=inception stage=2.9 done; next=construction UNIT-1   Updated: 2026-12-31
+- Current: phase=construction unit=UNIT-1 verified; next=UNIT-2   Updated: 2026-12-31
 
 ## Route
 Legend: [x] done · [>] current · [ ] pending
@@ -20,4 +20,10 @@ Legend: [x] done · [>] current · [ ] pending
 - [x] 2.7 Units Generation
 - [x] 2.9 Delivery Planning
 
-Construction is a separate, later task.
+### Construction
+- [>] 3.5 Code Generation (UNIT-1 [x], UNIT-2 [ ], UNIT-3 [ ], UNIT-4 [ ], UNIT-5 [ ])
+- [ ] 3.6 Build and Test
+- [ ] 3.7 CI (já existe: `.github/workflows`)
+
+Notas: o dono pediu a construção na mesma tarefa e está no celular; os planos por Unit seguem `tasks.md` sem portão
+próprio (o pedido de commit é o ponto de aprovação de cada Unit).

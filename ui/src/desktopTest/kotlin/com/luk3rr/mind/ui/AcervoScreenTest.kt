@@ -161,7 +161,7 @@ class ScriptedAcervo(
     ): Result<ScanReport> {
         scans += 1
         gate?.await()
-        return Result.Ok(ScanReport(books.size, emptyList(), emptyList(), emptyList(), emptyList(), mapOf("epub" to 2)))
+        return Result.Ok(ScanReport(books.size, emptyList(), emptyList(), emptyList(), emptyList()))
     }
 
     override suspend fun details(uid: String): Result<com.luk3rr.mind.core.acervo.BookDetails> =
@@ -356,7 +356,7 @@ class AcervoScreenTest {
         waitUntil(timeoutMillis = 5_000) {
             onAllNodesWithTag("acervo-summary").fetchSemanticsNodes().firstOrNull()?.let { true } == true
         }
-        onNodeWithText("3 livros em /livros · outros formatos ignorados: 2 EPUB").assertIsDisplayed()
+        onNodeWithText("3 livros em /livros").assertIsDisplayed()
     }
 
     @Test
@@ -392,6 +392,29 @@ class AcervoScreenTest {
         onNodeWithText("Arquivo não encontrado").assertIsDisplayed()
         onNodeWithText("Protegido por senha").assertIsDisplayed()
         onNodeWithText("Não foi possível abrir").assertIsDisplayed()
+    }
+
+    @Test
+    fun aCardNamesTheFormatsOfTheBookAndAllCardsHaveOneSize() = runComposeUiTest {
+        val books = mutableListOf(
+            book("p", "Um PDF"),
+            book("v", "Vários formatos de um livro com um título bem comprido que ocupa duas linhas")
+                .copy(formats = listOf("pdf", "epub", "mobi", "azw3", "djvu"), read = true, hidden = false),
+            book("e", "Só EPUB", BookStatus.UNSUPPORTED).copy(format = "epub", formats = listOf("epub")),
+        )
+        start(ScriptedAcervo(books), Prefs().apply { chosen["acervo.folder"] = "/livros" })
+        onNodeWithTag("open-acervo").performClick()
+        waitFor("book-e")
+        onNodeWithText("Formato ainda não aberto").assertIsDisplayed()
+        onNodeWithTag("book-format-open-p", useUnmergedTree = true).assertIsDisplayed()
+        onNodeWithTag("book-format-epub-v", useUnmergedTree = true).assertIsDisplayed()
+        // A format the app does not read is never marked as the one that opens.
+        onNodeWithTag("book-format-epub-e", useUnmergedTree = true).assertIsDisplayed()
+        val sizes = listOf("p", "v", "e").map { onNodeWithTag("book-$it").fetchSemanticsNode().size }
+        assertEquals(1, sizes.distinct().size, "cards of one size: $sizes")
+        onNodeWithTag("book-e").performClick()
+        waitForIdle()
+        onNodeWithTag("book-e").assertIsDisplayed()
     }
 
     @Test

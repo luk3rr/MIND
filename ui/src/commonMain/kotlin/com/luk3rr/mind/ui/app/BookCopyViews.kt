@@ -185,7 +185,7 @@ internal fun RemoveCopyDialog(book: BookView, model: AcervoModel, onClose: () ->
         "Nenhum outro aparelho tem “${book.title}”. Removendo, o arquivo é perdido; o livro fica no catálogo sem " +
             "arquivo."
     } else {
-        "O PDF de “${book.title}” (${bookSizeLabel(book.size)}) sai deste aparelho. Ele continua em " +
+        "O arquivo de “${book.title}” (${bookSizeLabel(book.size)}) sai deste aparelho. Ele continua em " +
             "${book.elsewhere.joinToString(", ")} e no catálogo$page."
     }
     AlertDialog(

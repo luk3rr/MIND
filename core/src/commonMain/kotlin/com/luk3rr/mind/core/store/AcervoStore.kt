@@ -53,6 +53,31 @@ data class BookFileRow(
     val hash: String? = null,
     /** Whether the app made the file (downloaded or added): only such a file is ever deleted. */
     val managed: Boolean = false,
+    /** The format of the file; a book has one file of each format on a device. */
+    val format: String = "pdf",
+)
+
+/** One format a book has, wherever its file is; [deletedAt] once no device has it any more. */
+data class BookFormatRow(
+    val bookUid: String,
+    val format: String,
+    /** The size in bytes and the SHA-256 of the file; `null` until it was read. */
+    val size: Long?,
+    val contentHash: String?,
+    /** The name to save a copy under. */
+    val fileName: String,
+    val deletedAt: String? = null,
+)
+
+/** Where the person is in a flowing format of a book, in a way that does not depend on the layout of the pages. */
+data class BookPositionRow(
+    val bookUid: String,
+    val format: String,
+    val chapter: Int,
+    /** The characters of the chapter, spaces and hyphens apart, before the top of the page. */
+    val offset: Int,
+    /** How much of the book is behind, from 0 to 1. */
+    val fraction: Double,
 )
 
 /** A device that has the file of a book; [deleted] once the file left it. */
@@ -62,6 +87,7 @@ data class BookCopyRow(
     val deviceName: String,
     val createdAt: String,
     val deleted: Boolean = false,
+    val format: String = "pdf",
 )
 
 /** Everything `acervo.db` holds. */
@@ -76,6 +102,9 @@ data class AcervoRows(
     val device: String = "",
     /** Whether each book was read, by uid; a book with no mark was not. */
     val read: Map<String, Boolean> = emptyMap(),
+    /** The formats of the books, gone ones included. */
+    val formats: List<BookFormatRow> = emptyList(),
+    val positions: List<BookPositionRow> = emptyList(),
 )
 
 /** The reads and writes a use case of the catalog makes inside one transaction. */
@@ -88,6 +117,15 @@ interface AcervoWriter {
 
     /** Changes what a book says about itself; the uid and the creation never change. */
     fun updateBook(uid: String, relPath: String, title: String, contentHash: String?)
+
+    /** Writes the format a book opens with. */
+    fun saveOpening(uid: String, format: String)
+
+    /** Writes one format of a book, replacing what was there; a row that stayed the same is not written. */
+    fun saveFormat(format: BookFormatRow)
+
+    /** Writes where the person is in a flowing format of a book. */
+    fun savePosition(position: BookPositionRow)
 
     /** Marks a book as deleted, with its state. */
     fun deleteBook(uid: String, deletedAt: String)
@@ -113,8 +151,8 @@ interface AcervoWriter {
     /** Writes what is known about the file of a book, replacing what was there. */
     fun saveFile(file: BookFileRow)
 
-    /** Forgets what is known about the file of a book on this device. */
-    fun removeFile(uid: String)
+    /** Forgets what is known about the files of a book on this device, or only about the one of [format]. */
+    fun removeFile(uid: String, format: String? = null)
 
     /** Writes what the other devices need to show and fetch a book. */
     fun describeBook(uid: String, size: Long?, pages: Int?, coverHash: String?, coverExt: String?)

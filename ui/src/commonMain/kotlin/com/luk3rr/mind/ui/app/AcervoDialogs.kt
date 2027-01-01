@@ -149,6 +149,7 @@ internal fun BookDetailsDialog(details: BookDetails, open: (() -> Unit)?, onClos
         bookStatusLabel(book.status)?.let { Fact("Situação") { Text(it) } }
         if (book.hidden) Fact("Biblioteca") { Text("Oculto") }
         if (book.here) Fact("Arquivo") { Text(book.relPath) }
+        Fact("Formatos") { Text(book.formats.joinToString(", ") { it.uppercase() }) }
         val holders = listOfNotNull("este aparelho".takeIf { book.here }) + book.elsewhere
         Fact("Arquivo em") { Text(holders.joinToString(", ").ifEmpty { "nenhum aparelho" }) }
         Fact("Tamanho") { Text(bookSizeLabel(book.size)) }

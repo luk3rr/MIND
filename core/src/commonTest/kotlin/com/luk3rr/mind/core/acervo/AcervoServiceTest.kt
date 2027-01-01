@@ -55,13 +55,11 @@ class AcervoServiceTest {
     private suspend fun scan() = service.scan(ROOT) {}.ok()
 
     @Test
-    fun theFirstScanMakesABookOfEachPdfAndCountsTheOtherFormats() = runTest {
+    fun theFirstScanMakesABookOfEachPdf() = runTest {
         book("a/one.pdf", 12)
         book("two.PDF.pdf", 5, "A Title")
-        files.others["epub"] = 2
         val report = scan()
         assertEquals(2, report.added.size)
-        assertEquals(mapOf("epub" to 2), report.otherFormats)
         val books = catalog().associateBy { it.relPath }
         assertEquals("one", books.getValue("a/one.pdf").title)
         assertEquals(TitleSource.FILE, books.getValue("a/one.pdf").titleSource)

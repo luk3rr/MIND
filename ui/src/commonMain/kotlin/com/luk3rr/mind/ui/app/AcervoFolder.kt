@@ -37,7 +37,7 @@ internal fun FolderChoice(model: AcervoModel) {
         Column(Modifier.padding(Space.l), verticalArrangement = Arrangement.spacedBy(Space.m)) {
             Text("Escolher pasta", style = MaterialTheme.typography.titleMedium)
             Text(
-                "O Acervo mostra os PDFs de uma pasta do seu computador, com as pastas dentro dela. A escolha vale " +
+                "O Acervo mostra os livros de uma pasta do seu computador, com as pastas dentro dela. A escolha vale " +
                     "só neste aparelho; os arquivos nunca são alterados.",
             )
             FolderField(model, "") { }

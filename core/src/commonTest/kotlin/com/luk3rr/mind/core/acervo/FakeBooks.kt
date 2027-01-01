@@ -26,7 +26,7 @@ internal data class Disk(val size: Long, val modifiedMs: Long, val content: Stri
 /** A folder of books in memory that counts what is read from it. */
 internal class FakeBookFiles : BookFiles {
     val disk = linkedMapOf<String, Disk>()
-    val others = sortedMapOf<String, Int>()
+    val bookFolders = mutableSetOf<String>()
     val titles = mutableMapOf<String, String>()
     val authors = mutableMapOf<String, String>()
     val covers = mutableMapOf<String, ByteArray>()
@@ -44,7 +44,7 @@ internal class FakeBookFiles : BookFiles {
     override suspend fun list(root: String): Listing? {
         lists += 1
         if (!reachable) return null
-        return Listing(disk.map { (rel, file) -> FoundFile(rel, file.size, file.modifiedMs) }, others.toMap())
+        return Listing(disk.map { (rel, file) -> FoundFile(rel, file.size, file.modifiedMs) }, bookFolders.toSet())
     }
 
     override suspend fun stat(root: String, relPath: String) =
@@ -82,10 +82,11 @@ internal class FakeBookFiles : BookFiles {
     override fun digest(bytes: ByteArray) = "digest:" + bytes.decodeToString()
 
     private fun pathFor(name: String): String {
-        val stem = name.removeSuffix(".pdf")
+        val stem = fileStem(name)
+        val extension = extensionOf(name).ifEmpty { "pdf" }
         val folder = if (receivedFolder.isEmpty()) "" else "$receivedFolder/"
         return generateSequence(1) { it + 1 }
-            .map { folder + if (it == 1) "$stem.pdf" else "$stem ($it).pdf" }
+            .map { folder + if (it == 1) "$stem.$extension" else "$stem ($it).$extension" }
             .first { it !in disk }
     }
 

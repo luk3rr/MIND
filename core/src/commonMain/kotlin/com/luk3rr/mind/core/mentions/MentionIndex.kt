@@ -41,8 +41,11 @@ data class MentionTarget(
     /** Of an archived workspace: what already mentions it still opens, but it is not offered again. */
     val archived: Boolean = false,
 ) {
-    /** Whether a page of it can be cited, and a window of its own can show it: it is a PDF. */
-    val paged: Boolean get() = kind == MentionKind.BOOK || materialKind == "pdf"
+    /**
+     * Whether a page of it can be cited, and a window of its own can show it: it is a PDF. A book says in
+     * [materialKind] the format it opens with, when it is known.
+     */
+    val paged: Boolean get() = materialKind == "pdf" || (kind == MentionKind.BOOK && materialKind == null)
 
     /** The page to cite when [asked]: none when it has no pages, and never beyond the last one. */
     fun pageFor(asked: Int?): Int? = asked?.takeIf { paged && it > 0 }?.coerceAtMost(pages ?: asked)
