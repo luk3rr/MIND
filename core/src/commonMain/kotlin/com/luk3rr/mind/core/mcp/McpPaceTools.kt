@@ -111,7 +111,7 @@ private suspend fun McpToolKit.paceInputs(query: PaceQuery): Result<PaceInputs> 
 private fun JsonObjectBuilder.head(context: PaceContext) {
     put("today", context.today)
     put("pagesTrackedSince", context.facts.trackingSince)
-    unavailable(context.facts)
+    unavailable(context.facts.unavailable)
 }
 
 private fun materialsOf(facts: ReadingFacts, workspaceId: Int): List<DocKey> = facts.documents.values

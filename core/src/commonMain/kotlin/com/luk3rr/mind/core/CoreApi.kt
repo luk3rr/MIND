@@ -241,7 +241,7 @@ class DefaultCoreApi(
         TimeEngines(stores, nowMs, tzOffset, com.luk3rr.mind.core.time.BookTime(acervoSession, ids, nowMs, tzOffset))
     override val time: TimeApi = TimeApiImpl(timers)
     override val stats: StatsApi = StatsApiImpl(stores, nowMs, tzOffset)
-    override val metrics: MetricsApi = MetricsService(this, stores, acervoSession)
+    override val metrics: MetricsApi = MetricsService(this, stores, acervoSession, nowMs, tzOffset)
     private val studyDayAgo: (Int) -> String = { StudyDay.of(nowMs() - it * DAY_MS, tzOffset) }
     override fun studyDay(daysAgo: Int): String = studyDayAgo(daysAgo)
     override val practice: PracticeApi = PracticeApiImpl(stores, nowMs, tzOffset)

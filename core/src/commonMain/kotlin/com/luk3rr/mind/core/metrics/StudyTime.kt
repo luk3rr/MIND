@@ -10,6 +10,13 @@ enum class Grouping { DAY, WEEK, MONTH }
 
 private const val MONTH_LENGTH = 7
 
+/** The first day of the day, week or month [day] is in. */
+fun Grouping.startOf(day: String): String = when (this) {
+    Grouping.DAY -> day
+    Grouping.WEEK -> weekStart(day)
+    Grouping.MONTH -> day.take(MONTH_LENGTH) + "-01"
+}
+
 /** One day, week (from Monday) or month of study. */
 data class StudyPeriod(
     val start: String,
@@ -36,13 +43,7 @@ fun studyPeriods(
     grouping: Grouping,
     goalSeconds: Int,
 ): List<StudyPeriod> = (dayNumber(from)..dayNumber(to)).map(::dateOf)
-    .groupBy {
-        when (grouping) {
-            Grouping.DAY -> it
-            Grouping.WEEK -> weekStart(it)
-            Grouping.MONTH -> it.substring(0, MONTH_LENGTH)
-        }
-    }
+    .groupBy { grouping.startOf(it) }
     .map { (_, days) ->
         val sources = mutableMapOf<String, Int>()
         days.forEach { day -> byDay[day]?.forEach { sources.merge(it.key, it.value, Int::plus) } }

@@ -344,6 +344,25 @@ Exemplos:
 {"name": "study_time", "arguments": {"days": 56, "weeklyGoalHours": 20}}
 ```
 
+### Revisões vencidas e acerto
+
+Somente leitura.
+
+| Ferramenta | Argumentos (todos opcionais) | O que devolve |
+|---|---|---|
+| `due_reviews` | `workspaceId`, `includeArchived` | Cartões de revisão esperando em cada workspace |
+| `study_accuracy` | `from`, `to` ou `days` (padrão 84); `groupBy` (`day`, `week` padrão, `month`); `workspaceId`, `includeArchived`, `limit` (padrão 500, até 2000), `offset` | Acerto por workspace e tópico, no total e ao longo do tempo |
+
+**`due_reviews`** traz `today`, `overdue` e `dueToday` no total e, em `workspaces`: `overdue` (venceram antes do dia de
+estudo de hoje), `dueToday` (vencem até o fim dele), `oldestDue` (instante UTC do mais antigo, `null` sem nenhum) e
+`oldestOverdueDays`. Só contam cartões aprovados já estudados; os nunca estudados não vencem.
+
+**`study_accuracy`** separa `cards` (revisões; certa quando a nota é Difícil ou melhor) de `questions` (respostas de
+questões), cada um com `total`, `good` e `accuracy` (0 a 1; `null` sem respostas). O topo traz os totais do intervalo e
+`topics` (um por workspace e tópico; `topic` `null` é o que não tem tópico); `periods` traz uma linha por período
+(`start`: o dia, a segunda-feira da semana ou o primeiro do mês), workspace e tópico que teve resposta. Itens arquivados e
+pré-testes não contam.
+
 ### Etiquetas dos materiais
 
 | Ferramenta | Argumentos | O que faz |

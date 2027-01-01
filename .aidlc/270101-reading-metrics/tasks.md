@@ -16,5 +16,5 @@ Verificação: `make check` local e o CI verde na `main` ao fim de cada unidade.
 - [x] T-3.2 `study_time` (FR-5)
 
 ## U4: revisões e acerto
-- [ ] T-4.1 `due_reviews` (FR-6)
-- [ ] T-4.2 `study_accuracy` (FR-7)
+- [x] T-4.1 `due_reviews` (FR-6)
+- [x] T-4.2 `study_accuracy` (FR-7)

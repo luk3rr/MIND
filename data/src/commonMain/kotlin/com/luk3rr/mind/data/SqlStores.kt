@@ -23,6 +23,7 @@ import com.luk3rr.mind.core.store.ChatReads
 import com.luk3rr.mind.core.store.ChatWriter
 import com.luk3rr.mind.core.store.ConfidenceTally
 import com.luk3rr.mind.core.store.ConfidentWrong
+import com.luk3rr.mind.core.store.DayAnswers
 import com.luk3rr.mind.core.store.DayAttempts
 import com.luk3rr.mind.core.store.DayReviews
 import com.luk3rr.mind.core.store.DayTotal
@@ -594,6 +595,20 @@ internal class SqlStatsReads(private val database: WorkspaceDatabase, private va
             reviews = q.reviewsPerDay(firstDay) { day, total -> day to total.toInt() }.executeAsList().toMap(),
             attempts = q.attemptsPerDay(firstDay) { day, total -> day to total.toInt() }.executeAsList().toMap(),
         )
+    }
+
+    override suspend fun dueCardTimes(cutoff: String): List<String> = lock.withLock {
+        database.statsQueries.dueCardTimes(cutoff).executeAsList()
+    }
+
+    override suspend fun answersByDay(firstDay: String): List<DayAnswers> = lock.withLock {
+        val q = database.statsQueries
+        val cards = q.cardAnswersByDay(firstDay) { day, topic, total, good ->
+            DayAnswers(day, topic, false, total.toInt(), good.toInt())
+        }.executeAsList()
+        cards + q.questionAnswersByDay(firstDay) { day, topic, total, good ->
+            DayAnswers(day, topic, true, total.toInt(), good.toInt())
+        }.executeAsList()
     }
 
     override suspend fun summaryCounts(today: String): SummaryCounts = lock.withLock {

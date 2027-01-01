@@ -140,7 +140,7 @@ private fun McpToolKit.answer(query: StudyTimeQuery, asked: StudyRange, facts: R
         put("longestStreakDays", streak.longest)
         put("currentGoalStreakDays", goalStreak.current)
         put("longestGoalStreakDays", goalStreak.longest)
-        unavailable(facts)
+        unavailable(facts.unavailable)
     }
     val rows = periods.map { it.json(asked.grouping, query.weeklyGoalHours) }
     return paged(head, "periods", rows, query.offset, query.limit)

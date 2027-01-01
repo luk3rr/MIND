@@ -146,16 +146,16 @@ private suspend fun McpToolKit.readingLog(query: ReadingLogQuery): Result<JsonEl
             put("pagesTrackedSince", facts.trackingSince)
             put("totalPages", series.sumOf { it.pages(facts.trackingSince) ?: 0 })
             put("totalSeconds", series.sumOf { it.seconds })
-            unavailable(facts)
+            unavailable(facts.unavailable)
         }
         paged(head, "rows", series.map { it.json(facts) }, query.offset, query.limit)
     }
 }
 
 /** Says what could not be read, when something could not. */
-internal fun JsonObjectBuilder.unavailable(facts: ReadingFacts) {
-    if (facts.unavailable.isNotEmpty()) {
-        putJsonArray("unavailable") { facts.unavailable.forEach { add(JsonPrimitive(it)) } }
+internal fun JsonObjectBuilder.unavailable(what: List<String>) {
+    if (what.isNotEmpty()) {
+        putJsonArray("unavailable") { what.forEach { add(JsonPrimitive(it)) } }
     }
 }
 

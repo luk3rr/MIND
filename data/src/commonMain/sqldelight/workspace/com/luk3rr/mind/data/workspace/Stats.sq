@@ -18,6 +18,31 @@ JOIN live_item i ON i.id = a.item_id
 WHERE i.status = 'approved' AND i.kind = 'question'
 GROUP BY i.topic_id;
 
+dueCardTimes:
+SELECT cs.due
+FROM live_card_state cs
+JOIN live_item i ON i.id = cs.item_id
+WHERE i.status = 'approved' AND i.kind = 'card' AND cs.state IN (1, 2, 3) AND cs.due <= ?
+ORDER BY cs.due;
+
+cardAnswersByDay:
+SELECT r.day, t.name, COUNT(*), COALESCE(SUM(r.rating >= 2), 0)
+FROM live_review_log r
+JOIN live_item i ON i.id = r.item_id
+LEFT JOIN live_topic t ON t.id = i.topic_id
+WHERE i.status = 'approved' AND i.kind = 'card' AND r.day >= ?
+GROUP BY r.day, t.name
+ORDER BY r.day, t.name;
+
+questionAnswersByDay:
+SELECT a.day, t.name, COUNT(*), COALESCE(SUM(a.correct), 0)
+FROM attempt a
+JOIN live_item i ON i.id = a.item_id
+LEFT JOIN live_topic t ON t.id = i.topic_id
+WHERE i.status = 'approved' AND i.kind = 'question' AND a.day >= ?
+GROUP BY a.day, t.name
+ORDER BY a.day, t.name;
+
 topicNames:
 SELECT id, name FROM live_topic AS topic;
 

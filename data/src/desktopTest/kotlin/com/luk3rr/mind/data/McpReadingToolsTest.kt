@@ -125,6 +125,40 @@ class McpReadingToolsTest {
     }
 
     @Test
+    fun theReviewsShowWhatIsOverdueAndHowOftenEachTopicWasRight() = runBlocking {
+        val card = call(
+            "create_item",
+            """{"workspaceId":1,"topic":"Inference","draft":{"kind":"card","subtype":"qa","front":"Q","back":"A"}}""",
+        ).of("itemId")
+        val question = call(
+            "create_item",
+            """{"workspaceId":1,"draft":{"kind":"question","subtype":"multiple_choice","statement":"S",""" +
+                """"options":[{"key":"A","text":"x","why":"y"},{"key":"B","text":"z","why":"w"}],""" +
+                """"answer":"A","explanation":"e"}}""",
+        ).of("itemId")
+        call("study_rate", """{"workspaceId":1,"itemId":$card,"rating":1}""")
+        sql(
+            "UPDATE card_state SET due = '2026-03-07T12:00:00.000Z'",
+            "INSERT INTO attempt (item_id, answer, correct, answered_at, day) VALUES " +
+                "($question, 'A', 1, '2026-03-02T10:00:00.000Z', '2026-03-02'), " +
+                "($question, 'B', 0, '2026-03-10T10:00:00.000Z', '2026-03-10')",
+        )
+
+        val due = call("due_reviews", "{}")
+        assertEquals("1" to "0", due.of("overdue") to due.of("dueToday"))
+        assertEquals("3", due.rows("workspaces").single().of("oldestOverdueDays"))
+
+        val accuracy = call("study_accuracy", "{}")
+        assertEquals(listOf("null", "Inference"), accuracy.rows("topics").map { it.of("topic") })
+        assertEquals(
+            listOf("2026-03-02", "2026-03-09", "2026-03-09"),
+            accuracy.rows("periods").map { it.of("start") },
+        )
+        assertEquals("0.5", accuracy.getValue("questions").jsonObject.of("accuracy"))
+        assertEquals("0.0", accuracy.getValue("cards").jsonObject.of("accuracy"))
+    }
+
+    @Test
     fun theMaterialsCarryTheDateOfTheMarkAndCanBeFilteredByStatusAndRead() = runBlocking {
         val all = call("list_materials", """{"workspaceId":1}""").rows("materials")
         assertTrue(all.first { it.of("title") == "Alpha" }.of("readAt").startsWith("2026-03-10T15:00"))

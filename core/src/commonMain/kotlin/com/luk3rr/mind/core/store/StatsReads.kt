@@ -56,6 +56,9 @@ data class SummaryCounts(
     val activeDays: Set<String>,
 )
 
+/** What was answered on one study day about one topic (`null` for none): card reviews or questions. */
+data class DayAnswers(val day: String, val topic: String?, val questions: Boolean, val total: Int, val good: Int)
+
 /** The reads the statistics are computed from; the calculations themselves are in the core. */
 interface StatsReads {
     suspend fun topicFigures(): TopicFigures
@@ -74,6 +77,12 @@ interface StatsReads {
     suspend fun perDay(firstDay: String): PerDay
 
     suspend fun summaryCounts(today: String): SummaryCounts
+
+    /** When each studied, approved card due until [cutoff] became due, the oldest first. */
+    suspend fun dueCardTimes(cutoff: String): List<String>
+
+    /** Card reviews (good when rated Hard or better) and answers to questions from [firstDay] on, by day and topic. */
+    suspend fun answersByDay(firstDay: String): List<DayAnswers>
 }
 
 /** Reads that find nothing, for stores that do not hold statistics data (tests of other features). */
@@ -92,4 +101,8 @@ object EmptyStatsReads : StatsReads {
     override suspend fun perDay(firstDay: String) = PerDay(emptyMap(), emptyMap())
 
     override suspend fun summaryCounts(today: String) = SummaryCounts(0, 0, 0, 0, emptySet())
+
+    override suspend fun dueCardTimes(cutoff: String) = emptyList<String>()
+
+    override suspend fun answersByDay(firstDay: String) = emptyList<DayAnswers>()
 }
