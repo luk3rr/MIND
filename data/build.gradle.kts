@@ -69,6 +69,27 @@ val syncParityFixtures by tasks.registering(Sync::class) {
     into(parityResources.map { it.dir("parity") })
 }
 
+// The engine of the books whose text flows (EPUB, MOBI) on the desktop, built from the official sources.
+val mupdfDir = rootProject.layout.projectDirectory.dir("build/mupdf/${libs.versions.mupdf.get()}")
+val onWindows = System.getProperty("os.name").startsWith("Windows")
+val buildMupdf by tasks.registering(Exec::class) {
+    val script = rootProject.file("scripts/build-mupdf.sh")
+    inputs.file(script)
+    inputs.property("version", libs.versions.mupdf.get())
+    outputs.files(
+        mupdfDir.file("mupdf.jar"),
+        mupdfDir.file(if (onWindows) "mupdf_java64.dll" else "libmupdf_java64.so"),
+        mupdfDir.file("COPYING"),
+    )
+    // The `bash` on the path of Windows may be the one of WSL, which builds for Linux.
+    val bash = if (onWindows) "${System.getenv("ProgramFiles")}/Git/bin/bash.exe" else "bash"
+    commandLine(bash, script.invariantSeparatorsPath)
+}
+tasks.withType<Test>().matching { it.name == "desktopTest" }.configureEach {
+    dependsOn(buildMupdf)
+    jvmArgs("-Djava.library.path=${mupdfDir.asFile}")
+}
+
 val nativePlatform =
     if (System.getProperty("os.name").startsWith("Windows")) "windows-x86_64" else "linux-x86_64"
 
@@ -110,6 +131,7 @@ kotlin {
             dependencies {
                 implementation(libs.jmdns)
                 implementation(libs.pdfbox)
+                implementation(files(mupdfDir.file("mupdf.jar")) { builtBy(buildMupdf) })
                 // OCR of scanned pages with Tesseract built into the app (decision M-28). The native libraries are
                 // those of the system that builds, which is also the system its installer is for.
                 listOf(libs.javacpp, libs.leptonica, libs.tesseract).forEach { library ->
@@ -125,6 +147,8 @@ kotlin {
                 // PDF pages, text and table of contents on Android. Guava only serves the page cache of the
                 // binding, which is not used here.
                 implementation(libs.pdfiumandroid.get().toString()) { exclude(group = "com.google.guava") }
+                // EPUB and MOBI (ADR-1).
+                implementation(libs.mupdf.android)
             }
         }
         commonMain {
@@ -141,6 +165,8 @@ kotlin {
             implementation(kotlin("test"))
         }
         named("androidDeviceTest") {
+            // Test data built in code, the same on both platforms.
+            kotlin.srcDir("src/sharedTest/kotlin")
             resources.srcDir(syncParityFixtures.map { parityResources })
             dependencies {
                 implementation(kotlin("test"))
@@ -153,6 +179,7 @@ kotlin {
             }
         }
         named("desktopTest") {
+            kotlin.srcDir("src/sharedTest/kotlin")
             resources.srcDir(syncParityFixtures.map { parityResources })
             dependencies {
                 implementation(libs.kotlinx.serialization.json)

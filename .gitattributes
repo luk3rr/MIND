@@ -1,2 +1,5 @@
 # Picture fixtures are compared by hash: never convert their line endings.
 fixtures/parity/images/files/** -text
+
+# Shell scripts run with bash on every system, which does not take CRLF.
+*.sh text eol=lf

@@ -67,6 +67,14 @@ jobs:
           set +o pipefail
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0"
+      - name: MuPDF already built
+        uses: actions/cache@v4
+        with:
+          path: build/mupdf/*/*
+          key: mupdf-${{ runner.os }}-${{ hashFiles('scripts/build-mupdf.sh', 'gradle/libs.versions.toml') }}
+      - name: Build MuPDF
+        shell: bash
+        run: scripts/build-mupdf.sh
       - name: File headers
         run: scripts/check-headers.sh
       - name: Style guide
@@ -128,6 +136,14 @@ jobs:
           set +o pipefail
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager.bat" --licenses > /dev/null
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager.bat" "platforms;android-37.0"
+      - name: MuPDF already built
+        uses: actions/cache@v4
+        with:
+          path: build/mupdf/*/*
+          key: mupdf-${{ runner.os }}-${{ hashFiles('scripts/build-mupdf.sh', 'gradle/libs.versions.toml') }}
+      - name: Build MuPDF
+        shell: bash
+        run: scripts/build-mupdf.sh
       # Each seed of the random sweeps writes whole workspaces, many times slower on this runner than on Linux, which
       # runs them all: here the first few are enough to try the same histories on Windows files.
       - name: Desktop tests

@@ -37,7 +37,22 @@ val legalResources =
         into(layout.buildDirectory.dir("app-resources/common/legal"))
     }
 
-tasks.matching { it.name == "prepareAppResources" }.configureEach { dependsOn(legalResources) }
+// The native library of the engine of EPUB and MOBI, which `:data` builds, goes in `resources/native`.
+val mupdfDir = rootProject.layout.projectDirectory.dir("build/mupdf/${libs.versions.mupdf.get()}")
+val mupdfResources =
+    tasks.register<Sync>("mupdfResources") {
+        dependsOn(":data:buildMupdf")
+        from(mupdfDir) { include("*.so", "*.dll") }
+        into(layout.buildDirectory.dir("app-resources/common/native"))
+    }
+
+tasks.matching { it.name == "prepareAppResources" }.configureEach { dependsOn(legalResources, mupdfResources) }
+
+// Running from the sources takes the library where it was built; the last value of a property wins.
+tasks.withType<JavaExec>().configureEach {
+    dependsOn(":data:buildMupdf")
+    doFirst { jvmArgs("-Djava.library.path=${mupdfDir.asFile}") }
+}
 
 // The class AWT gives the windows: the name of the main class, with the dots replaced.
 val appMainClass = "com.luk3rr.mind.desktop.MainKt"
@@ -61,6 +76,8 @@ compose.desktop {
         // SQLite, Skia and Tesseract load native libraries; newer Java versions require saying so.
         jvmArgs += "--enable-native-access=ALL-UNNAMED"
         jvmArgs += listOfNotNull(providers.gradleProperty("mind.tab").orNull?.let { "-Dmind.tab=$it" })
+        // Where the installer puts the native library of MuPDF, which loads by name.
+        jvmArgs += "-Djava.library.path=\$APPDIR/resources/native"
         mainClass = appMainClass
         nativeDistributions {
             targetFormats(TargetFormat.Deb, TargetFormat.Msi)

@@ -39,14 +39,28 @@ mais incerta (MuPDF no Windows).
 
 ### UNIT-2: motor MuPDF
 
-- [ ] T-2.1 Dependência Android `fitz`, teste no emulador de abrir e desenhar um EPUB fictício — NFR-3
-- [ ] T-2.2 Build dos natives no CI (Linux e Windows), tag fixa, cache, sem fontes CJK se não fizer falta — ADR-2, NFR-5
-- [ ] T-2.3 Porta `ReflowDocuments` e implementação comum, com trava por documento — FR-8; testes no computador
-- [ ] T-2.4 Posição por texto pela ligação Java, cores por tema, sumário e busca — FR-9 a FR-12; testes com letras e telas diferentes
-- [ ] T-2.5 Livros hostis: script, rede, zip-bomba, caminho com `..`, DRM, arquivo quebrado, proteção contra queda — NFR-1; testes
-- [ ] T-2.6 `LICENSES.md`, tamanhos dos instaladores e do APK, metas de tempo e memória — NFR-2, NFR-3, NFR-5
+- [x] T-2.1 Dependência Android `fitz`, teste no emulador de abrir e desenhar um EPUB fictício — NFR-3
+- [x] T-2.2 Build dos natives no CI (Linux e Windows), tag fixa, cache, sem fontes CJK se não fizer falta — ADR-2, NFR-5
+- [x] T-2.3 Porta `ReflowDocuments` e implementação comum, com trava por documento — FR-8; testes no computador
+- [x] T-2.4 Posição por texto pela ligação Java, cores por tema, sumário e busca — FR-9 a FR-12; testes com letras e telas diferentes
+- [x] T-2.5 Livros hostis: script, rede, zip-bomba, caminho com `..`, DRM, arquivo quebrado, proteção contra queda — NFR-1; testes
+- [x] T-2.6 `LICENSES.md`, tamanhos dos instaladores e do APK, metas de tempo e memória — NFR-2, NFR-3, NFR-5
 
 Portão: se o motor não abrir nos três sistemas ou não cumprir as metas, parar e voltar ao dono.
+
+**UNIT-2 verificada em 2026-12-31** (`make quality && make check`, `mind --self-test` no pacote, teste no emulador).
+Arquivos principais: `scripts/build-mupdf.sh`, `core/.../reader/ReflowDocuments.kt`,
+`data/.../{MuPdfDocuments,BookGuard,OpeningNotes}.kt` (comuns a computador e Android).
+
+Medido com EPUB fictício de cerca de 5 MB e 300 capítulos: primeira página em 0,22 s no computador e 0,25 s no
+emulador x86_64; virar página em 26 ms e 40 ms. Biblioteca nativa: 19 MB (11 MB comprimida) no Linux. No APK os
+quatro ABIs somam cerca de 41 MB sem compressão (o desenho estimava 21 MB).
+
+Desvios e decisões: (1) DRM usa o código `PDF_PROTECTED` (a lista de códigos é congelada pelas fixtures), com a
+mensagem "Protegido (DRM)."; (2) a diagramação é refeita reabrindo o livro (o estilo não se aplica a um documento já
+diagramado); (3) o livro que derrubou o app fica bloqueado até o arquivo mudar; (4) Markdown fica no build porque o
+motor não liga sem ele; (5) emoji, CJK e escritas históricas ficam sem fonte embutida. Não verificado: aparelho arm64
+real.
 
 ### UNIT-3: ler EPUB no computador
 

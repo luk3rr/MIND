@@ -63,6 +63,12 @@ Baixe o `MIND-Setup.msi` da [última release](https://github.com/luk3rr/MIND/rel
 
 O APK não vem da Play Store, então o Play Protect pode avisar que o app é desconhecido.
 
+## Compilar do código
+
+Além do JDK 21 e do Android SDK, o build compila o [MuPDF](https://mupdf.com) na primeira vez
+(`scripts/build-mupdf.sh`, com o resultado em `build/mupdf`): no Linux pede `git`, `gcc` e `make`; no Windows, o Git e
+as ferramentas C++ do Visual Studio.
+
 ## Licença
 
 AGPL-3.0-or-later. Veja [LICENSE](LICENSE), [NOTICE](NOTICE) e as [licenças das dependências](LICENSES.md).

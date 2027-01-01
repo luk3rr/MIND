@@ -36,6 +36,26 @@ Android é publicado nas releases (`MIND.apk`) e ainda não tem relatório próp
 | Dados de língua `por` e `eng` do Tesseract (`4.0.0_best_int`)                               | Apache-2.0                                                           |
 | Fontes KaTeX (dentro de `latex-fonts-katex`)                                                | [SIL OFL 1.1](licenses/OFL-1.1.txt)                                  |
 
+## MuPDF (EPUB e MOBI, no computador e no Android)
+
+O [MuPDF](https://mupdf.com) 1.28.5, da Artifex Software, é distribuído sob a **AGPL-3.0**, a mesma licença do MIND
+([LICENSE](LICENSE)). No computador ele é compilado do código oficial, sem modificações, por
+[`scripts/build-mupdf.sh`](scripts/build-mupdf.sh), que fixa o commit; no Android vem do artefato
+`com.artifex.mupdf:fitz` de <https://maven.ghostscript.com>. Fonte correspondente:
+<https://github.com/ArtifexSoftware/mupdf> na tag `1.28.5`.
+
+| Embutido na biblioteca do MuPDF                                   | Licença                                      |
+| ----------------------------------------------------------------- | -------------------------------------------- |
+| jbig2dec e extract (Artifex)                                      | AGPL-3.0                                     |
+| FreeType                                                          | FreeType License                             |
+| HarfBuzz                                                          | MIT ("Old MIT")                              |
+| libjpeg                                                           | IJG                                          |
+| OpenJPEG e cmark-gfm                                              | BSD de 2 cláusulas (cmark-gfm tem partes MIT) |
+| Little CMS (versão da Artifex) e Brotli                           | MIT                                          |
+| Gumbo                                                             | Apache-2.0                                   |
+| zlib                                                              | zlib                                         |
+| Fontes URW (as 14 do PDF), Noto e Charis SIL                      | [SIL OFL 1.1](licenses/OFL-1.1.txt)          |
+
 ## Só no Android
 
 | Componente                                                                                  | Licença                                                              |

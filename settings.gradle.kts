@@ -20,6 +20,10 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        // The Android build of MuPDF, which its authors publish only here.
+        maven("https://maven.ghostscript.com") {
+            content { includeGroup("com.artifex.mupdf") }
+        }
     }
 }
 

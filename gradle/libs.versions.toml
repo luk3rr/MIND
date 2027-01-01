@@ -29,6 +29,8 @@ jmdns = "3.6.5"
 zxing = "3.5.4"
 zxing-android-embedded = "4.3.0"
 pdfbox = "3.0.8"
+# The desktop natives are built from the sources of the same version (scripts/build-mupdf.sh).
+mupdf = "1.28.5"
 pdfiumandroid = "2.0.3"
 jsoup = "1.21.2"
 readability4j = "1.0.8"
@@ -42,6 +44,7 @@ leptonica = { module = "org.bytedeco:leptonica", version.ref = "leptonica" }
 javacpp = { module = "org.bytedeco:javacpp", version.ref = "javacpp" }
 jsoup = { module = "org.jsoup:jsoup", version.ref = "jsoup" }
 readability4j = { module = "net.dankito.readability4j:readability4j", version.ref = "readability4j" }
+mupdf-android = { module = "com.artifex.mupdf:fitz", version.ref = "mupdf" }
 pdfbox = { module = "org.apache.pdfbox:pdfbox", version.ref = "pdfbox" }
 pdfiumandroid = { module = "io.legere:pdfiumandroid", version.ref = "pdfiumandroid" }
 zxing-core = { module = "com.google.zxing:core", version.ref = "zxing" }

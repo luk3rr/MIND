@@ -17,6 +17,7 @@ import com.luk3rr.mind.core.sync.PeerAddress
 import com.luk3rr.mind.core.sync.SyncApi
 import com.luk3rr.mind.data.JmdnsDiscovery
 import com.luk3rr.mind.data.MindSync
+import com.luk3rr.mind.data.checkFlowingBooks
 import kotlinx.coroutines.runBlocking
 import java.io.File
 import java.nio.file.Files
@@ -97,6 +98,7 @@ internal fun selfTest(samples: File): Int {
     val work = Files.createTempDirectory("mind-self-test").toFile()
     return try {
         runBlocking {
+            step("flowing book page drawn ${checkFlowingBooks(File(work, "books"))}")
             Device(File(work, "first"), "first").use { first ->
                 materials(first.core, samples)
                 Device(File(work, "second"), "second").use { pairing(first, it) }
