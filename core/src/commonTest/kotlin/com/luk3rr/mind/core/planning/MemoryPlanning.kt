@@ -20,6 +20,7 @@ internal const val PLANNING_MIGRATION = "p0"
 /** A data folder whose planning database is kept in memory; a write that fails leaves it as it was. */
 internal class MemoryPlanning(val memory: Memory = Memory(MemoryWorkspace())) : StoreFactory by memory {
     var rows: PlanRows? = null
+    var events: List<TaskEvent> = emptyList()
     val lanes: List<LaneRow> get() = rows?.lanes.orEmpty()
     var applied = listOf(PLANNING_MIGRATION)
     var failWrites = false
@@ -78,13 +79,17 @@ internal class MemoryPlanning(val memory: Memory = Memory(MemoryWorkspace())) : 
 
         override suspend fun rows() = checkNotNull(this@MemoryPlanning.rows)
 
+        override suspend fun events() = this@MemoryPlanning.events
+
         override suspend fun <T> write(nowMs: Long, block: PlanningWriter.() -> T): T {
             check(writable) { "read only" }
             val saved = this@MemoryPlanning.rows
+            val history = this@MemoryPlanning.events
             return try {
                 Writer().block().also { check(!failWrites) { "the disk is full" } }
             } catch (@Suppress("TooGenericExceptionCaught") error: Exception) {
                 this@MemoryPlanning.rows = saved
+                this@MemoryPlanning.events = history
                 throw error
             }
         }
@@ -97,6 +102,10 @@ internal class MemoryPlanning(val memory: Memory = Memory(MemoryWorkspace())) : 
     @Suppress("TooManyFunctions") // one function per write of the port
     private inner class Writer : PlanningWriter {
         override fun rows() = checkNotNull(this@MemoryPlanning.rows)
+
+        override fun insertEvent(event: TaskEvent) {
+            this@MemoryPlanning.events = this@MemoryPlanning.events + event
+        }
 
         override fun insertSubject(uid: String, title: String, rank: String, createdAt: String) {
             change {

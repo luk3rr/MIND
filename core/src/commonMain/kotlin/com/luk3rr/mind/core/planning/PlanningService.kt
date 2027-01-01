@@ -121,7 +121,8 @@ internal class PlanningService(private val session: PlanningSession, private val
     /** Brings back a deleted subject as a copy at the end of the queue, with its lanes, tasks, markers and tags. */
     suspend fun restoreSubject(subjectUid: String): Result<Restored> {
         val uid = ids.newId()
-        return session.changing { now ->
+        val restored = mutableMapOf<String, String>()
+        return session.changing({ restored }) { now ->
             val rows = rows()
             val old = rows.subjects.firstOrNull { it.uid == subjectUid && it.deleted }
                 ?: refuse(ErrorCode.VALIDATION_ERROR, NOT_DELETED)
@@ -135,6 +136,7 @@ internal class PlanningService(private val session: PlanningSession, private val
             val first = lanes.values.first().uid
             val tasks = rows.tasks.filter { !it.deleted && it.subjectUid == subjectUid }
             val copies = tasks.associate { it.uid to ids.newId() }
+            restored += copies.entries.associate { it.value to it.key }
             tasks.forEach { task ->
                 val parent = task.notes.parentUid?.let { copies[it] }
                 copyTask(

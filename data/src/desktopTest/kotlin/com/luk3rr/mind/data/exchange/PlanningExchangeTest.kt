@@ -92,7 +92,7 @@ private class Planner(root: File, val name: String) {
         val task = random.of("task")
         val marker = random.of("marker")
         val word = "w${random.nextInt(50)}"
-        when (random.nextInt(11)) {
+        when (random.nextInt(12)) {
             0 -> fresh().let {
                 sql("INSERT INTO subject (uid, title, rank, created_at) VALUES ('$it', '$word', '$word', $AT)")
             }
@@ -133,6 +133,13 @@ private class Planner(root: File, val name: String) {
                     "INSERT INTO task_tag (uid, task_uid, title, created_at) " +
                         "VALUES ('$it:$word', '$it', '$word', $AT) " +
                         "ON CONFLICT (uid) DO UPDATE SET deleted_at = NULL",
+                )
+            }
+
+            9 -> task?.let {
+                sql(
+                    "INSERT INTO task_event (uid, task_uid, at, kind, origin) " +
+                        "VALUES ('${fresh()}', '$it', $AT, 'edited', 'manual')",
                 )
             }
 

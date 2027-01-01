@@ -202,6 +202,16 @@ internal val PLANNING_RULES: List<EntityRules> = listOf(
     EntityRules("task_marker", OWN, text("task_uid", "marker_uid", "created_at", "deleted_at")),
     EntityRules("task_tag", OWN, text("task_uid", "title", "created_at", "deleted_at")),
     EntityRules("queue", OWN, text("current_uid", "created_at", "deleted_at")),
+    // Written once and never changed, each with an identifier of its own: two devices only ever add to it.
+    EntityRules(
+        "task_event",
+        OWN,
+        text("task_uid", "at", "kind", "origin", "client", "from_subject_uid", "from_lane_uid", "from_lane") +
+            text("from_state", "to_subject_uid", "to_lane_uid", "to_lane", "to_state", "fields", "previous_uid") +
+            text("deleted_at"),
+        deleteWins = true,
+        keepsLosers = false,
+    ),
 )
 
 /**

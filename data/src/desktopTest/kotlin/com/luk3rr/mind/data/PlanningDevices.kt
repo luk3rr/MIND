@@ -12,7 +12,8 @@ import androidx.sqlite.execSQL
 import java.io.File
 
 /** Every synced table of `planning.db`. */
-internal val PLANNING_TABLES = listOf("subject", "lane", "task", "marker", "task_marker", "task_tag", "queue")
+internal val PLANNING_TABLES =
+    listOf("subject", "lane", "task", "marker", "task_marker", "task_tag", "queue", "task_event")
 
 internal fun <T> planningDb(dir: File, block: (SQLiteConnection) -> T): T =
     BundledSQLiteDriver().open(File(dir, "planning.db").absolutePath).use(block)

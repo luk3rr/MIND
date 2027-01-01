@@ -13,6 +13,7 @@ import com.luk3rr.mind.core.planning.MarkerRow
 import com.luk3rr.mind.core.planning.PlanRows
 import com.luk3rr.mind.core.planning.PlanningCopies
 import com.luk3rr.mind.core.planning.TagRow
+import com.luk3rr.mind.core.planning.TaskEvent
 import com.luk3rr.mind.core.planning.TaskNotes
 import com.luk3rr.mind.core.planning.TaskRow
 
@@ -82,6 +83,9 @@ interface PlanningWriter {
     /** Sets the identifier of the workspace a subject leads to; `null` for none. */
     fun saveWorkspace(subjectUid: String, workspaceUid: String?)
 
+    /** Adds to the history of the cards. Nothing there is ever changed. */
+    fun insertEvent(event: TaskEvent)
+
     /** Marks a subject as deleted; what belongs to it is no longer read. */
     fun deleteSubject(subjectUid: String, deletedAt: String)
 }
@@ -91,6 +95,9 @@ interface PlanningStore : AutoCloseable {
     suspend fun appliedMigrations(): List<String>
 
     suspend fun rows(): PlanRows
+
+    /** The history of every card, oldest first. */
+    suspend fun events(): List<TaskEvent>
 
     /**
      * Runs [block] in one transaction taken up front; anything it throws rolls the whole transaction back. [nowMs] is

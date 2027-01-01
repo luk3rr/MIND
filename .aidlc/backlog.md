@@ -138,3 +138,4 @@ Prioridade em MoSCoW. Situação: `Aberto`, `Em intent` (com o nome da pasta) ou
 | BL-124 | Em EPUB/MOBI: destaques e notas salvos (e, depois, caneta) ancorados no texto | 261231-book-formats, 1.4 | Could | Aberto | A âncora não pode ser a página, que muda com a letra |
 | BL-125 | Abrir DJVU (e, se aparecerem, CBR e LIT) | 261231-book-formats, 1.4 | Could | Aberto | Um livro só em DJVU na biblioteca de referência |
 | BL-126 | Substituir o Calibre: buscar e editar metadados, converter formatos e enviar ao Kindle pelo MIND | pedido do dono, 2026-12-31 | Could | Aberto | Objetivo futuro; até lá o Calibre continua |
+| BL-127 | Histórico dos cards do Plano: movimentos, alterações, tempo por raia e origem (tela ou MCP), com leitura por MCP | pedido do dono, 2027-01-01 | Must | Em intent (270101-card-history) | Não é o flashcard |

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Histórico do card</title>
+<style>
+:root{--bg:#282A36;--panel:#21222C;--line:#44475A;--text:#F8F8F2;--muted:#A7ABBE;--accent:#BD93F9}
+.light{--bg:#FFFBEB;--panel:#F5F0DC;--line:#D9D4C0;--text:#1F1F1F;--muted:#5F5A45;--accent:#644AC9}
+body{margin:0;font:14px system-ui;background:var(--bg);color:var(--text);padding:16px}
+main{max-width:560px;margin:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px}
+h2{font-size:15px;margin:16px 0 6px}small,.m{color:var(--muted)}table{width:100%;border-collapse:collapse}
+td{border-bottom:1px solid var(--line);padding:6px 0}td+td{text-align:right}li{margin-bottom:10px;list-style:none}ul{padding:0}
+button{background:none;color:var(--accent);border:1px solid var(--line);border-radius:6px;padding:6px 10px;margin-bottom:12px}
+.empty .full{display:none}.e{display:none}.empty .e{display:block}
+</style></head><body>
+<button onclick="document.documentElement.classList.toggle('light')">Tema</button>
+<button onclick="document.body.classList.toggle('empty')">Card antigo sem registros</button>
+<main><strong>PORT-12 · Crase</strong><div class="m">Histórico</div>
+<div class="e"><p>Sem registros anteriores. O tempo por raia começa a contar no próximo movimento.</p><p class="m">Card criado em 20/12/2026.</p></div>
+<div class="full">
+<h2>Tempo em cada raia</h2>
+<table><tr><td>A fazer</td><td>2 d 4 h</td></tr><tr><td>Fazendo <small>(atual)</small></td><td>3 h 10 min</td></tr></table>
+<h2>Linha do tempo</h2>
+<ul>
+<li>Alterado<br><small>01/01/2027 14:02 · na tela</small></li>
+<li>Movido de A fazer para Fazendo<br><small>01/01/2027 11:00 · pela IA (claude-code)</small></li>
+<li>Criado em A fazer<br><small>30/12/2026 07:00 · na tela</small></li>
+</ul></div>
+<div style="text-align:right"><button>Fechar</button></div></main></body></html>

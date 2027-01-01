@@ -64,7 +64,7 @@ class McpHttpServer private constructor(
         val body = exchange.requestBody.readNBytes(MAX_BODY + 1)
         if (body.size > MAX_BODY) return send(exchange, HTTP_TOO_BIG, "")
         val current = server() ?: return send(exchange, HTTP_UNAVAILABLE, "")
-        val text = runBlocking { current.handle(body.decodeToString()) }
+        val text = runBlocking { current.handle(body.decodeToString(), exchange.requestHeaders.getFirst("User-Agent")) }
         if (text == null) send(exchange, HTTP_ACCEPTED, "") else send(exchange, HTTP_OK, text, "application/json")
     }
 

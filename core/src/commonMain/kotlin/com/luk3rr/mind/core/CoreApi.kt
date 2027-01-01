@@ -396,6 +396,7 @@ class DefaultCoreApi(
             nowMs,
             tzOffset,
             com.luk3rr.mind.core.planning.PlanningDevice(factory, dataDir, stores, registry, ids),
+            ids,
             collectionsService::refs,
         ) { folder.claimed() && !writer.active() }
     override val schemaVersions: Map<String, String> = mapOf(

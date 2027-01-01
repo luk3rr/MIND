@@ -282,7 +282,7 @@ internal class BoardService(private val session: PlanningSession, private val id
     override suspend fun restoreTask(taskUid: String): Result<Restored> {
         val uid = ids.newId()
         val children = mutableMapOf<String, String>()
-        return session.changing { now ->
+        return session.changing({ children.entries.associate { it.value to it.key } + (uid to taskUid) }) { now ->
             val rows = rows()
             val old =
                 rows.tasks.firstOrNull { it.uid == taskUid && it.deleted }

@@ -6,6 +6,7 @@
 
 package com.luk3rr.mind.core.planning
 
+import com.luk3rr.mind.core.IdSource
 import com.luk3rr.mind.core.clock.Clock
 import com.luk3rr.mind.core.clock.TzOffset
 import com.luk3rr.mind.core.collections.CollectionRef
@@ -57,6 +58,8 @@ internal class PlanningSession(
     private val nowMs: Clock,
     private val tz: TzOffset,
     private val device: PlanningDevice,
+    /** Names the entries of the history of the cards. */
+    private val ids: IdSource,
     /** The collections of workspaces, to filter the subjects by; nothing when there are none. */
     private val collections: suspend () -> List<CollectionRef> = { emptyList() },
     /** Whether the data folder may be written: it is the app's own copy and no other app holds it. */
@@ -72,10 +75,17 @@ internal class PlanningSession(
         }
     }
 
-    /** Runs one action in one transaction and answers the planning as it is after it. */
-    suspend fun changing(block: PlanningWriter.(now: String) -> Unit): Result<PlanView> = lock.withLock {
+    /**
+     * Runs one action in one transaction and answers the planning as it is after it. What it did to the cards is added
+     * to their history; [restored] says which cards the action made as copies of archived ones.
+     */
+    suspend fun changing(
+        restored: () -> Map<String, String> = { emptyMap() },
+        block: PlanningWriter.(now: String) -> Unit,
+    ): Result<PlanView> = lock.withLock {
         if (!writable()) return@withLock fail(ErrorCode.VALIDATION_ERROR, NOT_WRITABLE)
         val dry = currentCoroutineContext()[PlanningDryRun] != null
+        val source = currentCoroutineContext()[McpSource]
         if (dry && !database.exists()) return@withLock fail(ErrorCode.VALIDATION_ERROR, NO_PLANNING_TO_CHECK)
         guarded("Não foi possível gravar o planejamento") {
             val instant = nowMs()
@@ -83,8 +93,10 @@ internal class PlanningSession(
             database.createIfMissing()
             val rows = try {
                 database.store(canWrite = true).write(instant) {
+                    val before = rows()
                     block(now)
                     settleCardIds()
+                    TaskHistory.between(before, rows(), restored(), now, source, ids::newId).forEach(::insertEvent)
                     if (dry) throw Undone(rows())
                     rows()
                 }
@@ -92,6 +104,15 @@ internal class PlanningSession(
                 undone.rows
             }
             Result.Ok(view(rows, writable = true))
+        }
+    }
+
+    /** The planning as it is stored, with the history of its cards. */
+    suspend fun history(): Result<Pair<PlanRows, List<TaskEvent>>> = lock.withLock {
+        guarded("Não foi possível abrir o histórico") {
+            if (!database.exists()) return@guarded Result.Ok(PlanRows() to emptyList())
+            val store = database.store(writable())
+            Result.Ok(store.rows() to store.events())
         }
     }
 

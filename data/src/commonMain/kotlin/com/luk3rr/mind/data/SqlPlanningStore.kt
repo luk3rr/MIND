@@ -16,6 +16,7 @@ import com.luk3rr.mind.core.planning.MarkerRow
 import com.luk3rr.mind.core.planning.PlanRows
 import com.luk3rr.mind.core.planning.SubjectRow
 import com.luk3rr.mind.core.planning.TagRow
+import com.luk3rr.mind.core.planning.TaskEvent
 import com.luk3rr.mind.core.planning.TaskNotes
 import com.luk3rr.mind.core.planning.TaskRow
 import com.luk3rr.mind.core.store.PlanningStore
@@ -138,6 +139,8 @@ internal class SqlPlanningStore(
 
     override suspend fun rows(): PlanRows = lock.withLock { driver.planRows() }
 
+    override suspend fun events(): List<TaskEvent> = lock.withLock { driver.eventRows() }
+
     override suspend fun <T> write(nowMs: Long, block: PlanningWriter.() -> T): T = lock.withLock {
         transacter.transactionWithResult {
             driver.run("UPDATE writer SET now_ms = ?", listOf(nowMs))
@@ -157,6 +160,8 @@ internal class SqlPlanningStore(
 @Suppress("TooManyFunctions") // one small function per write of the port
 private class SqlPlanningWriter(private val driver: SqlDriver) : PlanningWriter {
     override fun rows() = driver.planRows()
+
+    override fun insertEvent(event: TaskEvent) = driver.insertEvent(event)
 
     override fun insertSubject(uid: String, title: String, rank: String, createdAt: String) {
         driver.run(

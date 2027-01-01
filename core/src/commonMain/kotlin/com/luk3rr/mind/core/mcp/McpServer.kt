@@ -9,8 +9,10 @@ package com.luk3rr.mind.core.mcp
 import com.luk3rr.mind.core.contract.ErrorCode
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.fail
+import com.luk3rr.mind.core.planning.McpSource
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -20,6 +22,8 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.put
+
+private const val MAX_CLIENT = 40
 
 /**
  * The MCP protocol (JSON-RPC 2.0) over the [toolbox]: `initialize`, `ping`, `tools/list` and `tools/call`. It knows
@@ -54,8 +58,14 @@ class McpServer(
     /** The tools the client may see now. */
     fun visibleTools(): List<McpTool> = (toolbox.tools + serverInfoTool).filter { !it.writes || !readOnly() }
 
-    /** Answers one request body; `null` when the message was a notification, which has no answer. */
-    suspend fun handle(body: String): String? {
+    /**
+     * Answers one request body; `null` when the message was a notification, which has no answer. [userAgent] is what
+     * the request says sent it: its product name goes into the history of the cards it changes.
+     */
+    suspend fun handle(body: String, userAgent: String? = null): String? =
+        withContext(McpSource(clientName(userAgent))) { answer(body) }
+
+    private suspend fun answer(body: String): String? {
         val message = try {
             json.parseToJsonElement(body)
         } catch (@Suppress("SwallowedException") error: IllegalArgumentException) {
@@ -165,3 +175,7 @@ class McpServer(
         val key: String? = null,
     )
 }
+
+/** The product of a User-Agent, such as `claude-code` of `claude-code/2.0 (cli)`. */
+internal fun clientName(userAgent: String?): String? = userAgent?.trim()?.substringBefore('/')?.substringBefore(' ')
+    ?.filter { it.isLetterOrDigit() || it in "-_." }?.take(MAX_CLIENT)?.ifEmpty { null }
