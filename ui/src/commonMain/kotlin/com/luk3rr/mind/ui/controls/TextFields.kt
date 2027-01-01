@@ -42,6 +42,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.ui.theme.Space
 
@@ -189,7 +190,9 @@ private fun Decoration(
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         around.label?.let { Quiet(colors.onSurfaceVariant, it) }
         val box = if (tall) Modifier.weight(1f) else Modifier
-        FieldBox(line, box, if (tall) Alignment.Top else Alignment.CenterVertically) {
+        // A button at the end is already as tall as the field, which does not grow when it shows up.
+        val inset = if (around.trailingIcon == null) Space.xs else 0.dp
+        FieldBox(line, box, if (tall) Alignment.Top else Alignment.CenterVertically, inset) {
             Box(Modifier.weight(1f)) {
                 if (empty) around.placeholder?.let { Quiet(colors.onSurfaceVariant, it) }
                 text()
@@ -206,6 +209,7 @@ private fun FieldBox(
     line: Color,
     modifier: Modifier,
     alignment: Alignment.Vertical,
+    inset: Dp,
     content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit,
 ) {
     Row(
@@ -214,7 +218,7 @@ private fun FieldBox(
                 1.dp,
                 line,
                 CONTROL_SHAPE,
-            ).heightIn(min = TOUCH_TARGET).padding(horizontal = 10.dp, vertical = Space.xs),
+            ).heightIn(min = TOUCH_TARGET).padding(horizontal = 10.dp, vertical = inset),
         verticalAlignment = alignment,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         content = content,

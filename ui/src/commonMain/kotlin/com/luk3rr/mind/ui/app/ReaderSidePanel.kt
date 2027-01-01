@@ -11,8 +11,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -32,6 +30,10 @@ internal enum class SideTab(val title: String) { OUTLINE("Índice"), PAGES("Pág
 internal class ReaderSide {
     var shown: Boolean? by mutableStateOf(null)
     var tab: SideTab? by mutableStateOf(null)
+
+    /** What is searched in the table of contents and which of its sections are folded, while the book is open. */
+    var query by mutableStateOf("")
+    var folded by mutableStateOf(emptySet<Int>())
 }
 
 /** The table of contents of the PDF and the list of its pages; [onPicked] is told after the person goes somewhere. */
@@ -50,36 +52,9 @@ internal fun ReaderSidePanel(model: ReaderModel, onPicked: () -> Unit) {
         ) { model.side.tab = SideTab.entries[it] }
         Column(Modifier.padding(Space.s)) {
             when (tab) {
-                SideTab.OUTLINE -> Outline(model, ::go)
+                SideTab.OUTLINE -> ReaderOutlinePanel(model, ::go)
                 SideTab.PAGES -> Pages(model, ::go)
             }
-        }
-    }
-}
-
-@Composable
-private fun Outline(model: ReaderModel, go: (Int) -> Unit) {
-    if (model.outline.isEmpty()) {
-        Text(
-            "Este PDF não tem índice.",
-            Modifier.padding(Space.s).testTag("reader-no-outline"),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        return
-    }
-    // The entry being read: the last one that starts at or before the page on screen.
-    val current = model.outline.indexOfLast { it.page <= model.page }
-    LazyColumn(Modifier.fillMaxSize().padding(top = Space.s).testTag("reader-outline")) {
-        items(model.outline.size) { index ->
-            val entry = model.outline[index]
-            PanelRow(
-                entry.title,
-                index == current,
-                "reader-outline-$index",
-                { go(entry.page) },
-                level = entry.level,
-                end = entry.page.toString(),
-            )
         }
     }
 }

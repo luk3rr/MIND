@@ -30,6 +30,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -43,6 +45,7 @@ private val ROOM_FOR_BOTH = 700.dp
 private val INDENT = 14.dp
 private val TAB_SHAPE = RoundedCornerShape(topStart = Corners.tab, topEnd = Corners.tab)
 private const val SCRIM = 0.6f
+private const val FOUND = 0.35f
 
 /** Whether a side panel fits beside the content; with less room than this it opens over it, as a drawer. */
 fun hasRoomForSidePanel(width: Dp): Boolean = width >= ROOM_FOR_BOTH
@@ -109,19 +112,41 @@ fun PanelTabs(titles: List<String>, selected: Int, tags: List<String>, onSelect:
     }
 }
 
-/** A line of a panel that leads somewhere: its title, [level] steps in, and what is written at its end. */
+/**
+ * A line of a panel that leads somewhere: its title, [level] steps in, and what is written at its end. [lead] is a
+ * control of its own before the line, and the stretches [found] of the title are marked.
+ */
+@Suppress("LongParameterList") // the parts of a line of a panel
 @Composable
-fun PanelRow(title: String, selected: Boolean, tag: String, onClick: () -> Unit, level: Int = 0, end: String = "") {
-    PanelEntry(selected, onClick, Modifier.fillMaxWidth(), tag) {
-        Row(Modifier.padding(start = INDENT * level), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
-            val muted = MaterialTheme.colorScheme.onSurfaceVariant
-            val cut = rememberCutText(title)
-            NameTip(title, cut, Modifier.weight(1f)) {
-                Text(title, maxLines = 2, overflow = TextOverflow.Ellipsis, onTextLayout = cut::read)
+fun PanelRow(
+    title: String,
+    selected: Boolean,
+    tag: String,
+    onClick: () -> Unit,
+    level: Int = 0,
+    end: String = "",
+    found: List<IntRange> = emptyList(),
+    lead: (@Composable () -> Unit)? = null,
+) {
+    Row(Modifier.fillMaxWidth().padding(start = INDENT * level), verticalAlignment = Alignment.CenterVertically) {
+        lead?.invoke()
+        PanelEntry(selected, onClick, Modifier.weight(1f), tag) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+                val muted = MaterialTheme.colorScheme.onSurfaceVariant
+                val cut = rememberCutText(title)
+                NameTip(title, cut, Modifier.weight(1f)) {
+                    Text(marked(title, found), maxLines = 2, overflow = TextOverflow.Ellipsis, onTextLayout = cut::read)
+                }
+                if (end.isNotEmpty()) Text(end, color = muted)
             }
-            if (end.isNotEmpty()) Text(end, color = muted)
         }
     }
+}
+
+@Composable
+private fun marked(title: String, found: List<IntRange>): AnnotatedString {
+    val mark = SpanStyle(background = MaterialTheme.colorScheme.primary.copy(alpha = FOUND))
+    return AnnotatedString(title, found.map { AnnotatedString.Range(mark, it.first, it.last + 1) })
 }
 
 @Composable
