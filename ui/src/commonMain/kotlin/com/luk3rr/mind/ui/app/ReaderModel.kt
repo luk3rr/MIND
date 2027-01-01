@@ -11,6 +11,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.luk3rr.mind.core.CoreApi
+import com.luk3rr.mind.core.acervo.BookArrangement
 import com.luk3rr.mind.core.contract.OutlineEntry
 import com.luk3rr.mind.core.contract.PageBox
 import com.luk3rr.mind.core.contract.PageImage
@@ -19,13 +20,16 @@ import com.luk3rr.mind.core.contract.ReaderHit
 import com.luk3rr.mind.core.contract.ReaderInfo
 import com.luk3rr.mind.core.contract.ReaderSearch
 import com.luk3rr.mind.core.contract.Result
+import com.luk3rr.mind.core.reader.ReflowSpec
 import com.luk3rr.mind.ui.reader.InkState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 /** The longest passage that can be asked to be found on a page. */
 private const val LONGEST_QUOTE = 2000
@@ -62,6 +66,18 @@ class ReaderModel(
 
     var info: ReaderInfo? by mutableStateOf(null)
         private set
+
+    /** Whether the text flows: the pages depend on the screen, and there is no zoom, selection or drawing. */
+    var flowing by mutableStateOf(false)
+        private set
+
+    /** Counts the layouts of a flowing book: what was drawn before the last one is stale. */
+    var arrangement by mutableStateOf(0)
+        private set
+    private val arranging = Mutex()
+
+    /** The letter and the colors of flowing books. */
+    val letters: FlowingSettings get() = reading.letters
 
     /** Why the PDF could not be opened. */
     var failure: String? by mutableStateOf(null)
@@ -122,6 +138,9 @@ class ReaderModel(
         private set
     var hitIndex by mutableStateOf(0)
         private set
+
+    /** The text [found] answers, which is searched again when a flowing book is laid out anew. */
+    private var searched = ""
 
     /** The boxes of the cited passage, on the page of the target. */
     var cited: List<PageBox> by mutableStateOf(emptyList())
@@ -189,6 +208,7 @@ class ReaderModel(
 
     /** The lines of a page and their characters; read once, then kept. `null` when the page cannot be read. */
     internal suspend fun layoutOf(number: Int): PageLayout? {
+        if (flowing) return null
         layouts[number]?.let { return it }
         return layoutLock.withLock {
             layouts[number] ?: run {
@@ -212,12 +232,15 @@ class ReaderModel(
 
     /** Opens the PDF on the page asked for, or else where the person stopped. */
     suspend fun load() {
-        if (info != null) return
+        if (info != null || flowing) return
         failure = null
         when (val result = source.info()) {
             is Result.Fail -> failure = result.error.message
 
-            is Result.Ok -> {
+            is Result.Ok -> if (source.flowing) {
+                source.savedContinuous?.let(reading::restore)
+                flowing = true
+            } else {
                 info = result.data
                 val asked = visit?.asked ?: target.page ?: result.data.lastPage ?: 1
                 val first = asked.coerceIn(1, result.data.pageCount)
@@ -233,6 +256,36 @@ class ReaderModel(
                 jump = PageJump(first, cited.minOfOrNull { it.y })
             }
         }
+    }
+
+    /**
+     * Lays a flowing book out for [spec] and shows the place the person was at. One layout at a time, and one that
+     * started is finished: the page on screen and the place it stands for must not come apart.
+     */
+    suspend fun arrange(spec: ReflowSpec) = withContext(NonCancellable) {
+        arranging.withLock {
+            when (val result = source.arrange(spec, page.takeIf { info != null })) {
+                is Result.Fail -> if (info == null) failure = result.error.message else error = result.error.message
+                is Result.Ok -> arranged(result.data)
+            }
+        }
+    }
+
+    private suspend fun arranged(laid: BookArrangement) {
+        val contents = (source.outline() as? Result.Ok)?.data?.entries.orEmpty()
+        layouts.clear()
+        // The results are places in the pages, which changed: the same text is searched in the new ones.
+        found = found?.let { (source.search(searched) as? Result.Ok)?.data }
+        hitIndex = found?.hits?.indexOfFirst { it.page >= laid.page }?.coerceAtLeast(0) ?: 0
+        outline = contents
+        // A point of the page for each dp of the screen, which is what the page was laid out for.
+        zoom = 1f
+        page = laid.page
+        spot.page = laid.page
+        spot.offset = 0
+        info = laid.info
+        arrangement += 1
+        jump = PageJump(laid.page)
     }
 
     /**
@@ -301,10 +354,12 @@ class ReaderModel(
 
     /** The pages keep the point on screen: the screen rescales its scroll, so there is no jump to ask for. */
     fun zoomTo(value: Float) {
+        if (flowing) return
         zoom = value.coerceIn(zoomBounds.min, zoomBounds.max)
     }
 
     fun fit() {
+        if (flowing) return
         zoom = null
     }
 
@@ -326,6 +381,7 @@ class ReaderModel(
 
             is Result.Ok -> {
                 error = null
+                searched = text
                 found = result.data
                 showHit(0)
             }
@@ -366,7 +422,7 @@ class ReaderModel(
     }
 
     suspend fun savePosition() {
-        if (total > 0 && visit == null) source.savePosition(page, zoom, continuous)
+        if (total > 0 && visit == null) arranging.withLock { source.savePosition(page, zoom, continuous) }
     }
 
     /** What the person does in the reader counts as reading time while the automatic counting is on. */

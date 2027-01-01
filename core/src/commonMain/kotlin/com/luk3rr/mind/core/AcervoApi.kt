@@ -8,6 +8,7 @@ package com.luk3rr.mind.core
 
 import com.luk3rr.mind.core.acervo.AcervoService
 import com.luk3rr.mind.core.acervo.AddedBook
+import com.luk3rr.mind.core.acervo.BookArrangement
 import com.luk3rr.mind.core.acervo.BookDetails
 import com.luk3rr.mind.core.acervo.BookReader
 import com.luk3rr.mind.core.acervo.BookReaderInfo
@@ -24,12 +25,32 @@ import com.luk3rr.mind.core.contract.ReaderOutline
 import com.luk3rr.mind.core.contract.ReaderSearch
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.fail
+import com.luk3rr.mind.core.reader.ReflowSpec
 import com.luk3rr.mind.core.sync.ByteSink
 
 /** The reader of the books of the catalog; every call names the folder and the book. */
 interface BookReaderApi {
     /** Opens a book: its pages, and where and how the person left it. */
     suspend fun info(root: String, uid: String): Result<BookReaderInfo> = unavailable()
+
+    /** Makes a book open with [format], or with the usual one for `null`, from the next [info] on. */
+    fun openWith(uid: String, format: String?) = Unit
+
+    /**
+     * Lays a flowing book out as [spec] asks and answers its pages and the one that shows the place the person is at:
+     * that of the page [from] of the layout until now, or the remembered one when there was none.
+     */
+    suspend fun arrange(root: String, uid: String, spec: ReflowSpec, from: Int? = null): Result<BookArrangement> =
+        unavailable()
+
+    /** Remembers the page the person is on, and how they read. */
+    suspend fun savePosition(
+        root: String,
+        uid: String,
+        page: Int,
+        zoom: Double?,
+        continuous: Boolean?,
+    ): Result<EmptyOutput> = unavailable()
 
     suspend fun outline(root: String, uid: String): Result<ReaderOutline> = unavailable()
 
@@ -122,6 +143,14 @@ internal object NoBookReader : BookReaderApi
 
 internal class BookReaderApiImpl(private val reader: BookReader) : BookReaderApi {
     override suspend fun info(root: String, uid: String) = reader.info(root, uid)
+
+    override fun openWith(uid: String, format: String?) = reader.openWith(uid, format)
+
+    override suspend fun arrange(root: String, uid: String, spec: ReflowSpec, from: Int?) =
+        reader.arrange(root, uid, spec, from)
+
+    override suspend fun savePosition(root: String, uid: String, page: Int, zoom: Double?, continuous: Boolean?) =
+        reader.savePosition(root, uid, page, zoom, continuous)
 
     override suspend fun outline(root: String, uid: String) = reader.outline(root, uid)
 

@@ -400,7 +400,7 @@ class AcervoScreenTest {
             book("p", "Um PDF"),
             book("v", "Vários formatos de um livro com um título bem comprido que ocupa duas linhas")
                 .copy(formats = listOf("pdf", "epub", "mobi", "azw3", "djvu"), read = true, hidden = false),
-            book("e", "Só EPUB", BookStatus.UNSUPPORTED).copy(format = "epub", formats = listOf("epub")),
+            book("e", "Só MOBI", BookStatus.UNSUPPORTED).copy(format = "mobi", formats = listOf("mobi")),
         )
         start(ScriptedAcervo(books), Prefs().apply { chosen["acervo.folder"] = "/livros" })
         onNodeWithTag("open-acervo").performClick()
@@ -409,12 +409,35 @@ class AcervoScreenTest {
         onNodeWithTag("book-format-open-p", useUnmergedTree = true).assertIsDisplayed()
         onNodeWithTag("book-format-epub-v", useUnmergedTree = true).assertIsDisplayed()
         // A format the app does not read is never marked as the one that opens.
-        onNodeWithTag("book-format-epub-e", useUnmergedTree = true).assertIsDisplayed()
+        onNodeWithTag("book-format-mobi-e", useUnmergedTree = true).assertIsDisplayed()
         val sizes = listOf("p", "v", "e").map { onNodeWithTag("book-$it").fetchSemanticsNode().size }
         assertEquals(1, sizes.distinct().size, "cards of one size: $sizes")
         onNodeWithTag("book-e").performClick()
         waitForIdle()
         onNodeWithTag("book-e").assertIsDisplayed()
+    }
+
+    @Test
+    fun aBookWithTwoFormatsReadOffersEachOfThemAndTheChoiceIsKeptOnTheDevice() = runComposeUiTest {
+        val memory = Prefs().apply { chosen["acervo.folder"] = "/livros" }
+        val books = mutableListOf(
+            book("v", "Dois formatos").copy(formats = listOf("pdf", "epub")),
+            book("e", "Um livro fluido", page = 4, opened = "2026-12-06T10:00:00.000Z")
+                .copy(format = "epub", formats = listOf("epub"), pages = null, percent = 42),
+        )
+        start(ScriptedAcervo(books), memory)
+        onNodeWithTag("open-acervo").performClick()
+        waitFor("book-e")
+        onNodeWithText("42%").assertIsDisplayed()
+        onNodeWithTag("book-menu-e").performClick()
+        onNodeWithTag("book-as-epub-e").assertDoesNotExist()
+        onNodeWithTag("book-menu-e").performClick()
+        waitForIdle()
+        onNodeWithTag("book-menu-v").performClick()
+        onNodeWithTag("book-as-pdf-v").assertExists()
+        onNodeWithTag("book-as-epub-v").performClick()
+        waitForIdle()
+        assertEquals("epub", memory.chosen["book-format-v"])
     }
 
     @Test

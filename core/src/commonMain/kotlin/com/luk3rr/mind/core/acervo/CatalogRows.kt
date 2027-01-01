@@ -10,6 +10,9 @@ import com.luk3rr.mind.core.store.AcervoRows
 import com.luk3rr.mind.core.store.BookFileRow
 import com.luk3rr.mind.core.store.BookFormatRow
 import com.luk3rr.mind.core.store.BookRow
+import kotlin.math.roundToInt
+
+private const val HUNDRED = 100
 
 /** Where the file of a book is on this device: the path kept for the device, else the one the book came with. */
 internal fun pathOf(book: BookRow, file: BookFileRow?): String = file?.relPath?.ifEmpty { null } ?: book.relPath
@@ -18,6 +21,13 @@ internal fun pathOf(book: BookRow, file: BookFileRow?): String = file?.relPath?.
 internal class CatalogRows(val rows: AcervoRows) {
     private val files = rows.files.groupBy { it.bookUid }
     private val formats = rows.formats.groupBy { it.bookUid }
+    private val positions = rows.positions.groupBy { it.bookUid }
+
+    /** How far the person is into a flowing format, from 0 to 100; `null` for a format read in pages. */
+    fun percentOf(uid: String, format: String?): Int? {
+        val place = positions[uid]?.firstOrNull { it.format == format && it.format in BookFormats.FLOWING }
+        return place?.fraction?.takeIf { it > 0 }?.let { (it * HUNDRED).roundToInt().coerceIn(0, HUNDRED) }
+    }
 
     fun files(uid: String): List<BookFileRow> = files[uid].orEmpty()
 

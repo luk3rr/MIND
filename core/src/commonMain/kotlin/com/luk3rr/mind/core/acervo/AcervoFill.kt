@@ -60,7 +60,7 @@ internal class AcervoFill(
     private suspend fun unread(file: BookFileRow): Boolean = when {
         file.status == BookStatus.NEW -> true
         file.status != BookStatus.OK -> false
-        file.coverName == null -> file.format == BookFormats.PDF
+        file.coverName == null -> file.format in BookFormats.READABLE
         else -> !files.hasCover(file.coverName)
     }
 
@@ -90,7 +90,7 @@ internal class AcervoFill(
         }
         authorless.forEachIndexed { index, entry ->
             onProgress(ScanProgress(ScanPhase.READING, todo.size + index, total))
-            val pdf = if (entry.file.format == BookFormats.PDF) pdfAuthor(joinPath(root, entry.path)) else null
+            val pdf = if (entry.file.format in BookFormats.READABLE) pdfAuthor(joinPath(root, entry.path)) else null
             val author = authorOf(files.calibreAuthor(root, entry.path), pdf)
             session.changing { saveAuthor(entry.book.uid, author) }
         }
@@ -165,8 +165,8 @@ internal class AcervoFill(
     private suspend fun readBook(root: String, entry: Held): Read {
         val relPath = entry.path
         entry.file.coverName?.let { files.deleteCover(it) }
-        val contents = if (entry.file.format == BookFormats.PDF) {
-            pdfContents(root, relPath)
+        val contents = if (entry.file.format in BookFormats.READABLE) {
+            pdfContents(root, relPath, entry.file.format)
         } else {
             Contents(cover = coverOf(root, relPath, null))
         }
@@ -185,7 +185,8 @@ internal class AcervoFill(
         return Read(title, author, file)
     }
 
-    private suspend fun pdfContents(root: String, relPath: String): Contents {
+    /** Reads the file itself; the pages of a flowing book depend on the screen, so they are not kept. */
+    private suspend fun pdfContents(root: String, relPath: String, format: String): Contents {
         val engine = pdfs ?: return Contents()
         val path = joinPath(root, relPath)
         return try {
@@ -194,7 +195,7 @@ internal class AcervoFill(
                 BookStatus.OK,
                 engine.title(path),
                 engine.author(path),
-                sizes.size,
+                sizes.size.takeUnless { format in BookFormats.FLOWING },
                 coverOf(root, relPath, sizes.firstOrNull()),
             )
         } catch (cancelled: CancellationException) {

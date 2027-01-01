@@ -8,7 +8,6 @@ package com.luk3rr.mind.ui.app
 
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -47,6 +46,7 @@ import com.luk3rr.mind.ui.theme.Space
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 private val READER_HELP = listOf(
     HelpGroup(
@@ -98,6 +98,7 @@ private val READER_HELP = listOf(
 
 /** How long a page stays on screen before it is remembered as where the person is. */
 private const val SAVE_AFTER_MS = 800L
+private const val PERCENT = 100
 
 /** The zoom on screen, which the reader of pages reports so the buttons step from it. */
 internal class ShownZoom {
@@ -142,7 +143,7 @@ private fun OpenPdf(model: ReaderModel, novo: NovoItemModel, controls: PdfContro
                 panel = { ReaderSidePanel(model) { if (overlay) model.side.shown = false } },
                 Modifier.weight(1f).fillMaxWidth(),
             ) {
-                Box(Modifier.fillMaxSize()) {
+                ArrangedBook(model, Modifier.fillMaxSize()) {
                     ReaderPages(model, info, controls.shown, Modifier.fillMaxSize()) {
                         if (view.reading) view.toggleControls()
                     }
@@ -170,7 +171,7 @@ private fun Outcomes(model: ReaderModel, novo: NovoItemModel) {
 private fun Position(model: ReaderModel, keyboardHints: Boolean) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.s)) {
         Text(
-            "Página ${model.page} de ${model.total}",
+            positionLabel(model),
             Modifier.testTag("reader-position"),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -178,10 +179,18 @@ private fun Position(model: ReaderModel, keyboardHints: Boolean) {
     }
 }
 
+/** Where the person is: the page of a PDF; of a flowing book also how far it is and the chapter. */
+private fun positionLabel(model: ReaderModel): String {
+    if (!model.flowing) return "Página ${model.page} de ${model.total}"
+    val chapter = model.outline.lastOrNull { it.page <= model.page }?.title
+    val percent = if (model.total > 0) (model.page * PERCENT.toDouble() / model.total).roundToInt() else 0
+    return listOfNotNull("$percent%", chapter, "p. ${model.page} de ${model.total} nesta tela").joinToString(" · ")
+}
+
 /** What the drawing over the document needs while the reader is up. */
 @Composable
 private fun InkEffects(model: ReaderModel, canWrite: Boolean) {
-    LaunchedEffect(model, canWrite) { model.ink.allowed = canWrite }
+    LaunchedEffect(model, canWrite, model.flowing) { model.ink.allowed = canWrite && !model.flowing }
     LaunchedEffect(model, model.ink.settings.arrivals) { model.loadInk() }
     // Starting to write lets the text selected go.
     LaunchedEffect(model.ink.writing) { if (model.ink.writing) model.selection.clear() }
@@ -243,7 +252,7 @@ fun ReaderScreen(
         when {
             model.failure != null -> Notice(checkNotNull(model.failure), MaterialTheme.colorScheme.error)
 
-            info == null -> Text("Abrindo o PDF…")
+            info == null -> Opening(model, Modifier.weight(1f))
 
             else -> OpenPdf(
                 model,
@@ -254,6 +263,14 @@ fun ReaderScreen(
         }
     }
     ReaderDialogs(model, novo, scope)
+}
+
+/** What shows until there are pages: a flowing book is laid out for the area it is shown in. */
+@Composable
+private fun Opening(model: ReaderModel, modifier: Modifier) {
+    ArrangedBook(model, modifier.fillMaxWidth()) {
+        Text(if (model.flowing) "Abrindo o livro…" else "Abrindo o PDF…")
+    }
 }
 
 /**

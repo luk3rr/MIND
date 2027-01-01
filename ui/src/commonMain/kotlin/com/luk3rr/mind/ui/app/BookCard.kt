@@ -62,6 +62,7 @@ internal class BookActions(
     val fetch: () -> Unit,
     val cancel: () -> Unit,
     val removeCopy: () -> Unit,
+    val openAs: (format: String) -> Unit = {},
 )
 
 @Composable
@@ -117,9 +118,16 @@ internal fun BookCard(
             }
         },
     ) {
-        CoverProgress(cardProgressLabel(book.page, book.pages, book.read, bookStatusLabel(book.status) != null))
+        CoverProgress(progressLine(book))
         if (copyRoom) CopyText(book, model.fixed, transfer)
     }
+}
+
+/** The line of progress of the card: pages of a PDF, how far into a flowing book. */
+private fun progressLine(book: BookView): String = if (book.format in BookFormats.FLOWING && book.here) {
+    book.percent?.let { "$it%" } ?: if (book.read) "" else "Não aberto"
+} else {
+    cardProgressLabel(book.page, book.pages, book.read, bookStatusLabel(book.status) != null)
 }
 
 /** The formats the book has, the one that opens when it is touched standing out. */
@@ -159,11 +167,20 @@ private fun BookState(book: BookView) {
     Pill(label, color, Modifier.testTag("book-status-${book.uid}"))
 }
 
+/** One entry for each format of the book the app reads, when there is more than one. */
+private fun openAsActions(book: BookView, readable: Boolean, actions: BookActions): List<MenuAction> =
+    book.formats.filter { it in BookFormats.READABLE }.takeIf { it.size > 1 }.orEmpty().map { format ->
+        MenuAction("Abrir como ${format.uppercase()}", "book-as-$format-${book.uid}", readable) {
+            actions.openAs(format)
+        }
+    }
+
 private fun menuOf(book: BookView, readable: Boolean, fixed: Boolean, canWrite: Boolean, actions: BookActions) =
     listOfNotNull(
         MenuAction("Abrir", "book-open-${book.uid}", readable, run = actions.open),
         MenuAction("Abrir em nova janela", "book-window-${book.uid}", readable, run = actions.openWindow)
             .takeUnless { fixed },
+        *openAsActions(book, readable, actions).toTypedArray(),
         MenuAction(readMarkLabel(book.read), "book-read-${book.uid}", canWrite, run = actions.toggleRead),
         MenuAction("Detalhes", "book-details-${book.uid}", run = actions.details),
         MenuAction("Renomear", "book-rename-${book.uid}", canWrite, run = actions.rename),
@@ -183,7 +200,12 @@ private fun menuOf(book: BookView, readable: Boolean, fixed: Boolean, canWrite: 
             .takeIf { book.wished },
         MenuAction("Remover deste aparelho…", "book-drop-${book.uid}", canWrite, run = actions.removeCopy)
             .takeIf { book.managed },
-        MenuAction("Zerar progresso…", "book-reset-${book.uid}", canWrite && book.page != null, run = actions.reset),
+        MenuAction(
+            "Zerar progresso…",
+            "book-reset-${book.uid}",
+            canWrite && (book.page != null || book.percent != null),
+            run = actions.reset,
+        ),
         MenuAction(
             "Remover do catálogo…",
             "book-remove-${book.uid}",

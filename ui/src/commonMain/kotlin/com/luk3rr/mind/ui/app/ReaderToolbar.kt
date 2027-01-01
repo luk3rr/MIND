@@ -74,7 +74,7 @@ internal fun ReaderToolbar(model: ReaderModel, state: ToolbarState, scope: Corou
             Text("de ${model.total}", color = MaterialTheme.colorScheme.onSurfaceVariant)
             Action("›", "reader-next", model.page < model.total) { model.goTo(model.page + 1) }
         }
-        Group { Zoom(model, state.shown) }
+        Group { if (model.flowing) Letters(model) else Zoom(model, state.shown) }
         Group { Reading(model) }
         if (model.ink.allowed) Group { Writing(model, state.keyboardHints) }
         Group { Search(model, state, scope) }
@@ -100,6 +100,28 @@ private fun Zoom(model: ReaderModel, shown: ShownZoom) {
         model.zoomBy(true, shown.value)
     }
     Action("Ajustar à largura", "reader-fit", model.zoom != null, model::fit)
+}
+
+/** The size of the letter and the colors of the pages of a flowing book, opened by "Aa". */
+@Composable
+private fun Letters(model: ReaderModel) {
+    var open by remember { mutableStateOf(false) }
+    val letters = model.letters
+    Action("Aa", "reader-letters") { open = !open }
+    if (!open) return
+    Action("A−", "reader-letter-smaller", letters.letter > LETTER_SIZES.first) {
+        letters.resize(letters.letter - LETTER_STEP)
+    }
+    Text("${letters.letter}", Modifier.testTag("reader-letter"))
+    Action("A+", "reader-letter-larger", letters.letter < LETTER_SIZES.last) {
+        letters.resize(letters.letter + LETTER_STEP)
+    }
+    Chooser(
+        "reader-page-theme",
+        "Página",
+        letters.theme.label,
+        BookTheme.entries.map { theme -> Choice(theme.label) { letters.paint(theme) } },
+    )
 }
 
 /** Starts and ends the writing; filled while it is on, so the mode is always in sight. */
@@ -134,7 +156,9 @@ private fun Search(model: ReaderModel, state: ToolbarState, scope: CoroutineScop
         model::type,
         Modifier.width(SEARCH_FIELD).focusRequester(state.search).onFocusChanged { model.typing = it.isFocused }
             .onPreviewKeyEvent { leaveOrSkip(it, model, state.reader) }.testTag("reader-query"),
-        placeholder = { Text("Buscar no PDF" + if (state.keyboardHints) " (Ctrl+F)" else "") },
+        placeholder = {
+            Text("Buscar no ${if (model.flowing) "livro" else "PDF"}" + if (state.keyboardHints) " (Ctrl+F)" else "")
+        },
         singleLine = true,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         keyboardActions = KeyboardActions(

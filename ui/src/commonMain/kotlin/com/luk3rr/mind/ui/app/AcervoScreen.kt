@@ -272,6 +272,7 @@ private fun Books(model: AcervoModel, books: List<com.luk3rr.mind.core.acervo.Bo
                 fetch = { action = BookAction.Fetch(book) },
                 cancel = { scope.launch { model.copies.cancel(book) } },
                 removeCopy = { action = BookAction.RemoveCopy(book) },
+                openAs = { model.openAs(book, it) },
             )
             BookCard(book, model, canWrite, actions, transfers[bookKey(book.uid)], copyRoom)
         }

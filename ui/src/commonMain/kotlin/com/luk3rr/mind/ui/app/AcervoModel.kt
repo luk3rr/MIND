@@ -122,6 +122,8 @@ class AcervoModel(
     private val transfers: () -> StateFlow<FilesStatus>? = { null },
     /** What the person draws with, shared with the readers of the materials. */
     private val pens: InkSettings = InkSettings(memory),
+    /** The letter and the colors of the flowing books. */
+    private val letters: FlowingSettings = FlowingSettings(memory),
 ) {
     /** Whether this device keeps a catalog of books. */
     val available: Boolean get() = core()?.acervo?.available == true
@@ -290,8 +292,8 @@ class AcervoModel(
         api,
         0,
         ReaderTarget(0),
-        ReadingMode(initial = scrolling(), pens = pens),
-        BookSource(api, folder, uid),
+        ReadingMode(initial = scrolling(), pens = pens, letters = letters),
+        BookSource(api, folder, uid, memory?.preference(openingKey(uid))),
     )
 
     /** The reading of a book, for its tab; `null` while the folder of the books is not known. */
@@ -306,6 +308,17 @@ class AcervoModel(
 
     /** Called when a book goes to a window of its own, so that its tab goes away. */
     var detached: (String) -> Unit = {}
+
+    /** Opens a book with another of its formats, which this device remembers for the next times. */
+    fun openAs(book: BookView, format: String) {
+        memory?.savePreference(openingKey(book.uid), format)
+        // What is open shows the other format until it is opened anew.
+        windows.firstOrNull { it.book.uid == book.uid }?.let(::closeWindow)
+        detached(book.uid)
+        open(book)
+    }
+
+    private fun openingKey(uid: String) = "book-format-$uid"
 
     /** Opens a book in a window of its own, or brings its window to the front. */
     fun openWindow(book: BookView, page: Int? = null) {

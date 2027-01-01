@@ -7,8 +7,11 @@
 package com.luk3rr.mind.ui.app
 
 import com.luk3rr.mind.core.CoreApi
+import com.luk3rr.mind.core.acervo.BookArrangement
+import com.luk3rr.mind.core.acervo.BookReaderInfo
 import com.luk3rr.mind.core.contract.ActivitySource
 import com.luk3rr.mind.core.contract.EmptyOutput
+import com.luk3rr.mind.core.contract.ErrorCode
 import com.luk3rr.mind.core.contract.MaterialIdInput
 import com.luk3rr.mind.core.contract.PageImage
 import com.luk3rr.mind.core.contract.PageLayout
@@ -23,8 +26,10 @@ import com.luk3rr.mind.core.contract.ReaderSearchInput
 import com.luk3rr.mind.core.contract.ReaderTargetInput
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.TimeActivityInput
+import com.luk3rr.mind.core.contract.fail
 import com.luk3rr.mind.core.ink.InkDocument
 import com.luk3rr.mind.core.ink.InkMark
+import com.luk3rr.mind.core.reader.ReflowSpec
 
 /** Where the reader gets its PDF from: a material of a workspace, or a book of the catalog. */
 @Suppress("TooManyFunctions") // one function per thing the reader asks of a document
@@ -41,7 +46,14 @@ interface ReaderSource {
     /** The way of reading the person left the document at, known once [info] answered; `null` follows the app. */
     val savedContinuous: Boolean? get() = null
 
+    /** Whether the text flows, known once [info] answered: there are no pages until [arrange]. */
+    val flowing: Boolean get() = false
+
     suspend fun info(): Result<ReaderInfo>
+
+    /** Lays a flowing book out, answering its pages and the one to show; [from] is the page on screen until now. */
+    suspend fun arrange(spec: ReflowSpec, from: Int?): Result<BookArrangement> =
+        fail(ErrorCode.UNSUPPORTED_FILE, "Este documento não é diagramado.")
 
     suspend fun outline(): Result<ReaderOutline>
 
@@ -121,8 +133,19 @@ class MaterialSource(
 }
 
 /** A book of the catalog: no workspace, nothing to generate, and where the person is is kept for the book. */
-class BookSource(private val core: CoreApi, private val root: String, private val uid: String) : ReaderSource {
+@Suppress("TooManyFunctions") // one function per thing the reader asks of a document
+class BookSource(
+    private val core: CoreApi,
+    private val root: String,
+    private val uid: String,
+    /** The format the person chose to open the book with, when it is not the usual one. */
+    private val format: String? = null,
+) : ReaderSource {
     private var zoom: Float? = null
+    private var flows = false
+    override val flowing get() = flows
+
+    override suspend fun arrange(spec: ReflowSpec, from: Int?) = core.acervo.reader.arrange(root, uid, spec, from)
     private var continuous: Boolean? = null
 
     override val canGenerate get() = false
@@ -137,14 +160,20 @@ class BookSource(private val core: CoreApi, private val root: String, private va
 
     override val savedContinuous get() = continuous
 
-    override suspend fun info(): Result<ReaderInfo> = when (val result = core.acervo.reader.info(root, uid)) {
+    override suspend fun info(): Result<ReaderInfo> = when (val result = opened()) {
         is Result.Fail -> result
 
         is Result.Ok -> {
             zoom = result.data.zoom?.toFloat()
             continuous = result.data.continuous
+            flows = result.data.flowing
             Result.Ok(result.data.info)
         }
+    }
+
+    private suspend fun opened(): Result<BookReaderInfo> {
+        core.acervo.reader.openWith(uid, format)
+        return core.acervo.reader.info(root, uid)
     }
 
     override suspend fun outline() = core.acervo.reader.outline(root, uid)
@@ -158,7 +187,11 @@ class BookSource(private val core: CoreApi, private val root: String, private va
     override suspend fun locate(page: Int, quote: String) = core.acervo.reader.locate(root, uid, page, quote)
 
     override suspend fun savePosition(page: Int, zoom: Float?, continuous: Boolean) {
-        core.acervo.saveState(uid, page, zoom?.toDouble(), continuous)
+        if (flows) {
+            core.acervo.reader.savePosition(root, uid, page, null, continuous)
+        } else {
+            core.acervo.saveState(uid, page, zoom?.toDouble(), continuous)
+        }
     }
 
     override suspend fun close() {

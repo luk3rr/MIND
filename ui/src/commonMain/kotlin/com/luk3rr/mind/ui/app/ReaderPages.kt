@@ -333,7 +333,7 @@ private fun PageView(model: ReaderModel, size: PageSize, number: Int, zoom: Floa
     val density = LocalDensity.current.density
     val scale = drawScale(size, zoom, density)
     var picture: ImageBitmap? by remember(model, number) { mutableStateOf(null) }
-    LaunchedEffect(model, number, scale) {
+    LaunchedEffect(model, number, scale, model.arrangement) {
         model.image(number, scale)?.let { drawn ->
             picture = survive({
                 model.drawingFailed("Não foi possível mostrar a página $number ($it).")

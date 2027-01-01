@@ -78,6 +78,8 @@ internal class SelectionDriver(
 
     /** The pointer went down at ([x], [y]) of the area at [time] (milliseconds). */
     fun press(x: Float, y: Float, time: Long, alt: Boolean, shift: Boolean) {
+        // The text of a flowing book moves with the screen: nothing of it is selected yet.
+        if (model.flowing) return
         val spot = geometry.locate(x, y) ?: return
         pointerX = x
         pointerY = y
@@ -97,6 +99,7 @@ internal class SelectionDriver(
 
     /** A finger held at ([x], [y]): the word there is selected, or an area is drawn where there is no text. */
     fun hold(x: Float, y: Float) {
+        if (model.flowing) return
         val spot = geometry.locate(x, y) ?: return
         pointerX = x
         pointerY = y

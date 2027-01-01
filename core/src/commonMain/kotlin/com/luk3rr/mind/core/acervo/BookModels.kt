@@ -7,6 +7,7 @@
 package com.luk3rr.mind.core.acervo
 
 import com.luk3rr.mind.core.contract.ReaderInfo
+import com.luk3rr.mind.core.reader.TextPosition
 
 /** What is known about the file of a book (`book_file.status`). */
 object BookStatus {
@@ -81,6 +82,8 @@ data class BookView(
     val read: Boolean = false,
     /** The formats the book has, on any device, the one that opens first. */
     val formats: List<String> = listOf(BookFormats.PDF),
+    /** How far into a flowing book the person is, from 0 to 100; `null` for one read in pages or never opened. */
+    val percent: Int? = null,
 )
 
 /** The catalog, and whether it may be changed and whether its folder can be reached. */
@@ -109,13 +112,25 @@ data class OpenedBook(
     val page: Int,
     val zoom: Double?,
     val continuous: Boolean?,
+    val format: String = BookFormats.PDF,
+    /** Where the person was in a flowing book. */
+    val position: TextPosition? = null,
 )
 
 /** What the screen shows about one book beyond its card. */
 data class BookDetails(val view: BookView, val contentHash: String?, val titleFrom: String)
 
 /** Where a book is and which state of its file this is; the reader draws pages from it. */
-data class BookLocation(val path: String, val title: String, val version: String)
+data class BookLocation(val path: String, val title: String, val version: String, val format: String = BookFormats.PDF)
 
 /** What the reader of a book needs to start: the PDF, and how the person left the book. */
-data class BookReaderInfo(val info: ReaderInfo, val zoom: Double?, val continuous: Boolean?)
+data class BookReaderInfo(
+    val info: ReaderInfo,
+    val zoom: Double?,
+    val continuous: Boolean?,
+    /** Whether the text flows: there are no pages until the book is arranged for a screen. */
+    val flowing: Boolean = false,
+)
+
+/** A flowing book laid out for a screen: its pages and the one that shows where the person is. */
+data class BookArrangement(val info: ReaderInfo, val page: Int)

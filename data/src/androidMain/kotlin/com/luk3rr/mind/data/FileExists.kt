@@ -104,7 +104,8 @@ private const val MS_PER_MINUTE = 60_000
 internal actual fun systemOpener(): com.luk3rr.mind.core.library.FileOpener? = null
 
 // PDFBox needs the desktop Java, so Android reads PDF files with PDFium.
-internal actual fun pdfDocuments(dataDir: String): com.luk3rr.mind.core.reader.PdfDocuments? = PdfiumDocuments()
+internal actual fun pdfDocuments(dataDir: String): com.luk3rr.mind.core.reader.PdfDocuments? =
+    withFlowingBooks(PdfiumDocuments(), dataDir)
 
 // The books live in the private data folder: reading a folder of the person would need a new permission.
 internal actual fun bookFiles(dataDir: String): com.luk3rr.mind.core.acervo.BookFiles? =

@@ -69,6 +69,10 @@ val Alucard = Palette(
 
 /** What is marked on a page of a PDF: always over white paper, whatever the theme. */
 object PageMarks {
+    /** The ink and the paper of a flowing book read in colors of its own. */
+    val bookInk = Color(0xFF121212)
+    val bookPaper = Color(0xFFF7F5F0)
+
     val hit = Color(0x55FFC107)
     val currentHit = Color(0x88FF7A00)
     val cited = Color(0x5543A047)

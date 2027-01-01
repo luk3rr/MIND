@@ -10,6 +10,7 @@ import com.luk3rr.mind.core.contract.ErrorCode
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.fail
 import com.luk3rr.mind.core.ink.InkMark
+import com.luk3rr.mind.core.reader.ReflowSpec
 import kotlinx.coroutines.CancellationException
 
 /**
@@ -36,6 +37,9 @@ internal inline fun <T> answer(what: String, block: () -> Result<T>): Result<T> 
 @Suppress("TooManyFunctions") // one for each function of the source
 internal class GuardedSource(private val source: ReaderSource) : ReaderSource by source {
     override suspend fun info() = answer("abrir o PDF") { source.info() }
+
+    override suspend fun arrange(spec: ReflowSpec, from: Int?) =
+        answer("diagramar o livro") { source.arrange(spec, from) }
 
     override suspend fun outline() = answer("ler o sumário") { source.outline() }
 

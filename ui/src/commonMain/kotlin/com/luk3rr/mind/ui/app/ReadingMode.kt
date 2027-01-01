@@ -27,6 +27,8 @@ class ReadingMode(
     private val general: ReadingMode? = null,
     /** What the person draws with, which every reader shares as well. */
     val pens: InkSettings = general?.pens ?: InkSettings(memory),
+    /** The letter and the colors of the books whose text flows, shared as well. */
+    val letters: FlowingSettings = general?.letters ?: FlowingSettings(memory),
 ) {
     var continuous by mutableStateOf(initial ?: (memory?.preference(SCROLL) == CONTINUOUS))
         private set

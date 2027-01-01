@@ -13,8 +13,13 @@ object BookFormats {
     /** Every format, the one that opens first when a book has several coming first. */
     val ALL = listOf(PDF, "epub", "mobi", "azw", "azw3", "djvu", "fb2", "cbz", "cbr", "lit")
 
+    const val EPUB = "epub"
+
+    /** The formats whose text flows: their pages depend on the screen and the letter. */
+    val FLOWING = setOf(EPUB)
+
     /** The formats the app can open. */
-    val READABLE = setOf(PDF)
+    val READABLE = setOf(PDF) + FLOWING
 
     /** [formats] in the order of preference; a name that is not a format of a book goes last. */
     fun ordered(formats: Collection<String>): List<String> =

@@ -105,9 +105,16 @@ class AppModel(
 
     /** The books of the device, above the workspaces; the same screen inside and outside a workspace. */
     val acervo =
-        AcervoModel({
-            core
-        }, memory, { readingMode.continuous }, transfers = { sync?.api?.files }, pens = readingMode.pens)
+        AcervoModel(
+            {
+                core
+            },
+            memory,
+            { readingMode.continuous },
+            transfers = { sync?.api?.files },
+            pens = readingMode.pens,
+            letters = readingMode.letters,
+        )
 
     /** The PDFs open in the reader, from books and materials of any workspace. */
     val pdfs = OpenPdfs()

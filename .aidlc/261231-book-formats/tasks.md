@@ -64,12 +64,22 @@ real.
 
 ### UNIT-3: ler EPUB no computador
 
-- [ ] T-3.1 Fonte do leitor para livro fluido: diagramação pelo tamanho da janela e posição — FR-8, FR-12; testes do núcleo
-- [ ] T-3.2 Painel "Aa", preferências do aparelho — FR-11; teste de tela
-- [ ] T-3.3 Sumário, busca, abas, modo leitura, contínuo; sem seleção e caneta — FR-9, FR-10; testes de tela
-- [ ] T-3.4 Continuar, porcentagem e marca de lido automática e manual — FR-12 a FR-14, FR-18; testes
-- [ ] T-3.5 "Abrir como…" e formato lembrado — FR-5; teste de tela
-- [ ] T-3.6 Título, autor e capa de dentro do arquivo para livro solto — FR-7; teste
+- [x] T-3.1 Fonte do leitor para livro fluido: diagramação pelo tamanho da janela e posição — FR-8, FR-12; testes do núcleo
+- [x] T-3.2 Painel "Aa", preferências do aparelho — FR-11; teste de tela
+- [x] T-3.3 Sumário, busca, abas, modo leitura, contínuo; sem seleção e caneta — FR-9, FR-10; testes de tela
+- [x] T-3.4 Continuar, porcentagem e marca de lido automática e manual — FR-12 a FR-14, FR-18; testes
+- [x] T-3.5 "Abrir como…" e formato lembrado — FR-5; teste de tela
+- [x] T-3.6 Título, autor e capa de dentro do arquivo para livro solto — FR-7; teste
+
+**UNIT-3 verificada em 2026-12-31** (`make quality && make check` e o app real numa tela virtual com um EPUB fictício:
+capa, título, leitura, sumário, letra, cor da página, busca, contínuo e retomada).
+Arquivos principais: `core/.../acervo/{BookReader,AcervoService,AcervoFill}.kt`, `data/.../BookDocuments.kt`,
+`ui/.../app/{FlowingBook,ReaderModel,ReaderScreen,ReaderToolbar,AcervoModel,BookCard}.kt`.
+
+Desvios e decisões: (1) o "Aa" abre os controles na própria barra, sem painel flutuante; (2) a página tem no máximo
+720 de largura; (3) a busca é refeita a cada nova diagramação; (4) "Abrir como" guarda a escolha no aparelho e fecha a
+aba do livro para reabrir no outro formato; o selo destacado do cartão continua sendo o formato usual; (5) o formato
+escolhido não vale para os links de página, que seguem o PDF.
 
 ### UNIT-4: tablet e celular
 

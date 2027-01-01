@@ -14,10 +14,12 @@ import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.fail
 import com.luk3rr.mind.core.listing.NaturalOrder
 import com.luk3rr.mind.core.reader.PdfDocuments
+import com.luk3rr.mind.core.reader.TextPosition
 import com.luk3rr.mind.core.reader.reachedEnd
 import com.luk3rr.mind.core.store.AcervoRows
 import com.luk3rr.mind.core.store.BookFileRow
 import com.luk3rr.mind.core.store.BookFormatRow
+import com.luk3rr.mind.core.store.BookPositionRow
 import com.luk3rr.mind.core.store.BookRow
 import com.luk3rr.mind.core.store.BookStateRow
 import kotlinx.coroutines.sync.Mutex
@@ -103,6 +105,7 @@ internal class AcervoService(
             wished = book.uid in rows.wishes,
             read = rows.read[book.uid] == true,
             formats = formats,
+            percent = catalog.percentOf(book.uid, primary?.format ?: format),
         )
         return if (primary == null) onDisk else withFiles(onDisk, primary, catalog.present(book.uid))
     }
@@ -200,6 +203,9 @@ internal class AcervoService(
 
     suspend fun resetProgress(uid: String): Result<EmptyOutput> = session.changing {
         saveState(BookStateRow(uid, 1, null, null, null))
+        rows().positions.filter {
+            it.bookUid == uid
+        }.forEach { savePosition(BookPositionRow(uid, it.format, 0, 0, 0.0)) }
         if (rows().read[uid] == true) saveRead(uid, false)
     }.let {
         if (it is Result.Fail) it else Result.Ok(EmptyOutput())
@@ -220,9 +226,19 @@ internal class AcervoService(
         return Result.Ok(BookDetails(view, catalog.format(uid, view.format)?.contentHash, view.titleSource))
     }
 
+    /** The format the person asked to open each book with, when it is not the usual one. */
+    private val chosen = mutableMapOf<String, String>()
+
+    /** Makes [uid] open with [format], or with the usual one for `null`. */
+    fun openWith(uid: String, format: String?) {
+        if (format == null) chosen.remove(uid) else chosen[uid] = format
+    }
+
     /** The file of a book the reader opens, and why there is none when there is not. */
     private fun readableFile(catalog: CatalogRows, uid: String): Result<BookFileRow> {
+        val asked = chosen[uid]
         val readable = catalog.files(uid).filter { it.format in BookFormats.READABLE }
+            .sortedWith(compareBy({ it.format != asked }, { BookFormats.ALL.indexOf(it.format) }))
         val file = readable.firstOrNull { it.status != BookStatus.MISSING } ?: readable.firstOrNull()
         return when {
             file != null -> Result.Ok(file)
@@ -273,6 +289,9 @@ internal class AcervoService(
                 state?.page ?: 1,
                 state?.zoom,
                 state?.continuous,
+                file.format,
+                rows.positions.firstOrNull { it.bookUid == uid && it.format == file.format }
+                    ?.let { TextPosition(it.chapter, it.offset) },
             ),
         )
     }
@@ -303,10 +322,12 @@ internal class AcervoService(
         val relPath = pathOf(book, chosen.data)
         val found = files.stat(root, relPath) ?: return fail(ErrorCode.FILE_MISSING, FILE_GONE)
         val version = "${found.size}-${found.modifiedMs}"
-        return Result.Ok(BookLocation(joinPath(root, relPath), shownTitle(book), version))
+        return Result.Ok(BookLocation(joinPath(root, relPath), shownTitle(book), version, chosen.data.format))
     }
 
     suspend fun canWrite() = session.canWrite()
+
+    fun <T> unsupported(): Result<T> = fail(ErrorCode.UNSUPPORTED_FILE, NOT_OPENED_YET)
 
     /** Gives a book the name the person chose, which no scan changes; `null` goes back to the name of its files. */
     suspend fun rename(uid: String, title: String?): Result<EmptyOutput> {
@@ -345,6 +366,22 @@ internal class AcervoService(
             val before = rows.states.firstOrNull { it.bookUid == uid && it.openedAt != null }?.page
             if (reachedEnd(before, page, pages)) saveRead(uid, true)
             saveState(BookStateRow(uid, page.coerceAtLeast(1), zoom, continuous, now))
+        }
+        return if (saved is Result.Fail) saved else Result.Ok(EmptyOutput())
+    }
+
+    /**
+     * Remembers where the person is in a flowing book: the place in the text, which the other devices read, and how far
+     * into the book it is. Coming to the end marks the book as read.
+     */
+    suspend fun savePlace(place: BookPositionRow, page: Int, continuous: Boolean?): Result<EmptyOutput> {
+        val saved = session.changing { now ->
+            val rows = rows()
+            if (rows.books.none { it.uid == place.bookUid && !it.deleted }) return@changing
+            val before = rows.positions.firstOrNull { it.bookUid == place.bookUid && it.format == place.format }
+            if (place.fraction >= 1.0 && (before?.fraction ?: 0.0) < 1.0) saveRead(place.bookUid, true)
+            savePosition(place)
+            saveState(BookStateRow(place.bookUid, page, null, continuous, now))
         }
         return if (saved is Result.Fail) saved else Result.Ok(EmptyOutput())
     }
