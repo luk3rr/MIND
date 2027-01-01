@@ -9,6 +9,10 @@
 
 set -euo pipefail
 
+# A git hook hands down the repository it runs for, and the commands below must act on the source of MuPDF only.
+# shellcheck disable=SC2046
+unset $(git rev-parse --local-env-vars)
+
 VERSION=$(sed -n 's/^mupdf = "\(.*\)"/\1/p' "$(dirname "${BASH_SOURCE[0]}")/../gradle/libs.versions.toml")
 COMMIT=8ad45e92f0935d3d87f1db3f873086472a5e1b24
 REPOSITORY=https://github.com/ArtifexSoftware/mupdf.git
