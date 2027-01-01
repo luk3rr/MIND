@@ -17,6 +17,7 @@ import com.luk3rr.mind.core.fsrs.Iso
 import com.luk3rr.mind.core.store.NewSession
 import com.luk3rr.mind.core.store.WorkspaceWriter
 import kotlin.math.max
+import kotlin.math.min
 
 /** An automatic session left paused this long is over; the next activity starts a new one. */
 internal const val SESSION_GAP_MS = 10 * 60_000L
@@ -24,16 +25,38 @@ internal const val SESSION_GAP_MS = 10 * 60_000L
 /** How often the open interval is saved while the timer runs. */
 internal const val FLUSH_MS = 30_000L
 
+/** No tick for this long while the app was ticking: the computer slept or the app was frozen. */
+internal const val STALL_MS = 60_000L
+
+/** The shortest and the longest stretch that is offered back after the idle limit. */
+internal const val MIN_OFFER_MS = 60_000L
+internal const val MAX_OFFER_MS = 60 * 60_000L
+
 private const val MS_PER_SECOND = 1_000L
+
+/** How long the automatic counting goes on without any sign of the person, by what they are doing. */
+internal data class TimeLimits(val studySeconds: Int, val readingSeconds: Int) {
+    fun millisOf(source: TimeSource): Long =
+        (if (source == TimeSource.READING) readingSeconds else studySeconds) * MS_PER_SECOND
+}
+
+/** What an interval is about. */
+internal data class TimeTarget(val source: TimeSource, val topicId: Int? = null, val materialId: Int? = null)
+
+/** A stretch after the idle limit that was not counted, which the person may ask to count. */
+internal data class MissedStretch(val from: Long, val millis: Long, val target: TimeTarget)
 
 /** The interval that is being counted now: its row in the database and when it started. */
 internal class OpenInterval(val id: Long, val startedAt: Long, val day: String, val source: TimeSource)
 
 /**
  * The state machine of the study timer: a manual timer
- * and an automatic counting driven by study activity, pauses by hand, by lost focus and by idleness, and sessions
- * saved as intervals. It knows nothing about screens or timers: the clock and the time zone are injected, and the
- * rows are written through the [WorkspaceWriter] each call receives, so a call is one transaction.
+ * and an automatic counting driven by study activity, pauses by hand, by lost focus, by leaving the screen and by
+ * idleness, and sessions saved as intervals. It knows nothing about screens or timers: the clock and the time zone are
+ * injected, and the rows are written through the [WorkspaceWriter] each call receives, so a call is one transaction.
+ *
+ * The automatic counting runs for at most the idle limit after the last sign of the person. What goes by after that is
+ * offered back ([missed]) when they return. Every operation applies the limit before it writes anything.
  */
 // One function per operation of the timer, plus the small steps they share.
 @Suppress("TooManyFunctions")
@@ -56,9 +79,17 @@ internal class TimeEngine(private val clock: Clock, private val tz: TzOffset) {
     /** Seconds of the intervals of the current session that are already closed. */
     var closedSeconds = 0
         private set
+
+    /** The stretches after the idle limit that the person has not answered about. */
+    var missed: List<MissedStretch> = emptyList()
+        private set
     private var lastActivity: Long? = null
     private var pausedAt: Long? = null
     private var lastFlushAt: Long? = null
+    private var lastTickAt: Long? = null
+
+    /** The idle pause the person has not come back from: where the counting stopped, and of what. */
+    private var awaiting: MissedStretch? = null
 
     /** Set by every change the screens must hear about; [takeChanged] reads and clears it. */
     private var changed = false
@@ -71,9 +102,10 @@ internal class TimeEngine(private val clock: Clock, private val tz: TzOffset) {
     }
 
     /** Starts the manual timer, optionally on a topic; with a session already active it changes nothing. */
-    fun start(writer: WorkspaceWriter, topic: Int?, idleSeconds: Int) {
-        expire(writer, idleSeconds)
+    fun start(writer: WorkspaceWriter, topic: Int?, limits: TimeLimits) {
+        expire(writer, limits)
         if (status != TimeStatus.IDLE) return
+        comeBack()
         beginSession(TimeSource.MANUAL, topic, null)
         mode = TimeMode.MANUAL
         openInterval(writer, TimeSource.MANUAL)
@@ -81,17 +113,16 @@ internal class TimeEngine(private val clock: Clock, private val tz: TzOffset) {
     }
 
     /** Pauses the open interval; an automatic session pauses as if the window lost focus. */
-    fun pause(writer: WorkspaceWriter) {
+    fun pause(writer: WorkspaceWriter, limits: TimeLimits) {
+        expire(writer, limits)
         if (status != TimeStatus.RUNNING) return
-        closeInterval(writer)
-        status = TimeStatus.PAUSED
-        pausedReason = if (mode == TimeMode.AUTO) PausedReason.BLUR else PausedReason.MANUAL
-        pausedAt = clock()
-        changed = true
+        suspendAs(writer, if (mode == TimeMode.AUTO) PausedReason.BLUR else PausedReason.MANUAL)
     }
 
-    fun resume(writer: WorkspaceWriter) {
+    fun resume(writer: WorkspaceWriter, limits: TimeLimits) {
+        expire(writer, limits)
         if (status != TimeStatus.PAUSED) return
+        comeBack()
         status = TimeStatus.RUNNING
         pausedReason = null
         pausedAt = null
@@ -101,7 +132,8 @@ internal class TimeEngine(private val clock: Clock, private val tz: TzOffset) {
     }
 
     /** Ends the session: the open interval is closed and the timer goes back to idle. */
-    fun stop(writer: WorkspaceWriter) {
+    fun stop(writer: WorkspaceWriter, limits: TimeLimits) {
+        expire(writer, limits)
         if (status == TimeStatus.IDLE) return
         closeInterval(writer)
         reset()
@@ -109,62 +141,156 @@ internal class TimeEngine(private val clock: Clock, private val tz: TzOffset) {
     }
 
     /**
-     * An interaction on a study screen. It opens an automatic interval, keeps it alive, or moves it to another source,
-     * topic or material. While the manual timer runs it is absorbed (counted once), and while it is paused by hand
-     * nothing is counted.
+     * A sign of the person on a study screen. It opens an automatic interval, keeps it alive, or moves it to another
+     * source, topic or material. While the manual timer runs it is absorbed (counted once), and while it is paused by
+     * hand nothing is counted.
      */
-    fun activity(writer: WorkspaceWriter, source: TimeSource, topic: Int?, material: Int?, idleSeconds: Int) {
+    fun activity(writer: WorkspaceWriter, target: TimeTarget, limits: TimeLimits) {
         val now = clock()
-        expire(writer, idleSeconds)
+        expire(writer, limits)
         if (mode == TimeMode.MANUAL) {
             if (status == TimeStatus.RUNNING) lastActivity = now
             return
         }
-        val same =
-            status == TimeStatus.RUNNING && open?.source == source && topicId == topic && materialId == material
+        comeBack()
+        val same = status == TimeStatus.RUNNING && open?.source == target.source &&
+            topicId == target.topicId && materialId == target.materialId
         lastActivity = now
         if (same) return
         if (status == TimeStatus.RUNNING) closeInterval(writer)
-        if (status == TimeStatus.IDLE) beginSession(source, topic, material)
-        topicId = topic
-        materialId = material
+        if (status == TimeStatus.IDLE) beginSession(target.source, target.topicId, target.materialId)
+        topicId = target.topicId
+        materialId = target.materialId
         mode = TimeMode.AUTO
         status = TimeStatus.RUNNING
         pausedReason = null
         pausedAt = null
-        openInterval(writer, source)
+        openInterval(writer, target.source)
         changed = true
+    }
+
+    /** The person left the screen where [source] (and [material], when reading) was being counted. */
+    fun leave(writer: WorkspaceWriter, source: TimeSource, material: Int?, limits: TimeLimits) {
+        expire(writer, limits)
+        val waiting = awaiting
+        if (waiting != null && waiting.target.source == source && waiting.target.materialId == material) comeBack()
+        if (mode != TimeMode.AUTO || status != TimeStatus.RUNNING) return
+        if (open?.source != source || materialId != material) return
+        suspendAs(writer, PausedReason.LEFT)
     }
 
     /** The window lost focus: the automatic counting pauses until the next interaction. */
-    fun blur(writer: WorkspaceWriter, idleSeconds: Int) {
-        val now = clock()
-        expire(writer, idleSeconds)
-        if (mode != TimeMode.AUTO || status != TimeStatus.RUNNING) return
-        closeInterval(writer)
-        status = TimeStatus.PAUSED
-        pausedReason = PausedReason.BLUR
-        pausedAt = now
-        changed = true
+    fun blur(writer: WorkspaceWriter, limits: TimeLimits) {
+        expire(writer, limits)
+        if (mode != TimeMode.AUTO) {
+            flush(writer)
+            return
+        }
+        if (status == TimeStatus.RUNNING) suspendAs(writer, PausedReason.BLUR)
+    }
+
+    /** The person went to study elsewhere: whatever is running here stops, so that time is counted only once. */
+    fun yield(writer: WorkspaceWriter, limits: TimeLimits) {
+        expire(writer, limits)
+        if (status == TimeStatus.RUNNING) suspendAs(writer, PausedReason.LEFT)
     }
 
     /** Closes everything before the workspace or the app goes away. */
-    fun shutdown(writer: WorkspaceWriter) {
+    fun shutdown(writer: WorkspaceWriter, limits: TimeLimits) {
+        expire(writer, limits)
         if (status == TimeStatus.IDLE) return
-        closeInterval(writer, endOfActivity(clock()))
+        closeInterval(writer)
         reset()
     }
 
     /** Looks for idleness and writes the open interval when it is time; the app calls it every few seconds. */
-    fun tick(writer: WorkspaceWriter, idleSeconds: Int) {
+    fun tick(writer: WorkspaceWriter, limits: TimeLimits) {
         val now = clock()
-        expire(writer, idleSeconds)
+        expire(writer, limits)
+        lastTickAt = now
         val last = lastFlushAt
         if (open != null && (last == null || now - last >= FLUSH_MS)) flush(writer)
     }
 
-    /** Writes the open interval, splitting it when the study day turned over. */
-    fun flush(writer: WorkspaceWriter) {
+    /** Applies the limit and writes the open interval as it is now. */
+    fun save(writer: WorkspaceWriter, limits: TimeLimits) {
+        expire(writer, limits)
+        flush(writer)
+    }
+
+    /** Applies the idle limit, the sleep of the computer and the end of a long-paused automatic session. */
+    fun expire(writer: WorkspaceWriter, limits: TimeLimits) {
+        val now = clock()
+        val slept = lastTickAt?.takeIf { now - it > STALL_MS }
+        if (slept != null) lastTickAt = now
+        if (mode != TimeMode.AUTO) return
+        val active = lastActivity
+        val paused = pausedAt
+        val current = open
+        if (status == TimeStatus.RUNNING && active != null && current != null) {
+            val limit = active + limits.millisOf(current.source)
+            // A sleeping computer was not being read on, whatever the limit says; nothing of it is offered back.
+            val awake = slept?.let { max(it, active) }
+            val idle = now > limit
+            if (!idle && awake == null) return
+            val end = min(limit, awake ?: limit)
+            val target = TimeTarget(current.source, topicId, materialId)
+            closeInterval(writer, end)
+            status = TimeStatus.PAUSED
+            pausedReason = PausedReason.IDLE
+            pausedAt = end
+            awaiting = if (awake == null) MissedStretch(end, 0, target) else null
+            changed = true
+        } else if (status == TimeStatus.PAUSED && paused != null && now - paused > SESSION_GAP_MS) {
+            reset()
+            changed = true
+        }
+    }
+
+    /** Counts the stretches the person said they were studying. */
+    fun acceptMissed(writer: WorkspaceWriter) {
+        missed.forEach { stretch ->
+            val seconds = (stretch.millis / MS_PER_SECOND).toInt()
+            writer.insertSession(
+                NewSession(
+                    Iso.format(stretch.from),
+                    Iso.format(stretch.from + stretch.millis),
+                    seconds,
+                    stretch.target.source.wire(),
+                    StudyDay.of(stretch.from, tz),
+                    stretch.target.materialId,
+                    stretch.target.topicId,
+                ),
+            )
+        }
+        dismissMissed()
+    }
+
+    fun dismissMissed() {
+        if (missed.isEmpty()) return
+        missed = emptyList()
+        changed = true
+    }
+
+    /** The person is back after an idle pause: what went by since the counting stopped is offered to them. */
+    private fun comeBack() {
+        val waiting = awaiting ?: return
+        awaiting = null
+        val gone = clock() - waiting.from
+        if (gone < MIN_OFFER_MS || gone > MAX_OFFER_MS) return
+        missed = missed + waiting.copy(millis = gone)
+        changed = true
+    }
+
+    private fun suspendAs(writer: WorkspaceWriter, reason: PausedReason) {
+        closeInterval(writer)
+        status = TimeStatus.PAUSED
+        pausedReason = reason
+        pausedAt = clock()
+        changed = true
+    }
+
+    private fun flush(writer: WorkspaceWriter) {
         val current = open ?: return
         val now = clock()
         lastFlushAt = now
@@ -174,32 +300,6 @@ internal class TimeEngine(private val clock: Clock, private val tz: TzOffset) {
             return
         }
         writeOpen(writer, now)
-    }
-
-    /** Applies the idle limit and the end of a long-paused automatic session. */
-    fun expire(writer: WorkspaceWriter, idleSeconds: Int) {
-        if (mode != TimeMode.AUTO) return
-        val now = clock()
-        val active = lastActivity
-        val paused = pausedAt
-        if (status == TimeStatus.RUNNING && active != null) {
-            if (now - active > idleSeconds * MS_PER_SECOND) {
-                closeInterval(writer, active)
-                status = TimeStatus.PAUSED
-                pausedReason = PausedReason.IDLE
-                pausedAt = active
-                changed = true
-            }
-        } else if (status == TimeStatus.PAUSED && paused != null && now - paused > SESSION_GAP_MS) {
-            reset()
-            changed = true
-        }
-    }
-
-    /** The end of an automatic interval is its last interaction; a manual one runs to [now]. */
-    private fun endOfActivity(now: Long): Long {
-        val last = lastActivity
-        return if (mode == TimeMode.AUTO && last != null && last < now) last else now
     }
 
     private fun beginSession(source: TimeSource, topic: Int?, material: Int?) {

@@ -64,7 +64,7 @@ fun MindShell(
     val section = model.section.takeIf { it in sections } ?: Section.HOJE
     val scope = rememberCoroutineScope()
     ShowAskedPassage(model, models)
-    KeepTimer(core, workspace.id, enabled = !model.readOnly) { models.windows.anyFocused }
+    KeepTimer(core) { models.windows.anyFocused }
     val pictures = remember(core, workspace.id) { PictureLoader(core, workspace.id) }
     LaunchedEffect(core, workspace.id, model.readOnly) {
         if (!model.readOnly) removeUnusedPictures(core, workspace.id)

@@ -79,6 +79,10 @@ enum class PausedReason {
 
     @SerialName("blur")
     BLUR,
+
+    /** The person left the screen that was being counted, or went to study something else. */
+    @SerialName("left")
+    LEFT,
 }
 
 /** Seconds of the day by source. */
@@ -103,6 +107,8 @@ data class TimeState(
     val todaySeconds: Int,
     val goalMinutes: Int,
     val bySource: SecondsBySource,
+    /** Time after the idle limit that was not counted and is offered to the person; `null` when there is none. */
+    val missedSeconds: Int? = null,
 ) {
     init {
         require(activeSeconds >= 0 && todaySeconds >= 0 && goalMinutes >= 0) { "times are not negative" }
@@ -135,7 +141,13 @@ data class TimeActivityInput(
 
 /** The settings of the timer; the limits are checked by the use case. */
 @Serializable
-data class TimeSettings(val dailyGoalMin: Int, val idleSeconds: Int, val autoEnabled: Boolean) {
+data class TimeSettings(
+    val dailyGoalMin: Int,
+    val idleSeconds: Int,
+    val autoEnabled: Boolean,
+    /** The idle limit while reading, of this device. */
+    val readingIdleSeconds: Int = 600,
+) {
     init {
         require(dailyGoalMin in 0..MAX_DAILY_GOAL_MIN) { "dailyGoalMin is 0 to 600" }
         require(idleSeconds in MIN_IDLE_SECONDS..MAX_IDLE_SECONDS) { "idleSeconds is 30 to 600" }
@@ -149,6 +161,7 @@ data class TimeSaveSettingsInput(
     val dailyGoalMin: Int? = null,
     val idleSeconds: Int? = null,
     val autoEnabled: Boolean? = null,
+    val readingIdleSeconds: Int? = null,
 ) {
     init {
         require(workspaceId >= 1) { "workspaceId starts at 1" }
@@ -219,5 +232,13 @@ data class TimeDeleteSessionInput(val workspaceId: Int, val id: Int) {
     init {
         require(workspaceId >= 1) { "workspaceId starts at 1" }
         require(id >= 1) { "id starts at 1" }
+    }
+}
+
+/** `time:leave` input: the person left a study screen; [materialId] says which document when it was the reader. */
+@Serializable
+data class TimeLeaveInput(val workspaceId: Int, val source: ActivitySource, val materialId: Int? = null) {
+    init {
+        require(workspaceId >= 1) { "workspaceId starts at 1" }
     }
 }

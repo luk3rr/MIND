@@ -591,7 +591,7 @@ class ScenarioReplay(
         "time:activity" ->
             call(TimeActivityInput.serializer(), EmptyOutput.serializer(), input) { core.time.activity(it) }
 
-        "time:blur" -> call(WorkspaceOnlyInput.serializer(), EmptyOutput.serializer(), input) { core.time.blur(it) }
+        "time:blur" -> call(WorkspaceOnlyInput.serializer(), EmptyOutput.serializer(), input) { core.time.blur() }
 
         "time:getSettings" ->
             call(WorkspaceOnlyInput.serializer(), TimeSettings.serializer(), input) { core.timeReport.settings(it) }

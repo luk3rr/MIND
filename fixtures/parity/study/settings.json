@@ -323,7 +323,8 @@
       "output": {
         "autoEnabled": true,
         "dailyGoalMin": 60,
-        "idleSeconds": 120
+        "idleSeconds": 120,
+        "readingIdleSeconds": 600
       },
       "tzOffset": 0
     },
@@ -341,7 +342,8 @@
       "output": {
         "autoEnabled": false,
         "dailyGoalMin": 90,
-        "idleSeconds": 60
+        "idleSeconds": 60,
+        "readingIdleSeconds": 600
       },
       "rows": [
         {
@@ -415,7 +417,8 @@
       "output": {
         "autoEnabled": false,
         "dailyGoalMin": 90,
-        "idleSeconds": 60
+        "idleSeconds": 60,
+        "readingIdleSeconds": 600
       },
       "tzOffset": 0
     }

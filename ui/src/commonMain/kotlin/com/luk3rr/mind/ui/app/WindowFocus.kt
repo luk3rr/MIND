@@ -40,13 +40,13 @@ fun windowFocus(isFocused: () -> Boolean): AppFocus = object : AppFocus {
 }
 
 /**
- * While this is in the composition and the app may write, losing the focus pauses the automatic counting. The app
- * keeps the focus while another of its windows has it, which [elsewhere] tells.
+ * While this is in the composition, losing the focus pauses the automatic counting. The app keeps the focus while
+ * another of its windows has it, which [elsewhere] tells.
  */
 @Composable
-fun PauseTimerWhenFocusIsLost(core: CoreApi, workspaceId: Int, enabled: Boolean, elsewhere: () -> Boolean = { false }) {
+fun PauseTimerWhenFocusIsLost(core: CoreApi, elsewhere: () -> Boolean = { false }) {
     val window = LocalWindowInfo.current
-    LaunchedEffect(window, workspaceId, enabled) {
-        if (enabled) core.time.followFocus(workspaceId, windowFocus { window.isWindowFocused || elsewhere() })
+    LaunchedEffect(window, core) {
+        core.time.followFocus(windowFocus { window.isWindowFocused || elsewhere() })
     }
 }

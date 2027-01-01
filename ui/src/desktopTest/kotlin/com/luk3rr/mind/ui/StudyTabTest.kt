@@ -30,6 +30,7 @@ import com.luk3rr.mind.core.contract.StudySaveSettingsInput
 import com.luk3rr.mind.core.contract.StudyTodayInput
 import com.luk3rr.mind.core.contract.TimeActivityInput
 import com.luk3rr.mind.core.contract.TimeDeleteSessionInput
+import com.luk3rr.mind.core.contract.TimeLeaveInput
 import com.luk3rr.mind.core.contract.TimeSaveSettingsInput
 import com.luk3rr.mind.core.contract.TimeSessionsInput
 import com.luk3rr.mind.core.contract.TimeStartInput
@@ -64,6 +65,7 @@ private object NoStudy : StudyApi {
 }
 
 /** The timer is not used by these tests. */
+@Suppress("TooManyFunctions") // one function per operation of the timer
 private object NoTime : TimeApi {
     private val unused = fail(ErrorCode.INTERNAL_ERROR, "not used")
 
@@ -81,9 +83,15 @@ private object NoTime : TimeApi {
 
     override suspend fun activity(input: TimeActivityInput) = unused
 
-    override suspend fun blur(input: WorkspaceOnlyInput) = unused
+    override suspend fun leave(input: TimeLeaveInput) = unused
 
-    override suspend fun tick(input: WorkspaceOnlyInput) = unused
+    override suspend fun blur() = unused
+
+    override suspend fun tick() = unused
+
+    override suspend fun acceptMissed(input: WorkspaceOnlyInput) = unused
+
+    override suspend fun dismissMissed(input: WorkspaceOnlyInput) = unused
 
     override suspend fun shutdown(input: WorkspaceOnlyInput) = unused
 }

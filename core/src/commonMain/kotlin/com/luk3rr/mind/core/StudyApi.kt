@@ -22,6 +22,7 @@ import com.luk3rr.mind.core.contract.StudyTodayInput
 import com.luk3rr.mind.core.contract.StudyUndoOutput
 import com.luk3rr.mind.core.contract.TimeActivityInput
 import com.luk3rr.mind.core.contract.TimeDeleteSessionInput
+import com.luk3rr.mind.core.contract.TimeLeaveInput
 import com.luk3rr.mind.core.contract.TimeSaveSettingsInput
 import com.luk3rr.mind.core.contract.TimeSessionsInput
 import com.luk3rr.mind.core.contract.TimeSettings
@@ -55,7 +56,8 @@ interface StudyApi {
     suspend fun summary(input: WorkspaceOnlyInput): Result<TodaySummary>
 }
 
-/** The study timer: `time:state`, `start`, `pause`, `resume`, `stop`, `activity` and `blur`. */
+/** The study timer: `time:state`, `start`, `pause`, `resume`, `stop`, `activity`, `leave` and `blur`. */
+@Suppress("TooManyFunctions") // one function per operation of the timer
 interface TimeApi {
     suspend fun state(input: WorkspaceOnlyInput): Result<TimeState>
 
@@ -70,14 +72,23 @@ interface TimeApi {
     /** `time:activity`: an interaction in a study screen; it starts or keeps the automatic counting. */
     suspend fun activity(input: TimeActivityInput): Result<EmptyOutput>
 
-    /** `time:blur`: the app lost the focus (the window, or the app went to the background). */
-    suspend fun blur(input: WorkspaceOnlyInput): Result<EmptyOutput>
+    /** `time:leave`: the person left a study screen, so nothing else of it is counted. */
+    suspend fun leave(input: TimeLeaveInput): Result<EmptyOutput>
+
+    /** `time:blur`: the app lost the focus (the window, or the app went to the background). Reaches every timer. */
+    suspend fun blur(): Result<EmptyOutput>
 
     /**
-     * Not a channel: the app calls it every few seconds while a workspace is open. The timer looks for idleness and
-     * saves the interval that is open now and then.
+     * Not a channel: the app calls it every few seconds while it is open. The timers look for idleness and save the
+     * intervals that are open now and then.
      */
-    suspend fun tick(input: WorkspaceOnlyInput): Result<EmptyOutput>
+    suspend fun tick(): Result<EmptyOutput>
+
+    /** Counts the time that went by after the idle limit, which the person says they were studying. */
+    suspend fun acceptMissed(input: WorkspaceOnlyInput): Result<TimeState>
+
+    /** Lets that time go. */
+    suspend fun dismissMissed(input: WorkspaceOnlyInput): Result<TimeState>
 
     /** Not a channel: closes the timer of a workspace before the app or the workspace goes away. */
     suspend fun shutdown(input: WorkspaceOnlyInput): Result<EmptyOutput>

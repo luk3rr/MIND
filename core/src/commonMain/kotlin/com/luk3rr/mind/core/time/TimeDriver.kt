@@ -7,7 +7,6 @@
 package com.luk3rr.mind.core.time
 
 import com.luk3rr.mind.core.TimeApi
-import com.luk3rr.mind.core.contract.WorkspaceOnlyInput
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -25,17 +24,17 @@ interface AppFocus {
 }
 
 /**
- * Calls the `tick` of a workspace every [periodMs] until the coroutine is cancelled. The app runs it in its own scope
- * while the workspace is open, so the timer keeps saving without any screen asking.
+ * Calls `tick` every [periodMs] until the coroutine is cancelled. The app runs it in its own scope while it is open,
+ * so the timers keep saving without any screen asking.
  */
-suspend fun TimeApi.runTicker(workspaceId: Int, periodMs: Long = TICK_MS) {
+suspend fun TimeApi.runTicker(periodMs: Long = TICK_MS) {
     while (currentCoroutineContext().isActive) {
         delay(periodMs)
-        tick(WorkspaceOnlyInput(workspaceId))
+        tick()
     }
 }
 
-/** Calls `blur` of a workspace every time the app loses the focus, until the coroutine is cancelled. */
-suspend fun TimeApi.followFocus(workspaceId: Int, focus: AppFocus) {
-    focus.lost.collect { blur(WorkspaceOnlyInput(workspaceId)) }
+/** Calls `blur` every time the app loses the focus, until the coroutine is cancelled. */
+suspend fun TimeApi.followFocus(focus: AppFocus) {
+    focus.lost.collect { blur() }
 }

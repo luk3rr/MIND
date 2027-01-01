@@ -42,16 +42,32 @@ internal class TimeEngines(private val stores: OpenWorkspaces, val clock: Clock,
 
     fun engine(workspaceId: Int): TimeEngine = engines.getOrPut(workspaceId) { TimeEngine(clock, tz) }
 
+    /** The workspaces that have a timer. */
+    val ids: List<Int> get() = engines.keys.toList()
+
     /** Runs a use case with the engine and the settings of a workspace, then tells the screens if something changed. */
     suspend fun <T> run(
         workspaceId: Int,
         block: suspend (WritableWorkspaceStore, TimeEngine, TimeSettings) -> Result<T>,
     ): Result<T> = stores.writing(workspaceId) { store ->
         val engine = engine(workspaceId)
-        val settings = TimeSettingsRules.read(store.meta())
+        val settings = TimeSettingsRules.read(store.meta(), appValues())
         val result = block(store, engine, settings)
         if (engine.takeChanged()) events.tryEmit(stateOf(store, engine, settings))
         result
+    }
+
+    /** The settings of this device, from `app.db`. */
+    suspend fun appValues(): Map<String, String> = stores.appStore().settingValues()
+
+    /** Stops every other timer: the person studies one thing at a time. */
+    suspend fun yieldAllBut(workspaceId: Int) {
+        ids.filter { it != workspaceId }.forEach { other ->
+            run(other) { store, engine, settings ->
+                store.write { engine.yield(this, settings.limits) }
+                Result.Ok(Unit)
+            }
+        }
     }
 
     /** What the screen shows: the timer, plus the time of today (stored, and the open interval as it is now). */
@@ -75,6 +91,7 @@ internal class TimeEngines(private val stores: OpenWorkspaces, val clock: Clock,
             topicId = engine.topicId,
             materialId = engine.materialId,
             todaySeconds = seconds.values.sum(),
+            missedSeconds = (engine.missed.sumOf { it.millis } / MS_PER_SECOND).toInt().takeIf { it > 0 },
             goalMinutes = settings.dailyGoalMin,
             bySource =
             SecondsBySource(
@@ -93,7 +110,8 @@ internal class TimeEngines(private val stores: OpenWorkspaces, val clock: Clock,
 
     /** The timer of a workspace is closed and forgotten (the app is going away, or the workspace was closed). */
     suspend fun shutdown(workspaceId: Int): Result<Unit> = stores.writing(workspaceId) { store ->
-        engines.remove(workspaceId)?.let { engine -> store.write { engine.shutdown(this) } }
+        val limits = TimeSettingsRules.read(store.meta(), appValues()).limits
+        engines.remove(workspaceId)?.let { engine -> store.write { engine.shutdown(this, limits) } }
         Result.Ok(Unit)
     }
 }

@@ -124,11 +124,11 @@
       "note": "more than the idle limit later: paused by idleness",
       "ok": true,
       "output": {
-        "activeSeconds": 180,
+        "activeSeconds": 300,
         "bySource": {
           "cards": 180,
           "manual": 0,
-          "practice": 0,
+          "practice": 120,
           "reading": 0
         },
         "goalMinutes": 60,
@@ -138,7 +138,7 @@
         "source": "practice",
         "startedAt": null,
         "status": "paused",
-        "todaySeconds": 180,
+        "todaySeconds": 300,
         "topicId": null
       },
       "tzOffset": 0
@@ -156,7 +156,7 @@
         "bySource": {
           "cards": 180,
           "manual": 0,
-          "practice": 0,
+          "practice": 120,
           "reading": 0
         },
         "goalMinutes": 60,
@@ -166,17 +166,17 @@
         "source": null,
         "startedAt": null,
         "status": "idle",
-        "todaySeconds": 180,
+        "todaySeconds": 300,
         "topicId": null
       },
       "rows": {
         "studySession": [
           {
             "day": "2026-03-11",
-            "endedAt": "2026-03-11T14:05:00.000Z",
+            "endedAt": "2026-03-11T14:07:00.000Z",
             "id": 60,
             "materialId": null,
-            "seconds": 0,
+            "seconds": 120,
             "source": "practice",
             "startedAt": "2026-03-11T14:05:00.000Z",
             "topicId": null
@@ -238,10 +238,10 @@
         "sessions": [
           {
             "day": "2026-03-11",
-            "endedAt": "2026-03-11T14:05:00.000Z",
+            "endedAt": "2026-03-11T14:07:00.000Z",
             "id": 60,
             "materialTitle": null,
-            "seconds": 0,
+            "seconds": 120,
             "source": "practice",
             "startedAt": "2026-03-11T14:05:00.000Z",
             "topicName": null

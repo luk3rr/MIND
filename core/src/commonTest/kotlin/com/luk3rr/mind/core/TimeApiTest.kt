@@ -8,9 +8,11 @@ package com.luk3rr.mind.core
 
 import com.luk3rr.mind.core.contract.ActivitySource
 import com.luk3rr.mind.core.contract.ErrorCode
+import com.luk3rr.mind.core.contract.PausedReason
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.TimeActivityInput
 import com.luk3rr.mind.core.contract.TimeDeleteSessionInput
+import com.luk3rr.mind.core.contract.TimeLeaveInput
 import com.luk3rr.mind.core.contract.TimeSaveSettingsInput
 import com.luk3rr.mind.core.contract.TimeSessionsInput
 import com.luk3rr.mind.core.contract.TimeSource
@@ -107,11 +109,11 @@ class TimeApiTest {
         val core = core()
         core.time.activity(TimeActivityInput(1, ActivitySource.CARDS))
         now += MINUTE
-        core.time.blur(W)
+        core.time.blur()
         assertEquals(TimeStatus.PAUSED, core.time.state(W).data().status)
         core.time.activity(TimeActivityInput(1, ActivitySource.CARDS))
         now += 40_000
-        core.time.tick(W)
+        core.time.tick()
         core.time.shutdown(W)
         assertEquals(TimeStatus.IDLE, core.time.state(W).data().status)
     }
@@ -188,5 +190,39 @@ class TimeApiTest {
         val other = WorkspaceOnlyInput(2)
         assertEquals(ErrorCode.WORKSPACE_NOT_FOUND, assertIs<Result.Fail>(core.time.state(other)).error.code)
         assertEquals(ErrorCode.WORKSPACE_NOT_FOUND, assertIs<Result.Fail>(core.time.shutdown(other)).error.code)
+    }
+
+    @Test
+    fun theReadingLimitIsASettingOfTheDevice() = runTest {
+        val core = core()
+        assertEquals(600, core.timeReport.settings(W).data().readingIdleSeconds)
+        val saved = core.timeReport.saveSettings(TimeSaveSettingsInput(1, readingIdleSeconds = 900)).data()
+        assertEquals(900, saved.readingIdleSeconds)
+        assertEquals(900, core.timeReport.settings(W).data().readingIdleSeconds)
+        val refused =
+            assertIs<Result.Fail>(core.timeReport.saveSettings(TimeSaveSettingsInput(1, readingIdleSeconds = 5)))
+        assertEquals(listOf("readingIdleSeconds"), refused.error.fields?.map { it.field })
+    }
+
+    @Test
+    fun theTimeAfterTheLimitIsOfferedAndCanBeCounted() = runTest {
+        val core = core()
+        core.time.activity(TimeActivityInput(1, ActivitySource.READING, materialId = 5))
+        repeat(15 * 12) {
+            now += 5_000
+            core.time.tick()
+        }
+        core.time.activity(TimeActivityInput(1, ActivitySource.READING, materialId = 5))
+        assertEquals(300, core.time.state(W).data().missedSeconds)
+        assertEquals(900, core.time.acceptMissed(W).data().todaySeconds)
+        assertNull(core.time.dismissMissed(W).data().missedSeconds)
+    }
+
+    @Test
+    fun leavingTheReaderPausesWithTheReason() = runTest {
+        val core = core()
+        core.time.activity(TimeActivityInput(1, ActivitySource.READING, materialId = 5))
+        core.time.leave(TimeLeaveInput(1, ActivitySource.READING, 5))
+        assertEquals(PausedReason.LEFT, core.time.state(W).data().pausedReason)
     }
 }

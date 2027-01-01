@@ -26,6 +26,7 @@ private val KNOWN = KnownMigrations(app = listOf("a0"), workspace = emptyList())
 
 /** The registry and the folders of a data folder, kept in memory; a failure leaves everything as it was. */
 internal class MemoryApp {
+    private val settings = mutableMapOf<String, String>()
     val rows = mutableListOf(WorkspaceRow(1, "One", "one", "2026-01-01T00:00:00.000Z"))
     val keys = mutableMapOf(1 to "one")
     val folders = mutableSetOf("one")
@@ -41,6 +42,8 @@ internal class MemoryApp {
             keys.any { (id, other) -> other == key && id != exceptId }
 
         override suspend fun appliedMigrations() = listOf("a0")
+
+        override suspend fun settingValues(): Map<String, String> = settings.toMap()
 
         override suspend fun <T> write(block: AppWriter.() -> T): T {
             val savedRows = rows.toList()
@@ -62,6 +65,10 @@ internal class MemoryApp {
     }
 
     private inner class Writer : AppWriter {
+        override fun saveSetting(key: String, value: String) {
+            settings[key] = value
+        }
+
         override fun insertWorkspace(name: String, nameKey: String, folder: String, createdAt: String): Int {
             check(!failInsert) { "the registry is locked" }
             val id = nextId++

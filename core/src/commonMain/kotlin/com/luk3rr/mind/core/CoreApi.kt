@@ -225,7 +225,6 @@ class DefaultCoreApi(
     override val study: StudyApi = StudyApiImpl(stores, nowMs, tzOffset)
     private val timers = TimeEngines(stores, nowMs, tzOffset)
     override val time: TimeApi = TimeApiImpl(timers)
-    override val timeReport: TimeReportApi = TimeReportApiImpl(stores, timers)
     override val stats: StatsApi = StatsApiImpl(stores, nowMs, tzOffset)
     override val practice: PracticeApi = PracticeApiImpl(stores, nowMs, tzOffset)
     override val pretest: PretestApi = PretestApiImpl(stores, nowMs, tzOffset, ids)
@@ -236,6 +235,7 @@ class DefaultCoreApi(
         WorkspaceRegistry(factory, dataDir, stores, timers, nowMs, ids, normalizer) {
             folder.claimed() && !writer.active()
         }
+    override val timeReport: TimeReportApi = TimeReportApiImpl(stores, timers, registry)
 
     private val collectionsArchiver =
         com.luk3rr.mind.core.collections.CollectionsArchiver(factory.collectionsCopies(dataDir), appVersion, nowMs)

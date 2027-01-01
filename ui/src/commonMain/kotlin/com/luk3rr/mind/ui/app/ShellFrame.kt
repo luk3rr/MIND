@@ -115,11 +115,9 @@ private fun BottomMenu(selected: Section, onSelect: (Section) -> Unit, entries: 
     }
 }
 
-/** While the app may write, the study timer pauses without focus, looks for idleness and saves as it goes. */
+/** While the app is open, the study timers pause without focus, look for idleness and save as they go. */
 @Composable
-internal fun KeepTimer(core: CoreApi, workspaceId: Int, enabled: Boolean, focused: () -> Boolean) {
-    PauseTimerWhenFocusIsLost(core, workspaceId, enabled, focused)
-    LaunchedEffect(enabled, workspaceId) {
-        if (enabled) core.time.runTicker(workspaceId)
-    }
+internal fun KeepTimer(core: CoreApi, focused: () -> Boolean) {
+    PauseTimerWhenFocusIsLost(core, focused)
+    LaunchedEffect(core) { core.time.runTicker() }
 }

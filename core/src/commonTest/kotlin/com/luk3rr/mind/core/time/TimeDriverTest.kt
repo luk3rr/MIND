@@ -31,7 +31,7 @@ class TimeDriverTest {
         val store = MemoryWorkspace()
         val core = openCore(store) { now }
         core.time.activity(TimeActivityInput(1, ActivitySource.CARDS))
-        val ticker = launch { core.time.runTicker(1) }
+        val ticker = launch { core.time.runTicker() }
         now += 40_000
         advanceTimeBy(TICK_MS + 1)
         runCurrent()
@@ -46,7 +46,6 @@ class TimeDriverTest {
         val lost = MutableSharedFlow<Unit>()
         val follower = launch {
             core.time.followFocus(
-                1,
                 object : AppFocus {
                     override val lost = lost
                 },

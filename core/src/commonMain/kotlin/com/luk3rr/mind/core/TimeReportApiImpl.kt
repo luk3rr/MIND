@@ -28,7 +28,9 @@ import com.luk3rr.mind.core.contract.fail
 import com.luk3rr.mind.core.store.WorkspaceStore
 import com.luk3rr.mind.core.time.TimeEngines
 import com.luk3rr.mind.core.time.TimeSettingsRules
+import com.luk3rr.mind.core.time.limits
 import com.luk3rr.mind.core.time.wire
+import com.luk3rr.mind.core.workspaces.WorkspaceRegistry
 import kotlin.math.floor
 
 private const val DAY_MS = 86_400_000L
@@ -36,20 +38,33 @@ private const val DEFAULT_SESSIONS = 50
 private const val HALF = 0.5
 
 /** What the study timer left behind: the settings, the intervals and the time by day, topic and material. */
-internal class TimeReportApiImpl(private val stores: OpenWorkspaces, private val engines: TimeEngines) : TimeReportApi {
+internal class TimeReportApiImpl(
+    private val stores: OpenWorkspaces,
+    private val engines: TimeEngines,
+    private val registry: WorkspaceRegistry,
+) : TimeReportApi {
     override suspend fun settings(input: WorkspaceOnlyInput): Result<TimeSettings> =
-        stores.reading(input.workspaceId) { Result.Ok(TimeSettingsRules.read(it.meta())) }
+        stores.reading(input.workspaceId) { Result.Ok(TimeSettingsRules.read(it.meta(), engines.appValues())) }
 
     override suspend fun saveSettings(input: TimeSaveSettingsInput): Result<TimeSettings> =
         engines.run(input.workspaceId) { store, engine, _ ->
-            val saved = TimeSettingsRules.save(store, input)
-            if (saved is Result.Ok) engine.touch()
-            saved
+            val problems = TimeSettingsRules.problems(input)
+            if (problems.isNotEmpty()) return@run TimeSettingsRules.refuse(problems)
+            if (input.readingIdleSeconds != null) {
+                val device = registry.changing { app ->
+                    TimeSettingsRules.save(app, input)
+                    Result.Ok(Unit)
+                }
+                if (device is Result.Fail) return@run device
+            }
+            TimeSettingsRules.save(store, input)
+            engine.touch()
+            Result.Ok(TimeSettingsRules.read(store.meta(), engines.appValues()))
         }
 
     override suspend fun stats(input: TimeStatsInput): Result<TimeStats> =
-        engines.run(input.workspaceId) { store, engine, _ ->
-            store.write { engine.flush(this) }
+        engines.run(input.workspaceId) { store, engine, settings ->
+            store.write { engine.save(this, settings.limits) }
             Result.Ok(statsOf(store, input.days))
         }
 

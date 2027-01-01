@@ -106,6 +106,7 @@ import com.luk3rr.mind.core.contract.StudyTodayInput
 import com.luk3rr.mind.core.contract.StudyUndoOutput
 import com.luk3rr.mind.core.contract.TimeActivityInput
 import com.luk3rr.mind.core.contract.TimeDeleteSessionInput
+import com.luk3rr.mind.core.contract.TimeLeaveInput
 import com.luk3rr.mind.core.contract.TimeMode
 import com.luk3rr.mind.core.contract.TimeSaveSettingsInput
 import com.luk3rr.mind.core.contract.TimeSessionsInput
@@ -219,6 +220,7 @@ class ScriptedStudy(cards: List<CardView>, var failRating: Boolean = false, var 
 }
 
 /** A timer that follows start, pause, resume and stop, and remembers the interactions it was told about. */
+@Suppress("TooManyFunctions") // one function per operation of the timer
 class ScriptedTime : TimeApi {
     val interactions = mutableListOf<Int?>()
     val calls = mutableListOf<String>()
@@ -252,12 +254,18 @@ class ScriptedTime : TimeApi {
         return Result.Ok(EmptyOutput())
     }
 
-    override suspend fun blur(input: WorkspaceOnlyInput): Result<EmptyOutput> {
+    override suspend fun leave(input: TimeLeaveInput) = Result.Ok(EmptyOutput())
+
+    override suspend fun blur(): Result<EmptyOutput> {
         blurs += 1
         return Result.Ok(EmptyOutput())
     }
 
-    override suspend fun tick(input: WorkspaceOnlyInput) = Result.Ok(EmptyOutput())
+    override suspend fun tick() = Result.Ok(EmptyOutput())
+
+    override suspend fun acceptMissed(input: WorkspaceOnlyInput) = move("acceptMissed", status)
+
+    override suspend fun dismissMissed(input: WorkspaceOnlyInput) = move("dismissMissed", status)
 
     override suspend fun shutdown(input: WorkspaceOnlyInput) = Result.Ok(EmptyOutput())
 }
