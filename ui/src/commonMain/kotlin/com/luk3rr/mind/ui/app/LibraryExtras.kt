@@ -12,6 +12,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -32,6 +35,19 @@ enum class MaterialOrder(val label: String) {
         RECENT -> materials
         NAME -> materials.sortedByName { it.title }
         NAME_REVERSED -> materials.sortedByName { it.title }.asReversed()
+    }
+}
+
+private const val MATERIAL_ORDER_KEY = "materials.order"
+
+/** The order of the materials, one for every workspace; this device keeps it. */
+class MaterialSorting(private val memory: SessionMemory? = null) {
+    var order by mutableStateOf(memory.chosen(MATERIAL_ORDER_KEY, MaterialOrder.RECENT))
+        private set
+
+    fun orderBy(next: MaterialOrder) {
+        order = next
+        memory?.savePreference(MATERIAL_ORDER_KEY, next.name)
     }
 }
 

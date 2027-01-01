@@ -104,6 +104,9 @@ class AppModel(
     /** How the person scrolls the PDFs, kept between runs. */
     val readingMode = ReadingMode(memory)
 
+    /** The order of the materials of every workspace. */
+    val materialSorting = MaterialSorting(memory)
+
     /** How wide the panel of the collections is. */
     val collectionsWidth = PanelWidth(memory, "collections-panel-width")
 

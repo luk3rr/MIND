@@ -84,6 +84,7 @@ class BibliotecaModel(
     private val workspaceId: Int,
     /** The originals that come from the paired devices; `null` where synchronization does not exist. */
     val originals: LibraryOriginals? = null,
+    private val sorting: MaterialSorting = MaterialSorting(),
 ) {
     /** The materials whose original file is not on this device. */
     var missing: Set<Int> by mutableStateOf(emptySet())
@@ -124,8 +125,7 @@ class BibliotecaModel(
 
     /** Where the person is in the covers; kept while the chunks of a material are open. */
     val grid = LazyGridState()
-    var order by mutableStateOf(MaterialOrder.RECENT)
-        private set
+    val order: MaterialOrder get() = sorting.order
 
     /** The tags, and which of them narrow the list. */
     val narrowing = MaterialFilterState()
@@ -233,9 +233,7 @@ class BibliotecaModel(
             is Result.Fail -> result.message()
         }
 
-    fun orderBy(next: MaterialOrder) {
-        order = next
-    }
+    fun orderBy(next: MaterialOrder) = sorting.orderBy(next)
 
     var error: String? by mutableStateOf(null)
         private set

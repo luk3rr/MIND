@@ -27,6 +27,8 @@ sealed interface PlanningState {
     data class Ready(val plan: PlanView) : PlanningState
 }
 
+private const val SORT_KEY = "plan.sort"
+
 /**
  * The study planning. There is one for the whole data folder, above the workspaces, so switching workspace keeps it,
  * with the advance that can still be taken back.
@@ -35,8 +37,8 @@ sealed interface PlanningState {
 class PlanningModel(
     private val api: PlanningApi,
     mentionsApi: MentionsApi = object : MentionsApi {},
-    /** Where what the person folded is kept. */
-    memory: SessionMemory? = null,
+    /** Where what the person folded and the order of the cards are kept. */
+    private val memory: SessionMemory? = null,
     /** The workspaces a subject can be linked to. */
     val workspaces: suspend () -> List<WorkspaceInfo> = { emptyList() },
 ) {
@@ -81,8 +83,14 @@ class PlanningModel(
     /** What was typed to find a subject or a task; it stays between the screens of the planning, like the filters. */
     var search by mutableStateOf("")
 
-    /** The order the cards are shown in; like the filters, it stays between the screens of the planning. */
-    var sort by mutableStateOf(PlanSort.MANUAL)
+    /** The order the cards are shown in, in every screen of the planning; this device keeps it. */
+    var sort by mutableStateOf(memory.chosen(SORT_KEY, PlanSort.MANUAL))
+        private set
+
+    fun sortBy(next: PlanSort) {
+        sort = next
+        memory?.savePreference(SORT_KEY, next.name)
+    }
 
     /** Whether a narrow screen shows the filters under the search. */
     var filtersOpen by mutableStateOf(false)
@@ -214,7 +222,6 @@ class PlanningModel(
         organizing = false
         filter = PlanFilter()
         search = ""
-        sort = PlanSort.MANUAL
         closeBoard()
         show(plan)
     }

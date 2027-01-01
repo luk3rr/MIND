@@ -47,6 +47,8 @@ private fun sortName(sort: PlanSort): String = when (sort) {
     PlanSort.DUE_LATEST -> "Prazo mais distante"
     PlanSort.NEWEST -> "Mais recentes"
     PlanSort.OLDEST -> "Mais antigos"
+    PlanSort.NAME -> "Nome (A a Z)"
+    PlanSort.NAME_REVERSED -> "Nome (Z a A)"
 }
 
 private val NARROW_BELOW = 600.dp
@@ -172,7 +174,7 @@ private fun SortChooser(model: PlanningModel) {
         "plan-sort",
         "Ordenar",
         sortName(model.sort),
-        PlanSort.entries.map { sort -> Choice(sortName(sort)) { model.sort = sort } },
+        PlanSort.entries.map { sort -> Choice(sortName(sort)) { model.sortBy(sort) } },
     )
 }
 

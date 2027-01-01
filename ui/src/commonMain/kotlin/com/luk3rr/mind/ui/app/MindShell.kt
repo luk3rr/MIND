@@ -40,23 +40,8 @@ fun MindShell(
     scanQr: (suspend () -> String?)? = null,
 ) {
     val core = checkNotNull(model.core)
-    // The models live outside the layout, so resizing the window (side menu or bottom menu) keeps the session.
     val sync = model.sync
-    val models = remember(workspace.id, sync) {
-        ShellModels(
-            core,
-            workspace.id,
-            nowMs,
-            sync,
-            model.planning,
-            model.readingMode,
-            { screen -> model.filterStore(workspace.id, screen) },
-        ) { target -> model.openMaterial(workspace, target) }.also { models ->
-            model.materialPlaced = { workspaceId, materialId, page ->
-                if (workspaceId == models.workspaceId) models.biblioteca.placed(materialId, page)
-            }
-        }
-    }
+    val models = rememberShellModels(model, workspace, nowMs)
     val sections = Section.entries.filter {
         (it != Section.DISPOSITIVOS || sync != null) && (it != Section.ACERVO || model.acervo.available)
     }

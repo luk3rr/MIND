@@ -6,13 +6,16 @@
 
 package com.luk3rr.mind.ui.app
 
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.luk3rr.mind.core.CoreApi
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.TopicInfo
+import com.luk3rr.mind.core.contract.WorkspaceInfo
 import com.luk3rr.mind.core.contract.WorkspaceOnlyInput
 
 /**
@@ -35,6 +38,7 @@ class ShellModels(
     filters: (String) -> FilterStore = { FilterStore() },
     /** Opens a material of this workspace in a tab of the reader. */
     private val openTab: (ReaderTarget) -> Unit = {},
+    materialSorting: MaterialSorting = MaterialSorting(),
 ) {
     val today = TodayModel(core, workspaceId)
     val study = StudyRunModel(core, workspaceId, nowMs, filters("cards"))
@@ -42,7 +46,8 @@ class ShellModels(
     val time = TimeModel(core, workspaceId, nowMs)
     val stats = StatsModel(core, workspaceId)
     val caderno = CadernoModel(core, workspaceId)
-    val biblioteca = BibliotecaModel(core, workspaceId, sync?.let { LibraryOriginals(it.api, workspaceId) })
+    val biblioteca =
+        BibliotecaModel(core, workspaceId, sync?.let { LibraryOriginals(it.api, workspaceId) }, materialSorting)
     val gerar = GerarModel(core, workspaceId)
     val chat = ChatModel(core, workspaceId)
     val revisao = RevisaoModel(core, workspaceId)
@@ -127,3 +132,27 @@ class ShellModels(
 
 /** The material whose pre-test is open. */
 data class PretestTarget(val materialId: Int, val title: String)
+
+/** The models live outside the layout, so resizing the window (side menu or bottom menu) keeps the session. */
+@Composable
+internal fun rememberShellModels(model: AppModel, workspace: WorkspaceInfo, nowMs: () -> Long): ShellModels {
+    val core = checkNotNull(model.core)
+    val sync = model.sync
+    return remember(workspace.id, sync) {
+        ShellModels(
+            core,
+            workspace.id,
+            nowMs,
+            sync,
+            model.planning,
+            model.readingMode,
+            { screen -> model.filterStore(workspace.id, screen) },
+            { target -> model.openMaterial(workspace, target) },
+            model.materialSorting,
+        ).also { models ->
+            model.materialPlaced = { workspaceId, materialId, page ->
+                if (workspaceId == models.workspaceId) models.biblioteca.placed(materialId, page)
+            }
+        }
+    }
+}

@@ -23,3 +23,11 @@ interface SessionMemory {
 
     fun savePreference(key: String, value: String?) = Unit
 }
+
+/**
+ * The [T] kept by name under [key]; [default] where none was kept or the one kept is no longer offered.
+ */
+internal inline fun <reified T : Enum<T>> SessionMemory?.chosen(key: String, default: T): T {
+    val kept = this?.preference(key)
+    return enumValues<T>().firstOrNull { it.name == kept } ?: default
+}

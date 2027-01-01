@@ -177,6 +177,30 @@ class PlanSortTest {
         assertEquals(listOf("sem", "cedo", "empate", "tarde"), sorted(PlanSort.NEWEST))
         assertEquals(listOf("tarde", "cedo", "empate", "sem"), sorted(PlanSort.OLDEST))
     }
+
+    private fun byName(sort: PlanSort, vararg titles: String) =
+        titles.map { task(it) { copy(title = it) } }.inOrderOf(sort) { it }.map { it.title }
+
+    @Test
+    fun namesThatStartWithNumbersGoByTheValueOfTheNumbers() {
+        val expected = listOf("1. Conjuntos", "2. Limites", "10. Derivadas", "11. Integrais")
+        assertEquals(expected, byName(PlanSort.NAME, "10. Derivadas", "2. Limites", "11. Integrais", "1. Conjuntos"))
+        assertEquals(expected.reversed(), byName(PlanSort.NAME_REVERSED, *expected.toTypedArray()))
+    }
+
+    @Test
+    fun namesIgnoreCaseAndAccentsAndNumbersComeBeforeLetters() {
+        val expected = listOf("3. Vetores", "álgebra", "Biologia", "ética", "Física", "Lista 2", "Lista 10")
+        assertEquals(expected, byName(PlanSort.NAME, *expected.reversed().toTypedArray()))
+    }
+
+    @Test
+    fun cardsOfTheSameNameKeepTheManualOrderBothWays() {
+        val twins = listOf("b" to "Aula", "a" to "Aula").map { (uid, name) -> task(uid) { copy(title = name) } }
+        listOf(PlanSort.NAME, PlanSort.NAME_REVERSED).forEach { sort ->
+            assertEquals(listOf("b", "a"), twins.inOrderOf(sort) { it }.map { it.uid })
+        }
+    }
 }
 
 class PlanSearchTest {
