@@ -90,7 +90,18 @@ data class BookCopyRow(
     val format: String = "pdf",
 )
 
-/** Everything `acervo.db` holds. */
+/** One interval of reading a book of the catalog. [id] names it on this device only. */
+data class BookSessionRow(
+    val id: Long,
+    val bookUid: String,
+    val bookTitle: String,
+    val startedAt: String,
+    val endedAt: String,
+    val seconds: Int,
+    val day: String,
+)
+
+/** Everything `acervo.db` holds, apart from the drawings and the time of reading, which are read on their own. */
 data class AcervoRows(
     val books: List<BookRow> = emptyList(),
     val states: List<BookStateRow> = emptyList(),
@@ -168,6 +179,15 @@ interface AcervoWriter {
     /** Writes drawings on a book as they are now; the creation of one that exists stays. */
     fun saveInk(bookUid: String, rows: List<InkRow>)
 
+    /** Adds an interval of reading under the identifier [uid] and returns the id it has on this device. */
+    fun insertSession(uid: String, bookUid: String, startedAt: String, day: String): Long
+
+    /** Sets when an interval of reading ended and how many seconds it lasted. */
+    fun updateSession(id: Long, endedAt: String, seconds: Int)
+
+    /** Marks an interval of reading as deleted. */
+    fun deleteSession(id: Long, deletedAt: String)
+
     /** Who this data folder writes as. */
     fun device(): String
 }
@@ -177,6 +197,9 @@ interface AcervoStore : AutoCloseable {
     suspend fun appliedMigrations(): List<String>
 
     suspend fun rows(): AcervoRows
+
+    /** The intervals of reading from [firstDay] on that were not deleted, the newest first. */
+    suspend fun sessions(firstDay: String): List<BookSessionRow> = emptyList()
 
     /** The drawings on a book, erased ones included, the oldest first. */
     suspend fun ink(bookUid: String): List<InkRow> = emptyList()

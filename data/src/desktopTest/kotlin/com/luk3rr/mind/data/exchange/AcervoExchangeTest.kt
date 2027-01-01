@@ -75,6 +75,12 @@ private class Shelf(root: File, val name: String) {
         return merged
     }
 
+    fun readingSeconds(): List<Int> = opened { store -> store.sessions("").map { it.seconds }.sorted() }
+
+    /** The id on this device of the interval of [book] that lasted [seconds]. */
+    fun sessionId(book: String, seconds: Int): Long =
+        opened { store -> store.sessions("").single { it.bookUid == book && it.seconds == seconds }.id }
+
     fun content(): List<String> = exchange { it.export(null, "") }.changes
         .map { "${it.entity} ${it.uid} ${it.stamp} ${it.device} ${it.values.toSortedMap()}" }
         .sorted()
@@ -185,6 +191,26 @@ class AcervoExchangeTest {
         assertEquals(pc.rows().formats, there.formats)
         assertEquals(pc.rows().positions, there.positions)
         assertTrue(there.files.isEmpty() && there.wishes.isEmpty())
+    }
+
+    @Test
+    fun theTimeOfReadingAddsUpAndADeletedIntervalStaysDeleted() {
+        val pc = Shelf(root, "pc")
+        val tablet = Shelf(root, "tablet")
+        pc.write { updateSession(insertSession("s1", "b1", AT, "2026-12-09"), AT, 60) }
+        tablet.write { updateSession(insertSession("s2", "b1", AT, "2026-12-09"), AT, 90) }
+        settle(listOf(pc, tablet))
+        assertEquals(listOf(60, 90), pc.readingSeconds())
+        assertEquals(listOf(60, 90), tablet.readingSeconds())
+        // The tablet writes the interval later than the removal, and the removal still wins.
+        val removed = pc.sessionId("b1", 60)
+        val written = tablet.sessionId("b1", 60)
+        pc.write { deleteSession(removed, AT) }
+        tablet.now = pc.now + 5_000
+        tablet.write { updateSession(written, AT, 600) }
+        settle(listOf(pc, tablet))
+        assertEquals(listOf(90), pc.readingSeconds())
+        assertEquals(listOf(90), tablet.readingSeconds())
     }
 
     @Test

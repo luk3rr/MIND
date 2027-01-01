@@ -12,8 +12,8 @@ Verificação: `make check` local e o CI verde na `main` ao fim de cada unidade.
 - [x] T-2.3 Motivo da pausa, oferta e ajuste do limite de leitura (FR-3, FR-6)
 
 ## U3: livros do Acervo
-- [ ] T-3.1 `book_session`, migração, protocolo 12, fixtures e docs (B-3, FR-7)
-- [ ] T-3.2 Totais, relatórios e sessões com os livros (D-3)
+- [x] T-3.1 `book_session`, migração, protocolo 12, fixtures e docs (B-3, FR-7)
+- [x] T-3.2 Totais, relatórios e sessões com os livros (D-3)
 
 ## U4: sessões
 - [ ] T-4.1 Listar todas, editar a duração, apagar (FR-8)

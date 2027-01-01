@@ -6,6 +6,7 @@
 
 package com.luk3rr.mind.core
 
+import com.luk3rr.mind.core.contract.BookActivityInput
 import com.luk3rr.mind.core.contract.Calibration
 import com.luk3rr.mind.core.contract.EmptyOutput
 import com.luk3rr.mind.core.contract.MaterialStats
@@ -74,6 +75,18 @@ interface TimeApi {
 
     /** `time:leave`: the person left a study screen, so nothing else of it is counted. */
     suspend fun leave(input: TimeLeaveInput): Result<EmptyOutput>
+
+    /** A sign of the person on a book of the catalog. */
+    suspend fun bookActivity(input: BookActivityInput): Result<EmptyOutput> = Result.Ok(EmptyOutput())
+
+    /** The person closed the book. */
+    suspend fun leaveBook(bookUid: String): Result<EmptyOutput> = Result.Ok(EmptyOutput())
+
+    /** The timer of the books, for a book read with no workspace open. */
+    suspend fun bookState(): TimeState? = null
+
+    /** Counts, or lets go, the time on a book that went by after the idle limit. */
+    suspend fun answerBookMissed(count: Boolean): Result<EmptyOutput> = Result.Ok(EmptyOutput())
 
     /** `time:blur`: the app lost the focus (the window, or the app went to the background). Reaches every timer. */
     suspend fun blur(): Result<EmptyOutput>

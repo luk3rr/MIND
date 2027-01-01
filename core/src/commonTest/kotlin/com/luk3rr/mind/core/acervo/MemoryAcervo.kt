@@ -80,6 +80,13 @@ internal class MemoryAcervo(val planning: MemoryPlanning = MemoryPlanning()) : S
 
         override fun saveInk(bookUid: String, rows: List<InkRow>) = error("the catalog tests draw nothing")
 
+        override fun insertSession(uid: String, bookUid: String, startedAt: String, day: String): Long =
+            error("the catalog tests count no time")
+
+        override fun updateSession(id: Long, endedAt: String, seconds: Int) = error("the catalog tests count no time")
+
+        override fun deleteSession(id: Long, deletedAt: String) = error("the catalog tests count no time")
+
         override fun updateBook(uid: String, relPath: String, title: String, contentHash: String?) =
             edit(uid) { copy(relPath = relPath, title = title, contentHash = contentHash) }
 

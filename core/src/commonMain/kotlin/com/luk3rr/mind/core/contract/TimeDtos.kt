@@ -168,6 +168,10 @@ data class TimeSaveSettingsInput(
     }
 }
 
+/** A sign of the person on a book of the catalog, which may be read with no workspace open. */
+@Serializable
+data class BookActivityInput(val bookUid: String, val workspaceId: Int? = null)
+
 /** `time:stats` input: a week or a month. */
 @Serializable
 data class TimeStatsInput(val workspaceId: Int, val days: Int) {
@@ -188,7 +192,13 @@ data class DayTime(val day: String, val cards: Int, val practice: Int, val readi
 data class TopicTime(val topicId: Int?, val name: String?, val seconds: Int)
 
 @Serializable
-data class MaterialTime(val materialId: Int, val title: String, val seconds: Int)
+data class MaterialTime(
+    /** `null` for a book of the catalog, which [bookUid] names. */
+    val materialId: Int?,
+    val title: String,
+    val seconds: Int,
+    val bookUid: String? = null,
+)
 
 /** `time:stats` output. */
 @Serializable
@@ -221,6 +231,8 @@ data class SessionInfo(
     val day: String,
     val topicName: String?,
     val materialTitle: String?,
+    /** Set for the reading of a book of the catalog, whose ids are apart from the ones of the workspace. */
+    val bookUid: String? = null,
 )
 
 @Serializable
@@ -228,7 +240,7 @@ data class SessionList(val sessions: List<SessionInfo>)
 
 /** `time:deleteSession` input. */
 @Serializable
-data class TimeDeleteSessionInput(val workspaceId: Int, val id: Int) {
+data class TimeDeleteSessionInput(val workspaceId: Int, val id: Int, val ofBook: Boolean = false) {
     init {
         require(workspaceId >= 1) { "workspaceId starts at 1" }
         require(id >= 1) { "id starts at 1" }

@@ -297,11 +297,11 @@ class TimeEngineTest {
     fun leavingTheReaderStopsTheCounting() = runTest {
         read()
         idle(3)
-        write { engine.leave(this, TimeSource.READING, 2, IDLE) }
+        write { engine.leave(this, TimeTarget(TimeSource.READING, materialId = 2), IDLE) }
         assertEquals(TimeStatus.RUNNING, engine.status, "another document was left")
-        write { engine.leave(this, TimeSource.CARDS, null, IDLE) }
+        write { engine.leave(this, TimeTarget(TimeSource.CARDS), IDLE) }
         assertEquals(TimeStatus.RUNNING, engine.status)
-        write { engine.leave(this, TimeSource.READING, 1, IDLE) }
+        write { engine.leave(this, TimeTarget(TimeSource.READING, materialId = 1), IDLE) }
         assertEquals(PausedReason.LEFT, engine.pausedReason)
         idle(3)
         assertEquals(180, total())
@@ -311,7 +311,7 @@ class TimeEngineTest {
     fun leavingAfterTheLimitOffersTheRest() = runTest {
         read()
         idle(20)
-        write { engine.leave(this, TimeSource.READING, 1, IDLE) }
+        write { engine.leave(this, TimeTarget(TimeSource.READING, materialId = 1), IDLE) }
         assertEquals(10 * MINUTE, engine.missed.single().millis)
     }
 

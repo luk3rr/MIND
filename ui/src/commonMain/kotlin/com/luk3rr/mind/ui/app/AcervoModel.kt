@@ -296,7 +296,7 @@ class AcervoModel(
         0,
         ReaderTarget(0),
         ReadingMode(initial = scrolling(), pens = pens, letters = letters, panelWidth = panelWidth),
-        BookSource(api, folder, uid, memory?.preference(openingKey(uid))),
+        BookSource(api, folder, uid, memory?.preference(openingKey(uid))) { workspace() },
     )
 
     /** The reading of a book, for its tab; `null` while the folder of the books is not known. */
@@ -305,6 +305,9 @@ class AcervoModel(
         val api = core() ?: return null
         return PdfSession(readerOf(uid, folder, api), NovoItemModel(api, 0))
     }
+
+    /** The workspace the person is in, whose settings the time of reading follows; set by the app. */
+    var workspace: () -> Int? = { null }
 
     /** Opens a book in the reader of the app; set by the app, which keeps the tabs of the open PDFs. */
     var open: (BookView) -> Unit = {}

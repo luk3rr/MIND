@@ -255,6 +255,13 @@ internal val ACERVO_RULES: List<EntityRules> = listOf(
         keepsLosers = false,
     ),
     EntityRules(
+        "book_session",
+        OWN,
+        text("book_uid", "started_at", "ended_at") + whole("seconds") + text("day", "deleted_at"),
+        deleteWins = true,
+        keepsLosers = false,
+    ),
+    EntityRules(
         "book_copy",
         OWN,
         text("book_uid", "device", "device_name", "created_at", "deleted_at", "format"),

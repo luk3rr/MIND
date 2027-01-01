@@ -124,7 +124,8 @@ interface WorkspaceWriter :
     MaterialImportWriter,
     AnalysisWriter,
     GenerationWriter,
-    ChatWriter {
+    ChatWriter,
+    SessionWriter {
     /** Inserts the stored scheduling state of a card, or replaces the one it already has. */
     fun saveCardState(row: CardScheduleRow, updatedAt: String)
 
@@ -148,12 +149,6 @@ interface WorkspaceWriter :
 
     /** Sets a setting of the workspace (a row of `meta`), replacing the one it already has. */
     fun saveMeta(key: String, value: String)
-
-    /** Adds an interval of studied time and returns its id. */
-    fun insertSession(row: NewSession): Long
-
-    /** Sets when an interval ended and how many seconds it lasted. */
-    fun updateSession(id: Long, endedAt: String, seconds: Int)
 
     /** Removes an interval of studied time. */
     fun deleteSession(id: Long)

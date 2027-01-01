@@ -1,7 +1,7 @@
 {
   "format": "mind-sync-vectors",
   "version": 4,
-  "protocol": 11,
+  "protocol": 12,
   "sharedSyncIds": [
     "planning",
     "collections"

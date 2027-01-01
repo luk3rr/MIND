@@ -87,7 +87,9 @@ class TimeModel(private val core: CoreApi, private val workspaceId: Int, private
     suspend fun answerMissed(count: Boolean) =
         act { if (count) core.time.acceptMissed(workspace) else core.time.dismissMissed(workspace) }
 
-    suspend fun deleteSession(id: Int) = act { core.timeReport.deleteSession(TimeDeleteSessionInput(workspaceId, id)) }
+    suspend fun deleteSession(session: SessionInfo) = act {
+        core.timeReport.deleteSession(TimeDeleteSessionInput(workspaceId, session.id, session.bookUid != null))
+    }
 
     /** Saves the settings; the message names what is wrong, `null` when all was saved. */
     suspend fun saveSettings(goal: Int?, idle: Int?, readingMinutes: Int?, automatic: Boolean): String? {

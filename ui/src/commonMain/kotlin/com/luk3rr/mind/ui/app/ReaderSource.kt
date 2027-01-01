@@ -10,6 +10,7 @@ import com.luk3rr.mind.core.CoreApi
 import com.luk3rr.mind.core.acervo.BookArrangement
 import com.luk3rr.mind.core.acervo.BookReaderInfo
 import com.luk3rr.mind.core.contract.ActivitySource
+import com.luk3rr.mind.core.contract.BookActivityInput
 import com.luk3rr.mind.core.contract.EmptyOutput
 import com.luk3rr.mind.core.contract.ErrorCode
 import com.luk3rr.mind.core.contract.MaterialIdInput
@@ -164,6 +165,8 @@ class BookSource(
     private val uid: String,
     /** The format the person chose to open the book with, when it is not the usual one. */
     private val format: String? = null,
+    /** The workspace the person is in as they read; `null` on the list of workspaces. */
+    private val workspace: () -> Int? = { null },
 ) : ReaderSource {
     private var zoom: Float? = null
     private var flows = false
@@ -215,6 +218,28 @@ class BookSource(
             core.acervo.reader.savePosition(root, uid, page, null, continuous)
         } else {
             core.acervo.saveState(uid, page, zoom?.toDouble(), continuous)
+        }
+    }
+
+    override suspend fun interact() {
+        core.time.bookActivity(BookActivityInput(uid, workspace()))
+    }
+
+    override suspend fun leave() {
+        core.time.leaveBook(uid)
+    }
+
+    override suspend fun timer(): TimeState? {
+        val id = workspace() ?: return core.time.bookState()
+        return (core.time.state(WorkspaceOnlyInput(id)) as? Result.Ok)?.data
+    }
+
+    override suspend fun answerMissed(count: Boolean) {
+        val id = workspace()
+        when {
+            id == null -> core.time.answerBookMissed(count)
+            count -> core.time.acceptMissed(WorkspaceOnlyInput(id))
+            else -> core.time.dismissMissed(WorkspaceOnlyInput(id))
         }
     }
 

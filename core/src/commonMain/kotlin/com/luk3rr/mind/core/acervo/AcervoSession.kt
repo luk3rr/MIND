@@ -14,6 +14,7 @@ import com.luk3rr.mind.core.fsrs.Iso
 import com.luk3rr.mind.core.planning.Refused
 import com.luk3rr.mind.core.store.AcervoRows
 import com.luk3rr.mind.core.store.AcervoWriter
+import com.luk3rr.mind.core.store.BookSessionRow
 import com.luk3rr.mind.core.store.InkRow
 import com.luk3rr.mind.core.sync.ChangeLog
 import com.luk3rr.mind.core.sync.ExchangingStore
@@ -49,6 +50,13 @@ internal class AcervoSession(
     suspend fun ink(bookUid: String): Result<List<InkRow>> = lock.withLock {
         guarded("Não foi possível abrir as anotações") {
             Result.Ok(if (database.exists()) database.store(writable()).ink(bookUid) else emptyList())
+        }
+    }
+
+    /** The intervals of reading, the newest first; none while there is no database yet. */
+    suspend fun readingSessions(firstDay: String): Result<List<BookSessionRow>> = lock.withLock {
+        guarded("Não foi possível ler o tempo de leitura") {
+            Result.Ok(if (database.exists()) database.store(writable()).sessions(firstDay) else emptyList())
         }
     }
 

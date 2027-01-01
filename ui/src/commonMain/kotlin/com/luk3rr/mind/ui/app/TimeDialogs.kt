@@ -49,7 +49,7 @@ internal fun DeleteDialog(session: SessionInfo, model: TimeModel, onClose: () ->
             DangerButton(
                 {
                     scope.launch {
-                        model.deleteSession(session.id)
+                        model.deleteSession(session)
                         onClose()
                     }
                 },

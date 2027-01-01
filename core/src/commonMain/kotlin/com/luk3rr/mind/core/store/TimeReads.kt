@@ -15,7 +15,18 @@ data class NewSession(
     val day: String,
     val materialId: Int?,
     val topicId: Int?,
+    /** The book of the catalog being read; such an interval is kept in the catalog, not in a workspace. */
+    val bookUid: String? = null,
 )
+
+/** Where the intervals of the timer are written: a workspace, or the catalog of books. */
+interface SessionWriter {
+    /** Adds an interval of studied time and returns its id. */
+    fun insertSession(row: NewSession): Long
+
+    /** Sets when an interval ended and how many seconds it lasted. */
+    fun updateSession(id: Long, endedAt: String, seconds: Int)
+}
 
 /** One interval of studied time, with the names of its topic and material when they still exist. */
 data class SessionRow(

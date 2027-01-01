@@ -25,7 +25,9 @@ import com.luk3rr.mind.core.contract.TimeStatsInput
 import com.luk3rr.mind.core.contract.TopicTime
 import com.luk3rr.mind.core.contract.WorkspaceOnlyInput
 import com.luk3rr.mind.core.contract.fail
+import com.luk3rr.mind.core.store.BookSessionRow
 import com.luk3rr.mind.core.store.WorkspaceStore
+import com.luk3rr.mind.core.store.WritableWorkspaceStore
 import com.luk3rr.mind.core.time.TimeEngines
 import com.luk3rr.mind.core.time.TimeSettingsRules
 import com.luk3rr.mind.core.time.limits
@@ -65,6 +67,7 @@ internal class TimeReportApiImpl(
     override suspend fun stats(input: TimeStatsInput): Result<TimeStats> =
         engines.run(input.workspaceId) { store, engine, settings ->
             store.write { engine.save(this, settings.limits) }
+            engines.onBooks { writer, books, limits -> books.save(writer, limits) }
             Result.Ok(statsOf(store, input.days))
         }
 
@@ -74,6 +77,8 @@ internal class TimeReportApiImpl(
         val first = list.first()
         val byDay = list.associateWith { mutableMapOf<String, Int>() }
         for (row in store.secondsPerDay(first)) byDay[row.day]?.merge(row.source, row.seconds, Int::plus)
+        val books = engines.books.sessions(first)
+        for (row in books) byDay[row.day]?.merge(TimeSource.READING.wire(), row.seconds, Int::plus)
         val rows =
             list.map { day ->
                 val seconds = byDay.getValue(day)
@@ -98,49 +103,89 @@ internal class TimeReportApiImpl(
             avgPerDaySeconds = floor(total.toDouble() / days + HALF).toInt(),
             bestDay = best,
             byDay = rows,
-            byTopic = store.secondsByTopic(first).filter { it.seconds > 0 }.sortedByDescending { it.seconds }
-                .map { TopicTime(it.topicId, it.name, it.seconds) },
-            byMaterial = store.secondsByMaterial(first).filter { it.seconds > 0 }.sortedByDescending { it.seconds }
-                .map { MaterialTime(it.materialId, it.title, it.seconds) },
+            byTopic = byTopic(store, first, books),
+            byMaterial = byMaterial(store, first, books),
         )
+    }
+
+    /** A book has no topic, so its time goes with the rest of the time without one. */
+    private suspend fun byTopic(store: WorkspaceStore, first: String, books: List<BookSessionRow>): List<TopicTime> {
+        val topics = store.secondsByTopic(first).map { TopicTime(it.topicId, it.name, it.seconds) }
+        val read = books.sumOf { it.seconds }
+        val without = TopicTime(null, null, read + topics.filter { it.topicId == null }.sumOf { it.seconds })
+        return (topics.filter { it.topicId != null } + without)
+            .filter { it.seconds > 0 }.sortedByDescending { it.seconds }
+    }
+
+    private suspend fun byMaterial(
+        store: WorkspaceStore,
+        first: String,
+        books: List<BookSessionRow>,
+    ): List<MaterialTime> {
+        val materials = store.secondsByMaterial(first).map { MaterialTime(it.materialId, it.title, it.seconds) }
+        val read = books.groupBy { it.bookUid }.map { (uid, rows) ->
+            MaterialTime(null, rows.first().bookTitle, rows.sumOf { it.seconds }, uid)
+        }
+        return (materials + read).filter { it.seconds > 0 }.sortedByDescending { it.seconds }
     }
 
     override suspend fun sessions(input: TimeSessionsInput): Result<SessionList> =
         stores.reading(input.workspaceId) { store ->
-            Result.Ok(
-                SessionList(
-                    store.sessions(input.limit ?: DEFAULT_SESSIONS).map {
-                        SessionInfo(
-                            it.id,
-                            it.startedAt,
-                            it.endedAt,
-                            it.seconds,
-                            TimeSource.entries.first { s ->
-                                s.wire() ==
-                                    it.source
-                            },
-                            it.day,
-                            it.topicName,
-                            it.materialTitle,
-                        )
-                    },
-                ),
-            )
+            val limit = input.limit ?: DEFAULT_SESSIONS
+            val own = store.sessions(limit).map {
+                SessionInfo(
+                    it.id,
+                    it.startedAt,
+                    it.endedAt,
+                    it.seconds,
+                    TimeSource.entries.first { s -> s.wire() == it.source },
+                    it.day,
+                    it.topicName,
+                    it.materialTitle,
+                )
+            }
+            val books = engines.books.sessions().take(limit).map {
+                SessionInfo(
+                    it.id.toInt(),
+                    it.startedAt,
+                    it.endedAt,
+                    it.seconds,
+                    TimeSource.READING,
+                    it.day,
+                    null,
+                    it.bookTitle,
+                    it.bookUid,
+                )
+            }
+            Result.Ok(SessionList((own + books).sortedByDescending { it.startedAt }.take(limit)))
         }
 
     override suspend fun deleteSession(input: TimeDeleteSessionInput): Result<EmptyOutput> =
         engines.run(input.workspaceId) { store, engine, _ ->
+            val counting = if (input.ofBook) engines.books.engine else engine
             when {
-                !store.sessionExists(input.id) -> fail(ErrorCode.SESSION_NOT_FOUND, "Sessão não encontrada.")
+                !input.ofBook && !store.sessionExists(input.id) ->
+                    fail(ErrorCode.SESSION_NOT_FOUND, "Sessão não encontrada.")
 
-                engine.open?.id == input.id.toLong() ->
+                counting.open?.id == input.id.toLong() ->
                     fail(ErrorCode.VALIDATION_ERROR, "Encerre a sessão antes de apagar este intervalo.")
 
                 else -> {
-                    store.write { deleteSession(input.id.toLong()) }
+                    val result = delete(store, input)
                     engine.touch()
-                    Result.Ok(EmptyOutput())
+                    result
                 }
             }
         }
+
+    private suspend fun delete(store: WritableWorkspaceStore, input: TimeDeleteSessionInput): Result<EmptyOutput> {
+        if (!input.ofBook) {
+            store.write { deleteSession(input.id.toLong()) }
+            return Result.Ok(EmptyOutput())
+        }
+        return when (val result = engines.books.delete(input.id.toLong())) {
+            is Result.Ok -> Result.Ok(EmptyOutput())
+            is Result.Fail -> result
+        }
+    }
 }

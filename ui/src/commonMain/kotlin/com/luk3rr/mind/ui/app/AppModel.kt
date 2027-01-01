@@ -133,6 +133,7 @@ class AppModel(
 
     init {
         acervo.open = ::openBook
+        acervo.workspace = { openWorkspaceId }
         acervo.detached = { uid -> pdfs.find(PdfKey.Book(uid))?.let { dropPdf(it) } }
     }
 

@@ -48,7 +48,13 @@ internal fun Intervals(sessions: List<SessionInfo>, canWrite: Boolean, onDelete:
             if (sessions.isEmpty()) {
                 Text("Nenhum intervalo registrado ainda.", color = MaterialTheme.colorScheme.onSurfaceVariant)
             } else {
-                DataTable(columns, sessions, { it.id }, rowTag = { "interval-${it.id}" })
+                // The ids of the reading of books are apart from the ones of the workspace.
+                DataTable(
+                    columns,
+                    sessions,
+                    { "${it.bookUid.orEmpty()}:${it.id}" },
+                    rowTag = { "interval-${it.bookUid?.let { book -> "$book-" }.orEmpty()}${it.id}" },
+                )
             }
         }
     }

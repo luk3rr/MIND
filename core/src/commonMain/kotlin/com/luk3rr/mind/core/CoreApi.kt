@@ -223,7 +223,13 @@ class DefaultCoreApi(
     private val stores = OpenWorkspaces(factory, dataDir, known) { Iso.format(nowMs()) }
 
     override val study: StudyApi = StudyApiImpl(stores, nowMs, tzOffset)
-    private val timers = TimeEngines(stores, nowMs, tzOffset)
+    private val acervoSession =
+        com.luk3rr.mind.core.acervo.AcervoSession(
+            com.luk3rr.mind.core.acervo.AcervoDatabase(factory, dataDir, known.acervo, nowMs),
+            nowMs,
+        ) { folder.claimed() && !writer.active() }
+    private val timers =
+        TimeEngines(stores, nowMs, tzOffset, com.luk3rr.mind.core.time.BookTime(acervoSession, ids, nowMs, tzOffset))
     override val time: TimeApi = TimeApiImpl(timers)
     override val stats: StatsApi = StatsApiImpl(stores, nowMs, tzOffset)
     override val practice: PracticeApi = PracticeApiImpl(stores, nowMs, tzOffset)
@@ -248,11 +254,6 @@ class DefaultCoreApi(
                 nowMs,
                 collectionsArchiver::keepBeforeMigrating,
             ),
-            nowMs,
-        ) { folder.claimed() && !writer.active() }
-    private val acervoSession =
-        com.luk3rr.mind.core.acervo.AcervoSession(
-            com.luk3rr.mind.core.acervo.AcervoDatabase(factory, dataDir, known.acervo, nowMs),
             nowMs,
         ) { folder.claimed() && !writer.active() }
     override val ink: InkApi =

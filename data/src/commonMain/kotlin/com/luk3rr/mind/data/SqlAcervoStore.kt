@@ -16,6 +16,7 @@ import com.luk3rr.mind.core.store.BookFileRow
 import com.luk3rr.mind.core.store.BookFormatRow
 import com.luk3rr.mind.core.store.BookPositionRow
 import com.luk3rr.mind.core.store.BookRow
+import com.luk3rr.mind.core.store.BookSessionRow
 import com.luk3rr.mind.core.store.BookStateRow
 import com.luk3rr.mind.core.store.InkRow
 import com.luk3rr.mind.core.sync.ChangeLog
@@ -145,6 +146,18 @@ internal fun SqlDriver.acervoRows(): AcervoRows {
     )
 }
 
+private fun bookSessionRow(columns: Columns) = with(columns) {
+    BookSessionRow(
+        checkNotNull(long()),
+        checkNotNull(text()),
+        checkNotNull(text()),
+        checkNotNull(text()),
+        checkNotNull(text()),
+        checkNotNull(int()),
+        checkNotNull(text()),
+    )
+}
+
 /**
  * `acervo.db` over one connection. Rows that travel are only inserted and updated: the database refuses to remove
  * them, and its triggers note every change.
@@ -165,6 +178,15 @@ internal class SqlAcervoStore(
     override suspend fun appliedMigrations(): List<String> = driver.appliedMigrationIds()
 
     override suspend fun rows(): AcervoRows = lock.withLock { driver.acervoRows() }
+
+    override suspend fun sessions(firstDay: String): List<BookSessionRow> = lock.withLock {
+        driver.rows(
+            "SELECT s.rowid, s.book_uid, coalesce(b.custom_title, b.title, ''), s.started_at, s.ended_at, " +
+                "s.seconds, s.day FROM book_session s LEFT JOIN book b ON b.uid = s.book_uid " +
+                "WHERE s.deleted_at IS NULL AND s.day >= ? ORDER BY s.started_at DESC, s.rowid DESC",
+            listOf(firstDay),
+        ) { bookSessionRow(Columns(it)) }
+    }
 
     override suspend fun ink(bookUid: String): List<InkRow> = lock.withLock {
         driver.rows(
@@ -374,6 +396,23 @@ private class SqlAcervoWriter(private val driver: SqlDriver) : AcervoWriter {
                 listOf(it.uid, bookUid, it.page, it.data, it.createdAt, it.deletedAt),
             )
         }
+    }
+
+    override fun insertSession(uid: String, bookUid: String, startedAt: String, day: String): Long {
+        driver.run(
+            "INSERT INTO book_session (uid, book_uid, started_at, ended_at, seconds, day) VALUES (?, ?, ?, ?, 0, ?)",
+            listOf(uid, bookUid, startedAt, startedAt, day),
+        )
+        val ids = driver.rows("SELECT rowid FROM book_session WHERE uid = ?", listOf(uid)) { Columns(it).long() }
+        return checkNotNull(ids.single())
+    }
+
+    override fun updateSession(id: Long, endedAt: String, seconds: Int) {
+        driver.run("UPDATE book_session SET ended_at = ?, seconds = ? WHERE rowid = ?", listOf(endedAt, seconds, id))
+    }
+
+    override fun deleteSession(id: Long, deletedAt: String) {
+        driver.run("UPDATE book_session SET deleted_at = ? WHERE rowid = ?", listOf(deletedAt, id))
     }
 
     override fun device(): String = driver.writerDevice()

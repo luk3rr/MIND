@@ -15,7 +15,7 @@ import com.luk3rr.mind.core.contract.TimeSource
 import com.luk3rr.mind.core.contract.TimeStatus
 import com.luk3rr.mind.core.fsrs.Iso
 import com.luk3rr.mind.core.store.NewSession
-import com.luk3rr.mind.core.store.WorkspaceWriter
+import com.luk3rr.mind.core.store.SessionWriter
 import kotlin.math.max
 import kotlin.math.min
 
@@ -41,7 +41,12 @@ internal data class TimeLimits(val studySeconds: Int, val readingSeconds: Int) {
 }
 
 /** What an interval is about. */
-internal data class TimeTarget(val source: TimeSource, val topicId: Int? = null, val materialId: Int? = null)
+internal data class TimeTarget(
+    val source: TimeSource,
+    val topicId: Int? = null,
+    val materialId: Int? = null,
+    val bookUid: String? = null,
+)
 
 /** A stretch after the idle limit that was not counted, which the person may ask to count. */
 internal data class MissedStretch(val from: Long, val millis: Long, val target: TimeTarget)
@@ -53,7 +58,7 @@ internal class OpenInterval(val id: Long, val startedAt: Long, val day: String, 
  * The state machine of the study timer: a manual timer
  * and an automatic counting driven by study activity, pauses by hand, by lost focus, by leaving the screen and by
  * idleness, and sessions saved as intervals. It knows nothing about screens or timers: the clock and the time zone are
- * injected, and the rows are written through the [WorkspaceWriter] each call receives, so a call is one transaction.
+ * injected, and the rows are written through the [SessionWriter] each call receives, so a call is one transaction.
  *
  * The automatic counting runs for at most the idle limit after the last sign of the person. What goes by after that is
  * offered back ([missed]) when they return. Every operation applies the limit before it writes anything.
@@ -72,6 +77,8 @@ internal class TimeEngine(private val clock: Clock, private val tz: TzOffset) {
     var topicId: Int? = null
         private set
     var materialId: Int? = null
+        private set
+    var bookUid: String? = null
         private set
     var lastSource: TimeSource? = null
         private set
@@ -102,7 +109,7 @@ internal class TimeEngine(private val clock: Clock, private val tz: TzOffset) {
     }
 
     /** Starts the manual timer, optionally on a topic; with a session already active it changes nothing. */
-    fun start(writer: WorkspaceWriter, topic: Int?, limits: TimeLimits) {
+    fun start(writer: SessionWriter, topic: Int?, limits: TimeLimits) {
         expire(writer, limits)
         if (status != TimeStatus.IDLE) return
         comeBack()
@@ -113,13 +120,13 @@ internal class TimeEngine(private val clock: Clock, private val tz: TzOffset) {
     }
 
     /** Pauses the open interval; an automatic session pauses as if the window lost focus. */
-    fun pause(writer: WorkspaceWriter, limits: TimeLimits) {
+    fun pause(writer: SessionWriter, limits: TimeLimits) {
         expire(writer, limits)
         if (status != TimeStatus.RUNNING) return
         suspendAs(writer, if (mode == TimeMode.AUTO) PausedReason.BLUR else PausedReason.MANUAL)
     }
 
-    fun resume(writer: WorkspaceWriter, limits: TimeLimits) {
+    fun resume(writer: SessionWriter, limits: TimeLimits) {
         expire(writer, limits)
         if (status != TimeStatus.PAUSED) return
         comeBack()
@@ -132,7 +139,7 @@ internal class TimeEngine(private val clock: Clock, private val tz: TzOffset) {
     }
 
     /** Ends the session: the open interval is closed and the timer goes back to idle. */
-    fun stop(writer: WorkspaceWriter, limits: TimeLimits) {
+    fun stop(writer: SessionWriter, limits: TimeLimits) {
         expire(writer, limits)
         if (status == TimeStatus.IDLE) return
         closeInterval(writer)
@@ -145,7 +152,7 @@ internal class TimeEngine(private val clock: Clock, private val tz: TzOffset) {
      * source, topic or material. While the manual timer runs it is absorbed (counted once), and while it is paused by
      * hand nothing is counted.
      */
-    fun activity(writer: WorkspaceWriter, target: TimeTarget, limits: TimeLimits) {
+    fun activity(writer: SessionWriter, target: TimeTarget, limits: TimeLimits) {
         val now = clock()
         expire(writer, limits)
         if (mode == TimeMode.MANUAL) {
@@ -154,13 +161,14 @@ internal class TimeEngine(private val clock: Clock, private val tz: TzOffset) {
         }
         comeBack()
         val same = status == TimeStatus.RUNNING && open?.source == target.source &&
-            topicId == target.topicId && materialId == target.materialId
+            topicId == target.topicId && materialId == target.materialId && bookUid == target.bookUid
         lastActivity = now
         if (same) return
         if (status == TimeStatus.RUNNING) closeInterval(writer)
         if (status == TimeStatus.IDLE) beginSession(target.source, target.topicId, target.materialId)
         topicId = target.topicId
         materialId = target.materialId
+        bookUid = target.bookUid
         mode = TimeMode.AUTO
         status = TimeStatus.RUNNING
         pausedReason = null
@@ -169,18 +177,18 @@ internal class TimeEngine(private val clock: Clock, private val tz: TzOffset) {
         changed = true
     }
 
-    /** The person left the screen where [source] (and [material], when reading) was being counted. */
-    fun leave(writer: WorkspaceWriter, source: TimeSource, material: Int?, limits: TimeLimits) {
+    /** The person left the screen where the [target] (the source, and what was being read) was being counted. */
+    fun leave(writer: SessionWriter, target: TimeTarget, limits: TimeLimits) {
         expire(writer, limits)
         val waiting = awaiting
-        if (waiting != null && waiting.target.source == source && waiting.target.materialId == material) comeBack()
+        if (waiting != null && waiting.target.isSamePlace(target)) comeBack()
         if (mode != TimeMode.AUTO || status != TimeStatus.RUNNING) return
-        if (open?.source != source || materialId != material) return
+        if (open?.source != target.source || materialId != target.materialId || bookUid != target.bookUid) return
         suspendAs(writer, PausedReason.LEFT)
     }
 
     /** The window lost focus: the automatic counting pauses until the next interaction. */
-    fun blur(writer: WorkspaceWriter, limits: TimeLimits) {
+    fun blur(writer: SessionWriter, limits: TimeLimits) {
         expire(writer, limits)
         if (mode != TimeMode.AUTO) {
             flush(writer)
@@ -190,13 +198,13 @@ internal class TimeEngine(private val clock: Clock, private val tz: TzOffset) {
     }
 
     /** The person went to study elsewhere: whatever is running here stops, so that time is counted only once. */
-    fun yield(writer: WorkspaceWriter, limits: TimeLimits) {
+    fun yield(writer: SessionWriter, limits: TimeLimits) {
         expire(writer, limits)
         if (status == TimeStatus.RUNNING) suspendAs(writer, PausedReason.LEFT)
     }
 
     /** Closes everything before the workspace or the app goes away. */
-    fun shutdown(writer: WorkspaceWriter, limits: TimeLimits) {
+    fun shutdown(writer: SessionWriter, limits: TimeLimits) {
         expire(writer, limits)
         if (status == TimeStatus.IDLE) return
         closeInterval(writer)
@@ -204,7 +212,7 @@ internal class TimeEngine(private val clock: Clock, private val tz: TzOffset) {
     }
 
     /** Looks for idleness and writes the open interval when it is time; the app calls it every few seconds. */
-    fun tick(writer: WorkspaceWriter, limits: TimeLimits) {
+    fun tick(writer: SessionWriter, limits: TimeLimits) {
         val now = clock()
         expire(writer, limits)
         lastTickAt = now
@@ -213,13 +221,13 @@ internal class TimeEngine(private val clock: Clock, private val tz: TzOffset) {
     }
 
     /** Applies the limit and writes the open interval as it is now. */
-    fun save(writer: WorkspaceWriter, limits: TimeLimits) {
+    fun save(writer: SessionWriter, limits: TimeLimits) {
         expire(writer, limits)
         flush(writer)
     }
 
     /** Applies the idle limit, the sleep of the computer and the end of a long-paused automatic session. */
-    fun expire(writer: WorkspaceWriter, limits: TimeLimits) {
+    fun expire(writer: SessionWriter, limits: TimeLimits) {
         val now = clock()
         val slept = lastTickAt?.takeIf { now - it > STALL_MS }
         if (slept != null) lastTickAt = now
@@ -234,7 +242,7 @@ internal class TimeEngine(private val clock: Clock, private val tz: TzOffset) {
             val idle = now > limit
             if (!idle && awake == null) return
             val end = min(limit, awake ?: limit)
-            val target = TimeTarget(current.source, topicId, materialId)
+            val target = TimeTarget(current.source, topicId, materialId, bookUid)
             closeInterval(writer, end)
             status = TimeStatus.PAUSED
             pausedReason = PausedReason.IDLE
@@ -248,7 +256,7 @@ internal class TimeEngine(private val clock: Clock, private val tz: TzOffset) {
     }
 
     /** Counts the stretches the person said they were studying. */
-    fun acceptMissed(writer: WorkspaceWriter) {
+    fun acceptMissed(writer: SessionWriter) {
         missed.forEach { stretch ->
             val seconds = (stretch.millis / MS_PER_SECOND).toInt()
             writer.insertSession(
@@ -260,6 +268,7 @@ internal class TimeEngine(private val clock: Clock, private val tz: TzOffset) {
                     StudyDay.of(stretch.from, tz),
                     stretch.target.materialId,
                     stretch.target.topicId,
+                    stretch.target.bookUid,
                 ),
             )
         }
@@ -282,7 +291,7 @@ internal class TimeEngine(private val clock: Clock, private val tz: TzOffset) {
         changed = true
     }
 
-    private fun suspendAs(writer: WorkspaceWriter, reason: PausedReason) {
+    private fun suspendAs(writer: SessionWriter, reason: PausedReason) {
         closeInterval(writer)
         status = TimeStatus.PAUSED
         pausedReason = reason
@@ -290,7 +299,7 @@ internal class TimeEngine(private val clock: Clock, private val tz: TzOffset) {
         changed = true
     }
 
-    private fun flush(writer: WorkspaceWriter) {
+    private fun flush(writer: SessionWriter) {
         val current = open ?: return
         val now = clock()
         lastFlushAt = now
@@ -305,6 +314,7 @@ internal class TimeEngine(private val clock: Clock, private val tz: TzOffset) {
     private fun beginSession(source: TimeSource, topic: Int?, material: Int?) {
         topicId = topic
         materialId = material
+        bookUid = null
         closedSeconds = 0
         lastSource = source
         status = TimeStatus.RUNNING
@@ -322,33 +332,37 @@ internal class TimeEngine(private val clock: Clock, private val tz: TzOffset) {
         closedSeconds = 0
         topicId = null
         materialId = null
+        bookUid = null
         lastSource = null
     }
 
-    private fun openInterval(writer: WorkspaceWriter, source: TimeSource) {
+    private fun openInterval(writer: SessionWriter, source: TimeSource) {
         val now = clock()
         val day = StudyDay.of(now, tz)
         val iso = Iso.format(now)
         val id =
-            writer.insertSession(NewSession(iso, iso, 0, source.wire(), day, materialId, topicId))
+            writer.insertSession(NewSession(iso, iso, 0, source.wire(), day, materialId, topicId, bookUid))
         open = OpenInterval(id, now, day, source)
         lastSource = source
         lastFlushAt = now
     }
 
-    private fun writeOpen(writer: WorkspaceWriter, at: Long): Int {
+    private fun writeOpen(writer: SessionWriter, at: Long): Int {
         val current = open ?: return 0
         val seconds = max(0L, (at - current.startedAt + MS_PER_SECOND / 2).floorDiv(MS_PER_SECOND)).toInt()
         writer.updateSession(current.id, Iso.format(at), seconds)
         return seconds
     }
 
-    private fun closeInterval(writer: WorkspaceWriter, at: Long = clock()) {
+    private fun closeInterval(writer: SessionWriter, at: Long = clock()) {
         if (open == null) return
         closedSeconds += writeOpen(writer, at)
         open = null
     }
 }
+
+private fun TimeTarget.isSamePlace(other: TimeTarget) =
+    source == other.source && materialId == other.materialId && bookUid == other.bookUid
 
 /** The name of a source in the database and in the contract. */
 internal fun TimeSource.wire(): String = name.lowercase()
