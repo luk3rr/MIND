@@ -6,6 +6,7 @@
 
 package com.luk3rr.mind.core.acervo
 
+import com.luk3rr.mind.core.listing.NaturalOrder
 import com.luk3rr.mind.core.store.AcervoRows
 import com.luk3rr.mind.core.store.BookFileRow
 import com.luk3rr.mind.core.store.BookFormatRow
@@ -43,6 +44,20 @@ internal class CatalogRows(val rows: AcervoRows) {
     fun formatNames(book: BookRow): List<String> = BookFormats.ordered(
         liveFormats(book.uid).map { it.format } + present(book.uid).map { it.format },
     ).ifEmpty { listOf(book.format) }
+
+    /** Where each of the [names] formats of [book] is. */
+    fun copiesOf(book: BookRow, names: List<String>): List<FormatCopy> = names.map { name ->
+        val here = present(book.uid).firstOrNull { it.format == name }
+        val holders = rows.copies
+            .filter { it.bookUid == book.uid && it.format == name && !it.deleted && it.device != rows.device }
+        FormatCopy(
+            name,
+            here?.size?.takeIf { it > 0 } ?: format(book.uid, name)?.size ?: book.size ?: 0,
+            here = here != null,
+            managed = here?.managed == true,
+            elsewhere = holders.map { it.deviceName }.distinct().sortedWith(NaturalOrder),
+        )
+    }
 
     /** The file that stands for the book on this device: the one that opens, among those here if there is one. */
     fun primary(uid: String): BookFileRow? {

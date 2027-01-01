@@ -82,10 +82,13 @@ internal class AcervoCopies(
         return Result.Ok(EmptyOutput())
     }
 
-    /** Asks for the file of a book; it is kept until it arrives or the person cancels. */
-    suspend fun wish(uid: String, root: String?): Result<EmptyOutput> {
+    /**
+     * Asks for a file of a book, of [format] or of the one that opens; it is kept until it arrives or the person
+     * cancels. A book is asked for one format at a time.
+     */
+    suspend fun wish(uid: String, root: String?, format: String? = null): Result<EmptyOutput> {
         if (root == null) return fail(ErrorCode.VALIDATION_ERROR, NO_FOLDER)
-        val saved = session.changing { now -> saveWish(uid, now) }
+        val saved = session.changing { now -> saveWish(uid, now, format) }
         return if (saved is Result.Fail) saved else Result.Ok(EmptyOutput())
     }
 
@@ -94,15 +97,18 @@ internal class AcervoCopies(
         return if (saved is Result.Fail) saved else Result.Ok(EmptyOutput())
     }
 
-    /** Deletes the copies the app keeps on this device; the book stays in the catalog, with where the person was. */
-    suspend fun removeCopy(root: String?, uid: String): Result<EmptyOutput> {
+    /**
+     * Deletes the copies the app keeps on this device, or only that of [format]; the book stays in the catalog, with
+     * where the person was.
+     */
+    suspend fun removeCopy(root: String?, uid: String, format: String? = null): Result<EmptyOutput> {
         val read = session.read()
         if (read !is Result.Ok) return read as Result.Fail
         if (!read.data.second) return fail(ErrorCode.VALIDATION_ERROR, NOT_WRITABLE)
         val rows = read.data.first
         val book = rows.books.firstOrNull { it.uid == uid && !it.deleted }
             ?: return fail(ErrorCode.VALIDATION_ERROR, NOT_FOUND)
-        val own = rows.files.filter { it.bookUid == uid && it.managed }
+        val own = rows.files.filter { it.bookUid == uid && it.managed && (format == null || it.format == format) }
         if (root == null || own.isEmpty()) return fail(ErrorCode.VALIDATION_ERROR, NOT_MANAGED)
         if (own.any { !untouched(root, pathOf(book, it), it) }) return fail(ErrorCode.VALIDATION_ERROR, CHANGED)
         own.forEach { file ->
@@ -332,7 +338,7 @@ internal class AcervoCopies(
     private suspend fun askForNewVersions() {
         val rows = rows() ?: return
         val old = rows.held().filter { it.file.managed && it.isOtherVersion() && it.book.uid !in rows.wishes }
-        old.forEach { entry -> session.changing { now -> saveWish(entry.book.uid, now) } }
+        old.forEach { entry -> session.changing { now -> saveWish(entry.book.uid, now, entry.file.format) } }
     }
 
     /** The books asked for that are not here as the book is now, and whose content and size are known. */
@@ -340,7 +346,8 @@ internal class AcervoCopies(
         val rows = rows() ?: return emptyList()
         val catalog = CatalogRows(rows)
         return rows.books.filter { !it.deleted && it.uid in rows.wishes }.mapNotNull { book ->
-            val opening = BookFormats.opening(catalog.liveFormats(book.uid).map { it.format })
+            val opening = rows.wishedFormats[book.uid]
+                ?: BookFormats.opening(catalog.liveFormats(book.uid).map { it.format })
             val format = opening?.let { catalog.format(book.uid, it) }
             val hash = format?.contentHash
             val size = format?.size

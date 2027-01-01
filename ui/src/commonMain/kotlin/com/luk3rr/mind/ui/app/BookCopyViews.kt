@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import com.luk3rr.mind.core.acervo.BookView
+import com.luk3rr.mind.core.acervo.FormatCopy
 import com.luk3rr.mind.core.sync.FileStage
 import com.luk3rr.mind.core.sync.FileState
 import com.luk3rr.mind.ui.controls.Button
@@ -43,6 +44,13 @@ private const val PERCENT = 100
 /** Where the file of a book is, in the words of the card. */
 internal data class CopyLine(val text: String, val color: Color? = null)
 
+/** The format of [book] a request is about: the one named, else the one that opens. */
+private fun copyOf(book: BookView, format: String?): FormatCopy {
+    val name = format ?: book.format
+    return book.copies.firstOrNull { it.format == name }
+        ?: FormatCopy(name, book.size, book.here, book.managed, book.elsewhere)
+}
+
 /** What the card says of a book that was asked for, given its place in the queue of files. */
 internal fun wishedText(book: BookView, transfer: FileState?): String = when (transfer?.stage) {
     FileStage.FETCHING -> {
@@ -51,14 +59,14 @@ internal fun wishedText(book: BookView, transfer: FileState?): String = when (tr
         "Baixando$from · $percent% de ${bookSizeLabel(transfer.size)}"
     }
 
-    FileStage.QUEUED -> "Na fila · ${bookSizeLabel(book.size)}"
+    FileStage.QUEUED -> "Na fila · ${bookSizeLabel(copyOf(book, book.wishedFormat).size)}"
 
-    FileStage.NO_SPACE -> "Sem espaço (${bookSizeLabel(book.size)})"
+    FileStage.NO_SPACE -> "Sem espaço (${bookSizeLabel(copyOf(book, book.wishedFormat).size)})"
 
     FileStage.FAILED -> "Falhou: o arquivo não confere"
 
     FileStage.WAITING, FileStage.TOO_LARGE, null ->
-        "Esperando " + book.elsewhere.joinToString(" ou ").ifEmpty { "um aparelho" }
+        "Esperando " + copyOf(book, book.wishedFormat).elsewhere.joinToString(" ou ").ifEmpty { "um aparelho" }
 }
 
 /** What the card says of where the file of a book is, or `null` when there is nothing to say. */
@@ -119,7 +127,9 @@ internal fun CopyActions(
                     LinearProgressIndicator({ transfer.done.toFloat() / transfer.size }, Modifier.fillMaxWidth())
                 }
                 if (transfer?.stage == FileStage.FAILED || transfer?.stage == FileStage.NO_SPACE) {
-                    CardButton("Tentar de novo", "book-retry-${book.uid}") { scope.launch { model.copies.ask(book) } }
+                    CardButton("Tentar de novo", "book-retry-${book.uid}") {
+                        scope.launch { model.copies.ask(book, book.wishedFormat) }
+                    }
                 } else {
                     CardButton("Cancelar", "book-cancel-${book.uid}") { scope.launch { model.copies.cancel(book) } }
                 }
@@ -138,12 +148,13 @@ private fun CardButton(text: String, tag: String, onClick: () -> Unit) {
 
 /** Confirms fetching a book; where no folder was chosen yet, asks for it first. */
 @Composable
-internal fun FetchDialog(book: BookView, model: AcervoModel, onClose: () -> Unit) {
+internal fun FetchDialog(book: BookView, model: AcervoModel, format: String?, onClose: () -> Unit) {
+    val copy = copyOf(book, format)
     val scope = rememberCoroutineScope()
     var problem: String? by remember { mutableStateOf(null) }
     val fetch = {
         scope.launch {
-            problem = model.copies.ask(book)
+            problem = model.copies.ask(book, format)
             if (problem == null) onClose()
         }
         Unit
@@ -158,8 +169,9 @@ internal fun FetchDialog(book: BookView, model: AcervoModel, onClose: () -> Unit
                     Text("O livro baixado é gravado em MIND/ dentro dela.")
                     FolderField(model, "", fetch)
                 } else {
-                    val where = book.elsewhere.joinToString(", ")
-                    Text("“${book.title}” (${bookSizeLabel(book.size)}) está em $where.")
+                    val where = copy.elsewhere.joinToString(", ")
+                    val kind = format?.let { "${it.uppercase()}, " }.orEmpty()
+                    Text("“${book.title}” ($kind${bookSizeLabel(copy.size)}) está em $where.")
                     model.free?.let { Text("Sobram ${bookSizeLabel(it)} livres neste aparelho.") }
                 }
                 problem?.let {
@@ -174,20 +186,40 @@ internal fun FetchDialog(book: BookView, model: AcervoModel, onClose: () -> Unit
     )
 }
 
+/** The copies removing [format], or every one the app made, takes from this device. */
+private fun leaving(book: BookView, format: String?): List<FormatCopy> =
+    book.copies.filter { it.managed && (format == null || it.format == format) }
+        .ifEmpty { listOf(copyOf(book, format)) }
+
+/** What removing will take and what stays, in words. */
+private fun removalNote(book: BookView, gone: List<FormatCopy>): String {
+    val files = if (gone.size == 1) {
+        "O arquivo ${gone.single().format.uppercase()} de “${book.title}” (${bookSizeLabel(gone.single().size)}) sai"
+    } else {
+        val names = gone.joinToString(" e ") { it.format.uppercase() }
+        "Os arquivos $names de “${book.title}” (${bookSizeLabel(gone.sumOf { it.size })}) saem"
+    }
+    val alone = gone.filter { it.elsewhere.isEmpty() }
+    val kept = book.copies.filter { copy -> copy.here && gone.none { it.format == copy.format } }
+    val here = if (kept.isEmpty()) "" else " Aqui continua em ${kept.joinToString(" e ") { it.format.uppercase() }}."
+    if (alone.isNotEmpty()) {
+        val names = alone.joinToString(" e ") { it.format.uppercase() }
+        return "$files deste aparelho. Nenhum outro aparelho tem o $names: removendo, o arquivo é perdido; o livro " +
+            "fica no catálogo.$here"
+    }
+    val page = book.page?.let { ", com a página $it guardada" }.orEmpty()
+    val where = gone.flatMap { it.elsewhere }.distinct().joinToString(", ")
+    return "$files deste aparelho. Continua em $where e no catálogo$page.$here"
+}
+
 /** Confirms removing the copy of this device, warning when it is the only one. */
 @Composable
-internal fun RemoveCopyDialog(book: BookView, model: AcervoModel, onClose: () -> Unit) {
+internal fun RemoveCopyDialog(book: BookView, model: AcervoModel, format: String?, onClose: () -> Unit) {
     val scope = rememberCoroutineScope()
     var problem: String? by remember { mutableStateOf(null) }
-    val only = book.elsewhere.isEmpty()
-    val page = book.page?.let { ", com a página $it guardada" }.orEmpty()
-    val note = if (only) {
-        "Nenhum outro aparelho tem “${book.title}”. Removendo, o arquivo é perdido; o livro fica no catálogo sem " +
-            "arquivo."
-    } else {
-        "O arquivo de “${book.title}” (${bookSizeLabel(book.size)}) sai deste aparelho. Ele continua em " +
-            "${book.elsewhere.joinToString(", ")} e no catálogo$page."
-    }
+    val gone = leaving(book, format)
+    val only = gone.any { it.elsewhere.isEmpty() }
+    val note = removalNote(book, gone)
     AlertDialog(
         onDismissRequest = onClose,
         title = { Text(if (only) "Única cópia" else "Remover deste aparelho") },
@@ -203,7 +235,7 @@ internal fun RemoveCopyDialog(book: BookView, model: AcervoModel, onClose: () ->
             DangerButton(
                 {
                     scope.launch {
-                        problem = model.copies.remove(book)
+                        problem = model.copies.remove(book, format)
                         if (problem == null) onClose()
                     }
                 },

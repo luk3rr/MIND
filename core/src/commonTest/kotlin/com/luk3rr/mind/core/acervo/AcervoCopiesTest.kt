@@ -119,6 +119,33 @@ class AcervoCopiesTest {
         assertTrue(rows.copies.single { it.device == "this-device" }.deleted)
     }
 
+    /** Adds an EPUB of [content] to the book [uid], on the same other device. */
+    private fun alsoEpub(uid: String, content: String) = edit {
+        val format = BookFormatRow(uid, "epub", content.length.toLong(), "sha:$content", "$uid.epub")
+        copy(formats = formats + format, copies = copies + BookCopyRow(uid, "pc", "PC", AT, format = "epub"))
+    }
+
+    @Test
+    fun eachFormatIsAskedForAndRemovedByItself() = runTest {
+        remote("r1", "paper")
+        alsoEpub("r1", "flowing")
+        copies.wish("r1", ROOT).ok()
+        assertEquals(listOf("sha:paper"), copies.wanted().map { it.hash })
+        copies.wish("r1", ROOT, "epub").ok()
+        assertEquals(listOf("sha:flowing" to "r1.epub"), copies.wanted().map { it.hash to it.name })
+        assertEquals("epub", views().getValue("r1").wishedFormat)
+        files.downloads["sha:flowing"] = "flowing"
+        copies.receive(ROOT, "r1", checkNotNull(files.finishPart(ROOT, "sha:flowing", 7, "r1.epub")), "sha:flowing")
+        arrive("r1", "paper")
+        val both = views().getValue("r1").copies.associateBy { it.format }
+        assertTrue(both.values.all { it.here && it.managed && it.elsewhere == listOf("PC") })
+        copies.removeCopy(ROOT, "r1", "epub").ok()
+        val left = views().getValue("r1").copies.associateBy { it.format }
+        assertTrue(left.getValue("pdf").here)
+        assertFalse(left.getValue("epub").here)
+        assertTrue("MIND/r1.pdf" in files.disk && "MIND/r1.epub" !in files.disk)
+    }
+
     @Test
     fun theFilesThePersonPutInTheFolderCannotBeRemovedFromTheDevice() = runTest {
         files.put("mine.pdf", content = "mine")

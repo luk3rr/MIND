@@ -139,8 +139,9 @@ internal class MemoryAcervo(val planning: MemoryPlanning = MemoryPlanning()) : S
             )
         }
 
-        override fun saveWish(uid: String, askedAt: String?) = change {
-            copy(wishes = if (askedAt == null) wishes - uid else wishes + uid)
+        override fun saveWish(uid: String, askedAt: String?, format: String?) = change {
+            val named = if (askedAt == null || format == null) wishedFormats - uid else wishedFormats + (uid to format)
+            copy(wishes = if (askedAt == null) wishes - uid else wishes + uid, wishedFormats = named)
         }
 
         override fun device() = rows().device

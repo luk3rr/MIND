@@ -36,6 +36,7 @@ import com.luk3rr.mind.core.acervo.BookReaderInfo
 import com.luk3rr.mind.core.acervo.BookStatus
 import com.luk3rr.mind.core.acervo.BookView
 import com.luk3rr.mind.core.acervo.CatalogView
+import com.luk3rr.mind.core.acervo.FormatCopy
 import com.luk3rr.mind.core.acervo.ScanReport
 import com.luk3rr.mind.core.contract.EmptyOutput
 import com.luk3rr.mind.core.contract.PageSize
@@ -63,6 +64,9 @@ internal fun book(
     modified: Long = 1,
 ) = BookView(uid, title, "$title.pdf", "pdf", status, 1_000, modified, 200, false, "file", page, opened)
 
+private fun copy(format: String, here: Boolean = true, managed: Boolean = false, vararg on: String) =
+    FormatCopy(format, 1_000, here, managed, on.toList())
+
 /** A catalog that answers from a list and remembers what it was asked. */
 @Suppress("TooManyFunctions") // one function per call of the catalog
 class ScriptedAcervo(
@@ -86,8 +90,8 @@ class ScriptedAcervo(
 
     override suspend fun freeSpace(): Long = 18L * 1024 * 1024 * 1024
 
-    override suspend fun ask(uid: String): Result<EmptyOutput> {
-        calls += "ask:$uid"
+    override suspend fun ask(uid: String, format: String?): Result<EmptyOutput> {
+        calls += "ask:$uid" + format?.let { ":$it" }.orEmpty()
         books.replaceAll { if (it.uid == uid) it.copy(wished = true) else it }
         return Result.Ok(EmptyOutput())
     }
@@ -98,8 +102,8 @@ class ScriptedAcervo(
         return Result.Ok(EmptyOutput())
     }
 
-    override suspend fun removeCopy(uid: String): Result<EmptyOutput> {
-        calls += "drop:$uid"
+    override suspend fun removeCopy(uid: String, format: String?): Result<EmptyOutput> {
+        calls += "drop:$uid" + format?.let { ":$it" }.orEmpty()
         books.replaceAll {
             if (it.uid == uid) it.copy(here = false, managed = false, status = BookStatus.REMOTE) else it
         }
@@ -421,7 +425,10 @@ class AcervoScreenTest {
     fun aBookWithTwoFormatsReadOffersEachOfThemAndTheChoiceIsKeptOnTheDevice() = runComposeUiTest {
         val memory = Prefs().apply { chosen["acervo.folder"] = "/livros" }
         val books = mutableListOf(
-            book("v", "Dois formatos").copy(formats = listOf("pdf", "epub")),
+            book(
+                "v",
+                "Dois formatos",
+            ).copy(formats = listOf("pdf", "epub"), copies = listOf(copy("pdf"), copy("epub"))),
             book("e", "Um livro fluido", page = 4, opened = "2026-12-06T10:00:00.000Z")
                 .copy(format = "epub", formats = listOf("epub"), pages = null, percent = 42),
         )
@@ -447,6 +454,38 @@ class AcervoScreenTest {
         onNodeWithTag("book-menu-e").performClick()
         onNodeWithTag("book-open-e").assertExists()
         onNodeWithTag("book-as-epub-e").assertDoesNotExist()
+    }
+
+    @Test
+    fun aFormatOnAnotherDeviceIsFetchedAndOneMadeHereIsRemovedByItself() = runComposeUiTest {
+        val books = mutableListOf(
+            book("f", "Falta um").copy(
+                formats = listOf("pdf", "epub"),
+                copies = listOf(copy("pdf", managed = true), copy("epub", here = false, on = arrayOf("PC"))),
+            ),
+            book("m", "Dois baixados").copy(
+                formats = listOf("pdf", "epub"),
+                managed = true,
+                copies = listOf(copy("pdf", managed = true, on = arrayOf("PC")), copy("epub", managed = true)),
+            ),
+        )
+        val acervo = ScriptedAcervo(books)
+        start(acervo, Prefs().apply { chosen["acervo.folder"] = "/livros" })
+        onNodeWithTag("open-acervo").performClick()
+        waitFor("book-f")
+        onNodeWithTag("book-menu-f").performClick()
+        onNodeWithTag("book-as-epub-f").assertDoesNotExist()
+        onNodeWithTag("book-get-epub-f").performClick()
+        onNodeWithText("EPUB, ", substring = true).assertIsDisplayed()
+        onNodeWithTag("book-confirm").performClick()
+        waitForIdle()
+        assertTrue("ask:f:epub" in acervo.calls)
+        onNodeWithTag("book-menu-m").performClick()
+        onNodeWithTag("book-drop-epub-m").performClick()
+        onNodeWithText("Nenhum outro aparelho tem o EPUB", substring = true).assertIsDisplayed()
+        onNodeWithTag("book-confirm").performClick()
+        waitForIdle()
+        assertTrue("drop:m:epub" in acervo.calls)
     }
 
     @Test

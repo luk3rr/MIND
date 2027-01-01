@@ -269,9 +269,9 @@ private fun Books(model: AcervoModel, books: List<com.luk3rr.mind.core.acervo.Bo
                 toggleRead = { scope.launch { model.setRead(book, !book.read) } },
                 reset = { action = BookAction.Reset(book) },
                 remove = { action = BookAction.Remove(book) },
-                fetch = { action = BookAction.Fetch(book) },
+                fetch = { action = BookAction.Fetch(book, it) },
                 cancel = { scope.launch { model.copies.cancel(book) } },
-                removeCopy = { action = BookAction.RemoveCopy(book) },
+                removeCopy = { action = BookAction.RemoveCopy(book, it) },
                 openAs = { model.openAs(book, it) },
             )
             BookCard(book, model, canWrite, actions, transfers[bookKey(book.uid)], copyRoom)
@@ -280,8 +280,8 @@ private fun Books(model: AcervoModel, books: List<com.luk3rr.mind.core.acervo.Bo
     when (val chosen = action) {
         null -> Unit
         is BookAction.Rename -> RenameDialog(chosen.book, model) { action = null }
-        is BookAction.Fetch -> FetchDialog(chosen.book, model) { action = null }
-        is BookAction.RemoveCopy -> RemoveCopyDialog(chosen.book, model) { action = null }
+        is BookAction.Fetch -> FetchDialog(chosen.book, model, chosen.format) { action = null }
+        is BookAction.RemoveCopy -> RemoveCopyDialog(chosen.book, model, chosen.format) { action = null }
         else -> BookActionDialog(chosen, model) { action = null }
     }
 }

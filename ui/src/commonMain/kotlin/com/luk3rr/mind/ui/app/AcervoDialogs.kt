@@ -42,9 +42,9 @@ internal sealed interface BookAction {
 
     data class Rename(override val book: BookView) : BookAction
 
-    data class Fetch(override val book: BookView) : BookAction
+    data class Fetch(override val book: BookView, val format: String? = null) : BookAction
 
-    data class RemoveCopy(override val book: BookView) : BookAction
+    data class RemoveCopy(override val book: BookView, val format: String? = null) : BookAction
 }
 
 /** The confirmation of an action over a book, which tells the person what it does and what it leaves alone. */

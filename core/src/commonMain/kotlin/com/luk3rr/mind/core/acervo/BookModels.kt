@@ -50,6 +50,17 @@ data class FoundFile(val relPath: String, val size: Long, val modifiedMs: Long)
  */
 data class Listing(val files: List<FoundFile>, val bookFolders: Set<String> = emptySet())
 
+/** One format of a book: where its file is and how big it is. */
+data class FormatCopy(
+    val format: String,
+    val size: Long,
+    val here: Boolean,
+    /** Whether the app made the file here, so it can be removed from this device. */
+    val managed: Boolean,
+    /** The names of the other devices that have this format. */
+    val elsewhere: List<String>,
+)
+
 /** A book as the screen shows it. */
 data class BookView(
     val uid: String,
@@ -84,6 +95,10 @@ data class BookView(
     val formats: List<String> = listOf(BookFormats.PDF),
     /** How far into a flowing book the person is, from 0 to 100; `null` for one read in pages or never opened. */
     val percent: Int? = null,
+    /** Each format the book has, in the order of [formats]. */
+    val copies: List<FormatCopy> = emptyList(),
+    /** The format asked for, when it was named; `null` for the one that opens. */
+    val wishedFormat: String? = null,
 )
 
 /** The catalog, and whether it may be changed and whether its folder can be reached. */

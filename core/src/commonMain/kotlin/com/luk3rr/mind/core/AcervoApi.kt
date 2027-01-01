@@ -92,12 +92,12 @@ interface AcervoApi {
     suspend fun add(name: String, write: suspend (ByteSink) -> Unit): Result<AddedBook> = unavailable()
 
     /** Asks for the file of a book of another device; kept until it arrives or [cancel]. */
-    suspend fun ask(uid: String): Result<EmptyOutput> = unavailable()
+    suspend fun ask(uid: String, format: String? = null): Result<EmptyOutput> = unavailable()
 
     suspend fun cancel(uid: String): Result<EmptyOutput> = unavailable()
 
     /** Deletes the copy the app keeps on this device; the book stays in the catalog. */
-    suspend fun removeCopy(uid: String): Result<EmptyOutput> = unavailable()
+    suspend fun removeCopy(uid: String, format: String? = null): Result<EmptyOutput> = unavailable()
 
     /** The books of the catalog, whether it may be changed and whether [root] can be reached; never scans. */
     suspend fun load(root: String?): Result<CatalogView> = unavailable()
@@ -186,11 +186,12 @@ internal class AcervoApiImpl(
     override suspend fun add(name: String, write: suspend (ByteSink) -> Unit) =
         service.copies.add(service.folder, name, write)
 
-    override suspend fun ask(uid: String) = service.copies.wish(uid, service.folder)
+    override suspend fun ask(uid: String, format: String?) = service.copies.wish(uid, service.folder, format)
 
     override suspend fun cancel(uid: String) = service.copies.cancel(uid)
 
-    override suspend fun removeCopy(uid: String) = service.copies.removeCopy(service.folder, uid)
+    override suspend fun removeCopy(uid: String, format: String?) =
+        service.copies.removeCopy(service.folder, uid, format)
 
     override suspend fun load(root: String?) = service.load(root)
 

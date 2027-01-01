@@ -127,13 +127,17 @@ private fun copyUid(copy: BookCopyRow): String {
 
 /** What `acervo.db` holds. */
 internal fun SqlDriver.acervoRows(): AcervoRows {
-    val wishes = rows("SELECT book_uid FROM book_wish") { checkNotNull(Columns(it).text()) }.toSet()
+    val asked = rows("SELECT book_uid, format FROM book_wish") {
+        val columns = Columns(it)
+        checkNotNull(columns.text()) to columns.text()
+    }
     return AcervoRows(
         bookRows(),
         stateRows(),
         fileRows(),
         copyRows(),
-        wishes,
+        asked.map { it.first }.toSet(),
+        asked.mapNotNull { (uid, format) -> format?.let { uid to it } }.toMap(),
         writerDevice(),
         readMarks(),
         formatRows(),
@@ -351,11 +355,14 @@ private class SqlAcervoWriter(private val driver: SqlDriver) : AcervoWriter {
         )
     }
 
-    override fun saveWish(uid: String, askedAt: String?) {
+    override fun saveWish(uid: String, askedAt: String?, format: String?) {
         if (askedAt == null) {
             driver.run("DELETE FROM book_wish WHERE book_uid = ?", listOf(uid))
         } else {
-            driver.run("INSERT OR IGNORE INTO book_wish (book_uid, asked_at) VALUES (?, ?)", listOf(uid, askedAt))
+            driver.run(
+                "INSERT OR REPLACE INTO book_wish (book_uid, asked_at, format) VALUES (?, ?, ?)",
+                listOf(uid, askedAt, format),
+            )
         }
     }
 

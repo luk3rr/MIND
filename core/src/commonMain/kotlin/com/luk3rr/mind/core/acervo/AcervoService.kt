@@ -106,6 +106,8 @@ internal class AcervoService(
             read = rows.read[book.uid] == true,
             formats = formats,
             percent = catalog.percentOf(book.uid, primary?.format ?: format),
+            copies = catalog.copiesOf(book, formats),
+            wishedFormat = rows.wishedFormats[book.uid],
         )
         return if (primary == null) onDisk else withFiles(onDisk, primary, catalog.present(book.uid))
     }

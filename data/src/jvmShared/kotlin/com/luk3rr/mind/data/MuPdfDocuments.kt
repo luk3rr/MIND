@@ -30,13 +30,16 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
-import kotlin.math.ceil
+import kotlin.math.floor
 import kotlin.math.max
 
 private const val OPEN_BOOKS = 2
 private const val ROUNDING = 0.001
 private const val WHITE = 255
 private const val RGB = 0xFFFFFF
+
+/** A page narrower than this, in points, is that of a phone, where the margins of a desktop waste the screen. */
+private const val NARROW_PAGE = 500.0
 
 /** The page of a book nothing asked to lay out yet, as for its cover or its title. */
 private val DEFAULT_SPEC = ReflowSpec(450.0, 600.0, 12.0, PageColors(0x000000, 0xFFFFFF))
@@ -46,9 +49,16 @@ private val HYPHENS = setOf('-'.code, 0xAD, 0x2010, 0x2011)
 private fun hex(color: Int) = "#%06x".format(color and RGB)
 
 /** Every color of the book gives way to those of the theme, so no text is left over a background it cannot be read. */
-private fun styleOf(colors: PageColors) =
-    "* { color: ${hex(colors.text)} !important; background-color: transparent !important; } " +
-        "body { background-color: ${hex(colors.background)} !important; }"
+private fun styleOf(spec: ReflowSpec) =
+    "* { color: ${hex(spec.colors.text)} !important; background-color: transparent !important; } " +
+        "body { background-color: ${hex(spec.colors.background)} !important; }" +
+        if (spec.width <
+            NARROW_PAGE
+        ) {
+            " @page { margin: 1.5em 0.5em !important; } body { margin: 0 !important; }"
+        } else {
+            ""
+        }
 
 private fun counts(code: Int) = code !in HYPHENS && !Character.isWhitespace(code) && !Character.isSpaceChar(code)
 
@@ -96,7 +106,7 @@ private class Book(val version: Version, val spec: ReflowSpec, val document: Doc
 
 private fun laidOut(file: File, document: Document, spec: ReflowSpec): Book {
     if (document.needsPassword()) throw bookRefused()
-    document.style(true, styleOf(spec.colors))
+    document.style(true, styleOf(spec))
     document.layout(spec.width.toFloat(), spec.height.toFloat(), spec.em.toFloat())
     val book = Book(Book.Version(file), spec, document)
     if (book.pages == 0) throw bookRefused()
@@ -119,7 +129,8 @@ private fun open(file: File, spec: ReflowSpec): Book {
     }
 }
 
-private fun pixels(points: Double, scale: Double) = max(ceil(points * scale - ROUNDING).toInt(), 1)
+/** Only whole pixels of the page: a last one half covered would keep the white under it, a line on a dark page. */
+private fun pixels(points: Double, scale: Double) = max(floor(points * scale + ROUNDING).toInt(), 1)
 
 private fun render(book: Book, page: Int, scale: Double, area: PixelArea?): PageImage {
     val part = area ?: PixelArea(0, 0, pixels(book.spec.width, scale), pixels(book.spec.height, scale))

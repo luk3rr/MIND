@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.Role
 import com.luk3rr.mind.core.acervo.BookFormats
 import com.luk3rr.mind.core.acervo.BookStatus
 import com.luk3rr.mind.core.acervo.BookView
+import com.luk3rr.mind.core.acervo.FormatCopy
 import com.luk3rr.mind.core.sync.FileState
 import com.luk3rr.mind.ui.controls.MenuAction
 import com.luk3rr.mind.ui.controls.Pill
@@ -59,9 +60,11 @@ internal class BookActions(
     val toggleRead: () -> Unit,
     val reset: () -> Unit,
     val remove: () -> Unit,
-    val fetch: () -> Unit,
+    /** Fetches the format named, or the one that opens. */
+    val fetch: (format: String?) -> Unit,
     val cancel: () -> Unit,
-    val removeCopy: () -> Unit,
+    /** Removes the copy of the format named, or every one. */
+    val removeCopy: (format: String?) -> Unit,
     val openAs: (format: String) -> Unit = {},
 )
 
@@ -92,7 +95,7 @@ internal fun BookCard(
         Modifier.clickable(
             enabled = readable || fetchable,
             role = Role.Button,
-            onClick = if (readable) actions.open else actions.fetch,
+            onClick = if (readable) actions.open else ({ actions.fetch(null) }),
         ),
         subtitle = {
             CoverSubtitle(
@@ -114,7 +117,9 @@ internal fun BookCard(
             }
             Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
                 FormatMarks(book)
-                CopyActions(book, model, transfer, actions.fetch, Modifier.align(Alignment.CenterHorizontally))
+                CopyActions(book, model, transfer, {
+                    actions.fetch(null)
+                }, Modifier.align(Alignment.CenterHorizontally))
             }
         },
     ) {
@@ -167,20 +172,47 @@ private fun BookState(book: BookView) {
     Pill(label, color, Modifier.testTag("book-status-${book.uid}"))
 }
 
-/** One entry for each format of the book the app reads, when there is more than one. */
-private fun openAsActions(book: BookView, readable: Boolean, actions: BookActions): List<MenuAction> =
-    book.formats.filter { it in BookFormats.READABLE }.takeIf { it.size > 1 }.orEmpty().map { format ->
-        MenuAction("Abrir como ${format.uppercase()}", "book-as-$format-${book.uid}", readable) {
-            actions.openAs(format)
+/**
+ * For a book with more than one format: opening each one that is here and fetching each one that is not. Where the app
+ * made more than one file, each can be removed by itself.
+ */
+private fun formatActions(
+    book: BookView,
+    readable: Boolean,
+    canWrite: Boolean,
+    actions: BookActions,
+): List<MenuAction> {
+    if (book.copies.size < 2) return emptyList()
+    val opening = book.copies.filter { it.here && it.format in BookFormats.READABLE }.map { copy ->
+        MenuAction("Abrir como ${copy.label}", "book-as-${copy.format}-${book.uid}", readable) {
+            actions.openAs(copy.format)
         }
     }
+    val fetching = book.copies.filter { !it.here && it.elsewhere.isNotEmpty() }.map { copy ->
+        MenuAction("Baixar ${copy.label}", "book-get-${copy.format}-${book.uid}", canWrite) {
+            actions.fetch(copy.format)
+        }
+    }
+    val made = book.copies.filter { it.managed }.takeIf { it.size > 1 }.orEmpty().map { copy ->
+        MenuAction(
+            "Remover ${copy.format.uppercase()} deste aparelho…",
+            "book-drop-${copy.format}-${book.uid}",
+            canWrite,
+        ) {
+            actions.removeCopy(copy.format)
+        }
+    }
+    return opening + fetching + made
+}
+
+private val FormatCopy.label: String get() = "${format.uppercase()} · ${bookSizeLabel(size)}"
 
 private fun menuOf(book: BookView, readable: Boolean, fixed: Boolean, canWrite: Boolean, actions: BookActions) =
     listOfNotNull(
         MenuAction("Abrir", "book-open-${book.uid}", readable, run = actions.open),
         MenuAction("Abrir em nova janela", "book-window-${book.uid}", readable, run = actions.openWindow)
             .takeUnless { fixed },
-        *openAsActions(book, readable, actions).toTypedArray(),
+        *formatActions(book, readable, canWrite, actions).toTypedArray(),
         MenuAction(readMarkLabel(book.read), "book-read-${book.uid}", canWrite, run = actions.toggleRead),
         MenuAction("Detalhes", "book-details-${book.uid}", run = actions.details),
         MenuAction("Renomear", "book-rename-${book.uid}", canWrite, run = actions.rename),
@@ -198,7 +230,7 @@ private fun menuOf(book: BookView, readable: Boolean, fixed: Boolean, canWrite: 
         ),
         MenuAction("Cancelar pedido", "book-unask-${book.uid}", canWrite, run = actions.cancel)
             .takeIf { book.wished },
-        MenuAction("Remover deste aparelho…", "book-drop-${book.uid}", canWrite, run = actions.removeCopy)
+        MenuAction("Remover deste aparelho…", "book-drop-${book.uid}", canWrite) { actions.removeCopy(null) }
             .takeIf { book.managed },
         MenuAction(
             "Zerar progresso…",

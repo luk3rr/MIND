@@ -64,15 +64,15 @@ internal fun ReaderToolbar(model: ReaderModel, state: ToolbarState, scope: Corou
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         Group {
-            Action(if (state.panelOpen) "Ocultar painel" else "Painel", "reader-panel") {
+            ToolbarAction(if (state.panelOpen) "Ocultar painel" else "Painel", "reader-panel") {
                 model.side.shown = !state.panelOpen
             }
         }
         Group {
-            Action("‹", "reader-prev", model.page > 1) { model.goTo(model.page - 1) }
+            ToolbarAction("‹", "reader-prev", model.page > 1) { model.goTo(model.page - 1) }
             PageField(model)
             Text("de ${model.total}", color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Action("›", "reader-next", model.page < model.total) { model.goTo(model.page + 1) }
+            ToolbarAction("›", "reader-next", model.page < model.total) { model.goTo(model.page + 1) }
         }
         Group { if (model.flowing) Letters(model) else Zoom(model, state.shown) }
         Group { Reading(model) }
@@ -83,7 +83,7 @@ internal fun ReaderToolbar(model: ReaderModel, state: ToolbarState, scope: Corou
 
 /** Controls that belong together, kept close and never broken apart. */
 @Composable
-private fun Group(content: @Composable () -> Unit) {
+internal fun Group(content: @Composable () -> Unit) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(Space.s),
         verticalAlignment = Alignment.CenterVertically,
@@ -92,28 +92,28 @@ private fun Group(content: @Composable () -> Unit) {
 
 @Composable
 private fun Zoom(model: ReaderModel, shown: ShownZoom) {
-    Action("−", "reader-zoom-out", shown.value > model.zoomBounds.min) {
+    ToolbarAction("−", "reader-zoom-out", shown.value > model.zoomBounds.min) {
         model.zoomBy(false, shown.value)
     }
     Text("${(shown.value * PERCENT).toInt()}%", Modifier.testTag("reader-zoom"))
-    Action("+", "reader-zoom-in", shown.value < model.zoomBounds.max) {
+    ToolbarAction("+", "reader-zoom-in", shown.value < model.zoomBounds.max) {
         model.zoomBy(true, shown.value)
     }
-    Action("Ajustar à largura", "reader-fit", model.zoom != null, model::fit)
+    ToolbarAction("Ajustar à largura", "reader-fit", model.zoom != null, model::fit)
 }
 
 /** The size of the letter and the colors of the pages of a flowing book, opened by "Aa". */
 @Composable
-private fun Letters(model: ReaderModel) {
+internal fun Letters(model: ReaderModel) {
     var open by remember { mutableStateOf(false) }
     val letters = model.letters
-    Action("Aa", "reader-letters") { open = !open }
+    ToolbarAction("Aa", "reader-letters") { open = !open }
     if (!open) return
-    Action("A−", "reader-letter-smaller", letters.letter > LETTER_SIZES.first) {
+    ToolbarAction("A−", "reader-letter-smaller", letters.letter > LETTER_SIZES.first) {
         letters.resize(letters.letter - LETTER_STEP)
     }
     Text("${letters.letter}", Modifier.testTag("reader-letter"))
-    Action("A+", "reader-letter-larger", letters.letter < LETTER_SIZES.last) {
+    ToolbarAction("A+", "reader-letter-larger", letters.letter < LETTER_SIZES.last) {
         letters.resize(letters.letter + LETTER_STEP)
     }
     Chooser(
@@ -150,7 +150,7 @@ private fun Reading(model: ReaderModel) {
 }
 
 @Composable
-private fun Search(model: ReaderModel, state: ToolbarState, scope: CoroutineScope) {
+internal fun Search(model: ReaderModel, state: ToolbarState, scope: CoroutineScope) {
     OutlinedTextField(
         model.query,
         model::type,
@@ -168,7 +168,7 @@ private fun Search(model: ReaderModel, state: ToolbarState, scope: CoroutineScop
             },
         ),
     )
-    Action("Buscar", "reader-search", model.query.isNotBlank()) { scope.launch { model.search() } }
+    ToolbarAction("Buscar", "reader-search", model.query.isNotBlank()) { scope.launch { model.search() } }
     SearchResult(model)
 }
 
@@ -222,11 +222,11 @@ private fun SearchResult(model: ReaderModel) {
             if (found.truncated) " · mostrando as primeiras" else "",
         Modifier.testTag("reader-hits"),
     )
-    Action("‹ Anterior", "reader-hit-prev") { model.moveHit(-1) }
-    Action("Próximo ›", "reader-hit-next") { model.moveHit(1) }
+    ToolbarAction("‹ Anterior", "reader-hit-prev") { model.moveHit(-1) }
+    ToolbarAction("Próximo ›", "reader-hit-next") { model.moveHit(1) }
 }
 
 @Composable
-private fun Action(label: String, tag: String, enabled: Boolean = true, onClick: () -> Unit) {
+internal fun ToolbarAction(label: String, tag: String, enabled: Boolean = true, onClick: () -> Unit) {
     OutlinedButton(onClick, Modifier.testTag(tag), enabled = enabled) { Text(label) }
 }

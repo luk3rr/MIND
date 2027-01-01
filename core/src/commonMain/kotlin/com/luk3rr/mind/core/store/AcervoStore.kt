@@ -98,6 +98,8 @@ data class AcervoRows(
     val copies: List<BookCopyRow> = emptyList(),
     /** The books this device asked for and does not have yet, by uid; local. */
     val wishes: Set<String> = emptySet(),
+    /** The format named by a wish, by book; a wish without one is for the format that opens. */
+    val wishedFormats: Map<String, String> = emptyMap(),
     /** Who this data folder writes as; empty while the database was never written. */
     val device: String = "",
     /** Whether each book was read, by uid; a book with no mark was not. */
@@ -161,7 +163,7 @@ interface AcervoWriter {
     fun saveCopy(copy: BookCopyRow)
 
     /** Keeps that this device asked for a book, or forgets it with `null`. */
-    fun saveWish(uid: String, askedAt: String?)
+    fun saveWish(uid: String, askedAt: String?, format: String? = null)
 
     /** Writes drawings on a book as they are now; the creation of one that exists stays. */
     fun saveInk(bookUid: String, rows: List<InkRow>)

@@ -34,6 +34,7 @@ import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.ui.controls.HelpGroup
 import com.luk3rr.mind.ui.controls.HelpHint
@@ -134,7 +135,9 @@ private fun OpenPdf(model: ReaderModel, novo: NovoItemModel, controls: PdfContro
         }
         Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(Space.s)) {
             val toolbar = ToolbarState(open, controls.shown, controls.search, controls.keyboardHints, controls.reader)
-            if (!reading) ReaderToolbar(model, toolbar, scope)
+            // A narrow window of a computer keeps every button: a phone has fingers for the zoom.
+            val narrow = this@BoxWithConstraints.maxWidth < PHONE_READER && !controls.keyboardHints
+            if (!reading) Controls(model, toolbar, scope, narrow)
             Outcomes(model, novo)
             SidePanelLayout(
                 open,
@@ -152,9 +155,15 @@ private fun OpenPdf(model: ReaderModel, novo: NovoItemModel, controls: PdfContro
                     InkBar(model.ink, model.page, view, controls.keyboardHints)
                 }
             }
-            if (!reading) Position(model, controls.keyboardHints)
+            if (!reading) Position(model, controls.keyboardHints, narrow)
         }
     }
+}
+
+/** The controls over the pages, fewer on a phone. */
+@Composable
+private fun Controls(model: ReaderModel, state: ToolbarState, scope: CoroutineScope, narrow: Boolean) {
+    if (narrow) ReaderCompactBar(model, state, scope) else ReaderToolbar(model, state, scope)
 }
 
 /** What came of the last thing done: an error, the item made or the picture attached. */
@@ -168,23 +177,32 @@ private fun Outcomes(model: ReaderModel, novo: NovoItemModel) {
 
 /** The strip under the pages: where the person is and, on a desktop, the help of the keys. */
 @Composable
-private fun Position(model: ReaderModel, keyboardHints: Boolean) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+private fun Position(model: ReaderModel, keyboardHints: Boolean, narrow: Boolean) {
+    Row(
+        if (narrow) Modifier.fillMaxWidth() else Modifier,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Space.s),
+    ) {
+        // On a phone the arrows are down here, under the thumbs.
+        if (narrow) ToolbarAction("‹", "reader-prev", model.page > 1) { model.goTo(model.page - 1) }
         Text(
-            positionLabel(model),
-            Modifier.testTag("reader-position"),
+            positionLabel(model, narrow),
+            if (narrow) Modifier.weight(1f).testTag("reader-position") else Modifier.testTag("reader-position"),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = if (narrow) TextAlign.Center else null,
         )
+        if (narrow) ToolbarAction("›", "reader-next", model.page < model.total) { model.goTo(model.page + 1) }
         if (keyboardHints) HelpHint("Atalhos e gestos do leitor", READER_HELP, Modifier.testTag("reader-help"))
     }
 }
 
 /** Where the person is: the page of a PDF; of a flowing book also how far it is and the chapter. */
-private fun positionLabel(model: ReaderModel): String {
+private fun positionLabel(model: ReaderModel, narrow: Boolean): String {
     if (!model.flowing) return "Página ${model.page} de ${model.total}"
     val chapter = model.outline.lastOrNull { it.page <= model.page }?.title
     val percent = if (model.total > 0) (model.page * PERCENT.toDouble() / model.total).roundToInt() else 0
-    return listOfNotNull("$percent%", chapter, "p. ${model.page} de ${model.total} nesta tela").joinToString(" · ")
+    val pages = "p. ${model.page} de ${model.total} nesta tela".takeUnless { narrow }
+    return listOfNotNull("$percent%", chapter, pages).joinToString(" · ")
 }
 
 /** What the drawing over the document needs while the reader is up. */

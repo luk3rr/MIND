@@ -83,9 +83,22 @@ escolhido não vale para os links de página, que seguem o PDF.
 
 ### UNIT-4: tablet e celular
 
-- [ ] T-4.1 Leitor com layout de telefone e tablet, toque nas laterais, barra e menu — FR-8, FR-11; testes de tela
-- [ ] T-4.2 Baixar, cancelar e remover por formato — FR-17; testes de cópia
-- [ ] T-4.3 Prova nos emuladores (nunca `mind_s24fe`), memória com livro grande — NFR-2, NFR-3
+- [x] T-4.1 Leitor com layout de telefone e tablet, toque nas laterais, barra e menu — FR-8, FR-11; testes de tela
+- [x] T-4.2 Baixar, cancelar e remover por formato — FR-17; testes de cópia
+- [x] T-4.3 Prova nos emuladores (nunca `mind_s24fe`), memória com livro grande — NFR-2, NFR-3
+
+**UNIT-4 verificada em 2026-12-31** (`make quality && make check`; e no emulador próprio, com um MIND de computador
+de dados temporários pareado: o livro fictício PDF + EPUB chegou num cartão só, foi pedido só o EPUB, aberto e lido em
+tela de telefone e de tablet, com toque nas laterais, letra, sumário e o trecho mantido).
+Arquivos principais: `core/.../acervo/{AcervoCopies,CatalogRows,BookModels}.kt`,
+`ui/.../app/{ReaderCompactBar,ReaderScreen,ReaderTouch,BookCard,BookCopyViews}.kt`, `data/.../MuPdfDocuments.kt`.
+
+Desvios e decisões: (1) a barra de telefone vale só para janela estreita sem teclado: janela estreita de computador
+mantém todos os botões; (2) no telefone o zoom é por pinça e "Ajustar à largura" fica no "Mais"; (3) o campo da página
+continua no topo do telefone; (4) um pedido por livro de cada vez: pedir outro formato troca o pedido; (5) remover
+vale para um formato ou para todos os que o MIND guardou; (6) em página estreita as margens do livro são menores;
+(7) toque nas laterais também vira a página de um PDF por página. Não verificado: aparelho real.
+Fora do escopo, para depois: "Adicionar PDF" no celular ainda só aceita PDF.
 
 ### UNIT-5: MOBI
 

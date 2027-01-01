@@ -54,6 +54,9 @@ private val HANDLE_REACH = 28.dp
 private val SWIPE = 64.dp
 private const val SWIPE_SLANT = 2f
 
+/** This much of the width at each side turns the page with a tap. */
+private const val SIDE = 0.2f
+
 /** Two fingers closer than this, in pixels, give no usable proportion. */
 private const val CLOSEST_PINCH = 10f
 
@@ -198,7 +201,25 @@ internal class ReaderTouch(
         driver.release()
     }
 
+    /** -1 or 1 for a tap on the side of a page that turns, which goes back or on; 0 for any other. */
+    private fun sideOf(at: Offset): Int {
+        val width = model.geometry.areaWidth
+        return when {
+            !turnsPages || model.ink.writing || model.selection.hasSomething || width <= 0 -> 0
+            at.x < width * SIDE -> -1
+            at.x > width * (1 - SIDE) -> 1
+            else -> 0
+        }
+    }
+
     private fun tap(up: PointerInputChange) {
+        val side = sideOf(up.position)
+        if (side != 0) {
+            // Taps on the side follow each other quickly and are never one double tap.
+            lastTap = null
+            model.goTo(model.page + side)
+            return
+        }
         val before = lastTap
         val again = before != null && up.uptimeMillis - before.first <= DOUBLE_TAP_MS &&
             (up.position - before.second).getDistance() <= HANDLE_REACH.value * density

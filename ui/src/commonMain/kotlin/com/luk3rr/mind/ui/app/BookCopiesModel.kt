@@ -82,12 +82,12 @@ class BookCopiesModel(
     }
 
     /** Asks for the file of a book, or tries again; `null` when it worked, else what to tell the person. */
-    suspend fun ask(book: BookView): String? = change { it.ask(book.uid) }
+    suspend fun ask(book: BookView, format: String? = null): String? = change { it.ask(book.uid, format) }
 
     suspend fun cancel(book: BookView): String? = change { it.cancel(book.uid) }
 
     /** Deletes the copy of this device; the book stays in the catalog. `null` when it worked. */
-    suspend fun remove(book: BookView): String? = change { it.removeCopy(book.uid) }
+    suspend fun remove(book: BookView, format: String? = null): String? = change { it.removeCopy(book.uid, format) }
 
     private suspend fun change(action: suspend (AcervoApi) -> Result<*>): String? {
         val acervo = api() ?: return UNAVAILABLE
