@@ -66,6 +66,7 @@ import com.luk3rr.mind.core.contract.PageBox
 import com.luk3rr.mind.core.contract.PageSize
 import com.luk3rr.mind.core.contract.ReaderInfo
 import com.luk3rr.mind.ui.theme.PageMarks
+import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -223,12 +224,22 @@ private fun sideways(model: ReaderModel, layout: Layout, zoom: Float): ScrollSta
 /** Ctrl and the wheel zoom the page smoothly, as in a browser; the wheel alone scrolls. */
 private fun Modifier.zoomWithTheWheel(model: ReaderModel, shown: ShownZoom) = pointerInput(model) {
     awaitPointerEventScope {
+        // What the wheel turned that is not yet a step of the letter: a touchpad turns it by fractions.
+        var pending = 0f
         while (true) {
             val event = awaitPointerEvent(PointerEventPass.Initial)
             if (event.type == PointerEventType.Scroll && event.keyboardModifiers.isCtrlPressed) {
                 val turned = event.changes.fold(0f) { sum, change -> sum + change.scrollDelta.y }
-                // From the zoom asked for: it is ahead of the one on screen when the wheel turns again before a frame.
-                model.zoomTo((model.zoom ?: shown.value) * exp(-turned * WHEEL_ZOOM))
+                if (model.flowing) {
+                    pending += turned
+                    if (abs(pending) >= 1f) {
+                        model.zoomBy(pending < 0, shown.value)
+                        pending = 0f
+                    }
+                } else {
+                    // From the zoom asked for, ahead of the one on screen when the wheel turns twice in a frame.
+                    model.zoomTo((model.zoom ?: shown.value) * exp(-turned * WHEEL_ZOOM))
+                }
                 event.changes.forEach { it.consume() }
             }
         }

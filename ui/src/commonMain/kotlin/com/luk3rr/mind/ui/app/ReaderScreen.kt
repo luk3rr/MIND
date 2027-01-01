@@ -88,11 +88,11 @@ private val READER_HELP = listOf(
     ),
     HelpGroup("Busca", listOf("/" to "buscar no PDF", "n N" to "próxima e anterior ocorrência")),
     HelpGroup(
-        "Zoom",
+        "Zoom (em EPUB e MOBI, o tamanho da letra)",
         listOf(
             "Ctrl + e Ctrl −" to "aumentar e diminuir",
             "Ctrl + roda do mouse" to "aumentar e diminuir",
-            "Ctrl 0" to "ajustar à janela",
+            "Ctrl 0" to "ajustar à janela ou voltar à letra padrão",
         ),
     ),
 )

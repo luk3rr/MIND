@@ -252,16 +252,13 @@ internal class ReaderTouch(
             if (down.size < 2) break
             val apart = (down[0].position - down[1].position).getDistance().coerceAtLeast(CLOSEST_PINCH)
             if (from == 0f) from = apart
-            val factor = (apart / from).coerceIn(model.zoomBounds.min / shown, model.zoomBounds.max / shown)
+            val factor = (apart / from).coerceIn(model.pinchRange(shown))
             pinch = Pinch(factor, (down[0].position + down[1].position) / 2f)
             event = awaitPointerEvent(PointerEventPass.Initial)
         }
         pinch?.let {
             // A pinch that went nowhere leaves the page fitted to the width as it was.
-            if (it.factor != 1f) {
-                model.spot.anchor = it.at
-                model.zoomTo(shown * it.factor)
-            }
+            if (it.factor != 1f) model.pinched(it.factor, shown, it.at)
         }
         pinch = null
         // The finger that stays down goes on being ignored.

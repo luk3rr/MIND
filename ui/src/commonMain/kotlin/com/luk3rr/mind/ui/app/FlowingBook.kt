@@ -61,6 +61,14 @@ class FlowingSettings(private val memory: SessionMemory? = null) {
         memory?.savePreference(LETTER, letter.toString())
     }
 
+    /** A step larger or smaller. */
+    fun step(larger: Boolean) = resize(letter + if (larger) LETTER_STEP else -LETTER_STEP)
+
+    /** As many times larger as [factor], to the nearest of the sizes there are. */
+    fun scale(factor: Float) = resize((letter * factor / LETTER_STEP).roundToInt() * LETTER_STEP)
+
+    fun reset() = resize(DEFAULT_LETTER)
+
     internal fun paint(chosen: BookTheme) {
         theme = chosen
         memory?.savePreference(PAGE_THEME, chosen.name)

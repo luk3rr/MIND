@@ -81,6 +81,9 @@ Desvios e decisões: (1) o "Aa" abre os controles na própria barra, sem painel 
 aba do livro para reabrir no outro formato; o selo destacado do cartão continua sendo o formato usual; (5) o formato
 escolhido não vale para os links de página, que seguem o PDF.
 
+Depois da entrega (2027-01-01, pedido do dono): os atalhos de zoom (Ctrl + e −, Ctrl 0, Ctrl + roda) e a pinça mudam o
+tamanho da letra em EPUB e MOBI; o toque duplo não mexe na letra.
+
 ### UNIT-4: tablet e celular
 
 - [x] T-4.1 Leitor com layout de telefone e tablet, toque nas laterais, barra e menu — FR-8, FR-11; testes de tela

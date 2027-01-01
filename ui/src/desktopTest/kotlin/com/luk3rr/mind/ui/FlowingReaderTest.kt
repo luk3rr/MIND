@@ -8,14 +8,26 @@ package com.luk3rr.mind.ui
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.ui.InternalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.PointerKeyboardModifiers
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SkikoComposeUiTest
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.doubleClick
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pinch
+import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.test.withKeyDown
 import androidx.compose.ui.unit.dp
 import com.luk3rr.mind.core.acervo.BookArrangement
 import com.luk3rr.mind.core.contract.OutlineEntry
@@ -78,7 +90,7 @@ private class FlowingSource : ReaderSource {
     }
 }
 
-@OptIn(ExperimentalTestApi::class)
+@OptIn(ExperimentalTestApi::class, InternalComposeUiApi::class)
 class FlowingReaderTest {
     private val source = FlowingSource()
     private val core = ScriptedCore(ScriptedStudy(cards(1)))
@@ -118,6 +130,47 @@ class FlowingReaderTest {
         val (spec, from) = source.asked.last()
         assertEquals(18.0 to 3, spec.em to from)
         assertEquals("18", memory.chosen["book-letter"])
+    }
+
+    @Test
+    fun theShortcutsAndTheWheelOfTheZoomChangeTheLetter() = runComposeUiTest {
+        read()
+        fun ctrl(key: Key) = onNodeWithTag("reader").performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(key) } }
+        ctrl(Key.Equals)
+        ctrl(Key.Equals)
+        assertEquals(20, model.letters.letter)
+        ctrl(Key.Minus)
+        assertEquals(18, model.letters.letter)
+        ctrl(Key.Zero)
+        assertEquals(16, model.letters.letter)
+        (this as SkikoComposeUiTest).scene.sendPointerEvent(
+            PointerEventType.Scroll,
+            onNodeWithTag("reader-area").fetchSemanticsNode().boundsInRoot.center,
+            scrollDelta = Offset(0f, -1f),
+            keyboardModifiers = PointerKeyboardModifiers(isCtrlPressed = true),
+        )
+        waitForIdle()
+        assertEquals(18, model.letters.letter)
+        waitUntil(timeoutMillis = 5_000) { model.total == 20 }
+    }
+
+    @Test
+    fun twoFingersChangeTheLetterAndADoubleTapLeavesIt() = runComposeUiTest {
+        read()
+        onNodeWithTag("reader-area").performTouchInput {
+            pinch(
+                center - Offset(100f, 0f),
+                center - Offset(200f, 0f),
+                center + Offset(100f, 0f),
+                center + Offset(200f, 0f),
+            )
+        }
+        waitForIdle()
+        assertEquals(28, model.letters.letter)
+        waitUntil(timeoutMillis = 5_000) { model.total == 20 }
+        onNodeWithTag("reader-area").performTouchInput { doubleClick(center) }
+        waitForIdle()
+        assertEquals(28, model.letters.letter)
     }
 
     @Test

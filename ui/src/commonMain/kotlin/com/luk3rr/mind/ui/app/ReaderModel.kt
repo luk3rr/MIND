@@ -10,6 +10,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
 import com.luk3rr.mind.core.CoreApi
 import com.luk3rr.mind.core.acervo.BookArrangement
 import com.luk3rr.mind.core.contract.OutlineEntry
@@ -67,7 +68,7 @@ class ReaderModel(
     var info: ReaderInfo? by mutableStateOf(null)
         private set
 
-    /** Whether the text flows: the pages depend on the screen, and there is no zoom, selection or drawing. */
+    /** Whether the text flows: the zoom is the size of its letter, and there is no selection or drawing. */
     var flowing by mutableStateOf(false)
         private set
 
@@ -337,8 +338,32 @@ class ReaderModel(
         }
     }
 
-    /** Moves the zoom one step closer or farther from [shown], the zoom on screen. */
-    fun zoomBy(closer: Boolean, shown: Float) = zoomTo(zoomStep(shown, closer))
+    /** Moves the zoom one step closer or farther from [shown], the zoom on screen; of a flowing book, its letter. */
+    fun zoomBy(closer: Boolean, shown: Float) {
+        if (flowing) letters.step(closer) else zoomTo(zoomStep(shown, closer))
+    }
+
+    /** How much two fingers may shrink and grow the pages from [shown]. */
+    internal fun pinchRange(shown: Float): ClosedFloatingPointRange<Float> = if (flowing) {
+        LETTER_SIZES.first.toFloat() / letters.letter..LETTER_SIZES.last.toFloat() / letters.letter
+    } else {
+        zoomBounds.min / shown..zoomBounds.max / shown
+    }
+
+    /** Takes what two fingers did, [factor] times the [shown] zoom, holding the point [at]. */
+    internal fun pinched(factor: Float, shown: Float, at: Offset) {
+        if (flowing) {
+            letters.scale(factor)
+        } else {
+            spot.anchor = at
+            zoomTo(shown * factor)
+        }
+    }
+
+    /** Back to where the zoom starts: the width of a page, or the usual letter of a flowing book. */
+    fun resetZoom() {
+        if (flowing) letters.reset() else fit()
+    }
 
     /**
      * The zooms the pages can be seen at. A zoom brought back from an earlier visit that is outside them, left by
