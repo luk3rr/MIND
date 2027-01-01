@@ -429,15 +429,24 @@ class AcervoScreenTest {
         onNodeWithTag("open-acervo").performClick()
         waitFor("book-e")
         onNodeWithText("42%").assertIsDisplayed()
-        onNodeWithTag("book-menu-e").performClick()
-        onNodeWithTag("book-as-epub-e").assertDoesNotExist()
-        onNodeWithTag("book-menu-e").performClick()
-        waitForIdle()
         onNodeWithTag("book-menu-v").performClick()
         onNodeWithTag("book-as-pdf-v").assertExists()
         onNodeWithTag("book-as-epub-v").performClick()
         waitForIdle()
         assertEquals("epub", memory.chosen["book-format-v"])
+    }
+
+    @Test
+    fun aBookWithOneFormatHasNoChoiceOfFormatInItsMenu() = runComposeUiTest {
+        val books = mutableListOf(
+            book("e", "Um livro fluido").copy(format = "epub", formats = listOf("epub"), pages = null),
+        )
+        start(ScriptedAcervo(books), Prefs().apply { chosen["acervo.folder"] = "/livros" })
+        onNodeWithTag("open-acervo").performClick()
+        waitFor("book-e")
+        onNodeWithTag("book-menu-e").performClick()
+        onNodeWithTag("book-open-e").assertExists()
+        onNodeWithTag("book-as-epub-e").assertDoesNotExist()
     }
 
     @Test
