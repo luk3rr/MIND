@@ -60,7 +60,7 @@ class McpServerTest {
             setOf(
                 "list_workspaces", "list_items", "get_card", "list_topics", "list_materials", "material_chunks",
                 "search_library", "study_today", "study_summary", "study_next", "review_runs", "review_list",
-                "notebook_errors", "study_plan", "create_item", "study_rate", "notebook_make_card",
+                "notebook_errors", "study_plan", "reading_log", "create_item", "study_rate", "notebook_make_card",
                 "create_plan_subject", "import_material_url", "import_material_text", "server_info",
                 "list_plan_subjects", "list_plan_tasks", "get_plan_task", "rename_plan_subject", "archive_plan_subject",
                 "restore_plan_subject", "create_plan_lane", "create_plan_task", "create_plan_tasks", "update_plan_task",

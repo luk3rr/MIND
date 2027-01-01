@@ -68,6 +68,7 @@ import com.luk3rr.mind.core.store.SessionRow
 import com.luk3rr.mind.core.store.SettingsReads
 import com.luk3rr.mind.core.store.SettingsWriter
 import com.luk3rr.mind.core.store.StatsReads
+import com.luk3rr.mind.core.store.StudyDayRow
 import com.luk3rr.mind.core.store.StudyReads
 import com.luk3rr.mind.core.store.SummaryCounts
 import com.luk3rr.mind.core.store.Tally
@@ -629,6 +630,25 @@ class SqlWorkspaceStore(private val driver: SqlDriver, private val lock: Mutex =
     internal val database = WorkspaceDatabase(driver)
 
     override suspend fun appliedMigrations(): List<String> = lock.withLock { driver.appliedMigrationIds() }
+
+    override suspend fun studyDays(): List<StudyDayRow> = lock.withLock {
+        driver.rows(
+            "SELECT day, source, material_id, SUM(seconds) FROM live_study_session " +
+                "GROUP BY day, source, material_id ORDER BY day, source, material_id",
+        ) {
+            with(Columns(it)) {
+                StudyDayRow(checkNotNull(text()), checkNotNull(text()), int(), checkNotNull(int()))
+            }
+        }
+    }
+
+    // A mark made by converting a database carries the stamp 0: when it was made is not known.
+    override suspend fun readStamps(): Map<Int, Long> = lock.withLock {
+        driver.rows(
+            "SELECT m.id, c.stamp FROM live_material m JOIN meta p ON p.key = 'reader.read.' || m.uid " +
+                "JOIN change c ON c.entity = 'meta' AND c.uid = p.key WHERE p.value = '1' AND c.stamp > 0",
+        ) { with(Columns(it)) { checkNotNull(int()) to checkNotNull(long()) } }.toMap()
+    }
 
     override suspend fun pageProgress(firstDay: String): List<PageProgressRow> = lock.withLock {
         driver.rows(

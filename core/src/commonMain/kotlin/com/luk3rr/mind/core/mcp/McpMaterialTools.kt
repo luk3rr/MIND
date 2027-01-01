@@ -17,9 +17,14 @@ import com.luk3rr.mind.core.library.filteredBy
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+
+private val MATERIAL_STATUSES = listOf("queued", "importing", "indexed", "failed")
 
 @Serializable
 internal data class MaterialsQuery(
@@ -27,6 +32,8 @@ internal data class MaterialsQuery(
     val limit: Int? = null,
     val offset: Int = 0,
     val tags: List<String> = emptyList(),
+    val status: String? = null,
+    val read: Boolean? = null,
 )
 
 @Serializable
@@ -44,18 +51,43 @@ internal suspend fun McpToolKit.materials(workspaceId: Int): Result<MaterialList
 @Serializable
 internal data class MaterialMove(val workspaceId: Int, val materialId: Int, val toWorkspaceId: Int)
 
-private suspend fun McpToolKit.listMaterials(query: MaterialsQuery): Result<JsonElement> =
-    materials(query.workspaceId).map { listed ->
-        val found = listed.materials.filteredBy(MaterialFilter(query.tags.map { it.trim() }.toSet()))
-        val page = found.drop(query.offset.coerceAtLeast(0)).let { rest ->
-            query.limit?.let { rest.take(it.coerceAtLeast(1)) } ?: rest
-        }
-        buildJsonObject {
-            put("total", found.size)
-            put("materials", json.encodeToJsonElement(ListSerializer(MaterialView.serializer()), page))
-            put("tags", json.encodeToJsonElement(ListSerializer(String.serializer()), listed.tags))
-        }
+private suspend fun McpToolKit.listMaterials(query: MaterialsQuery): Result<JsonElement> {
+    val statuses = query.status?.let { setOf(it.trim().lowercase()) }
+    if (statuses != null && statuses.single() !in MATERIAL_STATUSES) {
+        return invalid("status: use one of ${MATERIAL_STATUSES.joinToString()}.")
     }
+    val listed = when (val all = materials(query.workspaceId)) {
+        is Result.Fail -> return all
+        is Result.Ok -> all.data
+    }
+    val dates = when (val marked = core.metrics.readDates(query.workspaceId)) {
+        is Result.Fail -> return marked
+        is Result.Ok -> marked.data
+    }
+    return Result.Ok(
+        listed.let { _ ->
+            val found = listed.materials.filteredBy(MaterialFilter(query.tags.map { it.trim() }.toSet()))
+                .filter { statuses == null || it.status in statuses }
+                .filter { query.read == null || it.read == query.read }
+            val page = found.drop(query.offset.coerceAtLeast(0)).let { rest ->
+                query.limit?.let { rest.take(it.coerceAtLeast(1)) } ?: rest
+            }
+            buildJsonObject {
+                put("total", found.size)
+                put(
+                    "materials",
+                    JsonArray(
+                        page.map { view ->
+                            val plain = json.encodeToJsonElement(MaterialView.serializer(), view) as JsonObject
+                            JsonObject(plain + ("readAt" to JsonPrimitive(dates[view.id])))
+                        },
+                    ),
+                )
+                put("tags", json.encodeToJsonElement(ListSerializer(String.serializer()), listed.tags))
+            }
+        },
+    )
+}
 
 private suspend fun McpToolKit.markMaterialRead(input: MaterialRead, dry: Boolean): Result<JsonElement> {
     val listed = when (val found = materials(input.workspaceId)) {
@@ -103,13 +135,16 @@ private suspend fun McpToolKit.renameMaterial(input: MaterialName, dry: Boolean)
 internal fun McpToolKit.materialListTools(): List<McpTool> = listOf(
     McpTool(
         "list_materials",
-        "The materials of a workspace with status, tags and whether a PDF was read (read). Optional paging and a " +
-            "filter by tags (all must hold).",
+        "The materials of a workspace with status, tags, whether a PDF was read (read, the app's own state, not " +
+            "a tag) and when (readAt). pageCount is null while status is queued or importing. Optional paging and " +
+            "filters by tags (all must hold), status and read.",
         schemaOf(
             WORKSPACE,
             Arg("limit", INT, "Most materials (default all)", false),
             Arg("offset", INT, "Materials to skip", false),
             Arg("tags", ARR, "Only those with all these tags", false, LIST_OF_TEXT),
+            Arg("status", STR, "Only this import status: ${MATERIAL_STATUSES.joinToString()}", false),
+            Arg("read", BOOL, "Only those marked as read, or only the others", false),
         ),
         writes = false,
     ) { args -> decode<MaterialsQuery>(args) { listMaterials(it) } },

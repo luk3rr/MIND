@@ -190,6 +190,13 @@ internal class SqlAcervoStore(
         ) { bookSessionRow(Columns(it)) }
     }
 
+    override suspend fun readStamps(): Map<String, Long> = lock.withLock {
+        driver.rows(
+            "SELECT r.book_uid, c.stamp FROM book_read r JOIN change c ON c.entity = 'book_read' " +
+                "AND c.uid = r.book_uid WHERE r.read = 1 AND c.stamp > 0",
+        ) { with(Columns(it)) { checkNotNull(text()) to checkNotNull(long()) } }.toMap()
+    }
+
     override suspend fun pageProgress(firstDay: String): List<BookProgressRow> = lock.withLock {
         driver.rows(
             "SELECT p.book_uid, coalesce(b.custom_title, b.title, ''), p.day, p.ranges FROM book_progress p " +

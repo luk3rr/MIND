@@ -61,6 +61,13 @@ internal class AcervoSession(
         }
     }
 
+    /** When each book marked as read was marked; nothing while there is no database yet. */
+    suspend fun readStamps(): Result<Map<String, Long>> = lock.withLock {
+        guarded("Não foi possível ler as datas de leitura") {
+            Result.Ok(if (database.exists()) database.store(writable()).readStamps() else emptyMap())
+        }
+    }
+
     /** What was read of each book from [firstDay] on; nothing while there is no database yet. */
     suspend fun pageProgress(firstDay: String): Result<List<BookProgressRow>> = lock.withLock {
         guarded("Não foi possível ler o avanço de leitura") {

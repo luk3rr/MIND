@@ -10,6 +10,7 @@ import com.luk3rr.mind.core.analysis.AnalysisService
 import com.luk3rr.mind.core.assist.AssistService
 import com.luk3rr.mind.core.backup.BackupService
 import com.luk3rr.mind.core.clock.Clock
+import com.luk3rr.mind.core.clock.StudyDay
 import com.luk3rr.mind.core.clock.TzOffset
 import com.luk3rr.mind.core.clock.UTC
 import com.luk3rr.mind.core.contract.CardView
@@ -59,6 +60,8 @@ import com.luk3rr.mind.core.workspaces.WorkspaceRegistry
 /** What the person gets after opening a workspace. */
 data class WorkspaceSession(val workspaceId: Int, val name: String, val readOnly: Boolean)
 
+private const val DAY_MS = 86_400_000L
+
 /** The use cases of the skeleton (the contract of the multiplatform core, in process). */
 interface CoreApi {
     /** The study channels: `study:*` and `today:summary`. */
@@ -69,6 +72,12 @@ interface CoreApi {
 
     /** The reports of the timer: the intervals, the statistics and the settings. */
     val timeReport: TimeReportApi
+
+    /** The study day [daysAgo] days before today, as `yyyy-mm-dd`. */
+    fun studyDay(daysAgo: Int): String = error("not available here")
+
+    /** The facts the study metrics are computed from. */
+    val metrics: MetricsApi get() = NoMetrics
 
     /** The statistics: `stats:overview`, `stats:calibration` and `stats:materials`. */
     val stats: StatsApi
@@ -232,6 +241,9 @@ class DefaultCoreApi(
         TimeEngines(stores, nowMs, tzOffset, com.luk3rr.mind.core.time.BookTime(acervoSession, ids, nowMs, tzOffset))
     override val time: TimeApi = TimeApiImpl(timers)
     override val stats: StatsApi = StatsApiImpl(stores, nowMs, tzOffset)
+    override val metrics: MetricsApi = MetricsService(this, stores, acervoSession)
+    private val studyDayAgo: (Int) -> String = { StudyDay.of(nowMs() - it * DAY_MS, tzOffset) }
+    override fun studyDay(daysAgo: Int): String = studyDayAgo(daysAgo)
     override val practice: PracticeApi = PracticeApiImpl(stores, nowMs, tzOffset)
     override val pretest: PretestApi = PretestApiImpl(stores, nowMs, tzOffset, ids)
     override val notebook: NotebookApi = NotebookApiImpl(stores, nowMs)

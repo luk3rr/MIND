@@ -218,7 +218,7 @@ da coleção que este aparelho não tem.
 
 | Ferramenta | Argumentos | O que faz |
 |---|---|---|
-| `list_materials` | `workspaceId`; opcionais `limit`, `offset`, `tags` | `total` (depois do filtro), `materials` e `tags` do workspace; `tags` exige todas |
+| `list_materials` | `workspaceId`; opcionais `limit`, `offset`, `tags`, `status`, `read` | `total` (depois do filtro), `materials` (com `readAt`) e `tags` do workspace; `tags` exige todas |
 | `rename_material` | `workspaceId`, `materialId`, `title` | Renomeia; devolve o material |
 | `mark_material_read` | `workspaceId`, `materialId`, `read` | Marca um PDF como lido (ou não lido); devolve o material |
 | `move_material` | `workspaceId`, `materialId`, `toWorkspaceId` | Copia para o destino e **apaga da origem, sem como desfazer**; devolve `material`, `removedMaterialId` e `leftBehind` |
@@ -228,6 +228,42 @@ da coleção que este aparelho não tem.
 sem o material) nem atualiza os links `mind://material/...` já escritos. A origem só é apagada depois de o arquivo gravado
 no destino conferir com o original. É recusado para página da web, material ainda em leitura, arquivo ausente neste
 computador ou destino que já tem o mesmo conteúdo. Use `dryRun` antes: `leftBehind.linkedItems` diz quantos itens ficam.
+
+**`read` é a fonte de verdade de "lido".** É o estado que o MIND guarda: marcado sozinho quando a leitura chega à última
+página de um PDF, ou à mão (no app ou com `mark_material_read`). Uma etiqueta como `LIDO` é só uma etiqueta sua: não muda
+`read` e pode divergir dele (ex.: tag LIDO, `read: false`, página 127 de 129). Para saber o que foi lido, use `read`.
+
+`readAt` é o instante (UTC) da marca. É `null` quando não está lido e nas marcas feitas antes de o app guardar a data.
+`status` é o estado da importação: `queued`, `importing`, `indexed` ou `failed`; enquanto é `queued` ou `importing`,
+`pageCount` vem `null` (filtre com `status: "indexed"`). `lastPage` é onde a leitura parou, não quantas páginas foram
+lidas.
+
+### Métricas de leitura
+
+Somente leitura. O **dia de estudo** é o dia local do computador, que vira às 4h: o que se lê à 1h conta no dia anterior.
+Instantes (`readAt`) vêm em UTC.
+
+| Ferramenta | Argumentos (todos opcionais) | O que devolve |
+|---|---|---|
+| `reading_log` | `from`, `to` (yyyy-mm-dd) ou `days` (últimos N dias, com hoje); `workspaceId`, `materialId`, `bookUid` ou um card (`taskUid` ou `id`, com `subject`/`subjectUid`); `includeArchived`, `limit` (padrão 500, até 2000), `offset` | A série diária bruta: uma linha por dia e por material ou livro |
+
+Cada linha de `rows` tem `day`, o documento (`workspaceId`, `workspace` e `materialId`, ou `bookUid` para um livro do
+Acervo; `title`, `format`), `pages`, `firstPage`, `lastPage`, `seconds` e `minutes`. A resposta traz também `today`,
+`pagesTrackedSince`, `totalPages`, `totalSeconds` e `total` (linhas), e `truncated`/`nextOffset` quando há mais.
+
+- `pages` são as páginas **passadas lendo** naquele dia, em qualquer aparelho: conta o que ficou para trás ao avançar até
+  5 páginas de uma vez, e a última ao chegar ao fim. Voltar e pular (sumário, busca) não contam. A mesma página conta uma
+  vez por dia; lida de novo em outro dia, conta de novo. `firstPage` e `lastPage` são a menor e a maior do dia, e entre elas
+  pode haver lacunas.
+- O registro **só existe daqui em diante**: antes de `pagesTrackedSince` (o primeiro dia registrado) `pages` é `null`,
+  que quer dizer desconhecido, não zero. Também é `null` em documento sem páginas (texto, web).
+- Em EPUB e MOBI as páginas são as da tela, mudam com o tamanho do texto e vêm com `pagesApproximate: true`.
+- `seconds` é o tempo de leitura medido pelo cronômetro naquele dia no documento. Um cronômetro manual ligado absorve a
+  leitura: o tempo vai para "manual" e as páginas continuam contadas.
+- Filtrar por `workspaceId` inclui os materiais dele e os livros citados pelos cards dos assuntos ligados a ele. Filtrar
+  por card usa os materiais e livros que o card e as subtarefas citam, sempre o documento inteiro.
+
+Exemplo: `{"name": "reading_log", "arguments": {"days": 7, "workspaceId": 3}}`.
 
 ### Etiquetas dos materiais
 

@@ -201,6 +201,9 @@ interface AcervoStore : AutoCloseable {
 
     suspend fun rows(): AcervoRows
 
+    /** When each book marked as read was marked, in epoch milliseconds; unknown dates are left out. */
+    suspend fun readStamps(): Map<String, Long> = emptyMap()
+
     /** What was read of each book from [firstDay] on, by day and book. */
     suspend fun pageProgress(firstDay: String = ""): List<BookProgressRow> = emptyList()
 
