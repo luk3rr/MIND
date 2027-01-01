@@ -14,6 +14,7 @@ import com.luk3rr.mind.core.fsrs.Iso
 import com.luk3rr.mind.core.planning.Refused
 import com.luk3rr.mind.core.store.AcervoRows
 import com.luk3rr.mind.core.store.AcervoWriter
+import com.luk3rr.mind.core.store.BookProgressRow
 import com.luk3rr.mind.core.store.BookSessionRow
 import com.luk3rr.mind.core.store.InkRow
 import com.luk3rr.mind.core.sync.ChangeLog
@@ -57,6 +58,13 @@ internal class AcervoSession(
     suspend fun readingSessions(firstDay: String): Result<List<BookSessionRow>> = lock.withLock {
         guarded("Não foi possível ler o tempo de leitura") {
             Result.Ok(if (database.exists()) database.store(writable()).sessions(firstDay) else emptyList())
+        }
+    }
+
+    /** What was read of each book from [firstDay] on; nothing while there is no database yet. */
+    suspend fun pageProgress(firstDay: String): Result<List<BookProgressRow>> = lock.withLock {
+        guarded("Não foi possível ler o avanço de leitura") {
+            Result.Ok(if (database.exists()) database.store(writable()).pageProgress(firstDay) else emptyList())
         }
     }
 

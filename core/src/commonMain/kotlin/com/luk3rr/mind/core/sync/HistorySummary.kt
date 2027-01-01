@@ -33,6 +33,8 @@ private val KIND_OF_ENTITY = mapOf(
     "chat_message" to HistoryKind.CHAT,
     "study_session" to HistoryKind.STUDY_TIME,
     "book_session" to HistoryKind.STUDY_TIME,
+    "page_progress" to HistoryKind.STUDY_TIME,
+    "book_progress" to HistoryKind.STUDY_TIME,
     "image" to HistoryKind.IMAGE,
     "meta" to HistoryKind.SETTING,
     "subject" to HistoryKind.SUBJECT,

@@ -46,6 +46,9 @@ internal class MemoryAcervo(val planning: MemoryPlanning = MemoryPlanning()) : S
 
     override suspend fun openAcervo(dataDir: String, writable: Boolean): AcervoStore = Store(writable)
 
+    /** The pages counted as read: book, study day and pages. */
+    val pagesRead = mutableListOf<Triple<String, String, IntRange>>()
+
     private inner class Store(private val writable: Boolean) : AcervoStore {
         override suspend fun appliedMigrations() = applied
 
@@ -79,6 +82,10 @@ internal class MemoryAcervo(val planning: MemoryPlanning = MemoryPlanning()) : S
         override fun insertBook(book: BookRow) = change { copy(books = books + book) }
 
         override fun saveInk(bookUid: String, rows: List<InkRow>) = error("the catalog tests draw nothing")
+
+        override fun addPages(bookUid: String, day: String, pages: IntRange) {
+            pagesRead += Triple(bookUid, day, pages)
+        }
 
         override fun insertSession(uid: String, bookUid: String, startedAt: String, day: String): Long =
             error("the catalog tests count no time")

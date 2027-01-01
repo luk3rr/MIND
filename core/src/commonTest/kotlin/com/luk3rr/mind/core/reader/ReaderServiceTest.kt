@@ -9,6 +9,7 @@ package com.luk3rr.mind.core.reader
 import com.luk3rr.mind.core.Memory
 import com.luk3rr.mind.core.OpenWorkspaces
 import com.luk3rr.mind.core.ReaderApiImpl
+import com.luk3rr.mind.core.clock.UTC
 import com.luk3rr.mind.core.contract.ErrorCode
 import com.luk3rr.mind.core.contract.OutlineEntry
 import com.luk3rr.mind.core.contract.PageBox
@@ -112,12 +113,37 @@ class ReaderServiceTest {
         val row = WorkspaceRow(1, "One", "one", "2026-01-01T00:00:00.000Z")
         assertIs<Result.Ok<*>>(stores.openChecked(row, writable))
         val resolve: suspend (Int, String) -> String? = { _, stored -> stored.takeIf { !it.startsWith("files/3/") } }
-        return ReaderApiImpl(ReaderService(stores, resolve, documents, ImageService({ files }, { 0L }), accents))
+        return ReaderApiImpl(
+            ReaderService(
+                stores,
+                resolve,
+                documents,
+                ImageService({
+                    files
+                }, { 0L }),
+                accents,
+                { 0L },
+                UTC,
+            ),
+        )
     }
 
     private fun <T> Result<T>.data() = assertIs<Result.Ok<T>>(this).data
 
     private fun Result<*>.code() = assertIs<Result.Fail>(this).error.code
+
+    @Test
+    fun turningThePageForwardCountsWhatWasLeftBehindForTheDay() = runTest {
+        val reader = reader()
+        reader.savePosition(ReaderPageInput(1, 1, 1)).data()
+        assertTrue(memory.pagesRead.isEmpty())
+
+        reader.savePosition(ReaderPageInput(1, 1, 2)).data()
+        reader.savePosition(ReaderPageInput(1, 1, 1)).data()
+        reader.savePosition(ReaderPageInput(1, 1, 2)).data()
+
+        assertEquals("1-2", memory.pagesRead.values.single().toString())
+    }
 
     @Test
     fun theLayoutOfAPageGivesTheLinesWithTheirCharacterBorders() = runTest {

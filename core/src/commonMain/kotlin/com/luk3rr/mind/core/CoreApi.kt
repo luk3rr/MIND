@@ -259,7 +259,7 @@ class DefaultCoreApi(
     override val ink: InkApi =
         InkApiImpl(com.luk3rr.mind.core.ink.InkService(stores, acervoSession, nowMs))
     private val acervoService =
-        bookFiles?.let { com.luk3rr.mind.core.acervo.AcervoService(acervoSession, it, pdfs, ids, nowMs) }
+        bookFiles?.let { com.luk3rr.mind.core.acervo.AcervoService(acervoSession, it, pdfs, ids, tzOffset, nowMs) }
     override val acervo: AcervoApi = acervoService?.let { service ->
         val reader = pdfs?.let { documents ->
             BookReaderApiImpl(
@@ -319,7 +319,17 @@ class DefaultCoreApi(
     override val authoring: AuthoringApi = AuthoringApiImpl(stores, normalizer, nowMs, pictures)
     override val images: ImageApi = ImageApiImpl(stores, pictures)
     override val reader: ReaderApi by lazy {
-        ReaderApiImpl(com.luk3rr.mind.core.reader.ReaderService(stores, originalPath, pdfs, pictures, normalizer))
+        ReaderApiImpl(
+            com.luk3rr.mind.core.reader.ReaderService(
+                stores,
+                originalPath,
+                pdfs,
+                pictures,
+                normalizer,
+                nowMs,
+                tzOffset,
+            ),
+        )
     }
     override val settings: SettingsApi by lazy {
         SettingsApiImpl(

@@ -8,6 +8,9 @@ package com.luk3rr.mind.core.acervo
 
 import com.luk3rr.mind.core.IdSource
 import com.luk3rr.mind.core.clock.Clock
+import com.luk3rr.mind.core.clock.StudyDay
+import com.luk3rr.mind.core.clock.TzOffset
+import com.luk3rr.mind.core.clock.UTC
 import com.luk3rr.mind.core.contract.EmptyOutput
 import com.luk3rr.mind.core.contract.ErrorCode
 import com.luk3rr.mind.core.contract.Result
@@ -16,6 +19,7 @@ import com.luk3rr.mind.core.listing.NaturalOrder
 import com.luk3rr.mind.core.reader.PdfDocuments
 import com.luk3rr.mind.core.reader.TextPosition
 import com.luk3rr.mind.core.reader.reachedEnd
+import com.luk3rr.mind.core.reading.pagesRead
 import com.luk3rr.mind.core.store.AcervoRows
 import com.luk3rr.mind.core.store.BookFileRow
 import com.luk3rr.mind.core.store.BookFormatRow
@@ -47,6 +51,7 @@ internal class AcervoService(
     private val files: BookFiles,
     private val pdfs: PdfDocuments?,
     private val ids: IdSource,
+    private val tz: TzOffset = UTC,
     private val nowMs: Clock,
 ) {
     private val scanning = Mutex()
@@ -366,7 +371,8 @@ internal class AcervoService(
             val pdf = rows.files.firstOrNull { it.bookUid == uid && it.format == BookFormats.PDF }
             val pages = pdf?.pages ?: book.pages
             val before = rows.states.firstOrNull { it.bookUid == uid && it.openedAt != null }?.page
-            if (reachedEnd(before, page, pages)) saveRead(uid, true)
+            if (reachedEnd(before, page, pages) && rows.read[uid] != true) saveRead(uid, true)
+            pagesRead(before, page, pages)?.let { addPages(uid, StudyDay.of(nowMs(), tz), it) }
             saveState(BookStateRow(uid, page.coerceAtLeast(1), zoom, continuous, now))
         }
         return if (saved is Result.Fail) saved else Result.Ok(EmptyOutput())
@@ -381,7 +387,10 @@ internal class AcervoService(
             val rows = rows()
             if (rows.books.none { it.uid == place.bookUid && !it.deleted }) return@changing
             val before = rows.positions.firstOrNull { it.bookUid == place.bookUid && it.format == place.format }
-            if (place.fraction >= 1.0 && (before?.fraction ?: 0.0) < 1.0) saveRead(place.bookUid, true)
+            val finished = place.fraction >= 1.0 && (before?.fraction ?: 0.0) < 1.0
+            if (finished && rows.read[place.bookUid] != true) saveRead(place.bookUid, true)
+            val last = rows.states.firstOrNull { it.bookUid == place.bookUid && it.openedAt != null }?.page
+            pagesRead(last, page, null)?.let { addPages(place.bookUid, StudyDay.of(nowMs(), tz), it) }
             savePosition(place)
             saveState(BookStateRow(place.bookUid, page, null, continuous, now))
         }

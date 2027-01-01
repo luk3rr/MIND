@@ -7,6 +7,9 @@
 package com.luk3rr.mind.core.reader
 
 import com.luk3rr.mind.core.OpenWorkspaces
+import com.luk3rr.mind.core.clock.Clock
+import com.luk3rr.mind.core.clock.StudyDay
+import com.luk3rr.mind.core.clock.TzOffset
 import com.luk3rr.mind.core.contract.CroppedImage
 import com.luk3rr.mind.core.contract.EmptyOutput
 import com.luk3rr.mind.core.contract.ErrorCode
@@ -31,6 +34,7 @@ import com.luk3rr.mind.core.contract.fail
 import com.luk3rr.mind.core.images.ImageService
 import com.luk3rr.mind.core.library.readKey
 import com.luk3rr.mind.core.library.readValue
+import com.luk3rr.mind.core.reading.pagesRead
 import com.luk3rr.mind.core.store.WorkspaceStore
 import com.luk3rr.mind.core.workspaces.TextNormalizer
 import kotlinx.coroutines.CancellationException
@@ -73,6 +77,8 @@ internal class ReaderService(
     private val documents: PdfDocuments?,
     private val pictures: ImageService,
     private val normalizer: TextNormalizer,
+    private val clock: Clock,
+    private val tz: TzOffset,
 ) {
     val available: Boolean get() = documents != null
     private val reading = documents?.let { PdfReading(it, normalizer) }
@@ -140,7 +146,10 @@ internal class ReaderService(
             checkNotNull(reading).locate(pdf, input.page, input.quote)
         }
 
-    /** Remembers the page the person was reading, so the next visit resumes there; reaching the end marks it read. */
+    /**
+     * Remembers the page the person was reading, so the next visit resumes there; the pages passed on the way count
+     * for the day, and reaching the end marks it read.
+     */
     suspend fun savePosition(input: ReaderPageInput): Result<EmptyOutput> {
         val found = file(input.workspaceId, input.materialId)
         if (found !is Result.Ok) return found as Result.Fail
@@ -149,9 +158,14 @@ internal class ReaderService(
             val key = positionKey(uid)
             val before = store.meta()[key]?.toIntOrNull()
             val reached = reachedEnd(before, input.page, store.material(input.materialId)?.pageCount)
+            // A mark already there is not written again, so that its date stays the one it was read.
+            val mark = reached && store.meta()[readKey(uid)] != readValue(true)
+            val read = pagesRead(before, input.page, store.material(input.materialId)?.pageCount)
+            val day = StudyDay.of(clock(), tz)
             store.write {
                 saveMeta(key, input.page.toString())
-                if (reached) saveMeta(readKey(uid), readValue(true))
+                if (mark) saveMeta(readKey(uid), readValue(true))
+                if (read != null) addPages(input.materialId, day, read)
             }
             Result.Ok(EmptyOutput())
         }

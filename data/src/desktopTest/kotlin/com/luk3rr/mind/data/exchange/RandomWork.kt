@@ -210,7 +210,19 @@ private class LibraryWork(private val draw: Draw) {
         ::image,
         ::ink,
         ::ink,
+        ::pages,
     )
+
+    /** What a device read of a material on a day, written again as the person goes on. */
+    private fun pages() {
+        val material = draw.material() ?: return
+        draw.replica.sql(
+            "INSERT INTO page_progress (uid, material_id, day, ranges) VALUES " +
+                "((SELECT uid FROM material WHERE id = $material) || ':' || $DAY || ':${draw.replica.device}', " +
+                "$material, $DAY, '${draw.random.nextInt(1, 9)}') " +
+                "ON CONFLICT (uid) DO UPDATE SET ranges = excluded.ranges",
+        )
+    }
 
     /** A drawing made, moved, erased or brought back by an undo. */
     private fun ink() {

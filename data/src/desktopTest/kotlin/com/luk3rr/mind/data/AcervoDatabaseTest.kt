@@ -34,6 +34,7 @@ private val CLASSIFIED = mapOf(
     "book_position" to ("uid, book_uid, format, chapter, char_offset, fraction" to "travels"),
     "book_ink" to ("uid, book_uid, page, data, created_at, deleted_at" to "travels"),
     "book_session" to ("uid, book_uid, started_at, ended_at, seconds, day, deleted_at" to "travels"),
+    "book_progress" to ("uid, book_uid, day, ranges" to "travels"),
     "book_file" to (
         "book_uid, format, size, modified_ms, status, pages, cover_name, title_source, seen_at, rel_path, hash, " +
             "managed" to "local"
@@ -84,6 +85,7 @@ class AcervoDatabaseTest {
                 "0004_book_read.sql",
                 "0005_book_formats.sql",
                 "0006_book_sessions.sql",
+                "0007_page_progress.sql",
             ),
             factory.openAcervo(dir, writable = false).use { it.appliedMigrations() },
         )
@@ -142,7 +144,7 @@ class AcervoDatabaseTest {
         }
         factory.migrateAcervo(dir, AT)
         factory.openAcervo(dir, writable = true).use { store ->
-            assertEquals(7, store.appliedMigrations().size)
+            assertEquals(8, store.appliedMigrations().size)
             assertEquals(BOOK, store.rows().books.single())
             assertEquals(42, store.rows().states.single().page)
             store.write(NOW) {

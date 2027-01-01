@@ -7,6 +7,7 @@
 package com.luk3rr.mind.data
 
 import app.cash.sqldelight.db.SqlDriver
+import com.luk3rr.mind.core.reading.PageRanges
 import com.luk3rr.mind.core.store.AnalysisWriter
 import com.luk3rr.mind.core.store.AppStore
 import com.luk3rr.mind.core.store.AppWritableStore
@@ -49,6 +50,8 @@ import com.luk3rr.mind.core.store.NewPretestAttempt
 import com.luk3rr.mind.core.store.NewSession
 import com.luk3rr.mind.core.store.NotebookReads
 import com.luk3rr.mind.core.store.NotebookWriter
+import com.luk3rr.mind.core.store.PageProgressRow
+import com.luk3rr.mind.core.store.PageProgressWriter
 import com.luk3rr.mind.core.store.PerDay
 import com.luk3rr.mind.core.store.PracticeReads
 import com.luk3rr.mind.core.store.PretestHistoryRow
@@ -627,6 +630,18 @@ class SqlWorkspaceStore(private val driver: SqlDriver, private val lock: Mutex =
 
     override suspend fun appliedMigrations(): List<String> = lock.withLock { driver.appliedMigrationIds() }
 
+    override suspend fun pageProgress(firstDay: String): List<PageProgressRow> = lock.withLock {
+        driver.rows(
+            "SELECT p.material_id, m.title, p.day, p.ranges FROM page_progress p " +
+                "JOIN live_material m ON m.id = p.material_id WHERE p.day >= ? ORDER BY p.day, p.material_id, p.uid",
+            listOf(firstDay),
+        ) {
+            with(Columns(it)) {
+                PageProgressRow(checkNotNull(int()), checkNotNull(text()), checkNotNull(text()), checkNotNull(text()))
+            }
+        }
+    }
+
     override suspend fun materialUid(materialId: Int): String? = lock.withLock {
         driver.rows("SELECT uid FROM live_material AS material WHERE id = ?", listOf(materialId)) {
             Columns(it).text()
@@ -695,9 +710,28 @@ class SqlWritableWorkspaceStore private constructor(
 /** Who writes the changes of a workspace, and the clock they are stamped with. */
 class ChangeWriter(val device: String, val nowMs: () -> Long)
 
+private class SqlPageProgressWriter(private val driver: SqlDriver) : PageProgressWriter {
+    override fun addPages(materialId: Int, day: String, pages: IntRange) {
+        val uid = driver.rows(
+            "SELECT m.uid || ':' || ? || ':' || w.device FROM live_material m, writer w WHERE m.id = ?",
+            listOf(day, materialId),
+        ) { Columns(it).text() }.firstOrNull() ?: return
+        val before = driver.rows("SELECT ranges FROM page_progress WHERE uid = ?", listOf(uid)) { Columns(it).text() }
+            .firstOrNull()
+        val after = (PageRanges.parse(before.orEmpty()) + pages).toString()
+        if (after == before) return
+        driver.run(
+            "INSERT INTO page_progress (uid, material_id, day, ranges) VALUES (?, ?, ?, ?) " +
+                "ON CONFLICT (uid) DO UPDATE SET ranges = excluded.ranges",
+            listOf(uid, materialId, day, after),
+        )
+    }
+}
+
 private class SqlWorkspaceWriter(private val database: WorkspaceDatabase, private val driver: SqlDriver) :
     WorkspaceWriter,
     LibraryWriter by SqlLibraryWriter(driver),
+    PageProgressWriter by SqlPageProgressWriter(driver),
     ReviewWriter by SqlReviewWriter(driver),
     AuthoringWriter by SqlAuthoringWriter(driver),
     ImageWriter by SqlImageWriter(driver),

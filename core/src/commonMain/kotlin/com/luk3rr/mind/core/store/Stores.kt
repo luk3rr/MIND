@@ -81,6 +81,7 @@ interface AppStore :
 interface WorkspaceStore :
     StudyReads,
     TimeReads,
+    PageProgressReads,
     StatsReads,
     PracticeReads,
     PretestReads,
@@ -125,7 +126,8 @@ interface WorkspaceWriter :
     AnalysisWriter,
     GenerationWriter,
     ChatWriter,
-    SessionWriter {
+    SessionWriter,
+    PageProgressWriter {
     /** Inserts the stored scheduling state of a card, or replaces the one it already has. */
     fun saveCardState(row: CardScheduleRow, updatedAt: String)
 

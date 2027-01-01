@@ -6,6 +6,7 @@
 
 package com.luk3rr.mind.core.study
 
+import com.luk3rr.mind.core.reading.PageRanges
 import com.luk3rr.mind.core.store.AttemptHistory
 import com.luk3rr.mind.core.store.AttemptRow
 import com.luk3rr.mind.core.store.CardFilter
@@ -212,6 +213,9 @@ internal class MemoryWorkspace(
         }
     }
 
+    /** The pages counted as read, by material and study day. */
+    val pagesRead = mutableMapOf<Pair<Int, String>, PageRanges>()
+
     override fun close() = Unit
 
     private inner class Writer :
@@ -231,6 +235,11 @@ internal class MemoryWorkspace(
         override fun insertItem(item: com.luk3rr.mind.core.store.NewItem): Int {
             authored += item
             return authored.size
+        }
+
+        override fun addPages(materialId: Int, day: String, pages: IntRange) {
+            val key = materialId to day
+            pagesRead[key] = (pagesRead[key] ?: PageRanges.NONE) + pages
         }
 
         override fun saveCardState(row: CardScheduleRow, updatedAt: String) {

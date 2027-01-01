@@ -1,0 +1,10 @@
+-- Filename: PageProgress.sq
+-- Created on: January 1, 2027
+-- Author: Lucas Araújo <araujolucas@dcc.ufmg.br>
+
+CREATE TABLE page_progress (
+  uid TEXT PRIMARY KEY NOT NULL,
+  material_id INTEGER NOT NULL REFERENCES material(id),
+  day TEXT NOT NULL,
+  ranges TEXT NOT NULL
+);

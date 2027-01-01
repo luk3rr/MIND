@@ -8,6 +8,7 @@ package com.luk3rr.mind.data
 
 import app.cash.sqldelight.TransacterImpl
 import app.cash.sqldelight.db.SqlDriver
+import com.luk3rr.mind.core.reading.PageRanges
 import com.luk3rr.mind.core.store.AcervoRows
 import com.luk3rr.mind.core.store.AcervoStore
 import com.luk3rr.mind.core.store.AcervoWriter
@@ -15,6 +16,7 @@ import com.luk3rr.mind.core.store.BookCopyRow
 import com.luk3rr.mind.core.store.BookFileRow
 import com.luk3rr.mind.core.store.BookFormatRow
 import com.luk3rr.mind.core.store.BookPositionRow
+import com.luk3rr.mind.core.store.BookProgressRow
 import com.luk3rr.mind.core.store.BookRow
 import com.luk3rr.mind.core.store.BookSessionRow
 import com.luk3rr.mind.core.store.BookStateRow
@@ -186,6 +188,18 @@ internal class SqlAcervoStore(
                 "WHERE s.deleted_at IS NULL AND s.day >= ? ORDER BY s.started_at DESC, s.rowid DESC",
             listOf(firstDay),
         ) { bookSessionRow(Columns(it)) }
+    }
+
+    override suspend fun pageProgress(firstDay: String): List<BookProgressRow> = lock.withLock {
+        driver.rows(
+            "SELECT p.book_uid, coalesce(b.custom_title, b.title, ''), p.day, p.ranges FROM book_progress p " +
+                "LEFT JOIN book b ON b.uid = p.book_uid WHERE p.day >= ? ORDER BY p.day, p.book_uid, p.uid",
+            listOf(firstDay),
+        ) {
+            with(Columns(it)) {
+                BookProgressRow(checkNotNull(text()), checkNotNull(text()), checkNotNull(text()), checkNotNull(text()))
+            }
+        }
     }
 
     override suspend fun ink(bookUid: String): List<InkRow> = lock.withLock {
@@ -416,4 +430,17 @@ private class SqlAcervoWriter(private val driver: SqlDriver) : AcervoWriter {
     }
 
     override fun device(): String = driver.writerDevice()
+
+    override fun addPages(bookUid: String, day: String, pages: IntRange) {
+        val uid = "$bookUid:$day:${driver.writerDevice()}"
+        val before = driver.rows("SELECT ranges FROM book_progress WHERE uid = ?", listOf(uid)) { Columns(it).text() }
+            .firstOrNull()
+        val after = (PageRanges.parse(before.orEmpty()) + pages).toString()
+        if (after == before) return
+        driver.run(
+            "INSERT INTO book_progress (uid, book_uid, day, ranges) VALUES (?, ?, ?, ?) " +
+                "ON CONFLICT (uid) DO UPDATE SET ranges = excluded.ranges",
+            listOf(uid, bookUid, day, after),
+        )
+    }
 }

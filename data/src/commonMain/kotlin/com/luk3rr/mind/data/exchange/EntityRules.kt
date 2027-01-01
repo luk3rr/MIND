@@ -159,6 +159,12 @@ internal val WORKSPACE_RULES: List<EntityRules> = listOf(
         deleteWins = true,
     ),
     EntityRules(
+        "page_progress",
+        OWN,
+        ref("material_id", "material") + text("day", "ranges"),
+        keepsLosers = false,
+    ),
+    EntityRules(
         "chat_message",
         OWN,
         text("question", "answer") + whole("supported") + Column("citations_json", Kind.Citations) + text("model") +
@@ -271,6 +277,7 @@ internal val ACERVO_RULES: List<EntityRules> = listOf(
         deleteWins = true,
         keepsLosers = false,
     ),
+    EntityRules("book_progress", OWN, text("book_uid", "day", "ranges"), keepsLosers = false),
     EntityRules(
         "book_copy",
         OWN,

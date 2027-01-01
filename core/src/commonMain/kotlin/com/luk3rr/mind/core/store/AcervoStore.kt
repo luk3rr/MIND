@@ -190,6 +190,9 @@ interface AcervoWriter {
 
     /** Who this data folder writes as. */
     fun device(): String
+
+    /** Adds [pages] to what this device read of a book on [day]. */
+    fun addPages(bookUid: String, day: String, pages: IntRange) = Unit
 }
 
 /** The book catalog database, `acervo.db`. */
@@ -197,6 +200,9 @@ interface AcervoStore : AutoCloseable {
     suspend fun appliedMigrations(): List<String>
 
     suspend fun rows(): AcervoRows
+
+    /** What was read of each book from [firstDay] on, by day and book. */
+    suspend fun pageProgress(firstDay: String = ""): List<BookProgressRow> = emptyList()
 
     /** The intervals of reading from [firstDay] on that were not deleted, the newest first. */
     suspend fun sessions(firstDay: String): List<BookSessionRow> = emptyList()
