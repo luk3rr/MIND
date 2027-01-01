@@ -107,6 +107,7 @@ import com.luk3rr.mind.core.contract.StudyTodayInput
 import com.luk3rr.mind.core.contract.StudyUndoOutput
 import com.luk3rr.mind.core.contract.TimeActivityInput
 import com.luk3rr.mind.core.contract.TimeDeleteSessionInput
+import com.luk3rr.mind.core.contract.TimeEditSessionInput
 import com.luk3rr.mind.core.contract.TimeLeaveInput
 import com.luk3rr.mind.core.contract.TimeMode
 import com.luk3rr.mind.core.contract.TimeSaveSettingsInput
@@ -330,8 +331,19 @@ class ScriptedTimeReport(var failList: Boolean = false) : TimeReportApi {
         )
     }
 
-    override suspend fun sessions(input: TimeSessionsInput): Result<SessionList> =
-        if (failList) fail(ErrorCode.OPEN_FAILED, "Disco ilegível.") else Result.Ok(SessionList(sessions.toList()))
+    override suspend fun sessions(input: TimeSessionsInput): Result<SessionList> = if (failList) {
+        fail(ErrorCode.OPEN_FAILED, "Disco ilegível.")
+    } else {
+        Result.Ok(SessionList(sessions.drop(input.offset).take(input.limit ?: sessions.size)))
+    }
+
+    val edited = mutableListOf<Pair<Int, Int>>()
+
+    override suspend fun editSession(input: TimeEditSessionInput): Result<EmptyOutput> {
+        edited += input.id to input.seconds
+        sessions.replaceAll { if (it.id == input.id) it.copy(seconds = input.seconds) else it }
+        return Result.Ok(EmptyOutput())
+    }
 
     override suspend fun deleteSession(input: TimeDeleteSessionInput): Result<EmptyOutput> {
         deleted += input.id

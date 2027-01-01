@@ -61,7 +61,8 @@ interface TimeReads {
 
     suspend fun materialExists(id: Int): Boolean
 
-    suspend fun sessionExists(id: Int): Boolean
+    /** When an interval that was not deleted started, or `null` when there is none. */
+    suspend fun sessionStart(id: Int): String?
 
     /** The most recent intervals, newest first. */
     suspend fun sessions(limit: Int): List<SessionRow>
@@ -86,7 +87,7 @@ object EmptyTimeReads : TimeReads {
 
     override suspend fun materialExists(id: Int) = false
 
-    override suspend fun sessionExists(id: Int) = false
+    override suspend fun sessionStart(id: Int): String? = null
 
     override suspend fun sessions(limit: Int) = emptyList<SessionRow>()
 

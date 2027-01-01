@@ -23,6 +23,7 @@ import com.luk3rr.mind.core.contract.StudyTodayInput
 import com.luk3rr.mind.core.contract.StudyUndoOutput
 import com.luk3rr.mind.core.contract.TimeActivityInput
 import com.luk3rr.mind.core.contract.TimeDeleteSessionInput
+import com.luk3rr.mind.core.contract.TimeEditSessionInput
 import com.luk3rr.mind.core.contract.TimeLeaveInput
 import com.luk3rr.mind.core.contract.TimeSaveSettingsInput
 import com.luk3rr.mind.core.contract.TimeSessionsInput
@@ -121,6 +122,9 @@ interface TimeReportApi {
     suspend fun sessions(input: TimeSessionsInput): Result<SessionList>
 
     suspend fun deleteSession(input: TimeDeleteSessionInput): Result<EmptyOutput>
+
+    /** Corrects how long an interval lasted. */
+    suspend fun editSession(input: TimeEditSessionInput): Result<EmptyOutput>
 }
 
 /** `stats:overview`, `stats:calibration` and `stats:materials`. */

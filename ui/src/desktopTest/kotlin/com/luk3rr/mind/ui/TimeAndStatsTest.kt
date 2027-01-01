@@ -15,7 +15,9 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import com.luk3rr.mind.core.contract.Facet
+import com.luk3rr.mind.core.contract.SessionInfo
 import com.luk3rr.mind.core.contract.StudyFacets
+import com.luk3rr.mind.core.contract.TimeSource
 import com.luk3rr.mind.ui.app.STUDY_SCREEN_TAG
 import com.luk3rr.mind.ui.app.Section
 import com.luk3rr.mind.ui.app.TIMER_TAG
@@ -68,7 +70,7 @@ class TimeAndStatsTest {
         val core = core()
         show(core)
         goTo(Section.TEMPO)
-        onNodeWithText("Últimos intervalos").assertIsDisplayed()
+        onNodeWithText("Intervalos").assertIsDisplayed()
         onCell("interval-1", "30:00").performScrollTo().assertIsDisplayed()
         onCell("interval-2", "10:00").performScrollTo().assertIsDisplayed()
         onAllNodesWithText("Apagar")[0].performClick()
@@ -86,6 +88,36 @@ class TimeAndStatsTest {
         onAllNodesWithText("Apagar")[0].performScrollTo().performClick()
         escCloses("delete-confirm")
         assertTrue(core.timeReport.deleted.isEmpty())
+    }
+
+    @Test
+    fun correctsHowLongAnIntervalLasted() = runTallUiTest {
+        val core = core()
+        show(core)
+        goTo(Section.TEMPO)
+        onAllNodesWithText("Editar")[0].performScrollTo().performClick()
+        onNodeWithText("Duração (min)").performTextReplacement("0")
+        onNodeWithTag("edit-confirm").performClick()
+        onNodeWithText("Use de 1 a 1440 minutos.").assertIsDisplayed()
+        onNodeWithText("Duração (min)").performTextReplacement("45")
+        onNodeWithTag("edit-confirm").performClick()
+        waitForIdle()
+        assertEquals(listOf(1 to 2_700), core.timeReport.edited)
+        onCell("interval-1", "45:00").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun olderIntervalsAreShownWhenAskedFor() = runTallUiTest {
+        val core = core()
+        core.timeReport.sessions.clear()
+        core.timeReport.sessions += (1..25).map { SessionInfo(it, "", "", it, TimeSource.CARDS, "d$it", null, null) }
+        show(core)
+        goTo(Section.TEMPO)
+        onNodeWithTag("interval-25").assertDoesNotExist()
+        onNodeWithText("Mostrar mais").performScrollTo().performClick()
+        waitForIdle()
+        onNodeWithTag("interval-25").performScrollTo().assertIsDisplayed()
+        onNodeWithText("Mostrar mais").assertDoesNotExist()
     }
 
     @Test

@@ -16,6 +16,7 @@ private const val MAX_DAILY_GOAL_MIN = 600
 private const val MIN_IDLE_SECONDS = 30
 private const val MAX_IDLE_SECONDS = 600
 private const val MAX_SESSIONS = 200
+private const val MAX_INTERVAL_SECONDS = 24 * 60 * 60
 private const val WEEK = 7
 private const val MONTH = 30
 
@@ -211,12 +212,13 @@ data class TimeStats(
     val byMaterial: List<MaterialTime>,
 )
 
-/** `time:sessions` input. */
+/** `time:sessions` input: [limit] intervals, the newest first, after skipping [offset] of them. */
 @Serializable
-data class TimeSessionsInput(val workspaceId: Int, val limit: Int? = null) {
+data class TimeSessionsInput(val workspaceId: Int, val limit: Int? = null, val offset: Int = 0) {
     init {
         require(workspaceId >= 1) { "workspaceId starts at 1" }
         require(limit == null || limit in 1..MAX_SESSIONS) { "limit is 1 to 200" }
+        require(offset >= 0) { "offset is not negative" }
     }
 }
 
@@ -237,6 +239,16 @@ data class SessionInfo(
 
 @Serializable
 data class SessionList(val sessions: List<SessionInfo>)
+
+/** `time:editSession` input: how long an interval really lasted; its end moves, its start stays. */
+@Serializable
+data class TimeEditSessionInput(val workspaceId: Int, val id: Int, val seconds: Int, val ofBook: Boolean = false) {
+    init {
+        require(workspaceId >= 1) { "workspaceId starts at 1" }
+        require(id >= 1) { "id starts at 1" }
+        require(seconds in 1..MAX_INTERVAL_SECONDS) { "seconds is 1 to 86400" }
+    }
+}
 
 /** `time:deleteSession` input. */
 @Serializable

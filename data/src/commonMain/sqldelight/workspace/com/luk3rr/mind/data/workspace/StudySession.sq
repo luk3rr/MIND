@@ -30,8 +30,8 @@ SELECT last_insert_rowid();
 update:
 UPDATE study_session SET ended_at = ?, seconds = ? WHERE id = ?;
 
-exists:
-SELECT COUNT(*) FROM live_study_session AS study_session WHERE id = ?;
+startOf:
+SELECT started_at FROM live_study_session AS study_session WHERE id = ?;
 
 -- Seconds of a study day by source; the interval that is still open (:excluded) is counted from the clock instead.
 daySeconds:

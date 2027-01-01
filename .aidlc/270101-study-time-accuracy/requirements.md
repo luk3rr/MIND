@@ -29,6 +29,7 @@ Avaliar como o tempo de estudo é calculado: parece que o tempo não é contado 
 | B-9 | Há um cronômetro por workspace: dois podem contar ao mesmo tempo (contraria o FR-5). |
 | B-10 | Sair do leitor ou da tela de estudo não encerra o intervalo (hoje só não conta por causa de B-1). |
 | B-11 | Na lista de workspaces (sem workspace aberto) não há verificação de foco nem gravação periódica. |
+| B-12 | No Android, abrir um menu ou diálogo tirava o foco da janela e pausava a contagem (era a H-2, confirmada no emulador). |
 
 ### Regras mal desenhadas
 
@@ -45,7 +46,7 @@ Avaliar como o tempo de estudo é calculado: parece que o tempo não é contado 
 | ID | Hipótese |
 |---|---|
 | H-1 | O relato dos 18 minutos se explica por B-1, B-2 e B-3 somados a R-2. Não foi conferido nos dados reais. |
-| H-2 | No Android, um menu ou diálogo tira o foco da janela e pausa a contagem. A verificar no emulador. |
+| H-2 | Confirmada no emulador: virou B-12. |
 | H-3 | Ler no PC e no tablet ao mesmo tempo soma o tempo duas vezes. Fora do escopo. |
 
 Sincronização: as sessões viajam linha a linha e a exclusão vence; nenhum bug achado nelas.

@@ -48,5 +48,8 @@ internal class BookTime(
     suspend fun sessions(firstDay: String = ""): List<BookSessionRow> =
         (session.readingSessions(firstDay) as? Result.Ok)?.data.orEmpty()
 
+    suspend fun edit(id: Long, endedAt: String, seconds: Int): Result<Unit> =
+        session.changing { updateSession(id, endedAt, seconds) }
+
     suspend fun delete(id: Long): Result<Unit> = session.changing { deleteSession(id, Iso.format(clock())) }
 }

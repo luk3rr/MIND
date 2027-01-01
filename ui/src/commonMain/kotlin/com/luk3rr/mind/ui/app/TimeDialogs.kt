@@ -32,6 +32,7 @@ import kotlinx.coroutines.launch
 
 private const val TIME_FIELD_LENGTH = 5
 private const val SECONDS_PER_MINUTE = 60
+private const val MINUTES_PER_DAY = 24 * 60
 
 @Composable
 internal fun DeleteDialog(session: SessionInfo, model: TimeModel, onClose: () -> Unit) {
@@ -56,6 +57,43 @@ internal fun DeleteDialog(session: SessionInfo, model: TimeModel, onClose: () ->
                 modifier = Modifier.testTag("delete-confirm"),
                 confirm = true,
             ) { Text("Apagar") }
+        },
+        dismissButton = { TextButton(onClose) { Text("Cancelar") } },
+    )
+}
+
+/** Corrects how long an interval lasted, in minutes. */
+@Composable
+internal fun EditDialog(session: SessionInfo, model: TimeModel, onClose: () -> Unit) {
+    val scope = rememberCoroutineScope()
+    val was = maxOf(1, (session.seconds + SECONDS_PER_MINUTE / 2) / SECONDS_PER_MINUTE)
+    var duration by remember { mutableStateOf(was.toString()) }
+    var error: String? by remember { mutableStateOf(null) }
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text("Corrigir a duração") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("${session.day}, ${formatClock(session.seconds)} de ${sourceLabel(session.source)}.")
+                NumberField(duration, "Duração (min)") { duration = it }
+                error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            }
+        },
+        confirmButton = {
+            Button(
+                {
+                    val typed = duration.toIntOrNull()
+                    if (typed == null || typed !in 1..MINUTES_PER_DAY) {
+                        error = "Use de 1 a $MINUTES_PER_DAY minutos."
+                    } else {
+                        scope.launch {
+                            model.editSession(session, typed * SECONDS_PER_MINUTE)
+                            onClose()
+                        }
+                    }
+                },
+                modifier = Modifier.testTag("edit-confirm"),
+            ) { Text("Salvar") }
         },
         dismissButton = { TextButton(onClose) { Text("Cancelar") } },
     )

@@ -20,6 +20,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -32,6 +33,7 @@ import com.luk3rr.mind.core.contract.TimeStatus
 import com.luk3rr.mind.ui.controls.Card
 import com.luk3rr.mind.ui.controls.TextButton
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 private const val SECONDS_PER_MINUTE = 60
 private const val SECONDS_PER_HOUR = 3600
@@ -114,17 +116,21 @@ internal fun TimeData.since(now: Long): Int =
 private fun TimeReady(model: TimeModel, data: TimeData, now: Long, canWrite: Boolean) {
     var editing by remember { mutableStateOf(false) }
     var deleting: SessionInfo? by remember { mutableStateOf(null) }
+    var correcting: SessionInfo? by remember { mutableStateOf(null) }
+    val scope = rememberCoroutineScope()
     val extra = data.since(now)
     model.problem?.let { Text(it, color = MaterialTheme.colorScheme.error) }
     Stopwatch(model, data, extra, canWrite)
     GoalCard(data, extra) { editing = true }
     BySource(data.state.bySource)
-    Intervals(data.sessions, canWrite) { deleting = it }
+    val actions = IntervalActions({ correcting = it }, { deleting = it }) { scope.launch { model.showMore() } }
+    Intervals(data.sessions, data.moreSessions, canWrite, actions)
     WeekCard(data.week)
     if (editing) {
         SettingsDialog(data, canWrite, onSave = model::saveSettings, onClose = { editing = false })
     }
     deleting?.let { DeleteDialog(it, model) { deleting = null } }
+    correcting?.let { EditDialog(it, model) { correcting = null } }
 }
 
 @Composable

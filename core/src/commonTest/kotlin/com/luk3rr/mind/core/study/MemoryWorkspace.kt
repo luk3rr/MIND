@@ -140,7 +140,7 @@ internal class MemoryWorkspace(
 
     override suspend fun materialExists(id: Int) = id in materials
 
-    override suspend fun sessionExists(id: Int) = intervals.any { it.id == id.toLong() }
+    override suspend fun sessionStart(id: Int): String? = intervals.firstOrNull { it.id == id.toLong() }?.row?.startedAt
 
     override suspend fun sessions(limit: Int): List<SessionRow> = intervals.sortedByDescending {
         it.id

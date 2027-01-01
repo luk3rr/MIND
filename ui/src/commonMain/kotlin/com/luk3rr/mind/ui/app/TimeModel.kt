@@ -15,6 +15,7 @@ import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.SessionInfo
 import com.luk3rr.mind.core.contract.StudyTodayInput
 import com.luk3rr.mind.core.contract.TimeDeleteSessionInput
+import com.luk3rr.mind.core.contract.TimeEditSessionInput
 import com.luk3rr.mind.core.contract.TimeSaveSettingsInput
 import com.luk3rr.mind.core.contract.TimeSessionsInput
 import com.luk3rr.mind.core.contract.TimeSettings
@@ -32,6 +33,8 @@ data class TimeData(
     val week: TimeStats,
     val settings: TimeSettings,
     val topics: List<Facet>,
+    /** Whether there are intervals older than the ones of [sessions]. */
+    val moreSessions: Boolean = false,
 )
 
 sealed interface TimeScreenState {
@@ -42,11 +45,13 @@ sealed interface TimeScreenState {
     data class Ready(val data: TimeData) : TimeScreenState
 }
 
-private const val RECENT_SESSIONS = 20
+private const val SESSIONS_PAGE = 20
+private const val LARGEST_READ = 200
 private const val WEEK = 7
 private const val SECONDS_PER_MINUTE = 60
 
-/** The Time screen: the timer, today's time by source, the latest intervals and the settings. */
+/** The Time screen: the timer, today's time by source, the intervals and the settings. */
+@Suppress("TooManyFunctions") // one function per thing the person does on the screen
 class TimeModel(private val core: CoreApi, private val workspaceId: Int, private val nowMs: () -> Long) {
     var state: TimeScreenState by mutableStateOf(TimeScreenState.Loading)
         private set
@@ -56,13 +61,17 @@ class TimeModel(private val core: CoreApi, private val workspaceId: Int, private
         private set
     private val workspace = WorkspaceOnlyInput(workspaceId)
 
+    /** How many intervals the screen shows, which grows as the person asks for older ones. */
+    private var shown = SESSIONS_PAGE
+
     suspend fun load() {
         val timer = core.time.state(workspace)
         if (timer is Result.Fail) {
             state = TimeScreenState.Failed(timer.error.message)
             return
         }
-        val sessions = (core.timeReport.sessions(TimeSessionsInput(workspaceId, RECENT_SESSIONS)) as? Result.Ok)?.data
+        // One more than is shown, to know whether there are older ones.
+        val sessions = read(shown + 1)
         val week = (core.timeReport.stats(TimeStatsInput(workspaceId, WEEK)) as? Result.Ok)?.data
         val settings = (core.timeReport.settings(workspace) as? Result.Ok)?.data
         val topics = (core.study.today(StudyTodayInput(workspaceId)) as? Result.Ok)?.data?.facets?.topics.orEmpty()
@@ -71,9 +80,40 @@ class TimeModel(private val core: CoreApi, private val workspaceId: Int, private
                 TimeScreenState.Failed("Não foi possível ler o tempo de estudo.")
             } else {
                 TimeScreenState.Ready(
-                    TimeData((timer as Result.Ok).data, nowMs(), sessions.sessions, week, settings, topics),
+                    TimeData(
+                        (timer as Result.Ok).data,
+                        nowMs(),
+                        sessions.take(shown),
+                        week,
+                        settings,
+                        topics,
+                        sessions.size > shown,
+                    ),
                 )
             }
+    }
+
+    /** The newest [count] intervals, read in as many calls as it takes; `null` when they cannot be read. */
+    private suspend fun read(count: Int): List<SessionInfo>? {
+        val read = mutableListOf<SessionInfo>()
+        do {
+            val size = minOf(LARGEST_READ, count - read.size)
+            val input = TimeSessionsInput(workspaceId, size, read.size)
+            val page = (core.timeReport.sessions(input) as? Result.Ok)?.data?.sessions ?: return null
+            read += page
+        } while (page.size == size && read.size < count)
+        return read
+    }
+
+    suspend fun showMore() {
+        shown += SESSIONS_PAGE
+        load()
+    }
+
+    /** Corrects how long an interval lasted. */
+    suspend fun editSession(session: SessionInfo, seconds: Int) = act {
+        val input = TimeEditSessionInput(workspaceId, session.id, seconds, session.bookUid != null)
+        core.timeReport.editSession(input)
     }
 
     suspend fun start(topicId: Int?) = act { core.time.start(TimeStartInput(workspaceId, topicId)) }

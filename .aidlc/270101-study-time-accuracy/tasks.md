@@ -16,4 +16,4 @@ Verificação: `make check` local e o CI verde na `main` ao fim de cada unidade.
 - [x] T-3.2 Totais, relatórios e sessões com os livros (D-3)
 
 ## U4: sessões
-- [ ] T-4.1 Listar todas, editar a duração, apagar (FR-8)
+- [x] T-4.1 Listar todas, editar a duração, apagar (FR-8)

@@ -12,6 +12,7 @@ import com.luk3rr.mind.core.contract.BookActivityInput
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.TimeActivityInput
 import com.luk3rr.mind.core.contract.TimeDeleteSessionInput
+import com.luk3rr.mind.core.contract.TimeEditSessionInput
 import com.luk3rr.mind.core.contract.TimeSaveSettingsInput
 import com.luk3rr.mind.core.contract.TimeSessionsInput
 import com.luk3rr.mind.core.contract.TimeStartInput
@@ -104,6 +105,42 @@ class BookTimeTest {
 
         assertEquals(emptyList(), core.timeReport.sessions(TimeSessionsInput(id)).data().sessions)
         assertEquals(0, state(id).bySource.reading)
+    }
+
+    @Test
+    fun theDurationOfAnIntervalCanBeCorrected() = runBlocking {
+        val id = workspace()
+        core.time.activity(TimeActivityInput(id, ActivitySource.CARDS)).data()
+        pass(1)
+        read(10, id)
+        core.time.leaveBook(BOOK).data()
+        val (book, cards) = core.timeReport.sessions(TimeSessionsInput(id)).data().sessions
+
+        core.timeReport.editSession(TimeEditSessionInput(id, book.id, 40 * 60, ofBook = true)).data()
+        core.timeReport.editSession(TimeEditSessionInput(id, cards.id, 30)).data()
+
+        assertEquals(40 * 60, state(id).bySource.reading)
+        assertEquals(30, state(id).bySource.cards)
+        val corrected = core.timeReport.sessions(TimeSessionsInput(id)).data().sessions
+        assertEquals(listOf(40 * 60, 30), corrected.map { it.seconds })
+        assertEquals("2026-03-10T15:41:00.000Z", corrected.first().endedAt)
+    }
+
+    @Test
+    fun olderIntervalsAreReadAfterTheNewestOnes() = runBlocking {
+        val id = workspace()
+        repeat(3) {
+            core.time.activity(TimeActivityInput(id, ActivitySource.CARDS)).data()
+            pass(1)
+            read(1, id)
+            core.time.leaveBook(BOOK).data()
+        }
+        val all = core.timeReport.sessions(TimeSessionsInput(id)).data().sessions
+        assertEquals(6, all.size)
+
+        val older = core.timeReport.sessions(TimeSessionsInput(id, limit = 3, offset = 2)).data().sessions
+
+        assertEquals(all.subList(2, 5), older)
     }
 
     @Test

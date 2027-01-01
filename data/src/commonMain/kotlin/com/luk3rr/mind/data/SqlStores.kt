@@ -481,8 +481,8 @@ internal class SqlTimeReads(private val database: WorkspaceDatabase, private val
     override suspend fun materialExists(id: Int): Boolean =
         lock.withLock { database.studySessionQueries.materialExists(id.toLong()).executeAsOne() > 0 }
 
-    override suspend fun sessionExists(id: Int): Boolean =
-        lock.withLock { database.studySessionQueries.exists(id.toLong()).executeAsOne() > 0 }
+    override suspend fun sessionStart(id: Int): String? =
+        lock.withLock { database.studySessionQueries.startOf(id.toLong()).executeAsOneOrNull() }
 
     override suspend fun sessions(limit: Int): List<SessionRow> = lock.withLock {
         database.studySessionQueries.latest(limit.toLong()) {

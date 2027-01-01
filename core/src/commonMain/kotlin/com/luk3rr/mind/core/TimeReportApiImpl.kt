@@ -16,6 +16,7 @@ import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.SessionInfo
 import com.luk3rr.mind.core.contract.SessionList
 import com.luk3rr.mind.core.contract.TimeDeleteSessionInput
+import com.luk3rr.mind.core.contract.TimeEditSessionInput
 import com.luk3rr.mind.core.contract.TimeSaveSettingsInput
 import com.luk3rr.mind.core.contract.TimeSessionsInput
 import com.luk3rr.mind.core.contract.TimeSettings
@@ -25,6 +26,7 @@ import com.luk3rr.mind.core.contract.TimeStatsInput
 import com.luk3rr.mind.core.contract.TopicTime
 import com.luk3rr.mind.core.contract.WorkspaceOnlyInput
 import com.luk3rr.mind.core.contract.fail
+import com.luk3rr.mind.core.fsrs.Iso
 import com.luk3rr.mind.core.store.BookSessionRow
 import com.luk3rr.mind.core.store.WorkspaceStore
 import com.luk3rr.mind.core.store.WritableWorkspaceStore
@@ -38,6 +40,7 @@ import kotlin.math.floor
 private const val DAY_MS = 86_400_000L
 private const val DEFAULT_SESSIONS = 50
 private const val HALF = 0.5
+private const val MS_PER_SECOND = 1_000L
 
 /** What the study timer left behind: the settings, the intervals and the time by day, topic and material. */
 internal class TimeReportApiImpl(
@@ -132,7 +135,8 @@ internal class TimeReportApiImpl(
     override suspend fun sessions(input: TimeSessionsInput): Result<SessionList> =
         stores.reading(input.workspaceId) { store ->
             val limit = input.limit ?: DEFAULT_SESSIONS
-            val own = store.sessions(limit).map {
+            val upTo = input.offset + limit
+            val own = store.sessions(upTo).map {
                 SessionInfo(
                     it.id,
                     it.startedAt,
@@ -144,7 +148,7 @@ internal class TimeReportApiImpl(
                     it.materialTitle,
                 )
             }
-            val books = engines.books.sessions().take(limit).map {
+            val books = engines.books.sessions().take(upTo).map {
                 SessionInfo(
                     it.id.toInt(),
                     it.startedAt,
@@ -157,35 +161,58 @@ internal class TimeReportApiImpl(
                     it.bookUid,
                 )
             }
-            Result.Ok(SessionList((own + books).sortedByDescending { it.startedAt }.take(limit)))
+            val merged = (own + books).sortedByDescending { it.startedAt }
+            Result.Ok(SessionList(merged.drop(input.offset).take(limit)))
         }
 
     override suspend fun deleteSession(input: TimeDeleteSessionInput): Result<EmptyOutput> =
-        engines.run(input.workspaceId) { store, engine, _ ->
-            val counting = if (input.ofBook) engines.books.engine else engine
-            when {
-                !input.ofBook && !store.sessionExists(input.id) ->
-                    fail(ErrorCode.SESSION_NOT_FOUND, "Sessão não encontrada.")
-
-                counting.open?.id == input.id.toLong() ->
-                    fail(ErrorCode.VALIDATION_ERROR, "Encerre a sessão antes de apagar este intervalo.")
-
-                else -> {
-                    val result = delete(store, input)
-                    engine.touch()
-                    result
-                }
+        onInterval(input.workspaceId, input.id, input.ofBook, "apagar") { store, _ ->
+            if (!input.ofBook) {
+                store.write { deleteSession(input.id.toLong()) }
+                Result.Ok(EmptyOutput())
+            } else {
+                engines.books.delete(input.id.toLong()).empty()
             }
         }
 
-    private suspend fun delete(store: WritableWorkspaceStore, input: TimeDeleteSessionInput): Result<EmptyOutput> {
-        if (!input.ofBook) {
-            store.write { deleteSession(input.id.toLong()) }
-            return Result.Ok(EmptyOutput())
+    override suspend fun editSession(input: TimeEditSessionInput): Result<EmptyOutput> =
+        onInterval(input.workspaceId, input.id, input.ofBook, "corrigir") { store, startedAt ->
+            val end = Iso.format(Iso.parse(startedAt) + input.seconds * MS_PER_SECOND)
+            if (!input.ofBook) {
+                store.write { updateSession(input.id.toLong(), end, input.seconds) }
+                Result.Ok(EmptyOutput())
+            } else {
+                engines.books.edit(input.id.toLong(), end, input.seconds).empty()
+            }
         }
-        return when (val result = engines.books.delete(input.id.toLong())) {
-            is Result.Ok -> Result.Ok(EmptyOutput())
-            is Result.Fail -> result
+
+    /** Runs [change] on an interval that exists and is closed, given when it started. */
+    private suspend fun onInterval(
+        workspaceId: Int,
+        id: Int,
+        ofBook: Boolean,
+        /** What the person is trying to do, for the refusal of the interval that is still open. */
+        doing: String,
+        change: suspend (WritableWorkspaceStore, String) -> Result<EmptyOutput>,
+    ): Result<EmptyOutput> = engines.run(workspaceId) { store, engine, _ ->
+        val counting = if (ofBook) engines.books.engine else engine
+        val startedAt = if (ofBook) {
+            engines.books.sessions().firstOrNull { it.id == id.toLong() }?.startedAt
+        } else {
+            store.sessionStart(id)
         }
+        when {
+            startedAt == null -> fail(ErrorCode.SESSION_NOT_FOUND, "Sessão não encontrada.")
+
+            counting.open?.id == id.toLong() ->
+                fail(ErrorCode.VALIDATION_ERROR, "Encerre a sessão antes de $doing este intervalo.")
+
+            else -> change(store, startedAt).also { engine.touch() }
+        }
+    }
+
+    private fun Result<Unit>.empty(): Result<EmptyOutput> = when (this) {
+        is Result.Ok -> Result.Ok(EmptyOutput())
+        is Result.Fail -> this
     }
 }

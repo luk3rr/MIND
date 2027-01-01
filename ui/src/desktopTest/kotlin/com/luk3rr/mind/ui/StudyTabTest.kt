@@ -30,6 +30,7 @@ import com.luk3rr.mind.core.contract.StudySaveSettingsInput
 import com.luk3rr.mind.core.contract.StudyTodayInput
 import com.luk3rr.mind.core.contract.TimeActivityInput
 import com.luk3rr.mind.core.contract.TimeDeleteSessionInput
+import com.luk3rr.mind.core.contract.TimeEditSessionInput
 import com.luk3rr.mind.core.contract.TimeLeaveInput
 import com.luk3rr.mind.core.contract.TimeSaveSettingsInput
 import com.luk3rr.mind.core.contract.TimeSessionsInput
@@ -108,6 +109,8 @@ private object NoTimeReport : TimeReportApi {
     override suspend fun sessions(input: TimeSessionsInput) = unused
 
     override suspend fun deleteSession(input: TimeDeleteSessionInput) = unused
+
+    override suspend fun editSession(input: TimeEditSessionInput) = unused
 }
 
 /** The statistics are not used by these tests. */
