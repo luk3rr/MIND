@@ -12,6 +12,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.ImageBitmap
 import com.luk3rr.mind.core.CoreApi
+import com.luk3rr.mind.core.contract.ActivitySource
 import com.luk3rr.mind.core.contract.AnalysisState
 import com.luk3rr.mind.core.contract.ChunkLabelInput
 import com.luk3rr.mind.core.contract.ChunkPage
@@ -27,6 +28,8 @@ import com.luk3rr.mind.core.contract.MaterialView
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.SearchHit
 import com.luk3rr.mind.core.contract.SearchInput
+import com.luk3rr.mind.core.contract.TimeActivityInput
+import com.luk3rr.mind.core.contract.TimeLeaveInput
 import com.luk3rr.mind.core.contract.WorkspaceOnlyInput
 import com.luk3rr.mind.core.ingestion.MaterialFile
 import com.luk3rr.mind.core.library.ReadFilter
@@ -526,6 +529,16 @@ class BibliotecaModel(
     fun pdfOf(hit: SearchHit): ReaderTarget? {
         val material = materials.firstOrNull { it.id == hit.materialId }?.takeIf { it.kind == "pdf" } ?: return null
         return hit.page?.takeIf { material.id !in missing }?.let { ReaderTarget(material.id, it, hit.text) }
+    }
+
+    /** Reading the text of a material counts as reading it. */
+    suspend fun touched(materialId: Int) {
+        core.time.activity(TimeActivityInput(workspaceId, ActivitySource.READING, materialId = materialId))
+    }
+
+    /** The text of a material went off the screen. */
+    suspend fun leave(materialId: Int) {
+        core.time.leave(TimeLeaveInput(workspaceId, ActivitySource.READING, materialId))
     }
 
     /** Shows the chunks of a material around one passage, as when a search, the chat or a card points at it. */

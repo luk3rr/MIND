@@ -76,9 +76,10 @@ fun EstudarScreen(
     val scroll = rememberScrollState()
     val controls = rememberStudyControls()
     val card = (model.state as? StudyState.Answer)?.card ?: (model.state as? StudyState.Question)?.card
+    val presence = Modifier.studyPresence(model, model::touched, model::leave)
     StudyScaffold(
         scroll,
-        Modifier.fillMaxWidth().testTag(STUDY_SCREEN_TAG).focusRequester(focus).focusable()
+        Modifier.fillMaxWidth().then(presence).testTag(STUDY_SCREEN_TAG).focusRequester(focus).focusable()
             .onPreviewKeyEvent { event -> handleKey(event, model, scope) },
         actions = card?.let { shown ->
             { AnswerActions(shown, model, model.state is StudyState.Answer, keyboardHints, scope) }

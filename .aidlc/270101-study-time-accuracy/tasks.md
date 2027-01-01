@@ -7,9 +7,9 @@ Verificação: `make check` local e o CI verde na `main` ao fim de cada unidade.
 - [x] T-1.2 Oferta do trecho não contado, `leave`, um cronômetro só, `tick`/`blur` de todos (FR-4, FR-5, B-8, B-9)
 
 ## U2: leitor e telas
-- [ ] T-2.1 Atividade por ponteiro e teclado, prévia de texto, `leave` (B-2, B-5, B-10)
-- [ ] T-2.2 Foco com todas as janelas e gravação no nível do app (B-4, B-11, R-2)
-- [ ] T-2.3 Motivo da pausa, oferta e ajuste do limite de leitura (FR-3, FR-6)
+- [x] T-2.1 Atividade por ponteiro e teclado, prévia de texto, `leave` (B-2, B-5, B-10)
+- [x] T-2.2 Foco com todas as janelas e gravação no nível do app (B-4, B-11, R-2)
+- [x] T-2.3 Motivo da pausa, oferta e ajuste do limite de leitura (FR-3, FR-6)
 
 ## U3: livros do Acervo
 - [ ] T-3.1 `book_session`, migração, protocolo 12, fixtures e docs (B-3, FR-7)

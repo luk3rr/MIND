@@ -63,8 +63,11 @@ internal fun TrechosScreen(model: BibliotecaModel, view: LibraryView.Chunks, can
     fun go(offset: Int) {
         scope.launch { model.goTo(offset) }
     }
+    val material = view.material.id
+    val presence = Modifier.studyPresence(material, { model.touched(material) }, { model.leave(material) })
+    LaunchedEffect(material) { model.touched(material) }
     Column(
-        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+        Modifier.fillMaxWidth().then(presence).verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         BackLink("Materiais", "library-back", onBack = model::back)

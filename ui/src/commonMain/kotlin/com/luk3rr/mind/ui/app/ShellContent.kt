@@ -24,7 +24,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.WorkspaceInfo
+import com.luk3rr.mind.core.contract.WorkspaceOnlyInput
 import com.luk3rr.mind.ui.controls.OutlinedButton
 import com.luk3rr.mind.ui.controls.TextButton
 import com.luk3rr.mind.ui.theme.Space
@@ -86,6 +88,7 @@ internal fun ShellContent(
                         }
                     }
                     if (!wide) NarrowExtras(screen)
+                    ShellTimeOffer(screen)
                     val showNotice = { model.aiNoticeHidden = false }.takeIf { model.aiNoticeHidden }
                     CompositionLocalProvider(
                         LocalOpenSetup provides models.setup::open,
@@ -95,6 +98,19 @@ internal fun ShellContent(
                 }
             }
         }
+    }
+}
+
+/** The offer of uncounted time, over the screens of the workspace; the reader shows its own. */
+@Composable
+private fun ShellTimeOffer(screen: ShellScreen) {
+    val model = screen.model
+    val core = model.core
+    if (core == null || model.readOnly) return
+    val workspace = WorkspaceOnlyInput(screen.workspace.id)
+    val timer = watchTimer(screen.workspace.id) { (core.time.state(workspace) as? Result.Ok)?.data }
+    MissedTimeOffer(timer) { count ->
+        if (count) core.time.acceptMissed(workspace) else core.time.dismissMissed(workspace)
     }
 }
 

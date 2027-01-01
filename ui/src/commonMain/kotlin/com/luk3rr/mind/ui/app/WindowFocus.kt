@@ -9,9 +9,9 @@
 package com.luk3rr.mind.ui.app
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.ui.platform.LocalWindowInfo
 import com.luk3rr.mind.core.CoreApi
 import com.luk3rr.mind.core.time.AppFocus
 import com.luk3rr.mind.core.time.followFocus
@@ -45,8 +45,17 @@ fun windowFocus(isFocused: () -> Boolean): AppFocus = object : AppFocus {
  */
 @Composable
 fun PauseTimerWhenFocusIsLost(core: CoreApi, elsewhere: () -> Boolean = { false }) {
-    val window = LocalWindowInfo.current
-    LaunchedEffect(window, core) {
-        core.time.followFocus(windowFocus { window.isWindowFocused || elsewhere() })
+    val inUse = appInUse()
+    LaunchedEffect(inUse, core) {
+        core.time.followFocus(windowFocus { inUse() || elsewhere() })
+    }
+}
+
+/** Lets the app, above the workspace, know whether one of its windows of materials has the focus. */
+@Composable
+internal fun ShareReaderWindows(model: AppModel, windows: ReaderWindows) {
+    DisposableEffect(windows) {
+        model.readerWindows = windows
+        onDispose { model.readerWindows = null }
     }
 }

@@ -468,6 +468,17 @@ class ReaderModel(
         source.interact()
     }
 
+    /** A sign of the person on the reader; before the document opens there is nothing being read. */
+    suspend fun touched() {
+        if (info != null) source.interact()
+    }
+
+    suspend fun leave() = source.leave()
+
+    suspend fun timer() = source.timer()
+
+    suspend fun answerMissed(count: Boolean) = source.answerMissed(count)
+
     suspend fun openOriginal() {
         error = source.openOriginal()
     }

@@ -108,11 +108,13 @@ fun MindApp(
         LocalBackupSaver provides saveBackup,
         LocalBackupChooser provides chooseBackup,
         LocalReaderWindows provides readerWindow,
+        LocalLongScope provides rootScope,
         LocalQuickSwitch provides quickSwitch,
         LocalAppearance provides appearance,
         LocalBrand provides brand,
         LocalPdfActions provides remember(model, rootScope) { PdfActions(model, rootScope) },
     ) {
+        model.core?.let { core -> KeepTimer(core) { model.readerWindowFocused } }
         val dark = appearance.dark()
         SystemBarsLook(dark)
         ImmersiveScreen(model.pdfs.view.focus)

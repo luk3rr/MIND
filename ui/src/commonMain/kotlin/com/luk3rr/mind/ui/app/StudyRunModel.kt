@@ -19,6 +19,7 @@ import com.luk3rr.mind.core.contract.StudyCounts
 import com.luk3rr.mind.core.contract.StudyRateInput
 import com.luk3rr.mind.core.contract.StudyTodayInput
 import com.luk3rr.mind.core.contract.TimeActivityInput
+import com.luk3rr.mind.core.contract.TimeLeaveInput
 import com.luk3rr.mind.core.contract.TodayStudy
 import com.luk3rr.mind.core.contract.Waiting
 import com.luk3rr.mind.core.contract.WorkspaceOnlyInput
@@ -46,6 +47,7 @@ private const val MAX_DURATION_MS = 86_400_000L
  * A study session: the next card, showing the answer, giving a rating (saved at once), taking it back, and asking for
  * more than the queue of the day. A failure while saving keeps the card on the screen so the rating can be sent again.
  */
+@Suppress("TooManyFunctions") // one function per thing the person does on the screen
 class StudyRunModel(
     private val core: CoreApi,
     private val workspaceId: Int,
@@ -170,6 +172,16 @@ class StudyRunModel(
             is Result.Ok -> null
             is Result.Fail -> result.error.fields?.joinToString(" ") { it.message } ?: result.error.message
         }
+
+    /** A sign of the person on the screen counts while a card is on it. */
+    suspend fun touched() {
+        val card = (state as? StudyState.Question)?.card ?: (state as? StudyState.Answer)?.card
+        if (card != null) interact(card)
+    }
+
+    suspend fun leave() {
+        core.time.leave(TimeLeaveInput(workspaceId, ActivitySource.CARDS))
+    }
 
     /** Every interaction counts as study time while the automatic counting is on. */
     private suspend fun interact(card: CardView) {

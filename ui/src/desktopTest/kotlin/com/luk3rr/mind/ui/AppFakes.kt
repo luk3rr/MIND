@@ -32,6 +32,7 @@ import com.luk3rr.mind.core.TopicsApi
 import com.luk3rr.mind.core.WorkspaceSession
 import com.luk3rr.mind.core.WorkspacesApi
 import com.luk3rr.mind.core.contract.ActivityDay
+import com.luk3rr.mind.core.contract.ActivitySource
 import com.luk3rr.mind.core.contract.BestDay
 import com.luk3rr.mind.core.contract.Calibration
 import com.luk3rr.mind.core.contract.CalibrationFlag
@@ -225,12 +226,18 @@ class ScriptedTime : TimeApi {
     val interactions = mutableListOf<Int?>()
     val calls = mutableListOf<String>()
     var blurs = 0
+
+    /** The material of each sign of reading, and of each time the reader was left. */
+    val readings = mutableListOf<Int?>()
+    val left = mutableListOf<TimeLeaveInput>()
+    var missed: Int? = null
     var status = TimeStatus.IDLE
     override val changes: Flow<TimeState> = emptyFlow()
 
     private fun current(seconds: Int = 1_800) = TimeState(
         status, if (status == TimeStatus.IDLE) null else TimeMode.MANUAL, null, null, null, 0, null, null, seconds, 60,
         SecondsBySource(seconds, 0, 0, 0),
+        missed,
     )
 
     private fun move(call: String, to: TimeStatus): Result<TimeState> {
@@ -251,10 +258,14 @@ class ScriptedTime : TimeApi {
 
     override suspend fun activity(input: TimeActivityInput): Result<EmptyOutput> {
         interactions += input.itemId
+        if (input.source == ActivitySource.READING) readings += input.materialId
         return Result.Ok(EmptyOutput())
     }
 
-    override suspend fun leave(input: TimeLeaveInput) = Result.Ok(EmptyOutput())
+    override suspend fun leave(input: TimeLeaveInput): Result<EmptyOutput> {
+        left += input
+        return Result.Ok(EmptyOutput())
+    }
 
     override suspend fun blur(): Result<EmptyOutput> {
         blurs += 1
@@ -263,9 +274,9 @@ class ScriptedTime : TimeApi {
 
     override suspend fun tick() = Result.Ok(EmptyOutput())
 
-    override suspend fun acceptMissed(input: WorkspaceOnlyInput) = move("acceptMissed", status)
+    override suspend fun acceptMissed(input: WorkspaceOnlyInput) = move("acceptMissed", status).also { missed = null }
 
-    override suspend fun dismissMissed(input: WorkspaceOnlyInput) = move("dismissMissed", status)
+    override suspend fun dismissMissed(input: WorkspaceOnlyInput) = move("dismissMissed", status).also { missed = null }
 
     override suspend fun shutdown(input: WorkspaceOnlyInput) = Result.Ok(EmptyOutput())
 }

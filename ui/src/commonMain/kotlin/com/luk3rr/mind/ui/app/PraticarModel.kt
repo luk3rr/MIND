@@ -29,6 +29,7 @@ import com.luk3rr.mind.core.contract.ReviewItem
 import com.luk3rr.mind.core.contract.StudyFacets
 import com.luk3rr.mind.core.contract.StudyFilter
 import com.luk3rr.mind.core.contract.TimeActivityInput
+import com.luk3rr.mind.core.contract.TimeLeaveInput
 import com.luk3rr.mind.core.contract.WorkspaceOnlyInput
 import kotlin.math.round
 
@@ -376,6 +377,16 @@ class PraticarModel(
 
     private fun update(position: Int, change: (DeckEntry) -> DeckEntry) {
         deck = deck.mapIndexed { at, entry -> if (at == position) change(entry) else entry }
+    }
+
+    /** A sign of the person on the screen counts while a question is on it. */
+    suspend fun touched() {
+        val question = entry?.question.takeIf { loaded && block == null }
+        if (question != null) interact(question.item.id)
+    }
+
+    suspend fun leave() {
+        core.time.leave(TimeLeaveInput(workspaceId, ActivitySource.PRACTICE))
     }
 
     /** Every interaction counts as study time of the practice while the automatic counting is on. */

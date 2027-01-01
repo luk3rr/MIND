@@ -50,7 +50,7 @@ internal fun Stopwatch(model: TimeModel, data: TimeData, extra: Int, canWrite: B
                 when (state.status) {
                     TimeStatus.IDLE -> "Parado"
                     TimeStatus.RUNNING -> "Estudando"
-                    TimeStatus.PAUSED -> "Pausado"
+                    TimeStatus.PAUSED -> pausedLabel(state.pausedReason)
                 },
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

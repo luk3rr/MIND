@@ -107,6 +107,13 @@ class AppModel(
     /** How wide the panel of the collections is. */
     val collectionsWidth = PanelWidth(memory, "collections-panel-width")
 
+    /** The windows of materials of the open workspace, for who asks whether the app has the focus. */
+    var readerWindows: ReaderWindows? by mutableStateOf(null)
+
+    /** Whether a window of the reader, of a material or of a book, has the focus. */
+    val readerWindowFocused: Boolean
+        get() = readerWindows?.anyFocused == true || acervo.windows.any { it.focused }
+
     /** The books of the device, above the workspaces; the same screen inside and outside a workspace. */
     val acervo =
         AcervoModel(

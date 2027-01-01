@@ -8,6 +8,7 @@ package com.luk3rr.mind.ui.app
 
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -36,6 +37,7 @@ import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.luk3rr.mind.core.contract.TimeState
 import com.luk3rr.mind.ui.controls.HelpGroup
 import com.luk3rr.mind.ui.controls.HelpHint
 import com.luk3rr.mind.ui.controls.PanelResize
@@ -139,6 +141,7 @@ private fun OpenPdf(model: ReaderModel, novo: NovoItemModel, controls: PdfContro
             // A narrow window of a computer keeps every button: a phone has fingers for the zoom.
             val narrow = this@BoxWithConstraints.maxWidth < PHONE_READER && !controls.keyboardHints
             if (!reading) Controls(model, toolbar, scope, narrow)
+            val timer = offerMissedTime(model)
             Outcomes(model, novo)
             SidePanelLayout(
                 open,
@@ -157,7 +160,7 @@ private fun OpenPdf(model: ReaderModel, novo: NovoItemModel, controls: PdfContro
                     InkBar(model.ink, model.page, view, controls.keyboardHints)
                 }
             }
-            if (!reading) Position(model, controls.keyboardHints, narrow)
+            if (!reading) Position(model, controls.keyboardHints, narrow, timer)
         }
     }
 }
@@ -177,9 +180,19 @@ private fun Outcomes(model: ReaderModel, novo: NovoItemModel) {
     if (model.selection.attached) Text("Imagem anexada ao item.", Modifier.testTag("reader-attached"))
 }
 
+/** The timer of the reading, with the offer of what was not counted shown where this is called. */
+@Composable
+private fun offerMissedTime(model: ReaderModel): TimeState? {
+    val timer = watchTimer(model) { model.timer() }
+    MissedTimeOffer(timer, model::answerMissed)
+    return timer
+}
+
 /** The strip under the pages: where the person is and, on a desktop, the help of the keys. */
 @Composable
-private fun Position(model: ReaderModel, keyboardHints: Boolean, narrow: Boolean) {
+private fun Position(model: ReaderModel, keyboardHints: Boolean, narrow: Boolean, timer: TimeState?) {
+    // On a phone the line of the position has no room left, so the time goes over it.
+    if (narrow) Box(Modifier.fillMaxWidth(), Alignment.Center) { TimeLabel(timer) }
     Row(
         if (narrow) Modifier.fillMaxWidth() else Modifier,
         verticalAlignment = Alignment.CenterVertically,
@@ -194,6 +207,7 @@ private fun Position(model: ReaderModel, keyboardHints: Boolean, narrow: Boolean
             textAlign = if (narrow) TextAlign.Center else null,
         )
         if (narrow) ToolbarAction("›", "reader-next", model.page < model.total) { model.goTo(model.page + 1) }
+        if (!narrow) TimeLabel(timer)
         if (keyboardHints) HelpHint("Atalhos e gestos do leitor", READER_HELP, Modifier.testTag("reader-help"))
     }
 }
@@ -259,8 +273,11 @@ fun ReaderScreen(
     SystemBack(enabled = view.reading) { view.leave() }
     // And the writing before that.
     SystemBack(enabled = model.ink.writing) { model.ink.write(false) }
+    val presence = Modifier.studyPresence(model, model::touched, model::leave)
     Column(
-        modifier.fillMaxSize().focusRequester(keys).onFocusChanged { if (!it.hasFocus) shortcuts.release() }
+        modifier.fillMaxSize().then(presence).focusRequester(keys).onFocusChanged {
+            if (!it.hasFocus) shortcuts.release()
+        }
             .onKeyEvent { shortcuts.handle(it) }.takeFocusOnPress(keys).focusable().testTag("reader"),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {

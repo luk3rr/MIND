@@ -31,6 +31,7 @@ import com.luk3rr.mind.ui.controls.TextButton
 import kotlinx.coroutines.launch
 
 private const val TIME_FIELD_LENGTH = 5
+private const val SECONDS_PER_MINUTE = 60
 
 @Composable
 internal fun DeleteDialog(session: SessionInfo, model: TimeModel, onClose: () -> Unit) {
@@ -64,12 +65,15 @@ internal fun DeleteDialog(session: SessionInfo, model: TimeModel, onClose: () ->
 internal fun SettingsDialog(
     data: TimeData,
     canWrite: Boolean,
-    onSave: suspend (Int?, Int?, Boolean) -> String?,
+    onSave: suspend (Int?, Int?, Int?, Boolean) -> String?,
     onClose: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
     var goal by remember { mutableStateOf(data.settings.dailyGoalMin.toString()) }
     var idle by remember { mutableStateOf(data.settings.idleSeconds.toString()) }
+    var reading by remember {
+        mutableStateOf((data.settings.readingIdleSeconds / SECONDS_PER_MINUTE).toString())
+    }
     var auto by remember { mutableStateOf(data.settings.autoEnabled) }
     var error: String? by remember { mutableStateOf(null) }
     AlertDialog(
@@ -78,7 +82,8 @@ internal fun SettingsDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 NumberField(goal, "Meta diária (min)") { goal = it }
-                NumberField(idle, "Pausar após inatividade (s)") { idle = it }
+                NumberField(reading, "Pausar a leitura após (min)") { reading = it }
+                NumberField(idle, "Pausar cards e questões após (s)") { idle = it }
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -95,7 +100,9 @@ internal fun SettingsDialog(
                     scope.launch {
                         val g = goal.toIntOrNull()
                         val i = idle.toIntOrNull()
-                        error = if (g == null || i == null) "Use só números." else onSave(g, i, auto)
+                        val r = reading.toIntOrNull()
+                        error =
+                            if (g == null || i == null || r == null) "Use só números." else onSave(g, i, r, auto)
                         if (error == null) onClose()
                     }
                 },

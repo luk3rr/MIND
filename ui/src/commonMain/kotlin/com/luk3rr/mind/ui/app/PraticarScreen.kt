@@ -72,9 +72,10 @@ fun PraticarScreen(
     val scroll = rememberScrollState()
     val controls = rememberStudyControls()
     val entry = model.entry.takeIf { model.loaded && model.block == null }
+    val presence = Modifier.studyPresence(model, model::touched, model::leave)
     StudyScaffold(
         scroll,
-        Modifier.fillMaxWidth().testTag(PRACTICE_SCREEN_TAG).focusRequester(focus).focusable()
+        Modifier.fillMaxWidth().then(presence).testTag(PRACTICE_SCREEN_TAG).focusRequester(focus).focusable()
             .onPreviewKeyEvent { keyPressed(it, model, keyboardHints, scope) },
         actions = entry?.let { shown -> { Buttons(model, shown, keyboardHints, canWrite, scope) } },
     ) {

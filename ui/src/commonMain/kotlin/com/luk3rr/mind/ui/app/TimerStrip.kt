@@ -75,7 +75,8 @@ internal fun TimerStrip(
         horizontalArrangement = Arrangement.spacedBy(if (compact) 0.dp else 8.dp),
     ) {
         val time = formatClock(current.activeSeconds)
-        val clock = if (compact) time else "$time · ${if (running) "contando" else "pausado"}"
+        val words = if (running) "contando" else pausedLabel(current.pausedReason).replaceFirstChar { it.lowercase() }
+        val clock = if (compact) time else "$time · $words"
         val toggle = if (running) "Pausar" else "Retomar"
         val flip = { act { if (running) core.time.pause(workspace) else core.time.resume(workspace) } }
         val stop = { act { core.time.stop(workspace) } }

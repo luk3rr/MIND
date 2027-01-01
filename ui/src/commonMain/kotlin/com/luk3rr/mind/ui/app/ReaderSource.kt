@@ -26,6 +26,9 @@ import com.luk3rr.mind.core.contract.ReaderSearchInput
 import com.luk3rr.mind.core.contract.ReaderTargetInput
 import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.TimeActivityInput
+import com.luk3rr.mind.core.contract.TimeLeaveInput
+import com.luk3rr.mind.core.contract.TimeState
+import com.luk3rr.mind.core.contract.WorkspaceOnlyInput
 import com.luk3rr.mind.core.contract.fail
 import com.luk3rr.mind.core.ink.InkDocument
 import com.luk3rr.mind.core.ink.InkMark
@@ -77,6 +80,15 @@ interface ReaderSource {
     /** What the person does in the reader, for the time of reading. */
     suspend fun interact() = Unit
 
+    /** The reader went off the screen: nothing more of it is counted. */
+    suspend fun leave() = Unit
+
+    /** The study timer, to be shown in the reader; `null` where reading is not counted. */
+    suspend fun timer(): TimeState? = null
+
+    /** Counts, or lets go, the time that went by after the idle limit. */
+    suspend fun answerMissed(count: Boolean) = Unit
+
     /** Opens the file in the application of the system; the reason it could not be, or `null`. */
     suspend fun openOriginal(): String? = null
 
@@ -85,6 +97,7 @@ interface ReaderSource {
 }
 
 /** The original PDF of a material of the open workspace. */
+@Suppress("TooManyFunctions") // one function per thing the reader asks of a document
 class MaterialSource(
     private val core: CoreApi,
     private val workspaceId: Int,
@@ -126,6 +139,17 @@ class MaterialSource(
 
     override suspend fun interact() {
         core.time.activity(TimeActivityInput(workspaceId, ActivitySource.READING, materialId = materialId))
+    }
+
+    override suspend fun leave() {
+        core.time.leave(TimeLeaveInput(workspaceId, ActivitySource.READING, materialId))
+    }
+
+    override suspend fun timer(): TimeState? = (core.time.state(WorkspaceOnlyInput(workspaceId)) as? Result.Ok)?.data
+
+    override suspend fun answerMissed(count: Boolean) {
+        val workspace = WorkspaceOnlyInput(workspaceId)
+        if (count) core.time.acceptMissed(workspace) else core.time.dismissMissed(workspace)
     }
 
     override suspend fun openOriginal(): String? =
