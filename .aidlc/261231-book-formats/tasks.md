@@ -102,5 +102,15 @@ Fora do escopo, para depois: "Adicionar PDF" no celular ainda só aceita PDF.
 
 ### UNIT-5: MOBI
 
-- [ ] T-5.1 MOBI pelo mesmo leitor, DRM e ausência de sumário tratados — FR-15; testes com MOBI fictício
-- [ ] T-5.2 AZW3 com "Formato ainda não aberto"; documentos — FR-16; teste
+- [x] T-5.1 MOBI pelo mesmo leitor, DRM e ausência de sumário tratados — FR-15; testes com MOBI fictício
+- [x] T-5.2 AZW3 com "Formato ainda não aberto"; documentos — FR-16; teste
+
+**UNIT-5 verificada em 2026-12-31** (`make quality && make check`, com MOBI fictício no computador e no emulador:
+abre, título e autor do arquivo, texto acentuado, trecho mantido, DRM recusado; AZW3 segue "Formato ainda não aberto").
+Arquivos principais: `core/.../acervo/BookFormats.kt`, `data/.../{MobiNotes,MuPdfDocuments}.kt`,
+`data/src/sharedTest/.../FictitiousMobi.kt`.
+
+Desvios e decisões: (1) o motor monta o sumário pelos títulos do texto do MOBI; sem títulos, não há sumário; (2) o motor
+não lê o cabeçalho do MOBI, então título e autor são lidos pelo MIND; (3) a capa de um MOBI solto é a primeira página,
+não a imagem de capa do arquivo (com `cover.jpg` do Calibre, vale o `cover.jpg`); (4) MOBI com compressão HUFF/CDIC não
+é lido pelo motor e mostra "Não foi possível abrir". Não verificado: MOBI real de Calibre ou Kindle.

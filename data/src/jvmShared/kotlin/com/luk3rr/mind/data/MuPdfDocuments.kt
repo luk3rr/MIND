@@ -220,10 +220,11 @@ internal class MuPdfDocuments(private val notes: OpeningNotes) :
     override suspend fun draw(path: String, page: Int, scale: Double, area: PixelArea?): PageImage =
         with(path) { render(it, page, scale, area) }
 
-    override suspend fun title(path: String): String? = with(path) { it.document.getMetaData(Document.META_INFO_TITLE) }
+    override suspend fun title(path: String): String? =
+        with(path) { mobiNotes(File(path)).title ?: it.document.getMetaData(Document.META_INFO_TITLE) }
 
     override suspend fun author(path: String): String? =
-        with(path) { it.document.getMetaData(Document.META_INFO_AUTHOR) }
+        with(path) { mobiNotes(File(path)).author ?: it.document.getMetaData(Document.META_INFO_AUTHOR) }
 
     override suspend fun positionOf(path: String, page: Int): TextPosition = with(path) { book ->
         val location = book.document.locationFromPageNumber(page - 1)

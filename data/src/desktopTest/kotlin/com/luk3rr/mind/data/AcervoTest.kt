@@ -73,14 +73,14 @@ class AcervoTest {
             "<package><dc:title>Do Calibre &amp; Cia</dc:title>" +
                 "<dc:creator opf:role=\"aut\">Ana Lima</dc:creator><dc:creator>Bruno Reis</dc:creator></package>",
         )
-        File(library, "livro.mobi").writeText("x")
+        File(library, "livro.azw3").writeText("x")
         File(library, "solto.pdf").setLastModified(START - 86_400_000)
         File(library, "corrompido.pdf").writeText("not a pdf")
         val before = snapshot(library)
         val core = claimed()
         val report = core.acervo.scan(root).data()
         val books = core.books().associateBy { it.relPath }
-        assertEquals(setOf("Autor/Um Livro/um.pdf", "solto.pdf", "corrompido.pdf", "livro.mobi"), books.keys)
+        assertEquals(setOf("Autor/Um Livro/um.pdf", "solto.pdf", "corrompido.pdf", "livro.azw3"), books.keys)
         assertEquals("Do Calibre & Cia", books.getValue("Autor/Um Livro/um.pdf").title)
         assertEquals(3, books.getValue("Autor/Um Livro/um.pdf").pages)
         assertEquals("solto", books.getValue("solto.pdf").title)
@@ -88,7 +88,7 @@ class AcervoTest {
         assertEquals("Autor do PDF", books.getValue("solto.pdf").author)
         assertEquals(BookStatus.BROKEN, books.getValue("corrompido.pdf").status)
         assertEquals(4, report.added.size)
-        assertEquals(BookStatus.UNSUPPORTED, books.getValue("livro.mobi").status)
+        assertEquals(BookStatus.UNSUPPORTED, books.getValue("livro.azw3").status)
         assertTrue(books.values.filter { it.status == BookStatus.OK }.all { it.coverReady })
         val cover = core.acervo.cover(books.getValue("solto.pdf").uid).data()
         assertTrue(cover != null && cover.size > 8 && cover[1] == 'P'.code.toByte(), "a PNG of the first page")

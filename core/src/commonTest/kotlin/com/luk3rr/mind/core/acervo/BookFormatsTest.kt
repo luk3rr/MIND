@@ -93,12 +93,12 @@ class BookFormatsTest {
 
     @Test
     fun aBookWithNoFormatTheAppReadsSaysSoAndIsNeverRead() = runTest {
-        put("x.mobi")
+        put("x.azw3")
         put("x.djvu")
         scan()
         val book = only()
         assertEquals(BookStatus.UNSUPPORTED, book.status)
-        assertEquals("mobi", book.format)
+        assertEquals("azw3", book.format)
         assertTrue(book.here)
         assertEquals(0, pdfs.opened)
         assertEquals(ErrorCode.UNSUPPORTED_FILE, assertIs<Result.Fail>(service.open(ROOT, book.uid)).error.code)

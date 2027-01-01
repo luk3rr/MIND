@@ -404,7 +404,7 @@ class AcervoScreenTest {
             book("p", "Um PDF"),
             book("v", "Vários formatos de um livro com um título bem comprido que ocupa duas linhas")
                 .copy(formats = listOf("pdf", "epub", "mobi", "azw3", "djvu"), read = true, hidden = false),
-            book("e", "Só MOBI", BookStatus.UNSUPPORTED).copy(format = "mobi", formats = listOf("mobi")),
+            book("e", "Só AZW3", BookStatus.UNSUPPORTED).copy(format = "azw3", formats = listOf("azw3")),
         )
         start(ScriptedAcervo(books), Prefs().apply { chosen["acervo.folder"] = "/livros" })
         onNodeWithTag("open-acervo").performClick()
@@ -413,7 +413,7 @@ class AcervoScreenTest {
         onNodeWithTag("book-format-open-p", useUnmergedTree = true).assertIsDisplayed()
         onNodeWithTag("book-format-epub-v", useUnmergedTree = true).assertIsDisplayed()
         // A format the app does not read is never marked as the one that opens.
-        onNodeWithTag("book-format-mobi-e", useUnmergedTree = true).assertIsDisplayed()
+        onNodeWithTag("book-format-azw3-e", useUnmergedTree = true).assertIsDisplayed()
         val sizes = listOf("p", "v", "e").map { onNodeWithTag("book-$it").fetchSemanticsNode().size }
         assertEquals(1, sizes.distinct().size, "cards of one size: $sizes")
         onNodeWithTag("book-e").performClick()

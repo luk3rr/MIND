@@ -68,4 +68,14 @@ class MuPdfDocumentsDeviceTest {
         assertTrue("first page in $opened", opened.inWholeMilliseconds < 6_000)
         assertTrue("page turned in $turned", turned.inWholeMilliseconds < 300)
     }
+
+    @Test
+    fun aMobiOpensWithItsTitleAndItsHeadingsAsTheTableOfContents() = runBlocking {
+        val book = fictitiousMobi(File(folder, "book.mobi")).path
+        documents.layout(book, PHONE)
+        assertTrue(documents.pageSizes(book).size > 3)
+        assertEquals(BOOK_TITLE, documents.title(book))
+        assertEquals(3, documents.outline(book).size)
+        assertTrue(documents.draw(book, 1, 3.0).png.isNotEmpty())
+    }
 }

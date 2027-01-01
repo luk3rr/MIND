@@ -14,9 +14,10 @@ object BookFormats {
     val ALL = listOf(PDF, "epub", "mobi", "azw", "azw3", "djvu", "fb2", "cbz", "cbr", "lit")
 
     const val EPUB = "epub"
+    const val MOBI = "mobi"
 
     /** The formats whose text flows: their pages depend on the screen and the letter. */
-    val FLOWING = setOf(EPUB)
+    val FLOWING = setOf(EPUB, MOBI)
 
     /** The formats the app can open. */
     val READABLE = setOf(PDF) + FLOWING

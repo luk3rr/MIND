@@ -18,7 +18,6 @@ import kotlinx.coroutines.runBlocking
 import java.io.File
 import java.net.ServerSocket
 import java.net.SocketTimeoutException
-import java.nio.ByteBuffer
 import javax.imageio.ImageIO
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -40,6 +39,7 @@ private fun textOf(glyphs: List<Glyph>) = glyphs.joinToString("") { it.ch }
 /** The letters alone: where the lines break does not change them. */
 private fun letters(text: String) = text.filterNot { it.isWhitespace() || it == '-' || it == '\u00AD' }
 
+@Suppress("TooManyFunctions") // one test per behaviour
 class MuPdfDocumentsTest {
     private val folder = scratchFolder("mupdf")
     private val documents = MuPdfDocuments(OpeningNotes(File(folder, "opening")))
@@ -116,6 +116,22 @@ class MuPdfDocumentsTest {
     }
 
     @Test
+    fun aMobiIsReadAsAnEpubIsWithAnOutlineMadeOfItsHeadings() = runBlocking {
+        val mobi = fictitiousMobi(File(folder, "book.mobi")).path
+        documents.layout(mobi, SCREENS[0])
+        assertTrue(documents.pageSizes(mobi).size > 3)
+        assertEquals(BOOK_TITLE to BOOK_AUTHOR, documents.title(mobi) to documents.author(mobi))
+        assertEquals(listOf("Part 1", "Part 2", "Part 3"), documents.outline(mobi).map { it.title })
+        val text = letters(wholeText(mobi))
+        assertTrue("Paragraph40ofpart3" in text && "café" in text && "ação" in text, text.take(200))
+        val page = documents.pageSizes(mobi).size / 2
+        val position = documents.positionOf(mobi, page)
+        documents.layout(mobi, SCREENS[1])
+        documents.layout(mobi, SCREENS[0])
+        assertEquals(page, documents.pageOf(mobi, position))
+    }
+
+    @Test
     fun nothingOfAHostileBookRunsAndNothingItPointsAtIsFetched() = runBlocking {
         ServerSocket(0).use { server ->
             val address = "http://127.0.0.1:${server.localPort}"
@@ -153,13 +169,8 @@ class MuPdfDocumentsTest {
             extra = mapOf("META-INF/encryption.xml" to encrypted("http://www.idpf.org/2008/embedding")),
         )
         assertTrue(documents.pageSizes(fonts.path).isNotEmpty())
-        val mobi = ByteBuffer.allocate(200).apply {
-            position(60)
-            put("BOOKMOBI".encodeToByteArray())
-            putInt(78, 100)
-            putShort(112, 2)
-        }
-        assertEquals(ErrorCode.PDF_PROTECTED, refusal(File(folder, "locked.mobi").apply { writeBytes(mobi.array()) }))
+        val mobi = fictitiousMobi(File(folder, "locked.mobi"), encryption = 2)
+        assertEquals(ErrorCode.PDF_PROTECTED, refusal(mobi))
         val broken = File(folder, "broken.epub").apply { writeText("not a book") }
         assertEquals(ErrorCode.EXTRACTION_FAILED, refusal(broken))
         val bomb = fictitiousEpub(
