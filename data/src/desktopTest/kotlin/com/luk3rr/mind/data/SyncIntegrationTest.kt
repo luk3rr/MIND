@@ -106,8 +106,12 @@ class SyncIntegrationTest {
 
     private fun scratch(prefix: String): File = scratchFolder(prefix).also { folders += it }
 
-    /** Two devices that start from the same data folder, paired over real TLS on this machine. */
-    private suspend fun pairedDevices(): Pair<Device, Device> {
+    /**
+     * Two devices that start from the same data folder, paired over real TLS on this machine. [spare] gets a copy of
+     * that folder too, for a third device. It is copied while no device is running: the files of an open database come
+     * and go under a copy.
+     */
+    private suspend fun pairedDevices(spare: File? = null): Pair<Device, Device> {
         val aDir = fresh()
         val first = Device(aDir, "a", scope)
         first.engine.syncIdOf(1)
@@ -116,6 +120,10 @@ class SyncIntegrationTest {
             aDir.copyRecursively(it, true)
         }
         forgetWhoItWas(bDir)
+        spare?.let {
+            aDir.copyRecursively(it, true)
+            forgetWhoItWas(it)
+        }
         val a = Device(aDir, "a", scope)
         val b = Device(bDir, "b", scope)
         a.engine.setEnabled(true)
@@ -348,10 +356,8 @@ class SyncIntegrationTest {
 
     @Test
     fun threeDevicesPassChangesAlong() = test {
-        val (a, b) = pairedDevices()
         val dir = scratch("mind-device-c-")
-        a.dir.copyRunningFolder(dir)
-        forgetWhoItWas(dir)
+        val (a, b) = pairedDevices(spare = dir)
         val c = Device(dir, "c", scope)
         c.engine.setEnabled(true)
         c.engine.pair(b.engine.offerPairing().qrText)
