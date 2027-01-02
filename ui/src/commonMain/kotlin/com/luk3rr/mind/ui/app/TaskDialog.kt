@@ -98,6 +98,9 @@ private fun TaskFooter(model: PlanningModel, editor: TaskEditor) {
             }
         },
     ) {
+        editor.taskUid?.let { uid ->
+            TextButton({ model.boards.showHistory(uid) }, Modifier.testTag("task-history")) { Text("Histórico") }
+        }
         TextButton(model.boards::close, Modifier.testTag("task-cancel")) { Text("Cancelar") }
         Button(
             { scope.launch { model.boards.save() } },

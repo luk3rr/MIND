@@ -42,6 +42,7 @@ internal class ShellScreen(
     val section: Section,
     val choose: (Section) -> Unit,
     val keyboardHints: Boolean,
+    val tzOffset: (Long) -> Int,
 )
 
 /**
@@ -125,7 +126,7 @@ private fun PlanHeader(screen: ShellScreen) {
         planning.openBoard(subject)
     }
     val opener = rememberMentionOpener(screen)
-    CompositionLocalProvider(LocalMentionOpener provides opener) { PlanDialogs(planning) }
+    CompositionLocalProvider(LocalMentionOpener provides opener) { PlanDialogs(planning, screen.tzOffset) }
 }
 
 /** A narrow window has neither the side menu nor the status bar: the way back and the stopwatch go over the screen. */

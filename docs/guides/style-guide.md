@@ -114,6 +114,8 @@ Regras de uso:
 
 - **Menu de contexto:** tudo que tem "Mais" responde ao botão direito e ao toque longo, com o menu no ponteiro.
   Onde segurar o dedo já significa outra coisa (arrastar no quadro), só o botão direito. Abas fecham com o botão do meio.
+  O cartão de tarefa não tem "Mais": o menu dele traz "Histórico" e, no quadro, "Mover para …"; a janela da tarefa
+  também tem "Histórico".
 - **Nome cortado:** todo nome que leva reticências ganha um `NameTip`. Conteúdo (texto de item, prévia de trecho, avisos) não:
   ele se lê abrindo a coisa. Onde o nome não aparece (menu lateral recolhido), a dica existe sempre.
 - **Abrir:** "Abrir", "Abrir em nova janela" e "Abrir no sistema", sempre com esses nomes.

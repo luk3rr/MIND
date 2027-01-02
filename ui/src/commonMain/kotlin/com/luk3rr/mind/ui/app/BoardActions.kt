@@ -61,7 +61,19 @@ class BoardActions(
     var prefix: PrefixEditor? by mutableStateOf(null)
         private set
 
-    val dialogOpen: Boolean get() = editor != null || lanes != null || prefix != null
+    /** The card whose history is open, over anything else. */
+    var history: String? by mutableStateOf(null)
+        private set
+
+    val dialogOpen: Boolean get() = editor != null || lanes != null || prefix != null || history != null
+
+    fun showHistory(taskUid: String) {
+        history = taskUid
+    }
+
+    fun closeHistory() {
+        history = null
+    }
 
     fun editPrefix(subjectUid: String, current: String?) {
         quiet()
@@ -117,6 +129,7 @@ class BoardActions(
 
     /** Closes everything that is open, as when the person leaves the board; what was set aside stays. */
     fun closeAll() {
+        history = null
         under.clear()
         close()
     }

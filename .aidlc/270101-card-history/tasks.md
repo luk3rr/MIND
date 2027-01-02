@@ -12,5 +12,5 @@ Verificação: `make check` (cabeçalhos, estilo, Spotless, detekt, testes, cobe
 - [x] T-2.2 três ferramentas e `docs/mcp.md`
 
 ## UNIT-3 tela
-- [ ] T-3.1 janela Histórico e acesso nos cards
-- [ ] T-3.2 testes a 1000, 800 e 380 dp e conferência em emulador próprio
+- [x] T-3.1 janela Histórico e acesso nos cards
+- [x] T-3.2 testes a 1000, 800 e 380 dp e conferência em emulador próprio

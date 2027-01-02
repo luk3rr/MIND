@@ -61,7 +61,7 @@ class PlanBackupScreenshots {
                     Surface(Modifier.width(width.dp).height(640.dp), color = MaterialTheme.colorScheme.background) {
                         Box(Modifier.fillMaxSize().padding(16.dp)) {
                             CicloScreen(model)
-                            PlanDialogs(model)
+                            PlanDialogs(model) { 0 }
                         }
                     }
                 }

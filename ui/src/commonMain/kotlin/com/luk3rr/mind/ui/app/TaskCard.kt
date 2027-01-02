@@ -51,8 +51,11 @@ internal fun TaskCard(
 ) {
     val place = moves?.drag?.card(task.uid) ?: Modifier
     moves?.drag?.let { drag -> DisposableEffect(drag, task.uid) { onDispose { drag.forget(task.uid) } } }
+    val history = MenuAction("Histórico", "history-${task.uid}", run = { model.boards.showHistory(task.uid) })
+    val actions = listOf(history) + moves?.board?.let { moveActions(model, task, it) }.orEmpty()
+        .map { MenuAction("Mover para ${it.label}", it.tag, it.enabled, run = it.run) }
     // Where a card can be dragged a long touch lifts it, so only the right button opens the menu there.
-    ContextMenuArea(longPress = moves == null) {
+    ContextMenuArea(actions = actions, longPress = moves == null) {
         CardFace(model, task, done, place.testTag("task-${task.uid}"), where, moves?.board) {
             model.boards.open(task)
         }
@@ -85,14 +88,20 @@ internal fun CardFace(
     }
 }
 
+/** One action for each other lane the card may go to, named after the lane. */
 @Composable
-private fun MoveButton(model: PlanningModel, task: TaskView, board: List<LaneView>) {
+private fun moveActions(model: PlanningModel, task: TaskView, board: List<LaneView>): List<MenuAction> {
     val scope = rememberCoroutineScope()
-    val actions = board.filter { it.uid != task.laneUid }.map { lane ->
+    return board.filter { it.uid != task.laneUid }.map { lane ->
         MenuAction(lane.title, "move-${task.uid}-${lane.uid}", enabled = model.canWrite, run = {
             scope.launch { model.boards.move(task.uid, lane.uid) }
         })
     }
+}
+
+@Composable
+private fun MoveButton(model: PlanningModel, task: TaskView, board: List<LaneView>) {
+    val actions = moveActions(model, task, board)
     if (actions.isEmpty()) return
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
         ActionMenu(actions, "move-${task.uid}", "Mover para")

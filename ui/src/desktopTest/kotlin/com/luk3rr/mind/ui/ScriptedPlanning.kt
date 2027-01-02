@@ -16,6 +16,7 @@ import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.fail
 import com.luk3rr.mind.core.planning.AdvanceUndo
 import com.luk3rr.mind.core.planning.Advanced
+import com.luk3rr.mind.core.planning.CardHistory
 import com.luk3rr.mind.core.planning.DueView
 import com.luk3rr.mind.core.planning.LaneState
 import com.luk3rr.mind.core.planning.LaneView
@@ -64,6 +65,11 @@ class ScriptedPlanning(
         PlanView(queue, writable, concluded, folded, markers, today = "1999-01-15", collections = collections)
 
     private fun done(): Result<PlanView> = Result.Ok(plan())
+
+    /** The histories the screens are given. */
+    var histories = emptyList<CardHistory>()
+
+    override suspend fun cardHistories(from: String?, to: String?): Result<List<CardHistory>> = Result.Ok(histories)
 
     override suspend fun load(): Result<PlanView> =
         if (failLoad) fail(ErrorCode.OPEN_FAILED, "Disco ilegível.") else Result.Ok(plan())

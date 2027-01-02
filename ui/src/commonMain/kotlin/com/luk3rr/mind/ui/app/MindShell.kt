@@ -59,7 +59,7 @@ fun MindShell(
         model.goTo(next)
     }
     ShellBack(model, models)
-    val screen = ShellScreen(model, workspace, models, sections, section, choose, keyboardHints)
+    val screen = ShellScreen(model, workspace, models, sections, section, choose, keyboardHints, tzOffset)
     val content: @Composable (Modifier, Boolean) -> Unit = { modifier, wide ->
         ShellContent(screen, pictures, modifier, wide) {
             if (section == Section.ACERVO) {

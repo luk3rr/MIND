@@ -14,6 +14,7 @@ import com.luk3rr.mind.core.contract.Result
 import com.luk3rr.mind.core.contract.WorkspaceInfo
 import com.luk3rr.mind.core.mentions.MentionsApi
 import com.luk3rr.mind.core.planning.AdvanceUndo
+import com.luk3rr.mind.core.planning.CardHistory
 import com.luk3rr.mind.core.planning.PlanFilter
 import com.luk3rr.mind.core.planning.PlanSort
 import com.luk3rr.mind.core.planning.PlanView
@@ -177,6 +178,12 @@ class PlanningModel(
             is Result.Ok -> PlanningState.Ready(result.data)
             is Result.Fail -> PlanningState.Failed(result.error.message)
         }
+    }
+
+    /** The history of a card; `null` when there is no such card. */
+    suspend fun history(taskUid: String): Result<CardHistory?> = when (val result = api.cardHistories()) {
+        is Result.Ok -> Result.Ok(result.data.firstOrNull { it.uid == taskUid })
+        is Result.Fail -> result
     }
 
     /** Asks again after a failure. */

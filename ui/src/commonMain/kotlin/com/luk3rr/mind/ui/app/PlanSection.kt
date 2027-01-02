@@ -8,10 +8,11 @@ package com.luk3rr.mind.ui.app
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import com.luk3rr.mind.core.clock.TzOffset
 
 /** The dialogs of the planning, which open over any of its screens. */
 @Composable
-internal fun PlanDialogs(model: PlanningModel) {
+internal fun PlanDialogs(model: PlanningModel, tzOffset: TzOffset) {
     // A card set aside to see something mentioned comes back here.
     LaunchedEffect(model, model.board) { model.boards.resume(model.board) }
     if (model.organizing) QueueDialog(model)
@@ -22,6 +23,7 @@ internal fun PlanDialogs(model: PlanningModel) {
     if (markers != null) MarkerDialog(model, markers) else model.boards.editor?.let { TaskDialog(model, it) }
     model.boards.lanes?.let { LaneDialog(model, it) }
     model.boards.prefix?.let { PrefixDialog(model, it) }
+    model.boards.history?.let { CardHistoryDialog(model, it, tzOffset) }
 }
 
 /** The cycle, or the board of a subject while one is open over it. */
