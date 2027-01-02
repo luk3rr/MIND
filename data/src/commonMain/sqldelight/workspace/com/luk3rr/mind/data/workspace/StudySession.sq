@@ -37,6 +37,10 @@ SELECT started_at FROM live_study_session AS study_session WHERE id = ?;
 daySeconds:
 SELECT source, COALESCE(SUM(seconds), 0) FROM live_study_session AS study_session WHERE day = :day AND (:excluded IS NULL OR id != :excluded) GROUP BY source;
 
+-- Seconds of reading of one material on a study day, apart from the open interval (:excluded).
+materialSeconds:
+SELECT COALESCE(SUM(seconds), 0) FROM live_study_session AS study_session WHERE day = :day AND material_id = :material AND source = 'reading' AND (:excluded IS NULL OR id != :excluded);
+
 latest:
 SELECT s.id, s.started_at, s.ended_at, s.seconds, s.source, s.day, t.name, m.title
 FROM live_study_session s

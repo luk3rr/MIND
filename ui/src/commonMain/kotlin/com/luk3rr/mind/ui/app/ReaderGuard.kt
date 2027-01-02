@@ -65,6 +65,8 @@ internal class GuardedSource(private val source: ReaderSource) : ReaderSource by
 
     override suspend fun timer() = survive({ null }) { source.timer() }
 
+    override suspend fun documentSeconds() = survive({ 0 }) { source.documentSeconds() }
+
     override suspend fun answerMissed(count: Boolean) = survive({}) { source.answerMissed(count) }
 
     override suspend fun openOriginal(): String? =

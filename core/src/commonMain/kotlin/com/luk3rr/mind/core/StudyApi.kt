@@ -8,6 +8,7 @@ package com.luk3rr.mind.core
 
 import com.luk3rr.mind.core.contract.BookActivityInput
 import com.luk3rr.mind.core.contract.Calibration
+import com.luk3rr.mind.core.contract.DocumentTimeInput
 import com.luk3rr.mind.core.contract.EmptyOutput
 import com.luk3rr.mind.core.contract.MaterialStats
 import com.luk3rr.mind.core.contract.Result
@@ -85,6 +86,9 @@ interface TimeApi {
 
     /** The timer of the books, for a book read with no workspace open. */
     suspend fun bookState(): TimeState? = null
+
+    /** Seconds of reading of one document today, the interval that is still open included. */
+    suspend fun documentSeconds(input: DocumentTimeInput): Result<Int> = Result.Ok(0)
 
     /** Counts, or lets go, the time on a book that went by after the idle limit. */
     suspend fun answerBookMissed(count: Boolean): Result<EmptyOutput> = Result.Ok(EmptyOutput())

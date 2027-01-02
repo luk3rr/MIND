@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -37,7 +38,6 @@ import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.luk3rr.mind.core.contract.TimeState
 import com.luk3rr.mind.ui.controls.HelpGroup
 import com.luk3rr.mind.ui.controls.HelpHint
 import com.luk3rr.mind.ui.controls.PanelResize
@@ -141,7 +141,7 @@ private fun OpenPdf(model: ReaderModel, novo: NovoItemModel, controls: PdfContro
             // A narrow window of a computer keeps every button: a phone has fingers for the zoom.
             val narrow = this@BoxWithConstraints.maxWidth < PHONE_READER && !controls.keyboardHints
             if (!reading) Controls(model, toolbar, scope, narrow)
-            val timer = offerMissedTime(model)
+            val time = offerMissedTime(model)
             Outcomes(model, novo)
             SidePanelLayout(
                 open,
@@ -156,11 +156,11 @@ private fun OpenPdf(model: ReaderModel, novo: NovoItemModel, controls: PdfContro
                         if (view.reading) view.toggleControls()
                     }
                     SelectionOverlay(model, novo, controls.canWrite, controls.keyboardHints, !reading)
-                    if (reading) ReadingOverlay(model, view)
+                    if (reading) ReadingOverlay(model, view, time)
                     InkBar(model.ink, model.page, view, controls.keyboardHints)
                 }
             }
-            if (!reading) Position(model, controls.keyboardHints, narrow, timer)
+            if (!reading) Position(model, controls.keyboardHints, narrow, time)
         }
     }
 }
@@ -182,21 +182,22 @@ private fun Outcomes(model: ReaderModel, novo: NovoItemModel) {
 
 /** The timer of the reading, with the offer of what was not counted shown where this is called. */
 @Composable
-private fun offerMissedTime(model: ReaderModel): TimeState? {
-    val timer = watchTimer(model) { model.timer() }
-    MissedTimeOffer(timer, model::answerMissed)
-    return timer
+private fun offerMissedTime(model: ReaderModel): ReadingTime? {
+    val time = watchTimer(model) { model.readingTime() }
+    MissedTimeOffer(time?.timer, model::answerMissed)
+    return time
 }
 
 /** The strip under the pages: where the person is and, on a desktop, the help of the keys. */
 @Composable
-private fun Position(model: ReaderModel, keyboardHints: Boolean, narrow: Boolean, timer: TimeState?) {
+private fun Position(model: ReaderModel, keyboardHints: Boolean, narrow: Boolean, time: ReadingTime?) {
     // On a phone the line of the position has no room left, so the time goes over it.
-    if (narrow) Box(Modifier.fillMaxWidth(), Alignment.Center) { TimeLabel(timer) }
-    Row(
+    if (narrow) Box(Modifier.fillMaxWidth(), Alignment.Center) { ReadingTimes(time) }
+    // Elsewhere a long chapter title or a narrow window sends the time to a line of its own instead of cutting it.
+    FlowRow(
         if (narrow) Modifier.fillMaxWidth() else Modifier,
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Space.s),
+        itemVerticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(if (narrow) Space.s else Space.l),
     ) {
         // On a phone the arrows are down here, under the thumbs.
         if (narrow) ToolbarAction("‹", "reader-prev", model.page > 1) { model.goTo(model.page - 1) }
@@ -207,7 +208,7 @@ private fun Position(model: ReaderModel, keyboardHints: Boolean, narrow: Boolean
             textAlign = if (narrow) TextAlign.Center else null,
         )
         if (narrow) ToolbarAction("›", "reader-next", model.page < model.total) { model.goTo(model.page + 1) }
-        if (!narrow) TimeLabel(timer)
+        if (!narrow) ReadingTimes(time)
         if (keyboardHints) HelpHint("Atalhos e gestos do leitor", READER_HELP, Modifier.testTag("reader-help"))
     }
 }

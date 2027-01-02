@@ -22,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import com.luk3rr.mind.core.contract.PausedReason
+import com.luk3rr.mind.core.contract.TimeMode
 import com.luk3rr.mind.core.contract.TimeState
 import com.luk3rr.mind.core.contract.TimeStatus
 import com.luk3rr.mind.ui.controls.Button
@@ -42,10 +43,13 @@ internal fun pausedLabel(reason: PausedReason?): String = when (reason) {
     PausedReason.MANUAL, null -> "Pausado"
 }
 
-/** The timer as it is now, read again every second; `null` while there is none to show. */
+/** What the reader says of the time: the timer, and the seconds of today spent on the document open in it. */
+data class ReadingTime(val timer: TimeState, val documentSeconds: Int)
+
+/** The timer (or what is read with it) as it is now, read again every second; `null` while there is none. */
 @Composable
-internal fun watchTimer(key: Any, read: suspend () -> TimeState?): TimeState? {
-    var timer: TimeState? by remember(key) { mutableStateOf(null) }
+internal fun <T : Any> watchTimer(key: Any, read: suspend () -> T?): T? {
+    var timer: T? by remember(key) { mutableStateOf(null) }
     LaunchedEffect(key) {
         while (true) {
             timer = read()
@@ -55,17 +59,36 @@ internal fun watchTimer(key: Any, read: suspend () -> TimeState?): TimeState? {
     return timer
 }
 
-/** What a screen says of the time being counted on it: the stopwatch, or why it stopped. */
+/**
+ * The time of reading of today, in every document and in this one, side by side; in front of them, why it is not
+ * growing when it is not. Where the line is short the parts go to further lines, none of them cut.
+ */
 @Composable
-internal fun TimeLabel(timer: TimeState?, modifier: Modifier = Modifier) {
-    if (timer == null || timer.status == TimeStatus.IDLE) return
-    val running = timer.status == TimeStatus.RUNNING
-    Text(
-        if (running) "Tempo ${formatClock(timer.activeSeconds)}" else pausedLabel(timer.pausedReason),
+internal fun ReadingTimes(time: ReadingTime?, modifier: Modifier = Modifier) {
+    if (time == null) return
+    val timer = time.timer
+    val today = timer.bySource.reading
+    if (timer.status == TimeStatus.IDLE && today == 0) return
+    val paused = timer.status == TimeStatus.PAUSED
+    // The timer started by hand takes the time for itself: nothing of it is counted as reading.
+    val manual = timer.status == TimeStatus.RUNNING && timer.mode == TimeMode.MANUAL
+    val color = MaterialTheme.colorScheme.onSurfaceVariant
+    val warning = LocalPalette.current.warning
+    FlowRow(
         modifier.testTag("time-label"),
-        color = if (running) MaterialTheme.colorScheme.onSurfaceVariant else LocalPalette.current.warning,
-        maxLines = 1,
-    )
+        horizontalArrangement = Arrangement.spacedBy(Space.m, Alignment.CenterHorizontally),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (paused) Text(pausedLabel(timer.pausedReason), Modifier.testTag("time-status"), color = warning)
+        if (manual) Text("Cronômetro manual ligado", Modifier.testTag("time-status"), color = warning)
+        Text("Leitura hoje ${formatClock(today)}", Modifier.testTag("time-today"), color = color, maxLines = 1)
+        Text(
+            "Neste documento ${formatClock(time.documentSeconds)}",
+            Modifier.testTag("time-document"),
+            color = color,
+            maxLines = 1,
+        )
+    }
 }
 
 /**

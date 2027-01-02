@@ -8,6 +8,7 @@ package com.luk3rr.mind.core
 
 import com.luk3rr.mind.core.contract.ActivitySource
 import com.luk3rr.mind.core.contract.BookActivityInput
+import com.luk3rr.mind.core.contract.DocumentTimeInput
 import com.luk3rr.mind.core.contract.EmptyOutput
 import com.luk3rr.mind.core.contract.ErrorCode
 import com.luk3rr.mind.core.contract.Result
@@ -117,6 +118,14 @@ internal class TimeApiImpl(private val engines: TimeEngines) : TimeApi {
     override suspend fun bookState(): TimeState {
         engines.onBooks { writer, engine, limits -> engine.expire(writer, limits) }
         return engines.bookState()
+    }
+
+    override suspend fun documentSeconds(input: DocumentTimeInput): Result<Int> {
+        input.bookUid?.let { return Result.Ok(engines.bookSeconds(it)) }
+        val material = checkNotNull(input.materialId)
+        return engines.run(checkNotNull(input.workspaceId)) { store, engine, _ ->
+            Result.Ok(engines.materialSeconds(store, engine, material))
+        }
     }
 
     override suspend fun answerBookMissed(count: Boolean): Result<EmptyOutput> = engines.onBooks { writer, engine, _ ->

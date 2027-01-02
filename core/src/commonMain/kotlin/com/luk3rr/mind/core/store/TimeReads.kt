@@ -54,6 +54,9 @@ interface TimeReads {
     /** Seconds of a study day by source, leaving out the interval [excludingId] that is still open. */
     suspend fun daySeconds(day: String, excludingId: Long?): Map<String, Int>
 
+    /** Seconds of reading of a material on a study day, leaving out the interval [excludingId] that is still open. */
+    suspend fun materialSeconds(day: String, materialId: Int, excludingId: Long?): Int
+
     suspend fun topicExists(id: Int): Boolean
 
     /** The topic of an item, or `null` when it has none or the item does not exist. */
@@ -80,6 +83,8 @@ interface TimeReads {
 /** Reads that find nothing, for stores that do not hold time data (tests of other features). */
 object EmptyTimeReads : TimeReads {
     override suspend fun daySeconds(day: String, excludingId: Long?) = emptyMap<String, Int>()
+
+    override suspend fun materialSeconds(day: String, materialId: Int, excludingId: Long?) = 0
 
     override suspend fun topicExists(id: Int) = false
 

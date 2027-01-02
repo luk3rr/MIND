@@ -475,7 +475,8 @@ class ReaderModel(
 
     suspend fun leave() = source.leave()
 
-    suspend fun timer() = source.timer()
+    /** The timer and what this document got of today; `null` where reading is not counted. */
+    suspend fun readingTime(): ReadingTime? = source.timer()?.let { ReadingTime(it, source.documentSeconds()) }
 
     suspend fun answerMissed(count: Boolean) = source.answerMissed(count)
 

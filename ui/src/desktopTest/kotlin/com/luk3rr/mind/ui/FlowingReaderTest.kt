@@ -19,6 +19,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SkikoComposeUiTest
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.doubleClick
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithTag
@@ -125,6 +126,16 @@ class FlowingReaderTest {
         mainClock.advanceTimeBy(2_000)
         waitForIdle()
         assertEquals(listOf(3), source.saved.distinct())
+    }
+
+    @Test
+    fun theMenuOfTheReadingModeNamesTheBook() = runComposeUiTest {
+        read()
+        onNodeWithTag("reading-title").assertDoesNotExist()
+        onNodeWithTag("reading-enter").performClick()
+        onNodeWithTag("reader-area").performTouchInput { click(center) }
+        waitForIdle()
+        onNodeWithTag("reading-title").assertIsDisplayed().assertTextEquals("Livro")
     }
 
     @Test

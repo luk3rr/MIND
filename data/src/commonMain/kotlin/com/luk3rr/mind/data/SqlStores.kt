@@ -471,6 +471,11 @@ private class SqlTopicWriter(private val database: WorkspaceDatabase, private va
 
 /** The reads of the study timer and its reports over a workspace database. */
 internal class SqlTimeReads(private val database: WorkspaceDatabase, private val lock: Mutex) : TimeReads {
+    override suspend fun materialSeconds(day: String, materialId: Int, excludingId: Long?): Int = lock.withLock {
+        database.studySessionQueries.materialSeconds(day, materialId.toLong(), excludingId)
+            .executeAsOne().toInt()
+    }
+
     override suspend fun daySeconds(day: String, excludingId: Long?): Map<String, Int> = lock.withLock {
         database.studySessionQueries.daySeconds(day, excludingId) { source, total -> source to total.toInt() }
             .executeAsList().toMap()

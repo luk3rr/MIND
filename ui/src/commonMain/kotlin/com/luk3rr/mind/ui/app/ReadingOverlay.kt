@@ -23,8 +23,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.luk3rr.mind.ui.controls.NameTip
 import com.luk3rr.mind.ui.controls.OutlinedButton
+import com.luk3rr.mind.ui.controls.rememberCutText
 import com.luk3rr.mind.ui.theme.LocalPalette
 import com.luk3rr.mind.ui.theme.Space
 
@@ -35,7 +39,7 @@ private val BAR_SHAPE = RoundedCornerShape(8.dp)
 
 /** What lies over the pages in the reading mode: the number of the page and, after a tap, the floating bar. */
 @Composable
-internal fun BoxScope.ReadingOverlay(model: ReaderModel, view: ReadingView) {
+internal fun BoxScope.ReadingOverlay(model: ReaderModel, view: ReadingView, time: ReadingTime?) {
     val palette = LocalPalette.current
     Text(
         "${model.page} / ${model.total}",
@@ -55,6 +59,8 @@ internal fun BoxScope.ReadingOverlay(model: ReaderModel, view: ReadingView) {
         verticalArrangement = Arrangement.spacedBy(Space.s),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
+        model.info?.let { DocumentName(it.title) }
+        ReadingTimes(time, Modifier.fillMaxWidth())
         OutlinedButton(view::leave, Modifier.testTag("reading-leave")) { Text("‹ Sair do modo leitura") }
         Row(
             horizontalArrangement = Arrangement.spacedBy(Space.s),
@@ -67,6 +73,24 @@ internal fun BoxScope.ReadingOverlay(model: ReaderModel, view: ReadingView) {
         OutlinedButton(view::toggleFocus, Modifier.testTag("reading-focus")) {
             Text(if (view.focus) "Foco: ligado" else "Foco: desligado")
         }
+    }
+}
+
+/** The name of the document, on a line of its own; a cut one is shown whole by a tip. */
+@Composable
+private fun DocumentName(name: String) {
+    val cut = rememberCutText(name)
+    NameTip(name, cut, Modifier.fillMaxWidth()) {
+        Text(
+            name,
+            Modifier.fillMaxWidth().testTag("reading-title"),
+            color = LocalPalette.current.text,
+            style = MaterialTheme.typography.titleMedium,
+            textAlign = TextAlign.Center,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            onTextLayout = cut::read,
+        )
     }
 }
 

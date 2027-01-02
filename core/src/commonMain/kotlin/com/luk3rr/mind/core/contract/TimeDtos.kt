@@ -173,6 +173,17 @@ data class TimeSaveSettingsInput(
 @Serializable
 data class BookActivityInput(val bookUid: String, val workspaceId: Int? = null)
 
+/** The document being read: a material of the workspace [workspaceId], or the book [bookUid] of the catalog. */
+@Serializable
+data class DocumentTimeInput(val workspaceId: Int? = null, val materialId: Int? = null, val bookUid: String? = null) {
+    init {
+        require((bookUid == null) != (materialId == null)) { "a document is a material or a book" }
+        require(materialId == null || (workspaceId != null && materialId >= 1 && workspaceId >= 1)) {
+            "a material is of a workspace"
+        }
+    }
+}
+
 /** `time:stats` input: a week or a month. */
 @Serializable
 data class TimeStatsInput(val workspaceId: Int, val days: Int) {

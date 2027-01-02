@@ -135,6 +135,11 @@ internal class MemoryWorkspace(
         intervals.filter { it.row.day == day && it.id != excludingId }
             .groupBy { it.row.source }.mapValues { (_, list) -> list.sumOf { it.seconds } }
 
+    override suspend fun materialSeconds(day: String, materialId: Int, excludingId: Long?): Int = intervals
+        .filter { it.row.day == day && it.row.materialId == materialId && it.row.source == "reading" }
+        .filter { it.id != excludingId }
+        .sumOf { it.seconds }
+
     override suspend fun topicExists(id: Int) = id in topics
 
     override suspend fun topicOfItem(itemId: Int): Int? = itemTopics[itemId]

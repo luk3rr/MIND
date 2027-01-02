@@ -41,6 +41,7 @@ import com.luk3rr.mind.core.contract.CalibrationTopic
 import com.luk3rr.mind.core.contract.CardCreated
 import com.luk3rr.mind.core.contract.CardView
 import com.luk3rr.mind.core.contract.DayTime
+import com.luk3rr.mind.core.contract.DocumentTimeInput
 import com.luk3rr.mind.core.contract.EmptyOutput
 import com.luk3rr.mind.core.contract.ErrorCode
 import com.luk3rr.mind.core.contract.ErrorCounts
@@ -61,6 +62,7 @@ import com.luk3rr.mind.core.contract.MaterialStats
 import com.luk3rr.mind.core.contract.MaterialTime
 import com.luk3rr.mind.core.contract.OpenFeedbackInput
 import com.luk3rr.mind.core.contract.OpenFeedbackOutput
+import com.luk3rr.mind.core.contract.PausedReason
 import com.luk3rr.mind.core.contract.PendingCount
 import com.luk3rr.mind.core.contract.Piece
 import com.luk3rr.mind.core.contract.PracticeAnswerInput
@@ -233,11 +235,20 @@ class ScriptedTime : TimeApi {
     val left = mutableListOf<TimeLeaveInput>()
     var missed: Int? = null
     var status = TimeStatus.IDLE
+
+    /** What the reader shows: the reading of today, of the open document, and why the count is still. */
+    var readingToday = 0
+    var documentToday = 0
+    var mode = TimeMode.MANUAL
+    var reason: PausedReason? = null
+
+    /** The documents whose time was asked for. */
+    val asked = mutableListOf<DocumentTimeInput>()
     override val changes: Flow<TimeState> = emptyFlow()
 
     private fun current(seconds: Int = 1_800) = TimeState(
-        status, if (status == TimeStatus.IDLE) null else TimeMode.MANUAL, null, null, null, 0, null, null, seconds, 60,
-        SecondsBySource(seconds, 0, 0, 0),
+        status, if (status == TimeStatus.IDLE) null else mode, null, reason, null, 0, null, null, seconds, 60,
+        SecondsBySource(seconds, 0, readingToday, 0),
         missed,
     )
 
@@ -248,6 +259,11 @@ class ScriptedTime : TimeApi {
     }
 
     override suspend fun state(input: WorkspaceOnlyInput) = Result.Ok(current())
+
+    override suspend fun documentSeconds(input: DocumentTimeInput): Result<Int> {
+        asked += input
+        return Result.Ok(documentToday)
+    }
 
     override suspend fun start(input: TimeStartInput) = move("start", TimeStatus.RUNNING)
 

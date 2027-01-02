@@ -11,6 +11,7 @@ import com.luk3rr.mind.core.acervo.BookArrangement
 import com.luk3rr.mind.core.acervo.BookReaderInfo
 import com.luk3rr.mind.core.contract.ActivitySource
 import com.luk3rr.mind.core.contract.BookActivityInput
+import com.luk3rr.mind.core.contract.DocumentTimeInput
 import com.luk3rr.mind.core.contract.EmptyOutput
 import com.luk3rr.mind.core.contract.ErrorCode
 import com.luk3rr.mind.core.contract.MaterialIdInput
@@ -87,6 +88,9 @@ interface ReaderSource {
     /** The study timer, to be shown in the reader; `null` where reading is not counted. */
     suspend fun timer(): TimeState? = null
 
+    /** Seconds of reading of this document today. */
+    suspend fun documentSeconds(): Int = 0
+
     /** Counts, or lets go, the time that went by after the idle limit. */
     suspend fun answerMissed(count: Boolean) = Unit
 
@@ -147,6 +151,11 @@ class MaterialSource(
     }
 
     override suspend fun timer(): TimeState? = (core.time.state(WorkspaceOnlyInput(workspaceId)) as? Result.Ok)?.data
+
+    override suspend fun documentSeconds(): Int {
+        val input = DocumentTimeInput(workspaceId, materialId = materialId)
+        return (core.time.documentSeconds(input) as? Result.Ok)?.data ?: 0
+    }
 
     override suspend fun answerMissed(count: Boolean) {
         val workspace = WorkspaceOnlyInput(workspaceId)
@@ -233,6 +242,9 @@ class BookSource(
         val id = workspace() ?: return core.time.bookState()
         return (core.time.state(WorkspaceOnlyInput(id)) as? Result.Ok)?.data
     }
+
+    override suspend fun documentSeconds(): Int =
+        (core.time.documentSeconds(DocumentTimeInput(bookUid = uid)) as? Result.Ok)?.data ?: 0
 
     override suspend fun answerMissed(count: Boolean) {
         val id = workspace()

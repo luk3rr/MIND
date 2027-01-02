@@ -116,6 +116,29 @@ internal class TimeEngines(
         return state(bookInUse ?: engine, seconds, settings.dailyGoalMin, engine.missed + books.engine.missed)
     }
 
+    /** Seconds of reading of a material today: what is stored plus the interval being counted now. */
+    suspend fun materialSeconds(store: WorkspaceStore, engine: TimeEngine, materialId: Int): Int {
+        val today = StudyDay.of(clock(), tz)
+        val stored = store.materialSeconds(today, materialId, engine.open?.id)
+        return stored + liveReading(engine, today) { engine.materialId == materialId }
+    }
+
+    /** Seconds of reading of a book today. */
+    suspend fun bookSeconds(bookUid: String): Int {
+        val today = StudyDay.of(clock(), tz)
+        val engine = books.engine
+        val openId = engine.open?.id
+        val stored = books.sessions(today)
+            .filter { it.bookUid == bookUid && it.day == today && it.id != openId }
+            .sumOf { it.seconds }
+        return stored + liveReading(engine, today) { engine.bookUid == bookUid }
+    }
+
+    private fun liveReading(engine: TimeEngine, today: String, ofDocument: () -> Boolean): Int {
+        val open = engine.open?.takeIf { it.day == today && it.source == TimeSource.READING } ?: return 0
+        return if (ofDocument()) floor(liveSeconds(engine) + HALF).toInt() else 0
+    }
+
     /** What the reader of a book shows when there is no workspace around: only the time of the books. */
     suspend fun bookState(): TimeState {
         val seconds = TimeSource.entries.associateWith { 0 }.toMutableMap()
