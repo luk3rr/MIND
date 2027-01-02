@@ -19,6 +19,10 @@ import app.cash.sqldelight.db.SqlPreparedStatement
  * A SQLDelight driver over an `androidx.sqlite` connection. With the bundled SQLite every target
  * runs the same engine, with FTS5 (the SQLite of Android has none). The connection decides whether
  * the file may be written: a read-only connection refuses any write.
+ *
+ * SQLite is built to be used by one thread at a time on each connection, so every use of it, [close] included, is
+ * exclusive: closing waits for the statement that is running, and a statement after it fails with an exception. A
+ * connection closed under a running statement would end the whole process.
  */
 class BundledSqlDriver(
     private val connection: SQLiteConnection,
@@ -33,10 +37,10 @@ class BundledSqlDriver(
         mapper: (SqlCursor) -> QueryResult<R>,
         parameters: Int,
         binders: (SqlPreparedStatement.() -> Unit)?,
-    ): QueryResult<R> {
+    ): QueryResult<R> = exclusively(connection) {
         connection.prepare(sql).use { statement ->
             binders?.invoke(Binder(statement))
-            return mapper(StatementCursor(statement))
+            mapper(StatementCursor(statement))
         }
     }
 
@@ -45,12 +49,12 @@ class BundledSqlDriver(
         sql: String,
         parameters: Int,
         binders: (SqlPreparedStatement.() -> Unit)?,
-    ): QueryResult<Long> {
+    ): QueryResult<Long> = exclusively(connection) {
         connection.prepare(sql).use { statement ->
             binders?.invoke(Binder(statement))
             statement.step()
         }
-        return QueryResult.Value(changes())
+        QueryResult.Value(changes())
     }
 
     private fun changes(): Long {
@@ -61,8 +65,10 @@ class BundledSqlDriver(
     }
 
     private fun run(sql: String) {
-        connection.prepare(sql).use { statement ->
-            statement.step()
+        exclusively(connection) {
+            connection.prepare(sql).use { statement ->
+                statement.step()
+            }
         }
     }
 
@@ -82,7 +88,7 @@ class BundledSqlDriver(
 
     override fun notifyListeners(vararg queryKeys: String) = Unit
 
-    override fun close() = connection.close()
+    override fun close() = exclusively(connection) { connection.close() }
 
     private inner class Transaction(override val enclosingTransaction: Transacter.Transaction?) :
         Transacter.Transaction() {
@@ -149,3 +155,6 @@ class BundledSqlDriver(
             if (statement.isNull(index)) null else statement.getLong(index) != 0L
     }
 }
+
+/** Runs [block] while no other thread runs one for the same [monitor]; the same thread may nest them. */
+internal expect fun <T> exclusively(monitor: Any, block: () -> T): T
