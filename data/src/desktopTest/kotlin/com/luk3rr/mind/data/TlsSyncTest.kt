@@ -47,6 +47,7 @@ import kotlin.test.assertTrue
 private const val NOW = 1_773_154_800_000L
 private const val SECRET = "K7QDM2PX9WTF"
 private const val BIG = 3 * 1024 * 1024
+private const val TURNS_OFF = 500
 
 private fun identity(name: String): DeviceIdentity {
     var n = 0
@@ -146,6 +147,17 @@ private class Pair(val log: MutableList<String> = CopyOnWriteArrayList()) {
 }
 
 class TlsSyncTest {
+    // A port that closes late shows in a few of every thousand tries, so it is turned on and off many times.
+    @Test
+    fun thePortIsClosedAsSoonAsTheServerHasStopped() = test {
+        val pair = Pair()
+        repeat(TURNS_OFF) {
+            pair.start()
+            pair.server.stop()
+            assertFailsWith<ConnectException> { Socket("127.0.0.1", pair.port).close() }
+        }
+    }
+
     @Test
     fun theIdentityIsMadeOnceAndKept() {
         val dir = scratchFolder("mind-identity-")

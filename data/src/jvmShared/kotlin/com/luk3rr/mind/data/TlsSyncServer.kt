@@ -23,7 +23,8 @@ private const val READ_TIMEOUT_MS = 30_000
 /**
  * The server of the LAN sync: HTTPS with TLS 1.3 in which the client must show a certificate too. The device behind
  * the certificate is found by its fingerprint with [callerOf]; a stranger may only pair. Nothing listens before
- * [start] or after [stop]. [log] receives events without secrets or contents.
+ * [start] or after [stop], which only returns once the port is really closed. [log] receives events without secrets
+ * or contents.
  */
 class TlsSyncServer(
     private val identity: DeviceIdentity,
@@ -35,6 +36,7 @@ class TlsSyncServer(
 ) : SyncServer {
     private var socket: ServerSocket? = null
     private var workers: ExecutorService? = null
+    private var acceptor: Thread? = null
 
     override suspend fun start(handlers: SyncHandlers): Int {
         socket?.let { return it.localPort }
@@ -45,7 +47,10 @@ class TlsSyncServer(
         socket = server
         workers = pool
         val routes = SyncRoutes(handlers)
-        pool.execute { acceptLoop(server, pool, routes) }
+        acceptor = Thread({ acceptLoop(server, pool, routes) }, "mind-sync-accept").also {
+            it.isDaemon = true
+            it.start()
+        }
         log("sync server listening")
         return server.localPort
     }
@@ -92,7 +97,11 @@ class TlsSyncServer(
 
     override fun stop() {
         socket?.close()
+        // While a thread is inside `accept`, closing the socket only asks it to leave: the port goes on taking
+        // connections until it has.
+        acceptor?.join()
         workers?.shutdownNow()
+        acceptor = null
         socket = null
         workers = null
         log("sync server stopped")
